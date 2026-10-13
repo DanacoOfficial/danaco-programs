@@ -2,3 +2,4 @@
 # mcp__<nazwa>__) i program w tym katalogu uruchamiany przez /usr/bin/python3. Kolumny rozdziela tabulator.
 # nazwa	plik w repozytorium
 danaco-programs	danaco-programs.py
+danaco-agents	danaco-agents.py

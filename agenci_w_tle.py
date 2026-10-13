@@ -1,0 +1,651 @@
+"""Agenci w tle Danaco Official (F2.1): podagenci jako osobne procesy Code CLI zamiast wbudowanego narzędzia `Agent`.
+
+Moduł jest wspólny dla trzech użytkowników:
+- serwera MCP `danaco-agents` (`danaco-agents.py`): narzędzia `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`;
+- procesu w tle `python3 agenci_w_tle.py runner <katalog agenta>`: uruchamia Code CLI miejsca podagenta na koncie modelu
+  z największym zapasem (`danaco-model-accounts pick --exclude <konto sesji>`), przekazuje wiadomości i zapisuje przebieg;
+- hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/agent-lista`, `/agent-podglad`, `/agent-napisz`
+  i powiadomienie agenta głównego o zakończonej pracy podagenta (`powiadomienia`).
+
+Konto systemowe procesu podagenta to konto sesji, która go zleciła (proces potomny serwera MCP); do F3.1b jest to `admin`
+albo `agent`, po zmianie nazw `danaco-agent`. Miejsce podagenta wybiera typ i konto z `hooks/work-mode/agenci.json`.
+
+Stan leży w `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/<sesja>/<nr>/` (0700, jedyny pisarz `agent.json` to proces w tle):
+  agent.json     stan, konto modelu, identyfikator sesji Code CLI, ostatni krok, wynik
+  przebieg.jsonl surowy strumień stream-json procesu (źródło `/agent-podglad`)
+  skrzynka/      wiadomości do agenta (`NNNN.json`; odebrane dostają przyrostek `.odebrane`)
+  zatrzymaj      znacznik zatrzymania; powiadomiono — znacznik, że agent główny dostał wiadomość o zakończeniu
+Dziennik uruchomień (bez tokenów): `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/dziennik.jsonl`.
+"""
+
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import pwd
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+import types
+import uuid
+from datetime import datetime, timezone
+
+KORZEN = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+SKRYPTY_HOOKA = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-mode", "scripts")
+PLIK_KONFIGURACJI = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-mode", "agenci.json")
+sys.dont_write_bytecode = True
+if SKRYPTY_HOOKA not in sys.path:
+    sys.path.insert(0, SKRYPTY_HOOKA)
+
+import model_accounts as KM  # noqa: E402  (konta modelu: pomiar zapasu, tokeny, rotacja po błędzie)
+
+STANY_KONCOWE = ("gotowy", "zakonczony", "blad", "zatrzymany")
+STANY_PRACY = ("uruchamianie", "pracuje")
+NAZWY_STANOW = {"uruchamianie": "uruchamianie", "pracuje": "pracuje", "gotowy": "gotowy (czeka na wiadomość)",
+                "zakonczony": "zakończony", "blad": "błąd", "zatrzymany": "zatrzymany"}
+
+
+class BladAgenta(Exception):
+    """Błąd zrozumiały dla modelu i Danaco Official (wraca jako treść odpowiedzi narzędzia)."""
+
+
+def konfiguracja() -> dict:
+    with open(PLIK_KONFIGURACJI, encoding="utf-8") as plik:
+        return json.load(plik)
+
+
+def teraz() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def sekundy(iso: str | None) -> float | None:
+    try:
+        return datetime.strptime(iso or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+    except ValueError:
+        return None
+
+
+def konto_systemowe() -> str:
+    return pwd.getpwuid(os.getuid()).pw_name
+
+
+def serwer_katalog() -> str:
+    return "/" + socket.gethostname().split(".")[0]
+
+
+def baza(konto: str | None = None) -> str:
+    return os.path.join(serwer_katalog(), "danaco-cache", "accounts", konto or konto_systemowe(), "agenci-w-tle")
+
+
+def bezpieczna_sesja(sesja: str) -> str:
+    return "".join(z if z.isalnum() or z in "_.-" else "_" for z in str(sesja or ""))[:120].strip(".") or "bez-sesji"
+
+
+def katalog_sesji(sesja: str) -> str:
+    return os.path.join(baza(), bezpieczna_sesja(sesja))
+
+
+def katalog_agenta(sesja: str, nr: int) -> str:
+    return os.path.join(katalog_sesji(sesja), f"{int(nr):03d}")
+
+
+def czytaj_json(sciezka: str, domyslnie=None):
+    try:
+        with open(sciezka, encoding="utf-8") as plik:
+            return json.load(plik)
+    except (OSError, ValueError):
+        return domyslnie
+
+
+def zapisz_json(sciezka: str, dane) -> None:
+    tymczasowy = f"{sciezka}.{os.getpid()}.nowy"
+    with open(tymczasowy, "w", encoding="utf-8") as plik:
+        json.dump(dane, plik, ensure_ascii=False, indent=1)
+    os.chmod(tymczasowy, 0o600)
+    os.replace(tymczasowy, sciezka)
+
+
+def utworz_katalog(sciezka: str) -> None:
+    os.makedirs(sciezka, mode=0o700, exist_ok=True)
+
+
+def skroc(tekst, limit: int) -> str:
+    tekst = " ".join(str(tekst or "").split())
+    return tekst if len(tekst) <= limit else tekst[: max(limit - 1, 1)] + "…"
+
+
+def proces_zyje(pid) -> bool:
+    try:
+        os.kill(int(pid), 0)
+    except (OSError, TypeError, ValueError):
+        return False
+    try:  # zombie nie jest żywym procesem
+        with open(f"/proc/{int(pid)}/stat", encoding="utf-8") as plik:
+            return plik.read().rsplit(")", 1)[1].split()[0] != "Z"
+    except OSError:
+        return False
+
+
+# --- agent: stan i lista ------------------------------------------------------------------------------------------------
+
+def wczytaj(sesja: str, nr: int) -> dict:
+    dane = czytaj_json(os.path.join(katalog_agenta(sesja, nr), "agent.json"))
+    if not dane:
+        raise BladAgenta(f"Podagent #{nr} nie istnieje w tej sesji (lista: /agent-lista).")
+    return odswiez(dane, katalog_agenta(sesja, nr))
+
+
+def odswiez(dane: dict, katalog: str) -> dict:
+    """Stan z pliku, z poprawką: proces w tle, który zginął bez zapisu końca, oznacza błąd (nie „pracuje” w nieskończoność)."""
+    if dane.get("stan") in STANY_PRACY and not proces_zyje(dane.get("pid_runnera")):
+        dane = dict(dane, stan="blad", blad=dane.get("blad") or "proces w tle zakończył się bez zapisu stanu",
+                    koniec=dane.get("koniec") or teraz())
+    return dane
+
+
+def numery(sesja: str) -> list[int]:
+    try:
+        return sorted(int(n) for n in os.listdir(katalog_sesji(sesja)) if n.isdigit())
+    except OSError:
+        return []
+
+
+def agenci_sesji(sesja: str) -> list[dict]:
+    return [wczytaj(sesja, nr) for nr in numery(sesja) if czytaj_json(os.path.join(katalog_agenta(sesja, nr), "agent.json"))]
+
+
+def czas_trwania(dane: dict) -> str:
+    start = sekundy(dane.get("start"))
+    koniec = sekundy(dane.get("koniec")) if dane.get("stan") in STANY_KONCOWE else time.time()
+    if start is None:
+        return "-"
+    s = int(max((koniec or time.time()) - start, 0))
+    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+# --- konto modelu sesji --------------------------------------------------------------------------------------------------
+
+def konto_modelu_sesji(konfig: dict) -> str | None:
+    """Konto modelu, na którym pracuje sesja zlecająca (wyklucza się je przy wyborze, D4): jawna zmienna uruchamiacza albo
+    dopasowanie tokenu procesu do plików kont (wartość nigdy nie jest wypisywana). Sesja z aplikacji uwierzytelnia się przez
+    host i nie ma tokenu — wtedy brak wykluczenia (jej konta nie da się ustalić)."""
+    jawne = os.environ.get("DANACO_KONTO_MODELU", "").strip()
+    if jawne:
+        return jawne
+    token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "").strip()
+    if token:
+        katalog = konfig.get("katalog_tokenow_kont", KM.KATALOG_TOKENOW)
+        try:
+            for nazwa in sorted(os.listdir(katalog)):
+                if nazwa.startswith("konto-") and KM.token_konta(nazwa, katalog) == token:
+                    return nazwa
+        except OSError:
+            pass
+    return None
+
+
+def blokady_dla_podagenta(sesja: str) -> tuple[str, str]:
+    """(wartość DANACO_PRACA_DOMYSLNE_BLOKADY, źródło): tryby `/agent-…` ustawione przez Danaco Official w sesji zlecającej
+    przechodzą na podagenta; bez nich standard serwera."""
+    import state as S  # noqa: PLC0415
+
+    if not os.environ.get("CLAUDE_PLUGIN_DATA") and not os.environ.get("DANACO_PRACA_STAN"):
+        konfiguracja_cli = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+        os.environ["CLAUDE_PLUGIN_DATA"] = os.path.join(konfiguracja_cli, "plugins", "data", "danaco-praca-danaco")
+    try:
+        stan = S.stan_agenta(S.Magazyn().wczytaj(S.bezpieczna_sesja(sesja)))
+        klucze = [k for k, v in stan["blokady"].items() if v]
+        return ",".join(klucze), "tryby /agent-… sesji zlecającej"
+    except Exception as blad:  # noqa: BLE001 - stan nieczytelny: standard serwera, nie zatrzymanie pracy
+        return ",".join(S.blokady_startowe()), f"standard serwera (stan sesji nieczytelny: {blad.__class__.__name__})"
+
+
+# --- uruchomienie, wiadomości, zatrzymanie -------------------------------------------------------------------------------
+
+def miejsce_dla(konfig: dict, typ: str) -> str:
+    konto = konto_systemowe()
+    if konto not in konfig["konta"]:
+        raise BladAgenta(f"Konto {konto} nie ma miejsc podagentów (obsługiwane: {', '.join(konfig['konta'])}).")
+    if typ not in konfig["miejsca"]:
+        raise BladAgenta(f"Nieznany typ podagenta {typ!r}; dostępne: {', '.join(sorted(konfig['miejsca']))}.")
+    return konfig["miejsca"][typ].format(konto=konto)
+
+
+def uruchom_runner(katalog: str) -> int:
+    """Proces w tle (nowa sesja systemowa, żeby przeżył koniec wywołania narzędzia); zwraca jego pid."""
+    log = open(os.path.join(katalog, "runner.log"), "a", encoding="utf-8")
+    proces = subprocess.Popen([sys.executable, "-I", os.path.realpath(__file__), "runner", katalog],
+                              stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True, close_fds=True,
+                              env={k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG", "LC_ALL") if k in os.environ})
+    log.close()
+    return proces.pid
+
+
+def dopisz_wiadomosc(katalog: str, od: str, tekst: str) -> str:
+    skrzynka = os.path.join(katalog, "skrzynka")
+    utworz_katalog(skrzynka)
+    with open(os.path.join(katalog, ".blokada"), "a", encoding="utf-8") as zamek:
+        fcntl.flock(zamek, fcntl.LOCK_EX)
+        numer = len([n for n in os.listdir(skrzynka) if n.endswith(".json") or n.endswith(".odebrane")]) + 1
+        sciezka = os.path.join(skrzynka, f"{numer:04d}.json")
+        zapisz_json(sciezka, {"od": od, "czas": teraz(), "tekst": tekst})
+    return sciezka
+
+
+def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", katalog_roboczy: str = "") -> dict:
+    konfig = konfiguracja()
+    zadanie = (zadanie or "").strip()
+    if not zadanie:
+        raise BladAgenta("Zadanie jest puste: podaj pełny zakres, zakazy i oczekiwany wynik (podagent nie widzi rozmowy).")
+    miejsce = miejsce_dla(konfig, typ)
+    model = model or konfig["model_domyslny"].get(typ) or konfig["modele"][0]
+    if model not in konfig["modele"]:
+        raise BladAgenta(f"Model {model!r} niedozwolony; dostępne: {', '.join(konfig['modele'])}.")
+    utworz_katalog(baza())
+    utworz_katalog(katalog_sesji(sesja))
+    with open(os.path.join(katalog_sesji(sesja), ".blokada"), "a", encoding="utf-8") as zamek:
+        fcntl.flock(zamek, fcntl.LOCK_EX)
+        pracujacych = [a for a in agenci_sesji(sesja) if a["stan"] in STANY_PRACY]
+        if len(pracujacych) >= int(konfig["limit_jednoczesnych"]):
+            raise BladAgenta(f"Limit {konfig['limit_jednoczesnych']} jednocześnie pracujących podagentów w sesji; "
+                             "poczekaj na wynik (agent_wynik) albo zatrzymaj jednego (agent_zatrzymaj).")
+        nr = (numery(sesja) or [0])[-1] + 1
+        katalog = katalog_agenta(sesja, nr)
+        utworz_katalog(katalog)
+        blokady, zrodlo_blokad = blokady_dla_podagenta(sesja)
+        dane = {"nr": nr, "id": str(uuid.uuid4()), "sesja": sesja, "typ": typ, "miejsce": miejsce, "model": model,
+                "opis": skroc(opis or zadanie, 120), "zadanie": zadanie, "stan": "uruchamianie", "start": teraz(), "koniec": None,
+                "konto_systemowe": konto_systemowe(), "uid": os.getuid(), "konto_modelu": None,
+                "konto_modelu_sesji": konto_modelu_sesji(konfig), "katalog_roboczy": katalog_roboczy or os.getcwd(),
+                "blokady": blokady, "blokady_zrodlo": zrodlo_blokad, "ostatni_krok": "", "wynik": "", "blad": "",
+                "tur": 0, "pid_runnera": None, "pid_procesu": None}
+        zapisz_json(os.path.join(katalog, "agent.json"), dane)
+        dopisz_wiadomosc(katalog, "agent główny", zadanie)
+        dane["pid_runnera"] = uruchom_runner(katalog)
+        zapisz_json(os.path.join(katalog, "agent.json"), dane)
+    return czekaj_na_konto(sesja, nr, 20)
+
+
+def czekaj_na_konto(sesja: str, nr: int, limit_s: float) -> dict:
+    """Krótkie oczekiwanie, aż proces w tle wybierze konto modelu (żeby odpowiedź `agent_uruchom` je zawierała)."""
+    koniec = time.time() + limit_s
+    dane = wczytaj(sesja, nr)
+    while not dane.get("konto_modelu") and dane["stan"] in STANY_PRACY and time.time() < koniec:
+        time.sleep(0.3)
+        dane = wczytaj(sesja, nr)
+    return dane
+
+
+def wynik(sesja: str, nr: int, czekaj_s: float = 0) -> dict:
+    koniec = time.time() + max(float(czekaj_s or 0), 0)
+    dane = wczytaj(sesja, nr)
+    while dane["stan"] in STANY_PRACY and time.time() < koniec:
+        time.sleep(1)
+        dane = wczytaj(sesja, nr)
+    return dane
+
+
+def wiadomosc(sesja: str, nr: int, tekst: str, od: str = "Danaco Official") -> dict:
+    """Wiadomość do podagenta: do żywego procesu (wstrzyknięcie przy jego najbliższym kroku) albo wznowienie zakończonego
+    (`--resume` sesji Code CLI na koncie modelu z największym zapasem)."""
+    tekst = (tekst or "").strip()
+    if not tekst:
+        raise BladAgenta("Treść wiadomości jest pusta.")
+    dane = wczytaj(sesja, nr)
+    katalog = katalog_agenta(sesja, nr)
+    if dane["stan"] == "blad" and not dane.get("sesja_zalozona"):
+        raise BladAgenta(f"Podagent #{nr} nie zdążył rozpocząć pracy ({dane.get('blad') or 'błąd'}); uruchom nowego.")
+    dopisz_wiadomosc(katalog, od, tekst)
+    wznowiony = False
+    if not proces_zyje(dane.get("pid_runnera")):
+        for znacznik in ("zatrzymaj", "powiadomiono"):
+            try:
+                os.remove(os.path.join(katalog, znacznik))
+            except OSError:
+                pass
+        dane["pid_runnera"] = uruchom_runner(katalog)
+        dane.update(stan="uruchamianie", koniec=None, blad="")
+        zapisz_json(os.path.join(katalog, "agent.json"), dane)
+        wznowiony = True
+    wynik_dane = wczytaj(sesja, nr)
+    wynik_dane["_wznowiony"] = wznowiony
+    return wynik_dane
+
+
+def zatrzymaj(sesja: str, nr: int) -> dict:
+    dane = wczytaj(sesja, nr)
+    katalog = katalog_agenta(sesja, nr)
+    if dane["stan"] not in STANY_PRACY and not proces_zyje(dane.get("pid_runnera")):
+        return dane
+    with open(os.path.join(katalog, "zatrzymaj"), "w", encoding="utf-8") as znacznik:
+        znacznik.write(teraz())
+    koniec = time.time() + 15
+    while proces_zyje(dane.get("pid_runnera")) and time.time() < koniec:
+        time.sleep(0.3)
+    if proces_zyje(dane.get("pid_runnera")):
+        try:
+            os.killpg(int(dane["pid_runnera"]), signal.SIGTERM)
+        except OSError:
+            pass
+        time.sleep(1)
+    return wczytaj(sesja, nr)
+
+
+# --- widoki dla Danaco Official (hook) -----------------------------------------------------------------------------------
+
+def lista_tekst(sesja: str) -> str:
+    agenci = agenci_sesji(sesja)
+    if not agenci:
+        return "Podagenci tej sesji: brak. Zleca ich agent główny narzędziem agent_uruchom."
+    wiersze = ["Podagenci tej sesji (nr, typ, stan, konto modelu, czas, ostatni krok):"]
+    for a in agenci:
+        wiersze.append(f"  #{a['nr']}  {a['typ']:<11} {NAZWY_STANOW.get(a['stan'], a['stan']):<28} "
+                       f"{a.get('konto_modelu') or '-':<8} {czas_trwania(a):>8}  {skroc(a.get('ostatni_krok'), 60) or '-'}  "
+                       f"| {skroc(a.get('opis'), 70)}")
+    wiersze.append("Przebieg: /agent-podglad <nr>; wiadomość: /agent-napisz <nr> <treść>.")
+    return "\n".join(wiersze)
+
+
+def opis_zdarzenia(zdarzenie: dict, dlugosc: int = 300) -> str | None:
+    """Jeden wiersz podglądu z wiersza strumienia stream-json (None dla zdarzeń bez treści)."""
+    rodzaj = zdarzenie.get("type")
+    tresc = (zdarzenie.get("message") or {}).get("content")
+    if rodzaj == "assistant" and isinstance(tresc, list):
+        czesci = []
+        for blok in tresc:
+            if blok.get("type") == "text" and blok.get("text", "").strip():
+                czesci.append("pisze: " + skroc(blok["text"], dlugosc))
+            elif blok.get("type") == "tool_use":
+                dane = blok.get("input") or {}
+                glowne = dane.get("command") or dane.get("file_path") or dane.get("pattern") or dane.get("path") or json.dumps(dane, ensure_ascii=False)
+                czesci.append(f"narzędzie {blok.get('name')}: " + skroc(glowne, dlugosc))
+        return "; ".join(czesci) or None
+    if rodzaj == "user" and isinstance(tresc, list):
+        for blok in tresc:
+            if blok.get("type") == "tool_result":
+                zawartosc = blok.get("content")
+                if isinstance(zawartosc, list):
+                    zawartosc = " ".join(str(c.get("text", "")) for c in zawartosc if isinstance(c, dict))
+                return "wynik narzędzia" + (" (błąd)" if blok.get("is_error") else "") + ": " + skroc(zawartosc, dlugosc)
+            if blok.get("type") == "text" and blok.get("text", "").strip():
+                return "wiadomość: " + skroc(blok["text"], dlugosc)
+    if rodzaj == "user" and isinstance(tresc, str):
+        return "wiadomość: " + skroc(tresc, dlugosc)
+    if rodzaj == "result":
+        return f"koniec tury ({zdarzenie.get('subtype')}): " + skroc(zdarzenie.get("result"), dlugosc)
+    return None
+
+
+def podglad_tekst(sesja: str, nr: int, ile: int | None = None) -> str:
+    dane = wczytaj(sesja, nr)
+    ile = ile or int(konfiguracja()["podglad_krokow"])
+    wiersze = []
+    try:
+        with open(os.path.join(katalog_agenta(sesja, nr), "przebieg.jsonl"), encoding="utf-8") as plik:
+            for linia in plik:
+                try:
+                    opis = opis_zdarzenia(json.loads(linia))
+                except ValueError:
+                    continue
+                if opis:
+                    wiersze.append(opis)
+    except OSError:
+        pass
+    naglowek = (f"Podagent #{nr} ({dane['typ']}, {NAZWY_STANOW.get(dane['stan'], dane['stan'])}, konto modelu "
+                f"{dane.get('konto_modelu') or '-'}, {czas_trwania(dane)}) — zadanie: {skroc(dane.get('opis'), 100)}")
+    if not wiersze:
+        return naglowek + "\nBrak kroków (agent dopiero startuje)."
+    return naglowek + f"\nOstatnie kroki ({min(ile, len(wiersze))} z {len(wiersze)}):\n" + "\n".join(f"- {w}" for w in wiersze[-ile:])
+
+
+def powiadomienia(sesja: str) -> str:
+    """Wiadomość dla agenta głównego o podagentach, którzy zakończyli pracę od ostatniego powiadomienia (każdy raz)."""
+    konfig = konfiguracja()
+    czesci = []
+    for nr in numery(sesja):
+        katalog = katalog_agenta(sesja, nr)
+        dane = czytaj_json(os.path.join(katalog, "agent.json"))
+        if not dane:
+            continue
+        dane = odswiez(dane, katalog)
+        znacznik = os.path.join(katalog, "powiadomiono")
+        if dane["stan"] in STANY_KONCOWE and not os.path.exists(znacznik) and dane.get("koniec"):
+            with open(znacznik, "w", encoding="utf-8") as plik:
+                plik.write(teraz())
+            tresc = dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)"
+            czesci.append(f"Podagent #{nr} ({dane['typ']}, {NAZWY_STANOW.get(dane['stan'], dane['stan'])}) zakończył turę. "
+                          f"Wynik: {skroc(tresc, int(konfig['dlugosc_powiadomienia']))} "
+                          f"(całość: agent_wynik nr {nr}; dalsze zlecenie: agent_wiadomosc nr {nr}).")
+    return "\n".join(czesci)
+
+
+def opis_agenta(dane: dict, z_wynikiem: bool = True) -> str:
+    wiersze = [f"Podagent #{dane['nr']} ({dane['typ']}): {NAZWY_STANOW.get(dane['stan'], dane['stan'])}",
+               f"konto systemowe: {dane.get('konto_systemowe')} (uid {dane.get('uid')}), konto modelu: {dane.get('konto_modelu') or '-'}"
+               f" (sesja zlecająca: {dane.get('konto_modelu_sesji') or 'nieznane'}), model: {dane.get('model')}",
+               f"proces w tle: {dane.get('pid_runnera')}, proces Code CLI: {dane.get('pid_procesu') or '-'}, czas: {czas_trwania(dane)}, tur: {dane.get('tur')}",
+               f"ostatni krok: {dane.get('ostatni_krok') or '-'}"]
+    if dane.get("blad"):
+        wiersze.append(f"błąd: {dane['blad']}")
+    if z_wynikiem and dane.get("wynik"):
+        wiersze += ["", "Wynik:", dane["wynik"]]
+    elif dane["stan"] in STANY_PRACY:
+        wiersze.append("Praca trwa; wynik: agent_wynik z czekaj_s albo powiadomienie przy najbliższym kroku.")
+    return "\n".join(wiersze)
+
+
+# --- proces w tle ------------------------------------------------------------------------------------------------------
+
+class Przebieg:
+    """Jedno uruchomienie procesu Code CLI (jedno konto modelu) z wiadomościami ze skrzynki."""
+
+    def __init__(self, katalog: str, dane: dict, konfig: dict) -> None:
+        self.katalog, self.dane, self.konfig = katalog, dane, konfig
+        self.ostatnie_zdarzenie = time.time()
+        self.wynik_tury: dict | None = None
+        self.bylo_wynik = False
+        self.zdarzen = 0
+        self.stdin_zamkniete = False
+        self.zatrzymano = False
+        self.proces: subprocess.Popen | None = None
+        self.blokada = threading.Lock()
+
+    def zapisz(self, **zmiany) -> None:
+        with self.blokada:
+            self.dane.update(zmiany)
+            zapisz_json(os.path.join(self.katalog, "agent.json"), self.dane)
+
+    def czytaj_strumien(self) -> None:
+        sciezka = os.path.join(self.katalog, "przebieg.jsonl")
+        with open(sciezka, "a", encoding="utf-8") as przebieg:
+            for linia in self.proces.stdout:
+                przebieg.write(linia if linia.endswith("\n") else linia + "\n")
+                przebieg.flush()
+                self.ostatnie_zdarzenie = time.time()
+                self.zdarzen += 1
+                try:
+                    zdarzenie = json.loads(linia)
+                except ValueError:
+                    continue
+                rodzaj = zdarzenie.get("type")
+                if rodzaj == "system" and zdarzenie.get("subtype") == "init":
+                    self.zapisz(sesja_cli=zdarzenie.get("session_id") or self.dane.get("id"), sesja_zalozona=True)
+                elif rodzaj in ("assistant", "user"):
+                    opis = opis_zdarzenia(zdarzenie, 200)
+                    if opis and rodzaj == "assistant":
+                        self.zapisz(ostatni_krok=skroc(opis, 160), stan="pracuje")
+                elif rodzaj == "result":
+                    self.wynik_tury = zdarzenie
+                    self.bylo_wynik = True
+                    self.zapisz(wynik=str(zdarzenie.get("result") or ""), tur=int(self.dane.get("tur", 0)) + 1,
+                                stan="gotowy" if not zdarzenie.get("is_error") else "blad",
+                                blad=str(zdarzenie.get("result") or "") if zdarzenie.get("is_error") else "",
+                                uzycie=zdarzenie.get("usage"), koszt_usd=zdarzenie.get("total_cost_usd"))
+
+    def wyslij_skrzynke(self) -> int:
+        """Wiadomości ze skrzynki do standardowego wejścia procesu; zwraca liczbę przekazanych."""
+        skrzynka = os.path.join(self.katalog, "skrzynka")
+        przekazane = 0
+        for nazwa in sorted(n for n in os.listdir(skrzynka) if n.endswith(".json")):
+            sciezka = os.path.join(skrzynka, nazwa)
+            wiadomosc_dane = czytaj_json(sciezka)
+            if not wiadomosc_dane:
+                continue
+            tekst = wiadomosc_dane["tekst"]
+            if wiadomosc_dane.get("od") not in (None, "agent główny"):
+                tekst = f"[Wiadomość od {wiadomosc_dane['od']}]\n{tekst}"
+            linia = json.dumps({"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": tekst}]}},
+                               ensure_ascii=False)
+            self.proces.stdin.write(linia + "\n")
+            self.proces.stdin.flush()
+            os.replace(sciezka, sciezka[: -len(".json")] + ".odebrane")
+            przekazane += 1
+            self.wynik_tury = None
+            self.ostatnie_zdarzenie = time.time()
+        if przekazane:
+            self.zapisz(stan="pracuje", koniec=None)
+        return przekazane
+
+    def uruchom(self, wiersz: list[str], srodowisko: dict) -> tuple[int, str]:
+        """Pracuje do zamknięcia wejścia przez bezczynność; zwraca (kod wyjścia, stderr)."""
+        plik_bledow = os.path.join(self.katalog, "stderr.log")
+        with open(plik_bledow, "w", encoding="utf-8") as bledy:
+            self.proces = subprocess.Popen(wiersz, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=bledy, text=True,
+                                           encoding="utf-8", errors="replace", env=srodowisko, cwd=self.dane.get("katalog_roboczy") or None, bufsize=1)
+            self.zapisz(pid_procesu=self.proces.pid)
+            watek = threading.Thread(target=self.czytaj_strumien, daemon=True)
+            watek.start()
+            konfig = self.konfig
+            granica = time.time() + int(konfig["czas_pracy_s"])
+            while self.proces.poll() is None:
+                if os.path.exists(os.path.join(self.katalog, "zatrzymaj")) or time.time() > granica:
+                    self.zatrzymano = os.path.exists(os.path.join(self.katalog, "zatrzymaj"))
+                    self.proces.terminate()
+                    break
+                if not self.stdin_zamkniete:
+                    try:
+                        self.wyslij_skrzynke()
+                    except (BrokenPipeError, OSError):
+                        break
+                    bezczynny = time.time() - self.ostatnie_zdarzenie > float(konfig["zamkniecie_po_bezczynnosci_s"])
+                    if self.bylo_wynik and self.wynik_tury is not None and bezczynny and not self.skrzynka_niepusta():
+                        self.stdin_zamkniete = True
+                        try:
+                            self.proces.stdin.close()
+                        except OSError:
+                            pass
+                time.sleep(0.4)
+            try:
+                kod = self.proces.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                self.proces.kill()
+                kod = self.proces.wait()
+            watek.join(timeout=5)
+        with open(plik_bledow, encoding="utf-8", errors="replace") as bledy:
+            return kod, bledy.read()
+
+    def skrzynka_niepusta(self) -> bool:
+        return any(n.endswith(".json") for n in os.listdir(os.path.join(self.katalog, "skrzynka")))
+
+
+def dziennik(dane: dict, **pola) -> None:
+    sciezka = os.path.join(baza(), "dziennik.jsonl")
+    wiersz = {"czas": teraz(), "sesja": dane["sesja"], "nr": dane["nr"], "typ": dane["typ"], "miejsce": dane["miejsce"],
+              "konto_systemowe": dane["konto_systemowe"], "uid": dane["uid"], "konto_modelu_sesji": dane.get("konto_modelu_sesji"), **pola}
+    with open(sciezka, "a", encoding="utf-8") as plik:
+        fcntl.flock(plik, fcntl.LOCK_EX)
+        plik.write(json.dumps(wiersz, ensure_ascii=False) + "\n")
+    os.chmod(sciezka, 0o600)
+
+
+def runner(katalog: str) -> int:
+    konfig = konfiguracja()
+    dane = czytaj_json(os.path.join(katalog, "agent.json"))
+    if not dane:
+        print(f"brak {katalog}/agent.json", file=sys.stderr)
+        return 2
+    dane["pid_runnera"] = os.getpid()
+    przebieg = Przebieg(katalog, dane, konfig)
+    przebieg.zapisz(stan="uruchamianie", koniec=None, blad="")
+    program = konfig["polecenie_code_cli"]
+    try:
+        _, _, konta = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
+        kolejnosc = KM.kolejnosc_prob(konta, wyklucz=[dane["konto_modelu_sesji"]] if dane.get("konto_modelu_sesji") else None)
+        if not kolejnosc:
+            raise RuntimeError("miejsce podagenta nie ma kont modelu (konta.json)")
+        utworz_katalog(os.path.join(baza(), "profil-cli"))
+        kat_tokenow = konfig["katalog_tokenow_kont"]
+        wstrzymane: list[str] = []
+        while przebieg.skrzynka_niepusta():
+            wykonano = False
+            for konto in kolejnosc:
+                token = KM.token_konta(konto, kat_tokenow)
+                if not token:
+                    wstrzymane.append(f"{konto}: brak tokenu")
+                    continue
+                wiersz, srodowisko, _ = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
+                wznowienie = bool(dane.get("sesja_zalozona"))
+                wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
+                srodowisko.update(CLAUDE_CODE_OAUTH_TOKEN=token, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
+                                  DANACO_PODAGENT="1", DANACO_PODAGENT_NR=str(dane["nr"]), DANACO_RODZIC_SESJA=dane["sesja"],
+                                  DANACO_PRACA_DOMYSLNE_BLOKADY=dane.get("blokady", ""), DANACO_KONTO_MODELU=konto)
+                przebieg.zapisz(konto_modelu=konto, stan="pracuje")
+                przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
+                kod, bledy = przebieg.uruchom(wiersz, srodowisko)
+                dziennik(przebieg.dane, zdarzenie="przebieg", konto_modelu=konto, wyklucz=dane.get("konto_modelu_sesji"),
+                         wznowienie=wznowienie, pid_procesu=przebieg.dane.get("pid_procesu"), kod=kod,
+                         pid_runnera=os.getpid(), kolejnosc_prob=kolejnosc)
+                if przebieg.zatrzymano:
+                    przebieg.zapisz(stan="zatrzymany", koniec=teraz())
+                    return 0
+                rodzaj = KM.rodzaj_bledu(types.SimpleNamespace(
+                    returncode=kod, stderr=bledy, stdout=json.dumps(przebieg.wynik_tury) if przebieg.wynik_tury else ""))
+                if rodzaj and not przebieg.bylo_wynik:
+                    KM.zapamietaj(konto, rodzaj, konfig)
+                    wstrzymane.append(f"{konto}: {rodzaj}")
+                    continue
+                if kod != 0 and not przebieg.bylo_wynik:
+                    raise RuntimeError(f"proces Code CLI zakończył się kodem {kod}: {skroc(bledy, 300)}")
+                KM.zapamietaj(konto, None, konfig)
+                wykonano = True
+                break
+            if not wykonano:
+                raise RuntimeError("żadne konto modelu nie odpowiada (" + "; ".join(wstrzymane) + ")")
+            if not przebieg.skrzynka_niepusta():
+                przebieg.zapisz(koniec=teraz())
+                time.sleep(0.7)  # wiadomość dopisana tuż przed końcem nie ginie: pętla sprawdza skrzynkę jeszcze raz
+        # Tura zakończona; kolejna wiadomość wznawia sesję Code CLI (`agent_wiadomosc` uruchamia nowy proces w tle).
+        return 0
+    except Exception as blad:  # noqa: BLE001 - każdy błąd kończy agenta stanem „błąd” z przyczyną
+        przebieg.zapisz(stan="blad", blad=skroc(f"{blad.__class__.__name__}: {blad}", 500), koniec=teraz())
+        dziennik(przebieg.dane, zdarzenie="blad", blad=skroc(str(blad), 300))
+        return 1
+
+
+# --- wejście z wiersza poleceń (hook, diagnostyka) --------------------------------------------------------------------
+
+def main(argv: list[str]) -> int:
+    if len(argv) >= 3 and argv[1] == "runner":
+        return runner(argv[2])
+    polecenia = {"lista": lambda s, *a: lista_tekst(s),
+                 "podglad": lambda s, nr, *a: podglad_tekst(s, int(nr)),
+                 "napisz": lambda s, nr, *a: opis_agenta(wiadomosc(s, int(nr), " ".join(a)), False),
+                 "zatrzymaj": lambda s, nr, *a: opis_agenta(zatrzymaj(s, int(nr)), False),
+                 "wynik": lambda s, nr, *a: opis_agenta(wynik(s, int(nr), 0))}
+    if len(argv) < 3 or argv[1] not in polecenia:
+        print("Użycie: agenci_w_tle.py runner <katalog> | lista|podglad|napisz|zatrzymaj|wynik <sesja> [nr [treść]]", file=sys.stderr)
+        return 2
+    try:
+        print(polecenia[argv[1]](*argv[2:]))
+    except BladAgenta as blad:
+        print(blad, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

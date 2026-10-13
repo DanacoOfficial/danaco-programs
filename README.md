@@ -50,6 +50,8 @@ Claude Code kont `admin` i `agent` na obu serwerach; miejsca Code CLI (`danaco-c
 | `README.md` | ten opis | admin | tak |
 | `danaco-programs.py` | serwer MCP programów i maszyn | admin | tak |
 | `assignment.py` | wczytanie i ocena przydziału programów oraz normalizacja nazw kategorii (moduł serwera) | admin | tak |
+| `danaco-agents.py` | serwer MCP `danaco-agents` (F2.1): narzędzia `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj` — podagenci jako osobne procesy Code CLI w tle; wpis w `servers.tsv` (`serwery.tsv` to dowiązanie do niego): miejsca Code CLI i rejestracja w zakresie user kont `admin` i `agent` (`danaco-mcp-deploy`) | admin | tak |
+| `agenci_w_tle.py` | logika agentów w tle: stan w `danaco-cache/accounts/<konto>/agenci-w-tle/`, proces w tle (`runner`), wybór konta modelu (`danaco-model-accounts pick --exclude`), wiadomości, wznowienie, widoki dla poleceń `/agent-lista`, `/agent-podglad`, `/agent-napisz` i powiadomień hooka | admin | tak |
 | `servers.tsv` | serwery MCP rejestrowane na kontach: nazwa i program w repozytorium | admin | tak |
 | `deploy/` | rejestracja serwerów MCP na kontach i jej kontrola | admin | tak |
 | `tests/` | testy serwera (`test_server.py`, JSON-RPC po stdio) i skryptu rejestracji (`test_deploy.sh`) | admin | tak |
