@@ -18,7 +18,7 @@ zgłasza zmieniony klucz hosta, gdy trzeba wygenerować klucz wdrożeniowy albo 
 Konfiguracja konta (`~/.ssh/config`) zawiera aliasy `danaco-nexus`, `danaco-server`,
 `danaco-system`, `danaco-web`, `danaco-data` (użytkownik `admin`, port 22, klucz techniczny
 `~/.ssh/serwery_ed25519`) oraz `komputer` — komputer właściciela przez
-`ProxyCommand /usr/local/sbin/danaco-komputer-droga %h %p`. Systemowo obowiązuje
+`ProxyCommand /usr/local/sbin/danaco-pc-route %h %p`. Systemowo obowiązuje
 `StrictHostKeyChecking accept-new` (nowy host dopisany, zmieniony klucz — odmowa) i
 `HashKnownHosts yes` (w `known_hosts` są skróty, nie nazwy; szukaj `ssh-keygen -F host`).
 Sprawdzone 10.10.2026: `ssh -o BatchMode=yes -o ConnectTimeout=5 danaco-server hostname` zwraca

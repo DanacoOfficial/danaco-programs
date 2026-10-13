@@ -22,7 +22,7 @@ i `ansible`, więc opcje i diagnoza z tego pliku dotyczą ich wszystkich.
 |---|---|
 | polecenie | `ssh` → `/danaco-nexus/danaco-programs/bin/ssh` |
 | wersja | OpenSSH_10.2p1 Ubuntu-2ubuntu3.6, OpenSSL 3.5.5 |
-| aliasy kont admin i agent | `danaco-server`, `danaco-system`, `danaco-web`, `danaco-data` (użytkownik `admin`, klucz `~/.ssh/serwery_ed25519`), `komputer` (komputer właściciela, `ProxyCommand danaco-komputer-droga`) |
+| aliasy kont admin i agent | `danaco-server`, `danaco-system`, `danaco-web`, `danaco-data` (użytkownik `admin`, klucz `~/.ssh/serwery_ed25519`), `komputer` (komputer właściciela, `ProxyCommand danaco-pc-route`) |
 | zaufanie hostom | `StrictHostKeyChecking accept-new`, `HashKnownHosts yes` |
 | kod wyjścia | kod polecenia zdalnego; **255** to błąd samego SSH (sieć, klucz, host) |
 | serwer do prób | `scripts/sshd-proba.sh start` — jednorazowy `sshd` bez roota na 127.0.0.1 z aliasem `proba` |
