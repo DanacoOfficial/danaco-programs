@@ -44,7 +44,7 @@ class SerwerMcpTests(unittest.TestCase):
         konfig = A.konfiguracja()
         for typ, wzorzec in konfig["miejsca"].items():
             for konto in konfig["konta"]:
-                miejsce = wzorzec.format(konto=konto)
+                miejsce = wzorzec.format(konto=konfig.get("przyrostki_miejsc", {}).get(konto, konto))
                 katalog = KORZEN / "danaco-code-cli-config" / "danaco-official-config" / miejsce.split("/", 1)[1]
                 self.assertTrue((katalog / "miejsce.json").is_file(), miejsce)
                 narzedzia = json.loads((katalog / "narzedzia.json").read_text(encoding="utf-8"))

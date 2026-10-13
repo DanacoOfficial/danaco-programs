@@ -8,7 +8,7 @@ Moduł jest wspólny dla trzech użytkowników:
   i powiadomienie agenta głównego o zakończonej pracy podagenta (`powiadomienia`).
 
 Konto systemowe procesu podagenta to konto sesji, która go zleciła (proces potomny serwera MCP); do F3.1b jest to `admin`
-albo `agent`, po zmianie nazw `danaco-agent`. Miejsce podagenta wybiera typ i konto z `hooks/work-mode/agenci.json`.
+albo `danaco-agent` (dawniej `agent`; miejsca podagentów zachowują przyrostek `agent` z `przyrostki_miejsc`). Miejsce podagenta wybiera typ i konto z `hooks/work-mode/agenci.json`.
 
 Stan leży w `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/<sesja>/<nr>/` (0700, jedyny pisarz `agent.json` to proces w tle):
   agent.json     stan, konto modelu, identyfikator sesji Code CLI, ostatni krok, wynik
@@ -214,7 +214,8 @@ def miejsce_dla(konfig: dict, typ: str) -> str:
         raise BladAgenta(f"Konto {konto} nie ma miejsc podagentów (obsługiwane: {', '.join(konfig['konta'])}).")
     if typ not in konfig["miejsca"]:
         raise BladAgenta(f"Nieznany typ podagenta {typ!r}; dostępne: {', '.join(sorted(konfig['miejsca']))}.")
-    return konfig["miejsca"][typ].format(konto=konto)
+    # Nazwy miejsc mają przyrostek (admin, agent), który nie musi być nazwą konta systemowego (danaco-agent → agent).
+    return konfig["miejsca"][typ].format(konto=konfig.get("przyrostki_miejsc", {}).get(konto, konto))
 
 
 def uruchom_runner(katalog: str) -> int:
