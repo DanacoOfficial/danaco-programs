@@ -1,12 +1,16 @@
 // skill: penpot-mcp | danaco-id: danaco-id-0589 | plik: scripts/przegladarka-penpot.js
-// Bezokienkowa przeglądarka: loguje się, instaluje wtyczkę MCP i po połączeniu zapisuje plik "gotowe", potem czeka na krok.js (kod z argumentami p, c).
-// Użycie: NODE_PATH=<moduły globalne> node przegladarka-penpot.js ADRES TEAM FILE PAGE EMAIL HASLO
+// Przeglądarka bez okna: wtyczka MCP, plik "gotowe", potem kolejne krok.js (argumenty p, c).
+// Użycie: node przegladarka-penpot.js ADRES TEAM FILE PAGE EMAIL HASLO
 const { chromium } = require('playwright');
 const fs = require('fs');
 const [, , adres, team, plik, strona, email, haslo] = process.argv;
 const ramkaWtyczki = p => p.frames().find(f => f.url().startsWith('http://localhost:4400'));
 (async () => {
-  const b = await chromium.launch();
+  // Domyślna obsługa SIGTERM w Playwright zamyka tylko przeglądarkę, a pętla poniżej trzymałaby proces przy życiu.
+  const b = await chromium.launch({ handleSIGTERM: false, handleSIGINT: false });
+  const zakoncz = () => b.close().finally(() => process.exit(0));
+  process.on('SIGTERM', zakoncz);
+  process.on('SIGINT', zakoncz);
   const c = await b.newContext({ viewport: { width: 1600, height: 900 } });
   const p = await c.newPage();
   p.on('console', m => fs.appendFileSync('przegladarka.log', `${m.type()} ${m.text().slice(0, 200)}\n`));
