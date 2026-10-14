@@ -5,6 +5,7 @@
 !/README.md
 !/katalog/
 !/bin/
+!/.gitleaksignore
 
 # Pliki generowane przez katalog/zbuduj_indeks.py
 /katalog/INDEKS.md
