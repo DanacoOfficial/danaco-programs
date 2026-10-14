@@ -493,13 +493,47 @@ def powiadomienia(sesja: str) -> str:
             with open(znacznik, "w", encoding="utf-8") as plik:
                 plik.write(teraz())
             tresc = bez_podpisu(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
-            czesci.append(f"Podagent #{nr} ({dane['typ']}, {NAZWY_STANOW.get(dane['stan'], dane['stan'])}) zakończył turę. "
-                          f"Wynik: {skroc(tresc, int(konfig['dlugosc_powiadomienia']))} "
-                          f"(całość: agent_wynik nr {nr}; dalsze zlecenie: agent_wiadomosc nr {nr}).")
+            # Jeden wiersz do kontekstu agenta głównego: pierwsze zdanie wyniku; całość przez agent_wynik (plik z pełnym wynikiem).
+            stan = "" if dane["stan"] in ("gotowy", "zakonczony") else f" ({NAZWY_STANOW.get(dane['stan'], dane['stan'])})"
+            czesci.append(f"Podagent #{nr} ({dane['typ']}) zakończył{stan}: {pierwsze_zdanie(tresc, POWIADOMIENIE_MAKS)}; "
+                          f"wynik: agent_wynik nr {nr}")
     return "\n".join(czesci)
 
 
-def opis_agenta(dane: dict, z_wynikiem: bool = True) -> str:
+#: Limity skróconego wyniku (agent_wynik bez `pelny`) i jednowierszowego powiadomienia.
+POWIADOMIENIE_MAKS = 160
+WYNIK_MAKS_WIERSZY = 40
+WYNIK_MAKS_ZNAKOW = 4000
+
+
+def pierwsze_zdanie(tekst, limit: int) -> str:
+    """Pierwsze zdanie pierwszego niepustego wiersza (bez znaczników Markdown na początku), najwyżej `limit` znaków."""
+    wiersz = next((w.strip().lstrip("#*-> `").strip() for w in str(tekst or "").splitlines() if w.strip().lstrip("#*-> `").strip()), "")
+    zdanie = re.split(r"(?<=[.!?])\s", wiersz, maxsplit=1)[0]
+    return skroc(zdanie, limit)
+
+
+def skroc_wynik(tekst: str) -> tuple[str, bool]:
+    """Wynik skrócony do WYNIK_MAKS_WIERSZY wierszy i WYNIK_MAKS_ZNAKOW znaków (początek); drugi element: czy skrócono."""
+    wiersze = tekst.splitlines()
+    skrocony = "\n".join(wiersze[:WYNIK_MAKS_WIERSZY])
+    if len(skrocony) > WYNIK_MAKS_ZNAKOW:
+        skrocony = skrocony[:WYNIK_MAKS_ZNAKOW]
+    return skrocony, skrocony != tekst.rstrip("\n")
+
+
+def plik_wyniku(dane: dict, tresc: str) -> str:
+    """Zapisuje pełny wynik podagenta do pliku w katalogu agenta (0600) i zwraca jego ścieżkę."""
+    sciezka = os.path.join(katalog_agenta(dane["sesja"], dane["nr"]), "wynik.txt")
+    tymczasowy = f"{sciezka}.{os.getpid()}.nowy"
+    with open(tymczasowy, "w", encoding="utf-8") as plik:
+        plik.write(tresc)
+    os.chmod(tymczasowy, 0o600)
+    os.replace(tymczasowy, sciezka)
+    return sciezka
+
+
+def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False) -> str:
     wiersze = [f"Podagent #{dane['nr']} ({dane['typ']}): {NAZWY_STANOW.get(dane['stan'], dane['stan'])}",
                f"konto systemowe: {dane.get('konto_systemowe')} (uid {dane.get('uid')}), konto modelu: {dane.get('konto_modelu') or '-'}"
                f" (sesja zlecająca: {dane.get('konto_modelu_sesji') or 'nieznane'}), model: {dane.get('model')}",
@@ -508,7 +542,16 @@ def opis_agenta(dane: dict, z_wynikiem: bool = True) -> str:
     if dane.get("blad"):
         wiersze.append(f"błąd: {bez_podpisu(dane['blad'])}")
     if z_wynikiem and dane.get("wynik"):
-        wiersze += ["", "Wynik:", bez_podpisu(dane["wynik"])]
+        tresc = bez_podpisu(dane["wynik"])
+        if pelny:
+            wiersze += ["", "Wynik:", tresc]
+        else:
+            skrocony, ucieto = skroc_wynik(tresc)
+            wiersze += ["", "Wynik" + (f" (skrócony do {WYNIK_MAKS_WIERSZY} wierszy / {WYNIK_MAKS_ZNAKOW} znaków)" if ucieto else "") + ":", skrocony]
+            try:
+                wiersze.append(f"Pełny wynik w pliku: {plik_wyniku(dane, tresc)}" + (" (albo agent_wynik z pelny=true)." if ucieto else "."))
+            except (OSError, KeyError):
+                wiersze.append("Pełny wynik: agent_wynik z pelny=true.")
     elif dane["stan"] in STANY_PRACY:
         wiersze.append("Praca trwa; wynik: agent_wynik z czekaj_s albo powiadomienie przy najbliższym kroku.")
     return "\n".join(wiersze)

@@ -51,7 +51,8 @@ def tool_uruchom(arg: dict) -> str:
 
 
 def tool_wynik(arg: dict) -> str:
-    return A.opis_agenta(A.wynik(sesja(), int(arg["nr"]), min(float(arg.get("czekaj_s") or 0), 1800)))
+    return A.opis_agenta(A.wynik(sesja(), int(arg["nr"]), min(float(arg.get("czekaj_s") or 0), 1800)), True,
+                         arg.get("pelny") is True)
 
 
 def tool_wiadomosc(arg: dict) -> str:
@@ -80,8 +81,10 @@ TOOLS = {
                               "katalog": {"type": "string", "description": "Katalog roboczy podagenta (domyślnie katalog tej sesji)"}},
                              ["zadanie"])),
     "agent_wynik": (tool_wynik,
-                    "Stan i wynik podagenta. Z czekaj_s czeka do tylu sekund (maks. 1800) na koniec bieżącej tury; bez niej odpowiada od razu.",
-                    schema({"nr": NR, "czekaj_s": {"type": "integer", "description": "Ile sekund czekać na wynik (domyślnie 0)"}}, ["nr"])),
+                    "Stan i wynik podagenta, skrócony do 40 wierszy / 4000 znaków, ze ścieżką pliku z pełnym wynikiem (pelny=true zwraca całość). "
+                    "Z czekaj_s czeka do tylu sekund (maks. 1800) na koniec bieżącej tury; bez niej odpowiada od razu.",
+                    schema({"nr": NR, "czekaj_s": {"type": "integer", "description": "Ile sekund czekać na wynik (domyślnie 0)"},
+                            "pelny": {"type": "boolean", "description": "Zwróć cały wynik (domyślnie skrócony, pełny w pliku)"}}, ["nr"])),
     "agent_wiadomosc": (tool_wiadomosc,
                         "Wiadomość do podagenta: do działającego trafia przy jego najbliższym kroku, zakończonego wznawia (--resume tej samej "
                         "sesji, na koncie modelu z największym zapasem).",
