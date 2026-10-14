@@ -174,7 +174,7 @@ class PoleceniaIZakazyTests(unittest.TestCase):
         for narzedzie in ("Agent", "mcp__danaco-agents__agent_uruchom", "mcp__danaco-agents__agent_wiadomosc"):
             self.assertTrue(R.blokada_drugiego_poziomu(narzedzie, {}, None), narzedzie)
             self.assertTrue(R.blokada_podagentow_narzedzie(narzedzie), narzedzie)
-        for polecenie in ("claude -p 'zrób'", "/danaco-server/danaco-services/code-cli/bin/claude-produkcja --resume x",
+        for polecenie in ("claude -p 'zrób'", "/danaco-server/danaco-services/code-cli/bin/danaco-official-engine-production --resume x",
                           "danaco-code-cli uruchom danaco-official/podagent-ogolny-admin"):
             self.assertTrue(R.blokada_drugiego_poziomu("Bash", {"command": polecenie}, polecenie), polecenie)
         self.assertIsNone(R.blokada_podagentow_narzedzie("mcp__danaco-agents__agent_wynik"))
