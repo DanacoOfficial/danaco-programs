@@ -69,10 +69,10 @@ class ServerTests(unittest.TestCase):
             ("command" if new else "polecenie"): "danaco-vm" if new else "danaco-vm",
             "skill_ogolny": "vm-common" if new else "maszyny-wirtualne",
             "kolejka": ["nexus", "admin"],
-            "grupy": {"design-studio" if new else "studio-projektowe": ["design-studio-3d" if new else "studio-projektowe-3d"]},
+            "grupy": {"design-studio": ["design-studio-3d"]},
             ("vms" if new else "maszyny"): {
                 "linux": {"system": "Debian 13", "gniazda": 2, "skill": "vm-linux" if new else "maszyna-linux", "opis": "Linux."},
-                "design-studio-3d" if new else "studio-projektowe-3d": {
+                "design-studio-3d": {
                     "system": "Sandbox", "gniazda": 2, "profile": ["3d"], "skill": "vm-linux" if new else "maszyna-linux",
                     "opis": "Studio."}}})
 
@@ -174,9 +174,9 @@ class ServerTests(unittest.TestCase):
         self.assertIn("kod wyjścia 0", self.text(r[3]))
         self.assertEqual((old_results / "stare.txt").read_text(encoding="utf-8").strip(), "stare")
 
-    def test_vm_new_and_old_zone_names(self):
+    def test_vm_new_and_old_parameter_names(self):
         r = self.session([("vm", {"pool": "linux"}), ("maszyna", {"strefa": "linux"}),
-                          ("vm", {"pool": "design-studio"}), ("vm", {"zone": "studio-projektowe"}),
+                          ("vm", {"pool": "design-studio"}), ("vm", {"zone": "design-studio"}),
                           ("vm", {"zone": "nie-ma"}), ("vms", {}), ("maszyny", {})])
         self.assertIn("Maszyna linux — Debian 13", self.text(r[2]))
         self.assertIn("Treść ", self.text(r[2]))

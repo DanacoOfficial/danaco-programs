@@ -73,13 +73,8 @@ ASSIGNMENT = assignment.from_environment()
 # Dawne nazwy poleceń, skilli i stref -> obecne (i odwrotnie). Wpis katalogu `aliases.json` ma pierwszeństwo; ta tabela
 # pozwala `describe` i `vm` przyjąć dawną nazwę, zanim katalog zostanie przemianowany (ten sam zestaw ma hook obowiązku opisu).
 EQUIVALENT_NAMES = (
-    ("design-studio", "studio-projektowe"),
-    ("design-studio-graphics", "studio-projektowe-grafika"),
-    ("design-studio-3d", "studio-projektowe-3d"),
-    ("design-studio-video", "studio-projektowe-film"),
     ("vm-windows", "maszyna-windows"),
     ("vm-linux", "maszyna-linux"),
-    ("vm-design-studio", "maszyna-studio-projektowe"),
     ("vm-common", "maszyny-wirtualne"),
     ("danaco-vm", "danaco-vm"),
     ("danaco-release-check", "danaco-bramka-wydania"),
@@ -767,7 +762,7 @@ TOOLS = {
         "dzial": {"type": "string", "description": "Nazwa kategorii z `dzialy`"}}, ["dzial"])),
     "maszyny": (tool_vms, alias_text("vms") + VMS_TEXT, schema({})),
     "maszyna": (tool_vm, alias_text("vm") + VM_TEXT, schema({
-        "strefa": {"type": "string", "description": "Strefa z wykazu maszyn (np. windows, android, linux) albo wspólna nazwa stref (studio-projektowe)"},
+        "strefa": {"type": "string", "description": "Strefa z wykazu maszyn (np. windows, android, linux) albo wspólna nazwa stref (design-studio)"},
         "pelny": {"type": "boolean", "description": "Dołącz skill maszyny (domyślnie tak; false = sam wykaz)"}}, ["strefa"])),
 }
 
