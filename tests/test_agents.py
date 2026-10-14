@@ -263,22 +263,22 @@ class StartyNarazTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.zegar = ZegarProbny()
         self.stare = (A.baza, A.konto_systemowe, A.blokady_dla_podagenta, A.czekaj_na_konto, A.uruchom_runner, A.time, S.time,
-                      os.environ.get("DANACO_PRACA_STAN"))
+                      os.environ.get("DANACO_WORK_STATE"))
         A.baza = lambda konto=None: os.path.join(self.tmp.name, "agenci")
         A.konto_systemowe = lambda: "admin"
         A.blokady_dla_podagenta = lambda sesja: ("sleep", "test")
         A.czekaj_na_konto = lambda sesja, nr, limit: A.wczytaj(sesja, nr)
         A.uruchom_runner = lambda katalog: os.getpid()
         A.time = S.time = self.zegar
-        os.environ["DANACO_PRACA_STAN"] = os.path.join(self.tmp.name, "stan")
+        os.environ["DANACO_WORK_STATE"] = os.path.join(self.tmp.name, "stan")
         self.magazyn = S.Magazyn()
 
     def tearDown(self) -> None:
         (A.baza, A.konto_systemowe, A.blokady_dla_podagenta, A.czekaj_na_konto, A.uruchom_runner, A.time, S.time, stan) = self.stare
         if stan is None:
-            os.environ.pop("DANACO_PRACA_STAN", None)
+            os.environ.pop("DANACO_WORK_STATE", None)
         else:
-            os.environ["DANACO_PRACA_STAN"] = stan
+            os.environ["DANACO_WORK_STATE"] = stan
         self.tmp.cleanup()
 
     def start(self, sesja: str = "sn1") -> dict:
