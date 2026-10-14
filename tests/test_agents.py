@@ -359,6 +359,168 @@ class StanAgentowTests(unittest.TestCase):
         self.assertTrue(A.czeka_wiadomosc("s7", 1))
 
 
+class WybudzenieTests(unittest.TestCase):
+    """Czuwanie (hook Stop z asyncRewake) budzi bezczynną sesję główną zdarzeniem podagenta: koniec tury, błąd, prośba."""
+
+    SZYBKO = {"okres_s": 0.05, "zbieranie_s": 0.2, "odstep_s": 0.6}
+    ZMIENNE = ("DANACO_SUBAGENT", "DANACO_PARENT_SESSION", "DANACO_SUBAGENT_NUMBER")
+
+    agent = StanAgentowTests.agent
+
+    def setUp(self) -> None:
+        StanAgentowTests.setUp(self)
+        self.wpisy_dziennika: list[tuple] = []
+        self.stary_dziennik = A.dziennik_hooka
+        A.dziennik_hooka = lambda *a: self.wpisy_dziennika.append(a)
+        self.stare_env = {k: os.environ.get(k) for k in self.ZMIENNE}
+        for k in self.ZMIENNE:
+            os.environ.pop(k, None)
+
+    def tearDown(self) -> None:
+        for k, v in self.stare_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        A.dziennik_hooka = self.stary_dziennik
+        StanAgentowTests.tearDown(self)
+
+    def czuwaj_w_tle(self, sesja: str, **opcje):
+        """Czuwanie w wątku; zwraca (wątek, wynik: dict z polami tekst i czas zakończenia)."""
+        import threading
+        wynik: dict = {}
+
+        def praca() -> None:
+            wynik["tekst"] = A.czuwaj(sesja, **{**self.SZYBKO, **opcje})
+            wynik["czas"] = time.time()
+        watek = threading.Thread(target=praca, daemon=True)
+        watek.start()
+        return watek, wynik
+
+    def koniec_tury(self, sesja: str, nr: int, **pola) -> float:
+        katalog = A.katalog_agenta(sesja, nr)
+        dane = A.czytaj_json(os.path.join(katalog, "agent.json"))
+        chwila = time.time()
+        dane.update({"stan": "gotowy", "wynik": "Zrobione.", "koniec_tury_ts": chwila, **pola})
+        A.zapisz_json(os.path.join(katalog, "agent.json"), dane)
+        return chwila
+
+    def test_koniec_tury_budzi_sesje_w_ciagu_sekundy_i_raz(self) -> None:
+        self.agent("w1", 1)
+        watek, wynik = self.czuwaj_w_tle("w1")
+        time.sleep(0.3)
+        self.assertTrue(watek.is_alive(), "czuwanie nie może budzić, gdy agent pracuje")
+        chwila = self.koniec_tury("w1", 1)
+        watek.join(5)
+        self.assertEqual(wynik["tekst"], "[danaco-agent] #1 opis zadania zakończył — odbierz agent_wynik 1")
+        self.assertLess(wynik["czas"] - chwila, 1.0)
+        self.assertEqual(A.powiadomienia("w1"), "", "zdarzenie dostarczone przez wybudzenie nie wraca przy kroku")
+        self.assertEqual(self.wpisy_dziennika[0][1], "agenci-wybudzenie")
+
+    def test_kilku_agentow_naraz_to_jedno_wybudzenie(self) -> None:
+        for nr in (1, 2, 3):
+            self.agent("w2", nr, opis=f"zadanie {nr}")
+        watek, wynik = self.czuwaj_w_tle("w2")
+        time.sleep(0.2)
+        for nr in (1, 2, 3):
+            self.koniec_tury("w2", nr, **({"stan": "blad", "blad": "padł"} if nr == 2 else {}))
+            time.sleep(0.05)
+        watek.join(5)
+        self.assertEqual(wynik["tekst"].splitlines(), [
+            "[danaco-agent] #1 zadanie 1 zakończył — odbierz agent_wynik 1",
+            "[danaco-agent] #2 zadanie 2 zakończył z błędem — odbierz agent_wynik 2",
+            "[danaco-agent] #3 zadanie 3 zakończył — odbierz agent_wynik 3"])
+
+    def test_odstep_miedzy_wybudzeniami_i_brak_petli(self) -> None:
+        self.agent("w3", 1)
+        self.agent("w3", 2)
+        self.koniec_tury("w3", 1)
+        pierwsze = time.time()
+        self.assertIn("#1", A.czuwaj("w3", **self.SZYBKO))
+        # Wybudzona tura kończy się (Stop) i uruchamia nowe czuwanie: bez nowych zdarzeń nie budzi (brak pętli).
+        koniec = time.time() + 0.8
+        self.assertEqual(A.czuwaj("w3", zyje=lambda: time.time() < koniec, **self.SZYBKO), "")
+        # Nowe zdarzenie tuż po wybudzeniu czeka na odstęp od poprzedniego wybudzenia.
+        self.koniec_tury("w3", 2)
+        drugie = A.czuwaj("w3", **{**self.SZYBKO, "odstep_s": 2.0})
+        self.assertIn("#2", drugie)
+        self.assertGreaterEqual(time.time() - pierwsze, 2.0)
+
+    def test_hook_przy_kroku_i_czuwanie_nie_dubluja(self) -> None:
+        self.agent("w4", 1, stan="gotowy", wynik="Gotowe.")
+        self.assertIn("Podagent #1", A.powiadomienia("w4"))
+        koniec = time.time() + 0.6
+        self.assertEqual(A.czuwaj("w4", zyje=lambda: time.time() < koniec, **self.SZYBKO), "")
+
+    def test_jedno_czuwanie_na_sesje_i_sesja_bez_agentow(self) -> None:
+        self.agent("w5", 1)
+        watek, wynik = self.czuwaj_w_tle("w5")
+        time.sleep(0.2)
+        start = time.time()
+        self.assertEqual(A.czuwaj("w5", **self.SZYBKO), "")
+        self.assertLess(time.time() - start, 1.5)
+        self.assertEqual(A.czuwaj("bez-agentow", **self.SZYBKO), "")
+        self.koniec_tury("w5", 1)
+        watek.join(5)
+        self.assertIn("#1", wynik["tekst"])
+
+    def test_koniec_klienta_konczy_czuwanie_bez_wybudzenia(self) -> None:
+        self.agent("w6", 1)
+        zyje = {"tak": True}
+        watek, wynik = self.czuwaj_w_tle("w6", zyje=lambda: zyje["tak"])
+        time.sleep(0.2)
+        zyje["tak"] = False
+        watek.join(2)
+        self.assertEqual(wynik["tekst"], "")
+
+    def test_prosba_podagenta_budzi_i_widac_ja_w_wyniku(self) -> None:
+        self.agent("w7", 4, opis="migracja bazy")
+        with self.assertRaisesRegex(A.BladAgenta, "tylko dla podagenta"):
+            A.zglos("czy mogę?")
+        os.environ.update(DANACO_SUBAGENT="1", DANACO_PARENT_SESSION="w7", DANACO_SUBAGENT_NUMBER="4")
+        self.assertIn("przekazane", A.zglos("Potrzebuję decyzji: kasować starą tabelę?"))
+        tekst = A.czuwaj("w7", **self.SZYBKO)
+        self.assertEqual(tekst, "[danaco-agent] #4 migracja bazy potrzebuje: Potrzebuję decyzji: kasować starą tabelę? "
+                                "— odpowiedz agent_wiadomosc 4")
+        self.assertEqual(A.powiadomienia("w7"), "")
+        self.assertIn("prośba do agenta głównego", A.opis_agenta(A.wczytaj("w7", 4)))
+        A.zglos("druga sprawa")
+        self.assertIn("potrzebuje decyzji: druga sprawa; odpowiedź: agent_wiadomosc nr 4", A.powiadomienia("w7"))
+
+    def test_hook_czuwania_kod_2_i_podagent_bez_czuwania(self) -> None:
+        import contextlib
+        import io
+        self.agent("w8", 1, stan="gotowy", wynik="Gotowe.")
+        stare = A.czuwaj
+        A.czuwaj = lambda sesja, zyje=None, **_: stare(sesja, zyje=zyje or (lambda: True), **self.SZYBKO)
+        try:
+            bledy = io.StringIO()
+            with contextlib.redirect_stderr(bledy):
+                kod = H.obsluz_czuwanie({"session_id": "w8"}, klient=os.getpid())
+            self.assertEqual(kod, H.KOD_WYBUDZENIA)
+            self.assertIn("[danaco-agent] #1", bledy.getvalue())
+            os.environ["DANACO_SUBAGENT"] = "1"
+            self.assertEqual(H.obsluz_czuwanie({"session_id": "w8"}, klient=os.getpid()), 0)
+        finally:
+            A.czuwaj = stare
+
+    def test_klient_zyje_po_czasie_startu(self) -> None:
+        self.assertTrue(H._klient_zyje(os.getpid())())
+        self.assertFalse(H._klient_zyje(2 ** 22 + 7)())
+
+    def test_klient_wsadowy_bez_strumienia_nie_czuwa(self) -> None:
+        self.assertFalse(H.klient_wsadowy(os.getpid()))
+        skrypt = "import sys, time; sys.stdin.read()"
+        for argumenty, oczekiwane in ((["-p", "x"], True), (["-p", "--input-format", "stream-json"], False),
+                                      (["--print", "--input-format=stream-json"], False), (["--resume", "x"], False)):
+            proces = subprocess.Popen([sys.executable, "-c", skrypt, *argumenty], stdin=subprocess.PIPE)
+            try:
+                time.sleep(0.1)
+                self.assertEqual(H.klient_wsadowy(proces.pid), oczekiwane, argumenty)
+            finally:
+                proces.communicate(b"")
+
+
 class PoleceniaIZakazyTests(unittest.TestCase):
     def test_polecenia_agentow_w_tle(self) -> None:
         pary, reszta = P.rozpoznaj("/agent-napisz 2 popraw plik")

@@ -24,7 +24,7 @@ TOOL_THREADS: list[threading.Thread] = []
 INSTRUCTIONS = (
     "Narzędzia uruchamiają podagentów jako osobne procesy Code CLI na koncie tej sesji, na koncie modelu z największym zapasem "
     "(innym niż konto sesji). Podagent nie widzi rozmowy: w zadaniu podaj pełny zakres, zakazy i oczekiwany wynik. Praca idzie w "
-    "tle; po jej zakończeniu dostaniesz wiadomość przy najbliższym narzędziu, a wynik odbierzesz przez agent_wynik. Danaco "
+    "tle; gdy podagent zakończy turę, zawiedzie albo poprosi o decyzję, bezczynna sesja zostanie wybudzona zdarzeniem systemowym „[danaco-agent] #N … — odbierz agent_wynik N” (w trakcie tury przyjdzie ono przy najbliższym narzędziu); to nie jest wiadomość Danaco Official. Wynik odbierzesz przez agent_wynik, decyzję prześlesz przez agent_wiadomosc. Danaco "
     "Official widzi podagentów poleceniem /agent-lista, ich przebieg poleceniem /agent-podglad i może do nich pisać "
     "(/agent-napisz). Podagent nie uruchamia kolejnych agentów."
 )

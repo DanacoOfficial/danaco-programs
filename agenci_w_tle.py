@@ -15,6 +15,8 @@ Stan leży w `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/<sesja>/<nr>/
   przebieg.jsonl surowy strumień stream-json procesu (źródło `/agent-podglad`)
   skrzynka/      wiadomości do agenta (`NNNN.json`; odebrane dostają przyrostek `.odebrane`)
   zatrzymaj      znacznik zatrzymania; powiadomiono — znacznik, że agent główny dostał wiadomość o zakończeniu
+  prosby/        prośby podagenta do agenta głównego (`NNNN.json`; dostarczone dostają przyrostek `.dostarczone`)
+W katalogu sesji: `.czuwanie` (blokada jedynego czuwania sesji) i `.ostatnie-wybudzenie` (czas ostatniego wybudzenia).
 Dziennik uruchomień (bez tokenów): `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/dziennik.jsonl`.
 """
 
@@ -643,7 +645,8 @@ Serwer MCP `danaco-agents`, proces w tle podagenta (`agenci_w_tle.py runner`), h
 | `README.md` | ten opis | serwer MCP `danaco-agents` | tak |
 | `dziennik.jsonl` | dziennik uruchomień: czas, sesja, numer, typ, konto systemowe, konto modelu, konto modelu sesji, wznowienie, pid (bez tokenów) | proces w tle | tak |
 | `profil-cli/` | wspólny katalog konfiguracji Code CLI podagentów (transkrypty sesji do `--resume`) | proces w tle | tak |
-| `<sesja>/<nr>/` | `agent.json` (stan), `przebieg.jsonl` (strumień), `skrzynka/` (wiadomości), `runner.log`, `stderr.log`, znaczniki `zatrzymaj` i `powiadomiono` | serwer MCP, proces w tle | nie |
+| `<sesja>/<nr>/` | `agent.json` (stan), `przebieg.jsonl` (strumień), `skrzynka/` (wiadomości), `prosby/` (prośby podagenta do agenta głównego), `runner.log`, `stderr.log`, znaczniki `zatrzymaj` i `powiadomiono` | serwer MCP, proces w tle, podagent (`prosby/`) | nie |
+| `<sesja>/.czuwanie`, `<sesja>/.ostatnie-wybudzenie` | blokada czuwania sesji (hook Stop z `asyncRewake`) i czas ostatniego wybudzenia (odstęp ≥ 5 s) | hook trybów pracy | nie |
 
 ## Sprzątanie
 Katalogi `<sesja>/` starsze niż 14 dni usuwa się przez `rm` (kosz); dziennik i `profil-cli/` zostają.
@@ -809,26 +812,238 @@ def podglad_tekst(sesja: str, nr: int, ile: int | None = None) -> str:
 
 
 def powiadomienia(sesja: str) -> str:
-    """Wiadomość dla agenta głównego o podagentach, którzy zakończyli pracę od ostatniego powiadomienia (każdy raz)."""
-    konfig = konfiguracja()
+    """Wiadomość dla agenta głównego o podagentach, którzy zakończyli pracę albo zgłosili prośbę od ostatniego powiadomienia
+    (każde zdarzenie raz). Hook trybów pracy podaje ją przy najbliższym kroku; to samo zdarzenie odebrane wcześniej przez
+    czuwanie (wybudzenie bezczynnej sesji, `czuwaj`) już tu nie wraca — oba kanały zajmują ten sam znacznik."""
     czesci = []
+    for z in odbierz_zdarzenia(sesja):
+        dane, nr = z["dane"], z["nr"]
+        cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
+        if z["rodzaj"] == "prosba":
+            czesci.append(f"Podagent #{nr} — {cel} — potrzebuje decyzji: {skroc(bez_podpisu(z['tekst']), PROSBA_MAKS)}; "
+                          f"odpowiedź: agent_wiadomosc nr {nr}")
+            continue
+        tresc = bez_podpisu(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
+        # Jeden wiersz do kontekstu agenta głównego: pierwsze zdanie wyniku; całość przez agent_wynik (plik z pełnym wynikiem).
+        stan = "" if dane["stan"] in ("gotowy", "zakonczony") else f" ({NAZWY_STANOW.get(dane['stan'], dane['stan'])})"
+        czesci.append(f"Podagent #{nr} — {cel} — zakończył{stan}: {pierwsze_zdanie(tresc, POWIADOMIENIE_MAKS)}; "
+                      f"wynik: agent_wynik nr {nr}")
+    return "\n".join(czesci)
+
+
+# --- zdarzenia dla agenta głównego: prośby podagentów i wybudzenie bezczynnej sesji -------------------------------------
+#
+# Zdarzenie to koniec tury podagenta (stan końcowy, pusta skrzynka) albo prośba podagenta do agenta głównego (`zglos`).
+# Dociera do agenta głównego jedną z dwóch dróg, zawsze raz (znacznik zajmowany atomowo):
+#   - przy najbliższym kroku trwającej tury: hook trybów pracy (`powiadomienia`, PreToolUse i UserPromptSubmit);
+#   - w bezczynnej sesji: czuwanie (`czuwaj`) uruchamiane przez hook Stop z `asyncRewake` — proces hooka w tle kończy się
+#     kodem 2 z jednowierszowymi komunikatami, a Code CLI dokłada je do kolejki jak <task-notification> i zaczyna nową turę
+#     (gdy tura akurat trwa, komunikat czeka do najbliższego kroku, bez przerywania).
+# Wybudzenie nie tworzy zdarzeń, więc nie wywołuje kolejnych wybudzeń; zdarzenia z ODSTEP_WYBUDZEN_S są łączone w jedno.
+
+KATALOG_PROSB = "prosby"
+PROSBA_MAKS = 300
+#: Opóźnienie zbierania (s): zdarzenia, które przyjdą tuż po pierwszym, trafiają do tego samego wybudzenia.
+ZBIERANIE_S = 1.0
+#: Najmniejszy odstęp między wybudzeniami jednej sesji (s).
+ODSTEP_WYBUDZEN_S = 5.0
+#: Okres sprawdzania stanu agentów przez czuwanie (s).
+OKRES_CZUWANIA_S = 0.5
+ZNACZNIK_WYBUDZENIA = ".ostatnie-wybudzenie"
+
+
+def zajmij_znacznik(sciezka: str) -> bool:
+    """Atomowe zajęcie znacznika (O_EXCL): prawda tylko dla jednego z równoległych odbiorców."""
+    try:
+        deskryptor = os.open(sciezka, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return False
+    with os.fdopen(deskryptor, "w", encoding="utf-8") as plik:
+        plik.write(teraz())
+    return True
+
+
+def prosby_oczekujace(katalog: str) -> list[str]:
+    """Ścieżki prośb podagenta jeszcze niedostarczonych agentowi głównemu (w kolejności zgłoszenia)."""
+    sciezka = os.path.join(katalog, KATALOG_PROSB)
+    try:
+        return [os.path.join(sciezka, n) for n in sorted(os.listdir(sciezka)) if n.endswith(".json")]
+    except OSError:
+        return []
+
+
+def konczy_ture(dane: dict, sesja: str, nr: int, katalog: str) -> bool:
+    """Czy koniec tury podagenta czeka na dostarczenie (stan końcowy, bez znacznika, bez nieodebranej wiadomości)."""
+    return (dane.get("stan") in STANY_KONCOWE and not os.path.exists(os.path.join(katalog, "powiadomiono"))
+            and not czeka_wiadomosc(sesja, nr))
+
+
+class PamiecCzuwania:
+    """Pomija ponowne czytanie `agent.json` agentów, u których od ostatniego sprawdzenia nic się nie zmieniło
+    (sesje z dziesiątkami podagentów: czuwanie sprawdza stan co OKRES_CZUWANIA_S)."""
+
+    def __init__(self) -> None:
+        self.klucze: dict[int, tuple] = {}
+
+    @staticmethod
+    def klucz(katalog: str) -> tuple:
+        wynik = []
+        for nazwa in ("agent.json", KATALOG_PROSB, "skrzynka", "powiadomiono"):
+            try:
+                info = os.stat(os.path.join(katalog, nazwa))
+                wynik.append((info.st_mtime_ns, info.st_size))
+            except OSError:
+                wynik.append(None)
+        return tuple(wynik)
+
+
+def zdarzenia_oczekujace(sesja: str, pamiec: PamiecCzuwania | None = None) -> list[dict]:
+    """Zdarzenia sesji czekające na dostarczenie, bez ich zajmowania: {"rodzaj": "koniec"|"prosba", "nr", "dane", ...}."""
+    wynik = []
     for nr in numery(sesja):
         katalog = katalog_agenta(sesja, nr)
+        klucz = PamiecCzuwania.klucz(katalog) if pamiec is not None else None
+        if pamiec is not None and pamiec.klucze.get(nr) == klucz:
+            continue
         dane = czytaj_json(os.path.join(katalog, "agent.json"))
         if not dane:
             continue
         dane = odswiez(dane, katalog)
-        znacznik = os.path.join(katalog, "powiadomiono")
-        if dane["stan"] in STANY_KONCOWE and not os.path.exists(znacznik) and dane.get("koniec") and not czeka_wiadomosc(sesja, nr):
-            with open(znacznik, "w", encoding="utf-8") as plik:
-                plik.write(teraz())
-            tresc = bez_podpisu(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
-            # Jeden wiersz do kontekstu agenta głównego: pierwsze zdanie wyniku; całość przez agent_wynik (plik z pełnym wynikiem).
-            stan = "" if dane["stan"] in ("gotowy", "zakonczony") else f" ({NAZWY_STANOW.get(dane['stan'], dane['stan'])})"
-            cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
-            czesci.append(f"Podagent #{nr} — {cel} — zakończył{stan}: {pierwsze_zdanie(tresc, POWIADOMIENIE_MAKS)}; "
-                          f"wynik: agent_wynik nr {nr}")
-    return "\n".join(czesci)
+        zdarzenia = [{"rodzaj": "prosba", "nr": nr, "dane": dane, "sciezka": s, "tekst": (czytaj_json(s) or {}).get("tekst", "")}
+                     for s in prosby_oczekujace(katalog)]
+        if konczy_ture(dane, sesja, nr, katalog):
+            zdarzenia.append({"rodzaj": "koniec", "nr": nr, "dane": dane, "sciezka": os.path.join(katalog, "powiadomiono")})
+        wynik += zdarzenia
+        # Agent bez zdarzeń i bez pracy zostaje w pamięci; pracującego sprawdza się zawsze (proces w tle mógł zginąć bez zapisu).
+        if pamiec is not None and not zdarzenia and dane.get("stan") not in STANY_PRACY:
+            pamiec.klucze[nr] = klucz
+        elif pamiec is not None:
+            pamiec.klucze.pop(nr, None)
+    return wynik
+
+
+def odbierz_zdarzenia(sesja: str) -> list[dict]:
+    """Zdarzenia sesji zajęte do dostarczenia (każde dostaje jeden odbiorca: hook przy kroku albo czuwanie)."""
+    odebrane = []
+    for z in zdarzenia_oczekujace(sesja):
+        if z["rodzaj"] == "koniec":
+            if zajmij_znacznik(z["sciezka"]):
+                odebrane.append(z)
+            continue
+        try:
+            os.rename(z["sciezka"], z["sciezka"][: -len(".json")] + ".dostarczone")
+        except OSError:  # prośbę zajął w tej chwili drugi odbiorca
+            continue
+        odebrane.append(z)
+    return odebrane
+
+
+def wiersz_wybudzenia(z: dict) -> str:
+    """Jednowierszowy komunikat wybudzenia (zdarzenie systemowe, nie wiadomość Danaco Official)."""
+    dane, nr = z["dane"], z["nr"]
+    cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
+    if z["rodzaj"] == "prosba":
+        return (f"[danaco-agent] #{nr} {cel} potrzebuje: {skroc(bez_podpisu(z['tekst']), POWIADOMIENIE_MAKS)} "
+                f"— odpowiedz agent_wiadomosc {nr}")
+    stan = {"blad": " z błędem", "zatrzymany": " (zatrzymany)"}.get(dane.get("stan"), "")
+    return f"[danaco-agent] #{nr} {cel} zakończył{stan} — odbierz agent_wynik {nr}"
+
+
+def zglos(tekst: str, sesja: str | None = None, nr: int | str | None = None) -> str:
+    """Prośba podagenta do agenta głównego („potrzebuję decyzji”): plik w `prosby/` katalogu podagenta; budzi bezczynną
+    sesję główną (czuwanie) albo trafia do niej przy najbliższym kroku. Sesję i numer daje środowisko procesu podagenta
+    (`DANACO_PARENT_SESSION`, `DANACO_SUBAGENT_NUMBER`, ustawia je proces w tle)."""
+    tekst = (tekst or "").strip()
+    sesja = sesja or os.environ.get("DANACO_PARENT_SESSION", "")
+    nr = nr or os.environ.get("DANACO_SUBAGENT_NUMBER", "")
+    if os.environ.get("DANACO_SUBAGENT") != "1" or not sesja or not str(nr).isdigit():
+        raise BladAgenta("Zgłoszenie do agenta głównego jest tylko dla podagenta w tle (brak DANACO_PARENT_SESSION "
+                         "albo DANACO_SUBAGENT_NUMBER).")
+    if not tekst:
+        raise BladAgenta("Treść zgłoszenia jest pusta.")
+    katalog = katalog_agenta(sesja, int(nr))
+    if not os.path.isfile(os.path.join(katalog, "agent.json")):
+        raise BladAgenta(f"Podagent #{nr} sesji {sesja} nie istnieje.")
+    prosby = os.path.join(katalog, KATALOG_PROSB)
+    utworz_katalog(prosby)
+    with open(os.path.join(katalog, ".blokada"), "a", encoding="utf-8") as zamek:
+        fcntl.flock(zamek, fcntl.LOCK_EX)
+        numer = len(os.listdir(prosby)) + 1
+        zapisz_json(os.path.join(prosby, f"{numer:04d}.json"), {"od": f"podagent #{nr}", "czas": teraz(), "czas_ts": time.time(),
+                                                                "tekst": skroc(tekst, 2000)})
+    return (f"Zgłoszenie #{numer} przekazane agentowi głównemu (sesja główna zostanie wybudzona). Odpowiedź przyjdzie jako "
+            "wiadomość „od agent główny”; do tego czasu pracuj dalej w zakresie zlecenia albo zakończ turę z pytaniem.")
+
+
+def czuwaj(sesja: str, zyje=lambda: True, limit_s: float = 86400.0, okres_s: float = OKRES_CZUWANIA_S,
+           zbieranie_s: float = ZBIERANIE_S, odstep_s: float = ODSTEP_WYBUDZEN_S) -> str:
+    """Czeka na zdarzenia agentów sesji i zwraca komunikat wybudzenia (pusty: nie ma czego czekać, czuwa już inny proces
+    tej sesji, sesja się zakończyła albo minął limit). Jedno czuwanie na sesję (blokada `.czuwanie`); zdarzenia z okna
+    `zbieranie_s` po pierwszym łączą się w jedno wybudzenie, a dwa wybudzenia dzieli co najmniej `odstep_s`."""
+    katalog = katalog_sesji(sesja)
+    if not os.path.isdir(katalog):
+        return ""  # sesja bez podagentów: nie ma na co czekać (agent_uruchom działa w turze, po niej Stop uruchomi czuwanie)
+    zamek = open(os.path.join(katalog, ".czuwanie"), "a", encoding="utf-8")
+    try:
+        # Czuwanie zmarłego klienta (sesja wznowiona w nowym procesie) kończy się samo w OKRES_CZUWANIA_S: krótko czekamy na
+        # zwolnienie blokady; żywe czuwanie tej sesji zostaje jedynym (nowe kończy się bez wybudzenia).
+        termin_blokady = time.time() + 4 * okres_s + 0.5
+        while True:
+            try:
+                fcntl.flock(zamek, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.time() > termin_blokady or not zyje():
+                    return ""
+                time.sleep(okres_s / 2)
+        pamiec = PamiecCzuwania()
+        znacznik = os.path.join(katalog, ZNACZNIK_WYBUDZENIA)
+        granica = time.time() + limit_s
+        while time.time() < granica and zyje():
+            if zdarzenia_oczekujace(sesja, pamiec):
+                try:
+                    ostatnie = os.stat(znacznik).st_mtime
+                except OSError:
+                    ostatnie = 0.0
+                termin = max(time.time() + zbieranie_s, ostatnie + odstep_s)
+                while time.time() < termin and zyje():
+                    time.sleep(min(okres_s, max(termin - time.time(), 0.01)))
+                if not zyje():
+                    return ""
+                zdarzenia = odbierz_zdarzenia(sesja)
+                if zdarzenia:
+                    with open(znacznik, "w", encoding="utf-8") as plik:
+                        plik.write(teraz())
+                    opoznienia = [time.time() - t for t in (czas_zdarzenia(z) for z in zdarzenia) if t]
+                    dziennik_hooka(sesja, "agenci-wybudzenie",
+                                   f"{len(zdarzenia)} zdarzeń (#" + ", #".join(str(z["nr"]) for z in zdarzenia) + ")"
+                                   + (f"; od zdarzenia {max(opoznienia):.2f} s" if opoznienia else ""))
+                    return "\n".join(wiersz_wybudzenia(z) for z in zdarzenia)
+                pamiec = PamiecCzuwania()
+            time.sleep(okres_s)
+        return ""
+    finally:
+        zamek.close()
+
+
+def ostatnia_prosba(dane: dict) -> dict | None:
+    """Ostatnia prośba podagenta do agenta głównego (dostarczona albo nie) — do komunikatów agent_wynik i agent_wiadomosc."""
+    try:
+        katalog = os.path.join(katalog_agenta(dane["sesja"], dane["nr"]), KATALOG_PROSB)
+        nazwy = sorted(n for n in os.listdir(katalog) if n.endswith((".json", ".dostarczone")))
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
+    return czytaj_json(os.path.join(katalog, nazwy[-1])) if nazwy else None
+
+
+def czas_zdarzenia(z: dict) -> float | None:
+    """Chwila zdarzenia (sekundy uniksowe): koniec tury podagenta albo zgłoszenie prośby."""
+    if z["rodzaj"] == "prosba":
+        return (czytaj_json(z["sciezka"][: -len(".json")] + ".dostarczone") or {}).get("czas_ts")
+    try:
+        return float(z["dane"].get("koniec_tury_ts") or 0) or sekundy(z["dane"].get("koniec"))
+    except (TypeError, ValueError):
+        return None
 
 
 #: Limity skróconego wyniku (agent_wynik bez `pelny`) i jednowierszowego powiadomienia.
@@ -882,6 +1097,9 @@ def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False, *, z_z
         if dane.get("worktree"):
             drzewo = dane["worktree"]
             wiersze.append(f"worktree: {drzewo['path']} (gałąź {drzewo['branch']}, od {str(drzewo['base'])[:10]})")
+    prosba = ostatnia_prosba(dane)
+    if prosba:
+        wiersze.append(f"prośba do agenta głównego ({prosba.get('czas') or '-'}): {skroc(bez_podpisu(prosba.get('tekst')), PROSBA_MAKS)}")
     if dane.get("blad"):
         wiersze.append(f"błąd: {bez_podpisu(dane['blad'])}")
     if z_wynikiem and dane.get("wynik"):
@@ -1002,6 +1220,7 @@ class Przebieg:
                     self.wynik_tury = zdarzenie
                     self.bylo_wynik = True
                     self.zapisz(wynik=str(zdarzenie.get("result") or ""), tur=int(self.dane.get("tur", 0)) + 1,
+                                koniec_tury_ts=time.time(),
                                 stan="gotowy" if not zdarzenie.get("is_error") else "blad",
                                 blad=str(zdarzenie.get("result") or "") if zdarzenie.get("is_error") else "",
                                 uzycie=zdarzenie.get("usage"), koszt_usd=zdarzenie.get("total_cost_usd"),
