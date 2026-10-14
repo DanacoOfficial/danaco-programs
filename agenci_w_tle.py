@@ -41,7 +41,11 @@ PLIK_KONFIGURACJI = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-
 sys.dont_write_bytecode = True
 if SKRYPTY_HOOKA not in sys.path:
     sys.path.insert(0, SKRYPTY_HOOKA)
+KATALOG_MODULU = os.path.dirname(os.path.realpath(__file__))
+if KATALOG_MODULU not in sys.path:  # proces w tle startuje z `python3 -I`, które nie dodaje katalogu skryptu
+    sys.path.insert(0, KATALOG_MODULU)
 
+import agent_display as D  # noqa: E402  (układ komunikatów: cel, zadanie, wiadomość, konto z limitem, liczniki)
 import model_accounts as KM  # noqa: E402  (konta modelu: pomiar zapasu, tokeny, rotacja po błędzie)
 
 STANY_KONCOWE = ("gotowy", "zakonczony", "blad", "zatrzymany")
@@ -371,8 +375,11 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
                 "tur": 0, "pid_runnera": None, "pid_procesu": None}
         zapisz_json(os.path.join(katalog, "agent.json"), dane)
         dopisz_wiadomosc(katalog, "agent główny", zadanie)
-        dane["pid_runnera"] = uruchom_runner(katalog)
-        zapisz_json(os.path.join(katalog, "agent.json"), dane)
+        pid = uruchom_runner(katalog)
+        # Proces w tle zapisuje już własny stan (konto modelu): dopisujemy tylko pid, bez nadpisywania jego pól.
+        aktualne = czytaj_json(os.path.join(katalog, "agent.json")) or dane
+        aktualne["pid_runnera"] = aktualne.get("pid_runnera") or pid
+        zapisz_json(os.path.join(katalog, "agent.json"), aktualne)
     return czekaj_na_konto(sesja, nr, 20)
 
 
@@ -481,16 +488,27 @@ def zatrzymaj(sesja: str, nr: int) -> dict:
 # --- widoki dla Danaco Official (hook) -----------------------------------------------------------------------------------
 
 def lista_tekst(sesja: str) -> str:
+    """`/agent-lista`: nagłówek z licznikami K i M, potem jeden agent = blok 3 wierszy (cel; podagent; ostatni krok), bloki rozdzielone pustym wierszem."""
     agenci = agenci_sesji(sesja)
     if not agenci:
         return "Podagenci tej sesji: brak. Zleca ich agent główny narzędziem agent_uruchom."
-    wiersze = ["Podagenci tej sesji (nr, typ, stan, konto modelu, czas, ostatni krok):"]
+    kontekst = kontekst_widoku(sesja)
+    bloki = []
     for a in agenci:
-        wiersze.append(f"  #{a['nr']}  {a['typ']:<11} {NAZWY_STANOW.get(a['stan'], a['stan']):<28} "
-                       f"{a.get('konto_modelu') or '-':<8} {czas_trwania(a):>8}  {skroc(a.get('ostatni_krok'), 60) or '-'}  "
-                       f"| {skroc(a.get('opis'), 70)}")
-    wiersze.append("Przebieg: /agent-podglad <nr>; wiadomość: /agent-napisz <nr> <treść>.")
-    return "\n".join(wiersze)
+        cel = D.shorten(a.get("opis") or a.get("zadanie"), 120)
+        zadanie = a.get("zadanie")
+        pozycje = [f"cel: {cel}"]
+        if D.file_reference(zadanie) or D.shorten(zadanie, 120) != cel:
+            pozycje.append(D.task_item(zadanie, D.LIST_TASK_LIMIT))
+        bloki.append("\n".join([
+            " | ".join(pozycje),
+            f"podagent: #{a['nr']} | typ: {a['typ']} | stan: {NAZWY_STANOW.get(a['stan'], a['stan'])} | "
+            f"konto: {D.account_item(a.get('konto_modelu'), kontekst['stan_kont'], kontekst['konfig_kont'])} | czas: {czas_trwania(a)}",
+            f"ostatni krok: {skroc(a.get('ostatni_krok'), 60) or '-'}"]))
+    naglowek = (f"Podagenci tej sesji: {len(agenci)} (w tej sesji pracuje: {kontekst['sesja']}, "
+                f"na serwerze łącznie: {kontekst['serwer']})" + (" (+ sesje niedostępne)" if kontekst["niepelne"] else ""))
+    return (naglowek + "\n\n" + "\n\n".join(bloki)
+            + "\n\nPrzebieg: /agent-podglad <nr>; wiadomość: /agent-napisz <nr> <treść>.")
 
 
 def opis_zdarzenia(zdarzenie: dict, dlugosc: int = 300) -> str | None:
@@ -538,8 +556,8 @@ def podglad_tekst(sesja: str, nr: int, ile: int | None = None) -> str:
                     wiersze.append(opis)
     except OSError:
         pass
-    naglowek = (f"Podagent #{nr} ({dane['typ']}, {NAZWY_STANOW.get(dane['stan'], dane['stan'])}, konto modelu "
-                f"{dane.get('konto_modelu') or '-'}, {czas_trwania(dane)}) — zadanie: {skroc(dane.get('opis'), 100)}")
+    naglowek = blok_naglowka(dane, kontekst_widoku(sesja), z_zadaniem=True, limit_tekstu=D.PREVIEW_TEXT_LIMIT,
+                             wiadomosci=wiadomosci_agenta(dane, 3))
     if not wiersze:
         return naglowek + "\nBrak kroków (agent dopiero startuje)."
     return naglowek + f"\nOstatnie kroki ({min(ile, len(wiersze))} z {len(wiersze)}):\n" + "\n".join(f"- {w}" for w in wiersze[-ile:])
@@ -562,7 +580,8 @@ def powiadomienia(sesja: str) -> str:
             tresc = bez_podpisu(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
             # Jeden wiersz do kontekstu agenta głównego: pierwsze zdanie wyniku; całość przez agent_wynik (plik z pełnym wynikiem).
             stan = "" if dane["stan"] in ("gotowy", "zakonczony") else f" ({NAZWY_STANOW.get(dane['stan'], dane['stan'])})"
-            czesci.append(f"Podagent #{nr} ({dane['typ']}) zakończył{stan}: {pierwsze_zdanie(tresc, POWIADOMIENIE_MAKS)}; "
+            cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
+            czesci.append(f"Podagent #{nr} — {cel} — zakończył{stan}: {pierwsze_zdanie(tresc, POWIADOMIENIE_MAKS)}; "
                           f"wynik: agent_wynik nr {nr}")
     return "\n".join(czesci)
 
@@ -600,27 +619,86 @@ def plik_wyniku(dane: dict, tresc: str) -> str:
     return sciezka
 
 
-def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False) -> str:
-    wiersze = [f"Podagent #{dane['nr']} ({dane['typ']}): {NAZWY_STANOW.get(dane['stan'], dane['stan'])}",
-               f"konto systemowe: {dane.get('konto_systemowe')} (uid {dane.get('uid')}), konto modelu: {dane.get('konto_modelu') or '-'}"
-               f" (sesja zlecająca: {dane.get('konto_modelu_sesji') or 'nieznane'}), model: {dane.get('model')}",
-               f"proces w tle: {dane.get('pid_runnera')}, proces Code CLI: {dane.get('pid_procesu') or '-'}, czas: {czas_trwania(dane)}, tur: {dane.get('tur')}",
+def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False, *, z_zadaniem: bool | None = None,
+                wiadomosc: str | None = None, wiadomosc_od: str = "agent główny") -> str:
+    """Komunikat o agencie (`agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`): cel, zadanie, wiadomość,
+    podagent, konto z limitem, proces, ostatni krok, wynik. `z_zadaniem` domyślnie jak `z_wynikiem`; `wiadomosc` to treść
+    właśnie wysłanej wiadomości (pokazywana tylko w odpowiedzi `agent_wiadomosc`)."""
+    wiadomosci = [{"od": wiadomosc_od, "czas": teraz(), "tekst": wiadomosc}] if wiadomosc else []
+    wiersze = [blok_naglowka(dane, kontekst_widoku(dane.get("sesja")), z_zadaniem=z_wynikiem if z_zadaniem is None else z_zadaniem,
+                             wiadomosci=wiadomosci),
                f"ostatni krok: {dane.get('ostatni_krok') or '-'}"]
     if dane.get("blad"):
         wiersze.append(f"błąd: {bez_podpisu(dane['blad'])}")
     if z_wynikiem and dane.get("wynik"):
         tresc = bez_podpisu(dane["wynik"])
         if pelny:
-            wiersze += ["", "Wynik:", tresc]
+            wiersze += ["", "wynik:", tresc]
         else:
             skrocony, ucieto = skroc_wynik(tresc)
-            wiersze += ["", "Wynik" + (f" (skrócony do {WYNIK_MAKS_WIERSZY} wierszy / {WYNIK_MAKS_ZNAKOW} znaków)" if ucieto else "") + ":", skrocony]
+            wiersze += ["", "wynik" + (f" (skrócony do {WYNIK_MAKS_WIERSZY} wierszy / {WYNIK_MAKS_ZNAKOW} znaków)" if ucieto else "") + ":", skrocony]
             try:
                 wiersze.append(f"Pełny wynik w pliku: {plik_wyniku(dane, tresc)}" + (" (albo agent_wynik z pelny=true)." if ucieto else "."))
             except (OSError, KeyError):
                 wiersze.append("Pełny wynik: agent_wynik z pelny=true.")
     elif dane["stan"] in STANY_PRACY:
         wiersze.append("Praca trwa; wynik: agent_wynik z czekaj_s albo powiadomienie przy najbliższym kroku.")
+    return "\n".join(wiersze)
+
+
+# --- układ komunikatów: dane do widoku (konta, liczniki, wiadomości) ----------------------------------------------------------
+
+def korzen_kont() -> str:
+    """Katalog kont systemowych serwera (`/<serwer>/danaco-cache/accounts`): stąd liczą się agenci wszystkich sesji."""
+    return os.path.join(serwer_katalog(), "danaco-cache", "accounts")
+
+
+def plik_stanu_kont() -> str:
+    """Stan pomiaru limitów kont modelu (tylko ułamki wykorzystania, bez sekretów)."""
+    return os.path.join(serwer_katalog(), "danaco-cache", "system", "model-accounts", "state.json")
+
+
+def pliki_konfiguracji_kont() -> list[str]:
+    """Kolejne źródła `labels` i `max_state_age_s`: jawna zmienna, kopia wdrożona, repozytorium konfiguracji."""
+    jawny = os.environ.get("DANACO_MODEL_ACCOUNTS_CONFIG", "").strip()
+    return [p for p in (jawny, "/etc/danaco/model-accounts/config.json",
+                        os.path.join(KORZEN, "danaco-serwer-config", "model-accounts", "config.json")) if p]
+
+
+def kontekst_widoku(sesja: str | None) -> dict:
+    """Dane wspólne dla komunikatów: liczniki K (ta sesja) i M (serwer), stan i konfiguracja kont modelu."""
+    pracuje = sum(1 for a in agenci_sesji(sesja) if a["stan"] in STANY_PRACY) if sesja else 0
+    serwer, niepelne = D.count_working(korzen_kont())
+    return {"sesja": pracuje, "serwer": serwer, "niepelne": niepelne,
+            "stan_kont": czytaj_json(plik_stanu_kont(), {}), "konfig_kont": D.load_accounts_config(pliki_konfiguracji_kont())}
+
+
+def wiadomosci_agenta(dane: dict, ile: int) -> list[dict]:
+    """Ostatnie `ile` wiadomości ze skrzynki agenta (także odebrane), bez pierwszej, która jest samym zadaniem."""
+    skrzynka = os.path.join(katalog_agenta(dane["sesja"], dane["nr"]), "skrzynka")
+    try:
+        nazwy = sorted(n for n in os.listdir(skrzynka) if n.endswith(".json") or n.endswith(".odebrane"))
+    except OSError:
+        return []
+    wpisy = [w for w in (czytaj_json(os.path.join(skrzynka, n)) for n in nazwy) if isinstance(w, dict)]
+    if wpisy and wpisy[0].get("tekst") == dane.get("zadanie"):
+        wpisy = wpisy[1:]
+    return wpisy[-ile:]
+
+
+def blok_naglowka(dane: dict, kontekst: dict, z_zadaniem: bool, wiadomosci: list[dict] | None = None,
+                  limit_tekstu: int | None = None) -> str:
+    """Wiersze układu: cel, zadanie, wiadomość, podagent (liczniki, typ, stan), konto (limity, model), proces."""
+    wiersze = [D.labeled("cel", dane.get("opis") or skroc(dane.get("zadanie"), 120) or "-")]
+    if z_zadaniem:
+        wiersze.append(D.task_item(dane.get("zadanie"), limit_tekstu))
+    wiersze += [D.message_item(w, limit_tekstu) for w in (wiadomosci or [])]
+    liczniki = D.counters_item(dane["nr"], kontekst["sesja"], kontekst["serwer"], kontekst["niepelne"])
+    wiersze += [f"podagent: {liczniki} | typ: {dane['typ']} | stan: {NAZWY_STANOW.get(dane['stan'], dane['stan'])}",
+                f"konto: {D.account_item(dane.get('konto_modelu'), kontekst['stan_kont'], kontekst['konfig_kont'])}"
+                f" | model: {dane.get('model')} | konto systemowe: {dane.get('konto_systemowe')}",
+                f"proces: w tle {dane.get('pid_runnera') or '-'}, Code CLI {dane.get('pid_procesu') or '-'}"
+                f" | czas: {czas_trwania(dane)} | tur: {dane.get('tur')}"]
     return "\n".join(wiersze)
 
 
@@ -828,7 +906,7 @@ def main(argv: list[str]) -> int:
         return runner(argv[2])
     polecenia = {"lista": lambda s, *a: lista_tekst(s),
                  "podglad": lambda s, nr, *a: podglad_tekst(s, int(nr)),
-                 "napisz": lambda s, nr, *a: opis_agenta(wiadomosc(s, int(nr), " ".join(a)), False),
+                 "napisz": lambda s, nr, *a: opis_agenta(wiadomosc(s, int(nr), " ".join(a)), False, wiadomosc=" ".join(a), wiadomosc_od="Danaco Official"),
                  "zatrzymaj": lambda s, nr, *a: opis_agenta(zatrzymaj(s, int(nr)), False),
                  "wynik": lambda s, nr, *a: opis_agenta(wynik(s, int(nr), 0))}
     if len(argv) < 3 or argv[1] not in polecenia:
