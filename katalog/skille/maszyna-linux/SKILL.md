@@ -109,9 +109,13 @@ danaco-srodowisko linux stop
 
 Półka programów **nie jest montowana**: `/home/danaco/programy` jest pusty na starcie sesji.
 `przeslij-program kod/go` (albo nazwa polecenia) kopiuje program do maszyny (bez plików z danymi
-logowania, limit rozmiaru programu w wykazie maszyny) i tam go przerabiasz. Języki Go, Rust, Node
-i JDK nie są we wzorcu — wnosisz je tak samo; `kod/node` przekracza limit, więc Node bierzesz
-z repozytorium Debiana (`sudo apt-get install -y nodejs npm`).
+logowania, limit rozmiaru programu w wykazie maszyny) i tam go przerabiasz. Od 14.10.2026 wzorzec ma
+języki z pakietów Debiana: Node 20.19 + npm 9.2, Rust 1.85.1 + cargo, OpenJDK 21 + Maven 3.9.9, Go 1.24
+(obok gcc 14, clang 19, Python 3.13, podman); nowsze wersje wnosisz `przeslij-program kod/{go,rust,java}`
+albo instalujesz w sesji (rustup, nvm). Gradle bierzesz z `./gradlew` projektu.
+
+Sieć (sprawdzone 14.10.2026): NAT QEMU, DNS przez systemd-resolved, HTTPS do `too.danaco-group.pl`,
+npm, PyPI, crates.io i Maven Central — 200; adres IPv6 nazw jest pomijany (maszyna ma tylko IPv4).
 
 ## 6. Pułapki
 

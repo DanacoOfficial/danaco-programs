@@ -74,6 +74,9 @@ Kod wyjścia `ssh` to kod polecenia w Windows (124 = przekroczony `--czas`, do 7
 | Visual Studio Build Tools 2022 17.14 | MSVC v143 (`cl`, `link`, `msbuild`), Windows 11 SDK 10.0.26100.0 (`signtool`, `makeappx`) |
 | Tauri CLI | 2.12.1 (`cargo tauri`) |
 | git, WiX 5.0.2, NSIS, WebView2 Runtime | `wix`, `makensis` |
+| 7-Zip 26.04, PowerShell 7.6.7 (dodane 14.10.2026) | `7z` (w PATH), `pwsh`; `ssh` nadal startuje Windows PowerShell 5.1 |
+| moduły PowerShell (dodane 14.10.2026) | NuGet, PowerShellGet 2.2.5, PSResourceGet 1.2.0, Pester 6.2.0, PSScriptAnalyzer 1.25.0 (AllUsers) |
+| sieć (sprawdzone 14.10.2026) | DNS 172.30.0.1, HTTPS 200 do `too.danaco-group.pl`, npm, crates.io, PyPI, NuGet, Maven Central; `curl.exe` systemowy |
 
 Brakuje certyfikatu podpisu kodu (osobny zakup), więc `signtool sign` i podpis MSIX nie dadzą podpisanego pliku. Konto `danaco` należy do `BUILTIN\Administrators`, UAC jest wyłączony (`EnableLUA=0`), `LocalAccountTokenFilterPolicy=1`: polecenia z `ssh` mają pełny token (instalacja programów, zapis w `C:\Windows`, usługi, rejestr HKLM). Uprawnienia nie sięgają serwera, a wszystko znika po `stop`.
 
