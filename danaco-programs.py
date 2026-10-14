@@ -81,7 +81,7 @@ EQUIVALENT_NAMES = (
     ("vm-linux", "maszyna-linux"),
     ("vm-design-studio", "maszyna-studio-projektowe"),
     ("vm-common", "maszyny-wirtualne"),
-    ("danaco-vm", "danaco-srodowisko"),
+    ("danaco-vm", "danaco-vm"),
     ("danaco-release-check", "danaco-bramka-wydania"),
     ("danaco-trash-fuse", "danaco-kosz-fuse"),
 )
@@ -557,7 +557,7 @@ VMS_INTRO = (
 def vm_command(data: dict) -> str:
     """Polecenie klienta stref: `danaco-vm`, gdy jest zainstalowane (nowa nazwa), inaczej nazwa z wykazu maszyn."""
     declared = data.get("polecenie") or data.get("command") or "danaco-vm"
-    if declared == "danaco-srodowisko" and (shutil.which("danaco-vm") or os.path.exists("/usr/local/bin/danaco-vm")):
+    if declared == "danaco-vm" and (shutil.which("danaco-vm") or os.path.exists("/usr/local/bin/danaco-vm")):
         return "danaco-vm"
     return declared
 

@@ -52,7 +52,7 @@ class ServerTests(unittest.TestCase):
              "do_czego": "koduje wideo", "skill": "ffmpeg-skill"},
             {"command" if new else "polecenie": "wc", "category" if new else "dzial": "code" if new else "kod",
              "do_czego": "liczy wiersze", "skill_optional" if new else "skill_opcjonalny": True},
-            {"command" if new else "polecenie": "danaco-vm" if new else "danaco-srodowisko",
+            {"command" if new else "polecenie": "danaco-vm" if new else "danaco-vm",
              "category" if new else "dzial": "danaco", "do_czego": "strefy maszyn", "skill": "vm-common" if new else "maszyny-wirtualne"},
         ]
         write_json(registry / "all.json", {"tools" if new else "narzedzia": entries})
@@ -66,7 +66,7 @@ class ServerTests(unittest.TestCase):
             (skills / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: opis {name}\n---\nTreść {name}.\n",
                                                     encoding="utf-8")
         write_json(self.catalog / ("vms.json" if new else "maszyny.json"), {
-            ("command" if new else "polecenie"): "danaco-vm" if new else "danaco-srodowisko",
+            ("command" if new else "polecenie"): "danaco-vm" if new else "danaco-vm",
             "skill_ogolny": "vm-common" if new else "maszyny-wirtualne",
             "kolejka": ["nexus", "admin"],
             "grupy": {"design-studio" if new else "studio-projektowe": ["design-studio-3d" if new else "studio-projektowe-3d"]},
