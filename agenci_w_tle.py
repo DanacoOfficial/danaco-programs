@@ -39,10 +39,10 @@ import uuid
 from datetime import datetime, timezone
 
 KORZEN = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-SKRYPTY_HOOKA = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-mode", "scripts")
-PLIK_KONFIGURACJI = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-mode", "agenci.json")
+SKRYPTY_HOOKA = os.path.join(KORZEN, "danaco-server-config", "hooks", "work-mode", "scripts")
+PLIK_KONFIGURACJI = os.path.join(KORZEN, "danaco-server-config", "hooks", "work-mode", "agenci.json")
 #: Role zespołu (`/zespol`, PA §A4.13): model, effort, limit tur, budżet i zakres zapisu per rola.
-PLIK_ROL = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-mode", "roles.json")
+PLIK_ROL = os.path.join(KORZEN, "danaco-server-config", "hooks", "work-mode", "roles.json")
 sys.dont_write_bytecode = True
 if SKRYPTY_HOOKA not in sys.path:
     sys.path.insert(0, SKRYPTY_HOOKA)
@@ -1134,7 +1134,7 @@ def pliki_konfiguracji_kont() -> list[str]:
     """Kolejne źródła `labels` i `max_state_age_s`: jawna zmienna, kopia wdrożona, repozytorium konfiguracji."""
     jawny = os.environ.get("DANACO_MODEL_ACCOUNTS_CONFIG", "").strip()
     return [p for p in (jawny, "/etc/danaco/model-accounts/config.json",
-                        os.path.join(KORZEN, "danaco-serwer-config", "model-accounts", "config.json")) if p]
+                        os.path.join(KORZEN, "danaco-server-config", "model-accounts", "config.json")) if p]
 
 
 def kontekst_widoku(sesja: str | None) -> dict:

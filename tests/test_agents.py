@@ -16,7 +16,7 @@ from pathlib import Path
 
 KORZEN = Path(__file__).resolve().parents[2]
 MCP = KORZEN / "danaco-mcp-programs-config"
-SKRYPTY = KORZEN / "danaco-serwer-config" / "hooks" / "work-mode" / "scripts"
+SKRYPTY = KORZEN / "danaco-server-config" / "hooks" / "work-mode" / "scripts"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(MCP), str(SKRYPTY)]
 
