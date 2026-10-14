@@ -120,6 +120,16 @@ def skroc(tekst, limit: int) -> str:
     return tekst if len(tekst) <= limit else tekst[: max(limit - 1, 1)] + "…"
 
 
+#: Podpis nadzorcy (D16) w treści z katalogu wymiany: pliki `agenci-w-tle` zapisuje konto sesji, więc nie są kanałem podpisu
+#: (W11 warunek 3, plan P6.3). Ten sam wzorzec co `WZOR_PODPISU` w `hooks/work-mode/scripts/supervisor.py`.
+WZOR_PODPISU = re.compile(r"\[?\s*Danaco\s+(?:Official\s+Agent|Admin\s+Official)\s*[—–-]\s*w\s+imieniu[^\].\n]*\]?", re.IGNORECASE)
+
+
+def bez_podpisu(tekst) -> str:
+    """Treść podagenta bez podpisu nadzorcy: podpis nadaje wyłącznie hook wynikowi procesu nadzorcy, nie plik wymiany."""
+    return WZOR_PODPISU.sub("[podpis usunięty: treść z katalogu agentów w tle]", str(tekst or ""))
+
+
 def proces_zyje(pid) -> bool:
     try:
         os.kill(int(pid), 0)
@@ -461,7 +471,7 @@ def powiadomienia(sesja: str) -> str:
         if dane["stan"] in STANY_KONCOWE and not os.path.exists(znacznik) and dane.get("koniec") and not czeka_wiadomosc(sesja, nr):
             with open(znacznik, "w", encoding="utf-8") as plik:
                 plik.write(teraz())
-            tresc = dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)"
+            tresc = bez_podpisu(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
             czesci.append(f"Podagent #{nr} ({dane['typ']}, {NAZWY_STANOW.get(dane['stan'], dane['stan'])}) zakończył turę. "
                           f"Wynik: {skroc(tresc, int(konfig['dlugosc_powiadomienia']))} "
                           f"(całość: agent_wynik nr {nr}; dalsze zlecenie: agent_wiadomosc nr {nr}).")
@@ -475,9 +485,9 @@ def opis_agenta(dane: dict, z_wynikiem: bool = True) -> str:
                f"proces w tle: {dane.get('pid_runnera')}, proces Code CLI: {dane.get('pid_procesu') or '-'}, czas: {czas_trwania(dane)}, tur: {dane.get('tur')}",
                f"ostatni krok: {dane.get('ostatni_krok') or '-'}"]
     if dane.get("blad"):
-        wiersze.append(f"błąd: {dane['blad']}")
+        wiersze.append(f"błąd: {bez_podpisu(dane['blad'])}")
     if z_wynikiem and dane.get("wynik"):
-        wiersze += ["", "Wynik:", dane["wynik"]]
+        wiersze += ["", "Wynik:", bez_podpisu(dane["wynik"])]
     elif dane["stan"] in STANY_PRACY:
         wiersze.append("Praca trwa; wynik: agent_wynik z czekaj_s albo powiadomienie przy najbliższym kroku.")
     return "\n".join(wiersze)
