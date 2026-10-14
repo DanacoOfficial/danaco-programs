@@ -1,7 +1,7 @@
 ---
-skill: maszyna-studio-projektowe
+skill: vm-design-studio
 danaco-id: danaco-id-1305
-program: maszyna-studio-projektowe
+program: vm-design-studio
 plik: references/metoda-pracy.md
 temat: "Metoda pracy w studiu projektowym"
 ---
@@ -33,7 +33,7 @@ Nie wchodź do studia do pracy, którą hook uznaje za wyjątek:
 
 Hook obowiązku studia działa tylko na danaco-nexus (sesje kont admin i agent). Na danaco-server go nie ma; usługi stamtąd
 używają studia przez rolę `zdalne`, a obowiązek metody (koncepcja, przegląd wzorców, arkusz) obowiązuje je tak samo, z opisu
-w skillu maszyny `maszyna-studio-projektowe` i w tym pliku.
+w skillu maszyny `vm-design-studio` i w tym pliku.
 
 Pierwszy projekt wizualny, nawet w kodzie, zaczyna się od koncepcji i przeglądu wzorców (rozdz. 4); studio jest miejscem
 wykonania, nie zamiennikiem myślenia.
@@ -50,10 +50,10 @@ przed pierwszym projektem wizualnym — hook przeglądu wzorców (liczy piaskown
 ## 1. Wejście do studia
 
 ```bash
-danaco-srodowisko --zadanie 58f7b9a3-znak studio-projektowe start --profil <profil> --projekt <katalog projektu>
+danaco-srodowisko --zadanie 58f7b9a3-znak design-studio start --profil <profil> --projekt <katalog projektu>
 ```
 
-Przed pierwszym poleceniem na strefie przeczytaj skill maszyny: narzędzie `maszyna` ze strefą `studio-projektowe`
+Przed pierwszym poleceniem na strefie przeczytaj skill maszyny: narzędzie `maszyna` ze strefą `design-studio`
 (zawiera polecenia, środowisko piaskownicy, limity i pułapki). Zadanie piaskownicy zaczyna się od 8 znaków identyfikatora
 sesji (koniec nazwy katalogu `$DANACO_SESSION`, komunikat hooka podaje go wprost), np. `58f7b9a3-znak-marka`: tylko takie zadanie
 odblokowuje pracę wizualną tej sesji, a `start` bez niego albo z obcym zadaniem hook odrzuca (domyślne `<konto>-cli` jest
@@ -77,7 +77,7 @@ do odczytu, a pracujesz w `/praca`. Do projektu trafia wyłącznie to, co zabier
 Profile są równorzędne; wybierasz ten, którego narzędzie główne najlepiej obsługuje rezultat. Zadanie łączące rodzaje
 (znak, potem jego animacja, potem zwiastun) to osobne piaskownice obok siebie (rozdz. 6). Programy domyślne każdego profilu
 i pozostałe programy katalogu: `profile-i-programy.md`; aktualny wykaz z rejestru katalogu daje operacja
-`danaco-srodowisko studio-projektowe programy --profil <profil> [--dzial <dziedzina>] [--wszystkie]` (lista nie jest
+`danaco-srodowisko design-studio programy --profil <profil> [--dzial <dziedzina>] [--wszystkie]` (lista nie jest
 zamknięta: domyślne są punktem wyjścia, każdy program katalogu wolno użyć). Przy `start` narzędzie główne wczytuje pliki
 projektu: `.penpot` (Penpot), `.blend` (Blender), kompozycję HyperFrames (HyperFrames Studio), `.kdenlive` (Kdenlive).
 
@@ -154,7 +154,7 @@ i film, praca podagentów: `kilka-piaskownic.md`.
 | sesja zakończona przez bezczynność | sesja znika po `stop` i po bezczynności; pobieraj, zanim zaczniesz długi render |
 
 Pierwsze okna narzędzi (Blender Quick Setup, kreator Kdenlive, czarny ekran przy starcie) i pułapki poleceń: skill
-maszyny `maszyna-studio-projektowe`. Pułapki metody: `jakosc-wizualna.md`.
+maszyny `vm-design-studio`. Pułapki metody: `jakosc-wizualna.md`.
 
 ## 8. Checklista
 
@@ -168,4 +168,4 @@ maszyny `maszyna-studio-projektowe`. Pułapki metody: `jakosc-wizualna.md`.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/metoda-pracy.md`
+Skill `vm-design-studio` · danaco-id-1305 · plik `references/metoda-pracy.md`

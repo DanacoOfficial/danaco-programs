@@ -33,7 +33,7 @@ blokowane: hook wtyczki odrzuca `danaco-srodowisko <strefa> <operacja>` i nakła
 Jedno źródło prawdy: strefy, gniazda i limity — `/etc/danaco/srodowiska.json`; programy we wzorcach —
 `/danaco-nexus/danaco-services/vm-broker/WZORZEC-NARZEDZIA.md`; opis, system i nakładka maszyny — frontmatter skilla
 maszyny (pola `strefa`, `system`, `opis_maszyny`, `nakladka`); pole `strefa` może wskazywać wspólną nazwę kilku stref (np.
-`studio-projektowe` dla stref o nazwach zaczynających się od niej i myślnika), a jeden skill obsługuje wtedy całą grupę i
+`design-studio` dla stref o nazwach zaczynających się od niej i myślnika), a jeden skill obsługuje wtedy całą grupę i
 zalicza ją narzędziem `maszyna` albo `opis` z dowolną strefą grupy. `zbuduj_indeks.py` składa z nich
 `/danaco-nexus/danaco-programs/katalog/maszyny.json`, który czytają serwer MCP, hook i Nexus.
 
@@ -44,7 +44,7 @@ zalicza ją narzędziem `maszyna` albo `opis` z dowolną strefą grupy. `zbuduj_
 | Budowa albo test aplikacji Windows (.NET, WPF, WinUI, MAUI, Flutter-Windows, Tauri, C/C++ MSVC, Electron, instalatory MSI/NSIS/MSIX) | `windows` | `maszyna-windows` |
 | Instalacja i test APK/AAB, zrzuty, dotyk, logcat | `android` | `android-emulator` |
 | Root, apt, usługi systemowe, kontenery, pakiety `.deb`/Flatpak/AppImage, przeróbka programu serwera | `linux` | `maszyna-linux` |
-| Praca wizualna: znak, ilustracja, makieta, scena 3D, animacja, montaż (hook odrzuca ją poza studiem) | `studio-projektowe` (strefy `studio-projektowe-grafika`, `-3d`, `-film`) | `maszyna-studio-projektowe` (metoda pracy w `references/` tej paczki) |
+| Praca wizualna: znak, ilustracja, makieta, scena 3D, animacja, montaż (hook odrzuca ją poza studiem) | `design-studio` (strefy `design-studio-graphics`, `-3d`, `-film`) | `vm-design-studio` (metoda pracy w `references/` tej paczki) |
 | Zwykła kompilacja i testy bez roota | żadna — programy serwera | — |
 
 Nie stawiasz maszyn obok stref (własny Docker z Windows, QEMU, AVD, obrazy `.qcow2`): kontrola

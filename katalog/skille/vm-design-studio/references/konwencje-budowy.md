@@ -1,7 +1,7 @@
 ---
-skill: maszyna-studio-projektowe
+skill: vm-design-studio
 danaco-id: danaco-id-1305
-program: maszyna-studio-projektowe
+program: vm-design-studio
 plik: references/konwencje-budowy.md
 temat: "Konwencje budowy w piaskownicy"
 ---
@@ -9,7 +9,7 @@ temat: "Konwencje budowy w piaskownicy"
 # Konwencje budowy w piaskownicy
 
 Kiedy czytać ten plik: budujesz stronę, scenę 3D albo film, rysujesz w Penpocie, zlecasz render finalny albo arkusz pokazuje nie to,
-co zapisałeś. Polecenia, limity i pułapki: skill maszyny `maszyna-studio-projektowe`. Tu są konwencje, których usługa podglądu
+co zapisałeś. Polecenia, limity i pułapki: skill maszyny `vm-design-studio`. Tu są konwencje, których usługa podglądu
 i pośrednik wymagają od pracy w `/praca`.
 
 ## Zadanie sesji
@@ -65,7 +65,7 @@ nie tworzy arkusza):
 
 ## Render finalny: `renderuj`
 
-`danaco-srodowisko --zadanie <id> studio-projektowe renderuj <plik|katalog z /praca> [opcje] [--profil P]` oddaje pracę do kolejki
+`danaco-srodowisko --zadanie <id> design-studio renderuj <plik|katalog z /praca> [opcje] [--profil P]` oddaje pracę do kolejki
 strefy: render idzie w osobnej piaskownicy bez ekranu i sieci, nie zajmuje gniazda, więc sesję można zakończyć.
 
 | Wejście | Opcje |
@@ -100,4 +100,4 @@ i katalogi głębsze niż 8 poziomów.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/konwencje-budowy.md`
+Skill `vm-design-studio` · danaco-id-1305 · plik `references/konwencje-budowy.md`

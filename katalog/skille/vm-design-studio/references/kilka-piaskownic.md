@@ -1,7 +1,7 @@
 ---
-skill: maszyna-studio-projektowe
+skill: vm-design-studio
 danaco-id: danaco-id-1305
-program: maszyna-studio-projektowe
+program: vm-design-studio
 plik: references/kilka-piaskownic.md
 temat: "Kilka piaskownic naraz"
 ---
@@ -62,4 +62,4 @@ czeka jedno za drugim (`renderuj --lista` pokazuje pozycję). Zlecaj render oper
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/kilka-piaskownic.md`
+Skill `vm-design-studio` · danaco-id-1305 · plik `references/kilka-piaskownic.md`

@@ -1,7 +1,7 @@
 ---
-skill: maszyna-studio-projektowe
+skill: vm-design-studio
 danaco-id: danaco-id-1305
-program: maszyna-studio-projektowe
+program: vm-design-studio
 plik: references/jakosc-wizualna.md
 temat: "Jakość wizualna w studiu"
 ---
@@ -68,4 +68,4 @@ Wdrażający agent nie zgaduje wyglądu z opisu — czyta pliki projektu.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/jakosc-wizualna.md`
+Skill `vm-design-studio` · danaco-id-1305 · plik `references/jakosc-wizualna.md`

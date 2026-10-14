@@ -7663,24 +7663,24 @@
     },
     "danaco-id-1273": {
       "typ": "maszyna",
-      "nazwa": "studio-projektowe-grafika",
+      "nazwa": "design-studio-graphics",
       "dzial": null,
       "stan": "aktywny",
-      "zrodlo_skilla": "maszyna-studio-projektowe"
+      "zrodlo_skilla": "vm-design-studio"
     },
     "danaco-id-1274": {
       "typ": "maszyna",
-      "nazwa": "studio-projektowe-3d",
+      "nazwa": "design-studio-3d",
       "dzial": null,
       "stan": "aktywny",
-      "zrodlo_skilla": "maszyna-studio-projektowe"
+      "zrodlo_skilla": "vm-design-studio"
     },
     "danaco-id-1275": {
       "typ": "maszyna",
-      "nazwa": "studio-projektowe-film",
+      "nazwa": "design-studio-video",
       "dzial": null,
       "stan": "aktywny",
-      "zrodlo_skilla": "maszyna-studio-projektowe"
+      "zrodlo_skilla": "vm-design-studio"
     },
     "danaco-id-1276": {
       "typ": "program",
@@ -7863,7 +7863,7 @@
     },
     "danaco-id-1305": {
       "typ": "maszyna",
-      "nazwa": "studio-projektowe",
+      "nazwa": "design-studio",
       "dzial": null,
       "stan": "aktywny"
     },

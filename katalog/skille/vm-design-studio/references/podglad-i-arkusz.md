@@ -1,7 +1,7 @@
 ---
-skill: maszyna-studio-projektowe
+skill: vm-design-studio
 danaco-id: danaco-id-1305
-program: maszyna-studio-projektowe
+program: vm-design-studio
 plik: references/podglad-i-arkusz.md
 temat: "Podgląd i arkusz"
 ---
@@ -16,7 +16,7 @@ każdego profilu, co na arkuszu oceniać i jak działa obowiązek obejrzenia.
 1. Usługa podglądu obserwuje pliki profilu w `/praca` i po każdym zapisie składa arkusz wraz z oceną maszynową. Docelowe
    czasy: grafika i strony poniżej 5 s od zapisu, 3D i animacja poniżej 30 s, wideo (proxy) poniżej 60 s na minutę
    materiału.
-2. `danaco-srodowisko --zadanie <id> studio-projektowe arkusz --do <katalog> [--profil P]` zapisuje bieżący arkusz jako
+2. `danaco-srodowisko --zadanie <id> design-studio arkusz --do <katalog> [--profil P]` zapisuje bieżący arkusz jako
    `studio-arkusz-<arkusz_id>.png` i wypisuje JSON z polami `arkusz_id`, `czas` (unix), `profil`, `zrodlo`, `ocena`, `plik`.
    `arkusz --stan` wypisuje ten JSON bez pliku; kod 1 oznacza, że arkusza jeszcze nie ma (nic nie zapisano).
    Gdy obok leży kilka prac, `arkusz --plik <ścieżka względna wobec /praca>` wymusza arkusz wskazanego pliku; odpowiedź z
@@ -32,7 +32,7 @@ Arkusz odświeża się po zapisie pliku profilu w `/praca`; dlatego praca idzie 
 |---|---|---|
 | przed kolejną zmianą | obejrzany bieżący arkusz | praktyka; skill |
 | przed pokazaniem wyniku właścicielowi | obejrzany bieżący arkusz | praktyka; skill |
-| przed `danaco-srodowisko … studio-projektowe pobierz` | obejrzany bieżący arkusz | hook: porównanie `arkusz_id` z `arkusz --stan` z plikami `studio-arkusz-<arkusz_id>.png`, które obejrzano narzędziem Read w tej sesji; arkusz w budowie (`w_budowie`) blokuje `pobierz` |
+| przed `danaco-srodowisko … design-studio pobierz` | obejrzany bieżący arkusz | hook: porównanie `arkusz_id` z `arkusz --stan` z plikami `studio-arkusz-<arkusz_id>.png`, które obejrzano narzędziem Read w tej sesji; arkusz w budowie (`w_budowie`) blokuje `pobierz` |
 
 Hook odrzuca `pobierz` z komunikatem, który podaje dokładne kroki: polecenie `arkusz --do`, nazwę pliku do obejrzenia i
 ponowienie. Nowy arkusz (nowy `arkusz_id`) powstaje po zapisie pliku wizualnego właściwego dla profilu (grafika: SVG i obrazy rastrowe;
@@ -76,4 +76,4 @@ jest wystarczający, podejmujesz według zlecenia i skilla programu (`apca-kontr
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/podglad-i-arkusz.md`
+Skill `vm-design-studio` · danaco-id-1305 · plik `references/podglad-i-arkusz.md`

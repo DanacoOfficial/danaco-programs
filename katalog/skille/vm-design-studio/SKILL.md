@@ -1,18 +1,18 @@
 ---
-name: maszyna-studio-projektowe
-description: "Studio projektowe strefy środowisk Danaco: piaskownice z ekranem (Xvfb, openbox, noVNC) dla jednego projektu wizualnego, po jednej na rodzaj (grafika i strony, 3D i animacja, film), po 2 gniazda na rodzaj. Profile grafika, strony, 3d, animacja, wideo; narzędzie główne profilu otwarte na ekranie, cały katalog programów i /projekt tylko do odczytu, zapis w /praca, wyniki do projektu przez pobierz po obejrzeniu arkusza podglądu. Obowiązkowy przed wejściem do studia: start, shell, ekran, vnc, podglad, zmien-profil, arkusz, pobierz, stop; praca wizualna poza studiem jest odrzucana przez hook. Konta serwera: danaco-srodowisko studio-projektowe; metoda pracy projektowej (koncepcja, profile, arkusz, kilka piaskownic) w plikach paczki references/."
+name: vm-design-studio
+description: "Studio projektowe strefy środowisk Danaco: piaskownice z ekranem (Xvfb, openbox, noVNC) dla jednego projektu wizualnego, po jednej na rodzaj (grafika i strony, 3D i animacja, film), po 2 gniazda na rodzaj. Profile grafika, strony, 3d, animacja, wideo; narzędzie główne profilu otwarte na ekranie, cały katalog programów i /projekt tylko do odczytu, zapis w /praca, wyniki do projektu przez pobierz po obejrzeniu arkusza podglądu. Obowiązkowy przed wejściem do studia: start, shell, ekran, vnc, podglad, zmien-profil, arkusz, pobierz, stop; praca wizualna poza studiem jest odrzucana przez hook. Konta serwera: danaco-srodowisko design-studio; metoda pracy projektowej (koncepcja, profile, arkusz, kilka piaskownic) w plikach paczki references/."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1305
   plik: SKILL.md
   przepisy: bez-uruchomienia
-  strefa: "studio-projektowe"
+  strefa: "design-studio"
   system: "Piaskownica projektowa (bwrap, ekran :1)"
   opis_maszyny: "Piaskownica z ekranem i narzędziem głównym profilu (Inkscape, Blender, Kdenlive, przeglądarka z Penpotem i HyperFrames) dla jednego projektu wizualnego: grafika, strony, 3D, animacja, wideo; wyniki do projektu przez pobierz."
 ---
 
-# maszyna-studio-projektowe — piaskownica projektowa strefy środowisk
+# vm-design-studio — piaskownica projektowa strefy środowisk
 
 ## 1. Po co studio i czym różni się od maszyn
 
@@ -23,7 +23,7 @@ otwartej piaskownicy (wyjątki: wdrożenie zaakceptowanej makiety w kodzie aplik
 
 Studio jest czwartą maszyną strefy środowisk i używa się go tak jak Windows, Androida i Linuksa: ten sam pośrednik i
 polecenie `danaco-srodowisko`, te same gniazda, kolejka, role i limity, ten sam obowiązek przeczytania skilla maszyny przed
-wejściem (narzędzie `maszyna` albo `opis maszyna-studio-projektowe`), jednorazowe sesje i pobieranie wyników przed `stop`.
+wejściem (narzędzie `maszyna` albo `opis vm-design-studio`), jednorazowe sesje i pobieranie wyników przed `stop`.
 Różni się techniką: zamiast maszyny wirtualnej ze wzorcem to piaskownica `bwrap` na hoście z natywną szybkością, bez roota i
 bez sieci poza pośrednikiem HTTP(S). Ten skill opisuje polecenia, środowisko i pułapki; metoda pracy projektowej (koncepcja,
 jakość, profile, arkusz, kilka piaskownic naraz) jest w plikach paczki (rozdz. 10). Zasady wspólne maszyn: skill
@@ -31,11 +31,11 @@ jakość, profile, arkusz, kilka piaskownic naraz) jest w plikach paczki (rozdz.
 
 | Strefa pośrednika | Rodzaj piaskownicy | Profile (narzędzie główne na ekranie) |
 |---|---|---|
-| `studio-projektowe-grafika` | grafika i strony | `grafika` i `strony` (Penpot z `penpot-mcp` w `chrome`; Inkscape i inne programy z `shell`) |
-| `studio-projektowe-3d` | 3D i animacja | `3d` (Blender), `animacja` (`chrome` z HyperFrames Studio) |
-| `studio-projektowe-film` | film | `wideo` (Kdenlive) |
+| `design-studio-graphics` | grafika i strony | `grafika` i `strony` (Penpot z `penpot-mcp` w `chrome`; Inkscape i inne programy z `shell`) |
+| `design-studio-3d` | 3D i animacja | `3d` (Blender), `animacja` (`chrome` z HyperFrames Studio) |
+| `design-studio-video` | film | `wideo` (Kdenlive) |
 
-W poleceniach używasz wspólnej nazwy `studio-projektowe`; klient wybiera strefę po `--profil` albo po trwającej sesji. Każdy
+W poleceniach używasz wspólnej nazwy `design-studio`; klient wybiera strefę po `--profil` albo po trwającej sesji. Każdy
 rodzaj ma 2 gniazda. W obrębie jednego `--zadanie` otwierasz najwyżej jedną piaskownicę na rodzaj, czyli do trzech naraz (po
 jednej z każdego rodzaju), każdą z własnym ekranem i podglądem; ponowny `start` tego samego rodzaju z tym `--zadanie` zwraca
 `"juz_trwala": true` i niczego nie zmienia (narzędzie zmienia `zmien-profil`). Admin może zająć oba gniazda rodzaju przez dwa
@@ -43,7 +43,7 @@ różne `--zadanie`, agent jedno.
 
 ## 2. Polecenia
 
-Wszystkie polecenia: `danaco-srodowisko [--zadanie ID] studio-projektowe <operacja> …`. `--zadanie ID` stawiaj zawsze, tak jak
+Wszystkie polecenia: `danaco-srodowisko [--zadanie ID] design-studio <operacja> …`. `--zadanie ID` stawiaj zawsze, tak jak
 przy innych strefach: bez niego wszystkie prace konta dzielą sesję `<konto>-cli`, a `stop` jednej kończy pozostałe.
 W sesji Claude Code hook studia zalicza tylko piaskownicę z zadaniem `<sesja>` albo `<sesja>-<nazwa>`, gdzie `<sesja>` to 8
 pierwszych znaków identyfikatora sesji (koniec nazwy katalogu `$DANACO_SESSION`, `echo "${DANACO_SESSION##*-}"`); `start` z innym zadaniem
@@ -76,13 +76,13 @@ profil `animacja` wskazuje piaskownicę rodzaju 3D i animacja także wtedy, gdy 
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga otwartej piaskownicy studia (start zajmuje gniazdo rodzaju; test paczki nie uruchamia studia)
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe start --profil grafika --projekt /danaco-nexus/danaco-projects/marka
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe shell 'ls /projekt; inkscape --version'
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe shell 'cp /projekt/szkic.svg /praca/znak.svg'
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe arkusz --do $TMPDIR/arkusze
+danaco-srodowisko --zadanie <sesja>-znak design-studio start --profil grafika --projekt /danaco-nexus/danaco-projects/marka
+danaco-srodowisko --zadanie <sesja>-znak design-studio shell 'ls /projekt; inkscape --version'
+danaco-srodowisko --zadanie <sesja>-znak design-studio shell 'cp /projekt/szkic.svg /praca/znak.svg'
+danaco-srodowisko --zadanie <sesja>-znak design-studio arkusz --do $TMPDIR/arkusze
 # Read $TMPDIR/arkusze/studio-arkusz-<arkusz_id>.png — obejrzyj, oceń, popraw w /praca, powtórz
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe pobierz znak.svg --do /danaco-nexus/danaco-projects/marka/wyniki
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe stop
+danaco-srodowisko --zadanie <sesja>-znak design-studio pobierz znak.svg --do /danaco-nexus/danaco-projects/marka/wyniki
+danaco-srodowisko --zadanie <sesja>-znak design-studio stop
 ```
 
 1. Skill przeczytany, `stan` sprawdzony (wolne gniazdo rodzaju albo świadome czekanie).
@@ -122,7 +122,7 @@ Gdy usługa nie zapisze w projekcie, render kończy się stanem `gotowe` z polam
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga wcześniej zgłoszonego renderu w strefie studia (wynik czeka do 72 h)
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe renderuj --pobierz <id> --do /danaco-nexus/danaco-projects/marka/renders
+danaco-srodowisko --zadanie <sesja>-znak design-studio renderuj --pobierz <id> --do /danaco-nexus/danaco-projects/marka/renders
 # → /danaco-nexus/danaco-projects/marka/renders/render-<id>/ (pliki należą do Twojego konta)
 ```
 
@@ -138,8 +138,8 @@ Czekanie bez `sleep` na hoście: `renderuj --lista --czekaj S` (do S sekund, do 
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga otwartej piaskownicy studia i zgłoszonego renderu
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe renderuj --lista --czekaj 600
-danaco-srodowisko --zadanie <sesja>-znak studio-projektowe arkusz --plik znak.svg --do $TMPDIR/arkusze
+danaco-srodowisko --zadanie <sesja>-znak design-studio renderuj --lista --czekaj 600
+danaco-srodowisko --zadanie <sesja>-znak design-studio arkusz --plik znak.svg --do $TMPDIR/arkusze
 ```
 
 Konwencje z prób:
@@ -242,7 +242,7 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
   (`renderuj --pobierz` jest tam odrzucane). Hook obowiązku studia na danaco-server nie działa; obowiązek metody (koncepcja,
   przegląd wzorców, obejrzenie arkusza) obowiązuje tak samo.
 - **Klienci Nexusa** (role `nexus` i `przedsionek`): piaskownicę otwiera narzędzie Nexusa `srodowisko` ze strefą
-  `studio-projektowe`; katalog projektu wskazuje Nexus, nie model. Klient widzi tylko swoje sesje, kolejkę i rendery, a podgląd
+  `design-studio`; katalog projektu wskazuje Nexus, nie model. Klient widzi tylko swoje sesje, kolejkę i rendery, a podgląd
   ekranu w interfejsie Nexusa. Operacje `arkusz`, `renderuj` i odbiór renderu (`dzialanie=pobierz`) są w kodzie Nexusa i
   czekają na wydanie.
 
@@ -292,4 +292,4 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `SKILL.md`
+Skill `vm-design-studio` · danaco-id-1305 · plik `SKILL.md`

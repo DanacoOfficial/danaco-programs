@@ -1,7 +1,7 @@
 ---
-skill: maszyna-studio-projektowe
+skill: vm-design-studio
 danaco-id: danaco-id-1305
-program: maszyna-studio-projektowe
+program: vm-design-studio
 plik: references/profile-i-programy.md
 temat: "Profile i programy"
 ---
@@ -16,7 +16,7 @@ sięgasz najpierw.
 ## Zasada otwartej listy
 
 1. Programy domyślne są punktem wyjścia, nie ograniczeniem. Gdy inny program katalogu da lepszy wynik, użyj go.
-2. Szukanie: operacja studia `danaco-srodowisko studio-projektowe programy --profil <profil> [--dzial <dziedzina>]
+2. Szukanie: operacja studia `danaco-srodowisko design-studio programy --profil <profil> [--dzial <dziedzina>]
    [--wszystkie]` (wykaz z rejestru katalogu: wspólne, domyślne profilu, dziedziny właściwe profilowi z krótkim opisem; z
    `--wszystkie` także pozostałe dziedziny, z `--dzial` jedna dziedzina w całości), narzędzie `szukaj` (temat zadania),
    `lista` (cała dziedzina: `grafika`, `obraz`, `3d`, `wideo`, `dzwiek`, `web`, `ai`), `opis` (opis i skill programu). Nowy
@@ -27,7 +27,7 @@ sięgasz najpierw.
 4. Program, który próbuje pisać we własnym katalogu (tylko do odczytu), przestaw zmienną na `/praca` albo `/tmp`.
 
 Programy wspólne dla wszystkich profili: `wzorce-przegladaj` (kategoria wzorców według profilu), `magick`, `ffmpeg`,
-`ffprobe`, `danaco-zasoby`, `kroje-szukaj`, skille `myslenie-koncepcyjne` i `maszyna-studio-projektowe`.
+`ffprobe`, `danaco-zasoby`, `kroje-szukaj`, skille `myslenie-koncepcyjne` i `vm-design-studio`.
 
 ## grafika
 
@@ -111,4 +111,4 @@ fragmencie, zanim uznasz coś za niewykonalne.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/profile-i-programy.md`
+Skill `vm-design-studio` · danaco-id-1305 · plik `references/profile-i-programy.md`

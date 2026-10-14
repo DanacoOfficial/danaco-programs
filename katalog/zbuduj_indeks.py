@@ -374,7 +374,7 @@ def zbuduj_maszyny(wpisy):
         if os.path.isfile(sciezka):
             fm = frontmatter_skilla(sciezka)
             if fm.get("strefa"):
-                # Wspolna nazwa (np. studio-projektowe) obejmuje strefy o nazwie zaczynajacej sie od niej i myslnika;
+                # Wspolna nazwa (np. design-studio) obejmuje strefy o nazwie zaczynajacej sie od niej i myslnika;
                 # jeden skill obsluguje wtedy cala grupe.
                 cele = [s for s in nazwy_stref if s == fm["strefa"] or s.startswith(fm["strefa"] + "-")] or [fm["strefa"]]
                 if fm["strefa"] not in nazwy_stref and cele != [fm["strefa"]]:
