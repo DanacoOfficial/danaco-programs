@@ -46,7 +46,7 @@ niewizualnej.
 5. Zapisz w odpowiedzi: 3 cechy wspólne najlepszych wzorców i 3 banały, których unikniesz. Sposób czytania:
    `references/czytanie-wzorca.md`.
 6. Dopiero teraz koncepcja i wykonanie. Lista przejrzanych wzorców jest w
-   `$DANACO_SESJA/robocze/wzorce-przejrzane.tsv` (`wzorce-przegladaj przejrzane`).
+   `$DANACO_SESSION/robocze/wzorce-przejrzane.tsv` (`wzorce-przegladaj przejrzane`).
 
 ## Przepisy
 

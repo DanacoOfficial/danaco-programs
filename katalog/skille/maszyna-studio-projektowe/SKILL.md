@@ -46,7 +46,7 @@ różne `--zadanie`, agent jedno.
 Wszystkie polecenia: `danaco-srodowisko [--zadanie ID] studio-projektowe <operacja> …`. `--zadanie ID` stawiaj zawsze, tak jak
 przy innych strefach: bez niego wszystkie prace konta dzielą sesję `<konto>-cli`, a `stop` jednej kończy pozostałe.
 W sesji Claude Code hook studia zalicza tylko piaskownicę z zadaniem `<sesja>` albo `<sesja>-<nazwa>`, gdzie `<sesja>` to 8
-pierwszych znaków identyfikatora sesji (koniec nazwy katalogu `$DANACO_SESJA`, `echo "${DANACO_SESJA##*-}"`); `start` z innym zadaniem
+pierwszych znaków identyfikatora sesji (koniec nazwy katalogu `$DANACO_SESSION`, `echo "${DANACO_SESSION##*-}"`); `start` z innym zadaniem
 albo bez `--zadanie` jest odrzucany, a komunikat odmowy podaje przedrostek. Zadanie wpisuj w poleceniach dosłownie: hook nie
 rozwija zmiennych powłoki, więc `pobierz` z `--zadanie "$ZMIENNA"` jest odrzucane (nie da się sprawdzić arkusza).
 

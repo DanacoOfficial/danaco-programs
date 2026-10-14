@@ -21,12 +21,12 @@ plansze marki Nexus i strona Nexus.
 
 ## Obieg
 
-1. Zbieranie do poczekalni: ustaw `DANACO_WZORCE` na katalog poczekalni i uruchom skrypt źródła z
+1. Zbieranie do poczekalni: ustaw `DANACO_PATTERNS` na katalog poczekalni i uruchom skrypt źródła z
    `/danaco-nexus/danaco-programs/grafika/wzorce-przegladaj/zbieranie/` (`z_awwwards.py`, `z_logotypow.py`,
    `z_zasobow.py`). Skrypty zapisują miniaturę 800 px, podgląd, kolory dominujące i metadane JSON.
-2. Selekcja: `wzorce-przegladaj arkusz` na poczekalni (`DANACO_WZORCE` wskazuje poczekalnię), obejrzyj
+2. Selekcja: `wzorce-przegladaj arkusz` na poczekalni (`DANACO_PATTERNS` wskazuje poczekalnię), obejrzyj
    arkusze Read, numery odrzuconych zapisz `zbieranie/decyzje.py reszta-nie ARKUSZ.json NR…`.
-3. Promocja: `DANACO_POCZEKALNIA=<poczekalnia> DANACO_WZORCE=<galeria> zbieranie/promuj.py [--kategoria K]`
+3. Promocja: `DANACO_POCZEKALNIA=<poczekalnia> DANACO_PATTERNS=<galeria> zbieranie/promuj.py [--kategoria K]`
    kopiuje wzorce z decyzją „tak” i odbudowuje indeks galerii.
 4. `wzorce-przegladaj przebuduj-indeks` po ręcznych zmianach metadanych.
 

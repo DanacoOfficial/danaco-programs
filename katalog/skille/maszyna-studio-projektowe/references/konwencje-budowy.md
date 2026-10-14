@@ -15,7 +15,7 @@ i pośrednik wymagają od pracy w `/praca`.
 ## Zadanie sesji
 
 Hook zalicza piaskownicę tylko z `--zadanie <przedrostek>` albo `--zadanie <przedrostek>-<nazwa>`, gdzie przedrostek to 8
-pierwszych znaków identyfikatora sesji Claude Code, czyli koniec nazwy katalogu `$DANACO_SESJA` (`echo "${DANACO_SESJA##*-}"`).
+pierwszych znaków identyfikatora sesji Claude Code, czyli koniec nazwy katalogu `$DANACO_SESSION` (`echo "${DANACO_SESSION##*-}"`).
 Komunikat odmowy podaje go wprost. W poleceniach `danaco-srodowisko` wpisuj zadanie dosłownie (`--zadanie 58f7b9a3-znak`): hook
 nie rozwija zmiennych, więc `pobierz` z zadaniem ze zmiennej powłoki jest odrzucane. Piaskownica innego zadania tego samego konta (domyślne `<konto>-cli`, zadanie innej
 sesji) niczego nie odblokowuje, a `start` z obcym zadaniem albo bez `--zadanie` jest odrzucany. Podagenci sesji mają ten sam

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Buduje z rejestru katalog/rejestr/<dzial>.json (16 dzialow, opisy w katalog/dzialy.json):
 - /danaco-nexus/danaco-programs/katalog/INDEKS.md - spis programow z opisami (dowiazanie: /danaco-nexus/danaco-programs/INDEKS.md;
-  lezy w katalog/, bo katalog jest zapisywalny dla grupy programy-zapis),
+  lezy w katalog/, bo katalog jest zapisywalny dla grupy danaco-programs-write),
 - /danaco-nexus/danaco-programs/katalog/sciezki.sh - PATH ze wszystkimi katalogami polecen programow
   (wczytuja go ~/.profile i ~/.bashrc konta; programy uruchamia sie po nazwie),
 - /danaco-nexus/danaco-programs/katalog/maszyny.json - maszyny stref srodowisk (zbuduj_maszyny: konfiguracja uslugi,
@@ -21,7 +21,7 @@ Nic z tego nie trafia do CLAUDE.md.
 Uruchomienie (pod blokada rejestru, zapis atomowy):
   flock /danaco-nexus/danaco-programs/katalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py [--sprawdz]
   --sprawdz  tylko walidacja i liczby, bez zapisu INDEKS.md i sciezki.sh
-Proba na kopii: DANACO_KATALOG=<kopia katalogu> DANACO_INDEKS=<plik> python3 zbuduj_indeks.py
+Proba na kopii: DANACO_CATALOG=<kopia katalogu> DANACO_INDEKS=<plik> python3 zbuduj_indeks.py
 (sciezki.sh trafia wtedy do <kopia katalogu>/sciezki.sh).
 """
 import glob
@@ -33,7 +33,7 @@ from collections import defaultdict
 from datetime import date
 
 PROGRAMY = "/danaco-nexus/danaco-programs"
-KATALOG = os.environ.get("DANACO_KATALOG", os.path.join(PROGRAMY, "katalog"))
+KATALOG = os.environ.get("DANACO_CATALOG", os.path.join(PROGRAMY, "katalog"))
 REJESTR = os.path.join(KATALOG, "rejestr")
 INDEKS = os.environ.get("DANACO_INDEKS", os.path.join(PROGRAMY, "katalog", "INDEKS.md"))
 SCIEZKI = os.path.join(KATALOG, "sciezki.sh")
@@ -42,7 +42,7 @@ SCHEMAT = os.path.join(KATALOG, "schemat-rejestru.json")
 ALIASY = os.path.join(KATALOG, "aliasy.json")
 SKILLE = os.path.join(KATALOG, "skille")
 MASZYNY = os.path.join(KATALOG, "maszyny.json")
-SRODOWISKA_KONF = os.environ.get("DANACO_SRODOWISKA_KONF", "/etc/danaco/srodowiska.json")
+SRODOWISKA_KONF = os.environ.get("DANACO_SRODOWISKA_KONF", "/etc/danaco/vm-pools.json")  # P9 (W1): dawny srodowiska.json
 SRODOWISKA_NARZEDZIA = os.environ.get("DANACO_SRODOWISKA_NARZEDZIA", "/danaco-nexus/danaco-services/vm-broker/WZORZEC-NARZEDZIA.md")
 SKILL_MASZYN = "maszyny-wirtualne"
 POLECENIE_MASZYN = "danaco-srodowisko"

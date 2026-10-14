@@ -55,10 +55,10 @@ danaco-srodowisko --zadanie 58f7b9a3-znak studio-projektowe start --profil <prof
 
 Przed pierwszym poleceniem na strefie przeczytaj skill maszyny: narzędzie `maszyna` ze strefą `studio-projektowe`
 (zawiera polecenia, środowisko piaskownicy, limity i pułapki). Zadanie piaskownicy zaczyna się od 8 znaków identyfikatora
-sesji (koniec nazwy katalogu `$DANACO_SESJA`, komunikat hooka podaje go wprost), np. `58f7b9a3-znak-marka`: tylko takie zadanie
+sesji (koniec nazwy katalogu `$DANACO_SESSION`, komunikat hooka podaje go wprost), np. `58f7b9a3-znak-marka`: tylko takie zadanie
 odblokowuje pracę wizualną tej sesji, a `start` bez niego albo z obcym zadaniem hook odrzuca (domyślne `<konto>-cli` jest
 wspólne dla sesji konta). Każde polecenie dostaje to samo `--zadanie`, a przy dwóch piaskowniciach także `--profil`.
-Zadanie wpisuj dosłownie (przedrostek zobaczysz w `echo "${DANACO_SESJA##*-}"` albo w komunikacie hooka): hook nie rozwija
+Zadanie wpisuj dosłownie (przedrostek zobaczysz w `echo "${DANACO_SESSION##*-}"` albo w komunikacie hooka): hook nie rozwija
 zmiennych powłoki, więc `pobierz` z `--zadanie "$ZMIENNA"` jest odrzucane, bo nie da się sprawdzić arkusza.
 
 Projekt to katalog z `/danaco-nexus/danaco-projects` (konto admin i agent): w piaskownicy jest widoczny w `/projekt` tylko

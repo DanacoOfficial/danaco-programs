@@ -31,7 +31,7 @@ Gdy `danaco-diagnostic stan` nie działa na koncie, gdy w JSON widzisz `akcje`, 
 ## Uprawnienia: `stan` jako admin zawodzi
 
 11.10.2026, konto `admin`: `danaco-diagnostic stan` kończy się komunikatem „Ustawienia: nie można odczytać
-pliku /etc/danaco/secrets/danaco-diagnostic/ustawienia.json (Permission denied)” i, uwaga,
+pliku /etc/danaco/secrets/danaco-diagnostic/settings.json (Permission denied)” i, uwaga,
 przy `stan > plik.json` zostawia **pusty plik** (komunikat idzie na stderr). Katalog sekretów usługi ma prawa 0711
 (właściciel root): konto `admin` wejdzie do niego, ale pliku ustawień nie odczyta. Przez `sudo danaco-diagnostic stan` ten sam odczyt
 działa: 24,7 s, 520 KB, 27 kluczy, `serwer: danaco-nexus`.

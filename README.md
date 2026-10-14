@@ -69,12 +69,12 @@ Podobne katalogi rozróżnia kryterium:
 | `modele` / `danaco-cache` | `modele` — wagi potrzebne do pracy; metadane pobierania — `/danaco-nexus/danaco-cache/models/downloads/<ścieżka modelu>/.cache`. |
 
 ## Jak dodać program
-1. Program do `/danaco-nexus/danaco-programs/<katalog główny>/<nazwa>/` — wersja przenośna (archiwum producenta, `uv`, `pnpm`, `mise`, rozpakowany pakiet), nie przez apt; dysk systemowy jest tylko dla systemu, a nowe pakiety apt odrzuca straż pakietów (`/etc/danaco/pakiety-dozwolone`).
+1. Program do `/danaco-nexus/danaco-programs/<katalog główny>/<nazwa>/` — wersja przenośna (archiwum producenta, `uv`, `pnpm`, `mise`, rozpakowany pakiet), nie przez apt; dysk systemowy jest tylko dla systemu, a nowe pakiety apt odrzuca straż pakietów (`/etc/danaco/allowed-packages`).
 2. Polecenie w `bin/`: dowiązanie albo nakładka (gdy program potrzebuje zmiennych środowiska).
 3. Wpis w rejestrze poleceniem `danaco-rejestr` (zapis pod blokadą, według `katalog/schemat-rejestru.json`) — nie edytować `katalog/rejestr/*.json` ręcznie.
 4. Paczka skilla `katalog/skille/<polecenie>/` według `katalog/standard-skilli.md` (metoda: `skill-creator`; kontrola: `danaco-skill-test`, `danaco-opisy-test`).
 5. `python3 /danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py` — walidacja rejestru i odtworzenie plików pochodnych (`INDEKS.md`, `sciezki.sh`, `maszyny.json`).
-6. `odswiez-indeks-skilli.py` (w `/danaco-nexus/danaco-projects/przebudowa-katalogu-programow/docs/wznowienie-2026-10-10/`) — przebudowa `katalog/skille/indeks.json` czytanego przez Nexusa.
+6. `odswiez-indeks-skilli.py` (w `/danaco-nexus/danaco-projects/danaco-server-administration/repositories/danaco-server-administration/programs-catalog-rebuild/docs/wznowienie-2026-10-10/`) — przebudowa `katalog/skille/indeks.json` czytanego przez Nexusa.
 7. Zmianę `katalog/` i `bin/` zatwierdza się w repozytorium `DanacoGroup/danaco-programs`; push wyłącznie własnych commitów.
 
 ## Zasady
