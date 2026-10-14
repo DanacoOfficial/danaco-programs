@@ -42,7 +42,7 @@ Katalogi podręczne roota (`/root/.cache`, `/root/.npm` …) są podpięciami z 
 - **`/tmp` i `$TMPDIR` to różne systemy plików** — `mv` między nimi kopiuje dane, a twarde dowiązanie
   kończy się `Invalid cross-device link`.
 - **Bez roota** montowanie kończy się błędem uprawnień; nie zakładaj montowań samodzielnie — maszyny
-  i dyski obsługuje administrator (`danaco-srodowisko` dla maszyn wirtualnych).
+  i dyski obsługuje administrator (`danaco-vm` dla maszyn wirtualnych).
 - `rm` odmawia usunięcia punktu montowania (`to punkt montowania`).
 
 ## Przepisy

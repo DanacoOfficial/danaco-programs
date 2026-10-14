@@ -1,6 +1,6 @@
 ---
 name: maszyna-linux
-description: "Maszyna Linux strefy środowisk Danaco: Debian 13 (QEMU/KVM, bez grafiki) na jednorazowej warstwie nad czystym wzorcem, dwa gniazda i kolejka z priorytetami. Konto danaco z sudo bez hasła i internetem: apt, usługi systemowe, moduły, kontenery podman — wszystko, czego nie wolno robić na jądrze serwera. Budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt, Flutter-Linux), przeróbki programów z /danaco-nexus/danaco-programs (przeslij-program), kod klienta wymagający roota. Obowiązkowy przed wejściem na maszynę linux: start, przesyłanie, polecenia bash, pobieranie wyników przed stop, sudo w maszynie, pułapki. Konta serwera: danaco-srodowisko linux; Nexus: narzędzie srodowisko (strefa linux)."
+description: "Maszyna Linux strefy środowisk Danaco: Debian 13 (QEMU/KVM, bez grafiki) na jednorazowej warstwie nad czystym wzorcem, dwa gniazda i kolejka z priorytetami. Konto danaco z sudo bez hasła i internetem: apt, usługi systemowe, moduły, kontenery podman — wszystko, czego nie wolno robić na jądrze serwera. Budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt, Flutter-Linux), przeróbki programów z /danaco-nexus/danaco-programs (przeslij-program), kod klienta wymagający roota. Obowiązkowy przed wejściem na maszynę linux: start, przesyłanie, polecenia bash, pobieranie wyników przed stop, sudo w maszynie, pułapki. Konta serwera: danaco-vm linux; Nexus: narzędzie srodowisko (strefa linux)."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -35,20 +35,20 @@ Co jest we wzorcu, czego brakuje i limity tej maszyny: wykaz maszyny (narzędzie
 
 ## 2. Polecenia
 
-Konta serwera (admin, agent) używają `danaco-srodowisko linux <operacja>`; Nexus — narzędzia
+Konta serwera (admin, agent) używają `danaco-vm linux <operacja>`; Nexus — narzędzia
 `srodowisko` ze `strefa: linux`.
 
 | Konta serwera | Nexus (`srodowisko`) | Działanie |
 |---|---|---|
-| `danaco-srodowisko linux stan` | `operacja: stan` | gniazda, sesje, kolejka, wzorzec, wolne miejsce |
-| `danaco-srodowisko linux start [--czekaj S]` | `operacja: start` | sesja z czystego wzorca (ok. 10 s); czeka w kolejce |
-| `danaco-srodowisko linux przeslij <katalog> [--zastap]` | `operacja: przeslij` | katalog (bez dowiązań) do `/home/danaco/praca`; `--zastap` = kopia lustrzana |
-| `danaco-srodowisko linux przeslij-program <kod/program>` | `operacja: przeslij_program` | program z `/danaco-nexus/danaco-programs` do `/home/danaco/programy/<nazwa>` |
-| `danaco-srodowisko linux shell '<bash>' [--czas S]` | `operacja: polecenie` | bash w `/home/danaco/praca`, wyjście na żywo, kod wyjścia polecenia |
-| `danaco-srodowisko linux pobierz <ścieżka>... --do <katalog>` | `operacja: pobierz` | wyniki z `/home/danaco/praca` (albo `programy/…`), gwiazdka dozwolona |
-| `danaco-srodowisko linux stop` | `operacja: koniec` | koniec sesji: maszyna i wszystkie jej dane znikają |
+| `danaco-vm linux stan` | `operacja: stan` | gniazda, sesje, kolejka, wzorzec, wolne miejsce |
+| `danaco-vm linux start [--czekaj S]` | `operacja: start` | sesja z czystego wzorca (ok. 10 s); czeka w kolejce |
+| `danaco-vm linux przeslij <katalog> [--zastap]` | `operacja: przeslij` | katalog (bez dowiązań) do `/home/danaco/praca`; `--zastap` = kopia lustrzana |
+| `danaco-vm linux przeslij-program <kod/program>` | `operacja: przeslij_program` | program z `/danaco-nexus/danaco-programs` do `/home/danaco/programy/<nazwa>` |
+| `danaco-vm linux shell '<bash>' [--czas S]` | `operacja: polecenie` | bash w `/home/danaco/praca`, wyjście na żywo, kod wyjścia polecenia |
+| `danaco-vm linux pobierz <ścieżka>... --do <katalog>` | `operacja: pobierz` | wyniki z `/home/danaco/praca` (albo `programy/…`), gwiazdka dozwolona |
+| `danaco-vm linux stop` | `operacja: koniec` | koniec sesji: maszyna i wszystkie jej dane znikają |
 
-Administrator: `danaco-srodowisko linux wzorzec-zbuduj` (nowy wzorzec od zera przy pustej strefie),
+Administrator: `danaco-vm linux wzorzec-zbuduj` (nowy wzorzec od zera przy pustej strefie),
 `sumy-wzorca` (SHA-256 wzorca), `migawka lista`, `stop --wymus --gniazdo N`.
 
 ## 3. Przebieg pracy
@@ -59,39 +59,39 @@ Wszystkie poniższe przepisy wymagają sesji maszyny Linux, a test paczki nie ur
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga sesji maszyny Linux (start zajmuje gniazdo strefy; test paczki nie uruchamia maszyn)
-danaco-srodowisko linux stan                                   # wolne gniazdo albo świadome czekanie
-danaco-srodowisko linux start
-danaco-srodowisko linux przeslij ./projekt
-danaco-srodowisko linux shell 'sudo apt-get update -qq && sudo apt-get install -y -qq libpq-dev' --czas 900
-danaco-srodowisko linux shell 'dpkg-buildpackage -us -uc -b && ls -la ..' --czas 1800
-danaco-srodowisko linux shell 'mkdir -p wyniki && mv ../*.deb wyniki/'
-danaco-srodowisko linux pobierz wyniki --do ./wyniki-linux     # PRZED stop
-danaco-srodowisko linux stop
+danaco-vm linux stan                                   # wolne gniazdo albo świadome czekanie
+danaco-vm linux start
+danaco-vm linux przeslij ./projekt
+danaco-vm linux shell 'sudo apt-get update -qq && sudo apt-get install -y -qq libpq-dev' --czas 900
+danaco-vm linux shell 'dpkg-buildpackage -us -uc -b && ls -la ..' --czas 1800
+danaco-vm linux shell 'mkdir -p wyniki && mv ../*.deb wyniki/'
+danaco-vm linux pobierz wyniki --do ./wyniki-linux     # PRZED stop
+danaco-vm linux stop
 ```
 
 ### Przepis 2. Przeróbka programu z półki programów
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga sesji maszyny Linux; program z półki jest kopiowany do maszyny, serwer zostaje nietknięty
-danaco-srodowisko linux start
-danaco-srodowisko linux przeslij-program kod/go
-danaco-srodowisko linux shell 'cd ../programy/go && ls'
-danaco-srodowisko linux pobierz 'programy/go/*' --do ./wyniki-linux
-danaco-srodowisko linux stop
+danaco-vm linux start
+danaco-vm linux przeslij-program kod/go
+danaco-vm linux shell 'cd ../programy/go && ls'
+danaco-vm linux pobierz 'programy/go/*' --do ./wyniki-linux
+danaco-vm linux stop
 ```
 
 ### Przepis 3. Kontener podman w maszynie
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga sesji maszyny Linux z internetem (obrazy pobierane w sesji znikają razem z nią)
-danaco-srodowisko linux start
-danaco-srodowisko linux shell 'sudo apt-get install -y -qq podman && podman run --rm docker.io/library/alpine:3 echo ok' --czas 900
-danaco-srodowisko linux stop
+danaco-vm linux start
+danaco-vm linux shell 'sudo apt-get install -y -qq podman && podman run --rm docker.io/library/alpine:3 echo ok' --czas 900
+danaco-vm linux stop
 ```
 
 - Każde `shell` startuje w `/home/danaco/praca` jako konto `danaco`; stan powłoki (zmienne, `cd`)
   nie przechodzi między wywołaniami — łącz kroki `&&` albo zapisz skrypt w przesłanym katalogu.
-- Kod wyjścia `danaco-srodowisko … shell` to kod polecenia w maszynie; 124 = przekroczony `--czas`
+- Kod wyjścia `danaco-vm … shell` to kod polecenia w maszynie; 124 = przekroczony `--czas`
   (domyślnie 1800 s, najwyżej limit polecenia strefy).
 - Wyniki pobierasz ścieżkami względnymi wobec `/home/danaco/praca` (albo `programy/<nazwa>/…`);
   pobieranie rozpakowuje do `--do` i nadpisuje pliki o tych samych nazwach.
@@ -123,10 +123,10 @@ npm, PyPI, crates.io i Maven Central — 200; adres IPv6 nazw jest pomijany (mas
 |---|---|---|
 | `brak Twojej sesji w strefie linux` | nie było `start`, sesja wygasła (bezczynność) albo inna sesja konta zrobiła `stop` | `start` od nowa — czysty system, poprzednie pliki przepadły |
 | `strefa linux jest zajęta` | oba gniazda zajęte, a rola konta ma limit gniazd | `start --czekaj 3600` albo później |
-| sesja dzielona z inną pracą tego samego konta | domyślnie jedna sesja na konto i strefę (`<konto>-cli`) | osobna sesja: `danaco-srodowisko --zadanie <id> linux start` (i to samo `--zadanie` w każdym kolejnym poleceniu) |
+| sesja dzielona z inną pracą tego samego konta | domyślnie jedna sesja na konto i strefę (`<konto>-cli`) | osobna sesja: `danaco-vm --zadanie <id> linux start` (i to samo `--zadanie` w każdym kolejnym poleceniu) |
 | `ekran` zwraca błąd | maszyna nie ma grafiki | testy GUI: `xvfb-run` w maszynie po `sudo apt-get install -y xvfb`, zrzut przez `import` z ImageMagick, potem `pobierz` |
 | aplikacja nie łączy się z usługą serwera na 127.0.0.1 | `10.0.2.2` w maszynie to pętla zwrotna kontenera, nie serwera | usługę uruchom w maszynie |
-| `brak dostępu do gniazda usługi` | proces sesji bez grupy `srodowiska-klienci` i bez wpisu ACL konta | `getfacl /run/danaco-srodowiska/api.sock`; skill `maszyny-wirtualne`, sekcja dostępu |
+| `brak dostępu do gniazda usługi` | proces sesji bez grupy `danaco-vm-clients` i bez wpisu ACL konta | `getfacl /run/danaco-vm-broker/api.sock`; skill `maszyny-wirtualne`, sekcja dostępu |
 | przesłany katalog bez części plików | `przeslij` pomija dowiązania; limit przesłania w wykazie maszyny | skopiuj cel dowiązania, podziel przesyłkę |
 
 ## 7. Checklista

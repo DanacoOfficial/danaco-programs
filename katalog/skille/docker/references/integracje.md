@@ -38,7 +38,7 @@ instrukcji sąsiednich programów; wskazuje, w którym miejscu potoku po nie si�
 - `hadolint` odpowiada za styl i praktyki Dockerfile. Tu: które zgłoszenia nie obejmują `USER`, `HEALTHCHECK` i wartości `ARG`.
 - `bramka` odpowiada za jakość kodu aplikacji w obrazie. Obraz o dobrych liczbach z kodem bez testów nie jest gotowy.
 - `podman` uruchamia jednorazowe kontenery rootless bez demona; `buildah` buduje obrazy w tym samym magazynie.
-- Maszyny innych systemów to strefy `danaco-srodowisko`, nie kontenery.
+- Maszyny innych systemów to strefy `danaco-vm`, nie kontenery.
 - Diagnoza kontenerów produkcyjnych jest odczytem; `rm`, `stop`, `restart`, `prune` i `compose down` na cudzych obiektach
   to zalecenia dla Właściciela (`zajetosc-i-operacje.md`).
 

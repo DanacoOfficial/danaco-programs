@@ -49,7 +49,7 @@ Poniższe przepisy mają w `SKILL.md` znacznik bez uruchomienia z powodem, bo `d
 ## Pola `akcje` w JSON
 
 Procesy, usługi, zadania, sesje i maszyny mają pola `akcje`, `akcje_mozliwe`, `blokada`, `ryzyko`, `skutek`.
-Na przykład proces `sd-cpp` w usłudze `danaco-srodowiska.service` ma `krytyczny: true`, `blokada_rodzaj:
+Na przykład proces `sd-cpp` w usłudze `danaco-vm-broker.service` ma `krytyczny: true`, `blokada_rodzaj:
 usluga-chroniona`, `akcje: []`; sesja bezczynna 6 godzin ma `akcje: ["zakoncz-proces","zakoncz-sesje-claude"]`.
 Czytaj je jako informację interfejsu zarządzania, co mogłoby zostać zrobione, nie jako rekomendację.
 Diagnoza kończy się zaleceniem z nazwą PID, grupą i skutkiem; wykonanie (zatrzymanie procesu, restart usługi,

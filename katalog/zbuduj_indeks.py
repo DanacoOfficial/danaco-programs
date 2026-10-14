@@ -45,7 +45,7 @@ MASZYNY = os.path.join(KATALOG, "maszyny.json")
 SRODOWISKA_KONF = os.environ.get("DANACO_SRODOWISKA_KONF", "/etc/danaco/vm-pools.json")  # P9 (W1): dawny srodowiska.json
 SRODOWISKA_NARZEDZIA = os.environ.get("DANACO_SRODOWISKA_NARZEDZIA", "/danaco-nexus/danaco-services/vm-broker/WZORZEC-NARZEDZIA.md")
 SKILL_MASZYN = "maszyny-wirtualne"
-POLECENIE_MASZYN = "danaco-srodowisko"
+POLECENIE_MASZYN = "danaco-vm"
 # Pola strefy z konfiguracji uslugi, ktore trafiaja do wykazu maszyny; reszta (sciezki, klucze, porty) zostaje w /etc.
 POLA_LIMITOW = ("polecenie_maks_s", "przeslanie_maks_mb", "wyniki_maks_mb", "program_maks_mb", "rezerwa")
 

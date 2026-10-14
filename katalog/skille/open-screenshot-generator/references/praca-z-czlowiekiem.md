@@ -84,7 +84,7 @@ adb exec-out screencap -p > ekran-1.png
 
 Zanim użyjesz `adb`, przeczytaj jego opis w katalogu programów: tam są wymagania, uruchamianie
 emulatora i pułapki. Emulator Android 15 dostępny jest także jako maszyna wirtualna (strefa
-`android`), do której wchodzi się przez `danaco-srodowisko`; skill maszyny opisuje jej zasady. Wyniki
+`android`), do której wchodzi się przez `danaco-vm`; skill maszyny opisuje jej zasady. Wyniki
 z maszyny trzeba pobrać przed jej zatrzymaniem, bo sesja strefy znika po `stop`.
 
 ### Zrzuty ze strony WWW lub aplikacji webowej

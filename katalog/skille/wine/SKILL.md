@@ -24,7 +24,7 @@ sterowniki i część usług systemowych różnią się od prawdziwego systemu.
 | test `.exe` z kodem wyjścia, `.bat`, cicha instalacja | `wine` |
 | czy plik w ogóle jest binarką Windows | `file`, `x86_64-w64-mingw32-objdump -p` |
 | zawartość MSI bez instalowania | `msiextract`, `msiinfo` (pakiet `wixl`) |
-| wierny test GUI, sterowniki, ostateczna próba | maszyna Windows: `danaco-srodowisko windows` |
+| wierny test GUI, sterowniki, ostateczna próba | maszyna Windows: `danaco-vm windows` |
 | budowa programu, instalatora | `x86_64-w64-mingw32-gcc`, `makensis`, `wixl` |
 
 ## 2. Instalacja na serwerze
@@ -122,7 +122,7 @@ grep -o 'WINEPREFIX="[^"]*"' "$(command -v wine)"
 | deinstalator NSIS „nic nie usunął” | odinstalowuje asynchronicznie z kopii w TEMP | odczekaj albo sprawdź po `wineserver -w` |
 | każde `wine` czeka 5 min, potem działa | w tle wisi `wineboot.exe --init` z `winedbg --auto` (np. po przerwanej próbie) i blokuje prefiks | `pgrep -af 'wineboot\|winedbg'`, potem `wineserver -k` (sprawdzone 10.10.2026) |
 | `\r` na końcu wierszy | wyjście programów Windows | `tr -d '\r'` |
-| program działa pod Wine, u klienta nie | Wine jest pobłażliwy | test na `danaco-srodowisko windows` |
+| program działa pod Wine, u klienta nie | Wine jest pobłażliwy | test na `danaco-vm windows` |
 
 ## 6. Pliki paczki
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Emulator Androida 15 strefy "android" (jednorazowa sesja z czystego wzorca, kolejka z priorytetami) -
-# nakladka na danaco-srodowisko (2.10.2026). Emulatorow ani AVD nie stawia sie obok strefy: kazde AVD
-# poza strefa /danaco-nexus/danaco-vm-android to duplikat na dysku (kontrola danaco-srodowiska-kontrola).
+# nakladka na danaco-vm (2.10.2026). Emulatorow ani AVD nie stawia sie obok strefy: kazde AVD
+# poza strefa /danaco-nexus/danaco-vm-android to duplikat na dysku (kontrola danaco-vm-check).
 #
 #   android-emulator start [--profil tablet]   sesja z czystego wzorca (~12 s; czeka w kolejce)
 #   android-emulator stop                      koniec sesji: urzadzenie i wszystkie jego dane znikaja
@@ -25,7 +25,7 @@ case "$op" in
     exec "$SDK/emulator/emulator" "$@" ;;
   start|stop|stan|kolejka|przeslij|instaluj|uruchom|ekran|ui|dotknij|przesun|pisz|klawisz|logcat|shell|pobierz|przeslij-program|migawka|wzorzec-aktualizuj|wzorzec-zatwierdz|wzorzec-odrzuc|wzorzec-zbuduj)
     shift || true
-    exec /usr/local/bin/danaco-srodowisko android "$op" "$@" ;;
+    exec /usr/local/bin/danaco-vm android "$op" "$@" ;;
   -avd|-no-window|@*)
     echo "android-emulator: emulator uruchamia wylacznie strefa srodowisk (android-emulator start). Wlasne AVD to duplikat na dysku." >&2
     exit 2 ;;

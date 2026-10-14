@@ -162,8 +162,8 @@ Windows (strefa `windows`, przed wejściem przeczytaj jej skill narzędziem `mas
 ```bash
 mkdir -p build/windows
 godot --headless --path . --export-release Windows build/windows/gra.exe
-danaco-srodowisko windows przeslij build/windows/gra.exe
-danaco-srodowisko windows ssh "gra.exe --headless --quit-after 30"
+danaco-vm windows przeslij build/windows/gra.exe
+danaco-vm windows ssh "gra.exe --headless --quit-after 30"
 ```
 
 

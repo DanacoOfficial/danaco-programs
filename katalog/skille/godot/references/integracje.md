@@ -25,7 +25,7 @@ w przeglądarce albo filmu z rozgrywki. Paczka `godot` odsyła do paczek tych pr
 | porównanie zrzutów, kadrowanie | `magick` | arkusz porównawczy przed/po | PNG ze zrzutów |
 | przegląd wzorców i ocena estetyki | `wzorce-przegladaj`, `ocena-estetyki` | przed pracą wizualną i po zrzucie | hook wymaga przeglądu; ocena estetyki jest dodatkiem do ośmiu pytań w `zrzuty-i-ocena.md` |
 | dźwięk i muzyka | dział `dzwiek` | lektor, efekty, muzyka | `.ogg` lub `.wav` do projektu |
-| uruchomienie `.exe` | strefa `windows` (`danaco-srodowisko`) | sprawdzenie eksportu Windows | `danaco-srodowisko windows przeslij ...` |
+| uruchomienie `.exe` | strefa `windows` (`danaco-vm`) | sprawdzenie eksportu Windows | `danaco-vm windows przeslij ...` |
 
 Zasady styku:
 

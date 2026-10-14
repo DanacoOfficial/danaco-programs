@@ -34,7 +34,7 @@ odchyleń. danaco-system, danaco-web, danaco-data: wyłączone zamierzenie.
 konfiguracji Claude, 1 to fałszywa awaria zadania (`exec-condition`), reszta to limity katalogów pamięci podręcznej.
 
 **Dowód.** `sar -q 1 1` o 01:41: `runq-sz` 240, `blocked` 1. `procesor.najwiecej`: dwa `sd-cpp` po 266% i 264%
-(`danaco-srodowiska.service`). `kopie.sesje[0]`: `failed`, „Snapshot overflow”, start 2026-10-10 22:00.
+(`danaco-vm-broker.service`). `kopie.sesje[0]`: `failed`, „Snapshot overflow”, start 2026-10-10 22:00.
 `df`: 109,5 GB wolne, 94%.
 
 **Przyczyna.** Praca zleconych zadań (obrazy, modele, render) wypełnia 32 wątki od ponad godziny (trend: plateau).

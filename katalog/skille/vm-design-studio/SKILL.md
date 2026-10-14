@@ -1,6 +1,6 @@
 ---
 name: vm-design-studio
-description: "Studio projektowe strefy środowisk Danaco: piaskownice z ekranem (Xvfb, openbox, noVNC) dla jednego projektu wizualnego, po jednej na rodzaj (grafika i strony, 3D i animacja, film), po 2 gniazda na rodzaj. Profile grafika, strony, 3d, animacja, wideo; narzędzie główne profilu otwarte na ekranie, cały katalog programów i /projekt tylko do odczytu, zapis w /praca, wyniki do projektu przez pobierz po obejrzeniu arkusza podglądu. Obowiązkowy przed wejściem do studia: start, shell, ekran, vnc, podglad, zmien-profil, arkusz, pobierz, stop; praca wizualna poza studiem jest odrzucana przez hook. Konta serwera: danaco-srodowisko design-studio; metoda pracy projektowej (koncepcja, profile, arkusz, kilka piaskownic) w plikach paczki references/."
+description: "Studio projektowe strefy środowisk Danaco: piaskownice z ekranem (Xvfb, openbox, noVNC) dla jednego projektu wizualnego, po jednej na rodzaj (grafika i strony, 3D i animacja, film), po 2 gniazda na rodzaj. Profile grafika, strony, 3d, animacja, wideo; narzędzie główne profilu otwarte na ekranie, cały katalog programów i /projekt tylko do odczytu, zapis w /praca, wyniki do projektu przez pobierz po obejrzeniu arkusza podglądu. Obowiązkowy przed wejściem do studia: start, shell, ekran, vnc, podglad, zmien-profil, arkusz, pobierz, stop; praca wizualna poza studiem jest odrzucana przez hook. Konta serwera: danaco-vm design-studio; metoda pracy projektowej (koncepcja, profile, arkusz, kilka piaskownic) w plikach paczki references/."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -22,7 +22,7 @@ sesji odrzuca zapis pliku wizualnego, uruchomienie programu graficznego albo gen
 otwartej piaskownicy (wyjątki: wdrożenie zaakceptowanej makiety w kodzie aplikacji, testy, poprawka do 3 wierszy).
 
 Studio jest czwartą maszyną strefy środowisk i używa się go tak jak Windows, Androida i Linuksa: ten sam pośrednik i
-polecenie `danaco-srodowisko`, te same gniazda, kolejka, role i limity, ten sam obowiązek przeczytania skilla maszyny przed
+polecenie `danaco-vm`, te same gniazda, kolejka, role i limity, ten sam obowiązek przeczytania skilla maszyny przed
 wejściem (narzędzie `maszyna` albo `opis vm-design-studio`), jednorazowe sesje i pobieranie wyników przed `stop`.
 Różni się techniką: zamiast maszyny wirtualnej ze wzorcem to piaskownica `bwrap` na hoście z natywną szybkością, bez roota i
 bez sieci poza pośrednikiem HTTP(S). Ten skill opisuje polecenia, środowisko i pułapki; metoda pracy projektowej (koncepcja,
@@ -43,7 +43,7 @@ różne `--zadanie`, agent jedno.
 
 ## 2. Polecenia
 
-Wszystkie polecenia: `danaco-srodowisko [--zadanie ID] design-studio <operacja> …`. `--zadanie ID` stawiaj zawsze, tak jak
+Wszystkie polecenia: `danaco-vm [--zadanie ID] design-studio <operacja> …`. `--zadanie ID` stawiaj zawsze, tak jak
 przy innych strefach: bez niego wszystkie prace konta dzielą sesję `<konto>-cli`, a `stop` jednej kończy pozostałe.
 W sesji Claude Code hook studia zalicza tylko piaskownicę z zadaniem `<sesja>` albo `<sesja>-<nazwa>`, gdzie `<sesja>` to 8
 pierwszych znaków identyfikatora sesji (koniec nazwy katalogu `$DANACO_SESSION`, `echo "${DANACO_SESSION##*-}"`); `start` z innym zadaniem
@@ -76,13 +76,13 @@ profil `animacja` wskazuje piaskownicę rodzaju 3D i animacja także wtedy, gdy 
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga otwartej piaskownicy studia (start zajmuje gniazdo rodzaju; test paczki nie uruchamia studia)
-danaco-srodowisko --zadanie <sesja>-znak design-studio start --profil grafika --projekt /danaco-nexus/danaco-projects/marka
-danaco-srodowisko --zadanie <sesja>-znak design-studio shell 'ls /projekt; inkscape --version'
-danaco-srodowisko --zadanie <sesja>-znak design-studio shell 'cp /projekt/szkic.svg /praca/znak.svg'
-danaco-srodowisko --zadanie <sesja>-znak design-studio arkusz --do $TMPDIR/arkusze
+danaco-vm --zadanie <sesja>-znak design-studio start --profil grafika --projekt /danaco-nexus/danaco-projects/marka
+danaco-vm --zadanie <sesja>-znak design-studio shell 'ls /projekt; inkscape --version'
+danaco-vm --zadanie <sesja>-znak design-studio shell 'cp /projekt/szkic.svg /praca/znak.svg'
+danaco-vm --zadanie <sesja>-znak design-studio arkusz --do $TMPDIR/arkusze
 # Read $TMPDIR/arkusze/studio-arkusz-<arkusz_id>.png — obejrzyj, oceń, popraw w /praca, powtórz
-danaco-srodowisko --zadanie <sesja>-znak design-studio pobierz znak.svg --do /danaco-nexus/danaco-projects/marka/wyniki
-danaco-srodowisko --zadanie <sesja>-znak design-studio stop
+danaco-vm --zadanie <sesja>-znak design-studio pobierz znak.svg --do /danaco-nexus/danaco-projects/marka/wyniki
+danaco-vm --zadanie <sesja>-znak design-studio stop
 ```
 
 1. Skill przeczytany, `stan` sprawdzony (wolne gniazdo rodzaju albo świadome czekanie).
@@ -122,7 +122,7 @@ Gdy usługa nie zapisze w projekcie, render kończy się stanem `gotowe` z polam
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga wcześniej zgłoszonego renderu w strefie studia (wynik czeka do 72 h)
-danaco-srodowisko --zadanie <sesja>-znak design-studio renderuj --pobierz <id> --do /danaco-nexus/danaco-projects/marka/renders
+danaco-vm --zadanie <sesja>-znak design-studio renderuj --pobierz <id> --do /danaco-nexus/danaco-projects/marka/renders
 # → /danaco-nexus/danaco-projects/marka/renders/render-<id>/ (pliki należą do Twojego konta)
 ```
 
@@ -138,8 +138,8 @@ Czekanie bez `sleep` na hoście: `renderuj --lista --czekaj S` (do S sekund, do 
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga otwartej piaskownicy studia i zgłoszonego renderu
-danaco-srodowisko --zadanie <sesja>-znak design-studio renderuj --lista --czekaj 600
-danaco-srodowisko --zadanie <sesja>-znak design-studio arkusz --plik znak.svg --do $TMPDIR/arkusze
+danaco-vm --zadanie <sesja>-znak design-studio renderuj --lista --czekaj 600
+danaco-vm --zadanie <sesja>-znak design-studio arkusz --plik znak.svg --do $TMPDIR/arkusze
 ```
 
 Konwencje z prób:
@@ -235,7 +235,7 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 
 ## 7a. Z danaco-server i z Nexusa
 
-- **Usługi na danaco-server** (rola `zdalne`, 1 gniazdo w strefie, 1 h / 15 min): to samo polecenie `danaco-srodowisko` na
+- **Usługi na danaco-server** (rola `zdalne`, 1 gniazdo w strefie, 1 h / 15 min): to samo polecenie `danaco-vm` na
   danaco-server przekazuje argumenty przez SSH (konto `danaco-zdalne`). `start --projekt <nazwa>` bierze nazwę projektu, nie
   ścieżkę (korzeń `/danaco-nexus/danaco-projects/danaco-server-zdalne`); materiały idą `przeslij <katalog>` do `/praca`, wyniki
   wracają `pobierz … --do <katalog lokalny>`, a wyniki `renderuj` odbiera `pobierz-projekt <nazwa> renders/render-<id> --do`
@@ -255,7 +255,7 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 | odmowa hooka przy `start` albo zapisie mimo otwartej piaskownicy | zadanie piaskownicy nie zaczyna się od 8 znaków identyfikatora sesji (np. domyślne `<konto>-cli` albo zadanie innej sesji) | `stop` takiej piaskownicy (jeśli twoja) i `start --zadanie <sesja>-<nazwa>` |
 | `masz kilka piaskownic studia` | otwarte dwie piaskownice konta z tym samym `--zadanie` | dodaj `--profil` do każdego polecenia |
 | `nie masz otwartej piaskownicy studia` | brak `start`, `stop` z innej pracy albo bezczynność | `start` od nowa — `/praca` jest pusta, wyniki przepadły |
-| wyniki zniknęły | `stop`, bezczynność albo restart usługi `danaco-srodowiska` kończy piaskownice | `pobierz` po każdym ważnym kroku |
+| wyniki zniknęły | `stop`, bezczynność albo restart usługi `danaco-vm-broker` kończy piaskownice | `pobierz` po każdym ważnym kroku |
 | `nie znaleziono żadnej ze wskazanych ścieżek w /praca` | ścieżki w `pobierz` są względne wobec `/praca` | `shell 'ls -R'` i popraw ścieżkę |
 | `start` wisi bez odpowiedzi | oba gniazda rodzaju zajęte albo limit roli; domyślnie kolejka czeka do 6 h | `stan`, przerwij i ponów z `--czekaj 60` albo wróć później |
 | program nie może zapisać pliku | zapis w katalogu programu (tylko do odczytu) | zmienna katalogu na `/praca` albo `/tmp` |

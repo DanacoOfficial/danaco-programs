@@ -117,7 +117,7 @@ Na prawdziwej maszynie (`maszyna-windows`) `s.run_ps(...)` zwraca obiekt z `stat
 `std_err`. Hasła bierz ze zmiennej środowiskowej albo pliku 0600, nigdy z kodu.
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga działającej maszyny Windows z włączonym WinRM (danaco-srodowisko windows start)
+# powód: wymaga działającej maszyny Windows z włączonym WinRM (danaco-vm windows start)
 python-automatyzacja -c "import os, winrm; s = winrm.Session('http://127.0.0.1:5985/wsman', auth=('Administrator', os.environ['WIN_HASLO']), transport='ntlm'); r = s.run_ps('Get-ComputerInfo | Select-Object OsName'); print(r.status_code, r.std_out.decode())"
 ```
 

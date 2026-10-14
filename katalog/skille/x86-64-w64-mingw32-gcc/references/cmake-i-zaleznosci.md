@@ -69,7 +69,7 @@ dają `PE32 … Intel 80386`. Potrzebne tylko dla starych systemów albo wtyczek
 3. Zasób wersji (`VERSIONINFO`) i ikona.
 4. Podpis Authenticode (`osslsigncode sign`) — inaczej SmartScreen ostrzega użytkownika.
 5. Instalator (`makensis` albo `wixl`) z testem instalacji i deinstalacji.
-6. Ostateczna próba na prawdziwym Windows (`danaco-srodowisko windows`) — Wine bywa bardziej
+6. Ostateczna próba na prawdziwym Windows (`danaco-vm windows`) — Wine bywa bardziej
    pobłażliwy niż system.
 
 ---

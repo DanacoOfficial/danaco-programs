@@ -17,7 +17,7 @@ metadata:
 
 # maszyna-windows: Windows 11 strefy środowisk
 
-Windows działa w strefie środowisk `windows` usługi `danaco-srodowiska`. Strefa ma jeden obraz wzorcowy (tylko do odczytu, 32,2 GB) i dwa gniazda: dwie maszyny, każda na własnej cienkiej warstwie różnicowej qcow2. Po `stop` warstwa znika, więc następna sesja dostaje czysty system. Dlatego wszystko, czego nie pobierzesz przed końcem sesji, przepada, a wynik budowy zawsze pobierasz jawnym `pobierz`.
+Windows działa w strefie środowisk `windows` usługi `danaco-vm-broker`. Strefa ma jeden obraz wzorcowy (tylko do odczytu, 32,2 GB) i dwa gniazda: dwie maszyny, każda na własnej cienkiej warstwie różnicowej qcow2. Po `stop` warstwa znika, więc następna sesja dostaje czysty system. Dlatego wszystko, czego nie pobierzesz przed końcem sesji, przepada, a wynik budowy zawsze pobierasz jawnym `pobierz`.
 
 Skill ogólny wszystkich maszyn (kolejka, role, zasady): `maszyny-wirtualne`. Wykaz programów we wzorcu i braków: narzędzie MCP `maszyna` ze strefą `windows`.
 
@@ -27,7 +27,7 @@ Skill ogólny wszystkich maszyn (kolejka, role, zasady): `maszyny-wirtualne`. Wy
 - Limity sesji (bezczynność / długość): Nexus 15 min / 2 h, admin 30 min / 4 h, agent 20 min / 2 h, danaco-server i przedsionek 15 min / 1 h. Strażnik kończy sesję sam, bez ostrzeżenia, więc zaplanuj pobranie wyników z zapasem.
 - Zasoby: maszyna widzi 32 vCPU i do 32 GB RAM. Przy ciszy na serwerze bierze pełną moc (pomiar 28,9 rdzenia), przy obciążeniu produkcji oddaje procesor (pomiar 0,3 rdzenia), a balon virtio oddaje pamięć hostowi powyżej 60% zajętości. Czasów budowy nie porównuj między sesjami.
 - Program z `/danaco-nexus/danaco-programs` przerabiasz wyłącznie w maszynie: `maszyna-windows przeslij-program kod/<program>` kopiuje go do `C:\praca\programy\<nazwa>` (bez plików z danymi logowania i bez dowiązań). Katalog programów zostaje tylko do odczytu.
-- Nie stawiaj własnej maszyny Windows obok strefy (`docker run dockurr/windows`, QEMU, obrazy `.qcow2` i `.vhdx`): kontrola `danaco-srodowiska-kontrola` zgłasza to alarmem. Do tego służy `maszyna-windows`.
+- Nie stawiaj własnej maszyny Windows obok strefy (`docker run dockurr/windows`, QEMU, obrazy `.qcow2` i `.vhdx`): kontrola `danaco-vm-check` zgłasza to alarmem. Do tego służy `maszyna-windows`.
 - Wzorzec jest wersją próbną systemu ważną 90 dni od instalacji (ok. 30.12.2026). Po tej dacie wzorzec trzeba zbudować od nowa według `/danaco-nexus/danaco-programs/kod/maszyna-windows/README-budowa.md`; zgłoś to właścicielowi.
 - Nexus używa tej samej strefy narzędziem `srodowisko` (model w piaskownicy nie ma Dockera ani KVM): `start`, `przeslij`, `przeslij_program`, `polecenie` (PowerShell, `pulpit: true` dla okna), `ekran`, `sterowanie` (akcje `klik`, `ruch`, `pisz`, `wklej`, `klawisz`), `pobierz` (do `wyniki-windows/` projektu), `koniec`.
 
@@ -43,7 +43,7 @@ Skill ogólny wszystkich maszyn (kolejka, role, zasady): `maszyny-wirtualne`. Wy
 
 ## Polecenia
 
-`maszyna-windows <op>` to skrót `danaco-srodowisko windows <op>`.
+`maszyna-windows <op>` to skrót `danaco-vm windows <op>`.
 
 | Polecenie | Działanie |
 |---|---|
@@ -57,7 +57,7 @@ Skill ogólny wszystkich maszyn (kolejka, role, zasady): `maszyny-wirtualne`. Wy
 | `ekran plik.png` | zrzut ekranu 1280×800 |
 | `vnc move X Y click 1 type tekst paste 'tekst' key enter pause 1` | mysz i klawiatura; `paste` wkleja przez schowek (polskie znaki, `@`) |
 
-Administrator dodatkowo: `danaco-srodowisko windows migawka lista` (kopie wzorca), `wzorzec-aktualizuj` → zmiany → `wzorzec-zatwierdz` albo `wzorzec-odrzuc` (przy pustej strefie, przed zatwierdzeniem powstaje migawka), `sumy-wzorca` (skróty SHA-256 plików wzorca), `stop --wymus --gniazdo N` (koniec cudzej sesji).
+Administrator dodatkowo: `danaco-vm windows migawka lista` (kopie wzorca), `wzorzec-aktualizuj` → zmiany → `wzorzec-zatwierdz` albo `wzorzec-odrzuc` (przy pustej strefie, przed zatwierdzeniem powstaje migawka), `sumy-wzorca` (skróty SHA-256 plików wzorca), `stop --wymus --gniazdo N` (koniec cudzej sesji).
 
 Kod wyjścia `ssh` to kod polecenia w Windows (124 = przekroczony `--czas`, do 7200 s). Ścieżki pobierania są względne wobec `C:\praca`; `..`, ścieżki bezwzględne i dowiązania są odrzucane.
 

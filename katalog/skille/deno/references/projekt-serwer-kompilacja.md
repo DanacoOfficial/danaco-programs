@@ -68,7 +68,7 @@ deno compile --target x86_64-pc-windows-msvc --allow-read --output csv2json.exe 
 Cele: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-pc-windows-msvc`,
 `x86_64-apple-darwin`, `aarch64-apple-darwin`; pierwsza kompilacja na dany cel pobiera jego
 środowisko do `DENO_DIR`. Dodatkowe pliki: `--include katalog/`; Windows: `--icon app.ico
---no-terminal`. Program dla Windows sprawdź na maszynie Windows (`danaco-srodowisko windows`), plik
+--no-terminal`. Program dla Windows sprawdź na maszynie Windows (`danaco-vm windows`), plik
 dla macOS bez podpisu Apple wymaga zgody użytkownika.
 
 ## Bramka jakości (hak, CI)

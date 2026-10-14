@@ -94,7 +94,7 @@ jpackage --type app-image -n faktury -i wejscie --main-jar faktury.jar --runtime
 - **Istniejący wynik w `-d`** przerywa budowę — usuń stary katalog albo pakiet przed budową.
 - **Bez `--java-options -Xmx…`** zainstalowana aplikacja przyjmie stertę 25% RAM maszyny klienta.
 - **Tylko platforma budowy**: deb i rpm na Linuksie; instalator Windows wymaga budowy na Windows
-  (strefa `windows` przez `danaco-srodowisko`).
+  (strefa `windows` przez `danaco-vm`).
 - Instalacja zbudowanego pakietu (`dpkg -i`, `apt install ./…`) na serwerze jest zablokowana
   strażą pakietów i niepotrzebna — sprawdzaj zawartość `dpkg-deb -I` i `dpkg-deb -c`.
 - Budowa zajmuje kilkanaście wątków CPU przez kilkadziesiąt sekund — uruchamiaj z `nice`.

@@ -1,6 +1,6 @@
 ---
 name: xfreerdp3
-description: "xfreerdp3 (FreeRDP 3.32): klient pulpitu zdalnego RDP do Windows i serwerów RDP — sprawdzenie samego logowania bez okna (+auth-only), pełna sesja na własnym ekranie Xvfb ze zrzutem, udostępnienie katalogu (/drive), aplikacja zdalna (/app), brama RD Gateway, polski układ klawiatury, hasło przez stdin albo plik zamiast argumentu. Używaj zawsze, gdy trzeba sprawdzić, czy dane logowania RDP klienta działają, zdiagnozować, czemu pulpit zdalny się nie łączy (port, zabezpieczenia, certyfikat), albo otworzyć sesję Windows na serwerze bez monitora i zrobić zrzut. Polecenia na Windows bez pulpitu wykonasz pwsh przez SSH, maszynę testową Windows daje danaco-srodowisko."
+description: "xfreerdp3 (FreeRDP 3.32): klient pulpitu zdalnego RDP do Windows i serwerów RDP — sprawdzenie samego logowania bez okna (+auth-only), pełna sesja na własnym ekranie Xvfb ze zrzutem, udostępnienie katalogu (/drive), aplikacja zdalna (/app), brama RD Gateway, polski układ klawiatury, hasło przez stdin albo plik zamiast argumentu. Używaj zawsze, gdy trzeba sprawdzić, czy dane logowania RDP klienta działają, zdiagnozować, czemu pulpit zdalny się nie łączy (port, zabezpieczenia, certyfikat), albo otworzyć sesję Windows na serwerze bez monitora i zrobić zrzut. Polecenia na Windows bez pulpitu wykonasz pwsh przez SSH, maszynę testową Windows daje danaco-vm."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -31,7 +31,7 @@ uruchomienia.
 | serwer RDP do prób | brak (`xrdp`, `freerdp-shadow` niezainstalowane) |
 
 Kiedy co innego: polecenia na Windows bez pulpitu — `pwsh` przez SSH albo WinRM
-(`python-automatyzacja`); własna maszyna testowa Windows — `danaco-srodowisko windows`; podgląd
+(`python-automatyzacja`); własna maszyna testowa Windows — `danaco-vm windows`; podgląd
 ekranu Linuksa — `x11vnc`; tunel do portu 3389 — `ssh -L`.
 
 ## Przepisy

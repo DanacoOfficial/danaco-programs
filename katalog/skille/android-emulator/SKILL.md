@@ -17,7 +17,7 @@ metadata:
 
 # android-emulator
 
-Emulator działa w strefie środowisk `android` usługi `danaco-srodowiska`: jeden wzorzec AVD
+Emulator działa w strefie środowisk `android` usługi `danaco-vm-broker`: jeden wzorzec AVD
 (płaskie obrazy tylko do odczytu, ok. 1 GB) i dwa gniazda. Każde urządzenie startuje zimno z wzorca
 na własnych nakładkach i po `stop` znika razem z nimi — czego nie pobierzesz przed końcem, przepada.
 
@@ -25,7 +25,7 @@ na własnych nakładkach i po `stop` znika razem z nimi — czego nie pobierzesz
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| polecenie | `android-emulator <op>` = `danaco-srodowisko android <op>` (nakładka `/danaco-nexus/danaco-programs/bin/android-emulator`) |
+| polecenie | `android-emulator <op>` = `danaco-vm android <op>` (nakładka `/danaco-nexus/danaco-programs/bin/android-emulator`) |
 | emulator i obraz | 37.1.11, `android-35;google_apis;x86_64` w SDK emulatora `/danaco-nexus/danaco-programs/kod/android-emulator/program/sdk`; KVM dostępny |
 | wzorzec | pl-PL, Europe/Warsaw, animacje wyłączone, ekran nie gaśnie, instalacja z adb bez Play Protect |
 | start | 12–45 s zależnie od obciążenia serwera (10.10.2026: 42 s); wraca po pulpicie, nie po samym `boot_completed` |
@@ -37,7 +37,7 @@ na własnych nakładkach i po `stop` znika razem z nimi — czego nie pobierzesz
 APK i AAB budujesz na serwerze z SDK budowy `/danaco-nexus/danaco-programs/kod/android/sdk`
 (`flutter build apk`, `./gradlew assembleDebug`, skill `adb` dla aapt2, zipalign, apksigner).
 SDK emulatora nie służy do budowy, a SDK budowy nie ma emulatora. Nakładka odmawia `-avd`
-i `-no-window`: własne AVD to duplikat na dysku, który zgłasza `danaco-srodowiska-kontrola`.
+i `-no-window`: własne AVD to duplikat na dysku, który zgłasza `danaco-vm-check`.
 
 Kiedy co innego: podgląd i nagrywanie ekranu na żywo — `scrcpy` (przez `ADB_SERVER_SOCKET` sesji);
 testy interfejsu zapisane w YAML — `maestro`; testy WebDriver — `appium`; zestawy APK z AAB —
@@ -61,7 +61,7 @@ testy interfejsu zapisane w YAML — `maestro`; testy WebDriver — `appium`; ze
 | `pobierz /sdcard/… --do <katalog>` | pliki z `/sdcard/`, `/storage/emulated/0/`, `/data/local/tmp/` |
 | `-version`, `-accel-check` | wersja emulatora i dostęp do KVM, bez maszyny |
 
-Nexus: narzędzie `srodowisko` ze `strefa: android`. Admin: `danaco-srodowisko android
+Nexus: narzędzie `srodowisko` ze `strefa: android`. Admin: `danaco-vm android
 wzorzec-zbuduj` (pusta strefa, nowy wzorzec ok. 45 s) i `sumy-wzorca` (SHA-256 wzorca).
 
 ## Przepisy
