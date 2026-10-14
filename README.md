@@ -17,7 +17,7 @@ Serwer MCP (stdio) `danaco-programs` dostarcza modelom programy serwera wyłącz
 Do zamknięcia zmiany nazw serwer wystawia w `tools/list` oba zestawy narzędzi i przyjmuje oba zestawy parametrów (działające sesje mają dawne nazwy w ustawieniach); `run` ustawia oba zestawy zmiennych (`$INPUT_DIR`, `$OUTPUT_DIR` i dawne `$WE`, `$WY`). Serwer czyta też dawny układ katalogu programów (`rejestr/`, `skille/`, `maszyny.json`, `dzialy.json`, `aliasy.json`), jeśli nowego (`registry/`, `skills/`, `vms.json`, `categories.json`, `aliases.json`) jeszcze nie ma, oraz dawne nazwy kategorii (`kod`, `dzwiek`, `bezpieczenstwo` i inne) traktuje jak nowe (`code`, `audio`, `security`).
 
 ### Przydział programów
-Serwer filtruje katalog według przydziału miejsca, które go uruchomiło. Plik przydziału składa `danaco-code-cli` z pola `programy` pliku miejsca i podaje w zmiennej `DANACO_ASSIGNMENT` (ścieżka do `przydzial.json` w katalogu miejsca; dawna nazwa zmiennej `DANACO_PRZYDZIAL` jest nadal przyjmowana):
+Serwer filtruje katalog według przydziału miejsca, które go uruchomiło. Plik przydziału składa `danaco-code-cli` z pola `programy` pliku miejsca i podaje w zmiennej `DANACO_ASSIGNMENT` (ścieżka do `przydzial.json` w katalogu miejsca; dawna nazwa zmiennej `DANACO_ASSIGNMENT` jest nadal przyjmowana):
 
 ```json
 {"categories": ["devops", "security"], "programs": ["ffmpeg9"], "all": false}
@@ -37,7 +37,7 @@ Zasady:
 - narzędzia `vms` i `vm` nie podlegają przydziałowi programów: wykaz maszyn nie jest wykazem programów (sama praca na maszynie wymaga programu `danaco-vm` w przydziale);
 - narzędzie `vm` przyjmuje też wspólną nazwę stref z pola `grupy` wykazu maszyn (`design-studio` dla stref studia projektowego): zwraca wiersz każdej strefy grupy, wykaz pierwszej z nich i skill grupy; `vms` i instrukcje serwera pokazują strefy wspólnej nazwy w jednym wierszu z profilami każdej strefy.
 
-Podłączenie na kontach `admin` i `agent`: `deploy/danaco-mcp-deploy` rejestruje każdy serwer z `servers.tsv` w zakresie user kont (`claude mcp add-json -s user`, wpis w `~/.claude.json`, inne wpisy konta zostają; wpis bez przydziału, więc pełny katalog). Miejsca Code CLI dostają serwer ze złożonej konfiguracji (`mcp.json` z `DANACO_PRZYDZIAL`; emiter zmienia W-E). Nazwa serwera daje prefiks narzędzi `mcp__danaco-programs__…`; hook obowiązku opisu rozpoznaje go tak samo jak prefiks dawnej wtyczki. Dlaczego nie ustawienia zarządzane: `danaco-code-cli-config/docs/zarzadzana/architektura.md`, rozdz. 5.
+Podłączenie na kontach `admin` i `agent`: `deploy/danaco-mcp-deploy` rejestruje każdy serwer z `servers.tsv` w zakresie user kont (`claude mcp add-json -s user`, wpis w `~/.claude.json`, inne wpisy konta zostają; wpis bez przydziału, więc pełny katalog). Miejsca Code CLI dostają serwer ze złożonej konfiguracji (`mcp.json` z `DANACO_ASSIGNMENT`; emiter zmienia W-E). Nazwa serwera daje prefiks narzędzi `mcp__danaco-programs__…`; hook obowiązku opisu rozpoznaje go tak samo jak prefiks dawnej wtyczki. Dlaczego nie ustawienia zarządzane: `danaco-code-cli-config/docs/zarzadzana/architektura.md`, rozdz. 5.
 
 Kolejne serwery MCP (planowane serwery kategorii) dopisuje się wierszem `nazwa<TAB>plik` w `servers.tsv` razem z programem w tym katalogu.
 

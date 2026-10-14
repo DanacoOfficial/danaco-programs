@@ -185,7 +185,7 @@ def konto_modelu_sesji(konfig: dict) -> str | None:
     """Konto modelu, na którym pracuje sesja zlecająca (wyklucza się je przy wyborze, D4): jawna zmienna uruchamiacza albo
     dopasowanie tokenu procesu do plików kont (wartość nigdy nie jest wypisywana). Sesja z aplikacji uwierzytelnia się przez
     host i nie ma tokenu — wtedy brak wykluczenia (jej konta nie da się ustalić)."""
-    jawne = os.environ.get("DANACO_KONTO_MODELU", "").strip()
+    jawne = os.environ.get("DANACO_MODEL_ACCOUNT", "").strip()
     if jawne:
         return jawne
     token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "").strip()
@@ -201,11 +201,11 @@ def konto_modelu_sesji(konfig: dict) -> str | None:
 
 
 def blokady_dla_podagenta(sesja: str) -> tuple[str, str]:
-    """(wartość DANACO_PRACA_DOMYSLNE_BLOKADY, źródło): tryby `/agent-…` ustawione przez Danaco Official w sesji zlecającej
+    """(wartość DANACO_WORK_DEFAULT_LOCKS, źródło): tryby `/agent-…` ustawione przez Danaco Official w sesji zlecającej
     przechodzą na podagenta; bez nich standard serwera."""
     import state as S  # noqa: PLC0415
 
-    if not os.environ.get("CLAUDE_PLUGIN_DATA") and not os.environ.get("DANACO_PRACA_STAN"):
+    if not os.environ.get("CLAUDE_PLUGIN_DATA") and not os.environ.get("DANACO_WORK_STATE"):
         konfiguracja_cli = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
         os.environ["CLAUDE_PLUGIN_DATA"] = os.path.join(konfiguracja_cli, "plugins", "data", "danaco-praca-danaco")
     try:
@@ -220,7 +220,7 @@ def katalog_stanu_zlecajacej() -> str:
     """Katalog stanu trybów sesji zlecającej (po `blokady_dla_podagenta`, które ustala zmienną katalogu danych).
 
     Proces podagenta ma własny katalog konfiguracji Code CLI, więc hook trybów w nim czyta tryby `/agent-…` sesji zlecającej
-    z tego katalogu (`DANACO_RODZIC_STAN`): polecenie wydane po uruchomieniu podagenta obowiązuje go od najbliższego kroku."""
+    z tego katalogu (`DANACO_PARENT_STATE`): polecenie wydane po uruchomieniu podagenta obowiązuje go od najbliższego kroku."""
     try:
         import state as S  # noqa: PLC0415
 
@@ -785,9 +785,9 @@ def runner(katalog: str) -> int:
                 wznowienie = bool(dane.get("sesja_zalozona"))
                 wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
                 srodowisko.update(CLAUDE_CODE_OAUTH_TOKEN=token, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
-                                  DANACO_PODAGENT="1", DANACO_PODAGENT_NR=str(dane["nr"]), DANACO_RODZIC_SESJA=dane["sesja"],
-                                  DANACO_PRACA_DOMYSLNE_BLOKADY=dane.get("blokady", ""), DANACO_KONTO_MODELU=konto,
-                                  DANACO_RODZIC_STAN=dane.get("stan_zlecajacej") or "")
+                                  DANACO_SUBAGENT="1", DANACO_SUBAGENT_NUMBER=str(dane["nr"]), DANACO_PARENT_SESSION=dane["sesja"],
+                                  DANACO_WORK_DEFAULT_LOCKS=dane.get("blokady", ""), DANACO_MODEL_ACCOUNT=konto,
+                                  DANACO_PARENT_STATE=dane.get("stan_zlecajacej") or "")
                 przebieg.zapisz(konto_modelu=konto, stan="pracuje")
                 przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
                 kod, bledy = przebieg.uruchom(wiersz, srodowisko)

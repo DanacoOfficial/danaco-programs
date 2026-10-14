@@ -1,7 +1,7 @@
 """Przydział programów miejsca: które programy katalogu widzi i może uruchomić serwer MCP danaco-programs.
 
 Plik przydziału (JSON) składa `danaco-code-cli` z pola `programy` pliku miejsca i podaje serwerowi w zmiennej
-DANACO_ASSIGNMENT (ścieżka do pliku; dawna nazwa zmiennej DANACO_PRZYDZIAL jest nadal przyjmowana):
+DANACO_ASSIGNMENT (ścieżka do pliku):
 
     {"categories": ["devops", "security"], "programs": ["ffmpeg9"], "all": false}
 
@@ -25,7 +25,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-ENV_VARIABLES = ("DANACO_ASSIGNMENT", "DANACO_PRZYDZIAL")
+ENV_VARIABLES = ("DANACO_ASSIGNMENT",)
 # Znaki rozdzielające słowa polecenia powłoki: odstępy, operatory, nawiasy, przekierowania, cudzysłowy, podstawienia.
 SEPARATORS = re.compile(r"[\s;&|()<>`'\"$]+")
 # Dawne polskie nazwy kategorii katalogu -> nazwy obecne (kategorie 3d, ai, danaco, devops i web nie zmieniły nazw).

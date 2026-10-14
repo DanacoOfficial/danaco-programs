@@ -69,7 +69,7 @@ class StanAgentowTests(unittest.TestCase):
         os.makedirs(os.path.join(katalog, "skrzynka"), exist_ok=True)
         dane = {"nr": nr, "id": f"id-{nr}", "sesja": sesja, "typ": "rozpoznanie", "miejsce": "danaco-official/podagent-rozpoznanie-admin",
                 "model": "claude-sonnet-5-5", "opis": "opis zadania", "zadanie": "zadanie", "stan": "pracuje", "start": A.teraz(),
-                "koniec": None, "konto_systemowe": "admin", "uid": os.getuid(), "konto_modelu": "konto-2", "konto_modelu_sesji": "konto-3",
+                "koniec": None, "konto_systemowe": "admin", "uid": os.getuid(), "konto_modelu": "account-2", "konto_modelu_sesji": "account-3",
                 "ostatni_krok": "narzędzie Read: plik", "wynik": "", "blad": "", "tur": 0, "pid_runnera": os.getpid(), "pid_procesu": None}
         dane.update(pola)
         A.zapisz_json(os.path.join(katalog, "agent.json"), dane)
@@ -88,7 +88,7 @@ class StanAgentowTests(unittest.TestCase):
                 {"type": "tool_result", "content": "treść pliku"}]}}) + "\n")
         lista = A.lista_tekst("s1")
         self.assertIn("#1", lista)
-        self.assertIn("konto-2", lista)
+        self.assertIn("account-2", lista)
         podglad = A.podglad_tekst("s1", 1)
         self.assertIn("narzędzie Read: /x/README.md", podglad)
         self.assertIn("wynik narzędzia: treść pliku", podglad)
@@ -230,16 +230,16 @@ class PoleceniaIZakazyTests(unittest.TestCase):
         self.assertIsNone(R.blokada_podagentow_narzedzie("mcp__danaco-agents__agent_wynik"))
 
     def test_podagent_rozpoznany_po_zmiennej(self) -> None:
-        stara = os.environ.pop("DANACO_PODAGENT", None)
+        stara = os.environ.pop("DANACO_SUBAGENT", None)
         try:
             self.assertFalse(H.czy_podagent())
-            os.environ["DANACO_PODAGENT"] = "1"
+            os.environ["DANACO_SUBAGENT"] = "1"
             self.assertTrue(H.czy_podagent())
             self.assertEqual(H.powiadomienia_agentow("dowolna"), "")
         finally:
-            os.environ.pop("DANACO_PODAGENT", None)
+            os.environ.pop("DANACO_SUBAGENT", None)
             if stara is not None:
-                os.environ["DANACO_PODAGENT"] = stara
+                os.environ["DANACO_SUBAGENT"] = stara
 
 
 class ZegarProbny:

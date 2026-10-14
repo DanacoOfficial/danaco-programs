@@ -10,11 +10,11 @@ Narzędzia: `search`, `describe`, `run`, `categories`, `list`, `vms`, `vm`. Dawn
 `wyniki_do`, `limit_s`, `zostaw`, `strefa`) są nadal wystawiane i przyjmowane jako aliasy, bo działające sesje mają je
 w ustawieniach; alias zostaje do zamknięcia zmiany nazw.
 
-Tryby (DANACO_PROGRAMS_MODE: local | remote, dawniej DANACO_PROGRAMY_TRYB: lokalny | zdalny; domyślnie po nazwie hosta):
+Tryby (DANACO_PROGRAMS_MODE: local | remote, dawne wartości lokalny | zdalny; domyślnie po nazwie hosta):
 - local (danaco-nexus): katalog z dysku, programy w PATH, `run` liczy lokalnie;
 - remote (pozostałe serwery): katalog kopiowany z nexusa (rsync), `run` wysyła pliki na nexusa,
   liczy TAM jako to samo konto (klucz techniczny, Host danaco-nexus w ~/.ssh/config) i ściąga wyniki.
-Przydział programów (DANACO_ASSIGNMENT, dawniej DANACO_PRZYDZIAL, patrz assignment.py): serwer pokazuje i uruchamia
+Przydział programów (DANACO_ASSIGNMENT, patrz assignment.py): serwer pokazuje i uruchamia
 tylko programy z przydziału miejsca; bez tej zmiennej widzi cały katalog.
 Tylko biblioteka standardowa - działa na każdym serwerze z /usr/bin/python3.
 """
@@ -36,11 +36,11 @@ from assignment import category_key, fold
 
 NEXUS = os.environ.get("DANACO_NEXUS_HOST", "danaco-nexus")
 MODE_NAMES = {"lokalny": "local", "zdalny": "remote"}
-_declared_mode = (os.environ.get("DANACO_PROGRAMS_MODE") or os.environ.get("DANACO_PROGRAMY_TRYB") or "").lower()
+_declared_mode = (os.environ.get("DANACO_PROGRAMS_MODE") or "").lower()
 MODE = MODE_NAMES.get(_declared_mode, _declared_mode) or ("local" if socket.gethostname() == NEXUS else "remote")
 LOCAL = MODE == "local"
 NEXUS_CATALOG = "/danaco-nexus/danaco-programs/katalog"
-_catalog_override = os.environ.get("DANACO_CATALOG") or os.environ.get("DANACO_KATALOG")
+_catalog_override = os.environ.get("DANACO_CATALOG")
 if LOCAL:
     CATALOG = pathlib.Path(_catalog_override or NEXUS_CATALOG)
 else:

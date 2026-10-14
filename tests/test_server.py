@@ -36,7 +36,7 @@ class ServerTests(unittest.TestCase):
         self.build_catalog()
         self.env = dict(os.environ, DANACO_CATALOG=str(self.catalog), DANACO_PROGRAMS_MODE="local",
                         DANACO_EXCHANGE_DIR=str(self.exchange), HOME=str(root))
-        for name in ("DANACO_ASSIGNMENT", "DANACO_PRZYDZIAL", "DANACO_KATALOG", "DANACO_PROGRAMY_TRYB"):
+        for name in ("DANACO_ASSIGNMENT",):
             self.env.pop(name, None)
 
     def tearDown(self) -> None:
@@ -202,7 +202,7 @@ class ServerTests(unittest.TestCase):
         self.assertIn("spoza przydziału", self.text(r[2]))
 
     def test_unreadable_assignment_gives_empty_catalog(self):
-        env = dict(self.env, DANACO_PRZYDZIAL=str(Path(self.tmp.name) / "brak.json"))
+        env = dict(self.env, DANACO_ASSIGNMENT=str(Path(self.tmp.name) / "brak.json"))
         out = subprocess.run([sys.executable, str(SERVER)], input=json.dumps(
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}) + "\n",
             text=True, capture_output=True, env=env, check=True).stdout
