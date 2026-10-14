@@ -125,13 +125,18 @@ class StanAgentowTests(unittest.TestCase):
             A.wiadomosc("s4", 99, "nie ma takiego")
 
     def test_limit_jednoczesnych_i_walidacja(self) -> None:
-        for nr in range(1, 9):
+        # Limit pochodzi z agenci.json (decyzja Danaco Official: 1000); test podstawia mały limit, żeby nie zakładać 1000 agentów.
+        self.assertEqual(A.konfiguracja()["limit_jednoczesnych"], 1000)
+        limit = 3
+        for nr in range(1, limit + 1):
             self.agent("s5", nr)
-        stare = (A.blokady_dla_podagenta, A.czekaj_na_konto)
+        stare = (A.blokady_dla_podagenta, A.czekaj_na_konto, A.konfiguracja)
+        konfig_pelna = A.konfiguracja()
         A.blokady_dla_podagenta = lambda sesja: ("sleep", "test")
         A.czekaj_na_konto = lambda sesja, nr, limit: A.wczytaj(sesja, nr)
+        A.konfiguracja = lambda: {**konfig_pelna, "limit_jednoczesnych": limit}
         try:
-            with self.assertRaisesRegex(A.BladAgenta, "Limit 8"):
+            with self.assertRaisesRegex(A.BladAgenta, f"Limit {limit}"):
                 A.uruchom("s5", "ogolny", "zadanie")
             with self.assertRaisesRegex(A.BladAgenta, "Nieznany typ"):
                 A.uruchom("s6", "nieznany", "zadanie")
@@ -142,7 +147,7 @@ class StanAgentowTests(unittest.TestCase):
             with self.assertRaisesRegex(A.BladAgenta, "puste"):
                 A.uruchom("s6", "ogolny", "  ")
         finally:
-            A.blokady_dla_podagenta, A.czekaj_na_konto = stare
+            A.blokady_dla_podagenta, A.czekaj_na_konto, A.konfiguracja = stare
 
     def test_widok_polecenia_agentow_w_hooku(self) -> None:
         self.agent("s7", 1, stan="gotowy", koniec=A.teraz(), wynik="odpowiedź podagenta")
