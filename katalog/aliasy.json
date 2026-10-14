@@ -1,6 +1,16 @@
 {
   "opis": "Nakladki /danaco-nexus/danaco-programs/bin bez wlasnego wpisu w rejestrze: alias, wersja z numerem albo polecenie pomocnicze pakietu pozycji glownej (alias_of). Pola: $defs/alias w schemat-rejestru.json. Pozycja glowna wymienia je w polu \"aliasy\". Weryfikacja 2026-10-01.",
   "aliasy": {
+    "GenPat": {
+      "alias_of": "makensis",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/GenPat",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "R": {
+      "alias_of": "Rscript",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/R",
+      "rodzaj": "polecenie-pakietu"
+    },
     "aapt2": {
       "alias_of": "adb",
       "sciezka": "/danaco-nexus/danaco-programs/bin/aapt2",
@@ -949,11 +959,6 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/gendiff",
       "rodzaj": "polecenie-pakietu"
     },
-    "GenPat": {
-      "alias_of": "makensis",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/GenPat",
-      "rodzaj": "polecenie-pakietu"
-    },
     "genpat": {
       "alias_of": "makensis",
       "sciezka": "/danaco-nexus/danaco-programs/bin/genpat",
@@ -1419,6 +1424,16 @@
     "lldb-server-21": {
       "alias_of": "lldb",
       "sciezka": "/danaco-nexus/danaco-programs/bin/lldb-server-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-PerfectShuffle": {
+      "alias_of": "clang",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/llvm-PerfectShuffle",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-PerfectShuffle-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/llvm-PerfectShuffle-21",
       "rodzaj": "wersja"
     },
     "llvm-addr2line": {
@@ -1904,16 +1919,6 @@
     "llvm-pdbutil-21": {
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/llvm-pdbutil-21",
-      "rodzaj": "wersja"
-    },
-    "llvm-PerfectShuffle": {
-      "alias_of": "clang",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/llvm-PerfectShuffle",
-      "rodzaj": "polecenie-pakietu"
-    },
-    "llvm-PerfectShuffle-21": {
-      "alias_of": "clang",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/llvm-PerfectShuffle-21",
       "rodzaj": "wersja"
     },
     "llvm-profdata": {
@@ -2503,11 +2508,6 @@
       "sciezka": "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3.13",
       "rodzaj": "wersja",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
-    },
-    "R": {
-      "alias_of": "Rscript",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/R",
-      "rodzaj": "polecenie-pakietu"
     },
     "realesrgan-ncnn-vulkan": {
       "alias_of": "realesrgan",

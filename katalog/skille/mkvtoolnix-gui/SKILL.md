@@ -22,7 +22,7 @@ pracuje tymi poleceniami, a GUI uruchamia tylko wtedy, gdy właściciel chce pra
 |---|---|
 | polecenie | `mkvtoolnix-gui` → dowiązanie do `/danaco-nexus/danaco-programs/wideo/mkvtoolnix/program/app/AppRun` |
 | wersja | `mkvtoolnix-gui v102.0 ('Little Houses') 64-bit` |
-| ekran | `:99`, wymaga odczytu `/etc/danaco/ekran/ekran.xauth` (grupa `ekran`; konto `agent` jej nie ma) |
+| ekran | `:99`, wymaga odczytu `/etc/danaco/xvfb/xvfb.xauth` (grupa `ekran`; konto `agent` jej nie ma) |
 | bez ekranu | `QT_QPA_PLATFORM=offscreen` — program startuje bez okna (wersja, pomoc, próba uruchomienia) |
 | ustawienia | `$XDG_CONFIG_HOME/bunkus.org/mkvtoolnix-gui/mkvtoolnix-gui.ini` |
 | sieć | przy starcie sprawdza dostępność nowej wersji (połączenie wychodzące) |
@@ -79,7 +79,7 @@ Kod 124 oznacza, że program wystartował i działał do limitu `timeout` (nie w
 
 ```bash przepis-bez-uruchomienia
 # powód: otwiera okno na wspólnym ekranie :99 i czeka na człowieka
-DISPLAY=:99 XAUTHORITY=/etc/danaco/ekran/ekran.xauth mkvtoolnix-gui --edit-chapters /danaco-nexus/danaco-projects/film/film.mkv &
+DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth mkvtoolnix-gui --edit-chapters /danaco-nexus/danaco-projects/film/film.mkv &
 ```
 
 ## Pułapki

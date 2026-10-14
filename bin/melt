@@ -1,7 +1,7 @@
 #!/bin/sh
 # melt (MLT 7.41 z paczki Shotcut) bez okna: render projektow MLT/Kdenlive/Shotcut i osi czasu z wiersza polecen.
 # Moduly Qt w MLT (qimage, qtext, kdenlivetitle) lacza sie z $DISPLAY (:99); konto bez odczytu
-# /etc/danaco/ekran/ekran.xauth (np. agent) konczylo sie abortem "could not connect to display :99" -
+# /etc/danaco/xvfb/xvfb.xauth (np. agent) konczylo sie abortem "could not connect to display :99" -
 # domyslnie platforma Qt offscreen (weryfikacja 2026-10-01).
 export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
 # MLT czyta liczby wg LC_NUMERIC: przy pl_PL.UTF-8 "0.5" staje sie 0 (filtr brightness level=0.5 dawal czern;

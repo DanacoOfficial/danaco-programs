@@ -109,7 +109,7 @@ Wiarygodne pozostają opis formatu pliku zadań `-j` i lista zmiennych środowis
   nieobsługiwanych rozszerzeniach `.mlog` i `.metajson`. Po takim komunikacie znajdź proces przez
   `ps -eo pid,ppid,etimes,args | grep '[X]vfb'` i zakończ `kill PID`. Kończ tylko procesy, które sam
   uruchomiłeś (pasujący czas startu), bo z konta i `$TMPDIR` korzystają też inne sesje. Nie ruszaj
-  `/usr/bin/Xvfb :99` z `/etc/danaco/ekran`, bo to wspólny ekran serwera.
+  `/usr/bin/Xvfb :99` z `/etc/danaco/xvfb`, bo to wspólny ekran serwera.
 - Uruchamiaj z `TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, a nie ze starym `TMPDIR`.
 - Ustawienia są w `~/.config/MuseScore/MuseScore4.ini` (istniejący, zapisywalny plik). Zawiera
   `ffmpegLibsDir=/usr/lib/x86_64-linux-gnu`. Log eksportu wideo potwierdza, że stamtąd ładuje się FFmpeg

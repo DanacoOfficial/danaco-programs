@@ -36,7 +36,7 @@ Okno FreeCAD potrzebuje serwera ekranu. Są dwie drogi:
 
 | Droga | Kiedy | Uwaga |
 |---|---|---|
-| ekran `:99` z plikiem `/etc/danaco/ekran/ekran.xauth` | praca człowieka przy pulpicie | nakładka musi móc odczytać plik `ekran.xauth`; agent nie ma do ekranu `:99` dostępu |
+| ekran `:99` z plikiem `/etc/danaco/xvfb/xvfb.xauth` | praca człowieka przy pulpicie | nakładka musi móc odczytać plik `xvfb.xauth`; agent nie ma do ekranu `:99` dostępu |
 | `xvfb-run -a freecad ...` | uruchomienie bez prawdziwego pulpitu, np. w skrypcie albo na maszynie bez ekranu | `-a` wybiera wolny numer ekranu; okno istnieje tylko na czas polecenia |
 
 Wniosek praktyczny: agent nie pracuje w oknie interaktywnie, ale może wykonać w nim skrypt
@@ -95,7 +95,7 @@ modelu zapisuje dokument funkcją `doc.saveAs(...)`; szczegóły szkieletu skryp
 | Objaw | Przyczyna | Co zrobić |
 |---|---|---|
 | polecenie wisi bez końca | okno dialogowe czeka na kliknięcie (np. po `--version`) | przerwij, użyj `freecadcmd` |
-| błąd połączenia z ekranem | brak ekranu `:99` albo brak odczytu `ekran.xauth` | uruchom pod `xvfb-run -a` albo użyj `freecadcmd` |
+| błąd połączenia z ekranem | brak ekranu `:99` albo brak odczytu `xvfb.xauth` | uruchom pod `xvfb-run -a` albo użyj `freecadcmd` |
 | skrypt w oknie wykonał się, ale polecenie wisi | okno nie zostało zamknięte | `Gui.getMainWindow().close()` na końcu skryptu |
 | `__pycache__/` obok skryptu | okno importuje skrypt jak moduł | kopiuj skrypt do katalogu roboczego |
 | import `FreeCADGui` kończy się błędem w skrypcie | `freecadcmd` nie ma modułów interfejsu | zostań przy `Part`, `PartDesign`, `Mesh`, `Draft` bez widoku |

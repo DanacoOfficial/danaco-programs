@@ -3,7 +3,7 @@
 ## Cel
 Katalog programów Danaco: jedno miejsce, w którym leżą wszystkie programy narzędziowe używane przez agentów, administratorów i usługi Danaco (kompilatory, konwertery, skanery, renderery, modele AI i ich nakładki).
 Programy działają wyłącznie na danaco-nexus; na danaco-server i na innych maszynach nic się nie instaluje.
-Inne serwery i konta korzystają z nich zdalnie przez serwer MCP `danaco-programs` (narzędzia `dzialy`, `lista`, `szukaj`, `opis`, `uruchom`), który wykonuje polecenia na nexusie (decyzje właściciela nr 32 i 40).
+Inne serwery i konta korzystają z nich zdalnie przez serwer MCP `danaco-programs` (narzędzia `dzialy`, `lista`, `szukaj`, `opis`, `uruchom`), który wykonuje polecenia na nexusie (decyzje Danaco Official nr 32 i 40).
 Na nexusie programy uruchamia się po nazwie: polecenia leżą w `bin/`, pierwszym katalogu PATH.
 Szukanie programu do zadania: `grep -i <temat> /danaco-nexus/danaco-programs/INDEKS.md` albo narzędzie `szukaj`.
 Usługi działające stale (systemd, produkcja) są w `/danaco-nexus/danaco-services`, nie tutaj.
@@ -80,11 +80,11 @@ Podobne katalogi rozróżnia kryterium:
 ## Zasady
 - Przy pracy katalog jest tylko do odczytu, jak `/usr`: wyjątki to `katalog/` (rejestr) i `bin/` (nakładki). Dane robocze idą do pamięci konta, `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
 - Pamięci podręczne programów (npm, Maven, Gradle, pnpm, Cargo, Bazelisk, Android `sdkmanager` i inne) zapisują się w `/danaco-nexus/danaco-cache/accounts/<konto>`: zmienne w `/etc/security/pam_env.conf` i `/etc/profile.d/51-danaco-cache.sh` (zawsze w obu) oraz `bin/.zapis-konta.sh` w nakładce; programy piszące po własnym katalogu (Flutter, Lighthouse `smokehouse`) uruchamia `bin/.warstwa-zapisu.sh` z warstwą zapisu `bwrap`.
-- Kontrola zapisu: `danaco-zapis-kontrola.timer` (codziennie) uruchamia próby z `katalog/proby-zapisu.tsv` jako konta i w piaskownicy Nexusa; raport w `katalog/kontrola-zapisu.md`, stan jednostki `failed` oznacza naruszenie.
+- Kontrola zapisu: `danaco-programs-write-check.timer` (codziennie) uruchamia próby z `katalog/proby-zapisu.tsv` jako konta i w piaskownicy Nexusa; raport w `katalog/kontrola-zapisu.md`, stan jednostki `failed` oznacza naruszenie.
 - Usuwanie wyłącznie przez kosz (`rm` z `bin/`); stara wersja programu przy aktualizacji idzie do kosza.
-- Opisy programów, skille i rejestr nie zawierają zapisów licencyjnych programów; jedynym zapisem licencyjnym w katalogu jest licencja Danaco (decyzja właściciela nr 26).
+- Opisy programów, skille i rejestr nie zawierają zapisów licencyjnych programów; jedynym zapisem licencyjnym w katalogu jest licencja Danaco (decyzja Danaco Official nr 26).
 - Przed użyciem programu w sesji czyta się jego `opis` (narzędzie MCP); bez tego uruchomienie jest blokowane.
 - Dowiązań zgodności z przegrupowania z 29.09.2026 (np. `web/odoo -> aplikacje/odoo`) nie usuwać: środowiska Pythona i Ruby w przeniesionych katalogach mają zapisane stare ścieżki (shebangi, `pyvenv.cfg`, `rbconfig.rb`), a z `zasoby/pnpm/cache` korzysta budowa witryny Nexusa. Nowe odwołania zawsze do nowej ścieżki.
 
 ## Sprzątanie
-Nic w pierwszym poziomie nie przyrasta samoczynnie. Programy usuwa wyłącznie administrator przy aktualizacji (stara wersja do kosza przez `rm`). Pliki wygenerowane — `katalog/INDEKS.md`, `katalog/sciezki.sh`, `katalog/maszyny.json` — odtwarza `zbuduj_indeks.py`, a `katalog/kontrola-zapisu.md` — `danaco-zapis-kontrola.timer`; pamięci podręczne kont czyści się w `danaco-cache`, nie tutaj.
+Nic w pierwszym poziomie nie przyrasta samoczynnie. Programy usuwa wyłącznie administrator przy aktualizacji (stara wersja do kosza przez `rm`). Pliki wygenerowane — `katalog/INDEKS.md`, `katalog/sciezki.sh`, `katalog/maszyny.json` — odtwarza `zbuduj_indeks.py`, a `katalog/kontrola-zapisu.md` — `danaco-programs-write-check.timer`; pamięci podręczne kont czyści się w `danaco-cache`, nie tutaj.

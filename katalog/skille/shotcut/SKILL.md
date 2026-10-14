@@ -22,7 +22,7 @@ w tej samej paczce). Agent przygotowuje projekty i sprawdza je zrzutem okna pod 
 |---|---|
 | polecenie | `shotcut` → dowiązanie do `/danaco-nexus/danaco-programs/wideo/shotcut/program/app/AppRun` |
 | wersja | `Shotcut 26.8.1` (MLT 7.41, FFmpeg n8.1.2 w paczce) |
-| ekran | `:99`, wymaga odczytu `/etc/danaco/ekran/ekran.xauth` (grupa `ekran`); bez ekranu `xvfb-run -a` |
+| ekran | `:99`, wymaga odczytu `/etc/danaco/xvfb/xvfb.xauth` (grupa `ekran`); bez ekranu `xvfb-run -a` |
 | bez ekranu | `QT_QPA_PLATFORM=offscreen shotcut --version`; samo `shotcut --version` kończy się abortem (kod 134) |
 | dane | bez `--appdata` ustawienia w `~/.config/Meltytech/Shotcut.conf`; z `--appdata KATALOG` wszystko w tym katalogu (`shotcut.ini`, `db.sqlite3`, `thumbnails/`, `shotcut-log.txt`) |
 | start okna | ok. 20 s do gotowego okna pod Xvfb; podgląd bez dźwięku (brak PulseAudio) |
@@ -85,7 +85,7 @@ Obejrzyj `okno.png` narzędziem Read: oś czasu z klipem na V1 i polski interfej
 
 ```bash przepis-bez-uruchomienia
 # powód: otwiera okno na wspólnym ekranie :99 i czeka na człowieka
-DISPLAY=:99 XAUTHORITY=/etc/danaco/ekran/ekran.xauth shotcut --noupgrade \
+DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth shotcut --noupgrade \
   --appdata /danaco-nexus/danaco-cache/konta/$USER/shotcut /danaco-nexus/danaco-projects/film/projekt.mlt &
 ```
 

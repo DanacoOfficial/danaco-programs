@@ -16,7 +16,7 @@
 # (<punkt montowania>/.danaco-kosz): przeniesienie jest wtedy zwyklym
 # przemianowaniem, a nie kopiowaniem danych na dysk systemowy. W /danaco-nexus/danaco-trash
 # lezy do takiego kosza dowiazanie pod sciezka punktu montowania (zaklada je
-# danaco-kosze), wiec caly kosz widac w jednym miejscu. Dysk bez wlasnego kosza
+# danaco-trash-permissions), wiec caly kosz widac w jednym miejscu. Dysk bez wlasnego kosza
 # (np. /boot, a na danaco-server dysk systemowy) oddaje pliki do /danaco-nexus/danaco-trash
 # kopia - tylko wtedy, gdy na dysku kosza zostanie co najmniej ZAPAS_MB.
 set -uo pipefail

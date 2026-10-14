@@ -24,7 +24,7 @@ i programów dołączonych do paczki. Dokument `.FCStd` i skrypty Pythona są ws
 |---|---|
 | nakładka | `/danaco-nexus/danaco-programs/bin/freecad` (skrypt AppRun: `PYTHONHOME`, `QT_QPA_PLATFORM=xcb`) |
 | programy dołączone | pierwszy argument będący nazwą pliku z `usr/bin` paczki: `gmsh` 4.15.0, `ccx` 2.23, `python` 3.11.14, `freecadcmd` 1.1.3 |
-| ekran | `xvfb-run -a freecad …`; ekran `:99` wymaga odczytu `/etc/danaco/ekran/ekran.xauth` (grupa `ekran`) |
+| ekran | `xvfb-run -a freecad …`; ekran `:99` wymaga odczytu `/etc/danaco/xvfb/xvfb.xauth` (grupa `ekran`) |
 | czas startu okna | około 6 s pod `nice -n 10` |
 
 Programy dołączone (`freecad gmsh`, `freecad ccx`, `freecad python`, `freecad freecadcmd`) nie
@@ -143,8 +143,8 @@ grep -e '^pole' -e '^bbox' pomiary.txt
 ### Otwarcie projektu na ekranie człowieka
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga ekranu :99 z odczytem /etc/danaco/ekran/ekran.xauth, a okno czeka na człowieka
-DISPLAY=:99 XAUTHORITY=/etc/danaco/ekran/ekran.xauth freecad projekt.FCStd
+# powód: wymaga ekranu :99 z odczytem /etc/danaco/xvfb/xvfb.xauth, a okno czeka na człowieka
+DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth freecad projekt.FCStd
 ```
 
 ## Pułapki

@@ -24,7 +24,7 @@ co dałby edytor — także profil zapisany w projekcie, którego `melt` nie odc
 | polecenie | `kdenlive` → dowiązanie do `/danaco-nexus/danaco-programs/wideo/kdenlive/program/app/AppRun` |
 | wersja | `kdenlive 26.08.1`; w paczce własny `melt-7` i `kdenlive_render` |
 | bez ekranu | `QT_QPA_PLATFORM=offscreen` przed każdym wywołaniem (`--version`, `--render`) |
-| ekran okna | `:99`, odczyt `/etc/danaco/ekran/ekran.xauth` (grupa `ekran`) |
+| ekran okna | `:99`, odczyt `/etc/danaco/xvfb/xvfb.xauth` (grupa `ekran`) |
 | dane i ustawienia | `$XDG_CONFIG_HOME` (bez niej `~/.config`), `$XDG_DATA_HOME/kdenlive`, `$XDG_CACHE_HOME` |
 | czas | projekt 3,6 s 720p: render ok. 14 s (start KDE i MLT kilka sekund) |
 
@@ -106,7 +106,7 @@ ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0
 
 ```bash przepis-bez-uruchomienia
 # powód: otwiera okno na wspólnym ekranie :99 i czeka na człowieka
-DISPLAY=:99 XAUTHORITY=/etc/danaco/ekran/ekran.xauth kdenlive /danaco-nexus/danaco-projects/film/projekt.kdenlive &
+DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth kdenlive /danaco-nexus/danaco-projects/film/projekt.kdenlive &
 ```
 
 ## Pułapki
