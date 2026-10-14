@@ -53,6 +53,7 @@ Claude Code kont `admin` i `agent` na obu serwerach; miejsca Code CLI (`danaco-c
 | `danaco-agents.py` | serwer MCP `danaco-agents` (F2.1): narzędzia `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj` — podagenci jako osobne procesy Code CLI w tle; wpis w `servers.tsv` (`servers.tsv` to dowiązanie do niego): miejsca Code CLI i rejestracja w zakresie user kont `admin` i `agent` (`danaco-mcp-deploy`) | admin | tak |
 | `agenci_w_tle.py` | logika agentów w tle: stan w `danaco-cache/accounts/<konto>/agenci-w-tle/`, proces w tle (`runner`), wybór konta modelu (`danaco-model-accounts pick --exclude`), wiadomości, wznowienie, widoki dla poleceń `/agent-lista`, `/agent-podglad`, `/agent-napisz` i powiadomień hooka | admin | tak |
 | `servers.tsv` | serwery MCP rejestrowane na kontach: nazwa i program w repozytorium | admin | tak |
+| `agent_display.py` | układ komunikatów serwera podagentów w tle: pomocniki widoku (cel, zadanie, wiadomość, konto z limitem, liczniki) dla `agenci_w_tle.py`; nie czyta stanu ani tokenów kont | admin | tak |
 | `deploy/` | rejestracja serwerów MCP na kontach i jej kontrola | admin | tak |
 | `tests/` | testy serwera (`test_server.py`, JSON-RPC po stdio) i skryptu rejestracji (`test_deploy.sh`) | admin | tak |
 | `__pycache__/` | bajtkod modułów serwera MCP (powstaje przy uruchomieniu serwera i testów). Zawartość zarządzana przez Pythona; poza repozytorium (`.gitignore`). | Python | nie |
