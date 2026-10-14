@@ -54,7 +54,7 @@ nagroda, koniec), przez co błąd wyglądu (gracz poza areną, zbyt słaba pośw
 | test wersji Web w przeglądarce | `playwright` (zrzut eksportu: `scripts/kontrola-web.sh`) |
 | serwowanie eksportu Web z nagłówkami | `caddy` (`assets/Caddyfile.web`) |
 | film z rozgrywki, przekodowanie | `ffmpeg9` |
-| uruchomienie wyeksportowanego `.exe` | strefa `windows` (`danaco-srodowisko`) |
+| uruchomienie wyeksportowanego `.exe` | strefa `windows` (`danaco-vm`) |
 
 Renderer llvmpipe wystarcza do zrzutów i regresji wizualnej, ale liczba klatek na sekundę z tego
 serwera nie jest miarodajna. Eksport na Androida i iOS wymaga SDK i kluczy podpisu — tu go nie opisano.

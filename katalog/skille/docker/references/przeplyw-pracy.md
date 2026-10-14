@@ -22,7 +22,7 @@ potrzeby. Zasady:
 - Obraz i stos, które są wynikiem zlecenia (usługa, produkt), buduje i uruchamia `docker`. Wszystko próbne dostaje
   prefiks nazwy (`k4-`, `proba-`), żeby dało się je wskazać i usunąć: `docker rm -f`, `docker rmi`, `docker compose -p NAZWA down -v`.
 - Budowa jest ciężką próbą (kompilacja, pobieranie obrazów, skan): uruchamiaj ją po jednej, nie równolegle z innymi.
-- Maszyny innych systemów (Windows, Android) to strefy `danaco-srodowisko`, nie Docker.
+- Maszyny innych systemów (Windows, Android) to strefy `danaco-vm`, nie Docker.
 - Kontener, który ma tylko sprawdzić polecenie jednorazowo, uruchom rootless: `podman run --rm`. Budowa bez demona
   i z pamięcią kompilatora: `buildah` (rozdział „Budowa i pamięć” w `budowa-i-pamiec.md`).
 - Kasowanie obrazów i woluminów cudzych projektów nie należy do zlecenia; usuwasz tylko to, co sam założyłeś.

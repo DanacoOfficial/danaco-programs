@@ -50,7 +50,7 @@ przed pierwszym projektem wizualnym — hook przeglądu wzorców (liczy piaskown
 ## 1. Wejście do studia
 
 ```bash
-danaco-srodowisko --zadanie 58f7b9a3-znak design-studio start --profil <profil> --projekt <katalog projektu>
+danaco-vm --zadanie 58f7b9a3-znak design-studio start --profil <profil> --projekt <katalog projektu>
 ```
 
 Przed pierwszym poleceniem na strefie przeczytaj skill maszyny: narzędzie `maszyna` ze strefą `design-studio`
@@ -77,7 +77,7 @@ do odczytu, a pracujesz w `/praca`. Do projektu trafia wyłącznie to, co zabier
 Profile są równorzędne; wybierasz ten, którego narzędzie główne najlepiej obsługuje rezultat. Zadanie łączące rodzaje
 (znak, potem jego animacja, potem zwiastun) to osobne piaskownice obok siebie (rozdz. 6). Programy domyślne każdego profilu
 i pozostałe programy katalogu: `profile-i-programy.md`; aktualny wykaz z rejestru katalogu daje operacja
-`danaco-srodowisko design-studio programy --profil <profil> [--dzial <dziedzina>] [--wszystkie]` (lista nie jest
+`danaco-vm design-studio programy --profil <profil> [--dzial <dziedzina>] [--wszystkie]` (lista nie jest
 zamknięta: domyślne są punktem wyjścia, każdy program katalogu wolno użyć). Przy `start` narzędzie główne wczytuje pliki
 projektu: `.penpot` (Penpot), `.blend` (Blender), kompozycję HyperFrames (HyperFrames Studio), `.kdenlive` (Kdenlive).
 

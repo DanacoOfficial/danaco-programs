@@ -1761,12 +1761,12 @@
         "danaco-skill-test"
       ]
     },
-    "danaco-srodowisko": {
+    "danaco-vm": {
       "dziedzina": "danaco",
       "katalog": "",
       "opis": "Steruje jednorazowymi maszynami wirtualnymi stref środowisk Danaco z kont admin i agent: windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca. Pokazuje strefy, stan, gniazda i kolejkę, uruchamia sesję, przesyła projekt i programy serwera, wykonuje polecenia (",
       "polecenia": [
-        "danaco-srodowisko"
+        "danaco-vm"
       ]
     },
     "danaco-szukaj": {
@@ -10458,7 +10458,7 @@
     "danaco-rejestr": "danaco-rejestr",
     "danaco-searxng": "danaco-szukaj",
     "danaco-skill-test": "danaco-skill-test",
-    "danaco-srodowisko": "danaco-srodowisko",
+    "danaco-vm": "danaco-vm",
     "danaco-szukaj": "danaco-szukaj",
     "danaco-twarze": "danaco-twarze",
     "danaco-web-katalog": "danaco-web-katalog",

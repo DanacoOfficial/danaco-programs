@@ -39,7 +39,7 @@ numer i nazwę użytkownika, grupę główną i grupy dodatkowe. Niczego nie zap
   później jest widoczna tylko w `id KONTO`, a działa dopiero w nowej sesji. Rozbieżność obu wyników
   wyjaśnia „Permission denied” mimo członkostwa.
 - **Nie zakładaj grup z pamięci.** Stan z 10.10.2026: `admin` i `agent` należą do `docker`,
-  `programy-zapis`, `wlasciciel`, `srodowiska-klienci`, `kvm`; zawsze sprawdzaj poleceniem.
+  `programy-zapis`, `wlasciciel`, `danaco-vm-clients`, `kvm`; zawsze sprawdzaj poleceniem.
 - **Nieistniejące konto** kończy się komunikatem `id: 'nazwa': no such user` i kodem 1 — w skryptach
   sprawdzaj kod wyjścia.
 - **Dostęp przez grupę** wymaga też prawa przejścia (`x`) na każdym katalogu ścieżki: `namei -l ŚCIEŻKA`.

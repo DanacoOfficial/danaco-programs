@@ -32,7 +32,7 @@ które już działają: stan, restarty, OOM, dzienniki, dysk. Ta część jest w
 - Budowa to ciężka próba: kompilacja, pobieranie, skan. Jedna naraz, nie równolegle z innymi.
 - `docker build` ma tu starszy silnik (brak `buildx`): `RUN --mount` i `# syntax=` nie działają. Pamięć kompilatora i
   sekrety budowy daje `buildah build --layers` (`references/budowa-i-pamiec.md`).
-- Maszyny innych systemów to `danaco-srodowisko`, nie Docker. Jednorazowy kontener bez demona: `podman run --rm`.
+- Maszyny innych systemów to `danaco-vm`, nie Docker. Jednorazowy kontener bez demona: `podman run --rm`.
 - Sekrety (hasła, klucze) nie trafiają do obrazu, historii warstw ani odpowiedzi; sprawdzasz obecność, nie wartość.
 
 ## A2. Pętla pracy

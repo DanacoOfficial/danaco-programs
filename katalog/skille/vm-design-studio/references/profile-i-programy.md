@@ -16,7 +16,7 @@ sięgasz najpierw.
 ## Zasada otwartej listy
 
 1. Programy domyślne są punktem wyjścia, nie ograniczeniem. Gdy inny program katalogu da lepszy wynik, użyj go.
-2. Szukanie: operacja studia `danaco-srodowisko design-studio programy --profil <profil> [--dzial <dziedzina>]
+2. Szukanie: operacja studia `danaco-vm design-studio programy --profil <profil> [--dzial <dziedzina>]
    [--wszystkie]` (wykaz z rejestru katalogu: wspólne, domyślne profilu, dziedziny właściwe profilowi z krótkim opisem; z
    `--wszystkie` także pozostałe dziedziny, z `--dzial` jedna dziedzina w całości), narzędzie `szukaj` (temat zadania),
    `lista` (cała dziedzina: `grafika`, `obraz`, `3d`, `wideo`, `dzwiek`, `web`, `ai`), `opis` (opis i skill programu). Nowy

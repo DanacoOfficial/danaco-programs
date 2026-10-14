@@ -46,7 +46,7 @@ Polecenia poniżej tylko czytają i wolno je uruchamiać w diagnozie.
 3. Narzędzie śledzące (`bpftrace`, `perf record`, `strace`) obciąża serwer; na procesorze przeciążonym PSI 70%
    zmierz najpierw tanio. `strace` pojedynczego PID spowalnia go kilkakrotnie.
 4. Nie schodź w narzędzie bez nazwanej hipotezy: „procesor zjadają dwa procesy `sd-cpp` z usługi
-   `danaco-srodowiska`” to hipoteza, `perf` ma ją sprawdzić, nie szukać hipotezy za ciebie.
+   `danaco-vm-broker`” to hipoteza, `perf` ma ją sprawdzić, nie szukać hipotezy za ciebie.
 
 ## Dwa serwery
 

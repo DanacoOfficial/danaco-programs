@@ -29,7 +29,7 @@ dla Chromium; te same pliki z `clang-cl` i `lld-link` dają programy Windows zgo
 | kompilator i linker | `clang-cl`, `lld-link`, `llvm-rc`, `llvm-mt`, `llvm-readobj` z LLVM w `bin/` |
 
 Kiedy co innego: program Windows bez wymogu ABI MSVC — `x86_64-w64-mingw32-gcc` albo `zig cc`;
-Rust dla Windows — `cargo-xwin`; uruchomienie i test — `wine`, wierny test — `danaco-srodowisko
+Rust dla Windows — `cargo-xwin`; uruchomienie i test — `wine`, wierny test — `danaco-vm
 windows`; instalator — `makensis`, `wixl`; MSBuild i projekty `.vcxproj` — tylko na Windows.
 
 ## Zasady pracy

@@ -570,6 +570,6 @@ bramka-wydania	kod	kod/bramka-wydania	danaco-bramka-wydania
 go-duze-repo	jezyk-go	kod/go-generowanie-analiza	benchstat goda mockery
 searxng	web	web/searxng	danaco-szukaj danaco-searxng
 danaco-preflight	grafika	grafika/python-druk	danaco-preflight
-maszyny-wirtualne	narzedzia-danaco	danaco/srodowiska	danaco-srodowisko
+maszyny-wirtualne	narzedzia-danaco	danaco/srodowiska	danaco-vm
 maszyna-linux	narzedzia-danaco	danaco/srodowiska	
 chromium-zrodla	kod	kod/chromium	chromium-drzewo

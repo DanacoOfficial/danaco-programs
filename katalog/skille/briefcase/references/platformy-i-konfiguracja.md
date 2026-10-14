@@ -69,7 +69,7 @@ paczka zależy od `libpython3.14` i `libc6 (>= 2.43)` Ubuntu „resolute”, na 
 | `web` | statyczna strona z PyScript (format `static`); wynik otwiera się w przeglądarce, na serwerze nie sprawdzano |
 
 Instalator Windows dla programu w Pythonie zbudowanego z Linuksa daje raczej `pyinstaller`
-uruchomiony w `wine` albo maszyna wirtualna Windows (`danaco-srodowisko windows`).
+uruchomiony w `wine` albo maszyna wirtualna Windows (`danaco-vm windows`).
 
 ## Briefcase a `flatpak-builder`
 

@@ -28,10 +28,10 @@ i jest poza zasięgiem prób na serwerze.
 | kultura | `pl-PL`: `(1234.5).ToString()` daje `1234,5`, `N2` daje `1 234,50` ze spacją niełamliwą U+00A0 |
 | moduły konta | `Install-PSResource -Scope CurrentUser` → `/danaco-nexus/danaco-cache/konta/<konto>/local/share/powershell/Modules` (admin ma Pester 5.7.1) |
 | kolory | komunikaty błędów z kodami ANSI; w dziennikach ustaw `NO_COLOR=1` |
-| Windows | maszyna testowa przez `danaco-srodowisko windows ssh` (PowerShell 5.1) — `references/windows-i-pester.md` |
+| Windows | maszyna testowa przez `danaco-vm windows ssh` (PowerShell 5.1) — `references/windows-i-pester.md` |
 
 Kiedy co innego: zwykłe skrypty powłoki na serwerze — `bash`; JSON w potoku — `jq`; logika
-aplikacyjna — `python3`; Windows z interfejsem graficznym — strefa `windows` przez `danaco-srodowisko`.
+aplikacyjna — `python3`; Windows z interfejsem graficznym — strefa `windows` przez `danaco-vm`.
 
 ## Wywołanie w automatyzacji
 

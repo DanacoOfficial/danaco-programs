@@ -25,7 +25,7 @@ drugi (PSI) od 01:13.
 `io_full10` 0,0, `sar -q` pokazał `runq-sz` 240 i `blocked` 0-1.
 
 **Kto.** `procesor.najwiecej`: dwa `sd-cpp` po 266% i 264% (generowanie obrazów, 11,3 GB pamięci każdy, po 16
-wątków), `blender` 101%, trzy procesy Pythona z modelami po 60-93%. Grupy: `danaco-srodowiska.service` (usługa
+wątków), `blender` 101%, trzy procesy Pythona z modelami po 60-93%. Grupy: `danaco-vm-broker.service` (usługa
 chroniona, `akcje: []`) i `session-412.scope`. Trend: plateau CPU 99,8 do 99,5 przez godzinę.
 
 **Przyczyna.** Praca zleconych zadań (obrazy, modele, render) przekracza 32 wątki o rząd wielkości. Nie ma

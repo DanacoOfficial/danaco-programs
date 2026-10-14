@@ -29,7 +29,7 @@ Rust sam potrafi wygenerować kod dla Windows, ale do połączenia pliku wykonyw
 | Linux ze starszym glibc | `cargo zigbuild` |
 | C/C++ na Windows | `x86_64-w64-mingw32-gcc`, `zig cc -target x86_64-windows-gnu` |
 | instalator `.msi`/NSIS | najpierw cargo xwin, potem `wixl`/`makensis` |
-| test na prawdziwym Windows | strefa `windows` (`danaco-srodowisko windows …`) |
+| test na prawdziwym Windows | strefa `windows` (`danaco-vm windows …`) |
 
 ## Zasady
 

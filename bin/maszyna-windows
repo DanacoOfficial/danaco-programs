@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Maszyna Windows 11 strefy "windows" (jednorazowa sesja z czystego wzorca, 2 maszyny, kolejka z priorytetami) - nakladka na
-# danaco-srodowisko. Maszyn Windows nie stawia sie obok strefy (kontrola danaco-srodowiska-kontrola).
+# danaco-vm. Maszyn Windows nie stawia sie obok strefy (kontrola danaco-vm-check).
 #
 #   maszyna-windows start             sesja z czystego wzorca (~15 s; czeka w kolejce, gdy zajete)
 #   maszyna-windows stop              koniec sesji: maszyna i wszystkie jej dane znikaja
@@ -17,7 +17,7 @@ op="${1:-stan}"
 case "$op" in
   start|stop|stan|kolejka|ekran|vnc|ssh|przeslij|przeslij-program|pobierz|migawka|wzorzec-aktualizuj|wzorzec-zatwierdz|wzorzec-odrzuc|sumy-wzorca)
     shift || true
-    exec /usr/local/bin/danaco-srodowisko windows "$op" "$@"
+    exec /usr/local/bin/danaco-vm windows "$op" "$@"
     ;;
   wymiana)
     echo "Katalog wymiany jest teraz osobny dla kazdej sesji i znika z nia: uzyj 'maszyna-windows przeslij <katalog>' i 'maszyna-windows pobierz <sciezka> --do <katalog>'." >&2

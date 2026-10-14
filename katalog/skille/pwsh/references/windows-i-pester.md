@@ -15,19 +15,19 @@ go sprawdzić przed oddaniem klientowi, albo gdy trzeba napisać lub uruchomić 
 
 ## Skrypt na maszynie testowej Windows
 
-Maszynę Windows 11 uruchamia wyłącznie `danaco-srodowisko` (sesja z czystego wzorca, znika po
+Maszynę Windows 11 uruchamia wyłącznie `danaco-vm` (sesja z czystego wzorca, znika po
 `stop`; szczegóły w skillu `maszyna-windows`). Windows ma tylko PowerShell 5.1 bez podsystemu
 `powershell` w OpenSSH, więc `New-PSSession -HostName …` kończy się „The SSH transport process has
 abruptly terminated”. Działa wzorzec „polecenie przez SSH, wynik jako JSON z powrotem”:
 
 ```bash
-danaco-srodowisko windows start
-danaco-srodowisko windows ssh 'Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID, @{n="WolneGB";e={[math]::Round($_.FreeSpace/1GB,1)}} | ConvertTo-Json -Compress' > dyski.json
+danaco-vm windows start
+danaco-vm windows ssh 'Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID, @{n="WolneGB";e={[math]::Round($_.FreeSpace/1GB,1)}} | ConvertTo-Json -Compress' > dyski.json
 pwsh -NoProfile -Command 'Get-Content dyski.json -Raw | ConvertFrom-Json | Format-Table -AutoSize'
-danaco-srodowisko windows stop
+danaco-vm windows stop
 ```
 
-Dłuższy skrypt prześlij katalogiem (`danaco-srodowisko windows przeslij <katalog>`) i uruchom
+Dłuższy skrypt prześlij katalogiem (`danaco-vm windows przeslij <katalog>`) i uruchom
 `powershell -NoProfile -File C:\praca\…\skrypt.ps1`. Przy przekazywaniu skryptu w jednym poleceniu
 omijaj problemy z cudzysłowami przez `-EncodedCommand` (Base64 z UTF-16LE):
 

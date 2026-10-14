@@ -580,7 +580,7 @@
     },
     "danaco-id-0097": {
       "typ": "program",
-      "nazwa": "danaco-srodowisko",
+      "nazwa": "danaco-vm",
       "dzial": "danaco",
       "stan": "aktywny"
     },

@@ -16,7 +16,7 @@ i pośrednik wymagają od pracy w `/praca`.
 
 Hook zalicza piaskownicę tylko z `--zadanie <przedrostek>` albo `--zadanie <przedrostek>-<nazwa>`, gdzie przedrostek to 8
 pierwszych znaków identyfikatora sesji Claude Code, czyli koniec nazwy katalogu `$DANACO_SESSION` (`echo "${DANACO_SESSION##*-}"`).
-Komunikat odmowy podaje go wprost. W poleceniach `danaco-srodowisko` wpisuj zadanie dosłownie (`--zadanie 58f7b9a3-znak`): hook
+Komunikat odmowy podaje go wprost. W poleceniach `danaco-vm` wpisuj zadanie dosłownie (`--zadanie 58f7b9a3-znak`): hook
 nie rozwija zmiennych, więc `pobierz` z zadaniem ze zmiennej powłoki jest odrzucane. Piaskownica innego zadania tego samego konta (domyślne `<konto>-cli`, zadanie innej
 sesji) niczego nie odblokowuje, a `start` z obcym zadaniem albo bez `--zadanie` jest odrzucany. Podagenci sesji mają ten sam
 przedrostek, więc własną piaskownicę otwierają jako `<przedrostek>-<nazwa>`.
@@ -65,7 +65,7 @@ nie tworzy arkusza):
 
 ## Render finalny: `renderuj`
 
-`danaco-srodowisko --zadanie <id> design-studio renderuj <plik|katalog z /praca> [opcje] [--profil P]` oddaje pracę do kolejki
+`danaco-vm --zadanie <id> design-studio renderuj <plik|katalog z /praca> [opcje] [--profil P]` oddaje pracę do kolejki
 strefy: render idzie w osobnej piaskownicy bez ekranu i sieci, nie zajmuje gniazda, więc sesję można zakończyć.
 
 | Wejście | Opcje |

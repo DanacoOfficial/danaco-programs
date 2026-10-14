@@ -135,7 +135,7 @@ test -d "$WINEPREFIX/drive_c/Program Files/Faktury" || echo odinstalowano
 # oczekiwane: odinstalowano
 ```
 
-Wine instaluje MSI łagodniej niż Windows — ostateczny test na maszynie `danaco-srodowisko windows`.
+Wine instaluje MSI łagodniej niż Windows — ostateczny test na maszynie `danaco-vm windows`.
 
 ## Pułapki
 

@@ -1,6 +1,6 @@
 ---
 name: maszyny-wirtualne
-description: "Jak pracować w maszynach wirtualnych Danaco (strefy środowisk: windows — Windows 11, android — Android 15, linux — Debian 13, a także studio projektowe: piaskownice z ekranem do pracy wizualnej): wybór maszyny, obowiązek wykazu i skilla maszyny przed wejściem, jednorazowe sesje z czystego wzorca, gniazda i kolejka z priorytetami, role i limity, przesyłanie projektu i programów, pobieranie wyników przed stop, dostęp do usługi (grupa srodowiska-klienci, ACL gniazda) i typowe błędy. Polecenie danaco-srodowisko (konta admin i agent) i narzędzie srodowisko Nexusa. Sięgaj, gdy zadanie wymaga innego systemu niż serwer, roota albo przeróbki programu z /danaco-nexus/danaco-programs, i gdy pada „brak dostępu do gniazda”, „strefa zajęta”, „brak Twojej sesji”."
+description: "Jak pracować w maszynach wirtualnych Danaco (strefy środowisk: windows — Windows 11, android — Android 15, linux — Debian 13, a także studio projektowe: piaskownice z ekranem do pracy wizualnej): wybór maszyny, obowiązek wykazu i skilla maszyny przed wejściem, jednorazowe sesje z czystego wzorca, gniazda i kolejka z priorytetami, role i limity, przesyłanie projektu i programów, pobieranie wyników przed stop, dostęp do usługi (grupa danaco-vm-clients, ACL gniazda) i typowe błędy. Polecenie danaco-vm (konta admin i agent) i narzędzie srodowisko Nexusa. Sięgaj, gdy zadanie wymaga innego systemu niż serwer, roota albo przeróbki programu z /danaco-nexus/danaco-programs, i gdy pada „brak dostępu do gniazda”, „strefa zajęta”, „brak Twojej sesji”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -26,7 +26,7 @@ Wiedza o maszynach przychodzi warstwami, tak jak o programach:
 | skill maszyny — obowiązkowy przed wejściem | `maszyna` (strefa) albo `opis <skill>` | `srodowisko` operacja `instrukcja` |
 
 Wejście na maszynę bez przeczytanego w tej sesji (w Nexusie: w tym zadaniu) skilla maszyny jest
-blokowane: hook wtyczki odrzuca `danaco-srodowisko <strefa> <operacja>` i nakładki (`maszyna-windows`,
+blokowane: hook wtyczki odrzuca `danaco-vm <strefa> <operacja>` i nakładki (`maszyna-windows`,
 `android-emulator`) dla każdej operacji poza `stan`, a narzędzie Nexusa odrzuca każdą operację poza
 `stan`, `wykaz` i `instrukcja`.
 
@@ -48,12 +48,12 @@ zalicza ją narzędziem `maszyna` albo `opis` z dowolną strefą grupy. `zbuduj_
 | Zwykła kompilacja i testy bez roota | żadna — programy serwera | — |
 
 Nie stawiasz maszyn obok stref (własny Docker z Windows, QEMU, AVD, obrazy `.qcow2`): kontrola
-`danaco-srodowiska-kontrola` zgłasza to alarmem.
+`danaco-vm-check` zgłasza to alarmem.
 
 ## 3. Wspólny przebieg
 
 1. Wykaz i skill maszyny (sekcja 1).
-2. `danaco-srodowisko <strefa> stan` — wolne gniazdo albo świadome czekanie.
+2. `danaco-vm <strefa> stan` — wolne gniazdo albo świadome czekanie.
 3. `start [--czekaj S]` — sesja z czystego wzorca; czeka w kolejce, gdy gniazda zajęte.
 4. `przeslij <katalog>` — projekt do katalogu pracy maszyny; programy serwera — `przeslij-program`.
 5. Polecenia (`ssh` w Windows, `shell` w Linuksie i Androidzie, operacje Androida).
@@ -68,31 +68,31 @@ Wszystkie poniższe przepisy wymagają usługi stref środowisk i wolnego gniazd
 ### Przepis 1. Pełny przebieg w jednej strefie
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga usługi danaco-srodowiska i wolnego gniazda strefy (test paczki nie uruchamia maszyn)
-danaco-srodowisko linux stan
-danaco-srodowisko linux start --czekaj 600
-danaco-srodowisko linux przeslij ./projekt
-danaco-srodowisko linux shell 'make test' --czas 900
-danaco-srodowisko linux pobierz wyniki --do ./wyniki-linux
-danaco-srodowisko linux stop
+# powód: wymaga usługi danaco-vm-broker i wolnego gniazda strefy (test paczki nie uruchamia maszyn)
+danaco-vm linux stan
+danaco-vm linux start --czekaj 600
+danaco-vm linux przeslij ./projekt
+danaco-vm linux shell 'make test' --czas 900
+danaco-vm linux pobierz wyniki --do ./wyniki-linux
+danaco-vm linux stop
 ```
 
 ### Przepis 2. Osobna sesja dla równoległej pracy
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga usługi danaco-srodowiska; to samo --zadanie podajesz w każdym poleceniu tej pracy
-danaco-srodowisko --zadanie raport-17 linux start
-danaco-srodowisko --zadanie raport-17 linux shell 'uname -a'
-danaco-srodowisko --zadanie raport-17 linux stop
+# powód: wymaga usługi danaco-vm-broker; to samo --zadanie podajesz w każdym poleceniu tej pracy
+danaco-vm --zadanie raport-17 linux start
+danaco-vm --zadanie raport-17 linux shell 'uname -a'
+danaco-vm --zadanie raport-17 linux stop
 ```
 
 ### Przepis 3. Diagnoza dostępu do gniazda usługi
 
 ```bash przepis-bez-uruchomienia
-# powód: sprawdza gniazdo usługi, które istnieje tylko na serwerze z działającym danaco-srodowiska
-getfacl /run/danaco-srodowiska/api.sock
+# powód: sprawdza gniazdo usługi, które istnieje tylko na serwerze z działającym danaco-vm-broker
+getfacl /run/danaco-vm-broker/api.sock
 id -nG
-systemctl status danaco-srodowiska --no-pager
+systemctl status danaco-vm-broker --no-pager
 ```
 
 ## 4. Kolejka, role, limity i uprawnienia
@@ -105,7 +105,7 @@ Liczby dla danej maszyny podaje jej wykaz.
 
 Domyślnie konto ma **jedną sesję na strefę** (`<konto>-cli`): wszystkie sesje tego konta trafiają
 do tej samej maszyny, a `stop` jednej kończy pracę pozostałych. Osobna sesja:
-`danaco-srodowisko --zadanie <id> <strefa> …` (to samo `--zadanie` w każdym poleceniu tej pracy).
+`danaco-vm --zadanie <id> <strefa> …` (to samo `--zadanie` w każdym poleceniu tej pracy).
 
 ### Uprawnienia administratora w maszynie
 
@@ -118,9 +118,9 @@ i znikają z sesją. Mechanizm danej maszyny podaje jej wykaz (pole „Uprawnien
 
 ## 5. Dostęp do usługi
 
-Klienci łączą się gniazdem `/run/danaco-srodowiska/api.sock` (0660, grupa `srodowiska-klienci`).
+Klienci łączą się gniazdem `/run/danaco-vm-broker/api.sock` (0660, grupa `danaco-vm-clients`).
 Konta `admin` i `agent` mają do niego także wpis ACL użytkownika (`getfacl
-/run/danaco-srodowiska/api.sock`), który usługa nadaje przy każdym starcie gniazda — dostęp nie zależy
+/run/danaco-vm-broker/api.sock`), który usługa nadaje przy każdym starcie gniazda — dostęp nie zależy
 od tego, czy proces sesji został uruchomiony po dopisaniu konta do grupy. Piaskownica Nexusa gniazda
 nie widzi; Nexus łączy się z serwera narzędzi poza piaskownicą.
 
@@ -134,8 +134,8 @@ grupy, dopóki ten proces nie zostanie uruchomiony od nowa. Sprawdzenie: `id -nG
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | odmowa hooka „Przed wejściem na maszynę …” | skill maszyny nieprzeczytany w tej sesji | `maszyna` (strefa) albo `opis <skill>`, potem ponów |
-| `brak dostępu do gniazda usługi` | proces bez grupy i bez ACL (np. usługa zrestartowana przed wdrożeniem ACL) | `getfacl` gniazda; administrator: `sudo systemctl restart danaco-srodowiska` przy pustych strefach |
-| `usługa danaco-srodowiska nie działa` | usługa zatrzymana albo startuje | `systemctl status danaco-srodowiska --no-pager` |
+| `brak dostępu do gniazda usługi` | proces bez grupy i bez ACL (np. usługa zrestartowana przed wdrożeniem ACL) | `getfacl` gniazda; administrator: `sudo systemctl restart danaco-vm-broker` przy pustych strefach |
+| `usługa danaco-vm-broker nie działa` | usługa zatrzymana albo startuje | `systemctl status danaco-vm-broker --no-pager` |
 | `brak Twojej sesji w strefie …` | brak `start`, wygasła albo zakończona przez inną pracę konta | `start` od nowa (czysty system) |
 | `strefa … jest zajęta` | gniazda zajęte, limit roli | `start --czekaj S` albo później |
 | wyniki zniknęły | `stop` albo wygaśnięcie przed `pobierz` | pobieraj po każdym ważnym kroku |
