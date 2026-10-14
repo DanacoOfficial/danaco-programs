@@ -51,7 +51,8 @@ class SerwerMcpTests(unittest.TestCase):
                 self.assertTrue((katalog / "miejsce.json").is_file(), miejsce)
                 narzedzia = json.loads((katalog / "narzedzia.json").read_text(encoding="utf-8"))
                 self.assertNotIn("Agent", narzedzia["wbudowane"], miejsce)
-                self.assertEqual(narzedzia["mcp"], [], miejsce)
+                # Podagent ma serwer programów, ale nie ma żadnego narzędzia agentów (agent nie uruchamia agentów).
+                self.assertEqual([n for n in narzedzia["mcp"] if n.startswith("mcp__danaco-agents__")], [], miejsce)
                 self.assertEqual(json.loads((katalog / "miejsce.json").read_text(encoding="utf-8"))["konto"], konto)
 
 
@@ -195,7 +196,7 @@ class StanAgentowTests(unittest.TestCase):
         wiersze = uruchom[3:]
         self.assertTrue(wiersze[0].startswith("podagent: #1 (w tej sesji pracuje: 1, na serwerze łącznie: "), wiersze[0])
         self.assertTrue(wiersze[0].endswith(" | typ: rozpoznanie | stan: pracuje"))
-        self.assertTrue(wiersze[1].startswith("konto: konto-2 ("), wiersze[1])
+        self.assertTrue(wiersze[1].startswith("konto: account-2 ("), wiersze[1])
         self.assertTrue(wiersze[1].endswith(" | model: claude-sonnet-5-5 | konto systemowe: admin"), wiersze[1])
         self.assertRegex(wiersze[2], r"^proces: w tle \d+, Code CLI - \| czas: \d+:\d\d \| tur: 0$")
         self.assertEqual(wiersze[3], "ostatni krok: narzędzie Read: plik")
@@ -209,14 +210,14 @@ class StanAgentowTests(unittest.TestCase):
         self.assertIsNone(D.file_reference("dwa wiersze\n/danaco-server/x/y.md"))
 
     def test_konto_jako_domena_z_etykiet_i_nazwa_bez_etykiety(self) -> None:
-        wpisy = {"konto-2": {"util_5h": 0.12, "util_7d": 0.634}, "konto-3": {"util_5h": 1.0, "util_7d": 0.0}}
-        self.pomiar_kont(wpisy, etykiety={"konto-2": "danaco.pl", "konto-3": ""})
-        self.agent("s10", 1, konto_modelu="konto-2")
-        self.agent("s10", 2, konto_modelu="konto-3")
+        wpisy = {"account-2": {"util_5h": 0.12, "util_7d": 0.634}, "account-3": {"util_5h": 1.0, "util_7d": 0.0}}
+        self.pomiar_kont(wpisy, etykiety={"account-2": "danaco.pl", "account-3": ""})
+        self.agent("s10", 1, konto_modelu="account-2")
+        self.agent("s10", 2, konto_modelu="account-3")
         self.assertIn("\nkonto: @danaco.pl (5 h: pozostało 88 %, tydzień: pozostało 37 %) | model:", A.opis_agenta(A.wczytaj("s10", 1)))
-        self.assertIn("\nkonto: konto-3 (5 h: pozostało 0 %, tydzień: pozostało 100 %) | model:", A.opis_agenta(A.wczytaj("s10", 2)))
-        self.assertEqual(D.account_label("konto-9", {"labels": {}}), "konto-9")
-        self.assertEqual(D.account_label("konto-9", {"labels": {"konto-9": "@x.pl"}}), "@x.pl")
+        self.assertIn("\nkonto: account-3 (5 h: pozostało 0 %, tydzień: pozostało 100 %) | model:", A.opis_agenta(A.wczytaj("s10", 2)))
+        self.assertEqual(D.account_label("account-9", {"labels": {}}), "account-9")
+        self.assertEqual(D.account_label("account-9", {"labels": {"account-9": "@x.pl"}}), "@x.pl")
 
     def test_etykiety_z_pliku_labels_json_obok_konfiguracji(self) -> None:
         with tempfile.TemporaryDirectory() as katalog:
@@ -231,11 +232,11 @@ class StanAgentowTests(unittest.TestCase):
         self.assertEqual(D.account_label("account-5", konfig), "account-5")
 
     def test_limit_brak_pomiaru_i_pomiar_sprzed_minut(self) -> None:
-        self.agent("s11", 1, konto_modelu="konto-2")
-        self.assertIn("konto: konto-2 (limit: brak pomiaru)", A.opis_agenta(A.wczytaj("s11", 1)))
-        self.pomiar_kont({"konto-2": {"util_5h": 0.5, "util_7d": 0.25}}, wiek_s=1230)
-        self.assertIn("konto: konto-2 (5 h: pozostało 50 %, tydzień: pozostało 75 %, pomiar sprzed 20 min)", A.opis_agenta(A.wczytaj("s11", 1)))
-        self.pomiar_kont({"konto-2": {"util_5h": 0.5, "util_7d": 0.25}}, wiek_s=100)
+        self.agent("s11", 1, konto_modelu="account-2")
+        self.assertIn("konto: account-2 (limit: brak pomiaru)", A.opis_agenta(A.wczytaj("s11", 1)))
+        self.pomiar_kont({"account-2": {"util_5h": 0.5, "util_7d": 0.25}}, wiek_s=1230)
+        self.assertIn("konto: account-2 (5 h: pozostało 50 %, tydzień: pozostało 75 %, pomiar sprzed 20 min)", A.opis_agenta(A.wczytaj("s11", 1)))
+        self.pomiar_kont({"account-2": {"util_5h": 0.5, "util_7d": 0.25}}, wiek_s=100)
         self.assertNotIn("pomiar sprzed", A.opis_agenta(A.wczytaj("s11", 1)))
         self.agent("s11", 2, konto_modelu=None)
         self.assertIn("konto: wybór konta w toku", A.opis_agenta(A.wczytaj("s11", 2)))
@@ -279,7 +280,7 @@ class StanAgentowTests(unittest.TestCase):
         self.assertTrue(podglad.startswith("cel: opis zadania\nzadanie: zadanie\n"))
 
     def test_lista_to_bloki_trzech_wierszy_z_licznikami(self) -> None:
-        self.pomiar_kont({"konto-2": {"util_5h": 0.2, "util_7d": 0.4}}, etykiety={"konto-2": "danaco.pl"})
+        self.pomiar_kont({"account-2": {"util_5h": 0.2, "util_7d": 0.4}}, etykiety={"account-2": "danaco.pl"})
         self.agent("s14", 1, opis="Pierwszy cel", zadanie="Pierwszy cel")
         self.agent("s14", 2, stan="gotowy", koniec=A.teraz(), opis="Drugi cel", zadanie="x" * 300, ostatni_krok="koniec")
         self.agent("s14", 3, opis="Trzeci cel", zadanie="/danaco-server/robocze/trzeci.md")
