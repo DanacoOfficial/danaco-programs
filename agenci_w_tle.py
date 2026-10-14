@@ -216,6 +216,19 @@ def blokady_dla_podagenta(sesja: str) -> tuple[str, str]:
         return ",".join(S.blokady_startowe()), f"standard serwera (stan sesji nieczytelny: {blad.__class__.__name__})"
 
 
+def katalog_stanu_zlecajacej() -> str:
+    """Katalog stanu trybów sesji zlecającej (po `blokady_dla_podagenta`, które ustala zmienną katalogu danych).
+
+    Proces podagenta ma własny katalog konfiguracji Code CLI, więc hook trybów w nim czyta tryby `/agent-…` sesji zlecającej
+    z tego katalogu (`DANACO_RODZIC_STAN`): polecenie wydane po uruchomieniu podagenta obowiązuje go od najbliższego kroku."""
+    try:
+        import state as S  # noqa: PLC0415
+
+        return S.katalog_stanu()
+    except Exception:  # noqa: BLE001 - bez katalogu podagent zostaje przy migawce trybów ze startu
+        return ""
+
+
 # --- uruchomienie, wiadomości, zatrzymanie -------------------------------------------------------------------------------
 
 def miejsce_dla(konfig: dict, typ: str) -> str:
@@ -279,7 +292,8 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
                 "opis": skroc(opis or zadanie, 120), "zadanie": zadanie, "stan": "uruchamianie", "start": teraz(), "koniec": None,
                 "konto_systemowe": konto_systemowe(), "uid": os.getuid(), "konto_modelu": None,
                 "konto_modelu_sesji": konto_modelu_sesji(konfig), "katalog_roboczy": katalog_roboczy or os.getcwd(),
-                "blokady": blokady, "blokady_zrodlo": zrodlo_blokad, "ostatni_krok": "", "wynik": "", "blad": "",
+                "blokady": blokady, "blokady_zrodlo": zrodlo_blokad, "stan_zlecajacej": katalog_stanu_zlecajacej(),
+                "ostatni_krok": "", "wynik": "", "blad": "",
                 "tur": 0, "pid_runnera": None, "pid_procesu": None}
         zapisz_json(os.path.join(katalog, "agent.json"), dane)
         dopisz_wiadomosc(katalog, "agent główny", zadanie)
@@ -655,7 +669,8 @@ def runner(katalog: str) -> int:
                 wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
                 srodowisko.update(CLAUDE_CODE_OAUTH_TOKEN=token, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
                                   DANACO_PODAGENT="1", DANACO_PODAGENT_NR=str(dane["nr"]), DANACO_RODZIC_SESJA=dane["sesja"],
-                                  DANACO_PRACA_DOMYSLNE_BLOKADY=dane.get("blokady", ""), DANACO_KONTO_MODELU=konto)
+                                  DANACO_PRACA_DOMYSLNE_BLOKADY=dane.get("blokady", ""), DANACO_KONTO_MODELU=konto,
+                                  DANACO_RODZIC_STAN=dane.get("stan_zlecajacej") or "")
                 przebieg.zapisz(konto_modelu=konto, stan="pracuje")
                 przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
                 kod, bledy = przebieg.uruchom(wiersz, srodowisko)
