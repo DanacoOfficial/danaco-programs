@@ -238,7 +238,28 @@ def miejsce_dla(konfig: dict, typ: str) -> str:
     if typ not in konfig["miejsca"]:
         raise BladAgenta(f"Nieznany typ podagenta {typ!r}; dostępne: {', '.join(sorted(konfig['miejsca']))}.")
     # Nazwy miejsc mają przyrostek (admin, agent), który nie musi być nazwą konta systemowego (danaco-agent → agent).
-    return konfig["miejsca"][typ].format(konto=konfig.get("przyrostki_miejsc", {}).get(konto, konto))
+    # P7.3: przyrostek według miejsca sesji zlecającej (znacznik roota /run/danaco-sessions, P6.1) ma pierwszeństwo przed kontem;
+    # asystent i terminal diagnostyczny na danaco-agent uruchamiają podagentów -diagnostic (zawsze odblokowane).
+    przyrostek = konfig.get("przyrostki_wg_miejsca", {}).get(miejsce_sesji() or "")
+    return konfig["miejsca"][typ].format(konto=przyrostek or konfig.get("przyrostki_miejsc", {}).get(konto, konto))
+
+
+def miejsce_sesji() -> str | None:
+    """Miejsce ze znacznika zakresu `danaco-agent-*` procesu (plik roota); None bez zakresu albo bez ważnego znacznika."""
+    try:
+        with open("/proc/self/cgroup", encoding="utf-8") as strumien:
+            zakres = next((m.group(1) for w in strumien
+                           for m in [re.search(r"/(danaco-agent-[A-Za-z0-9_.-]+)\.scope$", w.strip())] if m), None)
+        if not zakres:
+            return None
+        sciezka = os.path.join("/run/danaco-sessions", zakres)
+        info = os.lstat(sciezka)
+        if info.st_uid != 0 or not os.path.isfile(sciezka) or os.path.islink(sciezka):
+            return None
+        with open(sciezka, encoding="utf-8") as strumien:
+            return json.load(strumien).get("miejsce")
+    except (OSError, ValueError):
+        return None
 
 
 def uruchom_runner(katalog: str) -> int:
