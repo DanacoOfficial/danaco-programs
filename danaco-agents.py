@@ -42,9 +42,12 @@ NR = {"type": "integer", "description": "Numer podagenta w tej sesji (z odpowied
 
 
 def tool_uruchom(arg: dict) -> str:
-    typ = str(arg.get("typ") or "ogolny")
+    # Typ pusty: z roli (roles.json), bez roli `ogolny` (agenci_w_tle.uruchom).
+    typ = str(arg.get("typ") or "")
     dane = A.uruchom(sesja(), typ, str(arg.get("zadanie") or ""), str(arg.get("opis") or ""), str(arg.get("model") or ""),
-                     str(arg.get("katalog") or ""))
+                     str(arg.get("katalog") or ""), role=str(arg.get("role") or ""), effort=str(arg.get("effort") or ""),
+                     max_turns=arg.get("max_turns") or 0, budget_usd=arg.get("budget_usd") or 0,
+                     write_scope=arg.get("write_scope"), worktree=arg.get("worktree") if isinstance(arg.get("worktree"), bool) else None)
     if dane["stan"] not in A.STANY_PRACY:
         return A.opis_agenta(dane, False)
     return A.opis_agenta(dane, False) + "\nPraca idzie w tle; wynik: agent_wynik, dalsze zlecenie: agent_wiadomosc."
@@ -72,13 +75,27 @@ TOOLS = {
                       "inne niż konta sesji). Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (czytanie kodu i serwera bez zmian), "
                       "wykonawca (wykonanie wydzielonej części zadania do końca), planowanie (plan bez zmian), weryfikator (sprawdzenie "
                       "wyniku prawdziwą drogą, bez zmian). Podagent nie widzi rozmowy — zadanie ma być samowystarczalne. Zwraca numer; "
-                      "wynik odbierasz przez agent_wynik, a po zakończeniu dostajesz powiadomienie.",
+                      "wynik odbierasz przez agent_wynik, a po zakończeniu dostajesz powiadomienie. Zespół (/zespol): role badacz, "
+                      "wykonawca, kontroler, debuger z roles.json (typ, model, effort, limit tur, budżet); write_scope to jedyne katalogi "
+                      "zapisu agenta (nakładanie na zakres pracującego agenta = odmowa), worktree daje własne drzewo git na osobnej gałęzi.",
                       schema({"typ": {"type": "string", "enum": ["ogolny", "rozpoznanie", "wykonawca", "planowanie", "weryfikator"],
-                                      "description": "Typ podagenta (domyślnie ogolny)"},
+                                      "description": "Typ podagenta (domyślnie z roli, bez roli ogolny)"},
                               "zadanie": {"type": "string", "description": "Pełne zadanie: zakres, zakazy, oczekiwany wynik, ścieżki"},
                               "opis": {"type": "string", "description": "Krótki opis do listy (domyślnie początek zadania)"},
-                              "model": {"type": "string", "description": "claude-sonnet-5-5 (domyślny), claude-opus-5-5 albo claude-opus-4-8"},
-                              "katalog": {"type": "string", "description": "Katalog roboczy podagenta (domyślnie katalog tej sesji)"}},
+                              "model": {"type": "string", "description": "sonnet-5-5 (domyślny), opus-5-5 albo opus-4-8 (także pełny identyfikator)"},
+                              "katalog": {"type": "string", "description": "Katalog roboczy podagenta (domyślnie katalog tej sesji)"},
+                              "role": {"type": "string", "enum": ["researcher", "executor", "controller", "debugger",
+                                                                  "badacz", "wykonawca", "kontroler", "debuger"],
+                                       "description": "Rola w zespole: wartości domyślne typu, modelu, effortu, tur, budżetu i zakresu z roles.json"},
+                              "effort": {"type": "string", "enum": list(A.EFFORTY), "description": "Wysiłek modelu (domyślnie z roli albo miejsca)"},
+                              "max_turns": {"type": "integer", "minimum": 0, "maximum": A.MAKS_TUR,
+                                            "description": "Limit tur jednego uruchomienia (0 = z roli albo bez limitu)"},
+                              "budget_usd": {"type": "number", "minimum": 0, "maximum": A.MAKS_BUDZETU_USD,
+                                             "description": "Budżet USD łącznie ze wznowieniami; po przekroczeniu agent zatrzymany (0 = z roli)"},
+                              "write_scope": {"type": "array", "items": {"type": "string"}, "maxItems": A.MAKS_KATALOGOW_ZAKRESU,
+                                              "description": "Katalogi, w których agent może zapisywać (poza nimi hook odmawia); rozłączne z innymi agentami"},
+                              "worktree": {"type": "boolean",
+                                           "description": "Własny git worktree w $TMPDIR na osobnej gałęzi (wykonawca domyślnie tak); scala koordynator"}},
                              ["zadanie"])),
     "agent_wynik": (tool_wynik,
                     "Stan i wynik podagenta, skrócony do 40 wierszy / 4000 znaków, ze ścieżką pliku z pełnym wynikiem (pelny=true zwraca całość). "

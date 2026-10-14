@@ -29,6 +29,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import types
@@ -38,6 +39,8 @@ from datetime import datetime, timezone
 KORZEN = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 SKRYPTY_HOOKA = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-mode", "scripts")
 PLIK_KONFIGURACJI = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-mode", "agenci.json")
+#: Role zespołu (`/zespol`, PA §A4.13): model, effort, limit tur, budżet i zakres zapisu per rola.
+PLIK_ROL = os.path.join(KORZEN, "danaco-serwer-config", "hooks", "work-mode", "roles.json")
 sys.dont_write_bytecode = True
 if SKRYPTY_HOOKA not in sys.path:
     sys.path.insert(0, SKRYPTY_HOOKA)
@@ -229,6 +232,177 @@ def katalog_stanu_zlecajacej() -> str:
         return ""
 
 
+# --- role zespołu: parametry agent_uruchom (PA §A4.13) -----------------------------------------------------------------
+
+#: Poziomy effort przyjmowane przez silnik Code CLI.
+EFFORTY = ("low", "medium", "high", "xhigh", "max")
+MAKS_TUR = 1000
+MAKS_BUDZETU_USD = 1000.0
+MAKS_KATALOGOW_ZAKRESU = 10
+FLAGI_RUNNERA = {"effort": "--effort", "max_turns": "--max-turns", "budget_usd": "--max-budget-usd"}
+
+
+def role_konfiguracja() -> dict:
+    """`roles.json`; zły albo brakujący plik = brak ról (stare wywołania bez `role` działają jak dotąd)."""
+    dane = czytaj_json(PLIK_ROL, {}) or {}
+    if not isinstance(dane, dict) or not isinstance(dane.get("roles"), dict):
+        dane = {"roles": {}}
+    dane.setdefault("team", {})
+    dane.setdefault("runner_flags", dict(FLAGI_RUNNERA))
+    return dane
+
+
+def rola_id(rola: str, role: dict | None = None) -> str:
+    """Identyfikator roli (`executor`) z identyfikatora albo polskiej nazwy (`wykonawca`); "" bez roli."""
+    rola = str(rola or "").strip().lower()
+    if not rola:
+        return ""
+    role = role if role is not None else role_konfiguracja()["roles"]
+    for klucz, opis in role.items():
+        if rola in (klucz, str(opis.get("label") or "").lower()):
+            return klucz
+    nazwy = ", ".join(f"{k} ({v.get('label')})" for k, v in role.items())
+    raise BladAgenta(f"Nieznana rola {rola!r}; dostępne: {nazwy or 'brak (roles.json)'}.")
+
+
+def pelny_model(konfig: dict, model: str) -> str:
+    """Identyfikator modelu z listy `agenci.json` dla nazwy krótkiej (`opus-5-5`); nieznana nazwa wraca bez zmian."""
+    model = str(model or "").strip()
+    if not model or model in konfig["modele"]:
+        return model
+    return next((m for m in konfig["modele"] if m.endswith("-" + model)), model)
+
+
+def krotki_model(model: str) -> str:
+    """Nazwa modelu do komunikatów, bez przedrostka producenta (`opus-5-5`)."""
+    return re.sub(r"^[a-z]+-(?=(?:opus|sonnet|haiku|fable)-)", "", str(model or ""))
+
+
+def katalog_sesji_glownej(sesja: str) -> str:
+    """Katalog sesji zlecającej (`$DANACO_SESSION`); bez niego wyszukanie po identyfikatorze w drzewie sesji (jak `limits.py`)."""
+    jawny = os.environ.get("DANACO_SESSION", "").strip()
+    if jawny and os.path.isdir(jawny) and os.path.basename(jawny.rstrip("/")).endswith(str(sesja)[:8]):
+        return jawny
+    try:
+        import limits as L  # noqa: PLC0415
+
+        return L.katalog_sesji(sesja)
+    except Exception:  # noqa: BLE001 - bez modułu hooka zostaje katalog stanu agentów
+        return ""
+
+
+def katalog_zespolu(sesja: str) -> str:
+    """`$DANACO_SESSION/robocze/zespol` (role piszą w swoich podkatalogach); bez katalogu sesji — katalog stanu agentów sesji."""
+    podkatalog = str(role_konfiguracja()["team"].get("work_dir") or "robocze/zespol")
+    sesja_kat = katalog_sesji_glownej(sesja)
+    return os.path.join(sesja_kat, podkatalog) if sesja_kat else os.path.join(katalog_sesji(sesja), "zespol")
+
+
+def katalog_tymczasowy() -> str:
+    """$TMPDIR konta (worktree agentów); gdy zmienna wskazuje nieistniejący katalog — katalog tymczasowy konta albo systemu."""
+    for kandydat in (os.environ.get("TMPDIR", ""),
+                     os.path.join(serwer_katalog(), "danaco-cache", "accounts", konto_systemowe(), "tmp")):
+        if kandydat and os.path.isdir(kandydat) and os.access(kandydat, os.W_OK):
+            return kandydat
+    return tempfile.gettempdir()
+
+
+def normalizuj_zakres(zakres, cwd: str) -> list[str]:
+    """`write_scope` jako lista ścieżek bezwzględnych (po `realpath`); napis dzieli się po `:`, przecinku albo nowym wierszu."""
+    if zakres in (None, "", []):
+        return []
+    if isinstance(zakres, str):
+        zakres = re.split(r"[\n,:]", zakres)
+    if not isinstance(zakres, (list, tuple)):
+        raise BladAgenta("write_scope: oczekiwano listy ścieżek.")
+    wynik: list[str] = []
+    for element in zakres:
+        element = os.path.expanduser(str(element or "").strip())
+        if not element:
+            continue
+        pelny = os.path.realpath(element if os.path.isabs(element) else os.path.join(cwd or os.getcwd(), element))
+        if pelny.count("/") < 2:
+            raise BladAgenta(f"write_scope: ścieżka {pelny!r} jest zbyt ogólna (podaj katalog projektu albo jego część).")
+        if pelny not in wynik:
+            wynik.append(pelny)
+    if len(wynik) > MAKS_KATALOGOW_ZAKRESU:
+        raise BladAgenta(f"write_scope: najwyżej {MAKS_KATALOGOW_ZAKRESU} ścieżek.")
+    return wynik
+
+
+def nakladaja_sie(a: str, b: str) -> bool:
+    """Czy dwie ścieżki nakładają się: równe albo jedna jest przodkiem drugiej (prefiks całego członu ścieżki)."""
+    a, b = a.rstrip("/"), b.rstrip("/")
+    return a == b or a.startswith(b + "/") or b.startswith(a + "/")
+
+
+def kolizja_zakresu(zakres: list[str], agenci: list[dict]) -> str | None:
+    """Opis kolizji `write_scope` z zakresem agenta pracującego w tej samej sesji albo None."""
+    for agent in agenci:
+        if agent.get("stan") not in STANY_PRACY:
+            continue
+        for jego in [*(agent.get("write_scope_logical") or []), *(agent.get("write_scope") or [])]:
+            for moj in zakres:
+                if nakladaja_sie(moj, jego):
+                    return f"{moj} nakłada się na {jego} agenta #{agent['nr']} ({agent.get('rola_nazwa') or agent.get('typ')})"
+    return None
+
+
+def git(argumenty: list[str], cwd: str) -> str:
+    wynik = subprocess.run(["git", *argumenty], cwd=cwd, capture_output=True, text=True, timeout=60, check=False,
+                           env={**{k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG") if k in os.environ},
+                                "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"})
+    if wynik.returncode != 0:
+        raise BladAgenta(f"git {' '.join(argumenty[:3])}: {skroc(wynik.stderr or wynik.stdout, 300)}")
+    return wynik.stdout.strip()
+
+
+def utworz_worktree(katalog: str, sesja: str, nr: int, nazwa: str, przedrostek: str = "zespol", baza_commit: str = "") -> dict:
+    """Własne drzewo robocze agenta w $TMPDIR na nowej gałęzi `<przedrostek>/<sesja8>-<nr>-<rola>` od `baza_commit` (domyślnie HEAD)."""
+    try:
+        repo = git(["rev-parse", "--show-toplevel"], katalog or os.getcwd())
+    except (BladAgenta, OSError) as blad:
+        raise BladAgenta(f"worktree wymaga repozytorium git w katalogu roboczym ({katalog}): {blad}") from None
+    baza = git(["rev-parse", baza_commit or "HEAD"], repo)
+    sesja8 = re.sub(r"[^A-Za-z0-9]", "", str(sesja))[:8] or "sesja"
+    galaz = f"{przedrostek}/{sesja8}-{int(nr):03d}-{nazwa}"
+    sciezka = os.path.join(katalog_tymczasowy(), f"zespol-{sesja8}", f"{int(nr):03d}-{nazwa}")
+    os.makedirs(os.path.dirname(sciezka), mode=0o700, exist_ok=True)
+    git(["worktree", "add", "-q", "-b", galaz, sciezka, baza], repo)
+    return {"path": sciezka, "branch": galaz, "base": baza, "repo": repo}
+
+
+def budzet_zespolu(sesja: str) -> float:
+    """Budżet łączny zespołu sesji: z `zespol.json` (polecenie `/zespol`), bez niego domyślny z `limits.json` (`team.usd`, 30 USD)."""
+    sesja_kat = katalog_sesji_glownej(sesja)
+    dane = czytaj_json(os.path.join(sesja_kat, "zespol.json"), {}) if sesja_kat else {}
+    limity = czytaj_json(os.path.join(os.path.dirname(PLIK_ROL), "limits.json"), {}) or {}
+    try:
+        return float((dane or {}).get("budget_usd") or (limity.get("team") or {}).get("usd") or 30)
+    except (TypeError, ValueError):
+        return 30.0
+
+
+def koszt_agenta(dane: dict) -> float:
+    """Koszt łączny agenta (wszystkie uruchomienia i wznowienia), USD."""
+    try:
+        return float(dane.get("koszt_laczny_usd") or dane.get("koszt_usd") or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def ustaw_flage(wiersz: list[str], flaga: str, wartosc: str) -> list[str]:
+    """Wiersz silnika z flagą `flaga wartosc` (zastępuje wartość z miejsca, jeśli flaga już jest)."""
+    if not flaga:
+        return wiersz
+    if flaga in wiersz[1:]:
+        indeks = wiersz.index(flaga, 1)
+        if indeks + 1 < len(wiersz):
+            wiersz[indeks + 1] = wartosc
+            return wiersz
+    return [*wiersz, flaga, wartosc]
+
+
 # --- uruchomienie, wiadomości, zatrzymanie -------------------------------------------------------------------------------
 
 def miejsce_dla(konfig: dict, typ: str) -> str:
@@ -335,12 +509,25 @@ def sprawdz_start_naraz(sesja: str, konfig: dict) -> None:
         f"ok. {max(1, int(okno))} s od najstarszego startu i uruchamiać agentów stopniowo.")
 
 
-def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", katalog_roboczy: str = "") -> dict:
+def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", katalog_roboczy: str = "",
+            role: str = "", effort: str = "", max_turns: int | None = 0, budget_usd: float | None = 0,
+            write_scope=None, worktree: bool | None = None, czekaj_s: float = 20, worktree_base: str = "") -> dict:
+    """Start agenta w tle. Parametry zespołu (PA §A4.13, wszystkie opcjonalne): `role` (wartości domyślne z `roles.json`),
+    `effort`, `max_turns`, `budget_usd` (łącznie ze wznowieniami), `write_scope` (lista katalogów zapisu, egzekwowana hookiem
+    w sesji agenta przez `DANACO_WRITE_SCOPE`; nakładanie na zakres pracującego agenta sesji = odmowa) i `worktree` (własne
+    drzewo robocze git w $TMPDIR na osobnej gałęzi; scala koordynator)."""
     konfig = konfiguracja()
     zadanie = (zadanie or "").strip()
     if not zadanie:
         raise BladAgenta("Zadanie jest puste: podaj pełny zakres, zakazy i oczekiwany wynik (podagent nie widzi rozmowy).")
+    role_kfg = role_konfiguracja()
+    rola = rola_id(role, role_kfg["roles"])
+    opis_roli = role_kfg["roles"].get(rola, {}) if rola else {}
+    if rola and not opis_roli.get("type"):
+        raise BladAgenta(f"Rola {opis_roli.get('label') or rola} to sesja główna (koordynator), nie agent w tle.")
+    typ = str(typ or opis_roli.get("type") or "ogolny")
     miejsce = miejsce_dla(konfig, typ)
+    model = pelny_model(konfig, model or opis_roli.get("model") or "")
     model = model or konfig["model_domyslny"].get(typ) or konfig["modele"][0]
     if model not in konfig["modele"]:
         raise BladAgenta(f"Model {model!r} niedozwolony; dostępne: {', '.join(konfig['modele'])}.")
@@ -348,6 +535,21 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
     if wymuszony and model != wymuszony:
         # Decyzja Danaco Official: weryfikator pracuje wyłącznie na modelu wymuszonym (punkt 124 listy napraw, 13.10.2026).
         raise BladAgenta(f"Typ {typ} pracuje wyłącznie na modelu {wymuszony}; podano {model!r}.")
+    effort = str(effort or opis_roli.get("effort") or "").strip().lower()
+    if effort and effort not in EFFORTY:
+        raise BladAgenta(f"effort {effort!r} niedozwolony; dostępne: {', '.join(EFFORTY)}.")
+    try:
+        max_turns = int(max_turns or opis_roli.get("max_turns") or 0)
+        budget_usd = round(float(budget_usd or opis_roli.get("budget_usd") or 0), 2)
+    except (TypeError, ValueError):
+        raise BladAgenta("max_turns musi być liczbą całkowitą, a budget_usd liczbą (USD).") from None
+    if not 0 <= max_turns <= MAKS_TUR:
+        raise BladAgenta(f"max_turns poza zakresem 0–{MAKS_TUR}.")
+    if not 0 <= budget_usd <= MAKS_BUDZETU_USD:
+        raise BladAgenta(f"budget_usd poza zakresem 0–{MAKS_BUDZETU_USD:g} USD.")
+    worktree = bool(opis_roli.get("worktree")) if worktree is None else bool(worktree)
+    katalog_roboczy = katalog_roboczy or os.getcwd()
+    jawny_zakres = normalizuj_zakres(write_scope, katalog_roboczy)
     utworz_katalog(baza())
     zapewnij_opis_katalogu()
     utworz_katalog(katalog_sesji(sesja))
@@ -357,10 +559,50 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
         if len(pracujacych) >= int(konfig["limit_jednoczesnych"]):
             raise BladAgenta(f"Limit {konfig['limit_jednoczesnych']} jednocześnie pracujących podagentów w sesji; "
                              "poczekaj na wynik (agent_wynik) albo zatrzymaj jednego (agent_zatrzymaj).")
+        wszyscy = agenci_sesji(sesja)
+        kolizja = kolizja_zakresu(jawny_zakres, wszyscy)
+        if kolizja:
+            raise BladAgenta(f"Odmowa: write_scope nakłada się na zakres pracującego agenta ({kolizja}). Agenci jednej sesji "
+                             "piszą w rozłącznych katalogach: przydziel inny katalog albo poczekaj na koniec tamtego agenta.")
+        if rola and budget_usd:
+            zajete = sum(float(a.get("budget_usd") or 0) for a in wszyscy if a.get("rola"))
+            limit_zespolu = budzet_zespolu(sesja)
+            if zajete + budget_usd > limit_zespolu + 1e-9:
+                raise BladAgenta(f"Odmowa: budżet zespołu {limit_zespolu:g} USD; przydzielono już {zajete:g} USD, a rola "
+                                 f"{opis_roli.get('label') or rola} prosi o {budget_usd:g} USD. Zmniejsz budget_usd albo zatrzymaj agenta.")
         sprawdz_start_naraz(sesja, konfig)
         nr = (numery(sesja) or [0])[-1] + 1
         katalog = katalog_agenta(sesja, nr)
         utworz_katalog(katalog)
+        nazwa_roli = str(opis_roli.get("label") or rola or typ)
+        drzewo = None
+        if worktree:
+            try:
+                drzewo = utworz_worktree(katalog_roboczy, sesja, nr, nazwa_roli, str(opis_roli.get("branch_prefix") or "zespol"),
+                                         worktree_base)
+            except BladAgenta:
+                os.rmdir(katalog)
+                raise
+            katalog_roboczy = drzewo["path"]
+        domyslny: list[str] = []
+        if rola:
+            praca_zespolu = katalog_zespolu(sesja)
+            for wzor in opis_roli.get("write_scope") or []:
+                sciezka = str(wzor).format(work_dir=praca_zespolu, nr=f"{nr:03d}", role=nazwa_roli)
+                try:
+                    os.makedirs(sciezka, mode=0o700, exist_ok=True)
+                except OSError:
+                    continue
+                domyslny.append(os.path.realpath(sciezka))
+        # Zakres z worktree: przydzielone katalogi repozytorium wskazują ich odpowiedniki w drzewie agenta (rozłączność liczy się
+        # na ścieżkach repozytorium, `write_scope_logical`); bez przydziału cały worktree.
+        if drzewo and jawny_zakres:
+            repo = os.path.realpath(drzewo["repo"])
+            rzeczywisty = [os.path.normpath(os.path.join(drzewo["path"], os.path.relpath(z, repo))) if nakladaja_sie(z, repo) else z
+                           for z in jawny_zakres]
+        else:
+            rzeczywisty = [*([drzewo["path"]] if drzewo else []), *jawny_zakres]
+        zakres = list(dict.fromkeys([*rzeczywisty, *domyslny]))
         blokady, zrodlo_blokad = blokady_dla_podagenta(sesja)
         dane = {"nr": nr, "id": str(uuid.uuid4()), "sesja": sesja, "typ": typ, "miejsce": miejsce, "model": model,
                 "opis": skroc(opis or zadanie, 120), "zadanie": zadanie, "stan": "uruchamianie", "start": teraz(), "koniec": None,
@@ -368,12 +610,15 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
                 "konto_modelu_sesji": konto_modelu_sesji(konfig), "katalog_roboczy": katalog_roboczy or os.getcwd(),
                 "start_ts": time.time(), "blokady": blokady, "blokady_zrodlo": zrodlo_blokad, "stan_zlecajacej": katalog_stanu_zlecajacej(),
                 "ostatni_krok": "", "wynik": "", "blad": "",
-                "tur": 0, "pid_runnera": None, "pid_procesu": None}
+                "tur": 0, "pid_runnera": None, "pid_procesu": None,
+                "rola": rola, "rola_nazwa": nazwa_roli if rola else "", "effort": effort, "max_turns": max_turns,
+                "budget_usd": budget_usd, "write_scope": zakres, "write_scope_logical": jawny_zakres, "worktree": drzewo,
+                "koszt_laczny_usd": 0.0}
         zapisz_json(os.path.join(katalog, "agent.json"), dane)
         dopisz_wiadomosc(katalog, "agent główny", zadanie)
         dane["pid_runnera"] = uruchom_runner(katalog)
         zapisz_json(os.path.join(katalog, "agent.json"), dane)
-    return czekaj_na_konto(sesja, nr, 20)
+    return czekaj_na_konto(sesja, nr, czekaj_s)
 
 
 OPIS_KATALOGU = """# agenci-w-tle — stan podagentów uruchamianych narzędziem agent_uruchom
@@ -486,7 +731,7 @@ def lista_tekst(sesja: str) -> str:
         return "Podagenci tej sesji: brak. Zleca ich agent główny narzędziem agent_uruchom."
     wiersze = ["Podagenci tej sesji (nr, typ, stan, konto modelu, czas, ostatni krok):"]
     for a in agenci:
-        wiersze.append(f"  #{a['nr']}  {a['typ']:<11} {NAZWY_STANOW.get(a['stan'], a['stan']):<28} "
+        wiersze.append(f"  #{a['nr']}  {(a.get('rola_nazwa') or a['typ']):<11} {NAZWY_STANOW.get(a['stan'], a['stan']):<28} "
                        f"{a.get('konto_modelu') or '-':<8} {czas_trwania(a):>8}  {skroc(a.get('ostatni_krok'), 60) or '-'}  "
                        f"| {skroc(a.get('opis'), 70)}")
     wiersze.append("Przebieg: /agent-podglad <nr>; wiadomość: /agent-napisz <nr> <treść>.")
@@ -606,6 +851,15 @@ def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False) -> str
                f" (sesja zlecająca: {dane.get('konto_modelu_sesji') or 'nieznane'}), model: {dane.get('model')}",
                f"proces w tle: {dane.get('pid_runnera')}, proces Code CLI: {dane.get('pid_procesu') or '-'}, czas: {czas_trwania(dane)}, tur: {dane.get('tur')}",
                f"ostatni krok: {dane.get('ostatni_krok') or '-'}"]
+    if dane.get("rola") or dane.get("write_scope") or dane.get("budget_usd") or dane.get("effort"):
+        koszt = f"{koszt_agenta(dane):.2f}" + (f" z {float(dane['budget_usd']):g}" if dane.get("budget_usd") else "") + " USD"
+        wiersze.append(f"rola: {dane.get('rola_nazwa') or '-'}, effort: {dane.get('effort') or '-'}, "
+                       f"max tur: {dane.get('max_turns') or '-'}, koszt: {koszt}")
+        if dane.get("write_scope"):
+            wiersze.append("zakres zapisu: " + ", ".join(dane["write_scope"]))
+        if dane.get("worktree"):
+            drzewo = dane["worktree"]
+            wiersze.append(f"worktree: {drzewo['path']} (gałąź {drzewo['branch']}, od {str(drzewo['base'])[:10]})")
     if dane.get("blad"):
         wiersze.append(f"błąd: {bez_podpisu(dane['blad'])}")
     if z_wynikiem and dane.get("wynik"):
@@ -639,6 +893,8 @@ class Przebieg:
         self.zatrzymano = False
         self.proces: subprocess.Popen | None = None
         self.blokada = threading.Lock()
+        #: Koszt poprzednich uruchomień (wznowień): `total_cost_usd` silnika liczy tylko bieżący proces.
+        self.koszt_bazowy = koszt_agenta(dane)
 
     def zapisz(self, **zmiany) -> None:
         with self.blokada:
@@ -670,7 +926,8 @@ class Przebieg:
                     self.zapisz(wynik=str(zdarzenie.get("result") or ""), tur=int(self.dane.get("tur", 0)) + 1,
                                 stan="gotowy" if not zdarzenie.get("is_error") else "blad",
                                 blad=str(zdarzenie.get("result") or "") if zdarzenie.get("is_error") else "",
-                                uzycie=zdarzenie.get("usage"), koszt_usd=zdarzenie.get("total_cost_usd"))
+                                uzycie=zdarzenie.get("usage"), koszt_usd=zdarzenie.get("total_cost_usd"),
+                                koszt_laczny_usd=round(self.koszt_bazowy + float(zdarzenie.get("total_cost_usd") or 0), 6))
 
     def wyslij_skrzynke(self) -> int:
         """Wiadomości ze skrzynki do standardowego wejścia procesu; zwraca liczbę przekazanych."""
@@ -707,6 +964,7 @@ class Przebieg:
     def uruchom(self, wiersz: list[str], srodowisko: dict) -> tuple[int, str]:
         """Pracuje do zamknięcia wejścia przez bezczynność; zwraca (kod wyjścia, stderr)."""
         plik_bledow = os.path.join(self.katalog, "stderr.log")
+        self.koszt_bazowy = koszt_agenta(self.dane)
         with open(plik_bledow, "w", encoding="utf-8") as bledy:
             self.proces = subprocess.Popen(wiersz, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=bledy, text=True,
                                            encoding="utf-8", errors="replace", env=srodowisko, cwd=self.dane.get("katalog_roboczy") or None, bufsize=1)
@@ -756,6 +1014,32 @@ def dziennik(dane: dict, **pola) -> None:
     os.chmod(sciezka, 0o600)
 
 
+def budzet_wyczerpany(przebieg: Przebieg) -> bool:
+    """Przed każdym uruchomieniem i wznowieniem: suma kosztu agenta wobec `budget_usd`; przekroczenie = stan „zatrzymany” (budżet)."""
+    budzet = float(przebieg.dane.get("budget_usd") or 0)
+    wydano = koszt_agenta(przebieg.dane)
+    if not budzet or wydano < budzet:
+        return False
+    przebieg.zapisz(stan="zatrzymany", koniec=teraz(), powod_zatrzymania="budżet",
+                    blad=f"budżet: wydano {wydano:.2f} z {budzet:g} USD; agent zatrzymany przed wznowieniem")
+    dziennik(przebieg.dane, zdarzenie="budzet", koszt_usd=wydano, budzet_usd=budzet)
+    return True
+
+
+def wiersz_zespolu(wiersz: list[str], dane: dict) -> list[str]:
+    """Flagi silnika z parametrów agenta: `--effort`, `--max-turns`, `--max-budget-usd` (pozostały budżet tego uruchomienia)."""
+    flagi = {**FLAGI_RUNNERA, **(role_konfiguracja().get("runner_flags") or {})}
+    wiersz = list(wiersz)
+    if dane.get("effort"):
+        wiersz = ustaw_flage(wiersz, flagi.get("effort", ""), str(dane["effort"]))
+    if dane.get("max_turns"):
+        wiersz = ustaw_flage(wiersz, flagi.get("max_turns", ""), str(int(dane["max_turns"])))
+    if dane.get("budget_usd"):
+        pozostalo = max(float(dane["budget_usd"]) - koszt_agenta(dane), 0.01)
+        wiersz = ustaw_flage(wiersz, flagi.get("budget_usd", ""), f"{pozostalo:.2f}")
+    return wiersz
+
+
 def runner(katalog: str) -> int:
     konfig = konfiguracja()
     dane = czytaj_json(os.path.join(katalog, "agent.json"))
@@ -775,6 +1059,8 @@ def runner(katalog: str) -> int:
         kat_tokenow = konfig["katalog_tokenow_kont"]
         wstrzymane: list[str] = []
         while przebieg.skrzynka_niepusta():
+            if budzet_wyczerpany(przebieg):
+                return 0
             wykonano = False
             for konto in kolejnosc:
                 token = KM.token_konta(konto, kat_tokenow)
@@ -784,10 +1070,13 @@ def runner(katalog: str) -> int:
                 wiersz, srodowisko, _ = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
                 wznowienie = bool(dane.get("sesja_zalozona"))
                 wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
+                wiersz = wiersz_zespolu(wiersz, przebieg.dane)
                 srodowisko.update(CLAUDE_CODE_OAUTH_TOKEN=token, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
                                   DANACO_PODAGENT="1", DANACO_PODAGENT_NR=str(dane["nr"]), DANACO_RODZIC_SESJA=dane["sesja"],
                                   DANACO_PRACA_DOMYSLNE_BLOKADY=dane.get("blokady", ""), DANACO_KONTO_MODELU=konto,
                                   DANACO_RODZIC_STAN=dane.get("stan_zlecajacej") or "")
+                if dane.get("write_scope"):
+                    srodowisko["DANACO_WRITE_SCOPE"] = json.dumps(dane["write_scope"], ensure_ascii=False)
                 przebieg.zapisz(konto_modelu=konto, stan="pracuje")
                 przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
                 kod, bledy = przebieg.uruchom(wiersz, srodowisko)
