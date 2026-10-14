@@ -42,7 +42,7 @@ Podłączenie na kontach `admin` i `agent`: `deploy/danaco-mcp-deploy` rejestruj
 Kolejne serwery MCP (planowane serwery kategorii) dopisuje się wierszem `nazwa<TAB>plik` w `servers.tsv` razem z programem w tym katalogu.
 
 ## Kto korzysta
-Claude Code kont `admin` i `agent` na obu serwerach; miejsca Code CLI (`danaco-code-cli-config`); hook `danaco-programs-hook` (zalicza `describe` i `vm`, dawniej `opis` i `maszyna`); `deploy/danaco-mcp-deploy` (rejestracja i kontrola wpisów); kontrola dryfu konfiguracji `danaco-config-zgodnosc`.
+Claude Code kont `admin` i `agent` na obu serwerach; miejsca Code CLI (`danaco-code-cli-config`); hook `danaco-programs-hook` (zalicza `describe` i `vm`, dawniej `opis` i `maszyna`); `deploy/danaco-mcp-deploy` (rejestracja i kontrola wpisów); kontrola dryfu konfiguracji `danaco-config-drift-check`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
