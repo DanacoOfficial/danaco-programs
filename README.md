@@ -13,7 +13,7 @@ Usługi działające stale (systemd, produkcja) są w `/danaco-nexus/danaco-serv
 - konto `diagnostic` — programy w zakresie przydziału MCP (cała dziedzina `diagnostyka` i wybrane programy podstawowe);
 - Danaco Console (danaco-server) — programy dostępne przez MCP `danaco-programs`, wykonywane na nexusie;
 - Nexus 1.0 — czyta rejestr `katalog/rejestr/` i indeks skilli `katalog/skille/indeks.json`;
-- piaskownice klientów Nexusa — tylko odczyt, w zakresie przydziału programów danej sesji.
+- sandboksy klientów Nexusa — tylko odczyt, w zakresie przydziału programów danej sesji.
 
 ## Wykaz
 Pierwszy poziom katalogu; wnętrza opisują własne `README.md` poszczególnych katalogów. Liczby programów według dziedzin rejestru są w sekcji „Układ”.
@@ -69,7 +69,7 @@ Podobne katalogi rozróżnia kryterium:
 | `modele` / `danaco-cache` | `modele` — wagi potrzebne do pracy; metadane pobierania — `/danaco-nexus/danaco-cache/models/downloads/<ścieżka modelu>/.cache`. |
 
 ## Jak dodać program
-1. Program do `/danaco-nexus/danaco-programs/<katalog główny>/<nazwa>/` — wersja przenośna (archiwum producenta, `uv`, `pnpm`, `mise`, rozpakowany pakiet), nie przez apt; dysk systemowy jest tylko dla systemu, a nowe pakiety apt odrzuca straż pakietów (`/etc/danaco/allowed-packages`).
+1. Program do `/danaco-nexus/danaco-programs/<katalog główny>/<nazwa>/` — wersja przenośna (archiwum producenta, `uv`, `pnpm`, `mise`, rozpakowany pakiet), nie przez apt; dysk systemowy jest tylko dla systemu, a nowe pakiety apt odrzuca guard pakietów (`/etc/danaco/allowed-packages`).
 2. Polecenie w `bin/`: dowiązanie albo nakładka (gdy program potrzebuje zmiennych środowiska).
 3. Wpis w rejestrze poleceniem `danaco-rejestr` (zapis pod blokadą, według `katalog/schemat-rejestru.json`) — nie edytować `katalog/rejestr/*.json` ręcznie.
 4. Paczka skilla `katalog/skille/<polecenie>/` według `katalog/standard-skilli.md` (metoda: `skill-creator`; kontrola: `danaco-skill-test`, `danaco-opisy-test`).
@@ -80,7 +80,7 @@ Podobne katalogi rozróżnia kryterium:
 ## Zasady
 - Przy pracy katalog jest tylko do odczytu, jak `/usr`: wyjątki to `katalog/` (rejestr) i `bin/` (nakładki). Dane robocze idą do pamięci konta, `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
 - Pamięci podręczne programów (npm, Maven, Gradle, pnpm, Cargo, Bazelisk, Android `sdkmanager` i inne) zapisują się w `/danaco-nexus/danaco-cache/accounts/<konto>`: zmienne w `/etc/security/pam_env.conf` i `/etc/profile.d/51-danaco-cache.sh` (zawsze w obu) oraz `bin/.zapis-konta.sh` w nakładce; programy piszące po własnym katalogu (Flutter, Lighthouse `smokehouse`) uruchamia `bin/.warstwa-zapisu.sh` z warstwą zapisu `bwrap`.
-- Kontrola zapisu: `danaco-programs-write-check.timer` (codziennie) uruchamia próby z `katalog/proby-zapisu.tsv` jako konta i w piaskownicy Nexusa; raport w `katalog/kontrola-zapisu.md`, stan jednostki `failed` oznacza naruszenie.
+- Kontrola zapisu: `danaco-programs-write-check.timer` (codziennie) uruchamia próby z `katalog/proby-zapisu.tsv` jako konta i w sandboksie Nexusa; raport w `katalog/kontrola-zapisu.md`, stan jednostki `failed` oznacza naruszenie.
 - Usuwanie wyłącznie przez kosz (`rm` z `bin/`); stara wersja programu przy aktualizacji idzie do kosza.
 - Opisy programów, skille i rejestr nie zawierają zapisów licencyjnych programów; jedynym zapisem licencyjnym w katalogu jest licencja Danaco (decyzja Danaco Official nr 26).
 - Przed użyciem programu w sesji czyta się jego `opis` (narzędzie MCP); bez tego uruchomienie jest blokowane.

@@ -119,8 +119,6 @@ for arg in "$@"; do
     /home/*/tmp | /home/*/tmp/*) POMIN=1 ;;
     # TMPDIR kont - od 29.09.2026 takze pliki sesji Claude Code (~/tmp jest tu dowiazaniem)
     /danaco-nexus/danaco-cache/accounts/*/tmp | /danaco-nexus/danaco-cache/accounts/*/tmp/*) POMIN=1 ;;
-    # dawna nazwa katalogu kont (dowiazanie przejsciowe konta -> accounts, do usuniecia 13.10.2026): sesje z TMPDIR sprzed zmiany
-    /danaco-nexus/danaco-cache/konta/*/tmp | /danaco-nexus/danaco-cache/konta/*/tmp/*) POMIN=1 ;;
     # kosze na innych dyskach - jak /danaco-nexus/danaco-trash, inaczej nie da sie ich oproznic
     */.danaco-kosz | */.danaco-kosz/*) POMIN=1 ;;
   esac
