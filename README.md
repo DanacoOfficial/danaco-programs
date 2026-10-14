@@ -57,5 +57,10 @@ Claude Code kont `admin` i `agent` na obu serwerach; miejsca Code CLI (`danaco-c
 | `tests/` | testy serwera (`test_server.py`, JSON-RPC po stdio) i skryptu rejestracji (`test_deploy.sh`) | admin | tak |
 | `__pycache__/` | bajtkod modułów serwera MCP (powstaje przy uruchomieniu serwera i testów). Zawartość zarządzana przez Pythona; poza repozytorium (`.gitignore`). | Python | nie |
 
+## Oszczędność okna kontekstu (limity wyjścia)
+- `run` zwraca stdout i stderr po najwyżej 4000 znaków (początek i koniec); dłuższe wyjście leży w całości w `wyjscie-stdout.txt` i `wyjscie-stderr.txt` w `results_dir`, a odpowiedź podaje ścieżkę.
+- Narzędzia wykazów i opisów (`search`, `describe`, `categories`, `list`, `vms`, `vm` i dawne nazwy) deklarują własny limit wyniku `_meta["anthropic/maxResultSizeChars"]` = 100000 znaków, żeby niski `MAX_MCP_OUTPUT_TOKENS` miejsc sesji głównej (4000) nie ucinał kategorii i skilli; globalny limit klienta dotyczy wtedy `run` i serwera `danaco-agents`.
+- `agent_wynik` zwraca wynik podagenta skrócony do 40 wierszy / 4000 znaków ze ścieżką pliku `wynik.txt` w katalogu agenta (pełny wynik: `pelny: true`); powiadomienie o zakończeniu tury to jeden wiersz `Podagent #N (typ) zakończył: <pierwsze zdanie ≤ 160 znaków>; wynik: agent_wynik nr N`, wysyłany raz.
+
 ## Sprzątanie
 Zadania `run` zostawiają katalogi w `/danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output}` (pamięć systemowa usługi, poza skrzynką `danaco-cloud`; katalog główny 1777 zakłada tmpfiles, katalogi kont 0700; czyszczone po 7 dniach przez tmpfiles, `cloud/nexus/tmpfiles.d/danaco-wymiana.conf`). Na danaco-server kopia katalogu programów leży w `~/.cache/danaco-programs` kont i serwer odświeża ją sam. Pamięć podręczna Pythona (`__pycache__/`) jest wyłączona z repozytorium.

@@ -103,6 +103,51 @@ class StanAgentowTests(unittest.TestCase):
         self.assertIn("gotowy wynik", A.powiadomienia("s3"))
         self.assertEqual(A.powiadomienia("s3"), "")
 
+    def test_powiadomienie_to_jeden_wiersz_z_pierwszym_zdaniem(self) -> None:
+        dlugi = "Zrobione: zmieniono trzy pliki. " + "Szczegóły drugiego zdania. " * 400 + "\n" + "kolejny wiersz\n" * 100
+        self.agent("s3a", 2, stan="gotowy", koniec=A.teraz(), wynik=dlugi)
+        tekst = A.powiadomienia("s3a")
+        self.assertEqual(tekst, "Podagent #2 (rozpoznanie) zakończył: Zrobione: zmieniono trzy pliki.; wynik: agent_wynik nr 2")
+        self.assertEqual(len(tekst.splitlines()), 1)
+
+    def test_powiadomienie_pierwsze_zdanie_najwyzej_160_znakow(self) -> None:
+        self.agent("s3b", 1, stan="gotowy", koniec=A.teraz(), wynik="# " + "a" * 500)
+        tresc = A.powiadomienia("s3b").split(": ", 1)[1].rsplit("; wynik:", 1)[0]
+        self.assertLessEqual(len(tresc), 160)
+        self.assertTrue(tresc.endswith("…"))
+
+    def test_powiadomienie_blad_oznaczony_stanem(self) -> None:
+        self.agent("s3c", 1, stan="blad", koniec=A.teraz(), blad="proces padł. Szczegóły dalej.")
+        self.assertEqual(A.powiadomienia("s3c"),
+                         "Podagent #1 (rozpoznanie) zakończył (błąd): proces padł.; wynik: agent_wynik nr 1")
+
+    def test_wynik_skrocony_i_plik_z_pelnym_wynikiem(self) -> None:
+        pelny = "\n".join(f"wiersz {i}" for i in range(300))
+        self.agent("s3d", 1, stan="gotowy", koniec=A.teraz(), wynik=pelny)
+        skrocony = A.opis_agenta(A.wczytaj("s3d", 1))
+        self.assertIn("wiersz 39", skrocony)
+        self.assertNotIn("wiersz 40\n", skrocony)
+        self.assertIn("skrócony do 40 wierszy / 4000 znaków", skrocony)
+        sciezka = os.path.join(A.katalog_agenta("s3d", 1), "wynik.txt")
+        self.assertIn(sciezka, skrocony)
+        with open(sciezka, encoding="utf-8") as plik:
+            self.assertEqual(plik.read(), pelny)
+        self.assertEqual(oct(os.stat(sciezka).st_mode & 0o777), "0o600")
+        calosc = A.opis_agenta(A.wczytaj("s3d", 1), True, True)
+        self.assertIn("wiersz 299", calosc)
+        self.assertNotIn("skrócony", calosc)
+
+    def test_wynik_skrocony_do_4000_znakow(self) -> None:
+        self.agent("s3e", 1, stan="gotowy", koniec=A.teraz(), wynik="x" * 9000)
+        skrocony = A.opis_agenta(A.wczytaj("s3e", 1))
+        self.assertLessEqual(max(len(w) for w in skrocony.splitlines()), 4000)
+
+    def test_krotki_wynik_bez_dopisku_o_skroceniu(self) -> None:
+        self.agent("s3f", 1, stan="gotowy", koniec=A.teraz(), wynik="krótko")
+        opis = A.opis_agenta(A.wczytaj("s3f", 1))
+        self.assertIn("krótko", opis)
+        self.assertNotIn("skrócony", opis)
+
     def test_wiadomosc_do_zywego_i_wznowienie_zakonczonego(self) -> None:
         zywy = self.agent("s4", 1)
         dane = A.wiadomosc("s4", 1, "zrób jeszcze to")

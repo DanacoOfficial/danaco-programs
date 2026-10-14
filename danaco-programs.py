@@ -58,7 +58,12 @@ CATEGORIES_NAMES = ("categories.json", "dzialy.json")
 ALIASES_NAMES = ("aliases.json", "aliasy.json")
 EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cache/system/programs-jobs")  # inna wartość tylko do prób; na nexusie: /danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output} (pliki maszynowe, poza skrzynką danaco-cloud)
 MAX_SKILL = 60000  # znaków SKILL.md zwracanych przez `describe`
-MAX_OUTPUT = 20000  # znaków stdout/stderr zwracanych przez `run`
+MAX_OUTPUT = 4000  # znaków stdout/stderr zwracanych przez `run` (reszta w plikach wyjscie-*.txt katalogu wyników)
+# Przy niskim MAX_MCP_OUTPUT_TOKENS sesji główną odpowiedź pozostałych narzędzi (wykaz kategorii, karta, skill) chroni własny
+# limit wyniku narzędzia (anthropic/maxResultSizeChars); samo `run` zostaje pod globalnym limitem klienta.
+RESULT_SIZE_CHARS = 100000
+UNLIMITED_RESULT_TOOLS = {"search", "describe", "categories", "list", "vms", "vm",
+                          "szukaj", "opis", "dzialy", "lista", "maszyny", "maszyna"}
 # Każdy podproces dostaje stdin=DEVNULL: odziedziczone stdin to kanał JSON-RPC, a ssh czytałby z niego
 # żądania nadchodzące w trakcie `run`, które nigdy nie dostałyby odpowiedzi.
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=30"]
@@ -401,8 +406,27 @@ def tool_categories(arg: dict) -> str:
     return "\n".join(lines)
 
 
-def truncate(text: str) -> str:
-    return text if len(text) <= MAX_OUTPUT else f"[… ucięto {len(text) - MAX_OUTPUT} znaków]\n" + text[-MAX_OUTPUT:]
+def truncate(text: str, full_path: str = "") -> str:
+    """Wyjście polecenia w odpowiedzi `run`: do MAX_OUTPUT znaków (początek i koniec), z ścieżką pliku z pełnym wyjściem."""
+    if len(text) <= MAX_OUTPUT:
+        return text
+    head = MAX_OUTPUT * 3 // 8
+    tail = MAX_OUTPUT - head
+    where = f"; pełne wyjście: {full_path}" if full_path else ""
+    return f"{text[:head]}\n[… ucięto {len(text) - MAX_OUTPUT} znaków{where}]\n{text[-tail:]}"
+
+
+def save_output(results_dir: str, name: str, text: str) -> str:
+    """Zapisuje pełne wyjście polecenia w katalogu wyników, gdy przekracza limit odpowiedzi; zwraca ścieżkę albo pusty napis."""
+    if len(text) <= MAX_OUTPUT:
+        return ""
+    path = os.path.join(results_dir, name)
+    try:
+        with open(path, "w", encoding="utf-8", errors="replace") as file:
+            file.write(text)
+    except OSError:
+        return ""
+    return path
 
 
 _NEXUS_ACCOUNT: str | None = None
@@ -489,14 +513,16 @@ def tool_run(arg: dict) -> str:
     fetch_error = fetched.stderr.strip()[-500:] if fetched.returncode != 0 else ""
     if not param(arg, "keep", "zostaw") and not fetch_error:
         on_nexus(f"/usr/bin/rm -rf -- {shlex.quote(job_dir)}", 300)  # /usr/bin/rm: sprzątanie z pominięciem kosza
+    stdout_path = save_output(results_dir, "wyjscie-stdout.txt", stdout)
+    stderr_path = save_output(results_dir, "wyjscie-stderr.txt", stderr)
     fetched_files = sorted(p for p in pathlib.Path(results_dir).rglob("*") if p.is_file())
     size = sum(p.stat().st_size for p in fetched_files)
     parts = [f"Zadanie {job} na {NEXUS} ({'lokalnie' if not remote else 'zdalnie'}): kod wyjścia {code}, "
              f"czas {time.time() - start:.1f} s."]
     if stdout.strip():
-        parts.append("--- stdout ---\n" + truncate(stdout))
+        parts.append("--- stdout ---\n" + truncate(stdout, stdout_path))
     if stderr.strip():
-        parts.append("--- stderr ---\n" + truncate(stderr))
+        parts.append("--- stderr ---\n" + truncate(stderr, stderr_path))
     if fetch_error:
         parts.append(f"UWAGA: pobieranie wyników nie powiodło się ({fetch_error}); katalog zadania zostaje na {NEXUS}: {job_dir}")
     parts.append(f"Wyniki: {len(fetched_files)} plików, {size / 1e6:.1f} MB w {results_dir}" +
@@ -799,7 +825,9 @@ def handle(message: dict):
         respond(id_, {})
     elif method == "tools/list":
         respond(id_, {"tools": [
-            {"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()
+            dict({"name": n, "description": d, "inputSchema": s},
+                 **({"_meta": {"anthropic/maxResultSizeChars": RESULT_SIZE_CHARS}} if n in UNLIMITED_RESULT_TOOLS else {}))
+            for n, (_, d, s) in TOOLS.items()
         ]})
     elif method == "tools/call":
         params = message.get("params") or {}

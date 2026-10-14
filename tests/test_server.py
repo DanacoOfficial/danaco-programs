@@ -101,6 +101,31 @@ class ServerTests(unittest.TestCase):
         self.assertIn("query", by_name["search"]["inputSchema"]["properties"])
         self.assertIn("zapytanie", by_name["szukaj"]["inputSchema"]["properties"])
 
+    def test_run_output_limited_with_full_output_in_results_dir(self):
+        results = Path(self.tmp.name) / "wyniki-duze"
+        r = self.session([("run", {"command": 'seq 1 5000; seq 1 3000 >&2; echo koniec', "results_dir": str(results)}),
+                          ("run", {"command": "echo krotko", "results_dir": str(Path(self.tmp.name) / "wyniki-male")})])
+        text = self.text(r[2])
+        stdout_part = text.split("--- stdout ---\n")[1].split("\n\n--- stderr ---")[0]
+        stderr_part = text.split("--- stderr ---\n")[1].split("\n\nWyniki:")[0]
+        for part in (stdout_part, stderr_part):
+            self.assertLessEqual(len(part), 4300)
+        self.assertIn(f"pełne wyjście: {results}/wyjscie-stdout.txt", text)
+        self.assertIn(f"pełne wyjście: {results}/wyjscie-stderr.txt", text)
+        self.assertTrue(stdout_part.rstrip().endswith("koniec"))
+        self.assertEqual((results / "wyjscie-stdout.txt").read_text(encoding="utf-8").split()[-2:], ["5000", "koniec"])
+        small = self.text(r[3])
+        self.assertIn("krotko", small)
+        self.assertNotIn("pełne wyjście", small)
+        self.assertFalse((Path(self.tmp.name) / "wyniki-male" / "wyjscie-stdout.txt").exists())
+
+    def test_result_size_meta_on_listing_tools_not_on_run(self):
+        tools = {t["name"]: t for t in self.session([])[1]["result"]["tools"]}
+        for name in ("search", "describe", "categories", "list", "vms", "vm", "szukaj", "opis", "dzialy", "lista", "maszyny", "maszyna"):
+            self.assertGreaterEqual(tools[name]["_meta"]["anthropic/maxResultSizeChars"], 60000, name)
+        for name in ("run", "uruchom"):
+            self.assertNotIn("_meta", tools[name])
+
     def test_instructions_use_new_names(self):
         instructions = self.session([])[0]["result"]["instructions"]
         self.assertIn("Kategorie (", instructions)
