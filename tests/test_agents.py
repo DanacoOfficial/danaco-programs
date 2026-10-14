@@ -197,5 +197,178 @@ class PoleceniaIZakazyTests(unittest.TestCase):
                 os.environ["DANACO_PODAGENT"] = stara
 
 
+class ZegarProbny:
+    """Podmiana modułu `time` w agenci_w_tle i state: czas płynie tylko na polecenie testu."""
+
+    def __init__(self) -> None:
+        self.t = 1_800_000_000.0
+
+    def time(self) -> float:
+        return self.t
+
+    def __getattr__(self, nazwa):
+        import time as prawdziwy
+        return getattr(prawdziwy, nazwa)
+
+
+class StartyNarazTests(unittest.TestCase):
+    """Zabezpieczenie przed nagłym uruchomieniem wielu agentów: 10 startów na sesję w oknie 60 s, dalsze za zgodą Danaco Official."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.zegar = ZegarProbny()
+        self.stare = (A.baza, A.konto_systemowe, A.blokady_dla_podagenta, A.czekaj_na_konto, A.uruchom_runner, A.time, S.time,
+                      os.environ.get("DANACO_PRACA_STAN"))
+        A.baza = lambda konto=None: os.path.join(self.tmp.name, "agenci")
+        A.konto_systemowe = lambda: "admin"
+        A.blokady_dla_podagenta = lambda sesja: ("sleep", "test")
+        A.czekaj_na_konto = lambda sesja, nr, limit: A.wczytaj(sesja, nr)
+        A.uruchom_runner = lambda katalog: os.getpid()
+        A.time = S.time = self.zegar
+        os.environ["DANACO_PRACA_STAN"] = os.path.join(self.tmp.name, "stan")
+        self.magazyn = S.Magazyn()
+
+    def tearDown(self) -> None:
+        (A.baza, A.konto_systemowe, A.blokady_dla_podagenta, A.czekaj_na_konto, A.uruchom_runner, A.time, S.time, stan) = self.stare
+        if stan is None:
+            os.environ.pop("DANACO_PRACA_STAN", None)
+        else:
+            os.environ["DANACO_PRACA_STAN"] = stan
+        self.tmp.cleanup()
+
+    def start(self, sesja: str = "sn1") -> dict:
+        return A.uruchom(sesja, "ogolny", "zadanie")
+
+    def starty(self, ile: int, sesja: str = "sn1") -> None:
+        for _ in range(ile):
+            self.start(sesja)
+
+    def polecenie(self, tekst: str, sesja: str = "sn1") -> list[str]:
+        pary, reszta = P.rozpoznaj(tekst)
+        with self.magazyn.blokada():
+            stan = self.magazyn.wczytaj(sesja)
+            _, _, dodatki = H.zastosuj_polecenia(stan, sesja, pary, reszta)
+            self.magazyn.zapisz(stan, None)
+        return dodatki["danaco_official"]
+
+    def test_dziesiec_w_oknie_przechodzi_jedenasty_odrzucony(self) -> None:
+        konfig = A.konfiguracja()
+        self.assertEqual((konfig["limit_naraz"], konfig["okno_naraz_s"]), (10, 60))
+        self.starty(10)
+        with self.assertRaisesRegex(A.BladAgenta, r"10 agentów.*limit 10.*/agent-zgoda"):
+            self.start()
+        self.assertEqual(len(A.agenci_sesji("sn1")), 10)
+        self.assertIn("AskUserQuestion", self.odmowa_tekst())
+
+    def odmowa_tekst(self) -> str:
+        try:
+            self.start()
+        except A.BladAgenta as blad:
+            return str(blad)
+        return ""
+
+    def test_po_uplywie_okna_znow_przechodzi_okno_jest_przesuwne(self) -> None:
+        for _ in range(5):
+            self.start()
+        self.zegar.t += 30
+        self.starty(5)
+        with self.assertRaises(A.BladAgenta):
+            self.start()
+        self.zegar.t += 31  # pierwsze 5 wypadło z okna (61 s), ostatnie 5 jeszcze w oknie (31 s)
+        self.starty(5)
+        with self.assertRaises(A.BladAgenta):
+            self.start()
+        self.zegar.t += 61
+        self.start()
+
+    def test_stopniowe_trzydziesci_startow_w_odstepach_przechodzi(self) -> None:
+        for _ in range(30):
+            self.start()
+            self.zegar.t += 61
+        self.assertEqual(len(A.agenci_sesji("sn1")), 30)
+
+    def test_limit_dotyczy_jednej_sesji(self) -> None:
+        self.starty(10, "sn1")
+        self.starty(10, "sn2")
+        with self.assertRaises(A.BladAgenta):
+            self.start("sn1")
+        with self.assertRaises(A.BladAgenta):
+            self.start("sn2")
+
+    def test_zgoda_n_pozwala_na_n_wiecej_i_sie_zuzywa(self) -> None:
+        self.starty(10)
+        komunikat = self.polecenie("/agent-zgoda 3")
+        self.assertIn("jeszcze 3 agentów", komunikat[0])
+        self.starty(3)
+        with self.assertRaises(A.BladAgenta):
+            self.start()
+        self.assertEqual(len(A.agenci_sesji("sn1")), 13)
+        self.assertNotIn("zgoda", self.magazyn.wczytaj("sn1")["agenci"])
+
+    def test_zgoda_wygasa_po_czasie(self) -> None:
+        stara = A.konfiguracja
+        konfig = {**stara(), "okno_naraz_s": 600}  # okno dłuższe niż zgoda: wygaśnięcie nie wynika z opróżnienia okna
+        A.konfiguracja = lambda: konfig
+        try:
+            self.starty(10)
+            self.polecenie("/agent-zgoda 5 1")
+            self.zegar.t += 59
+            self.start()  # zgoda ważna (zostaje 4)
+            self.zegar.t += 2  # 61 s od wydania
+            with self.assertRaises(A.BladAgenta):
+                self.start()
+            self.assertNotIn("zgoda", self.magazyn.wczytaj("sn1")["agenci"])
+        finally:
+            A.konfiguracja = stara
+
+    def test_domyslny_czas_zgody_to_15_minut(self) -> None:
+        self.polecenie("/agent-zgoda 2")
+        zgoda = self.magazyn.wczytaj("sn1")["agenci"]["zgoda"]
+        self.assertEqual(zgoda["pozostalo"], 2)
+        self.assertEqual(zgoda["do"], self.zegar.t + 15 * 60)
+
+    def test_zgoda_off_cofa(self) -> None:
+        self.starty(10)
+        self.polecenie("/agent-zgoda 5")
+        self.assertIn("cofnięta", self.polecenie("/agent-zgoda-off")[0])
+        with self.assertRaises(A.BladAgenta):
+            self.start()
+        self.assertIn("Nie było zgody", self.polecenie("/agent-zgoda-off")[0])
+
+    def test_bledne_uzycie_zgody_nic_nie_zmienia(self) -> None:
+        for zle in ("/agent-zgoda", "/agent-zgoda abc", "/agent-zgoda 0", "/agent-zgoda 5 0", "/agent-zgoda 5 10 3", "/agent-zgoda 5000"):
+            self.assertIn("Użycie", self.polecenie(zle)[0], zle)
+        self.assertNotIn("zgoda", self.magazyn.wczytaj("sn1")["agenci"])
+
+    def test_zgoda_jest_tylko_z_polecenia_hooka_a_nie_z_narzedzi_agenta(self) -> None:
+        self.starty(10)
+        with self.assertRaises(A.BladAgenta):
+            A.uruchom("sn1", "ogolny", "/agent-zgoda 50")
+        self.assertNotIn("zgoda", self.magazyn.wczytaj("sn1")["agenci"])
+        with self.assertRaises(A.BladAgenta):
+            self.start()
+
+    def test_wpisy_w_dzienniku_sesji_przy_odmowie_i_uzyciu_zgody(self) -> None:
+        self.starty(10)
+        with self.assertRaises(A.BladAgenta):
+            self.start()
+        self.polecenie("/agent-zgoda 1")
+        self.start()
+        linie = "\n".join(S.ogon_dziennika(self.magazyn, "sn1", 50))
+        self.assertIn("agenci-odmowa", linie)
+        self.assertIn("agenci-zgoda-uzyta", linie)
+
+    def test_odblokowanie_haslem_nie_daje_zgody(self) -> None:
+        self.starty(10)
+        self.assertTrue(self.odmowa_tekst())  # żadnego śladu zgody w stanie poza poleceniem /agent-zgoda
+        self.assertEqual(self.magazyn.wczytaj("sn1")["agenci"].get("zgoda"), None)
+
+    def test_polecenia_zgody_w_rozpoznaniu_i_bez_wersji_dla_agentow(self) -> None:
+        self.assertEqual(P.rozpoznaj("/agent-zgoda 4 10")[0], [("agent-zgoda", "4 10")])
+        self.assertEqual(P.rozpoznaj("/agent-zgoda-off")[0], [("agent-zgoda-off", "")])
+        self.assertNotIn("agent-agent-zgoda", P.POLECENIA)
+        self.assertEqual(P.dla_agentow("/agent-zgoda 2"), "/agent-zgoda 2")
+
+
 if __name__ == "__main__":
     unittest.main()

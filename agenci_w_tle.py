@@ -262,6 +262,58 @@ def dopisz_wiadomosc(katalog: str, od: str, tekst: str) -> str:
     return sciezka
 
 
+def start_agenta(dane: dict) -> float | None:
+    """Czas startu agenta (sekundy uniksowe): `start_ts`, a dla agentów sprzed zabezpieczenia `start` (ISO, do sekundy)."""
+    try:
+        return float(dane["start_ts"])
+    except (KeyError, TypeError, ValueError):
+        return sekundy(dane.get("start"))
+
+
+def dziennik_hooka(sesja: str, zdarzenie: str, opis: str) -> None:
+    """Wpis w dzienniku sesji (/sesja-log). Brak stanu hooka nie przerywa uruchomienia."""
+    try:
+        import state as S  # noqa: PLC0415 — hook trybów pracy (SKRYPTY_HOOKA w sys.path)
+        S.Magazyn().dopisz({"zdarzenie": zdarzenie, "sesja": bezpieczna_sesja(sesja), "powod": opis})
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def sprawdz_start_naraz(sesja: str, konfig: dict) -> None:
+    """Zabezpieczenie przed nagłym uruchomieniem wielu agentów (decyzja Danaco Official): najwyżej `limit_naraz` startów sesji w
+    przesuwnym oknie `okno_naraz_s`; kolejne tylko za zgodą (`/agent-zgoda N`, stan sesji hooka). Wywołanie pod blokadą sesji.
+
+    Okno liczy starty tej sesji (agenci o dowolnym stanie), więc stopniowe uruchamianie nie jest ograniczane."""
+    limit = int(konfig.get("limit_naraz", 0) or 0)
+    if limit <= 0:
+        return
+    okno = float(konfig.get("okno_naraz_s", 60))
+    granica = time.time() - okno
+    w_oknie = sum(1 for a in agenci_sesji(sesja) if (start_agenta(a) or 0) > granica)
+    if w_oknie < limit:
+        return
+    try:
+        import state as S  # noqa: PLC0415
+        magazyn = S.Magazyn()
+        with magazyn.blokada():
+            stan = magazyn.wczytaj(sesja)
+            pozostalo = S.zuzyj_zgode(stan)
+            if pozostalo is not None:
+                magazyn.zapisz(stan, None)
+                magazyn.dopisz({"zdarzenie": "agenci-zgoda-uzyta", "sesja": bezpieczna_sesja(sesja),
+                                "powod": f"start ponad limit {limit} w {okno:g} s za zgodą Danaco Official; pozostało {pozostalo}"})
+                return
+            magazyn.zapisz(stan, None)  # zgoda wygasła albo wyczerpana: zapis usuwa ją ze stanu
+    except Exception:  # noqa: BLE001 — bez dostępu do stanu hooka nie ma zgody, więc odmowa poniżej
+        pass
+    dziennik_hooka(sesja, "agenci-odmowa", f"{w_oknie} startów w ostatnich {okno:g} s (limit {limit}); potrzebna zgoda Danaco Official")
+    raise BladAgenta(
+        f"Odmowa: w ostatnich {okno:g} s ta sesja uruchomiła już {w_oknie} agentów w tle (limit {limit} w jednej chwili). "
+        f"Nie ponawiaj i nie szukaj obejścia. Zapytaj Danaco Official (AskUserQuestion albo wiadomość), czy zezwala na więcej, "
+        f"i poproś go o wpisanie /agent-zgoda <liczba> [minuty] (np. /agent-zgoda 20). Możesz też poczekać "
+        f"ok. {max(1, int(okno))} s od najstarszego startu i uruchamiać agentów stopniowo.")
+
+
 def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", katalog_roboczy: str = "") -> dict:
     konfig = konfiguracja()
     zadanie = (zadanie or "").strip()
@@ -284,6 +336,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
         if len(pracujacych) >= int(konfig["limit_jednoczesnych"]):
             raise BladAgenta(f"Limit {konfig['limit_jednoczesnych']} jednocześnie pracujących podagentów w sesji; "
                              "poczekaj na wynik (agent_wynik) albo zatrzymaj jednego (agent_zatrzymaj).")
+        sprawdz_start_naraz(sesja, konfig)
         nr = (numery(sesja) or [0])[-1] + 1
         katalog = katalog_agenta(sesja, nr)
         utworz_katalog(katalog)
@@ -292,7 +345,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
                 "opis": skroc(opis or zadanie, 120), "zadanie": zadanie, "stan": "uruchamianie", "start": teraz(), "koniec": None,
                 "konto_systemowe": konto_systemowe(), "uid": os.getuid(), "konto_modelu": None,
                 "konto_modelu_sesji": konto_modelu_sesji(konfig), "katalog_roboczy": katalog_roboczy or os.getcwd(),
-                "blokady": blokady, "blokady_zrodlo": zrodlo_blokad, "stan_zlecajacej": katalog_stanu_zlecajacej(),
+                "start_ts": time.time(), "blokady": blokady, "blokady_zrodlo": zrodlo_blokad, "stan_zlecajacej": katalog_stanu_zlecajacej(),
                 "ostatni_krok": "", "wynik": "", "blad": "",
                 "tur": 0, "pid_runnera": None, "pid_procesu": None}
         zapisz_json(os.path.join(katalog, "agent.json"), dane)
