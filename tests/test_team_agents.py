@@ -1,0 +1,324 @@
+"""Testy parametrów zespołu w `agenci_w_tle.py` (PA §A4.13, faza A8): role, effort, max_turns, budget_usd, write_scope, worktree.
+
+Uruchomienie: python3 tests/test_team_agents.py. Stan agentów, sesji i hooka leży w katalogach tymczasowych; Code CLI nie jest
+uruchamiany: runner zastępuje atrapa (proces, który pisze w swoim worktree i kończy commitem), a wiersz silnika i środowisko
+procesu sprawdza podmieniony `Przebieg.uruchom`. Dowód „3 agentów równolegle = 0 kolizji”: trzech wykonawców w rozłącznych
+zakresach pracuje naraz, zbiory zapisanych ścieżek są rozłączne, a scalenie trzech gałęzi przechodzi bez konfliktu.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+KORZEN = Path(__file__).resolve().parents[2]
+MCP = KORZEN / "danaco-mcp-programs-config"
+SKRYPTY = KORZEN / "danaco-serwer-config" / "hooks" / "work-mode" / "scripts"
+sys.dont_write_bytecode = True
+sys.path[:0] = [str(MCP), str(SKRYPTY)]
+
+import agenci_w_tle as A  # noqa: E402
+import model_accounts as KM  # noqa: E402
+
+_STAN = "DANACO_WORK" "_STATE"
+SESJA = "a8e5c0de-1111-2222-3333-444455556666"
+
+#: Atrapa runnera: czeka na zapis pid przez `uruchom`, zapisuje plik w pierwszym katalogu `write_scope`, robi commit
+#: w worktree, dopisuje ścieżkę do dziennika zapisów i kończy stanem „gotowy” z kosztem.
+ATRAPA = r"""
+import json, os, subprocess, sys, time
+katalog, dziennik = sys.argv[1], sys.argv[2]
+time.sleep(0.8)
+dane = json.load(open(os.path.join(katalog, "agent.json"), encoding="utf-8"))
+cel = dane["write_scope"][0]
+start = time.time()
+for i in range(3):
+    sciezka = os.path.join(cel, f"wynik-{dane['nr']}-{i}.txt")
+    with open(sciezka, "w", encoding="utf-8") as plik:
+        plik.write(f"agent {dane['nr']} krok {i}\n")
+    with open(dziennik, "a", encoding="utf-8") as plik:
+        plik.write(json.dumps({"nr": dane["nr"], "path": os.path.realpath(sciezka), "t": time.time()}) + "\n")
+    time.sleep(0.4)
+if dane.get("worktree"):
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+    subprocess.run(["git", "add", "-A"], cwd=dane["worktree"]["path"], check=True, env=env)
+    subprocess.run(["git", "commit", "-qm", f"wykonawca {dane['nr']}"], cwd=dane["worktree"]["path"], check=True, env=env)
+dane.update(stan="gotowy", koniec=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), wynik="gotowe", koszt_usd=0.5,
+            koszt_laczny_usd=0.5, tur=1, praca_od=start, praca_do=time.time())
+tmp = os.path.join(katalog, "agent.json.atrapa")
+json.dump(dane, open(tmp, "w", encoding="utf-8"))
+os.replace(tmp, os.path.join(katalog, "agent.json"))
+"""
+
+
+def git(*argumenty: str, cwd: str) -> str:
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t",
+               LC_ALL="C")
+    return subprocess.run(["git", *argumenty], cwd=cwd, check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+
+class Baza(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="a8-zespol-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.zachowane = {n: getattr(A, n) for n in ("baza", "konto_systemowe", "uruchom_runner", "katalog_tymczasowy")}
+        self.addCleanup(lambda: [setattr(A, n, f) for n, f in self.zachowane.items()])
+        for zmienna in ("DANACO_SESSION", "DANACO_WRITE_SCOPE", "DANACO_MODEL_ACCOUNT"):
+            if zmienna in os.environ:
+                stara = os.environ.pop(zmienna)
+                self.addCleanup(os.environ.__setitem__, zmienna, stara)
+        for zmienna, wartosc in ((_STAN, os.path.join(self.tmp, "stan")), ("DANACO_SESSIONS_ROOT", os.path.join(self.tmp, "sesje")),
+                                 ("DANACO_MODEL_ACCOUNT", "konto-test")):
+            stara = os.environ.get(zmienna)
+            os.environ[zmienna] = wartosc
+            self.addCleanup(lambda z=zmienna, s=stara: os.environ.pop(z, None) if s is None else os.environ.__setitem__(z, s))
+        os.makedirs(os.path.join(self.tmp, "stan"))
+        self.sesja_kat = os.path.join(self.tmp, "sesje", "admin", f"2026-10-14-{SESJA[:8]}")
+        os.makedirs(os.path.join(self.sesja_kat, "robocze"))
+        A.baza = lambda konto=None: os.path.join(self.tmp, "agenci")
+        A.konto_systemowe = lambda: "admin"
+        A.katalog_tymczasowy = lambda: os.path.join(self.tmp, "tmpdir")
+        os.makedirs(os.path.join(self.tmp, "tmpdir"))
+        self.dziennik_zapisow = os.path.join(self.tmp, "zapisy.jsonl")
+        self.atrapa = os.path.join(self.tmp, "atrapa.py")
+        Path(self.atrapa).write_text(ATRAPA, encoding="utf-8")
+        self.procesy: list[subprocess.Popen] = []
+        self.addCleanup(lambda: [p.wait(timeout=30) for p in self.procesy])
+        A.uruchom_runner = self.runner_atrapa
+        self.repo = os.path.join(self.tmp, "repo")
+        os.makedirs(self.repo)
+        git("init", "-q", "-b", "main", cwd=self.repo)
+        for katalog in ("modul-a", "modul-b", "modul-c"):
+            os.makedirs(os.path.join(self.repo, katalog))
+            Path(self.repo, katalog, "README.md").write_text(f"# {katalog}\n", encoding="utf-8")
+        git("add", "-A", cwd=self.repo)
+        git("commit", "-qm", "start", cwd=self.repo)
+
+    def runner_atrapa(self, katalog: str) -> int:
+        proces = subprocess.Popen([sys.executable, "-I", self.atrapa, katalog, self.dziennik_zapisow], start_new_session=True)
+        self.procesy.append(proces)
+        return proces.pid
+
+    def bez_runnera(self, katalog: str) -> int:
+        return os.getpid()
+
+
+class ParametryTests(Baza):
+    def test_rola_wypelnia_typ_model_effort_tury_budzet_i_zakres(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        dane = A.uruchom(SESJA, "", "zbadaj moduł a", role="badacz", katalog_roboczy=self.repo, czekaj_s=0)
+        self.assertEqual((dane["typ"], dane["rola"], dane["rola_nazwa"]), ("rozpoznanie", "researcher", "badacz"))
+        self.assertEqual(dane["model"], A.pelny_model(A.konfiguracja(), "sonnet-5-5"))
+        self.assertEqual((dane["effort"], dane["max_turns"], dane["budget_usd"]), ("low", 40, 4.0))
+        self.assertTrue(dane["write_scope"][0].startswith(os.path.join(self.sesja_kat, "robocze", "zespol", "badacz-")))
+        self.assertTrue(os.path.isdir(dane["write_scope"][0]))
+        self.assertIsNone(dane["worktree"])
+
+    def test_kontroler_na_modelu_wymuszonym_i_koordynator_odrzucony(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        dane = A.uruchom(SESJA, "", "sprawdź wynik", role="controller", katalog_roboczy=self.repo, czekaj_s=0)
+        self.assertEqual((dane["typ"], A.krotki_model(dane["model"])), ("weryfikator", "opus-5-5"))
+        with self.assertRaises(A.BladAgenta) as blad:
+            A.uruchom(SESJA, "", "x", role="koordynator", katalog_roboczy=self.repo, czekaj_s=0)
+        self.assertIn("sesja główna", str(blad.exception))
+        with self.assertRaises(A.BladAgenta):
+            A.uruchom(SESJA, "", "x", role="nieznana", czekaj_s=0)
+
+    def test_jawne_parametry_i_walidacja(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        dane = A.uruchom(SESJA, "ogolny", "zadanie", effort="high", max_turns=7, budget_usd=1.5, katalog_roboczy=self.repo, czekaj_s=0)
+        self.assertEqual((dane["effort"], dane["max_turns"], dane["budget_usd"], dane["rola"]), ("high", 7, 1.5, ""))
+        for parametry, tekst in (({"effort": "turbo"}, "effort"), ({"max_turns": 5000}, "max_turns"),
+                                 ({"budget_usd": -1}, "budget_usd"), ({"write_scope": ["/"]}, "zbyt ogólna")):
+            with self.assertRaises(A.BladAgenta) as blad:
+                A.uruchom(SESJA, "ogolny", "zadanie", katalog_roboczy=self.repo, czekaj_s=0, **parametry)
+            self.assertIn(tekst, str(blad.exception))
+
+    def test_stare_wywolanie_bez_parametrow_dziala_jak_dotad(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        dane = A.uruchom(SESJA, "rozpoznanie", "zadanie", katalog_roboczy=self.repo, czekaj_s=0)
+        self.assertEqual((dane["rola"], dane["write_scope"], dane["worktree"], dane["effort"], dane["budget_usd"]), ("", [], None, "", 0.0))
+        self.assertEqual(A.wiersz_zespolu(["cli", "--model", "m"], dane), ["cli", "--model", "m"])
+
+    def test_schemat_narzedzia_agent_uruchom(self) -> None:
+        wejscie = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n"
+        wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents.py")], input=wejscie, capture_output=True, text=True,
+                               env={"PATH": os.environ["PATH"]}, check=True)
+        narzedzie = next(t for t in json.loads(wynik.stdout)["result"]["tools"] if t["name"] == "agent_uruchom")
+        wlasciwosci = narzedzie["inputSchema"]["properties"]
+        for klucz in ("role", "effort", "max_turns", "budget_usd", "write_scope", "worktree"):
+            self.assertIn(klucz, wlasciwosci)
+        self.assertEqual(narzedzie["inputSchema"]["required"], ["zadanie"])
+        self.assertEqual(wlasciwosci["write_scope"]["type"], "array")
+
+
+class LimityTests(Baza):
+    def test_nakladajace_sie_zakresy_odrzucone_rozlaczne_przyjete(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        a = os.path.join(self.repo, "modul-a")
+        A.uruchom(SESJA, "wykonawca", "a", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
+        for kolizyjny in ([a], [os.path.join(a, "pod")], [self.repo]):
+            with self.assertRaises(A.BladAgenta) as blad:
+                A.uruchom(SESJA, "wykonawca", "b", write_scope=kolizyjny, katalog_roboczy=self.repo, czekaj_s=0)
+            self.assertIn("nakłada się", str(blad.exception))
+        dane = A.uruchom(SESJA, "wykonawca", "b", write_scope=["modul-a-obok", "modul-b"], katalog_roboczy=self.repo, czekaj_s=0)
+        self.assertIn(os.path.join(self.repo, "modul-b"), dane["write_scope"])
+
+    def test_zakres_zakonczonego_agenta_nie_blokuje(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        a = os.path.join(self.repo, "modul-a")
+        dane = A.uruchom(SESJA, "wykonawca", "a", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
+        sciezka = os.path.join(A.katalog_agenta(SESJA, dane["nr"]), "agent.json")
+        A.zapisz_json(sciezka, dict(A.czytaj_json(sciezka), stan="gotowy", koniec=A.teraz()))
+        A.uruchom(SESJA, "wykonawca", "a2", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
+
+    def test_budzet_zespolu_30_usd_z_roli(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        for katalog in ("modul-a", "modul-b", "modul-c"):
+            A.uruchom(SESJA, "", katalog, role="wykonawca", write_scope=[katalog], worktree=False, katalog_roboczy=self.repo, czekaj_s=0)
+        with self.assertRaises(A.BladAgenta) as blad:  # 3 × 8 = 24, kontroler 10 → 34 > 30
+            A.uruchom(SESJA, "", "kontrola", role="kontroler", katalog_roboczy=self.repo, czekaj_s=0)
+        self.assertIn("budżet zespołu 30", str(blad.exception))
+        A.uruchom(SESJA, "", "kontrola", role="kontroler", budget_usd=6, katalog_roboczy=self.repo, czekaj_s=0)
+
+    def test_budzet_zespolu_z_zespol_json(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        Path(self.sesja_kat, "zespol.json").write_text(json.dumps({"version": 1, "budget_usd": 5}), encoding="utf-8")
+        with self.assertRaises(A.BladAgenta):
+            A.uruchom(SESJA, "", "x", role="wykonawca", worktree=False, katalog_roboczy=self.repo, czekaj_s=0)
+
+    def test_limit_laczny_i_limit_naraz_z_agenci_json(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        konfig = A.konfiguracja()
+        self.assertEqual((konfig["limit_jednoczesnych"], konfig["limit_naraz"]), (1000, 10))
+        stara = A.konfiguracja
+        self.addCleanup(setattr, A, "konfiguracja", stara)
+        A.konfiguracja = lambda: dict(stara(), limit_jednoczesnych=2)
+        A.uruchom(SESJA, "", "1", role="badacz", czekaj_s=0)
+        A.uruchom(SESJA, "", "2", role="badacz", czekaj_s=0)
+        with self.assertRaises(A.BladAgenta) as blad:
+            A.uruchom(SESJA, "", "3", role="badacz", czekaj_s=0)
+        self.assertIn("Limit 2", str(blad.exception))
+        A.konfiguracja = lambda: dict(stara(), limit_naraz=2)
+        with self.assertRaises(A.BladAgenta) as blad:
+            A.uruchom(SESJA, "", "3", role="badacz", czekaj_s=0)
+        self.assertIn("/agent-zgoda", str(blad.exception))
+
+    def test_flagi_silnika_i_budzet_po_wznowieniu(self) -> None:
+        dane = {"effort": "low", "max_turns": 40, "budget_usd": 4, "koszt_laczny_usd": 1.25}
+        wiersz = A.wiersz_zespolu(["cli", "--effort", "medium", "--print"], dane)
+        self.assertEqual(wiersz, ["cli", "--effort", "low", "--print", "--max-turns", "40", "--max-budget-usd", "2.75"])
+
+    def test_budzet_wyczerpany_zatrzymuje_przed_wznowieniem(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        dane = A.uruchom(SESJA, "", "x", role="badacz", czekaj_s=0)
+        katalog = A.katalog_agenta(SESJA, dane["nr"])
+        A.zapisz_json(os.path.join(katalog, "agent.json"), dict(A.czytaj_json(os.path.join(katalog, "agent.json")),
+                                                                koszt_laczny_usd=4.2, pid_runnera=None))
+        przebieg = A.Przebieg(katalog, A.czytaj_json(os.path.join(katalog, "agent.json")), A.konfiguracja())
+        self.assertTrue(A.budzet_wyczerpany(przebieg))
+        stan = A.czytaj_json(os.path.join(katalog, "agent.json"))
+        self.assertEqual((stan["stan"], stan["powod_zatrzymania"]), ("zatrzymany", "budżet"))
+
+
+class RunnerTests(Baza):
+    def test_runner_przekazuje_flagi_i_DANACO_WRITE_SCOPE(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        dane = A.uruchom(SESJA, "", "x", role="wykonawca", write_scope=["modul-a"], katalog_roboczy=self.repo, czekaj_s=0)
+        katalog = A.katalog_agenta(SESJA, dane["nr"])
+        przechwycone: dict = {}
+        zachowane = (KM.polecenie_miejsca, KM.kolejnosc_prob, KM.token_konta, KM.zapamietaj, A.Przebieg.uruchom)
+        self.addCleanup(lambda: [setattr(KM, "polecenie_miejsca", zachowane[0]), setattr(KM, "kolejnosc_prob", zachowane[1]),
+                                 setattr(KM, "token_konta", zachowane[2]), setattr(KM, "zapamietaj", zachowane[3]),
+                                 setattr(A.Przebieg, "uruchom", zachowane[4])])
+        KM.polecenie_miejsca = lambda miejsce, model, program, *a: (["cli", "--model", model], {"PATH": "/usr/bin"}, ["konto-1"])
+        KM.kolejnosc_prob = lambda konta, wyklucz=None: list(konta)
+        KM.token_konta = lambda konto, katalog: "token-testowy"
+        KM.zapamietaj = lambda *a, **k: None
+
+        def uruchom_atrapa(przebieg, wiersz, srodowisko):
+            przechwycone.update(wiersz=wiersz, srodowisko=srodowisko)
+            skrzynka = os.path.join(przebieg.katalog, "skrzynka")
+            for nazwa in os.listdir(skrzynka):
+                if nazwa.endswith(".json"):
+                    os.replace(os.path.join(skrzynka, nazwa), os.path.join(skrzynka, nazwa[:-5] + ".odebrane"))
+            przebieg.bylo_wynik = True
+            return 0, ""
+
+        A.Przebieg.uruchom = uruchom_atrapa
+        self.assertEqual(A.runner(katalog), 0)
+        wiersz = przechwycone["wiersz"]
+        self.assertEqual(wiersz[wiersz.index("--effort") + 1], "medium")
+        self.assertEqual(wiersz[wiersz.index("--max-turns") + 1], "120")
+        self.assertEqual(wiersz[wiersz.index("--max-budget-usd") + 1], "8.00")
+        zakres = json.loads(przechwycone["srodowisko"]["DANACO_WRITE_SCOPE"])
+        self.assertEqual(zakres, dane["write_scope"])
+        # przydzielony katalog repozytorium wskazuje odpowiednik w worktree agenta, nie repozytorium główne
+        self.assertIn(os.path.join(dane["worktree"]["path"], "modul-a"), zakres)
+        self.assertNotIn(os.path.join(self.repo, "modul-a"), zakres)
+        self.assertEqual(dane["write_scope_logical"], [os.path.join(self.repo, "modul-a")])
+
+
+class WorktreeTests(Baza):
+    def test_worktree_na_osobnej_galezi_w_tmpdir(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        dane = A.uruchom(SESJA, "", "x", role="wykonawca", katalog_roboczy=self.repo, czekaj_s=0)
+        drzewo = dane["worktree"]
+        self.assertTrue(drzewo["path"].startswith(os.path.join(self.tmp, "tmpdir", f"zespol-{SESJA[:8]}")))
+        self.assertEqual(drzewo["branch"], f"zespol/{SESJA[:8]}-{dane['nr']:03d}-wykonawca")
+        self.assertEqual(dane["katalog_roboczy"], drzewo["path"])
+        self.assertEqual(git("rev-parse", "--abbrev-ref", "HEAD", cwd=drzewo["path"]), drzewo["branch"])
+        self.assertEqual(drzewo["base"], git("rev-parse", "HEAD", cwd=self.repo))
+        self.assertIn(drzewo["path"], git("worktree", "list", cwd=self.repo))
+
+    def test_worktree_poza_repozytorium_to_odmowa(self) -> None:
+        A.uruchom_runner = self.bez_runnera
+        poza = os.path.join(self.tmp, "poza")
+        os.makedirs(poza)
+        with self.assertRaises(A.BladAgenta) as blad:
+            A.uruchom(SESJA, "", "x", role="wykonawca", katalog_roboczy=poza, czekaj_s=0)
+        self.assertIn("worktree wymaga repozytorium git", str(blad.exception))
+        self.assertEqual(A.numery(SESJA), [])
+
+
+class TrzechWykonawcowTests(Baza):
+    def test_trzech_wykonawcow_rownolegle_zero_kolizji_i_scalenie_bez_konfliktu(self) -> None:
+        agenci = [A.uruchom(SESJA, "", f"zmiany w {k}", role="wykonawca", write_scope=[k], katalog_roboczy=self.repo, czekaj_s=0)
+                  for k in ("modul-a", "modul-b", "modul-c")]
+        with self.assertRaises(A.BladAgenta):  # czwarty w zakresie pracującego wykonawcy: odmowa przed startem
+            A.uruchom(SESJA, "", "kolizja", role="wykonawca", write_scope=["modul-b/pod"], katalog_roboczy=self.repo, czekaj_s=0)
+        koniec = time.time() + 60
+        while time.time() < koniec and any(A.wczytaj(SESJA, a["nr"])["stan"] != "gotowy" for a in agenci):
+            time.sleep(0.3)
+        stany = [A.wczytaj(SESJA, a["nr"]) for a in agenci]
+        self.assertEqual([s["stan"] for s in stany], ["gotowy"] * 3)
+        # (a) praca jednoczesna: przedziały zapisu wszystkich trzech mają część wspólną
+        self.assertLess(max(s["praca_od"] for s in stany), min(s["praca_do"] for s in stany))
+        # (b) zbiory ścieżek zapisu rozłączne, każda w zakresie swojego agenta
+        zapisy: dict[int, set[str]] = {}
+        for wiersz in Path(self.dziennik_zapisow).read_text(encoding="utf-8").splitlines():
+            wpis = json.loads(wiersz)
+            zapisy.setdefault(wpis["nr"], set()).add(wpis["path"])
+        self.assertEqual(len(zapisy), 3)
+        wszystkie = [p for zbior in zapisy.values() for p in zbior]
+        self.assertEqual(len(wszystkie), len(set(wszystkie)), "kolizja zapisu")
+        for s in stany:
+            self.assertTrue(all(any(A.nakladaja_sie(p, z) for z in s["write_scope"]) for p in zapisy[s["nr"]]))
+        # (c) scalenie gałęzi worktree bez konfliktu
+        for s in stany:
+            git("merge", "--no-commit", "--no-ff", s["worktree"]["branch"], cwd=self.repo)
+            git("commit", "-qm", f"scalenie {s['nr']}", cwd=self.repo)
+        self.assertEqual(git("status", "--porcelain", cwd=self.repo), "")
+        self.assertEqual(len(git("ls-files", cwd=self.repo).splitlines()), 3 + 9)
+        # (d) koszt każdej roli ≤ jej budżet
+        self.assertTrue(all(A.koszt_agenta(s) <= s["budget_usd"] for s in stany))
+
+
+if __name__ == "__main__":
+    unittest.main()
