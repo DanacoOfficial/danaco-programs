@@ -46,8 +46,8 @@ def tool_uruchom(arg: dict) -> str:
     dane = A.uruchom(sesja(), typ, str(arg.get("zadanie") or ""), str(arg.get("opis") or ""), str(arg.get("model") or ""),
                      str(arg.get("katalog") or ""))
     if dane["stan"] not in A.STANY_PRACY:
-        return A.opis_agenta(dane, False)
-    return A.opis_agenta(dane, False) + "\nPraca idzie w tle; wynik: agent_wynik, dalsze zlecenie: agent_wiadomosc."
+        return A.opis_agenta(dane, False, z_zadaniem=True)
+    return A.opis_agenta(dane, False, z_zadaniem=True) + "\nPraca idzie w tle; wynik: agent_wynik, dalsze zlecenie: agent_wiadomosc."
 
 
 def tool_wynik(arg: dict) -> str:
@@ -56,10 +56,12 @@ def tool_wynik(arg: dict) -> str:
 
 
 def tool_wiadomosc(arg: dict) -> str:
-    dane = A.wiadomosc(sesja(), int(arg["nr"]), str(arg.get("tekst") or ""), "agent główny")
+    tekst = str(arg.get("tekst") or "")
+    dane = A.wiadomosc(sesja(), int(arg["nr"]), tekst, "agent główny")
     wznowiony = dane.pop("_wznowiony", False)
-    return ("Wznowiono zakończonego podagenta (--resume) z tą wiadomością.\n" if wznowiony
-            else "Wiadomość trafi do działającego podagenta przy jego najbliższym kroku.\n") + A.opis_agenta(dane, False)
+    return (A.opis_agenta(dane, False, wiadomosc=tekst) + "\n"
+            + ("Wznowiono zakończonego podagenta (--resume) z tą wiadomością." if wznowiony
+               else "Wiadomość trafi do działającego podagenta przy jego najbliższym kroku."))
 
 
 def tool_zatrzymaj(arg: dict) -> str:
