@@ -218,6 +218,18 @@ class StanAgentowTests(unittest.TestCase):
         self.assertEqual(D.account_label("konto-9", {"labels": {}}), "konto-9")
         self.assertEqual(D.account_label("konto-9", {"labels": {"konto-9": "@x.pl"}}), "@x.pl")
 
+    def test_etykiety_z_pliku_labels_json_obok_konfiguracji(self) -> None:
+        with tempfile.TemporaryDirectory() as katalog:
+            with open(os.path.join(katalog, "config.json"), "w", encoding="utf-8") as plik:
+                json.dump({"labels": {"account-2": "", "account-3": "@stare.pl"}, "max_state_age_s": 900}, plik)
+            with open(os.path.join(katalog, "labels.json"), "w", encoding="utf-8") as plik:
+                json.dump({"account-2": "@nowa.pl", "account-3": "", "account-4": "@d.pl"}, plik)
+            konfig = D.load_accounts_config([os.path.join(katalog, "config.json")])
+        self.assertEqual(D.account_label("account-2", konfig), "@nowa.pl")
+        self.assertEqual(D.account_label("account-3", konfig), "@stare.pl")
+        self.assertEqual(D.account_label("account-4", konfig), "@d.pl")
+        self.assertEqual(D.account_label("account-5", konfig), "account-5")
+
     def test_limit_brak_pomiaru_i_pomiar_sprzed_minut(self) -> None:
         self.agent("s11", 1, konto_modelu="konto-2")
         self.assertIn("konto: konto-2 (limit: brak pomiaru)", A.opis_agenta(A.wczytaj("s11", 1)))

@@ -100,6 +100,17 @@ def load_accounts_config(paths: list[str]) -> dict:
             for key in ("labels", "max_state_age_s"):
                 if key in config and key not in merged:
                     merged[key] = config[key]
+    # Etykiety Danaco Official leżą obok konfiguracji w osobnym pliku `labels.json` (konto → `@domena`), żeby ich uzupełnienie
+    # nie zmieniało `config.json` zarządzanego przy zmianach nazw kont; niepusta etykieta z pliku wygrywa z `labels` z konfiguracji.
+    overlay: dict = {}
+    for path in paths:
+        extra = read_json(os.path.join(os.path.dirname(path), "labels.json"))
+        if isinstance(extra, dict):
+            for account, label in extra.items():
+                if str(label or "").strip() and account not in overlay:
+                    overlay[account] = label
+    if overlay:
+        merged["labels"] = {**(merged.get("labels") or {}), **overlay}
     return merged
 
 
