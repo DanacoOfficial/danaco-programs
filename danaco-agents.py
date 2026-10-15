@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Serwer MCP (stdio) `danaco-agents`: podagenci Danaco Official jako osobne procesy Code CLI (F2.1, decyzje D4, D5, D15).
 
-Narzędzia: `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`. Cała logika jest w `agenci_w_tle.py`
+Narzędzia: `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`. Cała logika jest w `background_agents.py`
 (ten sam moduł obsługuje proces w tle i polecenia `/agent-lista`, `/agent-podglad`, `/agent-napisz` w hooku). Sesję zlecającą
 serwer rozpoznaje po `CLAUDE_CODE_SESSION_ID` (ta sama wartość trafia do hooków jako `session_id`); bez niej używa pid procesu
 nadrzędnego. Odpowiedź na `tools/list` nie wymaga żadnej zmiennej środowiska (składanie miejsc pyta serwer o listę narzędzi).
@@ -15,7 +15,7 @@ import threading
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import agenci_w_tle as A  # noqa: E402
+import background_agents as A  # noqa: E402
 
 VERSION = "1.0"
 OUTPUT_LOCK = threading.Lock()
@@ -42,7 +42,7 @@ NR = {"type": "integer", "description": "Numer podagenta w tej sesji (z odpowied
 
 
 def tool_uruchom(arg: dict) -> str:
-    # Typ pusty: z roli (roles.json), bez roli `ogolny` (agenci_w_tle.uruchom).
+    # Typ pusty: z roli (roles.json), bez roli `ogolny` (background_agents.uruchom).
     typ = str(arg.get("typ") or "")
     dane = A.uruchom(sesja(), typ, str(arg.get("zadanie") or ""), str(arg.get("opis") or ""), str(arg.get("model") or ""),
                      str(arg.get("katalog") or ""), role=str(arg.get("role") or ""), effort=str(arg.get("effort") or ""),

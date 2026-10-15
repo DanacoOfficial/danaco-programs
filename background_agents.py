@@ -2,7 +2,7 @@
 
 Moduł jest wspólny dla trzech użytkowników:
 - serwera MCP `danaco-agents` (`danaco-agents.py`): narzędzia `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`;
-- procesu w tle `python3 agenci_w_tle.py runner <katalog agenta>`: uruchamia Code CLI miejsca podagenta na koncie modelu
+- procesu w tle `python3 background_agents.py runner <katalog agenta>`: uruchamia Code CLI miejsca podagenta na koncie modelu
   z największym zapasem (`danaco-model-accounts pick --exclude <konto sesji>`), przekazuje wiadomości i zapisuje przebieg;
 - hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/agent-lista`, `/agent-podglad`, `/agent-napisz`
   i powiadomienie agenta głównego o zakończonej pracy podagenta (`powiadomienia`).
@@ -634,10 +634,10 @@ OPIS_KATALOGU = """# agenci-w-tle — stan podagentów uruchamianych narzędziem
 
 ## Cel
 Stan agentów w tle konta (F2.1): katalog sesji zlecającej, w nim numer podagenta z plikami stanu, przebiegu i skrzynki wiadomości oraz dziennik uruchomień.
-Tworzy go serwer MCP `danaco-agents` (`danaco-config/danaco-mcp-programs-config/agenci_w_tle.py`); tokenów kont modelu tu nie ma.
+Tworzy go serwer MCP `danaco-agents` (`danaco-config/danaco-mcp-programs-config/background_agents.py`); tokenów kont modelu tu nie ma.
 
 ## Kto korzysta
-Serwer MCP `danaco-agents`, proces w tle podagenta (`agenci_w_tle.py runner`), hook trybów pracy (`/agent-lista`, `/agent-podglad`, `/agent-napisz`).
+Serwer MCP `danaco-agents`, proces w tle podagenta (`background_agents.py runner`), hook trybów pracy (`/agent-lista`, `/agent-podglad`, `/agent-napisz`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -1418,7 +1418,7 @@ def main(argv: list[str]) -> int:
                  "zatrzymaj": lambda s, nr, *a: opis_agenta(zatrzymaj(s, int(nr)), False),
                  "wynik": lambda s, nr, *a: opis_agenta(wynik(s, int(nr), 0))}
     if len(argv) < 3 or argv[1] not in polecenia:
-        print("Użycie: agenci_w_tle.py runner <katalog> | lista|podglad|napisz|zatrzymaj|wynik <sesja> [nr [treść]]", file=sys.stderr)
+        print("Użycie: background_agents.py runner <katalog> | lista|podglad|napisz|zatrzymaj|wynik <sesja> [nr [treść]]", file=sys.stderr)
         return 2
     try:
         print(polecenia[argv[1]](*argv[2:]))

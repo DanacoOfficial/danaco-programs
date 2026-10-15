@@ -53,7 +53,7 @@ else:
 # Nazwy w katalogu: pierwsza to obecna, druga to dawna (czytana, gdy obecnej jeszcze nie ma).
 REGISTRY_NAMES = ("registry", "rejestr")
 SKILLS_NAMES = ("skills", "skille")
-VMS_NAMES = ("vms.json", "maszyny.json")  # generuje build_index.py z konfiguracji stref, WZORZEC-NARZEDZIA.md i skilli maszyn
+VMS_NAMES = ("vms.json", "maszyny.json")  # generuje build_index.py z konfiguracji stref, TOOL-TEMPLATE.md i skilli maszyn
 CATEGORIES_NAMES = ("categories.json", "dzialy.json")
 ALIASES_NAMES = ("aliases.json", "aliasy.json")
 EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cache/system/programs-jobs")  # inna wartość tylko do prób; na nexusie: /danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output} (pliki maszynowe, poza skrzynką danaco-cloud)

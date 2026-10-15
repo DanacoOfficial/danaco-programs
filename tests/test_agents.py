@@ -1,4 +1,4 @@
-"""Testy agentów w tle (F2.1): serwer MCP `danaco-agents`, stan i widoki w `agenci_w_tle.py`, polecenia i zakazy w hooku trybów pracy.
+"""Testy agentów w tle (F2.1): serwer MCP `danaco-agents`, stan i widoki w `background_agents.py`, polecenia i zakazy w hooku trybów pracy.
 
 Uruchomienie: python3 tests/test_agents.py. Stan agentów leży w katalogu tymczasowym (podmiana `baza`), proces w tle i Code CLI nie są
 uruchamiane (prawdziwą drogę sprawdza dowód na żywym systemie: osobny proces, konto modelu, wynik, wznowienie).
@@ -21,7 +21,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(MCP), str(SKRYPTY)]
 
 import agent_display as D  # noqa: E402
-import agenci_w_tle as A  # noqa: E402
+import background_agents as A  # noqa: E402
 import commands as P  # noqa: E402
 import event_handler as H  # noqa: E402
 import rules as R  # noqa: E402
@@ -555,7 +555,7 @@ class PoleceniaIZakazyTests(unittest.TestCase):
 
 
 class ZegarProbny:
-    """Podmiana modułu `time` w agenci_w_tle i state: czas płynie tylko na polecenie testu."""
+    """Podmiana modułu `time` w background_agents i state: czas płynie tylko na polecenie testu."""
 
     def __init__(self) -> None:
         self.t = 1_800_000_000.0

@@ -1,4 +1,4 @@
-"""Testy parametrów zespołu w `agenci_w_tle.py` (PA §A4.13, faza A8): role, effort, max_turns, budget_usd, write_scope, worktree.
+"""Testy parametrów zespołu w `background_agents.py` (PA §A4.13, faza A8): role, effort, max_turns, budget_usd, write_scope, worktree.
 
 Uruchomienie: python3 tests/test_team_agents.py. Stan agentów, sesji i hooka leży w katalogach tymczasowych; Code CLI nie jest
 uruchamiany: runner zastępuje atrapa (proces, który pisze w swoim worktree i kończy commitem), a wiersz silnika i środowisko
@@ -23,7 +23,7 @@ SKRYPTY = KORZEN / "danaco-server-config" / "hooks" / "work-mode" / "scripts"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(MCP), str(SKRYPTY)]
 
-import agenci_w_tle as A  # noqa: E402
+import background_agents as A  # noqa: E402
 import model_accounts as KM  # noqa: E402
 
 _STAN = "DANACO_WORK" "_STATE"
