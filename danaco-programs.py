@@ -77,7 +77,6 @@ EQUIVALENT_NAMES = (
     ("vm-linux", "maszyna-linux"),
     ("vm-common", "maszyny-wirtualne"),
     ("danaco-vm", "danaco-vm"),
-    ("danaco-release-check", "danaco-bramka-wydania"),
     ("danaco-trash-fuse", "danaco-kosz-fuse"),
 )
 EQUIVALENTS = {a: b for a, b in EQUIVALENT_NAMES} | {b: a for a, b in EQUIVALENT_NAMES}
