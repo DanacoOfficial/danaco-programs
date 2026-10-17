@@ -3,7 +3,7 @@ skill: vectorizer-ai
 danaco-id: danaco-id-0052
 program: vectorizer-ai
 plik: references/klucze-siec-i-bledy.md
-temat: "Klucze konta Vectorizer.AI, sieć przez pośrednika, kody wyjścia, komunikaty błędów, warunki usługi zewnętrznej"
+temat: "Klucze konta Vectorizer.AI, sieć przez proxy, kody wyjścia, komunikaty błędów, warunki usługi zewnętrznej"
 ---
 
 # Klucze, sieć i błędy vectorizer-ai
@@ -19,7 +19,7 @@ planowaniu zadania z twardym terminem, bo czas i dostępność usługi zależą 
 1. Skąd program bierze klucze
 2. Komunikat o braku kluczy i kod wyjścia
 3. Tryb testowy też wymaga konta
-4. Sieć i pośrednik w piaskownicy agenta
+4. Sieć i proxy w piaskownicy agenta
 5. Warunki usługi i wynik dla klienta
 
 ## 1. Skąd program bierze klucze
@@ -57,7 +57,7 @@ automatyczną kontrolę przed jakąkolwiek obróbką wyniku: nie otwieraj pliku 
 |---|---|---|
 | sukces | 0 | przejdź do weryfikacji wyniku |
 | brak kluczy | 1 | poproś właściciela konta o skonfigurowanie kluczy; do tego czasu użyj `autotrace`, `potrace` lub `vtracer` |
-| inny błąd | różny od 0 | przeczytaj komunikat; sprawdź sieć i pośrednika (sekcja 4) |
+| inny błąd | różny od 0 | przeczytaj komunikat; sprawdź sieć i proxy (sekcja 4) |
 
 ## 3. Tryb testowy też wymaga konta
 
@@ -72,15 +72,15 @@ Konsekwencje przy planowaniu pracy z klientem:
 - Bezpieczny sposób sprawdzenia dostępnych opcji bez konta to `vectorizer-ai --help`: kończy się przed
   sprawdzeniem kluczy i nie próbuje połączenia z API.
 
-## 4. Sieć i pośrednik w piaskownicy agenta
+## 4. Sieć i proxy w piaskownicy agenta
 
 `vectorizer-ai` jest jedynym programem tej rodziny, który łączy się z internetem. W piaskownicy agenta sieć
-wychodzi wyłącznie przez pośrednika na portach 80 i 443. Bezpośrednie połączenia wychodzące są blokowane.
+wychodzi wyłącznie przez proxy na portach 80 i 443. Bezpośrednie połączenia wychodzące są blokowane.
 
-- Ustaw zmienne `HTTPS_PROXY` i `HTTP_PROXY` na adres pośrednika, jeśli sesja ich nie ma, inaczej połączenie
+- Ustaw zmienne `HTTPS_PROXY` i `HTTP_PROXY` na adres proxy, jeśli sesja ich nie ma, inaczej połączenie
   się nie nawiąże.
-- Adresy publiczne na portach 80 i 443 przechodzą przez pośrednika.
-- Argument `OBRAZ` może być adresem `http` lub `https`; wtedy pobranie obrazu też idzie przez pośrednika.
+- Adresy publiczne na portach 80 i 443 przechodzą przez proxy.
+- Argument `OBRAZ` może być adresem `http` lub `https`; wtedy pobranie obrazu też idzie przez proxy.
 - `autotrace` i inne lokalne wektoryzatory nie potrzebują sieci w ogóle.
 
 Wywołanie przez narzędzie `uruchom` serwera MCP ma domyślny limit 3600 s. Dla `vectorizer-ai` istotny jest

@@ -186,7 +186,7 @@ rdfpipe -o nquads zb.trig 2>/dev/null | grep -c .
 ### Przepis 9: konwersja z adresu URL
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga dostępu do sieci i adresu źródłowego; w piaskownicy sieć idzie przez pośrednika
+# powód: wymaga dostępu do sieci i adresu źródłowego; w piaskownicy sieć idzie przez proxy
 rdfpipe -i json-ld -o turtle https://przyklad.pl/produkt.jsonld
 ```
 

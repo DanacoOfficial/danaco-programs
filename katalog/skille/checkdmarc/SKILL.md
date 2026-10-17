@@ -53,7 +53,7 @@ Wybierz inny program, gdy:
 
 ## Zasady uruchamiania
 
-1. **Zawsze DNS-over-HTTPS.** Surowe zapytania DNS (port 53) nie przechodzą przez pośrednik HTTP i HTTPS
+1. **Zawsze DNS-over-HTTPS.** Surowe zapytania DNS (port 53) nie przechodzą przez proxy HTTP i HTTPS
    piaskownicy produkcyjnej agenta. Podawaj `-n https://1.1.1.1/dns-query`, nawet jeśli na koncie z
    pełnym dostępem do sieci zwykłe zapytanie też działa.
 2. **Opcje wielowartościowe z `=`.** Opcja `-o` (`--output`) przyjmuje wiele wartości i razem z argumentem

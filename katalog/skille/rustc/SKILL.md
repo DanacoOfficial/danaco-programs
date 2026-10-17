@@ -2,7 +2,7 @@
 name: rustc
 description: "Kompiluje pojedyncze pliki i crate'y Rusta bez cargo (rustc 1.98.1, LLVM 22): edycje 2015–2024, optymalizacja, symbole debugowania, --emit asm, llvm-ir, mir i obj, testy jednego pliku (--test), wyjaśnienia kodów błędów (--explain), wydruk celów i konfiguracji (--print). Używaj zawsze, gdy trzeba skompilować jeden plik .rs, zobaczyć asembler albo LLVM IR funkcji, zrozumieć błąd E0xxx, sprawdzić, jakie cele są zainstalowane, albo gdy pada „skompiluj ten plik Rusta”, „co znaczy błąd E0382”, „pokaż asembler”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (pośrednik rustup w bin/rustc); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (proxy rustup w bin/rustc); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0860
   program: rustc

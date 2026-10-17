@@ -58,7 +58,7 @@ plus czas zadania.
 ## Piaskownica run_program
 
 Piaskownica `run_program` to uruchomienie bez okna, na CPU, z zapisem tylko w katalogu roboczym,
-z `HOME` w katalogu roboczym i siecią przez pośrednika. Wynik weryfikacji z `HOME` i `TMPDIR`
+z `HOME` w katalogu roboczym i siecią przez proxy. Wynik weryfikacji z `HOME` i `TMPDIR`
 ustawionymi w katalogu prób: program działa bez żadnych dodatkowych flag.
 
 - Model ładuje się ze ścieżki lokalnej, więc pamięć podręczna Hugging Face (`~/.cache/huggingface`)
@@ -66,7 +66,7 @@ ustawionymi w katalogu prób: program działa bez żadnych dodatkowych flag.
   skryptu bez `HF_HUB_OFFLINE`.
 - Jedyny zapis to pusty katalog `$TMPDIR/torchinductor_<użytkownik>/` (4 KB, tworzy go PyTorch).
 - W skryptach własnych ustawiaj `HF_HUB_OFFLINE=1`, żeby nie powstawały żadne zapytania do
-  huggingface.co przez pośrednika.
+  huggingface.co przez proxy.
 
 Sprawdzenie, że program nie zapisuje w katalogu domowym:
 

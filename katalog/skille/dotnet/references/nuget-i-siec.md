@@ -29,7 +29,7 @@ tego konta, więc kolejne `restore` nie wymagają sieci dla tych samych wersji.
 ## 2. Pierwszy restore
 
 `dotnet new` i `dotnet build` wykonują `restore` samoczynnie. Nowy pakiet lub nowa wersja jest
-pobierana z `api.nuget.org` (sieć jest bezpośrednia, bez pośrednika). Szablon `console` i `web` nie
+pobierana z `api.nuget.org` (sieć jest bezpośrednia, bez proxy). Szablon `console` i `web` nie
 wymagają pobrań, bo korzystają z pakietów rozpakowanych w SDK; `xunit` pobiera pakiety testowe za
 pierwszym razem.
 

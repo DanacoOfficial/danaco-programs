@@ -88,7 +88,7 @@ dużym obciążeniu serwera `initialize` potrafi przekroczyć 10 s — limity w 
 | `Chromium distribution 'chrome' is not found` | `playwright mcp` bez nakładki | `playwright-mcp` albo `--browser chromium` |
 | `Socket path too long` | długi `TMPDIR` bez nakładki | używaj nakładki |
 | 403 w trybie HTTP | Host `127.0.0.1` | `http://localhost:PORT/mcp` |
-| strona zewnętrzna się nie ładuje | sieć, pośrednik, blokada automatów | `curl -I`; `--proxy-server`, `--user-agent` |
+| strona zewnętrzna się nie ładuje | sieć, proxy, blokada automatów | `curl -I`; `--proxy-server`, `--user-agent` |
 
 ---
 

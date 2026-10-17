@@ -1,8 +1,8 @@
 ---
 name: curl
-description: "curl 8.18 (OpenSSL 3.5, HTTP/2, brotli, zstd): pojedyncze żądania HTTP(S) i API, czyli nagłówki, kody odpowiedzi, POST z JSON, wysyłka plików, uwierzytelnianie, pobieranie pod wybraną nazwą, ciasteczka, ponowienia i limity czasu; także FTP, SFTP, SMTP i file://. Sięgaj po ten skill zawsze, gdy trzeba pobrać plik lub stronę z internetu, odpytać API REST, sprawdzić czy adres odpowiada i jakim kodem, zmierzyć czas odpowiedzi, wysłać dane formularzem lub JSON-em albo ustalić, dlaczego curl w run_program nie łączy się z adresem (pośrednik sieci Danaco). Rekurencyjne pobieranie całych stron to wget, duże pliki wieloma połączeniami to aria2c, testy API z asercjami to hurl."
+description: "curl 8.18 (OpenSSL 3.5, HTTP/2, brotli, zstd): pojedyncze żądania HTTP(S) i API, czyli nagłówki, kody odpowiedzi, POST z JSON, wysyłka plików, uwierzytelnianie, pobieranie pod wybraną nazwą, ciasteczka, ponowienia i limity czasu; także FTP, SFTP, SMTP i file://. Sięgaj po ten skill zawsze, gdy trzeba pobrać plik lub stronę z internetu, odpytać API REST, sprawdzić czy adres odpowiada i jakim kodem, zmierzyć czas odpowiedzi, wysłać dane formularzem lub JSON-em albo ustalić, dlaczego curl w run_program nie łączy się z adresem (proxy sieci Danaco). Rekurencyjne pobieranie całych stron to wget, duże pliki wieloma połączeniami to aria2c, testy API z asercjami to hurl."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie curl; w run_program ruch HTTP(S) idzie przez pośrednika sieci na portach 80 i 443; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie curl; w run_program ruch HTTP(S) idzie przez proxy sieci na portach 80 i 443; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0261
   program: curl
@@ -25,7 +25,7 @@ metadata:
 
 Mocne strony: pełna kontrola nad żądaniem (metoda, nagłówki, ciało, formularze), bogaty raport po transferze (`-w`),
 naturalne łączenie z `jq` w potoku API, czytelne kody wyjścia (6, 7, 22, 28, 33, 60). W `run_program` honoruje
-zmienne pośrednika sieci Danaco bez dodatkowych flag.
+zmienne proxy sieci Danaco bez dodatkowych flag.
 
 `curl` obsługuje jeden zasób na wywołanie. Do pobrania wielu powiązanych linkami zasobów służy `wget -r`.
 
@@ -38,7 +38,7 @@ zmienne pośrednika sieci Danaco bez dodatkowych flag.
 | testy API z asercjami | `hurl` |
 | gotowe polskie API urzędowe zamiast ręcznego `curl` | `api-pl` |
 | gRPC | `buf curl` |
-| klonowanie repozytorium git po HTTPS | `git clone` (ten sam mechanizm pośrednika, własna logika protokołu) |
+| klonowanie repozytorium git po HTTPS | `git clone` (ten sam mechanizm proxy, własna logika protokołu) |
 | synchronizacja katalogów | `rsync` (skill `ssh` dla tunelu) |
 | pobieranie z serwisów wideo | `yt-dlp` |
 | testy obciążeniowe API | `k6`, `autocannon` |
@@ -58,8 +58,8 @@ wyjścia: `references/opcje-i-kody-wyjscia.md`.
 
 ## 4. Sieć na serwerze Danaco (sedno tego skilla)
 
-`run_program` uruchamia programy bez bezpośredniej sieci. Cały ruch HTTP(S) idzie przez pośrednika na
-`127.0.0.1:3128`, wystawionego przez zmienne `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` i `https_proxy`. Zmienne
+`run_program` uruchamia programy bez bezpośredniej sieci. Cały ruch HTTP(S) idzie przez proxy na
+`127.0.0.1:3128`, wystawione przez zmienne `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` i `https_proxy`. Zmienne
 ustawia `run_program` automatycznie, a `curl` czyta je natywnie, więc w `run_program` działa po prostu „normalnie”:
 nie trzeba podawać `--proxy`.
 
@@ -68,7 +68,7 @@ nie trzeba podawać `--proxy`.
 | publiczny adres, port 80 lub 443 | działa |
 | localhost, sieci prywatne, usługi serwera, metadane chmury | odmowa 403, zamierzona granica piaskownicy |
 | porty niestandardowe, SSH | zablokowane |
-| bez pośrednika i bez sieci | `curl: (6) Could not resolve host` |
+| bez proxy i bez sieci | `curl: (6) Could not resolve host` |
 
 Zawsze ustawiaj `--max-time` i `--connect-timeout` mniejsze niż limit czasu zadania. Szczegóły, testy i zasady
 zapisu plików, poświadczeń oraz TLS: `references/siec-i-bezpieczenstwo.md`.
@@ -101,7 +101,7 @@ Wzorzec kontroli w skrypcie: `curl -fsS -o wynik "$URL"` kończy się błędem, 
 
 Przepisy uruchamiane używają lokalnego serwera testowego (`scripts/serwer-testowy.py`) wczytywanego jednym poleceniem
 `. "$SKILL_DIR/scripts/serwer-testowy.sh"`. Skrypt uruchamia serwer na wolnym porcie powyżej 20000, ustawia zmienną
-`URL`, wyłącza pośrednika dla `127.0.0.1` i zatrzymuje serwer przy wyjściu. Nie wymagają sieci zewnętrznej.
+`URL`, wyłącza proxy dla `127.0.0.1` i zatrzymuje serwer przy wyjściu. Nie wymagają sieci zewnętrznej.
 
 Ścieżki serwera: `/liczby.txt` (200, trzy wiersze), `/json`, `/przekierowanie` (302), `/podwojne` (dwa
 przekierowania), `/blad` (500), `/niestabilny` (dwa razy 503, potem 200), `/wolny` (odpowiedź po 5 s), `/naglowki`
@@ -322,14 +322,14 @@ curl -sS -o /dev/null -w "%{time_total}" "$URL/liczby.txt" | grep -Eq '^[0-9]+[.
 
 Zmienna `%{time_total}` zwraca sekundy z częścią ułamkową, więc nadaje się do progów w skryptach monitorujących.
 
-**Przepis 23. Zewnętrzny adres HTTPS przez pośrednika**
+**Przepis 23. Zewnętrzny adres HTTPS przez proxy**
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga sieci zewnętrznej i pośrednika sieci Danaco (zmienne HTTPS_PROXY ustawia run_program)
+# powód: wymaga sieci zewnętrznej i proxy sieci Danaco (zmienne HTTPS_PROXY ustawia run_program)
 curl -sSL -o /dev/null -w '%{http_code} %{time_total}s\n' https://example.com
 ```
 
-W `run_program` zmienne pośrednika są ustawione automatycznie, więc polecenie nie wymaga `--proxy`. Test z 1 października 2026
+W `run_program` zmienne proxy są ustawione automatycznie, więc polecenie nie wymaga `--proxy`. Test z 1 października 2026
 zwrócił kod 200.
 
 **Przepis 24. Pobranie z ponowieniami i limitem**
@@ -351,7 +351,7 @@ curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o "$TMPDIR/plik.bin" https:/
 | token widoczny w liście procesów | `-H 'Authorization: …'` w argumentach | `-H @plik` z prawami 0600 |
 | token w historii i logach | poświadczenie w URL | nagłówek ze zmiennej lub `--netrc` |
 | `curl: (60) SSL certificate problem` | zły lub samopodpisany certyfikat | napraw certyfikat; `-k` tylko do testu lokalnego |
-| `curl: (6) Could not resolve host` | brak pośrednika w sesji bez sieci | uruchom przez `run_program` |
+| `curl: (6) Could not resolve host` | brak proxy w sesji bez sieci | uruchom przez `run_program` |
 | odmowa 403 dla `127.0.0.1` lub sieci prywatnej | granica piaskownicy | zamierzone; użyj adresu publicznego |
 | wznowienie kończy się kodem 33 | serwer nie wspiera zakresów | pobierz od nowa |
 | zawieszone żądanie zjada budżet zadania | brak limitu czasu | `--max-time`, `--connect-timeout` |
@@ -373,14 +373,14 @@ curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o "$TMPDIR/plik.bin" https:/
 ### 7.2. Procedura diagnozy błędu połączenia
 
 1. Odczytaj kod wyjścia `curl` i porównaj z tabelą w `references/opcje-i-kody-wyjscia.md`.
-2. Kod 6: brak rozwiązania nazwy. W `run_program` sprawdź, czy zmienne pośrednika są ustawione; poza nim nazwa jest
+2. Kod 6: brak rozwiązania nazwy. W `run_program` sprawdź, czy zmienne proxy są ustawione; poza nim nazwa jest
    błędna albo DNS nie działa.
 3. Kod 7: zamknięty port lub nieosiągalny host. W `run_program` dozwolone są tylko porty 80 i 443.
 4. Kod 22: serwer zwrócił 4xx lub 5xx. Dodaj `--fail-with-body`, żeby zobaczyć treść błędu.
 5. Kod 28: limit czasu. Zwiększ `--max-time` albo sprawdź, czy serwer odpowiada (`-I`).
 6. Kod 33: serwer nie obsługuje wznawiania; pobierz od nowa bez `-C -`.
 7. Kod 60: problem z certyfikatem. Napraw certyfikat; `-k` wyłącznie do testu lokalnego.
-8. Odmowa 403 od pośrednika: adres jest niepubliczny; to granica piaskownicy, nie błąd do naprawienia.
+8. Odmowa 403 od proxy: adres jest niepubliczny; to granica piaskownicy, nie błąd do naprawienia.
 
 ### 7.3. Czego nie robić
 
@@ -390,7 +390,7 @@ curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o "$TMPDIR/plik.bin" https:/
 - Nie zapisuj pobrań w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 - Nie polegaj na kodzie wyjścia 0 bez `-f` jako dowodzie, że pobrano właściwe dane.
 - Nie zastępuj `wget -r` pętlą `curl` do pobierania całych witryn.
-- Nie oczekuj, że `curl` połączy się z usługami serwera przez pośrednika: są niepubliczne.
+- Nie oczekuj, że `curl` połączy się z usługami serwera przez proxy: są niepubliczne.
 - Nie zostawiaj plików z odpowiedziami zawierającymi dane poufne poza `$TMPDIR`.
 - Nie ustawiaj `--retry` na deterministycznie błędnym endpoincie: marnuje czas bez poprawy wyniku.
 - Nie ukrywaj błędów opcją `-s` bez `-S` w skryptach, w których błąd ma być widoczny.
@@ -398,10 +398,10 @@ curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o "$TMPDIR/plik.bin" https:/
 ### 7.4. Pytania, które padają najczęściej
 
 **Dlaczego `curl` w `run_program` nie widzi mojego localhosta?**
-Pośrednik odrzuca adresy niepubliczne (403). To zamierzona granica piaskownicy.
+Proxy odrzuca adresy niepubliczne (403). To zamierzona granica piaskownicy.
 
 **Czy muszę podawać `--proxy`?**
-Nie. `run_program` ustawia zmienne pośrednika, a `curl` czyta je sam.
+Nie. `run_program` ustawia zmienne proxy, a `curl` czyta je sam.
 
 **Jak sprawdzić kod HTTP, a nie tylko kod wyjścia?**
 `-w '%{http_code}'` z `-o /dev/null`. Albo `-f`, który zamienia 4xx i 5xx w kod wyjścia 22.

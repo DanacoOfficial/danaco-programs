@@ -13,7 +13,7 @@ metadata:
 
 # geckodriver — WebDriver dla Firefoksa
 
-geckodriver to pośrednik: nasłuchuje na porcie HTTP i tłumaczy polecenia protokołu WebDriver W3C
+geckodriver to proxy: nasłuchuje na porcie HTTP i tłumaczy polecenia protokołu WebDriver W3C
 (nowa sesja, otwórz adres, znajdź element, kliknij, zrzut) na protokół Marionette Firefoksa.
 Selenium i WebdriverIO uruchamiają go same; ręcznie startujesz go do diagnozy, do testów z innej
 maszyny albo do sterowania z dowolnego języka przez zwykłe HTTP.

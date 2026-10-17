@@ -2,7 +2,7 @@
 name: rust-lldb
 description: "Debuguje programy Rust w LLDB 21.1.8 z formaterami typów Rusta (Vec, String, Option, HashMap czytelne w frame variable i p): pułapki na wierszach i na panice, ślad stosu, zapis i analiza zrzutu core, tryb wsadowy -b -o dla agenta. Używaj, gdy program Rust panikuje albo liczy źle i trzeba zobaczyć zmienne, gdy wolisz LLDB od GDB, gdy instrukcje lub skrypty są pod LLDB, albo przy „debuguj Rust w lldb”, „zrzut core programu Rust”. Odpowiednik w GDB: rust-gdb."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (pośrednik rustup w bin/rust-lldb, LLDB 21.1.8 z katalogu programów); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (proxy rustup w bin/rust-lldb, LLDB 21.1.8 z katalogu programów); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0859
   program: rust-lldb

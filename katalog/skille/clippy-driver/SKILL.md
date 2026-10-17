@@ -2,7 +2,7 @@
 name: clippy-driver
 description: "Lintuje pojedynczy plik .rs regułami Clippy 0.1.98 bez Cargo.toml — przyjmuje te same argumenty co rustc (edycja, typ crate'a, --emit, -D/-W/-A). Używaj, gdy trzeba sprawdzić jeden plik Rusta, skrypt albo fragment kodu poza projektem cargo, gdy system budowy nie jest cargo (make, Bazel, własny skrypt), albo gdy pada „przepuść ten plik przez clippy”. W projektach z Cargo.toml używaj cargo clippy (paczka cargo-clippy)."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (pośrednik rustup w bin/clippy-driver); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (proxy rustup w bin/clippy-driver); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0669
   program: clippy-driver

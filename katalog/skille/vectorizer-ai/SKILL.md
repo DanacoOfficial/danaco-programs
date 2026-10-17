@@ -2,7 +2,7 @@
 name: vectorizer-ai
 description: "Klient płatnego API Vectorizer.AI do dokładnej wektoryzacji rastra (PNG, JPG) do SVG, PDF, EPS, DXF lub PNG, uruchamiany poleceniem vectorizer-ai; tryb test jest darmowy co do kredytów, ale dodaje znak wodny, tryb production zużywa kredyty konta. Wymaga kluczy VECTORIZER_AI_ID i VECTORIZER_AI_SECRET. Sięgaj po ten skill, gdy logo klienta istnieje tylko jako zdjęcie lub skan niskiej jakości i lokalne autotrace, potrace oraz vtracer dają widocznie gorszy wynik, a klient zaakceptował koszt i wysłanie pliku do zewnętrznego dostawcy. Proste kształty to vtracer lub potrace, szkice i podpisy jako linie środkowe to autotrace."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie vectorizer-ai; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom; wymaga sieci przez pośrednika i kluczy konta"
+compatibility: "danaco-nexus: uruchamianie po nazwie vectorizer-ai; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom; wymaga sieci przez proxy i kluczy konta"
 metadata:
   danaco-id: danaco-id-0052
   program: vectorizer-ai
@@ -54,7 +54,7 @@ Zasada nadrzędna: `vectorizer-ai` jest ostatnim, a nie pierwszym krokiem. Najpi
 | rodzaj | skrypt kliencki w Pythonie, bez własnej wersji programu |
 | serwer | wyłącznie danaco-nexus; na pozostałych serwerach przez serwer MCP `danaco-programy` (narzędzie `uruchom`) |
 | klucze | zmienne `VECTORIZER_AI_ID` i `VECTORIZER_AI_SECRET` albo plik `/etc/danaco/klucze/vectorizer-ai` |
-| sieć | tylko przez pośrednika na portach 80 i 443 |
+| sieć | tylko przez proxy na portach 80 i 443 |
 | test działania | `vectorizer-ai --help >/dev/null 2>&1` |
 
 Zapis wyników kierujesz do katalogu roboczego lub projektu; `/danaco-nexus/danaco-programs` jest tylko do odczytu.
@@ -205,7 +205,7 @@ Wywołania w krokach 6 i 8 wysyłają plik do zewnętrznego dostawcy i dlatego s
 2. Lokalny kandydat z `autotrace` został wykonany i obejrzany; wiadomo, dlaczego nie wystarcza.
 3. Klient zaakceptował koszt i przekazanie pliku zewnętrznemu dostawcy.
 4. Klucze konta są skonfigurowane (sprawdzian opisuje `references/klucze-siec-i-bledy.md`).
-5. Pośrednik jest ustawiony, jeśli sesja tego wymaga.
+5. Proxy jest ustawione, jeśli sesja tego wymaga.
 6. Pierwsze wywołanie to `-t test`; `-t production` dopiero po akceptacji jakości.
 7. Format wyjścia (`svg`, `pdf`, `eps`, `dxf`, `png`) pasuje do dalszego użycia.
 
@@ -265,7 +265,7 @@ trzy lokalne narzędzia zawodzą, a źródło to zdjęcie lub skan niskiej jako�
 ### 6.6. Diagnoza po nieudanym wywołaniu
 
 1. Odczytaj kod wyjścia. Kod 1 i komunikat o braku danych oznacza brak kluczy.
-2. Przy innym kodzie sprawdź, czy sesja ma ustawionego pośrednika (`HTTPS_PROXY`, `HTTP_PROXY`).
+2. Przy innym kodzie sprawdź, czy sesja ma ustawione proxy (`HTTPS_PROXY`, `HTTP_PROXY`).
 3. Sprawdź, czy argument `OBRAZ` wskazuje istniejący plik albo osiągalny adres.
 4. Uruchom `vectorizer-ai --help`, żeby potwierdzić nazwy opcji; nie poprawiaj ich z pamięci.
 5. Jeśli problem leży po stronie dostawcy (czas odpowiedzi, dostępność), zachowaj lokalny wynik jako wariant
@@ -362,7 +362,7 @@ test -s kandydat.dxf && echo dxf-gotowy
 **Przepis 9. Wywołanie testowe z kluczami (znak wodny)**
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga kluczy konta Vectorizer.AI i sieci przez pośrednika; wysyła plik do zewnętrznego dostawcy
+# powód: wymaga kluczy konta Vectorizer.AI i sieci przez proxy; wysyła plik do zewnętrznego dostawcy
 vectorizer-ai logo.png -t test -o logo-test.svg
 ```
 
@@ -393,7 +393,7 @@ vectorizer-ai https://przyklad.example/logo.png -t test -o logo-z-adresu.svg
 |---|---|---|
 | kod wyjścia 1 i komunikat o braku danych Vectorizer.AI | brak kluczy | skonfiguruj klucze (`references/klucze-siec-i-bledy.md`); do tego czasu narzędzia lokalne |
 | ten sam błąd także w trybie `test` | program sprawdza klucze przed trybem | darmowy tryb nie omija wymogu konta |
-| połączenie nie nawiązuje się | brak pośrednika w sesji | ustaw `HTTPS_PROXY` i `HTTP_PROXY` |
+| połączenie nie nawiązuje się | brak proxy w sesji | ustaw `HTTPS_PROXY` i `HTTP_PROXY` |
 | w wyniku widać znak wodny | tryb `test` | do materiałów klienta użyj `production` po akceptacji |
 | wynik zbyt złożony, wiele kształtów | szumne źródło, JPEG z kompresją | czystsze źródło, `--kolory N` |
 | wynik API niewiele lepszy od `autotrace` | prosty kształt | zostań przy narzędziu lokalnym; koszt nieuzasadniony |

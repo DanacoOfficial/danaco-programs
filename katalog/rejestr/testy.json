@@ -1282,7 +1282,7 @@
       "id": "danaco-id-1056",
       "sciezka": "/danaco-nexus/danaco-programs/bin/tauri-driver",
       "dzial": "testy",
-      "do_czego": "tauri-driver 2.1.0: pośrednik WebDriver dla aplikacji Tauri na Linuksie — przekazuje polecenia WebdriverIO, Selenium albo curl do WebKitWebDriver (WebKitGTK 2.52), który uruchamia binarkę Tauri i steruje jej oknem pod xvfb-run.",
+      "do_czego": "tauri-driver 2.1.0: proxy WebDriver dla aplikacji Tauri na Linuksie — przekazuje polecenia WebdriverIO, Selenium albo curl do WebKitWebDriver (WebKitGTK 2.52), który uruchamia binarkę Tauri i steruje jej oknem pod xvfb-run.",
       "kiedy_uzywac": [
         "test E2E okna aplikacji Tauri",
         "czy okno startuje i invoke do Rusta działa w zbudowanej aplikacji",

@@ -30,7 +30,7 @@ curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 … brotli/1.2.0 
 
 Build obsługuje HTTP/2 i HTTP/3, kompresję odpowiedzi brotli i zstd (`--compressed`) oraz protokoły FTP, SFTP, SMTP i
 `file://`. Test działania programu bez sieci: `curl -sf file:///etc/hostname >/dev/null`. Zasoby publiczne po HTTPS
-działają przez pośrednika (`references/siec-i-bezpieczenstwo.md`).
+działają przez proxy (`references/siec-i-bezpieczenstwo.md`).
 
 ## 2. Opcje według zadania
 
@@ -49,7 +49,7 @@ działają przez pośrednika (`references/siec-i-bezpieczenstwo.md`).
 | ponowienia | `--retry N`, `--retry-delay S` |
 | limity czasu | `--max-time S` (cały transfer), `--connect-timeout S` (samo łączenie) |
 | ciasteczka | `-c plik` (zapis), `-b plik` (odczyt) |
-| pominięcie pośrednika | zmienna `NO_PROXY='*'` przed poleceniem |
+| pominięcie proxy | zmienna `NO_PROXY='*'` przed poleceniem |
 | wyłączenie weryfikacji TLS | `-k` (tylko świadoma diagnostyka) |
 
 Uwagi:
@@ -81,7 +81,7 @@ raportem. Raport z `-w` jest dokładniejszy i prostszy do przetworzenia niż par
 | Kod | Znaczenie | Typowa przyczyna |
 |---|---|---|
 | 0 | sukces transferu | bez `-f` także odpowiedź 404 lub 500 |
-| 6 | nie można rozwiązać nazwy hosta | brak DNS, w piaskownicy bez pośrednika |
+| 6 | nie można rozwiązać nazwy hosta | brak DNS, w piaskownicy bez proxy |
 | 7 | nie można połączyć | zamknięty port, nieosiągalny host |
 | 22 | kod HTTP 400 i wyższy przy `-f` | zasób nie istnieje albo serwer zgłosił błąd |
 | 28 | przekroczony limit czasu | `--max-time` lub `--connect-timeout` |

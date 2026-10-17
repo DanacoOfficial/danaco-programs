@@ -10,7 +10,7 @@ temat: "Pody, eksport i odtwarzanie YAML Kubernetes, podman-compose, woluminy, s
 
 ## Kiedy czytać ten plik
 
-Czytaj, gdy usługa składa się z kilku kontenerów (aplikacja + baza, aplikacja + pośrednik), gdy
+Czytaj, gdy usługa składa się z kilku kontenerów (aplikacja + baza, aplikacja + proxy), gdy
 trzeba sprawdzić manifest Kubernetes bez klastra, uruchomić plik `compose.yaml` albo zadbać o
 dane trwałe i miejsce na dysku. Pojedyncze kontenery opisuje `SKILL.md`.
 

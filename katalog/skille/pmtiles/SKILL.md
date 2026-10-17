@@ -202,7 +202,7 @@ pmtiles extract https://przyklad.pl/mapa.pmtiles wycinek.pmtiles --bbox=7.415,43
 | `serve` dostępny z internetu | domyślnie `0.0.0.0:8080` | `--interface=127.0.0.1`, port powyżej 20000 |
 | proces `serve` został po pracy | brak zatrzymania | `kill $PID` |
 | `pmtiles --version` nie działa | wersja przez podpolecenie | `pmtiles version` |
-| `extract` z HTTP się nie udaje | pośrednik serwera | pobierz najpierw cały plik |
+| `extract` z HTTP się nie udaje | proxy serwera | pobierz najpierw cały plik |
 | placeholder `example.com` w TileJSON | brak `--public-url` | nadpisz `tiles` przy wdrożeniu |
 
 ## 8. Weryfikacja wyniku

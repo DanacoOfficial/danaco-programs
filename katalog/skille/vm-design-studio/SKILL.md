@@ -21,15 +21,15 @@ tworzysz: narzędzie główne profilu działa na ekranie, a każdy zapis w `/pra
 sesji odrzuca zapis pliku wizualnego, uruchomienie programu graficznego albo generatora obrazu i wideo, gdy konto nie ma
 otwartej piaskownicy (wyjątki: wdrożenie zaakceptowanej makiety w kodzie aplikacji, testy, poprawka do 3 wierszy).
 
-Studio jest czwartą maszyną strefy środowisk i używa się go tak jak Windows, Androida i Linuksa: ten sam pośrednik i
+Studio jest czwartą maszyną strefy środowisk i używa się go tak jak Windows, Androida i Linuksa: ten sam broker i
 polecenie `danaco-vm`, te same gniazda, kolejka, role i limity, ten sam obowiązek przeczytania skilla maszyny przed
 wejściem (narzędzie `maszyna` albo `opis vm-design-studio`), jednorazowe sesje i pobieranie wyników przed `stop`.
 Różni się techniką: zamiast maszyny wirtualnej ze wzorcem to piaskownica `bwrap` na hoście z natywną szybkością, bez roota i
-bez sieci poza pośrednikiem HTTP(S). Ten skill opisuje polecenia, środowisko i pułapki; metoda pracy projektowej (koncepcja,
+bez sieci poza proxy HTTP(S). Ten skill opisuje polecenia, środowisko i pułapki; metoda pracy projektowej (koncepcja,
 jakość, profile, arkusz, kilka piaskownic naraz) jest w plikach paczki (rozdz. 10). Zasady wspólne maszyn: skill
 `maszyny-wirtualne`.
 
-| Strefa pośrednika | Rodzaj piaskownicy | Profile (narzędzie główne na ekranie) |
+| Strefa brokera | Rodzaj piaskownicy | Profile (narzędzie główne na ekranie) |
 |---|---|---|
 | `design-studio-graphics` | grafika i strony | `grafika` i `strony` (Penpot z `penpot-mcp` w `chrome`; Inkscape i inne programy z `shell`) |
 | `design-studio-3d` | 3D i animacja | `3d` (Blender), `animacja` (`chrome` z HyperFrames Studio) |
@@ -170,7 +170,7 @@ Konwencje z prób:
 | `rm` | systemowy `rm` bez kosza (`/praca` jest jednorazowa); nakładka kosza serwera w piaskownicy nie obowiązuje |
 | Playwright | `NODE_PATH` (globalne moduły Node'a) i `PLAYWRIGHT_BROWSERS_PATH` (`/danaco-nexus/danaco-programs/web/playwright`) ustawione; `require("playwright")` działa w CommonJS bez ręcznych zmiennych |
 | Python z `fontTools` | `python-dane` (fontTools z matplotlib) albo `/danaco-nexus/danaco-programs/kod/narzedzia/fonttools/srodowisko/bin/python` (fontTools, brotli, uharfbuzz); narzędzia `fonttools` i `pyftsubset`; domyślny `python3` piaskownicy nie ma `fontTools`, a pakietów systemowych nie instaluje się |
-| sieć | tylko pośrednik HTTP(S) (`HTTP_PROXY`), porty 80 i 443 i adresy publiczne; inny port (np. 8080) pośrednik odrzuca |
+| sieć | tylko proxy HTTP(S) (`HTTP_PROXY`), porty 80 i 443 i adresy publiczne; inny port (np. 8080) proxy odrzuca |
 | procesor, pamięć | 32 wątki i ok. 125 GB współdzielone z serwerem; przy obciążeniu produkcji sesja dostaje mniej (wagi plastra) |
 
 Program piszący we własnym katalogu (tylko do odczytu) przestawiasz zmienną na `/praca` albo `/tmp`. Przeróbki programów

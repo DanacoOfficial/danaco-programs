@@ -1,6 +1,6 @@
 ---
 name: mitmproxy
-description: "mitmproxy 12.2.3 to pośrednik HTTP(S) z interfejsem tekstowym w terminalu (tmux): przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r), tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: podejrzyj interaktywnie ruch HTTP(S) aplikacji w terminalu, przejrzyj zapis ruchu .mitm, zatrzymaj i zmień żądanie do API przed wysłaniem, ustaw zaufanie certyfikatowi CA po stronie klienta. Wyłącznie własny ruch i cele lokalne. Skrypty i CI to mitmdump, panel w przeglądarce to mitmweb. Interfejs wymaga terminala, w skryptach używaj mitmdump."
+description: "mitmproxy 12.2.3 to proxy HTTP(S) z interfejsem tekstowym w terminalu (tmux): przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r), tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: podejrzyj interaktywnie ruch HTTP(S) aplikacji w terminalu, przejrzyj zapis ruchu .mitm, zatrzymaj i zmień żądanie do API przed wysłaniem, ustaw zaufanie certyfikatowi CA po stronie klienta. Wyłącznie własny ruch i cele lokalne. Skrypty i CI to mitmdump, panel w przeglądarce to mitmweb. Interfejs wymaga terminala, w skryptach używaj mitmdump."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -13,13 +13,13 @@ metadata:
 
 # mitmproxy
 
-Skill programu `mitmproxy`: pośrednik HTTP(S) z interfejsem tekstowym. Ten plik jest rdzeniem i mapą paczki;
+Skill programu `mitmproxy`: proxy HTTP(S) z interfejsem tekstowym. Ten plik jest rdzeniem i mapą paczki;
 szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w sekcji „Pliki paczki”.
 
 ## 1. Do czego służy `mitmproxy`
 
 `mitmproxy` staje między klientem a serwerem. Klient łączy się z nim jako ze zwykłym proxy albo, w trybie
-odwrotnym, jak z serwerem. Pośrednik przekazuje ruch dalej i pokazuje każde żądanie oraz odpowiedź w
+odwrotnym, jak z serwerem. Proxy przekazuje ruch dalej i pokazuje każde żądanie oraz odpowiedź w
 interfejsie tekstowym terminala. HTTPS odszyfrowuje, podając klientowi certyfikat wystawiony przez własne CA;
 działa to tylko wtedy, gdy klient temu CA ufa, co jest świadomą decyzją operatora.
 
@@ -86,21 +86,21 @@ Zasady:
 
 1. Uruchamiaj `mitmproxy` w sesji tmux, żeby można było odłączyć się i wrócić.
 2. Zapis `-w ruch.mitm` zachowuje przepływy po zamknięciu interfejsu.
-3. Przegląd zapisu: `mitmproxy -n -r ruch.mitm` (`-n` — bez otwierania portu pośrednika).
-4. Zamknięcie interfejsu kończy proces pośrednika; sprawdź, że port jest wolny (`ss -ltn | grep :8080`).
+3. Przegląd zapisu: `mitmproxy -n -r ruch.mitm` (`-n` — bez otwierania portu proxy).
+4. Zamknięcie interfejsu kończy proces proxy; sprawdź, że port jest wolny (`ss -ltn | grep :8080`).
 5. Pomoc opcji bez uruchamiania interfejsu: `mitmproxy --help`.
 
 ## 5. Zasady bezpiecznej pracy
 
-1. Zawsze `--listen-host 127.0.0.1`. Domyślnie pośrednik nasłuchuje na wszystkich interfejsach, a otwarty
-   pośrednik to furtka.
+1. Zawsze `--listen-host 127.0.0.1`. Domyślnie proxy nasłuchuje na wszystkich interfejsach, a otwarte
+   proxy to furtka.
 2. Ruch tylko własny, cele lokalne.
 3. Zapis przepływów zawiera dane logowania, ciasteczka i dane osobowe. Chroń pliki, zamaskuj przed
    przekazaniem i usuń po pracy.
 4. Klucz `mitmproxy-ca.pem` pozwala podszyć się pod dowolną stronę wobec klienta, który ufa temu CA. Nie
    instaluj CA jako zaufanego w systemie i nie kopiuj poza zadanie.
 5. Certyfikat CA jest w katalogu konfiguracji konta; klient musi mu zaufać w swoim procesie.
-6. Nie zostawiaj pośrednika uruchomionego na stałe.
+6. Nie zostawiaj proxy uruchomionego na stałe.
 
 ## 6. Opcje istotne w praktyce
 
@@ -108,7 +108,7 @@ Te same opcje działają w `mitmproxy`, `mitmdump` i `mitmweb`.
 
 | Opcja | Działanie |
 |---|---|
-| `--listen-host 127.0.0.1`, `--listen-port N` lub `-p N` | adres i port pośrednika |
+| `--listen-host 127.0.0.1`, `--listen-port N` lub `-p N` | adres i port proxy |
 | `--mode reverse:http://127.0.0.1:3000` | odwrotne proxy do celu |
 | `-w plik.mitm` | zapis przepływów |
 | `-r plik.mitm` | odczyt zapisu |
@@ -124,12 +124,12 @@ Język filtrów, tryby i certyfikaty: `references/filtry-tryby-i-certyfikaty.md`
 
 ## 7. Dwa zaufania przy HTTPS (skrót)
 
-1. Klient wobec `mitmproxy`: klient musi ufać CA pośrednika (`curl --cacert`). Bez tego `curl` kończy się
+1. Klient wobec `mitmproxy`: klient musi ufać CA proxy (`curl --cacert`). Bez tego `curl` kończy się
    kodem 60.
-2. Pośrednik wobec celu: cel z certyfikatem samopodpisanym daje 502, dopóki nie wskażesz jego CA opcją
+2. Proxy wobec celu: cel z certyfikatem samopodpisanym daje 502, dopóki nie wskażesz jego CA opcją
    `--set ssl_verify_upstream_trusted_ca=cel.crt`.
 
-Aplikacje z przypinaniem certyfikatu odrzucą CA pośrednika niezależnie od konfiguracji.
+Aplikacje z przypinaniem certyfikatu odrzucą CA proxy niezależnie od konfiguracji.
 
 ## 8. Przepisy
 
@@ -169,7 +169,7 @@ test -s ruch.mitm && echo zapis-gotowy-do-przegladu
 ```
 
 Skrypt `nagraj-przeplyw.sh` uruchamia lokalny cel HTTPS i `mitmdump` z zapisem `-w`, wykonuje jedno żądanie
-przez pośrednika i zatrzymuje oba procesy. Powstały plik otworzysz w terminalu poleceniem `mitmproxy -n -r ruch.mitm`.
+przez proxy i zatrzymuje oba procesy. Powstały plik otworzysz w terminalu poleceniem `mitmproxy -n -r ruch.mitm`.
 
 ### Przepis 4: odczyt zapisu offline z filtrem
 
@@ -207,7 +207,7 @@ $T capture-pane -p -t m | grep -o -m1 'GET https://127.0.0.1:10067/dane.json'
 # oczekiwane: GET https://127.0.0.1:10067/dane.json
 ```
 
-`-n` wyłącza serwer pośrednika: bez niego `mitmproxy -r` otwiera też nasłuch na 8080 i kończy się
+`-n` wyłącza serwer proxy: bez niego `mitmproxy -r` otwiera też nasłuch na 8080 i kończy się
 błędem „address already in use”, gdy port jest zajęty. `Enter` otwiera szczegóły przepływu,
 `q` wraca, a `q` na liście z potwierdzeniem `y` zamyka program.
 
@@ -223,8 +223,8 @@ mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | interfejs nie startuje w skrypcie | brak terminala interaktywnego | `mitmdump` albo tmux |
-| pośrednik dostępny z sieci | brak `--listen-host 127.0.0.1` | zawsze podawaj adres |
-| `curl` kod 60 | klient nie ufa CA pośrednika | `--cacert .../mitmproxy-ca-cert.pem` |
+| proxy dostępne z sieci | brak `--listen-host 127.0.0.1` | zawsze podawaj adres |
+| `curl` kod 60 | klient nie ufa CA proxy | `--cacert .../mitmproxy-ca-cert.pem` |
 | klient dostaje 502 | certyfikat celu niezaufany | `ssl_verify_upstream_trusted_ca` |
 | `--ssl-insecure` na stałe | maskuje prawdziwe problemy | tylko cele testowe |
 | `--filter` zgłasza nieznaną flagę | w tej wersji nie istnieje | filtr jako argument pozycyjny |
@@ -232,7 +232,7 @@ mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm
 | port zajęty | pozostały proces | `ss -ltnp`, zatrzymaj po PID |
 | sekrety w zapisie | zapis zawiera nagłówki i treść | maskowanie offline |
 | `~/.mitmproxy` niezapisywalny | ograniczenie konta | `--set confdir=KATALOG` |
-| `mitmproxy -r` kończy się „address already in use” | przegląd zapisu otwiera też port 8080 | `-n` (bez serwera pośrednika) |
+| `mitmproxy -r` kończy się „address already in use” | przegląd zapisu otwiera też port 8080 | `-n` (bez serwera proxy) |
 
 ## 10. Weryfikacja wyniku
 
@@ -248,7 +248,7 @@ mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm
 ### Scenariusz A: interaktywny podgląd ruchu aplikacji
 
 1. Uruchom `mitmproxy` w tmux z `--listen-host 127.0.0.1` i `-w ruch.mitm`.
-2. Skieruj aplikację na pośrednika (ustawienie proxy albo tryb odwrotny).
+2. Skieruj aplikację na proxy (ustawienie proxy albo tryb odwrotny).
 3. Zaufaj CA tylko w procesie klienta.
 4. Przeglądaj przepływy w interfejsie, filtruj je według języka filtrów.
 5. Zamknij interfejs, sprawdź, że port jest wolny.
@@ -298,14 +298,14 @@ Po pracy:
 
 | Pojęcie | Znaczenie |
 |---|---|
-| przepływ (flow) | para żądanie i odpowiedź widziana przez pośrednika |
+| przepływ (flow) | para żądanie i odpowiedź widziana przez proxy |
 | zapis | plik z przepływami, opcje `-w` i `-r` |
-| CA | urząd certyfikacji; tu własne CA pośrednika |
+| CA | urząd certyfikacji; tu własne CA proxy |
 | pinning | przypinanie certyfikatu, odrzucanie obcego CA |
-| tryb odwrotny | pośrednik udaje serwer docelowy |
+| tryb odwrotny | proxy udaje serwer docelowy |
 | tmux | multiplekser terminala, w którym uruchamiasz interfejs |
 | filtr | wyrażenie `~u`, `~m`, `~c` wybierające przepływy |
-| addon | moduł Pythona rozszerzający pośrednika |
+| addon | moduł Pythona rozszerzający proxy |
 
 ## 14. Łączenie z innymi programami
 
@@ -367,7 +367,7 @@ curl -x http://127.0.0.1:8080 --cacert $PWD/konf/mitmproxy-ca-cert.pem https://1
 
 ## 17. Addony skrótem
 
-Addon to moduł Pythona ładowany opcją `-s`. Funkcje o zastrzeżonych nazwach wywołuje pośrednik:
+Addon to moduł Pythona ładowany opcją `-s`. Funkcje o zastrzeżonych nazwach wywołuje proxy:
 
 | Hook | Kiedy |
 |---|---|
@@ -375,8 +375,8 @@ Addon to moduł Pythona ładowany opcją `-s`. Funkcje o zastrzeżonych nazwach 
 | `response(flow)` | odpowiedź odebrana od serwera, przed wysłaniem do klienta |
 | `error(flow)` | błąd połączenia |
 | `load(loader)` | inicjalizacja i rejestracja własnych opcji |
-| `running()` | pośrednik gotowy |
-| `done()` | zamknięcie pośrednika |
+| `running()` | proxy gotowe |
+| `done()` | zamknięcie proxy |
 | `websocket_message(flow)` | wiadomość WebSocket |
 
 Flagę `-s` można powtórzyć; addony wykonują się w kolejności podania. Gotowy addon maskujący sekrety leży
@@ -388,7 +388,7 @@ Sprawdzone 02.10.2026 dla wspólnego silnika rodziny:
 
 | Element | Wynik |
 |---|---|
-| start pośrednika | około 0,9 s |
+| start proxy | około 0,9 s |
 | odwrotne proxy, HTTP i HTTPS na tym samym porcie | oba 200 |
 | `curl` bez zaufania CA | kod 60 |
 | cel z certyfikatem samopodpisanym bez wskazania CA | 502 |
@@ -425,7 +425,7 @@ Zasady notatki:
 
 ## 20a. Ustawianie zaufania CA w klientach
 
-Klient musi ufać CA pośrednika w swoim procesie. Sposób zależy od klienta:
+Klient musi ufać CA proxy w swoim procesie. Sposób zależy od klienta:
 
 | Klient | Jak ufać CA |
 |---|---|
@@ -440,11 +440,11 @@ Zasady:
 1. Ustawiaj zaufanie wyłącznie w procesie testowanym, przez zmienną środowiskową albo opcję programu.
 2. Nie dodawaj CA do magazynu certyfikatów systemu.
 3. Po pracy usuń katalog `konf`, jeśli został utworzony w zadaniu.
-4. Błąd certyfikatu u klienta (`curl` kod 60) po starcie pośrednika oznacza brak zaufania do CA, a nie awarię.
+4. Błąd certyfikatu u klienta (`curl` kod 60) po starcie proxy oznacza brak zaufania do CA, a nie awarię.
 
 ## 20b. Diagnoza braku ruchu w interfejsie
 
-1. Klient nie ma ustawionego `-x http://127.0.0.1:PORT`. Poza trybem `transparent` pośrednik nie
+1. Klient nie ma ustawionego `-x http://127.0.0.1:PORT`. Poza trybem `transparent` proxy nie
    przechwytuje ruchu systemowego.
 2. Port nasłuchu jest zajęty: `ss -ltn | grep PORT` przed startem.
 3. Klient odrzuca połączenie z powodu niezaufanego CA.

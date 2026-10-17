@@ -38,7 +38,7 @@ na standardowe wyjście.
 - Bez `-i` `rdfpipe` zgaduje format po rozszerzeniu pliku.
 - Dla standardowego wejścia (`-`) zakłada Turtle. JSON-LD lub RDF/XML z potoku wymaga jawnego `-i json-ld`
   albo `-i xml`, inaczej `ParserError`.
-- Adres URL też jest dozwolony, ale w piaskownicy sieć idzie przez pośrednika; pobierz plik i pracuj lokalnie.
+- Adres URL też jest dozwolony, ale w piaskownicy sieć idzie przez proxy; pobierz plik i pracuj lokalnie.
 - Nietypowe rozszerzenie: podaj `-i FORMAT`, żeby uniknąć błędu `Could not guess RDF format`.
 
 ## Parametry parsera i serializera

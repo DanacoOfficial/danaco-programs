@@ -1,5 +1,5 @@
 #!/bin/sh
-# honggfuzz: fuzzer sterowany pokryciem (hfuzz-clang++). Kompilator przez posrednik kod/honggfuzz/shim/kompilator,
+# honggfuzz: fuzzer sterowany pokryciem (hfuzz-clang++). Kompilator przez skrypt posredni kod/honggfuzz/shim/kompilator,
 # ktory podmienia wkompilowana sciezke naglowkow z czasu budowy (2026-10-01).
 real=$(command -v clang++) || { echo "hfuzz-clang++: brak clang++ w PATH" >&2; exit 127; }
 export HFUZZ_SHIM_REAL="$real" HFUZZ_CXX_PATH=/danaco-nexus/danaco-programs/kod/honggfuzz/shim/kompilator

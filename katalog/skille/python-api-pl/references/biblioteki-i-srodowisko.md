@@ -120,7 +120,7 @@ metadanych instalacji; nie jest to błąd środowiska.
 | `ModuleNotFoundError` dla pakietu spoza listy | pakietu nie ma w `api-pl` | osobne środowisko przez `uv` |
 | Próba `pip install` kończy się odmową zapisu | środowisko tylko do odczytu | `uv venv` w projekcie |
 | Różnice w zachowaniu SOAP po zmianie wersji | wrażliwość `zeep` na WSDL | zapisz i przypnij wersje |
-| Sieć niedostępna | brak połączenia z usługą zewnętrzną | sprawdź pośrednika i domenę |
+| Sieć niedostępna | brak połączenia z usługą zewnętrzną | sprawdź proxy i domenę |
 
 ---
 

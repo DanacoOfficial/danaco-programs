@@ -63,7 +63,7 @@ Naprawa: zbuduj ponownie z `--minzoom=8`. Po naprawie `verify` kończy się kode
 - `--force` nie istnieje: `pmtiles: error: unknown flag --force`. Powtórne uruchomienie na istniejącym pliku
   nadpisuje go bez pytania, co jest inne niż w `convert`.
 - `show` na wyniku potwierdza żądaną obwiednię jako nowe `bounds`.
-- Z adresu HTTP pobiera tylko potrzebne kafelki, ale przez pośrednika serwera; przy błędzie pobierz najpierw
+- Z adresu HTTP pobiera tylko potrzebne kafelki, ale przez proxy serwera; przy błędzie pobierz najpierw
   cały plik.
 
 ## `serve`

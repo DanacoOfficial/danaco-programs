@@ -2,7 +2,7 @@
 name: dig
 description: "Zapytania DNS (BIND 9.20): rekordy A, AAAA, MX, TXT (SPF, DKIM, DMARC), CNAME, NS, CAA, SOA i odwrotne PTR, do wybranego resolvera (@1.1.1.1) albo serwera autorytatywnego, z TTL i czasem odpowiedzi, +short do skryptów, +trace od serwerów głównych. Używaj zawsze, gdy domena nie działa, poczta nie dochodzi, trzeba sprawdzić SPF, DKIM albo DMARC, ustalić, czy zmiana DNS już się rozeszła, kto obsługuje strefę albo czy certyfikat może wystawić dany urząd (CAA). Trasę sieciową bada mtr, a zmiany w strefie wprowadza dnscontrol."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie, resolver systemowy 127.0.0.53; w piaskownicy run_program DNS nie przechodzi przez pośrednika (DNS-over-HTTPS przez curl); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie, resolver systemowy 127.0.0.53; w piaskownicy run_program DNS nie przechodzi przez proxy (DNS-over-HTTPS przez curl); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0265
   program: dig
@@ -106,7 +106,7 @@ dig +trace danacogroup.com.pl A | tail -6
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `connection timed out` w `run_program` | UDP 53 nie przechodzi przez pośrednika HTTP | DNS-over-HTTPS: `curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=D&type=MX'` |
+| `connection timed out` w `run_program` | UDP 53 nie przechodzi przez proxy HTTP | DNS-over-HTTPS: `curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=D&type=MX'` |
 | różne odpowiedzi resolverów | pamięć podręczna, TTL | pytaj serwer autorytatywny |
 | pusty `+short` | brak rekordu albo domeny | pełna odpowiedź, pole `status` |
 | DKIM nie znaleziony | nieznany selektor | selektor z nagłówka `DKIM-Signature: s=` |

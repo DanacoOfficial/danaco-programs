@@ -9,7 +9,7 @@ Użycie: sprawdz_mail.py URL_MAILPIT [ZAPYTANIE] [--marketing] [--bez-linkow]
 Kod wyjścia 1, gdy są BŁĘDY. Progi: HTML wspierany >= 90 %, rozmiar < 102 kB (obcinanie w Gmailu)."""
 import json, sys, re, urllib.request, urllib.parse
 
-urllib.request.install_opener(urllib.request.build_opener(urllib.request.ProxyHandler({})))  # Mailpit słucha lokalnie: bez pośrednika HTTP
+urllib.request.install_opener(urllib.request.build_opener(urllib.request.ProxyHandler({})))  # Mailpit słucha lokalnie: bez proxy HTTP
 
 arg = [a for a in sys.argv[1:] if not a.startswith("--")]
 marketing = "--marketing" in sys.argv

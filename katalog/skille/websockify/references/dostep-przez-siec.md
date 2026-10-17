@@ -19,7 +19,7 @@ proxy albo ograniczasz, kto i jak długo może patrzeć.
 |---|---|---|
 | tunel SSH `ssh -L PORT:127.0.0.1:PORT danaco-nexus` | oglądający ma konto SSH | nic nie jest wystawione, szyfrowanie z SSH; domyślny wybór |
 | Caddy z prefiksem ścieżki | oglądający nie ma SSH, serwer ma domenę | konfigurację przygotowujesz, wdrożenie robi właściciel; nowa domena wymaga jego zgody |
-| bez pośrednika | nigdy | most bez TLS i VNC bez szyfrowania nie wychodzą poza 127.0.0.1 |
+| bez proxy | nigdy | most bez TLS i VNC bez szyfrowania nie wychodzą poza 127.0.0.1 |
 
 Most zawsze nasłuchuje na `127.0.0.1:PORT`: port bez adresu słucha na wszystkich interfejsach i wystawia ekran.
 

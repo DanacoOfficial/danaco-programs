@@ -34,7 +34,7 @@ klucza. Przykład z rejestru programów:
 python-api-pl -c "import httpx; print(httpx.get('https://api.nbp.pl/api/exchangerates/rates/a/eur/?format=json').json()['rates'][0]['mid'])"
 ```
 
-Sieć jest wymagana. W środowisku produkcyjnym agenta ruch HTTPS idzie przez pośrednika; domena
+Sieć jest wymagana. W środowisku produkcyjnym agenta ruch HTTPS idzie przez proxy; domena
 `api.nbp.pl` jest publicznym adresem HTTPS.
 
 ## 2. Kurs bieżący i z daty
@@ -86,7 +86,7 @@ szybszy niż osobne zapytanie dla każdego dnia (np. kursy z całego miesiąca d
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `BŁĄD: NBP nie ma notowania` | data bez tabeli (weekend, święto) lub waluta spoza tabeli A | użyj `kurs-do-faktury.py` albo inny dzień |
-| `httpx.ConnectError` | brak sieci lub pośrednika | sprawdź połączenie z `api.nbp.pl` |
+| `httpx.ConnectError` | brak sieci lub proxy | sprawdź połączenie z `api.nbp.pl` |
 | `httpx.HTTPStatusError` | błąd po stronie NBP | ponów później |
 | `BŁĄD: brak notowań ... w 10 dniach` | bardzo długa przerwa lub zła waluta | sprawdź kod waluty |
 

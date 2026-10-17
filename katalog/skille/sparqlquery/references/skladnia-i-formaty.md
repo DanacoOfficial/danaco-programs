@@ -124,7 +124,7 @@ Grafy nazwane odpytuje się w Pythonie przez klasę `Dataset` biblioteki rdflib.
 
 ## Zdalny punkt końcowy
 
-Zdalne punkty końcowe działają tylko przez pośrednika serwera. Duże zapytania bez `LIMIT` mogą trwać długo.
+Zdalne punkty końcowe działają tylko przez proxy serwera. Duże zapytania bez `LIMIT` mogą trwać długo.
 Niektóre usługi (na przykład Wikidata) wymagają własnego nagłówka User-Agent, którego program nie wysyła;
 zapytanie kończy się wtedy błędem `ValueError: You did something wrong formulating either the URI or your SPARQL
 query`. Dla takich usług użyj `curl` z nagłówkiem `Accept` (`text/csv`, `application/sparql-results+json`) i

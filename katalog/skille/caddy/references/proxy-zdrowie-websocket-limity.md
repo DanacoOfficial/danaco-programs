@@ -51,7 +51,7 @@ Zmierzony przebieg: 10/10/10 odpowiedzi na trzy zaplecza; po awarii zaplecza 2 i
 - `reverse_proxy` przekazuje `Upgrade` sam. Wystarczy `handle /ws { reverse_proxy 127.0.0.1:PORT }`.
 - Próba bez przeglądarki: zaplecze `websockify 127.0.0.1:21396 127.0.0.1:21397` z echem `socat TCP-LISTEN:21397,fork,reuseaddr,bind=127.0.0.1 EXEC:cat`, klient `node assets/klient-ws.mjs ws://127.0.0.1:21393/ws` (globalny `WebSocket` z Node). Wynik: `echo: ping-ws po ~300 ms`. `websockify` wymaga podprotokołu `binary` i ramek binarnych; ramka tekstowa nie wraca. O samym programie: skill `websockify`.
 - Połączenia WebSocket żyją długo: kontrola zdrowia nie powinna ich przerywać, a przy przeładowaniu konfiguracji (`caddy reload`) nowe połączenia idą do nowej konfiguracji, stare dożywają. Dla zamknięcia po zmianie ustaw `stream_close_delay` (blok `reverse_proxy`).
-- Czasy bezczynności po stronie aplikacji (ping co 20–30 s) przeciwdziałają zamknięciu przez pośredników.
+- Czasy bezczynności po stronie aplikacji (ping co 20–30 s) przeciwdziałają zamknięciu przez serwery proxy.
 
 ## Limity
 

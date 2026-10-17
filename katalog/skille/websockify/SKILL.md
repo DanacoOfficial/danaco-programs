@@ -29,7 +29,7 @@ też serwerem plików, więc jednym portem podaje stronę noVNC i most do serwer
 
 Kiedy co innego: samo sterowanie ekranem ze skryptu (klik, tekst, zrzut) — `xdotool` albo `vncdo`
 bez WebSocket; udostępnienie ekranu klientowi VNC — sam `x11vnc`; zrzut strony WWW — `shot-scraper`;
-pośrednik HTTP z certyfikatem przed websockify — `caddy`.
+proxy HTTP z certyfikatem przed websockify — `caddy`.
 
 ## Składnia i opcje
 

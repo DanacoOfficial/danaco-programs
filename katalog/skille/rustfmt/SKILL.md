@@ -2,7 +2,7 @@
 name: rustfmt
 description: "Formatuje pliki Rusta według oficjalnego stylu i rustfmt.toml (rustfmt 1.9.0): wskazane pliki razem z modułami, które deklarują, kod ze standardowego wejścia (--emit stdout), tryb kontroli --check z kodem 1 przy różnicach, podgląd obowiązującej konfiguracji. Używaj, gdy trzeba sformatować pojedynczy plik .rs albo fragment kodu Rusta, sprawdzić format pliku bez zapisu, ustawić max_width w rustfmt.toml albo zrozumieć, czemu opcja konfiguracji jest ignorowana. Cały projekt cargo formatuje cargo fmt (paczka cargo-fmt)."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (pośrednik rustup w bin/rustfmt); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (proxy rustup w bin/rustfmt); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0862
   program: rustfmt

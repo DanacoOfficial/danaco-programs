@@ -252,7 +252,7 @@ grep -o 'contrastAgainst' tokeny.json | head -n 1
 ### Przepis 13: audyt publicznej strony z podstronami (nie uruchamiać)
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga sieci i pośrednika, a czas rośnie z liczbą podstron
+# powód: wymaga sieci i proxy, a czas rośnie z liczbą podstron
 timeout 300 dembrandt https://klient.pl --crawl 5 --design-md --screenshot podglad.png --no-sandbox
 ```
 
@@ -312,7 +312,7 @@ Szczegóły: `references/system-tokenow-ze-strony.md`.
 ### Brak startu przeglądarki
 
 1. Dodaj `--no-sandbox`.
-2. Sprawdź, czy adres jest osiągalny (w piaskownicy tylko przez pośrednika).
+2. Sprawdź, czy adres jest osiągalny (w piaskownicy tylko przez proxy).
 3. Powtórz z `timeout` i sprawdź log.
 
 ### Dane niepełne
@@ -442,7 +442,7 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 |---|---|
 | strona wolna lub aplikacja SPA | dodaj `--slow` |
 | potrzebne tokeny do CSS | `--dtcg`, potem potok `style-dictionary` |
-| brak sieci w piaskownicy | strona lokalna albo pośrednik |
+| brak sieci w piaskownicy | strona lokalna albo proxy |
 | baza dryfu nieaktualna po świadomej zmianie | `--approve` |
 | kolory o niskiej pewności | usuń jako szum |
 | wynik dla klienta | raport DESIGN.md z zrzutem |

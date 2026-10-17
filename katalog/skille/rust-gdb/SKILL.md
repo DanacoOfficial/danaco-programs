@@ -2,7 +2,7 @@
 name: rust-gdb
 description: "Debuguje programy Rust w GDB 17.1 z pretty-printerami Rusta (Vec, String, Option, HashMap czytelne w print): pułapki na wierszach i na panice, ślad stosu, zmienne lokalne, zrzuty core, tryb wsadowy -batch dla agenta. Używaj, gdy program Rust się wysypuje, panikuje albo daje zły wynik i trzeba zobaczyć stan zmiennych, ślad stosu w miejscu paniki albo przeanalizować zrzut core — także przy „debuguj program Rust”, „gdzie panikuje”, „co jest w tym wektorze”. Alternatywa z formaterami LLDB: rust-lldb."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (pośrednik rustup w bin/rust-gdb, GDB systemowy 17.1); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (proxy rustup w bin/rust-gdb, GDB systemowy 17.1); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0858
   program: rust-gdb

@@ -47,7 +47,7 @@ while (frankenphp_handle_request($obsluz)) {
 5. Tryb worker tylko dla kodu gotowego na stan trwały; restart po N żądaniach.
 6. `admin off` w każdej instancji projektu.
 7. Instancja jako jednostka systemd projektu z własnym Caddyfile; framework za proxy ufa
-   nagłówkom pośrednika (Laravel: `trustProxies` w `bootstrap/app.php`), inaczej schemat `https`
+   nagłówkom proxy (Laravel: `trustProxies` w `bootstrap/app.php`), inaczej schemat `https`
    i IP klienta są fałszywe.
 
 ## Diagnostyka

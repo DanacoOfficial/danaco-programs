@@ -24,7 +24,7 @@ Zasady:
 
 1. Z sesji konta (admin, agent) działa alias hosta z `~/.ssh/config`; na celu musi być zainstalowany `rsync`, inaczej pojawia się
    `rsync: command not found` po stronie zdalnej.
-2. W piaskownicy `run_program` agenta Nexusa port 22 jest zablokowany (pośrednik przepuszcza tylko 80 i 443), więc tam `rsync` działa
+2. W piaskownicy `run_program` agenta Nexusa port 22 jest zablokowany (proxy przepuszcza tylko 80 i 443), więc tam `rsync` działa
    tylko lokalnie. Zdalnie służy wtedy `rclone` po HTTPS albo tunel opisany w skillu `ssh`.
 3. Wdrożenie zdalne zawsze zaczynaj od `--dry-run -i`.
 4. Opcja `-e ssh` wskazuje transport, a zapis `user@host:/sciezka` albo alias określa cel.

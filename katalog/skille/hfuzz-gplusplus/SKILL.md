@@ -20,7 +20,7 @@ Nakładka zachowuje się jak g++: przyjmuje te same flagi, ale dodaje instrument
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `hfuzz-g++` → `/danaco-nexus/danaco-programs/bin/hfuzz-g++` |
-| kompilator pod spodem | `g++` 15.2.0 z PATH (pośrednik podmienia ścieżki nagłówków honggfuzza) |
+| kompilator pod spodem | `g++` 15.2.0 z PATH (skrypt pośredni podmienia ścieżki nagłówków honggfuzza) |
 | fuzzer | `honggfuzz` 2.6 |
 | wynik próby | cel próbny z błędem za czterema warunkami: awaria w 1 do 4 s, ok. 100 tys. iteracji na sekundę przy 2 wątkach |
 

@@ -7,7 +7,7 @@ import ssl
 
 def zbuduj_parser():
     parser = argparse.ArgumentParser(
-        description="Lokalny cel HTTPS serwujący pliki z katalogu, do prób pośrednika."
+        description="Lokalny cel HTTPS serwujący pliki z katalogu, do prób proxy."
     )
     parser.add_argument("port", type=int, help="port nasłuchu na 127.0.0.1")
     parser.add_argument("certyfikat", help="plik certyfikatu PEM")

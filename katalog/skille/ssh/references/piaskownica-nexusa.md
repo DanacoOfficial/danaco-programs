@@ -3,7 +3,7 @@ skill: ssh
 danaco-id: danaco-id-0341
 program: ssh
 plik: references/piaskownica-nexusa.md
-temat: "SSH z piaskownicy klientów Nexusa: pośrednik tylko na portach 80 i 443, SSH przez port 443"
+temat: "SSH z piaskownicy klientów Nexusa: proxy tylko na portach 80 i 443, SSH przez port 443"
 ---
 
 # SSH z piaskownicy klientów Nexusa
@@ -15,17 +15,17 @@ w piaskownicy Nexusa (narzędzie `run_program`), a nie w sesji konta admin lub a
 
 ## Ograniczenie sieci
 
-Piaskownica nie ma bezpośredniej sieci; jedyna droga to pośrednik HTTP na `127.0.0.1:3128`
+Piaskownica nie ma bezpośredniej sieci; jedyna droga to proxy HTTP na `127.0.0.1:3128`
 (`HTTP_PROXY`, `HTTPS_PROXY`). `ssh` nie czyta tych zmiennych — otwiera surowe połączenie TCP,
-które nigdzie nie dochodzi. Pośrednik obsługuje `CONNECT`, ale przepuszcza tylko porty z ustawienia
+które nigdzie nie dochodzi. Proxy obsługuje `CONNECT`, ale przepuszcza tylko porty z ustawienia
 `NEXUS_POSREDNIK_PORTY` (domyślnie 80 i 443). `CONNECT host:22` kończy się odpowiedzią
-`HTTP/1.1 403 Odmowa` w pośredniku, zanim pakiet wyjdzie do hosta — żaden `ProxyCommand`, `nc`
+`HTTP/1.1 403 Odmowa` w proxy, zanim pakiet wyjdzie do hosta — żaden `ProxyCommand`, `nc`
 ani `socat` tego nie obejdzie.
 
 ## Obejścia w kolejności
 
 1. **HTTPS zamiast SSH** — `git clone https://host/repo.git` z tokenem zamiast `git@host:repo`.
-   Działa od razu przez pośrednika.
+   Działa od razu przez proxy.
 2. **SSH na porcie 443, tylko gdy host go oferuje** — GitHub udostępnia `ssh.github.com:443`:
 
    ```bash

@@ -5156,7 +5156,7 @@
     "mitmdump": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "",
-      "opis": "mitmdump (mitmproxy 12.2.3) to pośrednik HTTP(S) bez interfejsu do podglądu, nagrywania i modyfikacji własnego ruchu: zapis przepływów do pliku, odczyt z filtrem, odwrotne proxy, odtwarzanie nagrań jako atrapa serwera, podmiana odpowiedzi i nagłówków bez kodu (--map-local, --modify-headers), addony ",
+      "opis": "mitmdump (mitmproxy 12.2.3) to proxy HTTP(S) bez interfejsu do podglądu, nagrywania i modyfikacji własnego ruchu: zapis przepływów do pliku, odczyt z filtrem, odwrotne proxy, odtwarzanie nagrań jako atrapa serwera, podmiana odpowiedzi i nagłówków bez kodu (--map-local, --modify-headers), addony ",
       "polecenia": [
         "mitmdump"
       ]
@@ -5164,7 +5164,7 @@
     "mitmproxy": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "kod/mitmproxy",
-      "opis": "mitmproxy 12.2.3 to pośrednik HTTP(S) z interfejsem tekstowym w terminalu (tmux): przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r), tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: podejrzyj interaktywnie ruch ",
+      "opis": "mitmproxy 12.2.3 to proxy HTTP(S) z interfejsem tekstowym w terminalu (tmux): przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r), tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: podejrzyj interaktywnie ruch ",
       "polecenia": [
         "mitmproxy"
       ]
@@ -5172,7 +5172,7 @@
     "mitmweb": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "",
-      "opis": "mitmweb 12.2.3 to pośrednik HTTP(S) z panelem w przeglądarce (domyślnie 127.0.0.1:8081, dostęp z tokenem): lista przepływów, podgląd, edycja i ponawianie żądań, eksport żądania jako curl, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: pokaż człowiekowi w",
+      "opis": "mitmweb 12.2.3 to proxy HTTP(S) z panelem w przeglądarce (domyślnie 127.0.0.1:8081, dostęp z tokenem): lista przepływów, podgląd, edycja i ponawianie żądań, eksport żądania jako curl, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: pokaż człowiekowi w",
       "polecenia": [
         "mitmweb"
       ]
@@ -8884,7 +8884,7 @@
     "tauri-driver": {
       "dziedzina": "testy",
       "katalog": "web/tauri-driver",
-      "opis": "Pośrednik WebDriver dla aplikacji Tauri na Linuksie (tauri-driver 2.1.0): przyjmuje żądania WebdriverIO, Selenium albo curl i przekazuje je do WebKitWebDriver (WebKitGTK 2.52), który uruchamia zbudowaną binarkę Tauri i steruje jej oknem pod xvfb-run — klikanie, wpisywanie, wywołania komend Rusta prz",
+      "opis": "Proxy WebDriver dla aplikacji Tauri na Linuksie (tauri-driver 2.1.0): przyjmuje żądania WebdriverIO, Selenium albo curl i przekazuje je do WebKitWebDriver (WebKitGTK 2.52), który uruchamia zbudowaną binarkę Tauri i steruje jej oknem pod xvfb-run — klikanie, wpisywanie, wywołania komend Rusta prz",
       "polecenia": [
         "tauri-driver"
       ]

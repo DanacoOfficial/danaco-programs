@@ -45,7 +45,7 @@ ProjectDiscovery — nie ma go pod tą nazwą na serwerze.
 | `--follow-redirects` | podążaj za przekierowaniem (domyślnie nie) |
 | `--timeout S` | limit operacji sieciowej (domyślnie 5 s) |
 | `--download PLIK` | zapis ciała do pliku z paskiem postępu |
-| `--http2`, `--no-verify`, `--proxy URL` | HTTP/2, bez sprawdzania certyfikatu, pośrednik |
+| `--http2`, `--no-verify`, `--proxy URL` | HTTP/2, bez sprawdzania certyfikatu, proxy |
 | `-v` | także żądanie; ujawnia nagłówek `Authorization` |
 
 ## Przepisy

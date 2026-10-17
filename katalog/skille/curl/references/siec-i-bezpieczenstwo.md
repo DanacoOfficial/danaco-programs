@@ -3,20 +3,20 @@ skill: curl
 danaco-id: danaco-id-0261
 program: curl
 plik: references/siec-i-bezpieczenstwo.md
-temat: "Sieć curl na serwerze Danaco: pośrednik w run_program, porty, adresy niepubliczne, zapis plików, poświadczenia, TLS"
+temat: "Sieć curl na serwerze Danaco: proxy w run_program, porty, adresy niepubliczne, zapis plików, poświadczenia, TLS"
 ---
 
 # Sieć i bezpieczeństwo curl na serwerze Danaco
 
 ## Kiedy czytać ten plik
 
-Czytaj go, gdy `curl` w `run_program` nie łączy się z adresem, gdy trzeba ustalić, co przechodzi przez pośrednika sieci
+Czytaj go, gdy `curl` w `run_program` nie łączy się z adresem, gdy trzeba ustalić, co przechodzi przez proxy sieci
 Danaco, gdzie zapisywać pobrane pliki, jak przekazywać token bez ujawniania go w liście procesów albo gdy ktoś
 proponuje `-k` jako szybkie obejście błędu certyfikatu. Wnioski pochodzą z testów na serwerze z 1 października 2026.
 
 ## Spis treści
 
-1. Pośrednik sieci w run_program
+1. Proxy sieci w run_program
 2. Co przechodzi, a co jest odrzucane
 3. Zapis plików i katalog roboczy
 4. Poświadczenia
@@ -24,19 +24,19 @@ proponuje `-k` jako szybkie obejście błędu certyfikatu. Wnioski pochodzą z t
 6. Ciasteczka
 7. Typowe błędy sieciowe
 
-## 1. Pośrednik sieci w run_program
+## 1. Proxy sieci w run_program
 
 `run_program` uruchamia programy bez bezpośredniej sieci (piaskownica bez dzielenia sieci). Cały ruch HTTP(S) idzie
-przez pośrednika na `127.0.0.1:3128`, wystawionego przez zmienne środowiskowe `HTTP_PROXY`, `HTTPS_PROXY`,
+przez proxy na `127.0.0.1:3128`, wystawione przez zmienne środowiskowe `HTTP_PROXY`, `HTTPS_PROXY`,
 `http_proxy` i `https_proxy`. Zmienne ustawia `run_program` automatycznie, więc agent nie podaje ich ręcznie w
 `argumenty`. `curl` honoruje je natywnie, bez flagi `--proxy`.
 
-Pośrednik akceptuje `CONNECT` (HTTPS) i zwykłe żądania `http://`. Dwa testy:
+Proxy akceptuje `CONNECT` (HTTPS) i zwykłe żądania `http://`. Dwa testy:
 
-1. Z pośrednikiem (`HTTPS_PROXY=http://127.0.0.1:PORT`, pośrednik testowy imitujący mechanizm Danaco):
+1. Z proxy (`HTTPS_PROXY=http://127.0.0.1:PORT`, proxy testowe imitujące mechanizm Danaco):
    `curl -sS https://example.com` zwróciło kod 200 w 0,14 s, bez żadnej dodatkowej flagi.
-2. Bez pośrednika i bez sieci (piaskownica `bwrap --unshare-all`): `curl -sS https://example.com` zwróciło
-   `curl: (6) Could not resolve host: example.com`. Poza pośrednikiem DNS w ogóle nie działa, więc to jedyna droga do
+2. Bez proxy i bez sieci (piaskownica `bwrap --unshare-all`): `curl -sS https://example.com` zwróciło
+   `curl: (6) Could not resolve host: example.com`. Poza proxy DNS w ogóle nie działa, więc to jedyna droga do
    internetu.
 
 ## 2. Co przechodzi, a co jest odrzucane
@@ -73,7 +73,7 @@ testowy na `127.0.0.1` ze zmienną `NO_PROXY=127.0.0.1` (skrypt `scripts/serwer-
 ## 5. Weryfikacja TLS
 
 Opcja `-k` (`--insecure`) wyłącza weryfikację certyfikatu: żądanie przechodzi nawet przy nieważnym lub fałszywym
-certyfikacie, co otwiera drogę atakowi pośrednika (MITM). Używaj jej wyłącznie do świadomej diagnostyki własnej
+certyfikacie, co otwiera drogę atakowi typu man-in-the-middle (MITM). Używaj jej wyłącznie do świadomej diagnostyki własnej
 infrastruktury testowej ze znanym certyfikatem samopodpisanym, nigdy jako obejścia błędu `curl: (60) SSL certificate
 problem` na zasobie, którego tożsamości nie możesz zweryfikować. Właściwa naprawa to poprawny certyfikat albo
 zaufany urząd certyfikacji.
@@ -87,9 +87,9 @@ zaufany urząd certyfikacji.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `curl: (6) Could not resolve host` | brak pośrednika w sesji bez sieci | uruchom przez `run_program` albo ustaw zmienne pośrednika |
-| odmowa 403 od pośrednika | adres niepubliczny | zamierzona granica; użyj adresu publicznego |
-| połączenie odrzucone na porcie innym niż 80 i 443 | pośrednik przepuszcza tylko te porty | użyj HTTPS na porcie 443 |
+| `curl: (6) Could not resolve host` | brak proxy w sesji bez sieci | uruchom przez `run_program` albo ustaw zmienne proxy |
+| odmowa 403 od proxy | adres niepubliczny | zamierzona granica; użyj adresu publicznego |
+| połączenie odrzucone na porcie innym niż 80 i 443 | proxy przepuszcza tylko te porty | użyj HTTPS na porcie 443 |
 | `curl: (28) Operation timed out` | brak `--max-time` lub za mały limit | ustaw `--max-time` mniejszy niż limit zadania |
 | `curl: (60) SSL certificate problem` | zły lub samopodpisany certyfikat | napraw certyfikat; `-k` tylko do testu lokalnego |
 

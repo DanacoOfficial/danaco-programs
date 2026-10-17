@@ -98,7 +98,7 @@ Format schematu YAML: `references/schemat-yaml.md`. Uruchamianie, pamięć, puł
    ascending by ID”; naprawa: `osmium sort`.
 2. `--minzoom` musi być równy najniższemu `min_zoom` w schemacie. `planetiler` domyślnie deklaruje `minzoom=0`,
    więc archiwum bez tej opcji nie przejdzie `pmtiles verify`.
-3. Zawsze `--osm-path` razem z `--download=false`. Pobieranie przez Javę nie korzysta z pośrednika piaskownicy;
+3. Zawsze `--osm-path` razem z `--download=false`. Pobieranie przez Javę nie korzysta z proxy piaskownicy;
    ekstrakt pobierz `curl`.
 4. Uruchamiaj z katalogu projektu (powstaje `data/tmp`), nie z katalogu domowego.
 5. Najpierw zmniejsz dane `osmium extract` i `osmium tags-filter`, dopiero potem buduj kafelki.
@@ -205,7 +205,7 @@ test -s budynki.mbtiles && echo mbtiles-utworzone
 ### Przepis 8: pobieranie danych przez planetiler
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga sieci; klient HTTP Javy nie korzysta z pośrednika piaskownicy, więc ekstrakt pobiera się curl
+# powód: wymaga sieci; klient HTTP Javy nie korzysta z proxy piaskownicy, więc ekstrakt pobiera się curl
 planetiler generate-custom --schema=schemat-budynki.yml --area=monaco --output=monaco.pmtiles --download=true
 ```
 

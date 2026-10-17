@@ -60,7 +60,7 @@ DMARC.
 
 ## DNS-over-HTTPS w piaskownicy agenta
 
-Domyślnie `checkdmarc` wysyła surowe zapytania DNS na port 53. Pośrednik HTTP i HTTPS na portach 80 i 443,
+Domyślnie `checkdmarc` wysyła surowe zapytania DNS na port 53. Proxy HTTP i HTTPS na portach 80 i 443,
 przez który wychodzi sieć produkcyjnej piaskownicy agenta, tych zapytań nie przepuszcza. Rozwiązaniem jest
 serwer DNS podany jako adres URL DNS-over-HTTPS, który idzie zwykłym połączeniem HTTPS na porcie 443:
 

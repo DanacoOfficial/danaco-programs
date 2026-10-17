@@ -3,10 +3,10 @@ skill: mitmdump
 danaco-id: danaco-id-0071
 program: mitmdump
 plik: references/tryby-i-certyfikaty.md
-temat: "Tryby pośrednika (regular, reverse, upstream), zaufanie certyfikatowi CA po obu stronach, diagnoza braku ruchu"
+temat: "Tryby proxy (regular, reverse, upstream), zaufanie certyfikatowi CA po obu stronach, diagnoza braku ruchu"
 ---
 
-# Tryby pośrednika i certyfikaty
+# Tryby proxy i certyfikaty
 
 ## Kiedy czytać ten plik
 
@@ -50,16 +50,16 @@ podszyć się pod dowolną stronę wobec klienta, który mu ufa.
 
 | Tryb | Klient łączy się z | Kiedy |
 |---|---|---|
-| `regular` (domyślny) | pośrednikiem (`curl -x`, `HTTPS_PROXY`) | klient obsługuje ustawienie proxy |
+| `regular` (domyślny) | proxy (`curl -x`, `HTTPS_PROXY`) | klient obsługuje ustawienie proxy |
 | `reverse:https://cel:port` | `mitmdump` jak z serwerem | klient nie obsługuje proxy; zmiana adresu bazowego API |
-| `upstream:http://proxy:port` | pośrednikiem, który przekazuje do kolejnego proxy | łańcuch pośredników |
+| `upstream:http://proxy:port` | proxy, które przekazuje do kolejnego proxy | łańcuch proxy |
 | `socks5`, `transparent` | | przypadki specjalne; `transparent` wymaga reguł sieci systemu |
 
 W trybie `reverse` ten sam port przyjmuje HTTP i HTTPS (sprawdzone: oba dają 200). W aplikacji zmieniasz
 tylko adres bazowy API na adres `mitmdump`. Dla pracy dłuższej niż jednorazowa diagnoza pamiętaj, że
-pośrednik jest dodatkowym punktem awarii między klientem a serwerem.
+proxy jest dodatkowym punktem awarii między klientem a serwerem.
 
-## Dlaczego klient nie widzi ruchu przez pośrednika
+## Dlaczego klient nie widzi ruchu przez proxy
 
 1. Klient nie ma jawnie ustawionego `-x http://127.0.0.1:PORT`. Poza trybem `transparent` `mitmdump`
    nie przechwytuje automatycznie ruchu systemowego.
@@ -70,7 +70,7 @@ pośrednik jest dodatkowym punktem awarii między klientem a serwerem.
 ## Bezpieczna praca
 
 - Nasłuch tylko na `127.0.0.1` (`--listen-host 127.0.0.1`). Domyślnie `mitmdump` nasłuchuje na wszystkich
-  interfejsach, a otwarty pośrednik to furtka.
+  interfejsach, a otwarte proxy to furtka.
 - Ruch tylko własny i cele lokalne. Przechwytywanie cudzego ruchu bez zgody jest niedopuszczalne.
 - Każdy uruchomiony proces zatrzymaj po PID (`ss -ltnp | grep :PORT` wskaże proces).
 - Nie zostawiaj `mitmdump` uruchomionego na stałe.

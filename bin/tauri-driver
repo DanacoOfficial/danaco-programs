@@ -1,3 +1,3 @@
 #!/bin/sh
-# tauri-driver: WebDriver dla aplikacji Tauri (posrednik do WebKitWebDriver).
+# tauri-driver: WebDriver dla aplikacji Tauri (proxy do WebKitWebDriver).
 exec /danaco-nexus/danaco-programs/kod/cargo-narzedzia-p2a/program/bin/tauri-driver "$@"

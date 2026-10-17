@@ -30,7 +30,7 @@ biblioteki zapisują coś do katalogu domowego.
 ## 1. Warunki piaskownicy
 
 W piaskownicy zadania katalog domowy i zapis ograniczają się do katalogu roboczego zadania, `/danaco-nexus/danaco-programs` jest
-tylko do odczytu, a sieć działa wyłącznie przez pośrednika. Środowisko `python-nlp-pl` jest w tych warunkach
+tylko do odczytu, a sieć działa wyłącznie przez proxy. Środowisko `python-nlp-pl` jest w tych warunkach
 bezpieczne bez dodatkowych ustawień, z jednym wyjątkiem: Stanza wymaga `download_method=None`.
 
 ## 2. Wywołanie i zmienne środowiska

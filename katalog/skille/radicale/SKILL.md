@@ -169,7 +169,7 @@ bez `VTIMEZONE`), które wybredny klient może potem odrzucić.
 
 Przepisy uruchamiane wczytują skrypt `$SKILL_DIR/scripts/radicale-testowy.sh`. Zakłada on konta `jan`, `anna` i `ola` z
 hasłem `haslo123` (zmienna `RADICALE_HASLO`), uruchamia `radicale` na wolnym porcie powyżej 20000, ustawia zmienną
-`URL`, wyłącza pośrednika dla `127.0.0.1` i zatrzymuje serwer przy wyjściu. Zmienna `RADICALE_PRAWA=zespol` włącza
+`URL`, wyłącza proxy dla `127.0.0.1` i zatrzymuje serwer przy wyjściu. Zmienna `RADICALE_PRAWA=zespol` włącza
 reguły z `assets/prawa-zespol.ini`. Zdarzenia generuje `scripts/zdarzenie-ics.sh`.
 
 **Przepis 1. Wersja programu**

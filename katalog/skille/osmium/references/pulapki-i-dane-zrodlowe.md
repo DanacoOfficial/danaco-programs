@@ -19,7 +19,7 @@ ograniczonym wyjściem.
 - Wycinek województwa albo kraju z Geofabrik, na przykład `https://download.geofabrik.de/europe/monaco-latest.osm.pbf`.
 - Plik `.osm.pbf` całej Polski ma ponad 1,5 GB. Pobierz wycinek województwa albo przytnij `osmium extract -b`.
 - Przed pobraniem sprawdź rozmiar nagłówkiem: `curl -I ADRES`. Dopiero potem `curl -L -o plik.osm.pbf ADRES`.
-- W piaskownicy agenta sieć idzie przez pośrednika `127.0.0.1:3128`, tylko na porty 80 i 443. Zmienne
+- W piaskownicy agenta sieć idzie przez proxy `127.0.0.1:3128`, tylko na porty 80 i 443. Zmienne
   `http_proxy` i `https_proxy` honorują `curl` i `wget`.
 - Dane małe do prób można wytworzyć samodzielnie plikiem XML `.osm` (paczka zawiera `assets/maly.osm`).
 

@@ -56,7 +56,7 @@ plik 0600) sprawdza prawdziwe. `--max 500` (domyślnie) usuwa starsze wiadomośc
 | `DELETE /api/v1/messages` | czyszczenie między scenariuszami |
 
 Pole `Text` jest generowane z HTML, gdy wiadomość nie ma części `text/plain` — obecność części
-tekstowej i nagłówków sprawdzaj w `/raw`. Klient HTTP musi omijać pośrednika (`curl --noproxy '*'`).
+tekstowej i nagłówków sprawdzaj w `/raw`. Klient HTTP musi omijać proxy (`curl --noproxy '*'`).
 
 ## Przepisy
 
@@ -124,7 +124,7 @@ ustawić go jako `sendmail_path` w PHP albo program poczty w aplikacji.
 | wiadomości znikają po restarcie | brak `--database` | plik bazy w katalogu projektu |
 | najstarsze wiadomości zniknęły | `--max 500` | zwiększ przy testach masowych |
 | `Text` w API mimo braku części tekstowej | generowany z HTML | sprawdzaj `/raw` |
-| `curl` do API zwraca błąd pośrednika | zmienne proxy | `--noproxy '*'` |
+| `curl` do API zwraca błąd proxy | zmienne proxy | `--noproxy '*'` |
 | `mailpit --version` błąd | wersja to podpolecenie | `mailpit version --no-release-check` |
 
 ## Pliki paczki

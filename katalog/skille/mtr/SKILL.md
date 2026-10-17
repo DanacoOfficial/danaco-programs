@@ -91,7 +91,7 @@ strony (`ssh danaco-web mtr -r -w -c 50 -n ADRES_NEXUSA`).
 | raport trwa długo | odwrotne DNS | `-n` |
 | 100% strat w środku, 0% na końcu | router ogranicza ICMP | oceniaj cel |
 | `???` na końcu trasy | cel nie odpowiada na ICMP | `-T -P port` |
-| brak wyniku w `run_program` | ICMP nie przechodzi przez pośrednika | uruchom w sesji konta |
+| brak wyniku w `run_program` | ICMP nie przechodzi przez proxy | uruchom w sesji konta |
 
 ## Powiązane programy
 

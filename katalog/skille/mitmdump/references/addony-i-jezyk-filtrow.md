@@ -25,8 +25,8 @@ Addon to moduł Pythona z funkcjami o zastrzeżonych nazwach. `mitmdump` wywołu
 | `response(flow)` | odpowiedź odebrana od serwera, przed wysłaniem do klienta |
 | `error(flow)` | błąd połączenia, na przykład serwer nieosiągalny |
 | `load(loader)` | inicjalizacja addonu i rejestracja własnych opcji |
-| `running()` | pośrednik w pełni uruchomiony |
-| `done()` | zamknięcie pośrednika, sprzątanie zasobów addonu |
+| `running()` | proxy w pełni uruchomione |
+| `done()` | zamknięcie proxy, sprzątanie zasobów addonu |
 | `websocket_message(flow)` | wiadomość WebSocket; osobny hook, nie `request` ani `response` |
 
 Hooki `request`, `response` i `error` mogą być `async`. W hooku `request` przypisanie

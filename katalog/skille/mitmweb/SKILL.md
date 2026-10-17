@@ -1,6 +1,6 @@
 ---
 name: mitmweb
-description: "mitmweb 12.2.3 to pośrednik HTTP(S) z panelem w przeglądarce (domyślnie 127.0.0.1:8081, dostęp z tokenem): lista przepływów, podgląd, edycja i ponawianie żądań, eksport żądania jako curl, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: pokaż człowiekowi w przeglądarce, co aplikacja wysyła do API, zdiagnuj zapytania frontendu przez odwrotne proxy, uruchom interaktywny podgląd ruchu HTTP, udostępnij panel przez tunel SSH. Wyłącznie własny ruch i cele lokalne, proxy tylko na czas diagnozy. Praca w skrypcie bez człowieka to mitmdump, interfejs w terminalu to mitmproxy."
+description: "mitmweb 12.2.3 to proxy HTTP(S) z panelem w przeglądarce (domyślnie 127.0.0.1:8081, dostęp z tokenem): lista przepływów, podgląd, edycja i ponawianie żądań, eksport żądania jako curl, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: pokaż człowiekowi w przeglądarce, co aplikacja wysyła do API, zdiagnuj zapytania frontendu przez odwrotne proxy, uruchom interaktywny podgląd ruchu HTTP, udostępnij panel przez tunel SSH. Wyłącznie własny ruch i cele lokalne, proxy tylko na czas diagnozy. Praca w skrypcie bez człowieka to mitmdump, interfejs w terminalu to mitmproxy."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -13,12 +13,12 @@ metadata:
 
 # mitmweb
 
-Pośrednik HTTP(S) z panelem w przeglądarce dla człowieka; tematy szczegółowe w `references/`, skrypty prób w `scripts/`.
+Proxy HTTP(S) z panelem w przeglądarce dla człowieka; tematy szczegółowe w `references/`, skrypty prób w `scripts/`.
 
 ## 1. Do czego służy `mitmweb`
 
 `mitmweb` staje między klientem a serwerem. Klient łączy się z nim jako ze zwykłym proxy albo, w trybie
-odwrotnym, jak z serwerem. Pośrednik przekazuje ruch dalej, a przechwycone przepływy pokazuje w panelu
+odwrotnym, jak z serwerem. Proxy przekazuje ruch dalej, a przechwycone przepływy pokazuje w panelu
 otwieranym w przeglądarce. HTTPS odszyfrowuje, podając klientowi certyfikat wystawiony przez własne CA;
 działa to tylko wtedy, gdy klient temu CA ufa, co jest świadomą decyzją operatora.
 
@@ -34,7 +34,7 @@ Rodzina ma trzy polecenia i jeden silnik: `mitmweb` (panel w przeglądarce), `mi
 terminalu) i `mitmdump` (bez interfejsu, do skryptów i CI).
 
 Zakres: wyłącznie własny ruch i cele lokalne (`127.0.0.1`). Przechwytywanie cudzego ruchu bez zgody jest
-niedopuszczalne. Pośrednik uruchamiaj tylko na czas diagnozy.
+niedopuszczalne. Proxy uruchamiaj tylko na czas diagnozy.
 
 ## 2. Kiedy użyć `mitmweb`, a kiedy innego programu
 
@@ -87,16 +87,16 @@ wystawia panel na `127.0.0.1:8081` bez próby otwarcia przeglądarki na serwerze
 
 | Port | Opcja | Rola |
 |---|---|---|
-| port pośrednika | `--listen-port N` lub `-p N` | tu łączy się klient, którego ruch jest przechwytywany |
+| port proxy | `--listen-port N` lub `-p N` | tu łączy się klient, którego ruch jest przechwytywany |
 | port panelu | `--web-port N` | tu łączy się przeglądarka człowieka |
 
-Klient łączący się z portem panelu zamiast z portem pośrednika nie przejdzie przez pośrednika.
+Klient łączący się z portem panelu zamiast z portem proxy nie przejdzie przez proxy.
 
 ### Opcje istotne w praktyce
 
 | Opcja | Działanie |
 |---|---|
-| `--listen-host 127.0.0.1` | adres pośrednika; zawsze podawaj |
+| `--listen-host 127.0.0.1` | adres proxy; zawsze podawaj |
 | `--web-host 127.0.0.1` | adres panelu |
 | `--no-web-open-browser` | nie otwiera przeglądarki na serwerze |
 | `--mode reverse:URL` | odwrotne proxy do celu |
@@ -112,7 +112,7 @@ certyfikaty: `references/filtry-tryby-i-certyfikaty.md`.
 
 ## 5. Zasady bezpiecznej pracy
 
-1. Zawsze `--listen-host 127.0.0.1` i `--web-host 127.0.0.1`. Otwarty pośrednik albo otwarty panel to furtka.
+1. Zawsze `--listen-host 127.0.0.1` i `--web-host 127.0.0.1`. Otwarte proxy albo otwarty panel to furtka.
 2. Dostęp do panelu z zewnątrz serwera wyłącznie tunelem SSH.
 3. Panel ma token dostępu. Nie udostępniaj adresu z tokenem: kto go zna, widzi cały przechwycony ruch.
 4. Ruch tylko własny, cele lokalne.
@@ -123,12 +123,12 @@ certyfikaty: `references/filtry-tryby-i-certyfikaty.md`.
 
 ## 6. Dwa zaufania przy HTTPS (skrót)
 
-1. Klient wobec `mitmweb`: klient musi ufać CA pośrednika (`curl --cacert`). Bez tego `curl` kończy się
+1. Klient wobec `mitmweb`: klient musi ufać CA proxy (`curl --cacert`). Bez tego `curl` kończy się
    kodem 60.
-2. Pośrednik wobec celu: cel z certyfikatem samopodpisanym daje 502, dopóki nie wskażesz jego CA opcją
+2. Proxy wobec celu: cel z certyfikatem samopodpisanym daje 502, dopóki nie wskażesz jego CA opcją
    `--set ssl_verify_upstream_trusted_ca=cel.crt`.
 
-Aplikacje z przypinaniem certyfikatu odrzucą CA pośrednika niezależnie od konfiguracji.
+Aplikacje z przypinaniem certyfikatu odrzucą CA proxy niezależnie od konfiguracji.
 
 ## 7. Przepisy
 
@@ -177,7 +177,7 @@ kill $(cat mitmweb.pid)
 # oczekiwane: 127.0.0.1:10093
 ```
 
-### Przepis 5: ruch HTTPS przez pośrednika z panelem
+### Przepis 5: ruch HTTPS przez proxy z panelem
 
 ```bash przepis
 sh $SKILL_DIR/scripts/przygotuj-cel.sh 10095
@@ -204,7 +204,7 @@ kill $(cat mitmweb.pid) $(cat cel.pid)
 # oczekiwane: https=200
 ```
 
-W aplikacji zmieniasz tylko adres bazowy API na adres pośrednika, bez ustawiania proxy po stronie klienta.
+W aplikacji zmieniasz tylko adres bazowy API na adres proxy, bez ustawiania proxy po stronie klienta.
 
 ### Przepis 7: tunel SSH do panelu
 
@@ -221,11 +221,11 @@ Po otwarciu tunelu przeglądarka łączy się z `http://127.0.0.1:8081/` z token
 |---|---|---|
 | 403 przy otwarciu panelu | brak tokenu w adresie | adres z logu przy starcie |
 | panel niedostępny z innego komputera | nasłuch na `127.0.0.1` | tunel SSH |
-| pośrednik lub panel dostępny z sieci | brak `--listen-host` lub `--web-host` | zawsze podawaj adresy |
-| `curl` kod 60 | klient nie ufa CA pośrednika | `--cacert .../mitmproxy-ca-cert.pem` |
+| proxy lub panel dostępny z sieci | brak `--listen-host` lub `--web-host` | zawsze podawaj adresy |
+| `curl` kod 60 | klient nie ufa CA proxy | `--cacert .../mitmproxy-ca-cert.pem` |
 | klient dostaje 502 | certyfikat celu niezaufany | `ssl_verify_upstream_trusted_ca` |
 | `--ssl-insecure` na stałe | maskuje prawdziwe problemy | tylko cele testowe |
-| klient nie widzi pośrednika | klient łączy się z portem panelu | użyj portu `-p` |
+| klient nie widzi proxy | klient łączy się z portem panelu | użyj portu `-p` |
 | aplikacja odrzuca CA | przypinanie certyfikatu | nie do obejścia konfiguracją |
 | port zajęty | pozostały proces | `ss -ltnp`, zatrzymaj po PID |
 | `mitmweb --help` kończy się kodem 1 | zachowanie tej wersji | w skryptach `\|\| true`, treść pomocy jest pełna |
@@ -236,15 +236,15 @@ Po otwarciu tunelu przeglądarka łączy się z `http://127.0.0.1:8081/` z token
 ## 9. Weryfikacja wyniku
 
 1. `mitmweb --version` wypisuje wersję 12.2.3.
-2. Porty pośrednika i panelu otwarte: `ss -ltn | grep -E ':(PORT_POSREDNIKA|PORT_PANELU) '`.
+2. Porty proxy i panelu otwarte: `ss -ltn | grep -E ':(PORT_PROXY|PORT_PANELU) '`.
 3. Panel nasłuchuje na `127.0.0.1`, a nie na wszystkich interfejsach.
 4. Panel bez tokenu odpowiada 403.
-5. Klient przechodzi przez pośrednika: żądanie `curl -x` z `--cacert` zwraca oczekiwaną treść.
+5. Klient przechodzi przez proxy: żądanie `curl -x` z `--cacert` zwraca oczekiwaną treść.
 6. Po pracy: brak procesów na portach zadania.
 
 ## 10. Ustawianie zaufania CA w klientach
 
-Klient musi ufać CA pośrednika w swoim procesie. Sposób zależy od klienta:
+Klient musi ufać CA proxy w swoim procesie. Sposób zależy od klienta:
 
 | Klient | Jak ufać CA |
 |---|---|
@@ -259,7 +259,7 @@ Zasady:
 1. Ustawiaj zaufanie wyłącznie w procesie testowanym.
 2. Nie dodawaj CA do magazynu certyfikatów systemu.
 3. Po pracy usuń katalog `konf`, jeśli został utworzony w zadaniu.
-4. Błąd certyfikatu u klienta (`curl` kod 60) po starcie pośrednika oznacza brak zaufania do CA, a nie awarię.
+4. Błąd certyfikatu u klienta (`curl` kod 60) po starcie proxy oznacza brak zaufania do CA, a nie awarię.
 
 ## 11. Pomiary
 
@@ -267,7 +267,7 @@ Sprawdzone 02.10.2026 dla wspólnego silnika rodziny:
 
 | Element | Wynik |
 |---|---|
-| start pośrednika | około 0,9 s |
+| start proxy | około 0,9 s |
 | panel bez tokenu | 403 |
 | odwrotne proxy, HTTP i HTTPS na tym samym porcie | oba 200 |
 | `curl` bez zaufania CA | kod 60 |

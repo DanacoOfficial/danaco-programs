@@ -43,7 +43,7 @@ przechowuj je jak dane poufne (plik 0600) i usuń po analizie.
 | uzgodnienie z poprawnym hasłem | `101 Switching Protocols` |
 
 Przeglądarka z noVNC nie dołącza nagłówka `Authorization` do uzgodnienia WebSocket sama; ten tryb nadaje się dla
-klientów, które nagłówek ustawiają (skrypty), albo za pośrednikiem HTTP (Caddy), który dodaje uwierzytelnianie
+klientów, które nagłówek ustawiają (skrypty), albo za proxy HTTP (Caddy), które dodaje uwierzytelnianie
 przed websockify.
 
 ## Strona z --web nie jest chroniona domyślnie

@@ -2,7 +2,7 @@
 name: rust-analyzer
 description: "Serwer języka Rust (LSP) i analiza projektu z wiersza poleceń (rust-analyzer 1.98.1): diagnostyka całego crate'a bez edytora (diagnostics, kod 1 przy błędzie), indeks SCIP i LSIF dla wyszukiwarek kodu, statystyki analizy, drzewo składni i symbole pliku ze stdin, LSP na stdio dla edytora albo agenta. Używaj, gdy trzeba sprawdzić błędy typów w projekcie Rust szybciej niż pełną kompilacją, zbudować indeks kodu, podłączyć LSP albo gdy pada „rust-analyzer”, „diagnostyka Rusta bez edytora”, „indeks SCIP”. Uwaga: podpolecenia ssr, search i unresolved-references w tej wersji kończą się paniką."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (pośrednik rustup w bin/rust-analyzer); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (proxy rustup w bin/rust-analyzer); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0857
   program: rust-analyzer

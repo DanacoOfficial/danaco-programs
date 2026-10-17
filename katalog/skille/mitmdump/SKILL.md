@@ -1,6 +1,6 @@
 ---
 name: mitmdump
-description: "mitmdump (mitmproxy 12.2.3) to pośrednik HTTP(S) bez interfejsu do podglądu, nagrywania i modyfikacji własnego ruchu: zapis przepływów do pliku, odczyt z filtrem, odwrotne proxy, odtwarzanie nagrań jako atrapa serwera, podmiana odpowiedzi i nagłówków bez kodu (--map-local, --modify-headers), addony Pythona do awarii, opóźnień i maskowania sekretów, eksport HAR. Sięgaj po ten skill przy zleceniach: podejrzyj, co aplikacja wysyła do API, nagraj ruch do testów, atrapa API offline, zasymuluj błąd 503 lub wolną sieć, HAR dla klienta. Wyłącznie własny ruch i cele lokalne. Interfejs w terminalu to mitmproxy, panel w przeglądarce to mitmweb."
+description: "mitmdump (mitmproxy 12.2.3) to proxy HTTP(S) bez interfejsu do podglądu, nagrywania i modyfikacji własnego ruchu: zapis przepływów do pliku, odczyt z filtrem, odwrotne proxy, odtwarzanie nagrań jako atrapa serwera, podmiana odpowiedzi i nagłówków bez kodu (--map-local, --modify-headers), addony Pythona do awarii, opóźnień i maskowania sekretów, eksport HAR. Sięgaj po ten skill przy zleceniach: podejrzyj, co aplikacja wysyła do API, nagraj ruch do testów, atrapa API offline, zasymuluj błąd 503 lub wolną sieć, HAR dla klienta. Wyłącznie własny ruch i cele lokalne. Interfejs w terminalu to mitmproxy, panel w przeglądarce to mitmweb."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -13,7 +13,7 @@ metadata:
 
 # mitmdump
 
-Skill programu `mitmdump`: pośrednik HTTP(S) bez interfejsu, do automatyzacji. Ten plik jest rdzeniem i mapą
+Skill programu `mitmdump`: proxy HTTP(S) bez interfejsu, do automatyzacji. Ten plik jest rdzeniem i mapą
 paczki; szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w sekcji „Pliki paczki”.
 
 ## 1. Do czego służy `mitmdump`
@@ -75,8 +75,8 @@ Gdzie działa:
 
 ## 4. Zasady bezpiecznej pracy
 
-1. Zawsze `--listen-host 127.0.0.1`. Domyślnie `mitmdump` nasłuchuje na wszystkich interfejsach, a otwarty
-   pośrednik to furtka.
+1. Zawsze `--listen-host 127.0.0.1`. Domyślnie `mitmdump` nasłuchuje na wszystkich interfejsach, a otwarte
+   proxy to furtka.
 2. Ruch tylko własny, cele lokalne.
 3. Nagrania (`.flow`, HAR) zawierają tokeny, ciasteczka i dane osobowe. Przed przekazaniem zamaskuj je,
    trzymaj w katalogu zadania i usuń po pracy.
@@ -90,7 +90,7 @@ Gdzie działa:
 
 | Opcja | Działanie |
 |---|---|
-| `--listen-host 127.0.0.1`, `--listen-port N` | adres i port pośrednika |
+| `--listen-host 127.0.0.1`, `--listen-port N` | adres i port proxy |
 | `--mode reverse:https://127.0.0.1:P` | odwrotne proxy do celu |
 | `-w plik.flow` | zapis nagrania |
 | `-r plik.flow` | odczyt nagrania |
@@ -148,7 +148,7 @@ test -s nagranie.flow && echo nagranie-zapisane
 ```
 
 Skrypt `nagraj-przeplyw.sh` uruchamia cel HTTPS i `mitmdump` z zapisem `-w`, wykonuje jedno żądanie przez
-pośrednika (z `--cacert` do CA `mitmdump` i weryfikacją certyfikatu celu przez
+proxy (z `--cacert` do CA `mitmdump` i weryfikacją certyfikatu celu przez
 `ssl_verify_upstream_trusted_ca`) i zatrzymuje oba procesy.
 
 Bez `--cacert` `curl` kończy się kodem 60, a bez zaufania do certyfikatu celu klient dostaje 502.
@@ -272,7 +272,7 @@ HAR 1.2 otwiera się w DevTools (karta Network, import). Zamaskuj sekrety przed 
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| pośrednik dostępny z sieci | brak `--listen-host 127.0.0.1` | zawsze podawaj adres |
+| proxy dostępne z sieci | brak `--listen-host 127.0.0.1` | zawsze podawaj adres |
 | `curl` kod 60 | klient nie ufa CA `mitmdump` | `--cacert .../mitmproxy-ca-cert.pem` |
 | klient dostaje 502 | certyfikat celu niezaufany | `ssl_verify_upstream_trusted_ca` |
 | `--ssl-insecure` na stałe | maskuje prawdziwe problemy | tylko cele testowe |
@@ -299,7 +299,7 @@ HAR 1.2 otwiera się w DevTools (karta Network, import). Zamaskuj sekrety przed 
 ### Scenariusz A: co aplikacja wysyła do API
 
 1. Uruchom `mitmdump` w trybie odwrotnym albo zwykłym na `127.0.0.1` z `-w nagranie.flow`.
-2. Skieruj aplikację na pośrednika i zaufaj CA tylko w procesie klienta.
+2. Skieruj aplikację na proxy i zaufaj CA tylko w procesie klienta.
 3. Odczytaj: `mitmdump -nr nagranie.flow --set flow_detail=3`.
 4. Zatrzymaj proces, zamaskuj nagranie, usuń je po pracy.
 
@@ -307,7 +307,7 @@ HAR 1.2 otwiera się w DevTools (karta Network, import). Zamaskuj sekrety przed 
 
 1. Nagraj prawdziwy ruch (przepis 2).
 2. Uruchom `mitmdump -S nagranie.flow --server-replay-extra 404 --server-replay-reuse`.
-3. Skieruj testy na pośrednika. Brakujące nagrania pojawią się jako 404.
+3. Skieruj testy na proxy. Brakujące nagrania pojawią się jako 404.
 
 ### Scenariusz C: odporność klienta na błędy
 
@@ -346,12 +346,12 @@ Po pracy:
 
 | Pojęcie | Znaczenie |
 |---|---|
-| przepływ (flow) | para żądanie i odpowiedź zapisana przez pośrednika |
+| przepływ (flow) | para żądanie i odpowiedź zapisana przez proxy |
 | `.flow` | plik nagrania przepływów, format binarny |
 | HAR | format zapisu sesji HTTP czytany przez przeglądarki |
-| CA | urząd certyfikacji; tu własne CA pośrednika |
+| CA | urząd certyfikacji; tu własne CA proxy |
 | pinning | przypinanie certyfikatu, odrzucanie obcego CA |
-| tryb odwrotny | pośrednik udaje serwer docelowy |
+| tryb odwrotny | proxy udaje serwer docelowy |
 | server replay | odtwarzanie nagranych odpowiedzi jako atrapa |
 | client replay | ponowne wysłanie nagranych żądań |
 | addon | moduł Pythona z hookami `request`, `response` i innymi |
@@ -462,7 +462,7 @@ Sprawdzone 02.10.2026:
 |---|---|
 | `scripts/nagraj-przeplyw.sh` | gdy potrzebujesz jednego nagranego przepływu HTTPS do próby (przepisy 2, 3, 5 i 8) |
 | `references/addony-i-jezyk-filtrow.md` | gdy trzeba napisać addon, złożyć filtr przepływów albo wyeksportować nagranie do tekstu |
-| `references/tryby-i-certyfikaty.md` | gdy klient nie przechodzi przez pośrednika, kończy się błędem certyfikatu albo trzeba wybrać tryb |
+| `references/tryby-i-certyfikaty.md` | gdy klient nie przechodzi przez proxy, kończy się błędem certyfikatu albo trzeba wybrać tryb |
 | `scripts/przygotuj-cel.sh` | gdy potrzebujesz lokalnego celu HTTPS z certyfikatem samopodpisanym do próby |
 | `scripts/cel-https.py` | gdy `przygotuj-cel.sh` ma uruchomić serwer celu (wywołuje go automatycznie) |
 | `scripts/czekaj-na-port.sh` | gdy po starcie procesu w tle trzeba poczekać na otwarcie portu |

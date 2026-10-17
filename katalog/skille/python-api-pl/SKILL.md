@@ -183,9 +183,9 @@ print(odpowiedz.json()["rates"][0]["mid"])
 ## 8. Sieć
 
 Większość zadań tej paczki wymaga sieci. W środowisku produkcyjnym agenta ruch HTTP(S) idzie
-przez pośrednika; publiczne adresy HTTPS usług rządowych (`api.nbp.pl`, `wl-api.mf.gov.pl`,
+przez proxy; publiczne adresy HTTPS usług rządowych (`api.nbp.pl`, `wl-api.mf.gov.pl`,
 `wyszukiwarkaregon.stat.gov.pl`) są zgodne z regułami piaskownicy. Gdy zapytanie nie przechodzi,
-pierwszym krokiem diagnostycznym jest sprawdzenie, czy pośrednik przepuszcza ruch do danej
+pierwszym krokiem diagnostycznym jest sprawdzenie, czy proxy przepuszcza ruch do danej
 domeny. Zapytania do usług rządowych zamykają się zwykle w ułamku sekundy do ok. sekundy.
 
 ## 9. Przepisy
@@ -351,7 +351,7 @@ przepisów), kolejność zapytań i obsługa środowisk: `references/kontrahent-
 | `raport` GUS zwraca błąd | podano NIP zamiast REGON | najpierw wyszukaj po NIP, odczytaj REGON |
 | Błąd `WL-111` białej listy | nieprawidłowy numer rachunku | numer z faktury, z poprawną sumą kontrolną |
 | Klucz w kodzie albo w logu | zła obsługa sekretów | zmienne środowiska, pliki 0600 |
-| Odmowa połączenia z usługą | pośrednik nie przepuszcza domeny | sprawdź regułę dla domeny |
+| Odmowa połączenia z usługą | proxy nie przepuszcza domeny | sprawdź regułę dla domeny |
 | Różnice zachowania SOAP po zmianie wersji | wrażliwość `zeep` na WSDL | zapisz i przypnij wersje |
 
 ## 14. Weryfikacja wyniku

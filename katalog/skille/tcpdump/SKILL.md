@@ -52,7 +52,7 @@ w plikach tematycznych wymienionych w sekcji „Pliki paczki”.
 | zdarzenia jądra (connect, retransmisje) bez pakietów | `bpftrace`, `ss -ti` | gdy potrzebne są same pakiety |
 
 Ruch TLS (HTTPS, IMAPS, SSH) jest szyfrowany: `tcpdump` pokaże adresy, porty, flagi i rozmiary, ale nie
-treść. Do treści potrzebny jest dziennik aplikacji albo pośrednik HTTP.
+treść. Do treści potrzebny jest dziennik aplikacji albo proxy HTTP.
 
 ## 3. Uprawnienia: co działa bez roota (sprawdzone 09.10.2026)
 

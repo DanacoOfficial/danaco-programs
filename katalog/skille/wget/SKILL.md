@@ -45,7 +45,7 @@ GNU Wget 1.25.0 pobiera pliki i całe drzewa stron. Komunikaty są po polsku (`L
 - **`-m` bez `-np`, `-l` i `--wait`** potrafi pobrać pół serwisu i obciążyć cudzy serwer.
 - **`-O` z wieloma adresami** skleja wszystko w jeden plik.
 - **Weryfikuj pobrane wydania** sumą od wydawcy: `sha256sum -c --ignore-missing SHA256SUMS`.
-- W piaskownicy agenta Nexusa sieć idzie przez pośrednika HTTP(S) — FTP tam nie działa.
+- W piaskownicy agenta Nexusa sieć idzie przez proxy HTTP(S) — FTP tam nie działa.
 
 ## Przepisy
 

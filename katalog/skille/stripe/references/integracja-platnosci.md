@@ -97,7 +97,7 @@ przyszła data i CVC. BLIK i Przelewy24 mają w trybie testowym własne ekrany a
 1. `stripe logs tail --filter-status-code-type 4XX` — czy żądania aplikacji do API się udają.
 2. Okno `stripe listen` — czy zdarzenie powstało i jaki kod HTTP zwrócił odbiornik.
 3. 400 z odbiornika: sekret z innej sesji lub endpointu, treść zmieniona przed weryfikacją
-   (parser JSON, pośrednik, kodowanie), zegar serwera przesunięty o ponad 5 minut.
+   (parser JSON, proxy, kodowanie), zegar serwera przesunięty o ponad 5 minut.
 4. 404/405: zła ścieżka `--forward-to`, wymagany końcowy `/`, ochrona CSRF (w Django
    `@csrf_exempt` tylko dla widoku webhooka).
 5. Dochodzi, ale nic się nie dzieje: odbiornik nie obsługuje typu zdarzenia albo `listen` nie ma

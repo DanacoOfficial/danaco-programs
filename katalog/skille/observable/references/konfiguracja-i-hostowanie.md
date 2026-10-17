@@ -53,7 +53,7 @@ więc kolejne budowy tych samych importów są szybsze.
 
 Program działa bez `npm install` w projekcie: nakładka `observable` wskazuje środowisko
 `/danaco-nexus/danaco-programs/web/observable-framework/srodowisko` (Framework 1.13.4). Na serwerze sieć jest dostępna wyłącznie
-przez pośrednika na portach 80 i 443, więc w piaskownicy agenta ustaw zmienne `HTTPS_PROXY` i `HTTP_PROXY`, jeśli
+przez proxy na portach 80 i 443, więc w piaskownicy agenta ustaw zmienne `HTTPS_PROXY` i `HTTP_PROXY`, jeśli
 sesja ich nie ma.
 
 ## 3. Podgląd na żywo

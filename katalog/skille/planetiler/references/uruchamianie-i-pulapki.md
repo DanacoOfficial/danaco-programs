@@ -12,7 +12,7 @@ temat: "Uruchamianie planetiler: pamięć, wątki, katalog tymczasowy, pobierani
 
 Czytaj go przed pierwszym uruchomieniem na większym pliku, gdy `planetiler` przerywa z błędem, gdy
 `pmtiles verify` zgłasza niespójność, gdy trzeba ustawić pamięć i wątki albo gdy źródło danych trzeba
-pobrać w piaskownicy z pośrednikiem.
+pobrać w piaskownicy z proxy.
 
 ## Jak działa wrapper
 
@@ -77,12 +77,12 @@ Naprawa: `osmium sort wejscie.osm.pbf -o posortowany.osm.pbf`.
 
 ## Pobieranie danych w piaskownicy
 
-- Klient HTTP Javy nie czyta automatycznie zmiennych `http_proxy` i `https_proxy`, a pośrednik piaskownicy to
+- Klient HTTP Javy nie czyta automatycznie zmiennych `http_proxy` i `https_proxy`, a proxy piaskownicy to
   `127.0.0.1:3128` na portach 80 i 443.
 - Zalecany sposób: pobierz ekstrakt samodzielnie przez `curl -L -o plik.osm.pbf ADRES` (rozmiar wcześniej
   sprawdź `curl -I`), a do `planetiler` podaj `--osm-path=plik.osm.pbf --download=false`.
 - Profil OpenMapTiles bez `--download=false` próbuje pobrać dodatkowe źródła.
-- Jawne właściwości JVM dla pośrednika (`-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=3128` w
+- Jawne właściwości JVM dla proxy (`-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=3128` w
   `PLANETILER_JAVA_OPTS`) nie były sprawdzone.
 
 ## Wydajność

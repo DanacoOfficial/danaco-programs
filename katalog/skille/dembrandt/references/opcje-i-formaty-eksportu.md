@@ -111,9 +111,9 @@ strony programami `pa11y` czy `axe`: liczy pary kolorów z wykrytej palety.
 
 ## 7. Piaskownica agenta
 
-Cel ekstrakcji to zwykle publiczny adres, a w piaskownicy sieć jest wyłącznie przez pośrednika na portach 80 i 443.
+Cel ekstrakcji to zwykle publiczny adres, a w piaskownicy sieć jest wyłącznie przez proxy na portach 80 i 443.
 Sprawdź, czy `dembrandt` honoruje zmienne `HTTPS_PROXY` i `HTTP_PROXY`, albo użyj zewnętrznej instancji Chromium z
-flagą `--proxy-server`. Strony lokalne (`127.0.0.1`) nie wymagają pośrednika. Zawsze dodawaj `--no-sandbox`: Chromium
+flagą `--proxy-server`. Strony lokalne (`127.0.0.1`) nie wymagają proxy. Zawsze dodawaj `--no-sandbox`: Chromium
 bez piaskownicy jądra w kontenerach inaczej odmawia startu. Limit zadania w `run_program` to 600 s; `--crawl` i
 `--sitemap` ogranicz liczbą podstron.
 

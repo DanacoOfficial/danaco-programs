@@ -80,7 +80,7 @@ RDP_HASLO=x bash "$SKILL_DIR/scripts/rdp-logowanie.sh" "127.0.0.1:$(cat e.port)"
 ```
 
 Kod 133 (`ERRCONNECT_SECURITY_NEGO_CONNECT_FAILED`) znaczy, że TCP się połączyło, ale uzgodnienie
-zabezpieczeń nie wyszło: pod portem działa inna usługa, pośrednik przecina ruch albo serwer wymaga
+zabezpieczeń nie wyszło: pod portem działa inna usługa, proxy przecina ruch albo serwer wymaga
 innego trybu (`/sec:tls`, `/sec:rdp`). Tę samą diagnozę daje RD Gateway, który nie przepuszcza RDP.
 
 ### Pełna sesja wymaga ekranu

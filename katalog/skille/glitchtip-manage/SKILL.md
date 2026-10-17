@@ -109,7 +109,7 @@ Bez pracownika `runworker` serwer WWW przyjmuje zdarzenia (HTTP 200), ale zgłos
 | błędy cache bez Valkey | brak tabeli cache | `createcachetable` |
 | `ALLOWED_HOSTS is the wildcard default` | brak zmiennej | `ALLOWED_HOSTS=domena,127.0.0.1` |
 | `--version` pokazuje 6.0.8 | to wersja Django | wersja GlitchTip z wydania wzorcowego (6.2.6) |
-| SDK nie dociera do lokalnej instancji | pośrednik HTTP w zmiennych środowiska | `NO_PROXY` dla adresu instancji |
+| SDK nie dociera do lokalnej instancji | proxy HTTP w zmiennych środowiska | `NO_PROXY` dla adresu instancji |
 | DSN z adresem 127.0.0.1 w produkcji | zły `GLITCHTIP_DOMAIN` | publiczny adres przed `utworz-projekt.py` |
 
 ## Pliki paczki

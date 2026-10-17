@@ -10,7 +10,7 @@ temat: "Konwencje budowy w piaskownicy"
 
 Kiedy czytać ten plik: budujesz stronę, scenę 3D albo film, rysujesz w Penpocie, zlecasz render finalny albo arkusz pokazuje nie to,
 co zapisałeś. Polecenia, limity i pułapki: skill maszyny `vm-design-studio`. Tu są konwencje, których usługa podglądu
-i pośrednik wymagają od pracy w `/praca`.
+i broker wymagają od pracy w `/praca`.
 
 ## Zadanie sesji
 

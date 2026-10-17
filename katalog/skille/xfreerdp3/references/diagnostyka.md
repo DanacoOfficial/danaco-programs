@@ -31,7 +31,7 @@ Odczytuj wtedy wiersze `ERRCONNECT_…` i `freerdp_…` z dziennika (`/log-level
 
 1. Nazwa i port: `getent hosts serwer`, `nc -vz -w3 serwer 3389` (albo `+auth-only /timeout:3000`) —
    kod 141 kończy diagnozę na sieci.
-2. Usługa pod portem: kod 133 — pod portem nie ma RDP, pośrednik przecina ruch albo serwer chce
+2. Usługa pod portem: kod 133 — pod portem nie ma RDP, proxy przecina ruch albo serwer chce
    `/sec:tls`; spróbuj `/sec:tls`, potem `/sec:rdp`.
 3. Certyfikat: zmieniony odcisk przy `/cert:tofu` zatrzymuje połączenie — upewnij się u klienta, że
    serwer zmienił certyfikat, zanim usuniesz zapisany wpis w `~/.config/freerdp`.
@@ -41,7 +41,7 @@ Odczytuj wtedy wiersze `ERRCONNECT_…` i `freerdp_…` z dziennika (`/log-level
 ## Tunel do serwera w sieci klienta
 
 ```bash
-ssh -N -L 13389:serwer-rdp.lan:3389 posrednik-klienta & TUNEL=$!
+ssh -N -L 13389:serwer-rdp.lan:3389 bastion-klienta & TUNEL=$!
 RDP_HASLO_PLIK=haslo.txt bash "$SKILL_DIR/scripts/rdp-logowanie.sh" 127.0.0.1:13389 jan FIRMA
 kill "$TUNEL"
 ```

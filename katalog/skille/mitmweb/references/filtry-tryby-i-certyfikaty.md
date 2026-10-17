@@ -3,7 +3,7 @@ skill: mitmweb
 danaco-id: danaco-id-0073
 program: mitmweb
 plik: references/filtry-tryby-i-certyfikaty.md
-temat: "Język filtrów, tryby pośrednika, zaufanie certyfikatowi CA po obu stronach, diagnoza braku ruchu"
+temat: "Język filtrów, tryby proxy, zaufanie certyfikatowi CA po obu stronach, diagnoza braku ruchu"
 ---
 
 # Filtry, tryby i certyfikaty
@@ -11,7 +11,7 @@ temat: "Język filtrów, tryby pośrednika, zaufanie certyfikatowi CA po obu str
 ## Kiedy czytać ten plik
 
 Czytaj go, gdy w panelu `mitmweb` trzeba wybrać przepływy filtrem, gdy klient nie przechodzi przez
-pośrednika albo kończy się błędem certyfikatu (kod 60 w `curl`, odpowiedź 502), gdy wybierasz tryb `regular`
+proxy albo kończy się błędem certyfikatu (kod 60 w `curl`, odpowiedź 502), gdy wybierasz tryb `regular`
 albo `reverse` oraz gdy trzeba zdecydować, komu i jak ufać przy HTTPS.
 
 ## Język filtrów
@@ -45,18 +45,18 @@ w tej wersji.
 
 Sprawdzone na lokalnym celu z certyfikatem samopodpisanym:
 
-1. **Klient wobec `mitmweb`.** Pośrednik podaje klientowi certyfikat wystawiony przez własne CA, więc klient
+1. **Klient wobec `mitmweb`.** Proxy podaje klientowi certyfikat wystawiony przez własne CA, więc klient
    musi temu CA ufać.
    - `curl --cacert $K/mitmproxy-ca-cert.pem`,
    - Python: zmienne `REQUESTS_CA_BUNDLE` lub `SSL_CERT_FILE`,
    - Node: `NODE_EXTRA_CA_CERTS`.
    Bez zaufania `curl` kończy się kodem 60.
-2. **Pośrednik wobec celu.** Cel z certyfikatem samopodpisanym daje `Certificate verify failed: self-signed
+2. **Proxy wobec celu.** Cel z certyfikatem samopodpisanym daje `Certificate verify failed: self-signed
    certificate`, a klient dostaje 502. Poprawne rozwiązanie: wskaż CA celu opcją
    `--set ssl_verify_upstream_trusted_ca=cel.crt`. Opcja `--ssl-insecure` wyłącza weryfikację i jest
    dopuszczalna tylko dla własnych celów testowych.
 
-Aplikacje z przypinaniem certyfikatu (pinning) odrzucą CA pośrednika niezależnie od zaufania systemowego.
+Aplikacje z przypinaniem certyfikatu (pinning) odrzucą CA proxy niezależnie od zaufania systemowego.
 
 ## Katalog CA
 
@@ -72,21 +72,21 @@ Aplikacje z przypinaniem certyfikatu (pinning) odrzucą CA pośrednika niezależ
 
 | Tryb | Klient łączy się z | Kiedy |
 |---|---|---|
-| `regular` (domyślny) | pośrednikiem (`curl -x`, `HTTPS_PROXY`) | klient obsługuje ustawienie proxy |
+| `regular` (domyślny) | proxy (`curl -x`, `HTTPS_PROXY`) | klient obsługuje ustawienie proxy |
 | `reverse:https://cel:port` | `mitmweb` jak z serwerem | klient nie obsługuje proxy; zmiana adresu bazowego API |
-| `upstream:http://proxy:port` | pośrednikiem, który przekazuje do kolejnego proxy | łańcuch pośredników |
+| `upstream:http://proxy:port` | proxy, które przekazuje do kolejnego proxy | łańcuch proxy |
 | `socks5`, `transparent` | | przypadki specjalne; `transparent` wymaga reguł sieci systemu |
 
 W trybie `reverse` ten sam port przyjmuje HTTP i HTTPS (sprawdzone: oba dają 200). Diagnoza zapytań
 frontendu przez odwrotne proxy jest głównym zastosowaniem `mitmweb` z panelem.
 
-## Dlaczego klient nie widzi ruchu przez pośrednika
+## Dlaczego klient nie widzi ruchu przez proxy
 
 1. Klient nie ma jawnie ustawionego `-x http://127.0.0.1:PORT`.
 2. Port nasłuchu jest zajęty: `ss -ltn | grep PORT`.
 3. Klient odrzuca połączenie z powodu niezaufanego CA.
 4. Aplikacja używa przypinania certyfikatu.
-5. Klient łączy się z portem panelu zamiast z portem pośrednika.
+5. Klient łączy się z portem panelu zamiast z portem proxy.
 
 ---
 

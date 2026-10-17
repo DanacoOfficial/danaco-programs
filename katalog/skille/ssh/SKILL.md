@@ -28,7 +28,7 @@ i `ansible`, więc opcje i diagnoza z tego pliku dotyczą ich wszystkich.
 | serwer do prób | `scripts/sshd-proba.sh start` — jednorazowy `sshd` bez roota na 127.0.0.1 z aliasem `proba` |
 
 Łącz się aliasem, nie adresem: użytkownik, klucz i skok są w jednym miejscu, a `ssh -G alias`
-pokazuje, co SSH naprawdę zrobi. W piaskownicy klientów Nexusa sieć wychodzi tylko przez pośrednika
+pokazuje, co SSH naprawdę zrobi. W piaskownicy klientów Nexusa sieć wychodzi tylko przez proxy
 na portach 80 i 443 — `references/piaskownica-nexusa.md`.
 
 Kiedy co innego: synchronizacja katalogów — `rsync -e ssh`; tunel, który ma sam wracać po
@@ -161,7 +161,7 @@ sekwencyjnie, z przerwaniem na pierwszym błędzie.
 - `references/serwery-danaco.md` — sięgaj przy pracy na serwerach Danaco: aliasy, komputer
   właściciela, weryfikacja odcisku klucza hosta, klucze ed25519, podpis pliku `ssh-keygen -Y`.
 - `references/piaskownica-nexusa.md` — sięgaj, gdy SSH ma działać z piaskownicy klienta Nexusa
-  (pośrednik tylko 80 i 443, SSH przez port 443).
+  (proxy tylko 80 i 443, SSH przez port 443).
 
 ---
 

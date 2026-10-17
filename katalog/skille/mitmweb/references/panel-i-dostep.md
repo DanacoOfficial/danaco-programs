@@ -19,7 +19,7 @@ Czytaj go, gdy uruchamiasz `mitmweb` dla człowieka, który ma oglądać ruch w 
 
 | Port | Opcja | Rola |
 |---|---|---|
-| port pośrednika | `--listen-port N` lub `-p N` | tu łączy się klient, którego ruch jest przechwytywany |
+| port proxy | `--listen-port N` lub `-p N` | tu łączy się klient, którego ruch jest przechwytywany |
 | port panelu | `--web-port N` | tu łączy się przeglądarka człowieka |
 
 Domyślnie panel działa na `127.0.0.1:8081`. Wywołanie z rejestru:
@@ -79,7 +79,7 @@ To narzędzie do pokazania ruchu człowiekowi. W skryptach i CI użyj `mitmdump`
 | panel niedostępny z innego komputera | nasłuch na `127.0.0.1` | tunel SSH |
 | próba otwarcia przeglądarki kończy się błędem | brak przeglądarki na serwerze | `--no-web-open-browser` |
 | port zajęty | pozostały proces | `ss -ltnp`, zatrzymaj po PID |
-| klient nie widzi pośrednika | klient łączy się z portem panelu zamiast pośrednika | użyj portu `-p` |
+| klient nie widzi proxy | klient łączy się z portem panelu zamiast proxy | użyj portu `-p` |
 
 ---
 

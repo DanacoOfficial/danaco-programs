@@ -81,9 +81,9 @@ with httpx.stream("GET", adres, timeout=60, follow_redirects=True) as odp:
 
 `odp.content` wczytuje całe ciało do pamięci — przy plikach liczonych w setkach MB używaj `stream`.
 
-## Pośrednik, certyfikaty, logowanie
+## Proxy, certyfikaty, logowanie
 
-- `proxy="http://pośrednik:3128"` w kliencie albo zmienne `HTTPS_PROXY`, `NO_PROXY` (czytane domyślnie,
+- `proxy="http://proxy:3128"` w kliencie albo zmienne `HTTPS_PROXY`, `NO_PROXY` (czytane domyślnie,
   `trust_env=False` je wyłącza).
 - `verify="/ścieżka/ca.pem"` dla własnego urzędu certyfikacji; `verify=False` tylko na próbę.
 - `auth=("jan", haslo)` — Basic; `httpx.DigestAuth(...)` — Digest; token: nagłówek `Authorization: Bearer …`

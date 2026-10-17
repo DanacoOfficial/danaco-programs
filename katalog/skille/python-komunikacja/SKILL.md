@@ -107,7 +107,7 @@ PY
 | godzina zdarzenia przesunięta po zmianie czasu | zapis w UTC albo bez strefy | `ZoneInfo("Europe/Warsaw")`, `add_missing_timezones()` |
 | widać jedno zdarzenie zamiast serii | `walk("VEVENT")` | `recurring_ical_events.of(…).between(…)` |
 | `DeprecationWarning: The 'name' attribute` | stare API caldav | `get_display_name()` |
-| połączenie z lokalnym serwerem przez pośrednika | zmienne proxy | `NO_PROXY='*'` dla adresów 127.0.0.1 |
+| połączenie z lokalnym serwerem przez proxy | zmienne proxy | `NO_PROXY='*'` dla adresów 127.0.0.1 |
 | wiadomości IMAP oznaczone jako przeczytane | `select_folder` bez `readonly` | `readonly=True` przy odczycie |
 
 ## Pliki paczki

@@ -2,7 +2,7 @@
 name: rustdoc
 description: "Generuje dokumentację HTML z komentarzy /// i //! oraz uruchamia przykłady z dokumentacji jako testy (rustdoc 1.98.1). Używaj, gdy trzeba zbudować dokumentację pojedynczego pliku lub crate'a bez cargo, sprawdzić, czy przykłady w komentarzach się kompilują i przechodzą, dołączyć elementy prywatne do dokumentacji wewnętrznej albo zdiagnozować błąd E0463 w doctestach — także przy „wygeneruj dokumentację API Rusta” i „doctesty nie przechodzą”. W projekcie cargo to samo robią cargo doc i cargo test --doc."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (pośrednik rustup w bin/rustdoc); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (proxy rustup w bin/rustdoc); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0861
   program: rustdoc

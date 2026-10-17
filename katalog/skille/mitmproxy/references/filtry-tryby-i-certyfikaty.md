@@ -3,7 +3,7 @@ skill: mitmproxy
 danaco-id: danaco-id-0072
 program: mitmproxy
 plik: references/filtry-tryby-i-certyfikaty.md
-temat: "Język filtrów, tryby pośrednika, zaufanie certyfikatowi CA po obu stronach, diagnoza braku ruchu"
+temat: "Język filtrów, tryby proxy, zaufanie certyfikatowi CA po obu stronach, diagnoza braku ruchu"
 ---
 
 # Filtry, tryby i certyfikaty
@@ -11,7 +11,7 @@ temat: "Język filtrów, tryby pośrednika, zaufanie certyfikatowi CA po obu str
 ## Kiedy czytać ten plik
 
 Czytaj go, gdy w interfejsie `mitmproxy` albo w wierszu poleceń trzeba wybrać przepływy filtrem, gdy
-klient nie przechodzi przez pośrednika albo kończy się błędem certyfikatu (kod 60 w `curl`, odpowiedź 502),
+klient nie przechodzi przez proxy albo kończy się błędem certyfikatu (kod 60 w `curl`, odpowiedź 502),
 gdy wybierasz tryb `regular` albo `reverse` oraz gdy trzeba zdecydować, komu i jak ufać przy HTTPS.
 
 ## Język filtrów
@@ -45,18 +45,18 @@ pozycyjny. Flagi `--filter` i `--view-filter` nie istnieją w tej wersji, mimo p
 
 Sprawdzone na lokalnym celu z certyfikatem samopodpisanym:
 
-1. **Klient wobec `mitmproxy`.** Pośrednik podaje klientowi certyfikat wystawiony przez własne CA, więc klient
+1. **Klient wobec `mitmproxy`.** Proxy podaje klientowi certyfikat wystawiony przez własne CA, więc klient
    musi temu CA ufać.
    - `curl --cacert $K/mitmproxy-ca-cert.pem`,
    - Python: zmienne `REQUESTS_CA_BUNDLE` lub `SSL_CERT_FILE`,
    - Node: `NODE_EXTRA_CA_CERTS`.
    Bez zaufania `curl` kończy się kodem 60. To zachowanie poprawne: tak wygląda wykrycie podsłuchu.
-2. **Pośrednik wobec celu.** Cel z certyfikatem samopodpisanym daje `Certificate verify failed: self-signed
+2. **Proxy wobec celu.** Cel z certyfikatem samopodpisanym daje `Certificate verify failed: self-signed
    certificate`, a klient dostaje 502. Poprawne rozwiązanie: wskaż CA celu opcją
    `--set ssl_verify_upstream_trusted_ca=cel.crt`. Opcja `--ssl-insecure` wyłącza weryfikację i jest
    dopuszczalna tylko dla własnych celów testowych.
 
-Aplikacje z przypinaniem certyfikatu (pinning) odrzucą CA pośrednika niezależnie od zaufania systemowego.
+Aplikacje z przypinaniem certyfikatu (pinning) odrzucą CA proxy niezależnie od zaufania systemowego.
 To nie jest błąd konfiguracji.
 
 ## Katalog CA
@@ -77,17 +77,17 @@ zaufanego w systemie.
 
 | Tryb | Klient łączy się z | Kiedy |
 |---|---|---|
-| `regular` (domyślny) | pośrednikiem (`curl -x`, `HTTPS_PROXY`) | klient obsługuje ustawienie proxy |
+| `regular` (domyślny) | proxy (`curl -x`, `HTTPS_PROXY`) | klient obsługuje ustawienie proxy |
 | `reverse:https://cel:port` | `mitmproxy` jak z serwerem | klient nie obsługuje proxy; zmiana adresu bazowego API |
-| `upstream:http://proxy:port` | pośrednikiem, który przekazuje do kolejnego proxy | łańcuch pośredników |
+| `upstream:http://proxy:port` | proxy, które przekazuje do kolejnego proxy | łańcuch proxy |
 | `socks5`, `transparent` | | przypadki specjalne; `transparent` wymaga reguł sieci systemu |
 
 W trybie `reverse` ten sam port przyjmuje HTTP i HTTPS (sprawdzone: oba dają 200). Przykład z rejestru:
 `mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm`.
 
-## Dlaczego klient nie widzi ruchu przez pośrednika
+## Dlaczego klient nie widzi ruchu przez proxy
 
-1. Klient nie ma jawnie ustawionego `-x http://127.0.0.1:PORT`. Poza trybem `transparent` pośrednik nie
+1. Klient nie ma jawnie ustawionego `-x http://127.0.0.1:PORT`. Poza trybem `transparent` proxy nie
    przechwytuje ruchu systemowego.
 2. Port nasłuchu jest zajęty. Sprawdź przed startem: `ss -ltn | grep PORT`.
 3. Klient odrzuca połączenie z powodu niezaufanego CA, zamiast pokazać „brak ruchu”. Sprawdź kod 60.
