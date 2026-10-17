@@ -11,9 +11,9 @@ Konto `admin` przez `sudo`, kontrola dryfu konfiguracji `danaco-config-drift-che
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | ten opis | admin | tak |
-| `danaco-mcp-deploy` | rejestracja i kontrola wpisów MCP kont | admin | tak |
-| `danaco-mcp-deploy` | dowiązanie przejściowe do `danaco-mcp-deploy` (do zamknięcia zmiany nazw) | admin | nie |
+| `README.md` | ten opis | danaco-official | tak |
+| `danaco-mcp-deploy` | rejestracja i kontrola wpisów MCP kont | danaco-official | tak |
+| `danaco-mcp-deploy` | dowiązanie przejściowe do `danaco-mcp-deploy` (do zamknięcia zmiany nazw) | danaco-official | nie |
 
 ## Sprzątanie
 Skrypt niczego nie tworzy poza wpisami w `~/.claude.json` kont.
