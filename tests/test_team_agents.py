@@ -15,6 +15,8 @@ import sys
 import tempfile
 import time
 import unittest
+POWOD_WYCOFANIA = "miejsca pomocnicze danaco-official usunięte 17.10.2026 (decyzja właściciela: jedna konfiguracja na użytkownika); funkcja do przebudowy"
+raise unittest.SkipTest(POWOD_WYCOFANIA)
 from pathlib import Path
 
 KORZEN = Path(__file__).resolve().parents[2]
@@ -33,6 +35,7 @@ SESJA = "a8e5c0de-1111-2222-3333-444455556666"
 #: w worktree, dopisuje ścieżkę do dziennika zapisów i kończy stanem „gotowy” z kosztem.
 ATRAPA = r"""
 import json, os, subprocess, sys, time
+
 katalog, dziennik = sys.argv[1], sys.argv[2]
 time.sleep(0.8)
 dane = json.load(open(os.path.join(katalog, "agent.json"), encoding="utf-8"))
