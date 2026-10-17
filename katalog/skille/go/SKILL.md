@@ -43,7 +43,7 @@ pisze do `~/.cache/go-build` i `~/go` i dostaje odmowę zapisu — wczytaj plik:
 | porównanie benchmarków | `benchstat` |
 | definicje, odwołania, zmiana nazw | `gopls` |
 | wydanie z archiwami, sumami i paczkami | `goreleaser` |
-| testy tylko pakietów dotkniętych zmianą | `bramka` |
+| testy tylko pakietów dotkniętych zmianą | `danaco-quality-check` |
 
 ## Zasady pracy na współdzielonym serwerze
 
@@ -182,7 +182,7 @@ go list -m all; go mod why -m golang.org/x/text
 - `assets/main.go`, `assets/main_test.go` — mały moduł z funkcją `Suma` i testem; kopiuj, gdy potrzebujesz próbnego projektu.
 - `assets/wyscig_test.go` — test z celowym wyścigiem danych do sprawdzenia `-race`.
 
-Pełna bramka przed wydaniem, od najszybszego kroku: `test -z "$(gofmt -l .)"` → `go vet ./...` →
+Pełna kontrola przed wydaniem, od najszybszego kroku: `test -z "$(gofmt -l .)"` → `go vet ./...` →
 `go build ./...` → `go test -race ./...` → `golangci-lint run` → `deadcode ./...`.
 
 ---

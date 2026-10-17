@@ -57,7 +57,7 @@ budowy i nie ogląda wyniku. Pętla w tej paczce:
 3. **Szkielet:** `bash $SKILL_DIR/scripts/nowy-raport.sh KATALOG [dane.csv]` zakłada projekt ze wzorcem (wniosek, kafelki, wykres, filtr, tabela, paleta Okabe-Ito).
 4. **Formaty po polsku** (`references/polskie-formaty.md`): `fmt` jest angielski; używaj `{zl(...)}`, kolumn tekstowych i `echartsOptions`.
 5. **Komponenty i pułapki** (`references/komponenty-i-pulpit.md`): sort osi, `comparison`, `swapXY`, margines osi, filtr.
-6. **Bramka i zrzut:** `bash $SKILL_DIR/scripts/zbuduj-i-sprawdz.sh KATALOG`, obejrzyj PNG w 375 i 1280 px (Read), popraw (`references/kryteria-i-bledy.md`).
+6. **Kontrola i zrzut:** `bash $SKILL_DIR/scripts/zbuduj-i-sprawdz.sh KATALOG`, obejrzyj PNG w 375 i 1280 px (Read), popraw (`references/kryteria-i-bledy.md`).
 7. **Oddanie:** `build/` z datą danych; serwery podglądu zatrzymane po PID.
 
 ## 3. Instalacja, ścieżki i rozmiar
@@ -111,7 +111,7 @@ Po `evidence-nowy raport` powstaje katalog z następującymi elementami (nazwy p
 7. Zbuduj: `npm run build 2>&1 | tee build.log`, potem `scripts/sprawdz-log-budowy.sh build.log`.
 8. Obejrzyj każdą stronę w przeglądarce i popraw błędy.
 9. Przekaż klientowi katalog `build/` razem z instrukcją hostowania i datą danych.
-10. Zapisz w raporcie z pracy: źródła, okres danych, zapytania i wynik bramki.
+10. Zapisz w raporcie z pracy: źródła, okres danych, zapytania i wynik kontroli.
 
 ### 3.3. Co odróżnia dobry raport statyczny
 
@@ -225,7 +225,7 @@ Celowo błędne zapytanie `select nieistniejaca_kolumna from faktury.zamowienia`
 | `npm run build:strict` | kod 0 (29,6 s): „strict” nie przerywa na błędzie zapytania |
 | przeglądarka | komponent z błędnym zapytaniem pokazuje czerwoną ramkę; zapytanie nieużyte daje tylko błąd w konsoli |
 
-Bramka po budowie:
+Kontrola po budowie:
 
 ```bash
 npm run build 2>&1 | tee build.log
@@ -249,7 +249,7 @@ test -d /danaco-nexus/danaco-programs/kod/evidence/program/szablon && echo szabl
 
 To test działania z rejestru programu.
 
-**Przepis 2. Bramka: czysty log (oczekiwany Parser Error pomijany)**
+**Przepis 2. Kontrola: czysty log (oczekiwany Parser Error pomijany)**
 
 ```bash przepis
 printf '%s\n' 'miesiace | Error in Query! Parser Error: SELECT clause without selection list' > build.log
@@ -257,7 +257,7 @@ bash $SKILL_DIR/scripts/sprawdz-log-budowy.sh build.log
 # oczekiwane: bledy-zapytan=0 brak-tabel=0
 ```
 
-**Przepis 3. Bramka: błędne zapytanie w logu**
+**Przepis 3. Kontrola: błędne zapytanie w logu**
 
 ```bash przepis
 printf '%s\n' 'zly | Error in Query! Binder Error: Referenced column nieistniejaca_kolumna not found' > build.log
@@ -266,7 +266,7 @@ bash $SKILL_DIR/scripts/sprawdz-log-budowy.sh build.log || echo wykryto-blad
 # oczekiwane: wykryto-blad
 ```
 
-**Przepis 4. Bramka: brakujące tabele wskazują problem ze źródłami**
+**Przepis 4. Kontrola: brakujące tabele wskazują problem ze źródłami**
 
 ```bash przepis
 printf '%s\n' 'Catalog Error: Table with name faktury.a does not exist!' 'Catalog Error: Table with name faktury.b does not exist!' > build.log
@@ -300,7 +300,7 @@ duckdb -csv -c "select replace(replace(format('{:,.2f}', 775954.54), ',', ' '), 
 Wzór z kolumny tekstowej zwraca ten sam zapis co `scripts/format-pl.py`, więc raport może wyświetlać polskie kwoty w
 `DataTable` bez formatów angielskich.
 
-**Przepis 8. Bramka: mieszany log, liczy się tylko prawdziwy błąd**
+**Przepis 8. Kontrola: mieszany log, liczy się tylko prawdziwy błąd**
 
 ```bash przepis
 printf '%s\n' 'a | Error in Query! Parser Error: SELECT clause without selection list' \
@@ -313,7 +313,7 @@ bash $SKILL_DIR/scripts/sprawdz-log-budowy.sh build.log || echo wykryto-blad
 
 Oczekiwany `Parser Error` zapytania zależnego od filtra nie jest liczony, a dwa pozostałe błędy tak.
 
-**Przepis 9. Bramka: pusty log jest czysty**
+**Przepis 9. Kontrola: pusty log jest czysty**
 
 ```bash przepis
 : > build.log
@@ -322,7 +322,7 @@ bash $SKILL_DIR/scripts/sprawdz-log-budowy.sh build.log && echo log-czysty
 # oczekiwane: log-czysty
 ```
 
-**Przepis 10. Bramka: brak pliku logu to błąd narzędzia**
+**Przepis 10. Kontrola: brak pliku logu to błąd narzędzia**
 
 ```bash przepis
 bash $SKILL_DIR/scripts/sprawdz-log-budowy.sh nie-ma.log 2>&1 || echo "kod=$?"
@@ -367,7 +367,7 @@ test -s build/index.html && echo budowa-ok
 Przebieg odtwarza sprawdzoną ścieżkę: założenie projektu w kilku sekundach, `npm run sources` w około sekundę i
 `npm run build` w kilkadziesiąt sekund. Strona zastępuje stronę główną szablonu.
 
-**Przepis 17. Wzorzec raportu: szkielet, budowa, bramka i zrzuty**
+**Przepis 17. Wzorzec raportu: szkielet, budowa, kontrola i zrzuty**
 
 ```bash przepis
 bash $SKILL_DIR/scripts/nowy-raport.sh wzorzec-ev
@@ -445,7 +445,7 @@ Harmonogramem: `npm run sources`, `npm run build`, kontrola logu i atomowa podmi
 Projekt około 700 MB, wynik budowy około 87 MB.
 
 **Czemu build kończy się kodem 0 mimo błędów?**
-Evidence nie traktuje błędów zapytań jako błędu budowy. Dlatego potrzebna jest bramka na logu.
+Evidence nie traktuje błędów zapytań jako błędu budowy. Dlatego potrzebna jest kontrola na logu.
 
 **Czy mogę użyć własnego JavaScriptu i Plot?**
 Evidence ma gotowe komponenty. Pełną kontrolę w JS daje `observable`.
@@ -475,7 +475,7 @@ Evidence ma gotowe komponenty. Pełną kontrolę w JS daje `observable`.
 - `references/kryteria-i-bledy.md` — sięgnij po budowie i przed oddaniem: progi, lista kontrolna, błędy typowe agenta.
 - `references/zrodla-i-polecenia-npm.md` — sięgnij przy dodawaniu źródła danych, wyborze skryptu npm, naprawie katalogu HOME dla DuckDB, hostowaniu i aktualizacji danych.
 - `scripts/nowy-raport.sh` — zakłada projekt i nakłada wzorzec raportu z danymi własnymi albo przykładowymi.
-- `scripts/zbuduj-i-sprawdz.sh` — jedna bramka: źródła, budowa, log, `lang="pl"`, zrzuty i pomiar; użyj po każdej edycji stron.
+- `scripts/zbuduj-i-sprawdz.sh` — jedna kontrola: źródła, budowa, log, `lang="pl"`, zrzuty i pomiar; użyj po każdej edycji stron.
 - `scripts/kontrola-raportu.mjs` — zrzuty w 375 i 1280 px i pomiary na zbudowanej stronie (separatory, `NaN`, puste wykresy, przewijanie).
 - `scripts/sprawdz-log-budowy.sh` — liczy błędy zapytań i brakujące tabele w logu budowy.
 - `scripts/format-pl.py` — formatuje liczby po polsku; użyj do wzorca zapisu kwot i do kontroli wyniku.

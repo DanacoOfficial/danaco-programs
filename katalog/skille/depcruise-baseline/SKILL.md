@@ -1,6 +1,6 @@
 ---
 name: depcruise-baseline
-description: "Zapisuje obecne naruszenia reguł dependency-cruiser jako znane (wycofywany alias depcruise --baseline, dependency-cruiser 18.5.0) do pliku .dependency-cruiser-known-violations.json, żeby depcruise --ignore-known zgłaszał tylko nowe naruszenia architektury. Używaj zawsze, gdy pada „zamroź istniejące naruszenia reguł zależności”, „wprowadź reguły architektury w starym projekcie bez ściany błędów”, „bramka CI tylko na nowe naruszenia”, „zaktualizuj linię bazową po naprawach”; w nowych skryptach wybieraj depcruise --baseline z trybem --baseline-mode shrink-only."
+description: "Zapisuje obecne naruszenia reguł dependency-cruiser jako znane (wycofywany alias depcruise --baseline, dependency-cruiser 18.5.0) do pliku .dependency-cruiser-known-violations.json, żeby depcruise --ignore-known zgłaszał tylko nowe naruszenia architektury. Używaj zawsze, gdy pada „zamroź istniejące naruszenia reguł zależności”, „wprowadź reguły architektury w starym projekcie bez ściany błędów”, „kontrola w CI tylko na nowe naruszenia”, „zaktualizuj linię bazową po naprawach”; w nowych skryptach wybieraj depcruise --baseline z trybem --baseline-mode shrink-only."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -133,7 +133,7 @@ python3 -c "import json; print(sorted({v['rule']['name'] for v in json.load(open
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/linia-bazowa-i-ci.md` | budowa pliku linii bazowej, tryby `full`, `shrink-only`, `format`, wdrożenie w starym projekcie, monorepo, bramka CI i hak przed commitem |
+| `references/linia-bazowa-i-ci.md` | budowa pliku linii bazowej, tryby `full`, `shrink-only`, `format`, wdrożenie w starym projekcie, monorepo, kontrola w CI i hak przed commitem |
 | `assets/projekt-probny/.dependency-cruiser.cjs` | reguły projektu próbnego (warstwy, cykle, sieroty) |
 | `assets/projekt-probny/src/ui/widok.js` | moduł UI importujący warstwę danych na skróty |
 | `assets/projekt-probny/src/domena/faktura.js` | moduł domeny, część cyklu z warstwą danych |

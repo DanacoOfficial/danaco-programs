@@ -1,6 +1,6 @@
 ---
 name: trivy
-description: "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych (apt, apk, rpm) i bibliotek (pip, npm, Go, Maven), błędnych konfiguracji (Dockerfile, Kubernetes, Terraform, Helm), sekretów; tworzy SBOM CycloneDX i SPDX (Trivy 0.74.0). Używaj zawsze przed wdrożeniem obrazu Docker, w bramce bezpieczeństwa CI, przy przeglądzie Dockerfile i manifestów Kubernetes, przy pytaniu, czy obraz albo zależności mają CVE, oraz gdy potrzebny jest SBOM lub plan aktualizacji pakietów. Same zależności wielu ekosystemów szybciej sprawdzi osv-scanner, dosięgalność w Go govulncheck, sekrety w historii git gitleaks."
+description: "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych (apt, apk, rpm) i bibliotek (pip, npm, Go, Maven), błędnych konfiguracji (Dockerfile, Kubernetes, Terraform, Helm), sekretów; tworzy SBOM CycloneDX i SPDX (Trivy 0.74.0). Używaj zawsze przed wdrożeniem obrazu Docker, w kontroli bezpieczeństwa CI, przy przeglądzie Dockerfile i manifestów Kubernetes, przy pytaniu, czy obraz albo zależności mają CVE, oraz gdy potrzebny jest SBOM lub plan aktualizacji pakietów. Same zależności wielu ekosystemów szybciej sprawdzi osv-scanner, dosięgalność w Go govulncheck, sekrety w historii git gitleaks."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie trivy (baza CVE w pamięci konta, aktualizacja z sieci raz na dobę); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -51,7 +51,7 @@ Każda podatność ma `VulnerabilityID`, `PkgName`, `InstalledVersion`, `FixedVe
 `Severity`. `Status`: `fixed` — jest poprawka, aktualizuj; `affected`, `fix_deferred` — poprawki brak,
 oceń ekspozycję albo zmień obraz bazowy; `will_not_fix` — dystrybucja nie naprawi, zaakceptuj
 z uzasadnieniem albo usuń pakiet. Obraz `debian:bookworm-slim` miał 230 CVE, z czego tylko 1
-z poprawką — bramka bez `--ignore-unfixed` na takim obrazie jest zawsze czerwona. Największą
+z poprawką — kontrola bez `--ignore-unfixed` na takim obrazie jest zawsze czerwona. Największą
 dźwignią jest obraz bazowy (Alpine, distroless, `-slim`). Waga to nie ryzyko: CRITICAL w pakiecie,
 którego aplikacja nie ładuje, jest mniej pilny niż HIGH w parserze danych od użytkownika.
 
@@ -77,16 +77,16 @@ głównej, a dla pakietu najwyższą z nich. Bez `--min` obejmuje wszystkie wagi
 django 2 → 5 — oznacz go w raporcie jako migrację wymagającą testów, nie „podbicie wersji”.
 Pierwsze uruchomienie na koncie bez bazy pobiera ją (stąd limit).
 
-### Bramka CI
+### Kontrola w CI
 
 ```bash przepis
 mkdir projekt && echo 'django==2.2.0' > projekt/requirements.txt
 trivy fs -q --scanners vuln --severity HIGH,CRITICAL --exit-code 1 projekt >/dev/null || echo "bez-ignore-unfixed kod=$?"
-trivy fs -q --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 -f sarif --output trivy.sarif projekt || echo "brama kod=$?"
-# oczekiwane: brama kod=1
+trivy fs -q --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 -f sarif --output trivy.sarif projekt || echo "kontrola kod=$?"
+# oczekiwane: kontrola kod=1
 ```
 
-Bramka „brak naprawialnych HIGH i CRITICAL” jest wykonalna; pełną listę bez filtrów dołącz do raportu
+Kontrola „brak naprawialnych HIGH i CRITICAL” jest wykonalna; pełną listę bez filtrów dołącz do raportu
 ryzyka osobno. SARIF trafia do code scanning.
 
 ### Wyjątki z terminem ważności
@@ -156,7 +156,7 @@ bazy dodaj `--cache-backend memory` — bez tego `fanal.db: permission denied`. 
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| bramka przepuszcza CRITICAL | domyślny kod 0 | `--exit-code 1` |
+| kontrola przepuszcza CRITICAL | domyślny kod 0 | `--exit-code 1` |
 | `.trivyignore` nie działa | czytany z bieżącego katalogu | `--ignorefile ścieżka` |
 | `unknown flag: --skip-db-update` | `config` ma `--skip-check-update` | zmień opcję |
 | brak wyników `misconfig` w `fs` | skaner nie jest domyślny | `--scanners vuln,misconfig` |

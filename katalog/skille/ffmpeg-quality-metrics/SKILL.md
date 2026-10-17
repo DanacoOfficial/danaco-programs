@@ -1,6 +1,6 @@
 ---
 name: ffmpeg-quality-metrics
-description: "Mierzy obiektywną jakość nagrania wideo względem wzorca (ffmpeg-quality-metrics 3.12.2 na FFmpeg 9 z libvmaf): VMAF, PSNR, SSIM, VIF i MSAD klatka po klatce i zbiorczo (średnia, mediana, minimum), wynik JSON albo CSV, przyspieszenie VMAF przez próbkowanie klatek. Używaj zawsze, gdy trzeba dobrać CRF albo przepływność bez widocznej utraty jakości, porównać kodery liczbowo (x264, x265, AV1), wyznaczyć najgorsze klatki zamiast patrzeć na średnią, ustawić bramkę jakości przed publikacją filmu. Samo kodowanie robi ffmpeg, automatyczne szukanie CRF do progu VMAF ab-av1, ocenę obrazu bez wzorca programy dziedziny obraz."
+description: "Mierzy obiektywną jakość nagrania wideo względem wzorca (ffmpeg-quality-metrics 3.12.2 na FFmpeg 9 z libvmaf): VMAF, PSNR, SSIM, VIF i MSAD klatka po klatce i zbiorczo (średnia, mediana, minimum), wynik JSON albo CSV, przyspieszenie VMAF przez próbkowanie klatek. Używaj zawsze, gdy trzeba dobrać CRF albo przepływność bez widocznej utraty jakości, porównać kodery liczbowo (x264, x265, AV1), wyznaczyć najgorsze klatki zamiast patrzeć na średnią, ustawić kontrolę jakości przed publikacją filmu. Samo kodowanie robi ffmpeg, automatyczne szukanie CRF do progu VMAF ab-av1, ocenę obrazu bez wzorca programy dziedziny obraz."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: dupl
-description: "Wykrywa powielony kod w projektach Go (dupl 1.1.0): porównuje drzewa składni, więc znajduje klony różniące się nazwami zmiennych i literałami, raportuje zakresy wierszy w tekście, w formacie maszynowym -plumbing albo jako raport HTML, czyta listę plików ze stdin. Używaj zawsze, gdy zlecenie dotyczy duplikacji w kodzie Go: przegląd jakości przed scaleniem, bramka w CI, wyszukiwanie funkcji do wydzielenia, dług techniczny, także gdy użytkownik pisze tylko „czy ten kod się powtarza” albo „znajdź skopiowane funkcje”. Kod wyjścia jest zawsze 0, nawet gdy są klony, więc bramkę trzeba liczyć na wierszach wyniku. Powtórzenia w innych językach znajduje jscpd, a ogólną jakość kodu golangci-lint."
+description: "Wykrywa powielony kod w projektach Go (dupl 1.1.0): porównuje drzewa składni, więc znajduje klony różniące się nazwami zmiennych i literałami, raportuje zakresy wierszy w tekście, w formacie maszynowym -plumbing albo jako raport HTML, czyta listę plików ze stdin. Używaj zawsze, gdy zlecenie dotyczy duplikacji w kodzie Go: przegląd jakości przed scaleniem, kontrola w CI, wyszukiwanie funkcji do wydzielenia, dług techniczny, także gdy użytkownik pisze tylko „czy ten kod się powtarza” albo „znajdź skopiowane funkcje”. Kod wyjścia jest zawsze 0, nawet gdy są klony, więc kontrolę trzeba liczyć na wierszach wyniku. Powtórzenia w innych językach znajduje jscpd, a ogólną jakość kodu golangci-lint."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -24,7 +24,7 @@ nazwy. Dla Go jest pierwszym wyborem; wynik dotyczy wyłącznie plików `.go`.
 | powielone funkcje i bloki w Go | `dupl` | porównanie struktury, nie tekstu |
 | powtórzenia w innych językach lub mieszanych repozytoriach | `jscpd` | działa na tokenach wielu języków |
 | ogólne zgłoszenia jakości Go (błędy, styl, złożoność) | `golangci-lint` | `dupl` jest tylko jednym z jego linterów |
-| bramka w CI na liczbę klonów | `dupl -plumbing` i liczenie wierszy | kod wyjścia `dupl` nie zależy od wyniku |
+| kontrola w CI na liczbę klonów | `dupl -plumbing` i liczenie wierszy | kod wyjścia `dupl` nie zależy od wyniku |
 | formatowanie i importy | `gofmt`, `goimports` | `dupl` nie zmienia plików |
 
 ## Na tym serwerze
@@ -56,7 +56,7 @@ Bez ścieżki przeszukuje bieżący katalog.
    (przy `-t 40` raport jest pusty). Zacznij od 100, zejdź do 50–60 przy przeglądzie, nie schodź poniżej 30
    w projekcie z dużą ilością powtarzalnego kodu (testy tabelaryczne).
 2. **Kod wyjścia to 0 także przy klonach.** Raport pustych i niepustych wyników kończy się tym samym kodem;
-   bramkę zbuduj na liczbie wierszy z `-plumbing` (skrypt `scripts/bramka-klonow.sh`).
+   kontrolę zbuduj na liczbie wierszy z `-plumbing` (skrypt `scripts/kontrola-klonow.sh`).
 3. **Pliki testowe są analizowane.** `*_test.go` wchodzą do wyniku i potrafią zdominować go powtarzalnymi
    przypadkami testów. Do przeglądu produkcyjnego wyłącz je listą plików ze stdin
    (`find … -not -name '*_test.go' | dupl -files`).
@@ -134,16 +134,16 @@ grep -o "expected 'IDENT'" skladnia.txt
 # oczekiwane: expected 'IDENT'
 ```
 
-### 6. Bramka na liczbę klonów (skrypt paczki)
+### 6. Kontrola na liczbę klonów (skrypt paczki)
 
 ```bash przepis
 mkdir -p kod
 cp "$SKILL_DIR/assets/klony.go" kod/a.go
-PROG=30 sh "$SKILL_DIR/scripts/bramka-klonow.sh" kod || echo "bramka=$?"
-PROG=30 DOPUSZCZONE=1 sh "$SKILL_DIR/scripts/bramka-klonow.sh" kod && echo "bramka przechodzi"
+PROG=30 sh "$SKILL_DIR/scripts/kontrola-klonow.sh" kod || echo "kontrola=$?"
+PROG=30 DOPUSZCZONE=1 sh "$SKILL_DIR/scripts/kontrola-klonow.sh" kod && echo "kontrola przechodzi"
 # oczekiwane: pary klonów: 1 (dopuszczone: 0, próg: 30 tokenów)
-# oczekiwane: bramka=1
-# oczekiwane: bramka przechodzi
+# oczekiwane: kontrola=1
+# oczekiwane: kontrola przechodzi
 ```
 
 ## Pułapki
@@ -151,7 +151,7 @@ PROG=30 DOPUSZCZONE=1 sh "$SKILL_DIR/scripts/bramka-klonow.sh" kod && echo "bram
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | raport pusty mimo oczywistego powtórzenia | klony krótsze niż próg 100 tokenów | `-t 50`, zmierz długość w tokenach próbą |
-| bramka CI zawsze zielona | kod wyjścia jest 0 także przy klonach | liczyć wiersze `-plumbing` (`scripts/bramka-klonow.sh`) |
+| kontrola w CI zawsze zielona | kod wyjścia jest 0 także przy klonach | liczyć wiersze `-plumbing` (`scripts/kontrola-klonow.sh`) |
 | w wyniku same testy | `*_test.go` są analizowane | lista plików ze stdin bez testów |
 | brak wyniku dla katalogu `vendor` | domyślnie pomijany | `-vendor` |
 | plik nie występuje w raporcie, brak błędu w wyniku | błąd składni zgłoszony tylko na stderr | czytaj stderr, napraw plik |
@@ -160,7 +160,7 @@ PROG=30 DOPUSZCZONE=1 sh "$SKILL_DIR/scripts/bramka-klonow.sh" kod && echo "bram
 ## Pliki paczki
 
 - `assets/klony.go` — skopiuj, gdy potrzebujesz małego pliku Go z dwiema funkcjami-klonami do prób progu i formatów wyniku.
-- `scripts/bramka-klonow.sh` — uruchom, gdy liczba klonów ma zatrzymać zmianę (CI, pre-commit): liczy pary z trybu
+- `scripts/kontrola-klonow.sh` — uruchom, gdy liczba klonów ma zatrzymać zmianę (CI, pre-commit): liczy pary z trybu
   `-plumbing`, domyślnie pomija testy, zwraca kod 1 powyżej dopuszczonej liczby.
 
 ## Powiązane programy

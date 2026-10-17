@@ -22,7 +22,7 @@ qrencode -o kod.png "https://danaco-group.pl/oferta"
 zbarimg --raw -q kod.png
 ```
 
-Opcje `--raw` i `-q` dają surową treść i cichą pracę. `zbarimg` (ZBar 0.23) kończy się kodem wyjścia różnym od zera, gdy niczego nie odczytał (kod 4), więc nadaje się na bramkę w skrypcie.
+Opcje `--raw` i `-q` dają surową treść i cichą pracę. `zbarimg` (ZBar 0.23) kończy się kodem wyjścia różnym od zera, gdy niczego nie odczytał (kod 4), więc nadaje się na kontrolę w skrypcie.
 Zawsze porównuj odczyt z zakodowaną treścią. Wyjątek: Micro QR nie jest czytany przez `zbarimg`, więc sprawdź go telefonem.
 
 ## Kod na kolorowym tle materiału

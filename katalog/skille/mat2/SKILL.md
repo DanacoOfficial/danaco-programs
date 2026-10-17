@@ -55,7 +55,7 @@ Opis tej strony sprawy: `references/pulapki-i-przygotowanie-plikow.md`.
 
 `mat2` działa binarnie: usuwa wszystko, co uzna za metadane, albo nic (wyjątkiem jest tryb `--lightweight`).
 Odpowiada na pytanie „czy ten plik jest bezpieczny do wysłania”. `exiftool` odpowiada na pytanie „co dokładnie
-zachować, a co usunąć”. Pierwsze narzędzie jest szybką, pewną bramką końcową, drugie służy do świadomego,
+zachować, a co usunąć”. Pierwsze narzędzie jest szybką, pewną kontrolą końcową, drugie służy do świadomego,
 selektywnego zarządzania metadanymi w trakcie pracy nad materiałem.
 
 ## 3. Instalacja, zależności i warunki pracy
@@ -344,7 +344,7 @@ mat2 --show partia1.jpg partia2.png
 # oczekiwane: Metadata for
 ```
 
-Osobny nagłówek `[+] Metadata for ...:` dla każdego pliku. To bramka audytu całego katalogu bez modyfikowania
+Osobny nagłówek `[+] Metadata for ...:` dla każdego pliku. To kontrola audytu całego katalogu bez modyfikowania
 czegokolwiek.
 
 **Przepis 12. Format nieobsługiwany**

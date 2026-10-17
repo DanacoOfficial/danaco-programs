@@ -3,14 +3,14 @@ skill: qsv
 danaco-id: danaco-id-0204
 program: qsv
 plik: references/walidacja-konwersje-i-wydajnosc.md
-temat: "qsv: walidacja i schemat jako bramka danych, konwersje do Excela, Parquet, SQLite i JSON, replace i apply, diff, split i partition, pliki pomocnicze, wydajność i duże pliki"
+temat: "qsv: walidacja i schemat jako kontrola danych, konwersje do Excela, Parquet, SQLite i JSON, replace i apply, diff, split i partition, pliki pomocnicze, wydajność i duże pliki"
 ---
 
 # Walidacja, konwersje i wydajność w qsv
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy budujesz bramkę jakości dla powtarzalnych dostaw CSV, konwertujesz CSV do innych formatów, poprawiasz wartości w kolumnach, porównujesz dwie wersje pliku, dzielisz duży plik albo planujesz pracę na pliku większym niż pamięć. Wyniki sprawdzono w qsv 23.0.1; zbudowanym z jemalloc, Polars 0.55 i rozszerzeniami (76 podkomend).
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy budujesz kontrolę jakości dla powtarzalnych dostaw CSV, konwertujesz CSV do innych formatów, poprawiasz wartości w kolumnach, porównujesz dwie wersje pliku, dzielisz duży plik albo planujesz pracę na pliku większym niż pamięć. Wyniki sprawdzono w qsv 23.0.1; zbudowanym z jemalloc, Polars 0.55 i rozszerzeniami (76 podkomend).
 
-## Walidacja i schemat jako bramka danych
+## Walidacja i schemat jako kontrola danych
 
 ```
 qsv validate dane.csv

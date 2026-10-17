@@ -16,9 +16,9 @@ Wskazanie: `codeql/JĘZYK-queries:codeql-suites/JĘZYK-ZESTAW.qls`.
 
 | Zestaw | Co zawiera | Kiedy |
 |---|---|---|
-| `code-scanning` | zapytania o wysokiej precyzji, domyślne dla GitHub code scanning | bramka w CI, gdzie fałszywy alarm blokuje zespół |
+| `code-scanning` | zapytania o wysokiej precyzji, domyślne dla GitHub code scanning | kontrola w CI, gdzie fałszywy alarm blokuje zespół |
 | `security-extended` | to samo plus zapytania bezpieczeństwa o niższej precyzji lub ważności | audyt przed wydaniem (domyślny wybór w tej paczce) |
-| `security-and-quality` | `security-extended` plus jakość kodu (wycieki zasobów, martwy kod, złożoność) | przegląd jakości; nie jako bramka bezpieczeństwa |
+| `security-and-quality` | `security-extended` plus jakość kodu (wycieki zasobów, martwy kod, złożoność) | przegląd jakości; nie jako kontrola bezpieczeństwa |
 
 Pomiar na próbce `assets/probka` (liczba wyników; czas analizy 13–30 s na język przy obciążeniu serwera):
 

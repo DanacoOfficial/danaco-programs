@@ -23,11 +23,11 @@ przestanie się uruchamiać (`NoSuchMethodError`); to blokada migracji. Zwykłe 
 |---|---|
 | polecenie | `jdeprscan` → `kod/java/jdk-21/bin/jdeprscan` (Temurin 21.0.12.1+1) |
 | listy wersji | `--release 8` do `21`; `--for-removal` nie działa z 6, 7 i 8 |
-| kod wyjścia | 0 także przy zgłoszeniach — bramkę w skrypcie buduj na liczbie wierszy |
+| kod wyjścia | 0 także przy zgłoszeniach — kontrolę w skrypcie buduj na liczbie wierszy |
 
 ## Przepisy
 
-### Audyt JAR-a i bramka na API do usunięcia
+### Audyt JAR-a i kontrola na API do usunięcia
 
 ```bash przepis
 printf 'public class Stare { public static void main(String[] a) { Integer i = new Integer(5); System.runFinalization(); System.out.println(i); } }\n' > Stare.java

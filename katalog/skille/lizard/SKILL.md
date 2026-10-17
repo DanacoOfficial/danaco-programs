@@ -1,6 +1,6 @@
 ---
 name: lizard
-description: "Mierzy złożoność cyklomatyczną (CCN), liczbę wierszy kodu (NLOC), liczbę parametrów i długość każdej funkcji w kilkunastu językach jednym przebiegiem (lizard 1.24.0): Python, JavaScript i TypeScript, Go, Java, Kotlin, C i C++, C#, PHP, Rust, Swift i inne; progi -C, -L, -a, -T, tryb ostrzeżeń -w z kodem wyjścia do bramki, -i dopuszczalna liczba ostrzeżeń, biała lista whitelizard.txt, wykluczenia -x, raporty CSV, HTML i XML. Używaj zawsze, gdy trzeba znaleźć najbardziej złożone funkcje w repozytorium, ustawić próg złożoności w przeglądzie albo CI, zmierzyć kod przed refaktoryzacją albo porównać złożoność w projekcie wielojęzycznym, także gdy użytkownik nie wymienia lizard. Indeks utrzymywalności tylko dla Pythona daje radon, powielony kod jscpd."
+description: "Mierzy złożoność cyklomatyczną (CCN), liczbę wierszy kodu (NLOC), liczbę parametrów i długość każdej funkcji w kilkunastu językach jednym przebiegiem (lizard 1.24.0): Python, JavaScript i TypeScript, Go, Java, Kotlin, C i C++, C#, PHP, Rust, Swift i inne; progi -C, -L, -a, -T, tryb ostrzeżeń -w z kodem wyjścia do kontroli, -i dopuszczalna liczba ostrzeżeń, biała lista whitelizard.txt, wykluczenia -x, raporty CSV, HTML i XML. Używaj zawsze, gdy trzeba znaleźć najbardziej złożone funkcje w repozytorium, ustawić próg złożoności w przeglądzie albo CI, zmierzyć kod przed refaktoryzacją albo porównać złożoność w projekcie wielojęzycznym, także gdy użytkownik nie wymienia lizard. Indeks utrzymywalności tylko dla Pythona daje radon, powielony kod jscpd."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -44,7 +44,7 @@ w jednym wywołaniu — dlatego nadaje się do audytu całego repozytorium wielo
    funkcjach). Kilka funkcji o dużym CCN często zawiera znaczną część kodu — ich podział daje więcej
    niż poprawianie średniej.
 3. Zawsze wykluczaj kod cudzy i generowany: `-x './node_modules/*' -x './vendor/*' -x './dist/*'`.
-4. W istniejącym projekcie najpierw zmierz stan, potem ustaw bramkę dla nowych i zmienionych plików
+4. W istniejącym projekcie najpierw zmierz stan, potem ustaw kontrolę dla nowych i zmienionych plików
    albo dopuść obecną liczbę ostrzeżeń `-i N` i obniżaj ją z czasem.
 5. Uzasadnione wyjątki (parser, automat stanów) wpisz do `whitelizard.txt` w katalogu uruchomienia.
 
@@ -63,7 +63,7 @@ lizard z.py s.js
 
 Kolumny: NLOC, CCN, tokeny, parametry, długość w wierszach, położenie `funkcja@od-do@plik`.
 
-### Bramka z progiem i kodem wyjścia
+### Kontrola z progiem i kodem wyjścia
 
 ```bash przepis
 printf 'def ocen(a):\n    if a > 1:\n        return 1\n    elif a > 2:\n        return 2\n    elif a > 3:\n        return 3\n    elif a > 4:\n        return 4\n    elif a > 5:\n        return 5\n    return 0\n' > z.py

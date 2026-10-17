@@ -58,7 +58,7 @@ direnv exec sub narzedzie 2>/dev/null
 
 Podkatalog bez własnego `.envrc` korzysta z pliku wyżej. Komunikaty `direnv: loading …` idą na
 stderr z kodami kolorów — w skryptach `2>/dev/null`. Kod wyjścia polecenia przechodzi przez
-`direnv exec`, więc `direnv exec . bramka` czy `direnv exec . pytest` są bezpieczne w CI.
+`direnv exec`, więc `direnv exec . danaco-quality-check` czy `direnv exec . pytest` są bezpieczne w CI.
 
 ```bash przepis
 export XDG_DATA_HOME="$PWD/dane" DIRENV_CONFIG="$PWD/konf"

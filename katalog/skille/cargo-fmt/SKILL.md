@@ -1,6 +1,6 @@
 ---
 name: cargo-fmt
-description: "Formatuje wszystkie pliki crate'a albo całego workspace'u Rust przez rustfmt (cargo fmt, rustfmt 1.9.0) i sprawdza format w CI bez zmiany plików (--check, kod 1 przy różnicach). Używaj zawsze przed commitem i w bramce CI projektu Rust, gdy pada „sformatuj projekt”, „cargo fmt nie przechodzi”, „sprawdź formatowanie w workspace”, „sformatuj tylko jeden pakiet” — także gdy formatowanie obejmuje kilka crate'ów naraz. Pojedynczy plik albo fragment ze stdin formatuje rustfmt."
+description: "Formatuje wszystkie pliki crate'a albo całego workspace'u Rust przez rustfmt (cargo fmt, rustfmt 1.9.0) i sprawdza format w CI bez zmiany plików (--check, kod 1 przy różnicach). Używaj zawsze przed commitem i w kontroli CI projektu Rust, gdy pada „sformatuj projekt”, „cargo fmt nie przechodzi”, „sprawdź formatowanie w workspace”, „sformatuj tylko jeden pakiet” — także gdy formatowanie obejmuje kilka crate'ów naraz. Pojedynczy plik albo fragment ze stdin formatuje rustfmt."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie jako cargo fmt albo cargo-fmt (nakładka bin/cargo-fmt); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

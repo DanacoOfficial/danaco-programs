@@ -15,7 +15,7 @@ Kiedy czytać ten plik: gdy `pdfcpu` zwróciło błąd albo wynik wygląda inacz
 | `refusing to overwrite existing file`, kod 1 | plik wyjściowy istnieje | `--force` albo nowa nazwa |
 | `writing wynik.pdf...`, potem błąd i brak pliku | komunikat pojawia się przed operacją | czytaj ostatni wiersz błędu, nie pierwszy |
 | `validate: … missing root dict` | plik nie jest PDF albo jest ucięty | nowa kopia; `qpdf --check` |
-| strict: `invalid date` | pedantyczna kontrola dat z typst i img2pdf | relaxed jako bramka |
+| strict: `invalid date` | pedantyczna kontrola dat z typst i img2pdf | relaxed jako kontrola |
 | `ambiguous parameter prefix` | skrót klucza w opisie | pełny klucz (`scale:`) |
 | `parsing "3mm": invalid syntax` | jednostka w opisie | `-u mm` i same liczby |
 | brak ż, ł, ć w stemplu lub znaku wodnym | font standardowy | `fontname:Roboto-Regular` (`fonts list`) |

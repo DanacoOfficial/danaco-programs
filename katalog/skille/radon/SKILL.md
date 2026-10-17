@@ -29,7 +29,7 @@ Rangi złożoności cyklomatycznej: **A** 1–5, **B** 6–10, **C** 11–20, **
 | czas wykonania | `pyinstrument`, `py-spy` |
 
 Liczby z radon, lizard i ruff nie są porównywalne: radon dolicza operatory `and`/`or` i warunki
-w wyrażeniach listowych (na module `bramka`: `analizuj` 57 w radon, 29 w ruff). Wybierz jedną skalę
+w wyrażeniach listowych (na module `danaco-quality-check`: `analizuj` 57 w radon, 29 w ruff). Wybierz jedną skalę
 dla projektu.
 
 ## 2. Instalacja na serwerze
@@ -42,7 +42,7 @@ dla projektu.
 
 ## 3. Zasady pracy
 
-1. radon raportuje, nie egzekwuje: kod wyjścia jest 0 także przy blokach F. Bramkę buduj na wyniku
+1. radon raportuje, nie egzekwuje: kod wyjścia jest 0 także przy blokach F. Kontrolę buduj na wyniku
    `-j` (przepis 4) albo użyj `lizard -C`.
 2. Błąd składni nie przerywa analizy: plik dostaje wpis `ERROR: invalid syntax`, reszta jest liczona,
    kod wyjścia 0. W skryptach szukaj też słowa `ERROR`.
@@ -95,15 +95,15 @@ radon cc -s zly.py przed.py && echo "kod=0 mimo bledu skladni"
 # oczekiwane: kod=0 mimo bledu skladni
 ```
 
-### Przepis 4: bramka CI z progiem na wyniku JSON
+### Przepis 4: kontrola w CI z progiem na wyniku JSON
 
 ```bash przepis
 cp "$SKILL_DIR/assets/przed.py" "$SKILL_DIR/assets/po.py" .
 radon cc -j przed.py po.py > cc.json
-python3 "$SKILL_DIR/scripts/radon-prog.py" cc.json 8 || echo "bramka kod=$?"
+python3 "$SKILL_DIR/scripts/radon-prog.py" cc.json 8 || echo "kontrola kod=$?"
 python3 "$SKILL_DIR/scripts/radon-prog.py" cc.json 10 && echo "prog 10: czysto"
 # oczekiwane: przed.py:2 stawka_vat 10 B
-# oczekiwane: bramka kod=1
+# oczekiwane: kontrola kod=1
 # oczekiwane: prog 10: czysto
 ```
 
@@ -133,7 +133,7 @@ wynikach dla wszystkich 40 kombinacji wejść.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| bramka przechodzi mimo funkcji F | radon zawsze zwraca 0 | przepis 4, `lizard -C`, `ruff` C901 |
+| kontrola przechodzi mimo funkcji F | radon zawsze zwraca 0 | przepis 4, `lizard -C`, `ruff` C901 |
 | liczby inne niż w ruff i lizard | inne zasady liczenia | jedna skala na projekt |
 | średnia nagle wysoka | `-a` liczy tylko wyświetlone bloki | `--total-average` |
 | analiza bardzo wolna | `mi` na dużym drzewie, wejście do `.venv` | `cc` zamiast `mi`, `-i '.venv,node_modules'` |
@@ -147,7 +147,7 @@ wynikach dla wszystkich 40 kombinacji wejść.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `references/opcje-i-audyt.md` | pełne opcje `cc`, `mi`, `raw`, `hal`, formaty wyniku, blokada pogorszeń względem stanu bazowego, tylko zmienione pliki, wzór opisu wyniku w audycie, pomiary wydajności |
-| `scripts/radon-prog.py` | bramka CI: bloki powyżej progu z wyniku `radon cc -j`, kod 1 przy przekroczeniu |
+| `scripts/radon-prog.py` | kontrola w CI: bloki powyżej progu z wyniku `radon cc -j`, kod 1 przy przekroczeniu |
 | `assets/przed.py`, `assets/po.py` | funkcja VAT przed i po refaktoryzacji (przepisy 1, 3–5) |
 
 ---

@@ -115,7 +115,7 @@ Opis każdej grupy podpoleceń z wynikami prób: `references/statystyki-sql-i-la
 - **Kolejność w potoku.** Filtruj i zawężaj najpierw, sortuj i agreguj później.
 - **`dedup` po `sort`.** Deduplikacja wymaga danych posortowanych po kluczu.
 - **SQL zamiast długiego łańcucha.** `sqlp` robi agregacje i złączenia w jednym przebiegu.
-- **Bramka danych.** Schemat z pliku wzorcowego i `validate` na kolejnych dostawach.
+- **Kontrola danych.** Schemat z pliku wzorcowego i `validate` na kolejnych dostawach.
 - **Pliki pomocnicze.** `*.idx`, `*.stats.csv` i `*.schema.json` powstają obok danych; pracuj na kopii w `$TMPDIR`.
 - **Powtarzalność.** `sample --seed` daje tę samą próbkę.
 
@@ -314,7 +314,7 @@ sh "$SKILL_DIR/scripts/raport-jakosci.sh" dane.csv 2>/dev/null | awk '/Wierszy/'
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/statystyki-sql-i-laczenie.md](references/statystyki-sql-i-laczenie.md) | gdy liczysz statystyki, częstości, filtrujesz, deduplikujesz, łączysz pliki albo piszesz SQL do CSV |
-| [references/walidacja-konwersje-i-wydajnosc.md](references/walidacja-konwersje-i-wydajnosc.md) | gdy budujesz bramkę danych, konwertujesz formaty, dzielisz pliki albo pracujesz na pliku większym niż pamięć |
+| [references/walidacja-konwersje-i-wydajnosc.md](references/walidacja-konwersje-i-wydajnosc.md) | gdy budujesz kontrolę danych, konwertujesz formaty, dzielisz pliki albo pracujesz na pliku większym niż pamięć |
 | [references/podpolecenia-dodatkowe.md](references/podpolecenia-dodatkowe.md) | gdy potrzebujesz `apply`, `select '!kolumna'`, `stats --everything`, `schema`, indeksu |
 | [scripts/dane-probne.sh](scripts/dane-probne.sh) | gdy trzeba utworzyć plik próbny `dane.csv` i słownik `miasta.csv` używane w przepisach |
 | [scripts/raport-jakosci.sh](scripts/raport-jakosci.sh) | gdy trzeba wykonać pełny raport jakości nowego pliku CSV |

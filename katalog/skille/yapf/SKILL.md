@@ -34,7 +34,7 @@ W nowych projektach i tam, gdzie nie ma śladu yapf, formatuj `ruff format` (szy
 2. **Styl bierz z repozytorium.** Bez `--style` yapf szuka `.style.yapf`, `setup.cfg` lub `pyproject.toml` w górę drzewa; dopiero
    gdy ich nie ma, używa `pep8`. `--no-local-style` wyłącza to szukanie. Sprawdź `find . -name .style.yapf` przed założeniem,
    że działa domyślny styl.
-3. **Do bramki użyj kodu wyjścia.** `yapf -q plik` zwraca 1, gdy plik wymagałby formatowania, i nic nie wypisuje (opcje `-q` i `-d`
+3. **Do kontroli użyj kodu wyjścia.** `yapf -q plik` zwraca 1, gdy plik wymagałby formatowania, i nic nie wypisuje (opcje `-q` i `-d`
    wykluczają się); skrypt `sprawdz-format.sh` wypisuje listę plików do poprawy dla całego katalogu.
 4. **Zakres wierszy `-l START-END`** formatuje tylko wskazany fragment, ale normalizuje też odstępy wokół niego (np. dodaje
    pustą linię przed funkcją).

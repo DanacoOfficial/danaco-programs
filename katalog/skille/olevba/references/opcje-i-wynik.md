@@ -11,7 +11,7 @@ temat: "Opcje olevba, budowa wyniku tekstowego i JSON, kody wyjścia"
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy dobierasz opcje `olevba` do zadania (krótki raport, sam kod, JSON dla
-bramki, archiwum z hasłem, zaszyfrowany dokument), gdy musisz odczytać wynik tekstowy albo JSON
+kontroli, archiwum z hasłem, zaszyfrowany dokument), gdy musisz odczytać wynik tekstowy albo JSON
 albo gdy piszesz skrypt zależny od kodu wyjścia.
 
 ## Pełna tabela opcji
@@ -20,9 +20,9 @@ albo gdy piszesz skrypt zależny od kodu wyjścia.
 |---|---|---|
 | `olevba PLIK...` | analiza jednego lub wielu plików na raz | zawsze jako punkt wyjścia |
 | `-r` | szukaj plików rekurencyjnie w podkatalogach | cały katalog załączników |
-| `-a`, `--analysis` | pokaż tylko wynik analizy (tabela słów kluczowych), bez pełnego kodu makra | szybka klasyfikacja ryzyka, bramka |
+| `-a`, `--analysis` | pokaż tylko wynik analizy (tabela słów kluczowych), bez pełnego kodu makra | szybka klasyfikacja ryzyka, kontrola |
 | `-c`, `--code` | pokaż tylko kod źródłowy makra, bez analizy | przegląd kodu przez człowieka |
-| `-j` | wynik jako JSON | przetwarzanie programowe, bramki CI, archiwum decyzji |
+| `-j` | wynik jako JSON | przetwarzanie programowe, kontrole w CI, archiwum decyzji |
 | `--decode` | dekoduj automatycznie wykryte techniki zaciemniania (Hex, Base64, StrReverse, Dridex, VBA) | zawsze bezpieczne do dodania |
 | `--deobf` | deobfuskacja zaciemnionych ciągów | makro z zaciemnieniem |
 | `--attr` | pokaż linie atrybutów VBA na początku kodu (metadane modułu) | analiza struktury modułów |
@@ -73,12 +73,12 @@ Opcja `-j` zwraca poprawną strukturę JSON z sekcjami:
   - `macros`: lista makr, każde z polami `vba_filename`, `ole_stream`, `code`.
 
 Pola `type` w `analysis` (`AutoExec`, `Suspicious`, `IOC`) są stabilnym kontraktem między wersjami
-programu. Format konsolowy nie jest takim kontraktem, więc bramek automatycznych nie buduj na
+programu. Format konsolowy nie jest takim kontraktem, więc kontroli automatycznych nie buduj na
 wyniku tekstowym.
 
-### Bramka na wyniku JSON
+### Kontrola na wyniku JSON
 
-Skrypt `$SKILL_DIR/scripts/bramka-json.py` czyta JSON z standardowego wejścia albo z pliku podanego
+Skrypt `$SKILL_DIR/scripts/kontrola-json.py` czyta JSON z standardowego wejścia albo z pliku podanego
 jako argument, wypisuje wskazania (typ, słowo kluczowe, opis rozdzielone tabulatorem) i kończy się
 kodem:
 
@@ -89,8 +89,8 @@ kodem:
 | 2 | wejście nie jest poprawnym JSON albo błędne użycie skryptu |
 
 ```bash
-olevba -j zalacznik.docm 2>/dev/null | python3 "$SKILL_DIR/scripts/bramka-json.py"
-echo "kod bramki: $?"
+olevba -j zalacznik.docm 2>/dev/null | python3 "$SKILL_DIR/scripts/kontrola-json.py"
+echo "kod kontroli: $?"
 ```
 
 Zapisz wynik `-j` do pliku, jeśli chcesz zachować dowód decyzji: ten sam plik można potem podać
@@ -115,7 +115,7 @@ Program kończy się kodem większym od zera, gdy wykryje makra. W praktyce:
 | obejrzeć wszystko | `olevba plik.docm` |
 | tylko klasyfikacja ryzyka | `olevba -a plik.docm` |
 | tylko kod do przeglądu | `olevba -c plik.docm` |
-| dowód do archiwum i bramka | `olevba -j plik.docm > plik.json` |
+| dowód do archiwum i kontrola | `olevba -j plik.docm > plik.json` |
 | makro zaciemnione | `olevba --decode plik.docm` |
 | cały katalog załączników | `olevba -r katalog/` |
 | archiwum ZIP z hasłem | `olevba -z HASŁO archiwum.zip` |

@@ -8,7 +8,7 @@ temat: "Pomiar trafień prawdziwych i fałszywych na próbce, strojenie zestawu,
 
 # Ograniczanie fałszywych trafień: mierz, potem wyłączaj
 
-Kiedy czytać ten plik: gdy wynik skanu jest długi i podejrzany o szum, gdy bramka blokuje na czymś, co nie jest
+Kiedy czytać ten plik: gdy wynik skanu jest długi i podejrzany o szum, gdy kontrola blokuje na czymś, co nie jest
 błędem, i zanim wyłączysz jakąkolwiek regułę.
 
 ## Dlaczego pomiar
@@ -39,7 +39,7 @@ Adnotacja stoi w linii, w której **zaczyna się dopasowanie** (to samo co przy 
 open-redirect Pythona to odczyt parametru, nie `redirect()`; adnotacja przy `redirect()` dawała fałszywy FP i FN naraz.
 
 ```bash
-scripts/bramka-sast.sh assets/probka --wyniki w --blokuj WARNING     # skan z doborem zestawów
+scripts/kontrola-sast.sh assets/probka --wyniki w --blokuj WARNING     # skan z doborem zestawów
 python3 scripts/pomiar-trafien.py assets/probka w/semgrep.json       # tabela TP/FP/FN
 python3 scripts/pomiar-trafien.py assets/probka w/semgrep.json --bez-reguly direct-response-write,use-tls
 ```
@@ -71,10 +71,10 @@ Co z tego wynika:
 Zestaw wykluczeń zmierzony dla Express, Flask i `net/http`:
 
 ```bash
-scripts/bramka-sast.sh KAT --wyklucz-reguly direct-response-write,no-fprintf-to-responsewriter,use-tls,use-raise-for-status,code-after-unconditional-return,danaco-requests-bez-timeout
+scripts/kontrola-sast.sh KAT --wyklucz-reguly direct-response-write,no-fprintf-to-responsewriter,use-tls,use-raise-for-status,code-after-unconditional-return,danaco-requests-bez-timeout
 ```
 
-`danaco-requests-bez-timeout` to jakość niezawodności (WARNING) z autopoprawką; wyłącz w bramce bezpieczeństwa,
+`danaco-requests-bez-timeout` to jakość niezawodności (WARNING) z autopoprawką; wyłącz w kontroli bezpieczeństwa,
 uruchamiaj osobno z `--autofix`.
 
 ## Co robić z trafieniem, krok po kroku

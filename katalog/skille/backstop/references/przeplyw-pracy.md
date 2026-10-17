@@ -21,7 +21,7 @@ Gdy zaczynasz kontrolę wyglądu od zera albo gdy zlecono „sprawdź, czy nic s
 5. **Test stabilności przed pierwszym wzorcem** (`scripts/stabilnosc.sh backstop.json 3`): wzorce plus 3 testy bez zmian. Czerwony przebieg to źródło niestabilności do usunięcia, nie powód do podniesienia progu.
 6. **Obejrzenie wzorców (Read).** Wzorzec z pustą stroną, z komunikatem błędu 404 albo z niezaładowanym fontem jest gorszy niż brak wzorca, bo zatwierdza usterkę. Obejrzyj każdy wzorzec przynajmniej raz.
 7. **Wzorce w repozytorium** razem z configiem, w tym samym środowisku, w którym będzie test.
-8. **Zmiana kodu, potem `bramka-backstop.sh`.** Kod 0: koniec. Kod 1: krok 9.
+8. **Zmiana kodu, potem `kontrola-backstop.sh`.** Kod 0: koniec. Kod 1: krok 9.
 9. **Rozbiór różnic.** `scripts/trojpanel.sh` składa wzorzec, nowy zrzut i różnicę w jeden obraz; obejrzyj go (Read). Pytania w kolejności: czy wymiary się zmieniły (układ), czy różnica jest tam, gdzie zmieniałem kod, czy jest tam, gdzie nie zmieniałem (efekt uboczny, zwykle wspólny CSS).
 10. **Decyzja:** usterka (napraw i wróć do kroku 8) albo zamierzona zmiana (`approve` z `--filter`, osobny commit „aktualizacja wzorców”, trójpanel w opisie zmiany).
 11. **Raport:** liczby (`zrzuty`, `zgodne`, `różne`), lista zatwierdzonych wzorców z uzasadnieniem, co zostało niesprawdzone (stany, szerokości, strony spoza spisu).

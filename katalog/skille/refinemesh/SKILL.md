@@ -132,7 +132,7 @@ bash $SKILL_DIR/scripts/dopasuj-siatke.sh scena_dense.mvs scena_dense_mesh.ply x
 # oczekiwane: kod=2
 ```
 
-### Bramka stabilności po dopasowaniu
+### Kontrola stabilności po dopasowaniu
 
 ```bash przepis
 # limit: 600
@@ -181,7 +181,7 @@ i dało wizualnie podobny model, ale sześć razy cięższy.
 | `references/ocena-wyniku.md` | po przebiegu: miary, oględziny obrazu, objawy wad, decyzja o odrzuceniu etapu |
 | `scripts/dopasuj-siatke.sh` | uruchomienie z limitem wątków i czasu, bez dziennika w katalogu projektu, z kontrolą wyniku |
 | `scripts/porownaj-siatki.py` | porównanie siatki przed i po (liczebność, szczelność, szorstkość, odległość) i obraz obok siebie; uruchamiaj przez `python-3d` |
-| `references/granice-stabilnosci.md` | gdy rozważasz wagę regularyzacji powyżej 3, wynik ma dziwne wymiary albo potrzebna jest bramka odrzucająca rozbieg; pomiary pozostałych opcji |
+| `references/granice-stabilnosci.md` | gdy rozważasz wagę regularyzacji powyżej 3, wynik ma dziwne wymiary albo potrzebna jest kontrola odrzucająca rozbieg; pomiary pozostałych opcji |
 | `scripts/sprawdz-stabilnosc.py` | po przebiegu: pole i względna długość krawędzi przed i po, kod 1 przy rozbiegu numerycznym; uruchamiaj przez `python-3d` |
 
 ---

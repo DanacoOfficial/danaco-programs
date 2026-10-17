@@ -26,7 +26,7 @@ cargo 1.98.1 z toolchainu `stable-x86_64-unknown-linux-gnu` (rustup, `RUSTUP_HOM
 | binarka dla starego glibc / Windows MSVC | `cargo zigbuild` / `cargo xwin` |
 | pakiet `.deb`, instalatory | `cargo deb` / `cargo packager` |
 | nieużywane zależności | `cargo machete` |
-| testy dotknięte zmianą w repozytorium | `bramka` (woła `cargo nextest`/`cargo test` sama) |
+| testy dotknięte zmianą w repozytorium | `danaco-quality-check` (woła `cargo nextest`/`cargo test` sama) |
 
 ## Środowisko na serwerze
 

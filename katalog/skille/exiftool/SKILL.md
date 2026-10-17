@@ -130,7 +130,7 @@ ls
 `%%e` zachowuje rozszerzenie; z `-r KATALOG` działa na całej sesji. Plik bez `DateTimeOriginal`
 zostaje z dotychczasową nazwą (komunikat `Warning: No writable tags set`).
 
-### 4. Wsad katalogu, JSON do dalszej obróbki i bramka „żaden plik nie ma GPS”
+### 4. Wsad katalogu, JSON do dalszej obróbki i kontrola „żaden plik nie ma GPS”
 
 ```bash przepis
 mkdir wsad
@@ -146,7 +146,7 @@ echo "z GPS po czyszczeniu: [$(exiftool -q -r -if '$gpslatitude' -p '$filename' 
 # oczekiwane: z GPS po czyszczeniu: []
 ```
 
-`-if` z `-p '$filename'` to bramka prywatności: pusta lista znaczy, że żaden plik nie wynosi
+`-if` z `-p '$filename'` to kontrola prywatności: pusta lista znaczy, że żaden plik nie wynosi
 lokalizacji. Gdy żaden plik nie spełnia warunku, exiftool kończy się kodem 1 — stąd `|| true`.
 
 ### 5. Czyszczenie do nowych plików z zachowaniem profilu ICC

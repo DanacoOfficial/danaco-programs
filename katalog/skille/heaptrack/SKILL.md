@@ -87,7 +87,7 @@ heaptrack_print -d przed.zst po.zst | grep 'total memory leaked'
 # oczekiwane: total memory leaked: -342.02K
 ```
 
-Ujemna suma w trybie `-d` to pamięć, która przestała wyciekać — gotowa bramka „czy poprawka działa”.
+Ujemna suma w trybie `-d` to pamięć, która przestała wyciekać — gotowa kontrola „czy poprawka działa”.
 
 ### Tłumienia, histogram i foldowane stosy
 
@@ -130,7 +130,7 @@ heaptrack -p "$(pgrep -f serwer-c)"
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `assets/wyciek.c` | gdy potrzebujesz programu C z przewidywalnym wyciekiem (334 × 1024 B) i dużym szczytem do sprawdzenia raportu albo bramki |
+| `assets/wyciek.c` | gdy potrzebujesz programu C z przewidywalnym wyciekiem (334 × 1024 B) i dużym szczytem do sprawdzenia raportu albo kontroli |
 
 ---
 

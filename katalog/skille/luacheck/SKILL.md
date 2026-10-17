@@ -23,7 +23,7 @@ luacheck czyta pliki Lua i raportuje ostrzeżenia z kodami (W111 ustawienie glob
 | formatowanie Lua | `stylua` |
 | lint Go | `golangci-lint` |
 | lint JavaScript i TypeScript | `eslint`, `biome` |
-| bramka przed scaleniem | `bramka` |
+| kontrola przed scaleniem | `danaco-quality-check` |
 
 ## Przepisy
 

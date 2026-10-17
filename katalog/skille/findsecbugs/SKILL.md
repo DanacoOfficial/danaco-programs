@@ -148,7 +148,7 @@ Najczęstsze źródło fałszywych alarmów to kryptografia testowa. Zasady:
 - po dodaniu wyjątku uruchom analizę ponownie i sprawdź, że zniknęło tylko zamierzone zgłoszenie.
 
 Składnia filtra jest taka jak w `spotbugs` (`FindBugsFilter` z elementami `Match`, `Bug`, `Class`,
-`Package`). Przed użyciem filtra w bramce CI sprawdź go na próbce.
+`Package`). Przed użyciem filtra w kontroli CI sprawdź go na próbce.
 
 ## 8. Projekty Maven i Gradle
 
@@ -214,7 +214,7 @@ echo zgloszen-bezpieczenstwa=$n
 ```
 
 Pomiar z 10.10.2026: 18 zgłoszeń, z czego 5 kategorii `S` (`SECSQLIJDBC`, `SQL`, `SECPR`, dwa `SECPTI`).
-Łączna liczba zgłoszeń zmienia się z wersją reguł SpotBugs (02.10.2026 było ich 12), dlatego bramki
+Łączna liczba zgłoszeń zmienia się z wersją reguł SpotBugs (02.10.2026 było ich 12), dlatego kontrole
 opieraj na kategorii `S`, nie na sumie.
 
 ### Przepis 5: typy bezpieczeństwa w klasie Faktury

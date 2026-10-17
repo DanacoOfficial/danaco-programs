@@ -1,6 +1,6 @@
 ---
 name: verapdf
-description: "verapdf 1.30.2 to referencyjny walidator PDF/A (profile 1–4, warianty a, b, u, e, f) i PDF/UA (ua1, ua2) oraz WTPDF, z raportem tekstowym, XML, JSON albo HTML, trybem wsadowym i rekurencyjnym dla katalogów. Sam niczego nie naprawia — wskazuje klauzule ISO, które plik łamie. Używaj zawsze, gdy pada: sprawdź, czy PDF spełnia PDF/A przed archiwum, urzędem albo sądem, zwaliduj dostępność PDF (PDF/UA), raport zgodności dla klienta, bramka jakości partii plików PDF, dlaczego PDF/A nie przechodzi. Ogólna poprawność struktury PDF to qpdf --check lub pdfcpu validate, wytworzenie PDF/A typst, weasyprint, unoconvert albo ocrmypdf."
+description: "verapdf 1.30.2 to referencyjny walidator PDF/A (profile 1–4, warianty a, b, u, e, f) i PDF/UA (ua1, ua2) oraz WTPDF, z raportem tekstowym, XML, JSON albo HTML, trybem wsadowym i rekurencyjnym dla katalogów. Sam niczego nie naprawia — wskazuje klauzule ISO, które plik łamie. Używaj zawsze, gdy pada: sprawdź, czy PDF spełnia PDF/A przed archiwum, urzędem albo sądem, zwaliduj dostępność PDF (PDF/UA), raport zgodności dla klienta, kontrola jakości partii plików PDF, dlaczego PDF/A nie przechodzi. Ogólna poprawność struktury PDF to qpdf --check lub pdfcpu validate, wytworzenie PDF/A typst, weasyprint, unoconvert albo ocrmypdf."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -113,7 +113,7 @@ verapdf -f text a.pdf 2>&1 | grep -o 'Illegal --flavour argument:text' || true
 
 ## Pliki paczki
 
-- `scripts/podsumuj-raport.py` — podsumowanie raportu XML (wynik, profil, niezaliczone klauzule z liczbą wystąpień); użyj w bramce jakości przed wysyłką i przy diagnozie, dlaczego plik nie przechodzi.
+- `scripts/podsumuj-raport.py` — podsumowanie raportu XML (wynik, profil, niezaliczone klauzule z liczbą wystąpień); użyj w kontroli jakości przed wysyłką i przy diagnozie, dlaczego plik nie przechodzi.
 
 ---
 

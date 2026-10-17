@@ -43,7 +43,7 @@ Kody wyjścia `mraptor`: 0 brak makr, 1 plik nie jest dokumentem Office, 2 makro
    `Unknown`, nie ufaj polu `VBA Macros`.
 3. **Makra.** Gdy `oleid` pokazuje `VBA Macros: Yes`, uruchom `olevba -j zalacznik > zalacznik.json`
    (pełna analiza i dowód decyzji). `--decode` dodawaj, gdy kod wygląda na zaciemniony.
-4. **Bramka.** `python3 "$SKILL_DIR/scripts/bramka-json.py" zalacznik.json`: kod 1 oznacza
+4. **Kontrola.** `python3 "$SKILL_DIR/scripts/kontrola-json.py" zalacznik.json`: kod 1 oznacza
    znalezienie `AutoExec`, `Suspicious` lub `IOC`.
 5. **Ocena złośliwości.** `mraptor zalacznik`: flagi A (automatyczne uruchomienie), W (zapis),
    X (wykonanie) i kod wyjścia 20 dla makr podejrzanych.

@@ -8,7 +8,7 @@ temat: "Format wyjścia (-format, JSON), plik actionlint.yaml, wpięcie w pre-co
 
 # actionlint — format wyjścia, konfiguracja, integracje
 
-Kiedy czytać ten plik: gdy wynik actionlint ma trafić do skryptu, raportu albo bramki CI (pola
+Kiedy czytać ten plik: gdy wynik actionlint ma trafić do skryptu, raportu albo kontrole w CI (pola
 JSON, szablony Go), gdy trzeba zadeklarować etykiety self-hosted, zmienne konfiguracji `vars.*`
 albo wyciszenia dla jednego pliku, i gdy wpinasz kontrolę w pre-commit lub GitHub Actions.
 

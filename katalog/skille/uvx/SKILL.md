@@ -40,7 +40,7 @@ jednorazowych — narzędzie potrzebne stale trafia do katalogu programów z nak
 
 ## Zasady pracy
 
-1. Przypinaj wersję (`pakiet@1.2.3` albo `pakiet==1.2.3`): bez niej wynik bramki zmienia się sam.
+1. Przypinaj wersję (`pakiet@1.2.3` albo `pakiet==1.2.3`): bez niej wynik kontroli zmienia się sam.
 2. W skryptach `--no-progress` — pasek postępu nie miesza się z wyjściem. Komunikaty uvx idą na
    stderr, kod wyjścia narzędzia przechodzi bez zmian.
 3. `uvx` wykonuje kod pakietu z prawami konta: nieznany, niszowy pakiet przejrzyj przed uruchomieniem.
@@ -108,7 +108,7 @@ uvx --no-progress pip-audit -r req.txt --progress-spinner off -f json > audyt.js
 uvx --no-progress --from csvkit csvstat -d ';' -c kwota dane.csv
 ```
 
-`pip-audit` kończy się kodem różnym od 0 przy znalezionych podatnościach — gotowa bramka CI. Liczby
+`pip-audit` kończy się kodem różnym od 0 przy znalezionych podatnościach — gotowa kontrola w CI. Liczby
 z narzędzi Pythona przy polskim `LANG` mają przecinek dziesiętny; do dalszego przetwarzania ustaw
 `LC_ALL=C.UTF-8`.
 

@@ -164,7 +164,7 @@ sekundę (12 s → 360), niezależnie od 25 kl./s obrazu. Dane do wykresu i wła
 |---|---|
 | `scripts/prog.py` | gdy trzeba dobrać `--edit audio:threshold` do nagrania z szumem tła (przepis 3) |
 | `scripts/eksport-osi.sh` | gdy skrypt eksportuje oś czasu i potrzebuje pewnej nazwy wyniku (przepis 4) |
-| `references/flagi-i-wzorce.md` | gdy potrzebna jest pełna lista opcji osi czasu, kontenera, kodowania i podkomend albo wzorzec bramki jakości przed renderem |
+| `references/flagi-i-wzorce.md` | gdy potrzebna jest pełna lista opcji osi czasu, kontenera, kodowania i podkomend albo wzorzec kontroli jakości przed renderem |
 
 ---
 

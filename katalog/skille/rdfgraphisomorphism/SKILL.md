@@ -1,6 +1,6 @@
 ---
 name: rdfgraphisomorphism
-description: "Sprawdza, czy pliki RDF opisują ten sam graf niezależnie od kolejności trójek, prefiksów i nazw węzłów pustych (nakładka Danaco na rdflib.compare.isomorphic, rdflib 7.6): kod 0 gdy wszystkie pary są izomorficzne, 1 gdy któraś się różni (pary na stderr), 2 przy złej opcji; formaty xml (domyślny), n3 (także Turtle), nt, trix, rdfa, -s dokłada stdin. Sięgaj po ten skill, gdy trzeba potwierdzić, że konwersja formatu RDF niczego nie zgubiła, porównać dwie wersje grafu, wpiąć taką bramkę w skrypt lub CI albo wyjaśnić kod 1 dla identycznych plików Turtle. Listę różnic daje graph_diff w Pythonie, konwersje rdfpipe."
+description: "Sprawdza, czy pliki RDF opisują ten sam graf niezależnie od kolejności trójek, prefiksów i nazw węzłów pustych (nakładka Danaco na rdflib.compare.isomorphic, rdflib 7.6): kod 0 gdy wszystkie pary są izomorficzne, 1 gdy któraś się różni (pary na stderr), 2 przy złej opcji; formaty xml (domyślny), n3 (także Turtle), nt, trix, rdfa, -s dokłada stdin. Sięgaj po ten skill, gdy trzeba potwierdzić, że konwersja formatu RDF niczego nie zgubiła, porównać dwie wersje grafu, wpiąć taką kontrolę w skrypt lub CI albo wyjaśnić kod 1 dla identycznych plików Turtle. Listę różnic daje graph_diff w Pythonie, konwersje rdfpipe."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

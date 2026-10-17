@@ -1,6 +1,6 @@
 ---
 name: cargo-machete
-description: "Wykrywa nieużywane zależności w Cargo.toml przez szybkie przeszukanie źródeł bez kompilacji (cargo-machete 0.9.2, cargo machete): kod 1 przy znalezisku, --fix usuwa wpisy, --with-metadata dokładniej rozpoznaje nazwy, wyjątki w [package.metadata.cargo-machete]. Używaj przy porządkach w zależnościach projektu Rust, przed wydaniem, w bramce CI, przy „usuń nieużywane crate'y”, „czemu build ciągnie tyle zależności”, „odchudź Cargo.toml”. Podatności, zakazane crate'y i duplikaty wersji sprawdzają cargo deny i cargo audit; martwy kod w Go — deadcode."
+description: "Wykrywa nieużywane zależności w Cargo.toml przez szybkie przeszukanie źródeł bez kompilacji (cargo-machete 0.9.2, cargo machete): kod 1 przy znalezisku, --fix usuwa wpisy, --with-metadata dokładniej rozpoznaje nazwy, wyjątki w [package.metadata.cargo-machete]. Używaj przy porządkach w zależnościach projektu Rust, przed wydaniem, w kontroli CI, przy „usuń nieużywane crate'y”, „czemu build ciągnie tyle zależności”, „odchudź Cargo.toml”. Podatności, zakazane crate'y i duplikaty wersji sprawdzają cargo deny i cargo audit; martwy kod w Go — deadcode."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie jako cargo machete (nakładka bin/cargo-machete); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -75,7 +75,7 @@ cargo machete 2>&1 | grep "didn't find any unused"
 # oczekiwane: didn't find any unused dependencies
 ```
 
-## Bramka CI
+## Kontrola w CI
 
 ```bash
 cargo machete && cargo deny check

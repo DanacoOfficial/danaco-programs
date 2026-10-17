@@ -168,7 +168,7 @@ $SKILL_DIR/scripts/zrzuty-projektu.sh proby/dobry wyniki-klawiatura --tylko-klaw
 
 ### references/
 
-- `references/przeplyw-pracy.md` — sięgnij na początku zlecenia: kolejność kroków i bramki z progami.
+- `references/przeplyw-pracy.md` — sięgnij na początku zlecenia: kolejność kroków i kontrole z progami.
 - `references/koncepcja-ekranu.md` — sięgnij przed pierwszym `add`: rdzeń, złoża, kierunki, karta.
 - `references/dobor-komponentow.md` — sięgnij, gdy wybierasz komponent albo wariant przycisku; pułapki komponentów.
 - `references/kompozycja-ekranow.md` — sięgnij przy układaniu powłoki, listy, tabeli, ustawień i gęstości.

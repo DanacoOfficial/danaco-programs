@@ -1,0 +1,15 @@
+# skill: danaco-quality-check
+# danaco-id: danaco-id-0643
+# program: danaco-quality-check
+# plik: assets/lefthook.yml
+pre-commit:
+  jobs:
+    - name: kontrola-szybka
+      run: danaco-quality-check
+pre-push:
+  jobs:
+    - name: kontrola-jakosc
+      run: danaco-quality-check --przed-scaleniem
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/lefthook.yml`

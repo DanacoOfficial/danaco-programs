@@ -173,7 +173,7 @@ python3 -c "import json; g=json.load(open('s.json'))['geometry']; print('wysokos
 # oczekiwane: wysokosc 3.5
 ```
 
-### 6. Bramka jakości: przerwanie na ostrzeżeniu
+### 6. Kontrola jakości: przerwanie na ostrzeżeniu
 
 ```bash przepis
 printf 'szerokosc = 10;\ncube([szerokosc, dlugosc, 5]);\n' > zly.scad
@@ -208,7 +208,7 @@ i dużą liczbą segmentów — przy złożonych modelach dodaj `timeout`.
   wzorca pliku bezpiecznego dla `-D` albo porównania z innymi programami CAD.
 - `scripts/stl-wymiary.py` — uruchamiaj, gdy trzeba niezależnie od OpenSCAD sprawdzić STL: wymiary,
   objętość, pole i szczelność (kod 1 przy niezgodności, tylko biblioteka standardowa Pythona).
-- `scripts/bramka-modelu.sh` — uruchamiaj w automatyzacji: eksport binarnego STL z `--hardwarnings`
+- `scripts/kontrola-modelu.sh` — uruchamiaj w automatyzacji: eksport binarnego STL z `--hardwarnings`
   i kontrola obwiedni z `--summary` jednym poleceniem.
 
 ## Powiązane programy

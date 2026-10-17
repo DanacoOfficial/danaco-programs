@@ -17,8 +17,8 @@ case "$wariant" in slaby | dobry) ;; *) echo "nieznany wariant: $wariant" >&2; e
 mkdir -p "$katalog/faktury" "$katalog/tests" "$katalog/probki"
 cd "$katalog"
 git init -q
-git config user.email bramka@przyklad.invalid
-git config user.name bramka
+git config user.email kontrola@przyklad.invalid
+git config user.name kontrola
 printf '[project]\nname = "faktury"\nversion = "0.1.0"\n\n[tool.pytest.ini_options]\ntestpaths = ["tests"]\n' > pyproject.toml
 : > faktury/__init__.py
 printf 'def zero():\n    return 0\n' > faktury/baza.py

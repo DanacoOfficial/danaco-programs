@@ -55,7 +55,7 @@ Odsyłanie zamiast powielania: klasy Tailwind, skala pisma i kolor to paczka `ta
 
 | # | Krok | Plik |
 |---|---|---|
-| 1 | wybór ścieżki, kolejność, bramki | `references/przeplyw-pracy.md` |
+| 1 | wybór ścieżki, kolejność, kontrole | `references/przeplyw-pracy.md` |
 | 2 | karta koncepcji, banały katalogu | `references/koncepcja-strony.md` |
 | 3 | preset, motyw, sekcje, rubryka | `references/dobor-do-koncepcji.md` |
 | 4 | skład strony głównej, źródło sekcji | `references/sklad-strony-i-motywy.md` |
@@ -322,7 +322,7 @@ Pełna diagnoza: `references/diagnoza.md`.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/przeplyw-pracy.md` | na początku zlecenia: cztery ścieżki, kolejność kroków, bramki, kryterium zatrzymania |
+| `references/przeplyw-pracy.md` | na początku zlecenia: cztery ścieżki, kolejność kroków, kontrole, kryterium zatrzymania |
 | `references/koncepcja-strony.md` | przed wyborem gotowca: karta, kierunki różne ideą, banały katalogu, test koncepcji |
 | `references/dobor-do-koncepcji.md` | gdy wybierasz preset, motyw i sekcje: macierz branża–preset–motyw, archetypy strony głównej, rubryka |
 | `references/sklad-strony-i-motywy.md` | gdy decydujesz o źródle sekcji (Kit, kolekcja, od zera), układasz kolejność sekcji, podmieniasz treść presetu |

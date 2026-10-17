@@ -30,7 +30,7 @@ paczki” na końcu.
 
 - Podatności w kodzie C/C++ (przepełnienia bufora, niebezpieczne funkcje, brak kontroli wyniku).
 - Przepływ danych od wejścia do niebezpiecznej funkcji, wykryty regułą wzorcową.
-- Audyt kodu źródłowego klienta jako szybka pierwsza bramka.
+- Audyt kodu źródłowego klienta jako szybka pierwsza kontrola.
 - Uruchomienie konkretnej reguły na wskazanym kodzie.
 
 Obsługiwane języki to C/C++, Java, JS, Python, Go, PHP i C#, ale pokrycie regułami jest nierówne
@@ -46,7 +46,7 @@ Obsługiwane języki to C/C++, Java, JS, Python, Go, PHP i C#, ale pokrycie regu
 | Java i Kotlin | `spotbugs` z `findsecbugs`, `pmd` | lepsze pokrycie tego języka |
 | Analiza null, pamięci, wątków | `infer` | inny silnik |
 
-Wybierz `joern-scan` jako szybką bramkę dla C/C++ albo uzupełnienie innych skanerów.
+Wybierz `joern-scan` jako szybką kontrolę dla C/C++ albo uzupełnienie innych skanerów.
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -410,7 +410,7 @@ zapytanie w skillu `joern`.
 1. Ustal katalog, język i cel skanu (jakie wzorce są ważne).
 2. Pobierz listę reguł: `joern-scan --list-query-names`.
 3. Skopiuj lub wskaż kod w katalogu roboczym; katalog `workspace/` powstanie obok.
-4. Uruchom skan domyślny jako szybką bramkę.
+4. Uruchom skan domyślny jako szybką kontrolę.
 5. Uruchom jawnie reguły dla wzorców krytycznych (`skan-regul.sh`).
 6. Zanotuj zgłoszenia z wagą i lokalizacją.
 7. Sprawdź każde zgłoszenie w źródle; odrzuć fałszywe alarmy z uzasadnieniem.
@@ -432,7 +432,7 @@ albo wersją kodu zapisaną w grafie (`--overwrite`).
 `strcpy` i 3.0 dla `malloc` bez kontroli wyniku.
 
 **Czy skan znajduje wszystkie błędy z przykładu?** Nie. Podwójne `free` nie zostało zgłoszone
-żadnym z uruchomień. Skan jest bramką, nie dowodem poprawności kodu.
+żadnym z uruchomień. Skan jest kontrolą, nie dowodem poprawności kodu.
 
 **Czy wynik dla Javy jest wiarygodny?** Brak zgłoszeń nie jest wiarygodny z powodu małego
 pokrycia reguł; użyj narzędzi dla Javy (sekcja 8).

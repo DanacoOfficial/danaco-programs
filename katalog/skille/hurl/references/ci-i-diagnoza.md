@@ -33,7 +33,7 @@ hurl --test --jobs 4 --error-format long --no-color \
      --report-junit wyniki/junit.xml --report-html wyniki/html --report-json wyniki/json \
      testy/*.hurl
 ```
-Na Nexusie: `$SKILL_DIR/scripts/bramka-api.sh testy --env … --sekrety … --serwer 'polecenie' --zdrowie URL`
+Na Nexusie: `$SKILL_DIR/scripts/kontrola-api.sh testy --env … --sekrety … --serwer 'polecenie' --zdrowie URL`
 (uruchamia i zatrzymuje serwer, podsumowuje porażki `plik:linia` z oczekiwanym/otrzymanym).
 - `--test` uruchamia pliki równolegle (`--jobs N`; `--jobs 1` = po kolei).
 - `--error-format long` dodaje do błędu pełną odpowiedź i polecenie `curl` do odtworzenia.

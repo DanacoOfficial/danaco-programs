@@ -1,6 +1,6 @@
 ---
 name: cargo-llvm-cov
-description: "Mierzy pokrycie kodu Rust testami metodą LLVM source-based (cargo-llvm-cov 0.9.1): regiony, funkcje i linie w tabeli, raport tekstowy z miejscami niepokrytymi (^0), HTML, lcov, Cobertura XML i JSON, progi --fail-under-regions i --fail-under-lines jako bramka CI, także dla cargo nextest. Używaj zawsze, gdy pytanie brzmi: ile kodu Rust pokrywają testy, których gałęzi testy nie dotykają, przygotuj lcov.info albo Cobertura dla CI, Codecov lub diff-cover, ustaw próg pokrycia w projekcie Rust, także gdy użytkownik nie wymienia cargo-llvm-cov."
+description: "Mierzy pokrycie kodu Rust testami metodą LLVM source-based (cargo-llvm-cov 0.9.1): regiony, funkcje i linie w tabeli, raport tekstowy z miejscami niepokrytymi (^0), HTML, lcov, Cobertura XML i JSON, progi --fail-under-regions i --fail-under-lines jako kontrola w CI, także dla cargo nextest. Używaj zawsze, gdy pytanie brzmi: ile kodu Rust pokrywają testy, których gałęzi testy nie dotykają, przygotuj lcov.info albo Cobertura dla CI, Codecov lub diff-cover, ustaw próg pokrycia w projekcie Rust, także gdy użytkownik nie wymienia cargo-llvm-cov."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (cargo llvm-cov albo cargo-llvm-cov llvm-cov); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

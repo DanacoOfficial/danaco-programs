@@ -9,10 +9,10 @@ temat: "Próg pokrycia w CI, wiele uruchomień, sanitizery razem z pokryciem i p
 
 ## Kiedy czytać ten plik
 
-Sięgnij po ten plik, gdy pokrycie ma być bramką w potoku, gdy testy to wiele procesów albo gdy chcesz ocenić,
+Sięgnij po ten plik, gdy pokrycie ma być kontrolą w potoku, gdy testy to wiele procesów albo gdy chcesz ocenić,
 co sprawdził fuzzing.
 
-## Bramka w CI
+## Kontrola w CI
 
 1. Zbuduj z instrumentacją: `scripts/zbuduj-z-pokryciem.sh`.
 2. Uruchom pełny zestaw testów z `LLVM_PROFILE_FILE="cov-%p-%m.profraw"` (`%m` rozróżnia moduły ładowane dynamicznie).

@@ -36,7 +36,7 @@ extended_capitalisation_policy = lower
 - Plik jest szukany od katalogu pliku SQL w górę; `--ignore-local-config` go pomija.
 - `large_file_skip_byte_limit` domyślnie 20 000 bajtów: większy plik (np. zrzut schematu, długa
   migracja) jest pomijany z ostrzeżeniem `Skipping to avoid parser lock`, a kod wyjścia pozostaje 0.
-  W bramce ustaw 0 albo wyższy limit.
+  W kontroli ustaw 0 albo wyższy limit.
 - `.sqlfluffignore` (składnia jak `.gitignore`) wyklucza katalogi, np. wygenerowane zrzuty.
 
 ## Szablony Jinja
@@ -77,7 +77,7 @@ W `pre-commit` i `lefthook`: lint zmienionych plików przy każdym commicie, `fi
 2. Reguły odrzucone przez zespół wpisz do `exclude_rules`.
 3. `sqlfluff format .` — tylko układ, osobny commit.
 4. `sqlfluff fix .` reguła po regule (`--rules CP01`), każda osobnym commitem z przeglądem diffu.
-5. Od tej chwili bramka `sqlfluff lint` na zmienionych plikach.
+5. Od tej chwili kontrola `sqlfluff lint` na zmienionych plikach.
 
 ---
 

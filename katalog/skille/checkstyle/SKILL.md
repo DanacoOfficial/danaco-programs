@@ -1,6 +1,6 @@
 ---
 name: checkstyle
-description: "Sprawdza styl i układ kodu Java (Checkstyle 14.3) według wbudowanych zestawów Google, Sun, OpenJDK albo własnego pliku XML: nazewnictwo, odstępy, wcięcia, Javadoc, widoczność pól; raporty plain, XML i SARIF, generowanie pliku wyciszeń dla starego kodu. Używaj zawsze, gdy pada „styl kodu Java”, „checkstyle”, „google_checks”, „sun_checks”, „konwencje nazewnictwa w Javie”, „bramka stylu w CI dla projektu Java”, „raport SARIF ze stylu”, „wycisz istniejące naruszenia”, także przy przeglądzie kodu Java przed scaleniem."
+description: "Sprawdza styl i układ kodu Java (Checkstyle 14.3) według wbudowanych zestawów Google, Sun, OpenJDK albo własnego pliku XML: nazewnictwo, odstępy, wcięcia, Javadoc, widoczność pól; raporty plain, XML i SARIF, generowanie pliku wyciszeń dla starego kodu. Używaj zawsze, gdy pada „styl kodu Java”, „checkstyle”, „google_checks”, „sun_checks”, „konwencje nazewnictwa w Javie”, „kontrola stylu w CI dla projektu Java”, „raport SARIF ze stylu”, „wycisz istniejące naruszenia”, także przy przeglądzie kodu Java przed scaleniem."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/checkstyle); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -31,7 +31,7 @@ od tego są `pmd`, `spotbugs` i `infer`.
 ## Kod wyjścia — przeczytaj przed użyciem w CI
 
 Kod wyjścia to **liczba naruszeń o ważności `error`**. Zestaw Google raportuje domyślnie jako `warning`,
-więc kończy się kodem 0 mimo dziesiątek uwag. Do bramki użyj zestawu Sun, własnego pliku z
+więc kończy się kodem 0 mimo dziesiątek uwag. Do kontroli użyj zestawu Sun, własnego pliku z
 `severity=error` albo podnieś ważność Google plikiem właściwości (`-p`, przepis 2).
 
 ## Przepisy
@@ -56,7 +56,7 @@ grep -o 'GoogleNonConstantFieldName\|WhitespaceAround' raport.txt | sort -u
 # oczekiwane: WhitespaceAround
 ```
 
-### Bramka: zestaw Google z ważnością error
+### Kontrola: zestaw Google z ważnością error
 
 ```bash przepis
 mkdir src
@@ -68,7 +68,7 @@ tail -1 raport.txt
 # oczekiwane: Checkstyle ends with
 ```
 
-Kod wyjścia równa się liczbie błędów (tu kilka), więc `if checkstyle …; then` działa jako bramka.
+Kod wyjścia równa się liczbie błędów (tu kilka), więc `if checkstyle …; then` działa jako kontrola.
 
 ### Własny, minimalny zestaw reguł
 
@@ -106,7 +106,7 @@ grep -o '<suppress-xpath' wyciszenia.xml | head -1
 ```
 
 `-g` zapisuje plik `SuppressionXpathFilter` z jednym wpisem na każde obecne naruszenie — podłącz go
-w konfiguracji modułem `SuppressionXpathFilter`, a bramka zacznie łapać tylko nowy kod.
+w konfiguracji modułem `SuppressionXpathFilter`, a kontrola zacznie łapać tylko nowy kod.
 
 ## Opcje warte znania
 

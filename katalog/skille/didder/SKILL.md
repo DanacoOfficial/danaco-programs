@@ -77,7 +77,7 @@ magick identify -format '%wx%h kolorów: %k\n' fs.png
 # oczekiwane: 640x427 kolorów: 2
 ```
 
-`%k` (liczba kolorów wyniku) to automatyczna bramka: musi równać się liczbie kolorów palety.
+`%k` (liczba kolorów wyniku) to automatyczna kontrola: musi równać się liczbie kolorów palety.
 
 ### 2. Plakat w trzech kolorach marki, skalowanie przed rastrem
 

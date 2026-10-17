@@ -75,7 +75,7 @@ Walidator zna wiele rozszerzeń KHR i EXT. Rozszerzenie nieznane zgłasza jako i
 
 Ostrzeżenia (waga 1) nie zmieniają kodu wyjścia, ale mówią o rzeczach, które zwykle są pomyłką lub marnotrawstwem: obiekty zadeklarowane i nieużywane (węzły, materiały, tekstury, akcesory bez odwołań), podejrzane wartości przekształceń, brak wygładzonych normalnych tam, gdzie materiał ich oczekuje. Informacje (waga 2) dotyczą cech dopuszczalnych, lecz wartych odnotowania, na przykład użycia rozszerzenia nieznanego walidatorowi. Podpowiedzi (waga 3) to sugestie usprawnień.
 
-Przy odbiorze modelu od klienta rozsądna reguła brzmi: błędy odrzucają model, ostrzeżenia trafiają do wiadomości dostawcy, informacje i podpowiedzi zostają w raporcie. Jeśli klient wymaga modelu bez uwag, bramka powinna czytać `issues.numWarnings` z raportu JSON; sam kod wyjścia 0 tego nie gwarantuje. Zbędne obiekty zwykle usuwa `gltf-transform` (operacje czyszczące), co jest bezpiecznym usprawnieniem po uzgodnieniu z dostawcą.
+Przy odbiorze modelu od klienta rozsądna reguła brzmi: błędy odrzucają model, ostrzeżenia trafiają do wiadomości dostawcy, informacje i podpowiedzi zostają w raporcie. Jeśli klient wymaga modelu bez uwag, kontrola powinna czytać `issues.numWarnings` z raportu JSON; sam kod wyjścia 0 tego nie gwarantuje. Zbędne obiekty zwykle usuwa `gltf-transform` (operacje czyszczące), co jest bezpiecznym usprawnieniem po uzgodnieniu z dostawcą.
 
 ## 8. Kto naprawia: dostawca modelu czy narzędzie obróbki
 

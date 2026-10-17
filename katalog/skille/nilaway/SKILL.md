@@ -1,6 +1,6 @@
 ---
 name: nilaway
-description: "Wykrywa statycznie przepływy nil prowadzące do paniki w kodzie Go (Uber NilAway): śledzi nil od źródła (zwrócony literał, brak klucza w mapie, niezainicjowane pole) do dereferencji także między funkcjami i pakietami, z czytelną ścieżką w raporcie i kodem wyjścia 3 przy znaleziskach; -include-pkgs zawęża raport do własnego modułu, -json daje wynik maszynowy. Używaj zawsze, gdy pada pytanie, czy kod Go może spanikować na nil pointer dereference, przy przeglądzie przed wydaniem, po panice invalid memory address w produkcji i w bramce CI dla nowego kodu."
+description: "Wykrywa statycznie przepływy nil prowadzące do paniki w kodzie Go (Uber NilAway): śledzi nil od źródła (zwrócony literał, brak klucza w mapie, niezainicjowane pole) do dereferencji także między funkcjami i pakietami, z czytelną ścieżką w raporcie i kodem wyjścia 3 przy znaleziskach; -include-pkgs zawęża raport do własnego modułu, -json daje wynik maszynowy. Używaj zawsze, gdy pada pytanie, czy kod Go może spanikować na nil pointer dereference, przy przeglądzie przed wydaniem, po panice invalid memory address w produkcji i w kontroli CI dla nowego kodu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -99,7 +99,7 @@ jq -r '."przyklad.pl/app".nilaway[0].posn' wynik.json | grep -o 'main.go:[0-9]*:
 |---|---|---|
 | `nilaway -V` → `unsupported flag value` | flaga wymaga wartości | `nilaway -V=full` |
 | kody `[31m` w logu CI | kolorowe wyjście | `-pretty-print=false` |
-| kod 3 traktowany jak awaria narzędzia | 3 oznacza znaleziska | w bramce: ≠ 0 to porażka, 3 to „popraw kod” |
+| kod 3 traktowany jak awaria narzędzia | 3 oznacza znaleziska | w kontroli: ≠ 0 to porażka, 3 to „popraw kod” |
 | zgłoszenia w zależnościach | domyślnie analizuje wszystko | `-include-pkgs=moduł` |
 | fałszywe zgłoszenie przy niezmienniku | analizator nie widzi gwarancji spoza kodu | jawne sprawdzenie (czytelniejsze); nie wyciszaj hurtem |
 | błąd ładowania pakietów | poza modułem albo kod się nie kompiluje | katalog z `go.mod`, `go build ./...` |

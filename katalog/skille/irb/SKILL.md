@@ -74,7 +74,7 @@ grep -x dalej wynik.txt
 # oczekiwane: dalej
 ```
 
-IRB wypisuje wyjątek, idzie dalej i kończy się kodem 0. Dlatego nie używaj go w skryptach ani bramkach
+IRB wypisuje wyjątek, idzie dalej i kończy się kodem 0. Dlatego nie używaj go w skryptach ani kontrolach
 CI — tam `ruby -e '…'` albo `ruby plik.rb`, które przy wyjątku dają kod 1.
 
 ### Konsola z gemami projektu
@@ -115,7 +115,7 @@ napisanych w Ruby; dla metod w C zgłasza „Couldn't locate a definition”), `
 
 ## Kiedy nie irb
 
-- skrypt, jednolinijkowiec, bramka w CI — `ruby` (`-e`, `-c`, kod wyjścia 1 przy wyjątku);
+- skrypt, jednolinijkowiec, kontrola w CI — `ruby` (`-e`, `-c`, kod wyjścia 1 przy wyjątku);
 - zadania projektu — `rake`; zależności — `bundle`; instalacja gemu — `gem`;
 - definicje, odwołania i diagnostyka kodu jak w edytorze — `ruby-lsp`; styl — `rubocop`.
 

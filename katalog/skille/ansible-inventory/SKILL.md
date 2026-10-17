@@ -15,7 +15,7 @@ metadata:
 
 Czyta inwentarz (pliki INI i YAML, katalogi, wtyczki) razem z `group_vars/` i `host_vars/` obok
 inwentarza i wypisuje wynik scalenia. Niczego nie wykonuje na hostach i nie łączy się przez SSH,
-więc jest bezpieczną pierwszą bramką przed `ansible-playbook`.
+więc jest bezpieczną pierwszą kontrolą przed `ansible-playbook`.
 
 ## 1. Kiedy `ansible-inventory`, a kiedy inny program
 

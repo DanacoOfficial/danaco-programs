@@ -1,6 +1,6 @@
 ---
 name: web-ext
-description: "Sprawdza, pakuje i podpisuje rozszerzenia przeglądarki WebExtension dla Firefoksa i Chrome z jednego kodu (web-ext 10.7, Mozilla): lint tym samym silnikiem co recenzja AMO (manifest V3 i V2, uprawnienia, niebezpieczne wzorce innerHTML, eval, zdalne skrypty), wynik JSON do bramki CI, budowa ZIP z kontrolą zawartości, podpis do dystrybucji poza sklepem. Używaj zawsze, gdy zadanie brzmi: sprawdź rozszerzenie przed publikacją, spakuj rozszerzenie, migracja Manifest V2 na V3, dlaczego sklep odrzuca dodatek, podpisz dodatek Firefoksa, także gdy użytkownik nie wymienia web-ext."
+description: "Sprawdza, pakuje i podpisuje rozszerzenia przeglądarki WebExtension dla Firefoksa i Chrome z jednego kodu (web-ext 10.7, Mozilla): lint tym samym silnikiem co recenzja AMO (manifest V3 i V2, uprawnienia, niebezpieczne wzorce innerHTML, eval, zdalne skrypty), wynik JSON do kontroli w CI, budowa ZIP z kontrolą zawartości, podpis do dystrybucji poza sklepem. Używaj zawsze, gdy zadanie brzmi: sprawdź rozszerzenie przed publikacją, spakuj rozszerzenie, migracja Manifest V2 na V3, dlaczego sklep odrzuca dodatek, podpisz dodatek Firefoksa, także gdy użytkownik nie wymienia web-ext."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -37,7 +37,7 @@ sprawdza każde zgłoszenie), `build` (ZIP do sklepu), `sign` (podpis Mozilli, w
    `id` między wersjami, bo zmiana tworzy nowe rozszerzenie.
 3. **Najmniej uprawnień.** Adresy stron tylko w `host_permissions` i zawężone do domen klienta;
    zamiast `tabs` z `<all_urls>` zwykle wystarczy `activeTab` i `scripting`.
-4. **Bramka: kod wyjścia z pliku, nie z potoku.** `lint` kończy się 1 przy błędach, 0 przy samych
+4. **Kontrola: kod wyjścia z pliku, nie z potoku.** `lint` kończy się 1 przy błędach, 0 przy samych
    ostrzeżeniach; `-w` traktuje ostrzeżenia jak błędy, więc przy wspólnym manifeście filtruj kody
    w JSON zamiast używać `-w`.
 5. **Przed wysyłką przejrzyj ZIP.** Pliki i katalogi z kropką oraz `node_modules` są pomijane, ale
@@ -55,7 +55,7 @@ python3 -c 'import json; d=json.load(open("lint.json")); print(d["summary"]["err
 # oczekiwane: 0 błędów ['BACKGROUND_SERVICE_WORKER_IGNORED']
 ```
 
-Typowe błędy wykrywane przez lint (kod 1) i bramka na liście kodów:
+Typowe błędy wykrywane przez lint (kod 1) i kontrola na liście kodów:
 
 ```bash przepis
 mkdir zle

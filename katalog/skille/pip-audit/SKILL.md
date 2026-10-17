@@ -1,6 +1,6 @@
 ---
 name: pip-audit
-description: "Wyszukuje znane podatności (CVE, PYSEC, GHSA z bazy OSV i PyPI) w zależnościach Pythona: pliki requirements, pyproject oraz zainstalowane środowisko (pip-audit 2.10.1, zespół PyPA). Podaje identyfikator podatności i wersję z poprawką, potrafi naprawiać (--fix) i daje wynik tekst, JSON, CycloneDX, Markdown. Używaj, gdy pada: audyt zależności Pythona przed wdrożeniem, bramka CI blokująca podatne pakiety, czy nasze biblioteki Pythona mają luki. Zależności w innych językach skanują osv-scanner i trivy, a błędy w samym kodzie bandit."
+description: "Wyszukuje znane podatności (CVE, PYSEC, GHSA z bazy OSV i PyPI) w zależnościach Pythona: pliki requirements, pyproject oraz zainstalowane środowisko (pip-audit 2.10.1, zespół PyPA). Podaje identyfikator podatności i wersję z poprawką, potrafi naprawiać (--fix) i daje wynik tekst, JSON, CycloneDX, Markdown. Używaj, gdy pada: audyt zależności Pythona przed wdrożeniem, kontrola w CI blokująca podatne pakiety, czy nasze biblioteki Pythona mają luki. Zależności w innych językach skanują osv-scanner i trivy, a błędy w samym kodzie bandit."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie pip-audit; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

@@ -146,7 +146,7 @@ mkdir -p "$TMPDIR/spis" && cd "$TMPDIR/spis" && sh "$SKILL_DIR/scripts/spis-wtyc
 | `http://breakfastquay.com/rdf/lv2-rubberband#mono` | `semitones`, `cents`, `octaves`, `formant` | wymaga `LV2_PATH` |
 | LSP `chorus`, `flanger`, `phaser`, `filter`, `slap_delay`, `impulse_reverb` | z `lv2info` | działają |
 
-Nie działają: kompresory, limitery, korektory i bramki LSP (kod 139), x42 `dpl`, `fil4`, `fat1` i wtyczki
+Nie działają: kompresory, limitery, korektory i noise gate'y LSP (kod 139), x42 `dpl`, `fil4`, `fat1` i wtyczki
 MIDI (porty atom), pogłosy Dragonfly. Pełny spis z liczbami: `references/zgodnosc-wtyczek.md`.
 
 ## Procedura dla zlecenia

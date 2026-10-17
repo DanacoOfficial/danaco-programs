@@ -57,7 +57,7 @@ Failed to verify archive, invalid: header MinZoom=0 does not match min tile z 8
 
 Naprawa: dodaj `--minzoom=8` (zgodne z najniższym `min_zoom` schematu). Archiwum przechodzi wtedy `pmtiles
 verify` z kodem 0. `planetiler` nie waliduje tej zgodności sam, a `pmtiles serve` na wadliwym archiwum nie
-zgłasza błędu, tylko cicho zwraca 404 dla kafla z0. Dlatego `pmtiles verify` jest obowiązkową bramką po
+zgłasza błędu, tylko cicho zwraca 404 dla kafla z0. Dlatego `pmtiles verify` jest obowiązkową kontrolą po
 każdej budowie. Zawsze ustawiaj `--minzoom` i `--maxzoom` jawnie, zgodnie z rzeczywistym zakresem warstw.
 
 ## Pułapka: kolejność identyfikatorów

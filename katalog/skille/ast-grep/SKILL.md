@@ -1,6 +1,6 @@
 ---
 name: ast-grep
-description: "Uczy robić kod narzędziem zamiast z głowy: masowe, poprawne zmiany po drzewie składni (ast-grep 0.45.3, tree-sitter, Go, TypeScript i Tsx, Python, Rust i 28 języków): refaktoryzacje, migracje API, zmiany sygnatur w setkach plików, reguły YAML wykrywające klasy błędów z autopoprawką i testami (ast-grep test), wpięcie w bramkę, haki gita i CI, wyszukiwanie strukturalne w dużym repozytorium. W paczce 65 przetestowanych reguł, skrypty bezpiecznego codemodu z cofnięciem i kontrolą zestawu, migracje zmierzone na prawdziwym kodzie oraz porównanie z comby, jscodeshift, openrewrite i serena. Używaj zawsze, gdy ta sama zmiana dotyczy trzech lub więcej miejsc, przy „zmień wywołanie wszędzie”, „zmigruj API”, „zakaż wzorca w CI”, „znajdź wszystkie użycia”, „ten sam błąd w innych miejscach”."
+description: "Uczy robić kod narzędziem zamiast z głowy: masowe, poprawne zmiany po drzewie składni (ast-grep 0.45.3, tree-sitter, Go, TypeScript i Tsx, Python, Rust i 28 języków): refaktoryzacje, migracje API, zmiany sygnatur w setkach plików, reguły YAML wykrywające klasy błędów z autopoprawką i testami (ast-grep test), wpięcie w kontrolę, haki gita i CI, wyszukiwanie strukturalne w dużym repozytorium. W paczce 65 przetestowanych reguł, skrypty bezpiecznego codemodu z cofnięciem i kontrolą zestawu, migracje zmierzone na prawdziwym kodzie oraz porównanie z comby, jscodeshift, openrewrite i serena. Używaj zawsze, gdy ta sama zmiana dotyczy trzech lub więcej miejsc, przy „zmień wywołanie wszędzie”, „zmigruj API”, „zakaż wzorca w CI”, „znajdź wszystkie użycia”, „ten sam błąd w innych miejscach”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/ast-grep), offline, bez okna; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -67,7 +67,7 @@ Porównanie z pomiarem na tym samym zadaniu: `references/porownanie-narzedzi.md`
 | migracja w istniejącym repozytorium | `references/przepisy-migracje.md` |
 | reguła wykrywająca klasę błędów, strojenie | `references/przepisy-reguly-bledow.md` |
 | przed oddaniem | `references/kryteria-jakosci.md`, `references/bledy-typowe-agenta.md` |
-| bramka, haki, CI, formatery, wydajność | `references/integracje.md` |
+| kontrola, haki, CI, formatery, wydajność | `references/integracje.md` |
 | coś nie działa | `references/diagnoza.md` |
 
 ## Przepisy
@@ -234,7 +234,7 @@ Pełna lista opcji, języków i kodów wyjścia: `references/opcje-i-srodowisko.
 - `references/bledy-typowe-agenta.md`: sięgnij przed oddaniem zmiany masowej; błędy i poprawki.
 - `references/kryteria-jakosci.md`: sięgnij przed oddaniem; progi liczbowe i lista kontrolna.
 - `references/porownanie-narzedzi.md`: sięgnij, gdy wybierasz między ast-grep, comby, jscodeshift, openrewrite, serena.
-- `references/integracje.md`: sięgnij przy bramce, lefthook, pre-commit, CI, formaterach i wolnym skanie.
+- `references/integracje.md`: sięgnij przy kontroli, lefthook, pre-commit, CI, formaterach i wolnym skanie.
 - `references/diagnoza.md`: sięgnij, gdy coś nie działa; objaw, przyczyna, naprawa.
 - `references/opcje-i-srodowisko.md`: sięgnij po pełną listę opcji, języków, pól reguły i kodów wyjścia.
 

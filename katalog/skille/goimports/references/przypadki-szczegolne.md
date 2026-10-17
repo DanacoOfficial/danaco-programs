@@ -11,7 +11,7 @@ temat: "Przypadki szczególne goimports: importy specjalne, cgo, tagi budowania,
 ## Kiedy czytać ten plik
 
 Gdy goimports zrobił coś nieoczekiwanego (usunął albo zostawił import, nie dodał pakietu), gdy plik ma
-cgo albo tag budowania, gdy kod przychodzi ze stdin edytora albo agenta, oraz gdy budujesz hak lub bramkę CI.
+cgo albo tag budowania, gdy kod przychodzi ze stdin edytora albo agenta, oraz gdy budujesz hak lub kontrolę w CI.
 Zachowania sprawdzone na goimports z golang.org/x/tools 0.50.0.
 
 ## Co zostaje, a co znika z bloku importów
@@ -65,7 +65,7 @@ goimports -w -local "$(go list -m)" $zmienione && go build ./...
 
 Diff z `-d` ma nagłówki `plik.go.orig`/`plik.go`, więc `patch -p0` stosuje go bez zmian.
 
-## Surowsza bramka: golangci-lint fmt
+## Surowsza kontrola: golangci-lint fmt
 
 ```yaml
 version: "2"
@@ -76,7 +76,7 @@ formatters:
       local-prefixes: [danaco.pl]
 ```
 
-`golangci-lint fmt --diff` kończy się kodem 1, gdy są zmiany, więc nadaje się wprost do bramki. Osobnych
+`golangci-lint fmt --diff` kończy się kodem 1, gdy są zmiany, więc nadaje się wprost do kontroli. Osobnych
 binarek `gofumpt`, `gci` ani `golines` na serwerze nie ma — są tylko jako formatery golangci-lint.
 
 ---

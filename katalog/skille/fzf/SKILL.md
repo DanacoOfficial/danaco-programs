@@ -120,7 +120,7 @@ programem `tac`. `--header-lines=N` wyłącza pierwsze wiersze (nagłówek) z do
 - Bez `--filter` fzf otwiera interfejs i w sesji agenta kończy się kodem 2. `-1 -0 -q ZAPYTANIE`
   zwraca wynik bez okna tylko wtedy, gdy dopasowanie jest jedno albo żadne — przydatne w skryptach
   uruchamianych przez ludzi.
-- Dopasowanie rozmyte jest hojne (na 700 tys. ścieżek `bramka glowny` daje ponad 2 tys. trafień) —
+- Dopasowanie rozmyte jest hojne (na 700 tys. ścieżek `danaco-quality-check glowny` daje ponad 2 tys. trafień) —
   zawężaj kolejnymi kawałkami, `'`, `^`, `$`, `!` albo `-e` (cały tryb dokładny).
 - Pliki historii (`--history=PLIK`) i listy robocze trzymaj w `$TMPDIR`; `~` jest zamknięty do
   zapisu.

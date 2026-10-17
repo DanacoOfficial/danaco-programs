@@ -237,7 +237,7 @@ lilypond -s -dwarning-as-error -o bw/c bezwersji.ly 2>&1 && echo kod=0 || echo k
 # oczekiwane: kod=1
 ```
 
-W bramce CI używaj `--loglevel=WARNING`. Jeśli ostrzeżenie ma zatrzymać budowanie, dodaj `-dwarning-as-error`.
+W kontroli w CI używaj `--loglevel=WARNING`. Jeśli ostrzeżenie ma zatrzymać budowanie, dodaj `-dwarning-as-error`.
 
 **Przepis 16. Nazwy dźwięków: bez i z \language deutsch**
 

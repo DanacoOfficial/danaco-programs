@@ -3,8 +3,8 @@
 # danaco-id: danaco-id-1211
 # program: docker
 # plik: scripts/kontrola-obrazu.sh
-# Bramka przed wdrożeniem: hadolint, trivy config, a przy podanym obrazie także użytkownik, kontrola zdrowia
-# i podatności HIGH/CRITICAL z poprawką. Kod 0 = bramka zielona, 1 = są uwagi, 2 = błąd użycia.
+# Kontrola przed wdrożeniem: hadolint, trivy config, a przy podanym obrazie także użytkownik, kontrola zdrowia
+# i podatności HIGH/CRITICAL z poprawką. Kod 0 = kontrola zielona, 1 = są uwagi, 2 = błąd użycia.
 # Użycie: kontrola-obrazu.sh DOCKERFILE [OBRAZ]
 set -uo pipefail
 
@@ -42,7 +42,7 @@ if [ -n "$obraz" ]; then
   [ "$naprawialne" -gt 0 ] && uwagi=$((uwagi + 1))
 fi
 
-echo "bramka obrazu: uwag $uwagi"
+echo "kontrola obrazu: uwag $uwagi"
 [ "$uwagi" -eq 0 ]
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

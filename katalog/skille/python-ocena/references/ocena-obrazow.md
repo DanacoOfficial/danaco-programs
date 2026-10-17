@@ -45,9 +45,9 @@ Progi dla zdjęć opisują populację fotografii z aparatu: ostre, z naturalnym 
 wygląda jak wada. Zmierzono (10 obrazów Z-Image Turbo, `assets/kalibracja/generowane.tsv`): werdykt z progów zdjęć dał 1 „dobry”, 5 „uwaga”, 4 „odpada”, a jedyny „dobry” obraz nie przedstawiał zamówionej sceny
 (ImageReward −1,59). Dobry własny obraz (krzesło w całości, miękkie światło, wolna ściana) dostał „odpada”: NIQE 9,07, CLIP-IQA 0,45. Dlatego:
 
-1. **Nie traktuj werdyktu `ocena-obrazu.py` jako bramki dla obrazów z generatora.** Używaj liczb do **porównania wariantów tej samej serii** i do wykrycia obrazów uszkodzonych (rozstęp jasności poniżej 0,38,
+1. **Nie traktuj werdyktu `ocena-obrazu.py` jako kontroli dla obrazów z generatora.** Używaj liczb do **porównania wariantów tej samej serii** i do wykrycia obrazów uszkodzonych (rozstęp jasności poniżej 0,38,
    obraz jednolity, `kontrola-obrazu.sh` z paczki `comfyui`).
-2. **Zgodność z opisem jest pierwszą bramką** i działa jak dla zdjęć: obraz spoza zamówienia miał ImageReward −1,59 (strefa niepewna) i CLIP 0,156 (poniżej 0,16), reszta serii od 0,69 do 1,52 i od 0,25. Bramka „ImageReward powyżej 0”
+2. **Zgodność z opisem jest pierwszą kontrolą** i działa jak dla zdjęć: obraz spoza zamówienia miał ImageReward −1,59 (strefa niepewna) i CLIP 0,156 (poniżej 0,16), reszta serii od 0,69 do 1,52 i od 0,25. Kontrola „ImageReward powyżej 0”
    odrzuca takie obrazy niezależnie od ich „technicznej czystości”.
 3. **Ranking w serii** (`rankinguj-warianty.py`): odchylenia od średniej serii z miar technicznych i podwójnie ważona zgodność. W pomiarze na 8 obrazach ten sam brief
    („a wooden chair in an empty room next to a wall”) skrypt postawił na ostatnim miejscu obraz spoza zamówienia (wynik −1,19 wobec −0,09 dla przedostatniego), choć miary techniczne oceniały go najlepiej.

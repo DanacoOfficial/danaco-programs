@@ -25,7 +25,7 @@ indeks map) na CSV. Program działa w środowisku `/danaco-nexus/danaco-programs
 - **advertools** — obraz całej witryny: które strony istnieją, jak są powiązane linkami, co mają
   w title, opisie, H1, canonical i robots; audyt techniczny i on-page.
 - **lychee** — same martwe linki i przekierowania w zbudowanych plikach lub pod adresami; szybszy
-  i z kodem wyjścia do bramki CI.
+  i z kodem wyjścia do kontroli w CI.
 - **extruct** — pełne, zagnieżdżone dane strukturalne pojedynczej strony.
 - **gsc** — co Google faktycznie pokazuje i ile kliknięć daje każda strona (wymaga dostępu do Search Console).
 - **copy-serp** — długość title i opisu w pikselach; progi znakowe audytu to tylko filtr wstępny.

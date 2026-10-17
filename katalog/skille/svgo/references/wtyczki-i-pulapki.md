@@ -77,7 +77,7 @@ export default {
 };
 ```
 
-## Integracja z hookiem gita/bramką web Danaco
+## Integracja z hookiem gita/kontrolą web Danaco
 
 Podobnie jak `prettier`/`eslint`, svgo warto uruchamiać automatycznie przed commitem na nowo dodanych
 plikach `.svg`:

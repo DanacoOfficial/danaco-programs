@@ -44,7 +44,7 @@ pracy Caddy — start, certyfikaty, błędy proxy — a nie dziennik dostępu; `
 | Prawa | `caddy:caddy` 0600; ACL katalogu przewiduje `admin` i `agent`, ale maska `---` je wyłącza |
 | Odczyt | `sudo cat PLIK \| goaccess - …` |
 | Rotacja | przez Caddy: `roll_size` 20 lub 50 MiB, `roll_keep` 5–60, `roll_keep_for 720h` (30 dni) |
-| `/etc/danaco/caddy` | sekrety bramy (`root:caddy` 0750), nie dzienniki |
+| `/etc/danaco/caddy` | sekrety serwera Caddy (`root:caddy` 0750), nie dzienniki |
 
 Przykładowe pliki bieżące: `nexus/produkcja/caddy/danaco-nexus-app.access.log`,
 `nexus/produkcja/caddy/danaco-nexus-api.access.log`, `nexus-home/produkcja/caddy/danaco-nexus.access.log`,

@@ -122,7 +122,7 @@ bun -e 'import { Database } from "bun:sqlite"; const db = new Database(":memory:
 # oczekiwane: 5
 ```
 
-## Bramka jakości projektu na Bunie
+## Kontrola jakości projektu na Bunie
 
 1. `bun install --frozen-lockfile` — kod 0.
 2. `tsc --noEmit --strict` — 0 błędów.

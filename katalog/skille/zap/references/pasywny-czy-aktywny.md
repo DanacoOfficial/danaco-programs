@@ -31,7 +31,7 @@ aplikacji (`references/skan-za-logowaniem.md`).
 - Pierwsze podejście, produkcja, strona klienta bez zgody na ataki: **tylko pasywny**.
 - Pętla poprawek nagłówków i ciasteczek: **pasywny** (kilkadziesiąt sekund).
 - Przed wdrożeniem aplikacji z formularzami, parametrami i bazą, na kopii testowej: **pasywny, potem aktywny** z polityką.
-- Bramka CI na każdym zatwierdzeniu: pasywny; aktywny nocą na stałym środowisku testowym.
+- Kontrola w CI na każdym zatwierdzeniu: pasywny; aktywny nocą na stałym środowisku testowym.
 
 ## Polityka skanu aktywnego
 

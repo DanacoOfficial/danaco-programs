@@ -439,7 +439,7 @@ Dane, kopie, limity i wdrożenie u klienta: `references/dane-kopie-wdrozenie.md`
 
 ## 12. Pliki paczki
 
-- `references/dane-kopie-wdrozenie.md` — sięgnij przy kopii i przywracaniu danych, kontroli spójności, limitach, wdrożeniu u klienta za `caddy` oraz bramkach przed oddaniem.
+- `references/dane-kopie-wdrozenie.md` — sięgnij przy kopii i przywracaniu danych, kontroli spójności, limitach, wdrożeniu u klienta za `caddy` oraz kontrolach przed oddaniem.
 - `assets/prawa-zespol.ini` — gotowy plik reguł dla wspólnego kalendarza zespołu; użyj go jako punktu wyjścia.
 - `scripts/radicale-testowy.sh` — wczytywany jednym poleceniem; zakłada konta, uruchamia serwer w tle i ustawia `URL`; używany w przepisach.
 - `scripts/zdarzenie-ics.sh` — generuje poprawne zdarzenie iCalendar z CRLF; użyj go przed `PUT`.

@@ -12,7 +12,7 @@ Kiedy czytać ten plik: gdy `codeql` kończy się błędem, wynik jest pusty alb
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| kod 2, `A fatal error occurred` | błąd budowy lub analizy | koniec dziennika (`tail -15 BAZA.log`); bramka-codeql.sh wypisuje go sama |
+| kod 2, `A fatal error occurred` | błąd budowy lub analizy | koniec dziennika (`tail -15 BAZA.log`); kontrola-codeql.sh wypisuje go sama |
 | `Could not create cache dir …/.codeql` | wywołanie z pominięciem nakładki | `codeql` z `bin/` albo `--common-caches KATALOG` |
 | `error obtaining VCS status` | Go w repozytorium git | `-buildvcs=false` |
 | wynik pusty, baza zbudowana | brak źródeł zdalnych w modelu, własny framework, zero plików | `--threat-model=all`, model frameworka, `print-baseline` |

@@ -51,7 +51,7 @@ jarsigner -verify -verbose -certs app-podpisany.jar | grep -m1 'Signed by'
 ```
 
 Bez magazynu zaufanych certyfikatów łańcuch do prywatnego CA jest nieznany: zwykłe `-verify`
-kończy się kodem 0 z ostrzeżeniem, a `-strict` traktuje to jako błąd (kod 4) — w bramce CI
+kończy się kodem 0 z ostrzeżeniem, a `-strict` traktuje to jako błąd (kod 4) — w kontroli CI
 używaj `-strict`:
 
 ```bash przepis
@@ -91,7 +91,7 @@ jarsigner -keystore firma.p12 -storepass:env HASLO -tsa http://timestamp.digicer
 
 ## Pułapki
 
-- **`jar is unsigned` to kod 0.** Bramka musi sprawdzać tekst `jar verified.` albo używać
+- **`jar is unsigned` to kod 0.** Kontrola musi sprawdzać tekst `jar verified.` albo używać
   `-strict` z magazynem zaufanych certyfikatów.
 - **Bez `-tsa` podpis traci ważność z certyfikatem** (ostrzeżenie „not timestamped”); w wydaniach
   zawsze ze znacznikiem czasu.

@@ -3,7 +3,7 @@ skill: zbarimg
 danaco-id: danaco-id-0474
 program: zbarimg
 plik: references/diagnostyka-i-integracje.md
-temat: "Diagnostyka nieudanego odczytu zbarimg, przygotowanie obrazu magick, bramki w skryptach, współpraca z qrencode zint pdftoppm python-formaty"
+temat: "Diagnostyka nieudanego odczytu zbarimg, przygotowanie obrazu magick, kontrole w skryptach, współpraca z qrencode zint pdftoppm python-formaty"
 ---
 
 # Diagnostyka odczytu i współpraca z innymi programami
@@ -11,7 +11,7 @@ temat: "Diagnostyka nieudanego odczytu zbarimg, przygotowanie obrazu magick, bra
 ## Kiedy czytać ten plik
 
 Czytaj go, gdy `zbarimg` nie odczytuje kodu (kod wyjścia 4), gdy odczyt zwraca inną treść niż oczekiwana, gdy kod trzeba przygotować przed odczytem, albo gdy
-budujesz bramkę kontrolną w skrypcie lub łączysz odczyt z generatorami kodów. Opcje i format wyniku opisuje `references/odczyt-kodow.md`.
+budujesz kontrolę w skrypcie lub łączysz odczyt z generatorami kodów. Opcje i format wyniku opisuje `references/odczyt-kodow.md`.
 
 ## Drzewo diagnostyczne przy kodzie wyjścia 4
 
@@ -36,9 +36,9 @@ budujesz bramkę kontrolną w skrypcie lub łączysz odczyt z generatorami kodó
 Po każdym zabiegu odczytaj obraz ponownie i porównaj z treścią oczekiwaną. Zabiegi nie gwarantują odczytu: nieostry lub mocno uszkodzony kod pozostaje
 nieczytelny.
 
-## Odczyt jako bramka w skrypcie
+## Odczyt jako kontrola w skrypcie
 
-Kod wyjścia 0 przy odczycie i 4 przy braku pozwalają stawiać bramki. Przykład kontroli, że wygenerowany kod zawiera oczekiwany adres:
+Kod wyjścia 0 przy odczycie i 4 przy braku pozwalają stawiać kontrole. Przykład kontroli, że wygenerowany kod zawiera oczekiwany adres:
 
 ```bash
 oczekiwane="https://danaco-group.pl/oferta"

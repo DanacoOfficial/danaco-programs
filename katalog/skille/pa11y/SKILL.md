@@ -34,7 +34,7 @@ wynik to warunek konieczny, nie dowód zgodności (przegląd ręczny: `reference
 | Zadanie | Program |
 |---|---|
 | jedna strona, dwa silniki, akcje, raport CSV/JSON | **pa11y** |
-| wiele adresów albo mapa strony w bramce CI | `pa11y-ci` |
+| wiele adresów albo mapa strony w kontroli CI | `pa11y-ci` |
 | sam silnik axe-core 4.13 z tagami WCAG 2.2 i wynikiem JSON z `passes` | `axe` |
 | raport dla klienta w HTML/XLSX (silnik IBM) | `achecker` |
 | dostępność razem z wydajnością i SEO | `lighthouse`, `lhci` |

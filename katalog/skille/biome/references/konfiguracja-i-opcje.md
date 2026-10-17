@@ -3,7 +3,7 @@ skill: biome
 danaco-id: danaco-id-0642
 program: biome
 plik: references/konfiguracja-i-opcje.md
-temat: "Wzorzec biome.json (includes, overrides, VCS, preset reguł), opcje check, lint, format i ci, hak i bramka, praca tylko na zmienionych plikach"
+temat: "Wzorzec biome.json (includes, overrides, VCS, preset reguł), opcje check, lint, format i ci, hak i kontrola, praca tylko na zmienionych plikach"
 ---
 
 # Konfiguracja biome.json i opcje
@@ -75,7 +75,7 @@ przepisów w `SKILL.md`.
 | `--profile-rules` | czasy reguł |
 | `--indent-style`, `--indent-width`, `--line-width`, `--trailing-commas`, `--semicolons` | jednorazowe nadpisanie formatowania |
 
-## 4. Hak i bramka
+## 4. Hak i kontrola
 
 - Hak pre-commit (lefthook): `biome check --staged --no-errors-on-unmatched` (bez zapisu); wariant
   z `--write` wymaga ponownego `git add` poprawionych plików.

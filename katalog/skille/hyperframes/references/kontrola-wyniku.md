@@ -3,7 +3,7 @@ skill: hyperframes
 danaco-id: danaco-id-1139
 program: hyperframes
 plik: references/kontrola-wyniku.md
-temat: "Bramka przed oddaniem filmu z HyperFrames: lint i check, klatki podglądu, ffprobe, arkusz ruchu, przezroczystość"
+temat: "Kontrola przed oddaniem filmu z HyperFrames: lint i check, klatki podglądu, ffprobe, arkusz ruchu, przezroczystość"
 ---
 
 # Kontrola wyniku

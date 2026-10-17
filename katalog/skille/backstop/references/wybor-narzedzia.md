@@ -3,7 +3,7 @@ skill: backstop
 danaco-id: danaco-id-1004
 program: backstop
 plik: references/wybor-narzedzia.md
-temat: "Kiedy backstop, a kiedy playwright z odiff, toHaveScreenshot, python-ocena i bramka"
+temat: "Kiedy backstop, a kiedy playwright z odiff, toHaveScreenshot, python-ocena i danaco-quality-check"
 ---
 
 # Wybór narzędzia regresji wizualnej
@@ -22,7 +22,7 @@ Przed założeniem jakiejkolwiek kontroli wyglądu: ten plik rozstrzyga, czy si�
 | Liczę zmienione piksele i ramkę zmiany dwóch zrzutów, werdykt drobna/wyraźna/układ? | tak | `python-ocena`, `regresja-wizualna.py` |
 | Wiele stron (od 5 w górę), wiele szerokości, stałe scenariusze w repozytorium? | tak | **backstop** |
 | Człowiek ma przejrzeć różnice i zatwierdzić je w raporcie? | tak | **backstop** (raport HTML, `approve`) |
-| Bramka w CI z raportem JUnit przed wdrożeniem szablonu klienta? | tak | **backstop** (`xunit.xml`) |
+| Kontrola w CI z raportem JUnit przed wdrożeniem szablonu klienta? | tak | **backstop** (`xunit.xml`) |
 | Porównanie produkcji ze stagingiem bez zapisanych wzorców? | tak | **backstop** (`referenceUrl`) |
 | Stany wymagające logiki (logowanie, wieloetapowy formularz, dane z mocka)? | tak | `playwright` (kod), backstop tylko jako hak `onReady` |
 
@@ -38,9 +38,9 @@ Przed założeniem jakiejkolwiek kontroli wyglądu: ten plik rozstrzyga, czy si�
 
 Typowy układ projektu: w pętli pracy agent używa `ocena-wizualna.mjs` (szybko, jedna strona, z pomiarami), a przed scaleniem pełny przebieg `backstop` na wszystkich stronach i komponentach. Wzorce obu narzędzi są osobne; nie mieszaj ich katalogów. Gdy backstop zgłasza różnicę, a zrzut obejrzany ręcznie wygląda tak samo, sprawdź stabilność (`references/stabilizacja-i-progi.md`), nie zwiększaj progu.
 
-## Zazębienie z bramką
+## Zazębienie z kontrolą
 
-`bramka` (dziedzina `kod`) odpowiada na pytanie „czy kod działa”: testy, lint, typy, mutanty. Nie widzi wyglądu. Przed scaleniem zmiany CSS lub szablonu kolejność jest taka: `bramka` (kod), potem `backstop` (wygląd), potem raport z dwiema liczbami: wynik bramki i `zrzuty=N zgodne=M różne=K`. Obie bramki muszą mieć kod 0; zielona jedna nie zastępuje drugiej.
+`danaco-quality-check` (dziedzina `kod`) odpowiada na pytanie „czy kod działa”: testy, lint, typy, mutanty. Nie widzi wyglądu. Przed scaleniem zmiany CSS lub szablonu kolejność jest taka: `danaco-quality-check` (kod), potem `backstop` (wygląd), potem raport z dwiema liczbami: wynik kontroli i `zrzuty=N zgodne=M różne=K`. Obie kontrole muszą mieć kod 0; zielona jedna nie zastępuje drugiej.
 
 ## Zazębienie z python-ocena
 

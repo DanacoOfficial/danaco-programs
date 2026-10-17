@@ -1,6 +1,6 @@
 ---
 name: lychee
-description: "Sprawdza odnośniki równolegle (lychee 0.24, Rust) w zbudowanej stronie, dokumentacji Markdown i pod adresami URL: martwe linki 404 i 403, brakujące pliki lokalne, kotwice #fragment, przekierowania, przekroczenia czasu, z raportem JSON, Markdown albo JUnit i kodem 2 do bramki CI. Używaj zawsze, gdy zadanie brzmi: sprawdź linki w stronie przed publikacją, martwe odnośniki w README albo dokumentacji, czy działają kotwice spisu treści, raport linków do CI, także gdy użytkownik nie wymienia lychee."
+description: "Sprawdza odnośniki równolegle (lychee 0.24, Rust) w zbudowanej stronie, dokumentacji Markdown i pod adresami URL: martwe linki 404 i 403, brakujące pliki lokalne, kotwice #fragment, przekierowania, przekroczenia czasu, z raportem JSON, Markdown albo JUnit i kodem 2 do kontroli w CI. Używaj zawsze, gdy zadanie brzmi: sprawdź linki w stronie przed publikacją, martwe odnośniki w README albo dokumentacji, czy działają kotwice spisu treści, raport linków do CI, także gdy użytkownik nie wymienia lychee."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -22,7 +22,7 @@ docelowym. Raport podaje miejsce błędu (`at wiersz:kolumna`), kod wyjścia 0 o
 ## Kiedy lychee, a kiedy inny program
 
 - **lychee** — linki w zbudowanym katalogu strony (`public/`, `dist/`), w plikach Markdown
-  repozytorium, w wybranych adresach; bramka przed wdrożeniem.
+  repozytorium, w wybranych adresach; kontrola przed wdrożeniem.
 - **linkinator** — pełzanie po działającej witrynie od strony głównej (lychee sprawdza tylko linki
   z podanych wejść, nie podąża za nimi).
 - **advertools** — audyt SEO całej witryny z mapą strony i nagłówkami.

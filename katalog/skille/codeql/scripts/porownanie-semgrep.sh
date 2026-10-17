@@ -8,7 +8,7 @@ probka=$(cd "$1" && pwd)
 mkdir -p "$2"
 wyniki=$(cd "$2" && pwd)
 skrypty=$(cd "$(dirname "$0")" && pwd)
-semgrep_bramka="$skrypty/../../semgrep/scripts/bramka-sast.sh"
+semgrep_kontrola="$skrypty/../../semgrep/scripts/kontrola-sast.sh"
 export GOTOOLCHAIN=local GOFLAGS=-mod=mod
 export JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21
 
@@ -46,10 +46,10 @@ echo "--- CodeQL (security-extended)"
 python3 -I "$skrypty/pomiar-trafien.py" "$probka" "${sarify[@]}"
 
 s0=$(czas)
-nice -n 10 "$semgrep_bramka" "$probka" --wyniki "$wyniki/semgrep" >"$wyniki/semgrep.txt" 2>&1 || true
+nice -n 10 "$semgrep_kontrola" "$probka" --wyniki "$wyniki/semgrep" >"$wyniki/semgrep.txt" 2>&1 || true
 s1=$(czas)
 echo "Semgrep razem: $(sekundy "$s0" "$s1") s"
-echo "--- Semgrep (zestawy dobrane przez bramka-sast.sh, bez strojenia)"
+echo "--- Semgrep (zestawy dobrane przez kontrola-sast.sh, bez strojenia)"
 python3 -I "$skrypty/pomiar-trafien.py" "$probka" "$wyniki/semgrep/semgrep.json"
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

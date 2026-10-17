@@ -1,6 +1,6 @@
 ---
 name: quicktype
-description: "Uczy robić kod narzędziem zamiast z głowy: generuje setki wierszy poprawnego kodu z danych i schematów (quicktype 26): typy TypeScript, Zod, Go, Python, Rust i inne z odpowiedzi API, JSON Schema, typów TypeScript i GraphQL, schemat z próbek, konwertery z wyjątkiem z nazwą pola, wykrywanie zmian formatu dostawcy różnicą schematów. W paczce potok próbki–poprawki–kod, pomiar odrzuceń na świeżych danych (typy z 1 próbki odrzucają 399 z 400 odpowiedzi), wpięcie w bramkę i ast-grep oraz wybór między sqlc, oapi-codegen, openapi-generator, kiota i buf. Używaj zawsze, gdy trzeba typów, modeli, schematu lub klienta z JSON, SQL, OpenAPI albo proto, przy „quicktype”, „typy z odpowiedzi API”, „model danych z przykładu”, „zsynchronizuj z formatem dostawcy”."
+description: "Uczy robić kod narzędziem zamiast z głowy: generuje setki wierszy poprawnego kodu z danych i schematów (quicktype 26): typy TypeScript, Zod, Go, Python, Rust i inne z odpowiedzi API, JSON Schema, typów TypeScript i GraphQL, schemat z próbek, konwertery z wyjątkiem z nazwą pola, wykrywanie zmian formatu dostawcy różnicą schematów. W paczce potok próbki–poprawki–kod, pomiar odrzuceń na świeżych danych (typy z 1 próbki odrzucają 399 z 400 odpowiedzi), wpięcie w kontrolę i ast-grep oraz wybór między sqlc, oapi-codegen, openapi-generator, kiota i buf. Używaj zawsze, gdy trzeba typów, modeli, schematu lub klienta z JSON, SQL, OpenAPI albo proto, przy „quicktype”, „typy z odpowiedzi API”, „model danych z przykładu”, „zsynchronizuj z formatem dostawcy”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/quicktype); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -28,7 +28,7 @@ Zmierzone (10.10.2026, odpowiedzi faktur, `references/pomiary.md`):
 | typy z 3 próbek | 290 z 400 odrzuconych |
 | 12 próbek, domyślne wnioskowanie wyliczeń | 54 z 400 odrzuconych (rzadkie wartości statusu) |
 | 12 próbek, `--no-enums`, schemat dopracowany | **0 z 400** odrzuconych |
-| kod wygenerowany w mierniku `bramka` | pokrycie 66,3% i mutanty 40%; po `ignoruj` 100% i 100% |
+| kod wygenerowany w mierniku `danaco-quality-check` | pokrycie 66,3% i mutanty 40%; po `ignoruj` 100% i 100% |
 | zmiana 240 rzutowań w 60 plikach (`ast-grep`) | 0,06 s, 0 trafień po, `tsc` czysto |
 
 ## Kiedy quicktype, a kiedy inny generator
@@ -61,7 +61,7 @@ Reguły biznesowe nie wynikają z danych: pisze je człowiek wokół wygenerowan
    `zbuduj-typy.sh --sprawdz` w haku i CI wykrywa każdą ręczną łatkę.
 5. **Zmiana formatu dostawcy to decyzja, nie regeneracja.** Przed regeneracją `roznica-schematow.py` pokazuje
    zmiany po polsku; błąd dostawcy nie wchodzi do kontraktu.
-6. **Kod wygenerowany poza miernikiem, kod konsumenta pod nim.** `ignoruj` w `.bramka.toml`, testy kodu,
+6. **Kod wygenerowany poza miernikiem, kod konsumenta pod nim.** `ignoruj` w `.quality-check.toml`, testy kodu,
    który korzysta z modelu; `ast-grep` zamienia rzutowania na konwertery i blokuje nowe.
 7. **Raport z liczbami z ostatniego przebiegu** i lista niesprawdzonego (`references/kryteria-jakosci.md`).
 
@@ -71,8 +71,8 @@ Reguły biznesowe nie wynikają z danych: pisze je człowiek wokół wygenerowan
 2. Próbki do `kontrakt/probki/`, zestaw sprawdzający osobno (`references/probki-i-schemat.md`).
 3. `scripts/zbuduj-typy.sh` bez poprawek: przeczytaj ostrzeżenia i `schemat.surowy.json`.
 4. Plik poprawek, ponowne generowanie, `scripts/kontrola-kontraktu.sh` do zera.
-5. Wpięcie: `ignoruj`, hak `--sprawdz`, reguły ast-grep, kompilator (`references/potok-bramka-ast-grep.md`).
-6. Kod konsumenta na konwerterach; `bramka --jakosc` na kodzie pisanym ręcznie.
+5. Wpięcie: `ignoruj`, hak `--sprawdz`, reguły ast-grep, kompilator (`references/potok-kontrola-ast-grep.md`).
+6. Kod konsumenta na konwerterach; `danaco-quality-check --jakosc` na kodzie pisanym ręcznie.
 7. Raport.
 
 Szczegóły decyzji na każdym kroku: `references/przeplyw-pracy.md`.
@@ -86,7 +86,7 @@ Szczegóły decyzji na każdym kroku: `references/przeplyw-pracy.md`.
 | próbki, nazwy, wyliczenia, daty, poprawki | `references/probki-i-schemat.md` |
 | język inny niż TypeScript, zależności, konwerter ścisły i tolerancyjny | `references/jezyki-i-zaleznosci.md` |
 | schemat, typy TypeScript, GraphQL jako wejście | `references/inne-zrodla-wejscia.md` |
-| bramka, ast-grep, haki, CI | `references/potok-bramka-ast-grep.md` |
+| danaco-quality-check, ast-grep, haki, CI | `references/potok-kontrola-ast-grep.md` |
 | przed oddaniem | `references/kryteria-jakosci.md`, `references/bledy-typowe-agenta.md` |
 | liczby i odtworzenie pomiarów | `references/pomiary.md` |
 | coś nie działa | `references/diagnoza.md` |
@@ -226,15 +226,15 @@ Rzutowanie `JSON.parse(...) as Faktura` niczego nie sprawdza; konwerter rzuca wy
 Skan z liczbą przed i po jest dowodem kompletności, kompilator dowodem poprawności zmiany. Ten sam
 skrypt z argumentami `. 60 4` buduje drzewo z pomiaru (240 miejsc w 60 plikach).
 
-### bramka: kod wygenerowany w mierniku i poza nim
+### kontrola: kod wygenerowany w mierniku i poza nim
 
 ```bash przepis
 # limit: 300
 bash "$SKILL_DIR/scripts/projekt-z-wygenerowanym.sh" projekt slaby
 cd projekt
-bramka --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80 || true
-cp "$SKILL_DIR/assets/bramka.toml" .bramka.toml
-bramka --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80
+danaco-quality-check --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80 || true
+cp "$SKILL_DIR/assets/quality-check.toml" .quality-check.toml
+danaco-quality-check --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80
 # oczekiwane: pokrycie zmian: 66.3% (130/196
 # oczekiwane: mutacje zmian: 40.0% zabitych (18/45
 # oczekiwane: WYNIK: BLAD
@@ -243,7 +243,7 @@ bramka --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80
 # oczekiwane: WYNIK: OK
 ```
 
-246 wierszy wygenerowanych zrujnowało pokrycie i mutanty, a po `ignoruj` bramka mierzy tylko 13 wierszy
+246 wierszy wygenerowanych zrujnowało pokrycie i mutanty, a po `ignoruj` kontrola mierzy tylko 13 wierszy
 ręcznych i wskazuje realną lukę (zaokrąglenie do groszy). Wariant `dobry` dopisuje test, który ją zamyka
 (14 z 14).
 
@@ -340,13 +340,13 @@ Pełne opcje języków: `references/jezyki-i-zaleznosci.md`.
 - `references/probki-i-schemat.md`: sięgnij przy próbkach, nazwach, wyliczeniach, datach i pliku poprawek.
 - `references/jezyki-i-zaleznosci.md`: sięgnij przy języku innym niż TypeScript i przy wyborze konwertera.
 - `references/inne-zrodla-wejscia.md`: sięgnij, gdy wejściem jest JSON Schema, typy TypeScript lub GraphQL.
-- `references/potok-bramka-ast-grep.md`: sięgnij przy wpinaniu wygenerowanego kodu w bramkę, ast-grep, haki i CI.
+- `references/potok-kontrola-ast-grep.md`: sięgnij przy wpinaniu wygenerowanego kodu w kontrolę, ast-grep, haki i CI.
 - `references/kryteria-jakosci.md`: sięgnij przed oddaniem; progi i lista kontrolna.
 - `references/bledy-typowe-agenta.md`: sięgnij przed oddaniem; czternaście błędów z poprawkami.
 - `references/pomiary.md`: sięgnij po liczby do raportu i sposób odtworzenia pomiarów.
 - `references/przyklady-odpowiedz-api.md`: sięgnij jako wzór pełnego przebiegu dla odpowiedzi API bez specyfikacji.
 - `references/przyklady-dryf-kontraktu.md`: sięgnij, gdy dostawca zmienił format.
-- `references/przyklady-wygenerowany-kod-w-potoku.md`: sięgnij przy bramce, mutantach i masowej zmianie ast-grep.
+- `references/przyklady-wygenerowany-kod-w-potoku.md`: sięgnij przy kontroli, mutantach i masowej zmianie ast-grep.
 - `references/diagnoza.md`: sięgnij, gdy coś nie działa; objaw, przyczyna, naprawa.
 
 ### scripts/
@@ -360,16 +360,16 @@ Pełne opcje języków: `references/jezyki-i-zaleznosci.md`.
 - `scripts/pomiar-zbioru.sh`: uruchom, gdy dobierasz liczbę próbek i opcje; odrzucenia dla 5 ziaren.
 - `scripts/pomiar-jezykow.sh`: uruchom, gdy porównujesz języki; wiersze, czas, kompilacja, przyjęte odpowiedzi.
 - `scripts/mnoznik-generatorow.sh`: uruchom, gdy porównujesz generatory; wiersze wejścia i wyjścia.
-- `scripts/projekt-z-wygenerowanym.sh`: uruchom, gdy sprawdzasz bramkę na kodzie wygenerowanym.
+- `scripts/projekt-z-wygenerowanym.sh`: uruchom, gdy sprawdzasz kontrolę na kodzie wygenerowanym.
 - `scripts/drzewo-rzutowan.sh`: uruchom, gdy potrzebujesz drzewa TypeScript z rzutowaniami do próby reguł ast-grep.
 - `scripts/projekt-z-kontraktem.sh`: uruchom, gdy zakładasz układ projektu z kontraktem, hakiem i regułami (wzór lub próba).
 
 ### assets/
 
 - `assets/poprawki-faktura.json`: wzór pliku poprawek (nazwy, wyliczenia, mapa, daty, wzorce).
-- `assets/bramka.toml`: `ignoruj` dla plików wygenerowanych; kopiuj jako `.bramka.toml`.
+- `assets/quality-check.toml`: `ignoruj` dla plików wygenerowanych; kopiuj jako `.quality-check.toml`.
 - `assets/lefthook.yml`: hak przed commitem z `--sprawdz` i ast-grep.
-- `assets/ci-github.yml`: krok CI z `--sprawdz`, różnicą schematów, ast-grep, `tsc` i bramką.
+- `assets/ci-github.yml`: krok CI z `--sprawdz`, różnicą schematów, ast-grep, `tsc` i kontrolą.
 - `assets/ast-grep/sgconfig.yml`: konfiguracja zestawu; kopiuj katalog jako `.ast-grep`.
 - `assets/ast-grep/rules/ts-json-parse-rzutowanie.yml`: zamienia `JSON.parse(x) as Typ` na `Convert.toTyp(x)`.
 - `assets/ast-grep/rules/ts-json-parse-przez-unknown.yml`: to samo dla `as unknown as Typ`.

@@ -40,7 +40,7 @@ Wzór w `assets/budzet.json`, czytany przez `scripts/roznica.py --budzet`:
 | `waga_b` | 500000 | strona informacyjna; sklep ze zdjęciami 1,5 MB, aplikacja 1 MB: ustal z klientem |
 
 Progi stawia się z zapasem względem pomiaru na obciążonym serwerze (rozrzut 5–10 punktów), a nie
-na samej granicy, bo bramka CI będzie wtedy migotać. Dla `lhci assert` te same liczby wpisuje się
+na samej granicy, bo kontrola w CI będzie wtedy migotać. Dla `lhci assert` te same liczby wpisuje się
 jako `categories:performance` ≥ 0,9 i `largest-contentful-paint` ≤ 2500 (patrz `integracje.md`).
 
 ## Kategorie deterministyczne
@@ -68,7 +68,7 @@ jako `categories:performance` ≥ 0,9 i `largest-contentful-paint` ≤ 2500 (pat
 4. Zrzut strony po zmianach obejrzany w 3 szerokościach (`playwright`).
 5. Lista nieudanych audytów (`nieudane-audyty.py`) przejrzana; pozostałe mają uzasadnienie.
 6. Raport HTML dołączony; informacja o charakterze syntetycznym pomiaru.
-7. Bramka w CI (`lhci assert`) z tymi samymi progami.
+7. Kontrola w CI (`lhci assert`) z tymi samymi progami.
 
 ---
 

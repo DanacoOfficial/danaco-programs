@@ -12,7 +12,7 @@ temat: "Rozbieg numeryczny przy dużej wadze regularyzacji, pomiary pozostałych
 
 Czytaj go, gdy rozważasz `--regularity-weight` powyżej 3, gdy wynik ma dziwne wymiary albo nieszczelność,
 gdy dobierasz `--max-views`, `--rigidity-elasticity-ratio`, `--close-holes` lub `--export-type`, albo gdy
-potrzebujesz automatycznej bramki odrzucającej zepsuty wynik. Pomiary wykonano na zestawie próbnym
+potrzebujesz automatycznej kontroli odrzucającej zepsuty wynik. Pomiary wykonano na zestawie próbnym
 `fotogrametria-proba/openmvs` (36 zdjęć 480×360, siatka wejściowa 30 518 wierzchołków), jedna skala,
 bez decymacji, `nice -n 19`, rdzenie 0–3, cztery wątki.
 
@@ -30,9 +30,9 @@ o tej samej liczbie ścian. Na zestawie próbnym:
 | 6 | 1,6·10³² | rozbieg: wierzchołków 674 po scaleniu, siatka nieszczelna |
 
 Na tym zestawie bezpieczna granica to wartość 3; od 4 wzwyż siatka rozbiega się liczbowo. Nie zakładaj, że
-większa waga daje gładszy wynik — przy innej geometrii granica może leżeć niżej, więc każdy wynik sprawdzaj bramką.
+większa waga daje gładszy wynik — przy innej geometrii granica może leżeć niżej, więc każdy wynik sprawdzaj kontrolą.
 
-## Bramka stabilności
+## Kontrola stabilności
 
 `python-3d "$SKILL_DIR/scripts/sprawdz-stabilnosc.py" PRZED.ply PO.ply` porównuje pole powierzchni i względną
 długość krawędzi (mediana krawędzi podzielona przez pierwiastek ze średniego pola ściany, więc decymacja jej
@@ -47,7 +47,7 @@ rozbieg, kod 2 błąd pliku. Wartości dla zestawu próbnego:
 | waga 4 | 3,5·10⁶ | 0,129 | rozbieg |
 | waga 5 | 3·10²¹ | 0,133 | rozbieg |
 
-Bramka wykrywa rozbieg, ale nie ocenia jakości powierzchni; ocenę szorstkości i odległości robi
+Kontrola wykrywa rozbieg, ale nie ocenia jakości powierzchni; ocenę szorstkości i odległości robi
 `porownaj-siatki.py` i oględziny (`references/ocena-wyniku.md`).
 
 ## Pozostałe opcje

@@ -32,7 +32,7 @@ OpenSCAD, czy do innego programu CAD i 3D. Opcje sprawdzone w `openscad --help` 
 | `--colorscheme "Nazwa"` | schemat kolorów renderu | 16 gotowych, ciemne: `Nord Dark`, `DeepOcean`, `Starnight`, `Solarized` |
 | `--summary all` + `--summary-file plik\|-` | statystyki JSON | jedyny wiarygodny sposób odczytu wymiarów bez otwierania pliku wynikowego |
 | `-q` / `--quiet` | wycisz wszystko poza błędami | do skryptów, gdzie interesuje tylko kod wyjścia |
-| `--hardwarnings` | przerwij na pierwszym ostrzeżeniu | bramka jakości przed automatycznym dopuszczeniem modelu |
+| `--hardwarnings` | przerwij na pierwszym ostrzeżeniu | kontrola jakości przed automatycznym dopuszczeniem modelu |
 | `--check-parameters=true\|false`, `--check-parameter-ranges=true\|false` | kontrola parametrów modułów użytkownika i zakresów modułów wbudowanych | zostaw `true` (domyślne) w produkcji |
 | `--animate_sharding K/N` | tylko K-ta z N części klatek animacji | równoległe liczenie długiej animacji |
 | `-d plik.deps` | plik zależności make | do budowania potoków `make` z wieloma modelami zależnymi od wspólnych bibliotek `.scad` |
@@ -59,9 +59,9 @@ szerokosc = 40;
 szerokosc = szerokosc * 2;  // to przypisanie ZAWSZE wygrywa, -D nie ma znaczenia
 ```
 
-## Wzorzec: bramka jakości w automatyzacji
+## Wzorzec: kontrola jakości w automatyzacji
 
-Skrypt `scripts/bramka-modelu.sh model.scad wynik.stl [SZER GL WYS] [-- -D 'x=1']` najpierw
+Skrypt `scripts/kontrola-modelu.sh model.scad wynik.stl [SZER GL WYS] [-- -D 'x=1']` najpierw
 wykonuje przebieg `echo` z `--hardwarnings` (ostrzeżenia trafiają do pliku eksportu, przy `-q` znikają),
 potem eksportuje binarny STL z `--summary all` i porównuje obwiednię z oczekiwanymi wymiarami
 (tolerancja 0,01 mm). Kod 0 — model poprawny, 1 — ostrzeżenie albo niezgodne wymiary.

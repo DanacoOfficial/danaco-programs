@@ -207,7 +207,7 @@ wzrokowych odpowiedzianych; id bloków źródłowych w raporcie; dla całej stro
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/przeplyw-pracy.md` | na początku zlecenia: kolejność kroków, bramki, format bloku, domyślne zestawy sekcji |
+| `references/przeplyw-pracy.md` | na początku zlecenia: kolejność kroków, kontrole, format bloku, domyślne zestawy sekcji |
 | `references/dobor-blokow.md` | przed wyborem bloku: karta koncepcji, archetypy hero, cennika i stopki, macierz doboru, rubryka 0–2 |
 | `references/katalog-bibliotek.md` | gdy wybierasz bibliotekę, framework albo szukasz zastępstwa usuniętego kitu; jak rozpoznać blok przestarzały |
 | `references/adaptacja-na-marke.md` | po wyborze bloku: pięć dźwigni, tokeny, polska treść, obce zasoby, React do HTML |

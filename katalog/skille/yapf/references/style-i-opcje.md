@@ -85,7 +85,7 @@ Komentarz `# yapf: disable` na końcu wiersza pomija ten jeden wiersz. Używaj o
 | nowy projekt lub brak konfiguracji | `ruff format` |
 | potrzebny dokładnie jeden ze stylów yapf | `yapf --style` |
 | kod nowszy niż Python 3.13 | `ruff format` |
-| kontrola w bramce jakości | `yapf -q` (kod wyjścia) albo `sprawdz-format.sh` |
+| kontrola w kontroli jakości | `yapf -q` (kod wyjścia) albo `sprawdz-format.sh` |
 
 ---
 

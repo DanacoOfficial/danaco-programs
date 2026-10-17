@@ -1,6 +1,6 @@
 ---
 name: memray
-description: "Śledzi każdą alokację pamięci programu Pythona ze stosem wywołań (memray 1.20.0, Bloomberg): memray run nagrywa przebieg, stats i summary pokazują szczyt, liczbę alokacji i najbardziej łakome funkcje w terminalu, stats --json daje liczby do bramki, flamegraph i table tworzą raport HTML szczytu, wycieków (--leaks) albo alokacji tymczasowych; attach dołącza się do działającego procesu. Używaj zawsze, gdy pada „skrypt zużywa za dużo RAM-u”, „gdzie Python alokuje pamięć”, „pamięć rośnie w długo działającym procesie”, „wyciek pamięci w Pythonie”, „sprawdź szczyt pamięci przed i po zmianie”, także gdy użytkownik nie wymienia memray."
+description: "Śledzi każdą alokację pamięci programu Pythona ze stosem wywołań (memray 1.20.0, Bloomberg): memray run nagrywa przebieg, stats i summary pokazują szczyt, liczbę alokacji i najbardziej łakome funkcje w terminalu, stats --json daje liczby do kontroli, flamegraph i table tworzą raport HTML szczytu, wycieków (--leaks) albo alokacji tymczasowych; attach dołącza się do działającego procesu. Używaj zawsze, gdy pada „skrypt zużywa za dużo RAM-u”, „gdzie Python alokuje pamięć”, „pamięć rośnie w długo działającym procesie”, „wyciek pamięci w Pythonie”, „sprawdź szczyt pamięci przed i po zmianie”, także gdy użytkownik nie wymienia memray."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -23,7 +23,7 @@ jedno nagranie, wiele widoków.
 |---|---|
 | szczyt pamięci, która funkcja go zrobiła | `memray run` + `memray stats` / `summary` |
 | pamięć rośnie i nie spada (cache, listy globalne) | `memray flamegraph --leaks` |
-| liczba w bramce CI: „szczyt poniżej 200 MB” | `memray stats --json` |
+| liczba w kontroli CI: „szczyt poniżej 200 MB” | `memray stats --json` |
 | przyrosty pamięci na wierszach bez śledzenia alokacji | `austin -m`, `scalene` |
 | czas CPU, nie pamięć | `py-spy`, `pyinstrument` |
 | sam szczyt RSS całego procesu | `/usr/bin/time -v` |
@@ -77,7 +77,7 @@ memray stats wynik.bin | grep -A1 -E 'Peak memory|Total allocations'
 `stats` podaje też histogram rozmiarów alokacji, rozkład alokatorów (`MALLOC`, `REALLOC`…) i pięć
 lokalizacji alokujących najwięcej (`-n 10` — więcej).
 
-### Przepis 2: liczby do bramki z JSON
+### Przepis 2: liczby do kontroli z JSON
 
 ```bash przepis
 printf 'def buduj(n):\n    return [str(i) * 10 for i in range(n)]\nx = buduj(200_000)\n' > pamiec.py
@@ -88,10 +88,10 @@ import json
 d = json.load(open("stat.json"))
 szczyt = d["metadata"]["peak_memory"] / 2**20
 print(f"szczyt {szczyt:.1f} MiB; najwięcej: {d['top_allocations_by_size'][0]['location']}")
-print("bramka:", "OK" if szczyt < 200 else "PRZEKROCZONO")
+print("kontrola:", "OK" if szczyt < 200 else "PRZEKROCZONO")
 EOF
 # oczekiwane: najwięcej: buduj:pamiec.py:2
-# oczekiwane: bramka: OK
+# oczekiwane: kontrola: OK
 ```
 
 `metadata.peak_memory` (bajty) i `top_allocations_by_size[].location` (`funkcja:plik:wiersz`) to

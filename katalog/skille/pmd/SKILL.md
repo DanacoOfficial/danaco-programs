@@ -49,7 +49,7 @@ cut -f2 raport.txt | sort | uniq -c
 `category/<język>/<kategoria>.xml` (`bestpractices`, `codestyle`, `design`, `documentation`,
 `errorprone`, `multithreading`, `performance`, `security`), kilka po przecinku.
 
-### Kategorie, SARIF i bramka bez przerywania
+### Kategorie, SARIF i kontrola bez przerywania
 
 ```bash przepis
 mkdir src

@@ -1,6 +1,6 @@
 ---
 name: sonar-scanner
-description: "SonarScanner CLI 8.1.0 skanuje projekt lokalnie i wysyła wynik analizy do serwera SonarQube, a z opcją qualitygate.wait czeka na bramkę jakości i zwraca kod 3, gdy bramka nie przeszła. Sięgaj po ten skill przy zleceniach: wyślij analizę projektu do SonarQube, bramka jakości w CI, skonfiguruj sonar-project.properties, przekaż raport pokrycia do SonarQube, napraw błąd Failed to query server version albo 401 przy analizie. Wymaga działającego serwera (instancję na żądanie daje skill sonarqube), token podawaj zmienną SONAR_TOKEN, a katalog .scannerwork powstaje w projekcie. Projekty Maven i Gradle mają własne wtyczki sonar, a szybką kontrolę bez serwera robią semgrep, ruff i eslint."
+description: "SonarScanner CLI 8.1.0 skanuje projekt lokalnie i wysyła wynik analizy do serwera SonarQube, a z opcją qualitygate.wait czeka na kontrolę jakości i zwraca kod 3, gdy kontrola nie przeszła. Sięgaj po ten skill przy zleceniach: wyślij analizę projektu do SonarQube, kontrola jakości w CI, skonfiguruj sonar-project.properties, przekaż raport pokrycia do SonarQube, napraw błąd Failed to query server version albo 401 przy analizie. Wymaga działającego serwera (instancję na żądanie daje skill sonarqube), token podawaj zmienną SONAR_TOKEN, a katalog .scannerwork powstaje w projekcie. Projekty Maven i Gradle mają własne wtyczki sonar, a szybką kontrolę bez serwera robią semgrep, ruff i eslint."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -14,7 +14,7 @@ metadata:
 # sonar-scanner — wysyłanie analizy do SonarQube
 
 `sonar-scanner` to klient SonarQube: odczytuje źródła projektu, uruchamia analizatory pobrane z serwera i wysyła raport. Z opcją
-`sonar.qualitygate.wait=true` czeka na przetworzenie raportu i zwraca kod wyjścia zależny od bramki jakości, więc nadaje się na krok blokujący w CI.
+`sonar.qualitygate.wait=true` czeka na przetworzenie raportu i zwraca kod wyjścia zależny od kontroli jakości, więc nadaje się na krok blokujący w CI.
 Sam niczego nie przechowuje — potrzebuje działającego serwera (instancję na żądanie opisuje skill `sonarqube`).
 
 ## Na tym serwerze
@@ -26,7 +26,7 @@ Sam niczego nie przechowuje — potrzebuje działającego serwera (instancję na
 | pamięć podręczna analizatorów | nakładka ustawia `SONAR_USER_HOME` na katalog konta w `danaco-cache` (ponad 500 MB), poza zamkniętym `~` |
 | konfiguracja projektu | plik `sonar-project.properties` w katalogu projektu (skaner podaje wiersz `Project root configuration file`) |
 | katalog roboczy skanu | `.scannerwork` w katalogu projektu |
-| kody wyjścia | 0 sukces (i bramka przeszła), 3 bramka niezaliczona, 1 błąd skanera lub serwera |
+| kody wyjścia | 0 sukces (i kontrola przeszła), 3 kontrola niezaliczona, 1 błąd skanera lub serwera |
 
 ## Zasady pracy
 
@@ -35,7 +35,7 @@ Sam niczego nie przechowuje — potrzebuje działającego serwera (instancję na
    nie działa albo adres jest zły (przepis 2).
 3. **Wymagane są `sonar.projectKey` oraz katalog źródeł** (`sonar.sources`, domyślnie bieżący). Własne pliki wyłączaj `sonar.exclusions`
    (`**/node_modules/**,**/vendor/**`).
-4. **Bramka tylko z `-Dsonar.qualitygate.wait=true`** i tylko dla nowego kodu; bez historii git ustaw `-Dsonar.scm.disabled=true`, a w repozytorium git zostaw
+4. **Kontrola tylko z `-Dsonar.qualitygate.wait=true`** i tylko dla nowego kodu; bez historii git ustaw `-Dsonar.scm.disabled=true`, a w repozytorium git zostaw
    SCM włączony (skrypt paczki robi to sam, zależnie od katalogu `.git`).
 5. **Katalog `.scannerwork` zostaje w projekcie.** Dopisz go do `.gitignore` i usuń po pracy przez `rm`.
 6. **`sonar.sourceEncoding=UTF-8`** dla kodu z polskimi znakami.
@@ -142,7 +142,7 @@ kill "$instancja"; wait "$instancja" 2> /dev/null || true; sleep 2; rm -r instan
 |---|---|---|
 | `Failed to query server version` | serwer nie działa albo zły adres | uruchom instancję, sprawdź `sonar.host.url` |
 | `HTTP 401` przy `qualitygate.wait` | brak tokenu | `SONAR_TOKEN` w środowisku |
-| bramka zawsze `PASSED` | pierwsza analiza albo `sonar.scm.disabled=true` | repozytorium z commitami, druga analiza po zmianie |
+| kontrola zawsze `PASSED` | pierwsza analiza albo `sonar.scm.disabled=true` | repozytorium z commitami, druga analiza po zmianie |
 | ostrzeżenie „No SCM system was detected” | brak `.git` w katalogu projektu | `-Dsonar.scm.disabled=true` |
 | token widoczny w `ps` | `-Dsonar.token=…` | zmienna `SONAR_TOKEN` |
 | `.scannerwork` w repozytorium | katalog roboczy skanu | `.gitignore`, usuń po pracy |
@@ -156,7 +156,7 @@ Właściwości i integracja z CI: `references/wlasciwosci-i-ci.md`.
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/wlasciwosci-i-ci.md](references/wlasciwosci-i-ci.md) | gdy dobierasz właściwości analizy, raporty pokrycia, wykluczenia albo kroki CI |
-| [scripts/skan-projektu.sh](scripts/skan-projektu.sh) | gdy chcesz jednym poleceniem przeskanować projekt i dostać status bramki |
+| [scripts/skan-projektu.sh](scripts/skan-projektu.sh) | gdy chcesz jednym poleceniem przeskanować projekt i dostać status kontroli |
 | [assets/sonar-project.properties](assets/sonar-project.properties) | gdy potrzebujesz wzoru pliku konfiguracji projektu |
 | [assets/analizowany.py](assets/analizowany.py) | gdy potrzebujesz próbnego kodu Pythona z problemami |
 | [assets/analizowany.js](assets/analizowany.js) | gdy potrzebujesz próbnego kodu JavaScript z `eval` |

@@ -20,7 +20,7 @@ Analizator statyczny rozumiejący semantykę GitHub Actions, a nie tylko YAML: z
 
 ## Kiedy sięgać, a kiedy po inny program
 
-- Każda zmiana w `.github/workflows/` przed commitem albo PR-em — to podstawowa bramka CI.
+- Każda zmiana w `.github/workflows/` przed commitem albo PR-em — to podstawowa kontrola w CI.
 - Audyt bezpieczeństwa potoku: wstrzyknięcie przez `github.event.*.title/body` w `run:`.
 - Bezpieczeństwo głębiej (uprawnienia `GITHUB_TOKEN`, akcje bez przypiętego SHA, `pull_request_target`)
   sprawdza `zizmor` — uruchom oba, uzupełniają się.

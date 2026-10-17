@@ -3,7 +3,7 @@ skill: html-validate
 danaco-id: danaco-id-1084
 program: html-validate
 plik: references/formaty-fix-i-integracja-ci.md
-temat: "html-validate 11.16.1: formaty wyjścia tekst json checkstyle codeframe, walidacja katalogu i wielu plików, wejście ze standardowego wejścia, zakres --fix, bramka jakości w CI"
+temat: "html-validate 11.16.1: formaty wyjścia tekst json checkstyle codeframe, walidacja katalogu i wielu plików, wejście ze standardowego wejścia, zakres --fix, kontrola jakości w CI"
 ---
 
 # Formaty wyjścia, --fix i integracja z CI
@@ -61,7 +61,7 @@ Program nie ma wbudowanego trybu `--watch`. Do ciągłej walidacji przy edycji u
 3. Zestaw liczbę zgłoszeń na stronę i na regułę.
 4. Wynik tekstowy (z numerami wierszy i linkami do reguł) możesz wkleić do raportu dla klienta jako dowód kontroli przed odbiorem.
 
-## Bramka jakości przed publikacją
+## Kontrola jakości przed publikacją
 
 1. `html-validate --formatter=json katalog/` daje wynik maszynowy.
 2. Zero błędów jest warunkiem przejścia dalej.

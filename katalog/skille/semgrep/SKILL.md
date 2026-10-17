@@ -1,6 +1,6 @@
 ---
 name: semgrep
-description: "Analiza bezpieczeństwa kodu przed oddaniem — Semgrep 1.177.0 offline: dobór zestawów reguł do języka i ryzyka (OWASP, sekrety, wstrzyknięcia SQL i poleceń, SSRF, XSS, deserializacja, ścieżki plików, kryptografia), własne reguły z testami (--test) i autopoprawką, pomiar prawdziwych i fałszywych trafień na próbce z adnotacjami, strojenie zestawu do precyzji 1,00, tryb diff przed scaleniem (--baseline-commit), SARIF do CI. Zmierzone na kodzie z celowymi podatnościami w Pythonie, TypeScript i Go. Używaj zawsze przed scaleniem lub wdrożeniem kodu własnego, cudzego albo wygenerowanego, przy audycie aplikacji klienta i gdy powtarzający się błąd ma zostać regułą. Masowa zmiana składni to ast-grep, bramka jakości zmiany to bramka, głębszy przepływ międzyproceduralny to codeql, sekrety w historii gitleaks, zależności i obrazy trivy, działająca aplikacja zap."
+description: "Analiza bezpieczeństwa kodu przed oddaniem — Semgrep 1.177.0 offline: dobór zestawów reguł do języka i ryzyka (OWASP, sekrety, wstrzyknięcia SQL i poleceń, SSRF, XSS, deserializacja, ścieżki plików, kryptografia), własne reguły z testami (--test) i autopoprawką, pomiar prawdziwych i fałszywych trafień na próbce z adnotacjami, strojenie zestawu do precyzji 1,00, tryb diff przed scaleniem (--baseline-commit), SARIF do CI. Zmierzone na kodzie z celowymi podatnościami w Pythonie, TypeScript i Go. Używaj zawsze przed scaleniem lub wdrożeniem kodu własnego, cudzego albo wygenerowanego, przy audycie aplikacji klienta i gdy powtarzający się błąd ma zostać regułą. Masowa zmiana składni to ast-grep, kontrola jakości zmiany to danaco-quality-check, głębszy przepływ międzyproceduralny to codeql, sekrety w historii gitleaks, zależności i obrazy trivy, działająca aplikacja zap."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie semgrep (nakładka: dziennik w katalogu konta, bez metryk i sprawdzania wersji); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -50,16 +50,16 @@ zestaw reguł dobrany do języka i zmierzony na próbce, własne reguły tam, gd
 - `--jobs 4` (domyślnie wszystkie rdzenie); `--timeout 30` chroni przed plikami zminifikowanymi.
 - `check_id` reguł lokalnych ma prefiks ścieżki; w raportach, `nosemgrep` i pomiarach używaj sufiksu
   (`python.flask.security.open-redirect`).
-- `--experimental` jest szybszy, ale pomija część trafień — tylko do iteracji nad regułą, nigdy w bramce.
-- Nie ma `--exclude-rule` po sufiksie: w `bramka-sast.sh` użyj `--wyklucz-reguly`, który filtruje JSON, SARIF i kod wyjścia.
+- `--experimental` jest szybszy, ale pomija część trafień — tylko do iteracji nad regułą, nigdy w kontroli.
+- Nie ma `--exclude-rule` po sufiksie: w `kontrola-sast.sh` użyj `--wyklucz-reguly`, który filtruje JSON, SARIF i kod wyjścia.
 
 ## Przepływ pracy (skrót)
 
 | Krok | Co | Plik |
 |---|---|---|
 | 1 | zakres, język, frameworki | `references/przeplyw-pracy.md` |
-| 2 | zestawy reguł: `scripts/bramka-sast.sh KAT --pokaz` | `references/dobor-zestawow.md` |
-| 3 | skan, scalenie w miejsca, kod wyjścia | `scripts/bramka-sast.sh` |
+| 2 | zestawy reguł: `scripts/kontrola-sast.sh KAT --pokaz` | `references/dobor-zestawow.md` |
+| 3 | skan, scalenie w miejsca, kod wyjścia | `scripts/kontrola-sast.sh` |
 | 4 | triage każdego miejsca, poprawka przyczyny | `references/falszywe-trafienia.md` |
 | 5 | luka w pokryciu → reguła z testem `--test` | `references/pisanie-regul.md` |
 | 6 | pomiar TP/FP/FN, strojenie | `scripts/pomiar-trafien.py` |
@@ -71,7 +71,7 @@ zestaw reguł dobrany do języka i zmierzony na próbce, własne reguły tam, gd
 Przepisy używają aplikacji próbnej z `assets/aplikacja-probna.py` (Flask: SQL z f-stringa, `subprocess`
 z `shell=True`, `requests` bez `timeout`) oraz próbki wielojęzycznej `assets/probka/`.
 
-### Skan zestawem reguł frameworka z kodem wyjścia bramki
+### Skan zestawem reguł frameworka z kodem wyjścia kontroli
 
 ```bash przepis
 mkdir app && cp "$SKILL_DIR/assets/aplikacja-probna.py" app/app.py
@@ -83,18 +83,18 @@ jq -r '.results[] | "\(.start.line) \(.check_id | split(".") | .[-1]) \(.extra.s
 # oczekiwane: 11 subprocess-injection ERROR
 ```
 
-### Bramka z automatycznym doborem reguł i scalaniem miejsc
+### Kontrola z automatycznym doborem reguł i scalaniem miejsc
 
 ```bash przepis
 mkdir app && cp "$SKILL_DIR/assets/aplikacja-probna.py" app/app.py
-"$SKILL_DIR/scripts/bramka-sast.sh" app --wyniki wyniki || echo "kod=$?"
+"$SKILL_DIR/scripts/kontrola-sast.sh" app --wyniki wyniki || echo "kod=$?"
 # oczekiwane: miejsca=3 (ERROR 2, WARNING 1
 # oczekiwane: danaco-sql-z-danych-zadania
 # oczekiwane: kod=1
 # limit: 600
 ```
 
-`bramka-sast.sh KATALOG [--blokuj ERROR|WARNING|INFO] [--wlasne KATALOG|--bez-wlasnych]
+`kontrola-sast.sh KATALOG [--blokuj ERROR|WARNING|INFO] [--wlasne KATALOG|--bez-wlasnych]
 [--baseline REF] [--sarif PLIK] [--wyniki KATALOG] [--pokaz]` wykrywa języki i frameworki (Flask,
 Django, FastAPI, Express, Laravel, Spring…), dokłada `generic/secrets` i reguły z
 `assets/reguly-danaco/`, skanuje pliki nieśledzone, scala trafienia w miejsca z wagą i CWE. Kody:
@@ -140,14 +140,14 @@ semgrep scan --test --metrics off reguly 2>&1 | tail -3
 ```
 
 `--test` łączy plik reguły z plikiem testowym o tej samej nazwie bazowej (`go.yaml` z `go.go`). Reguła, która
-nie ma `# ruleid:` i `# ok:`, nie wchodzi do bramki.
+nie ma `# ruleid:` i `# ok:`, nie wchodzi do kontroli.
 
 ### Pomiar prawdziwych i fałszywych trafień na próbce z podatnościami
 
 ```bash przepis
 cp -r "$SKILL_DIR/assets/probka" probka
 N=direct-response-write,no-fprintf-to-responsewriter,use-tls,use-raise-for-status,code-after-unconditional-return,danaco-requests-bez-timeout
-"$SKILL_DIR/scripts/bramka-sast.sh" probka --wyklucz-reguly $N --wyniki w --sarif "$PWD/probka.sarif" > bramka.txt || echo "kod=$?"
+"$SKILL_DIR/scripts/kontrola-sast.sh" probka --wyklucz-reguly $N --wyniki w --sarif "$PWD/probka.sarif" > kontrola.txt || echo "kod=$?"
 python3 "$SKILL_DIR/scripts/pomiar-trafien.py" probka w/semgrep.json | tr -s ' '
 jq -r '.version' probka.sarif
 # oczekiwane: kod=1
@@ -181,15 +181,15 @@ Najczęstsze: SQL z f-stringa → parametry; `shell=True` → lista argumentów;
 
 ## Granice — odsyłaj, nie dubluj
 
-`ast-grep` — masowa zmiana składni; `bramka` — testy, lint, typy i mutanty zmiany przed scaleniem; `codeql` — przepływ
+`ast-grep` — masowa zmiana składni; `danaco-quality-check` — testy, lint, typy i mutanty zmiany przed scaleniem; `codeql` — przepływ
 między funkcjami; `gitleaks` — sekrety w historii; `trivy`, `osv-scanner` — zależności i obrazy; `zap` — działająca
 aplikacja. Szczegóły i kolejność w potoku: `references/integracje.md`.
 
 ## Pliki paczki
 
-- `scripts/bramka-sast.sh` — bramka: dobór zestawów, skan, scalenie miejsc, tryb diff, SARIF, wykluczanie reguł; użyj w audycie i CI.
+- `scripts/kontrola-sast.sh` — kontrola: dobór zestawów, skan, scalenie miejsc, tryb diff, SARIF, wykluczanie reguł; użyj w audycie i CI.
 - `scripts/pomiar-trafien.py` — liczy TP/FP/FN, precyzję i czułość na próbce z adnotacjami; użyj przed wyłączeniem reguły i po dodaniu własnej.
-- `assets/reguly-danaco/python.yaml`, `assets/reguly-danaco/javascript.yaml`, `assets/reguly-danaco/typescript.yaml`, `assets/reguly-danaco/go.yaml` — reguły własne (sekret w kodzie, SQL z danych żądania, SSRF, przekierowanie, ścieżka z żądania, `requests` bez `timeout` z autopoprawką, `innerHTML`); dołącza je bramka, sięgnij po nie jako wzór nowej reguły.
+- `assets/reguly-danaco/python.yaml`, `assets/reguly-danaco/javascript.yaml`, `assets/reguly-danaco/typescript.yaml`, `assets/reguly-danaco/go.yaml` — reguły własne (sekret w kodzie, SQL z danych żądania, SSRF, przekierowanie, ścieżka z żądania, `requests` bez `timeout` z autopoprawką, `innerHTML`); dołącza je danaco-quality-check, sięgnij po nie jako wzór nowej reguły.
 - `assets/reguly-danaco/python.py`, `assets/reguly-danaco/python.fixed.py`, `assets/reguly-danaco/javascript.js`, `assets/reguly-danaco/typescript.ts`, `assets/reguly-danaco/go.go` — przypadki testowe `ruleid`/`ok` i oczekiwany wynik autopoprawki; uruchom `semgrep scan --test assets/reguly-danaco` po każdej zmianie reguł.
 - `assets/probka/python/sklep.py`, `assets/probka/typescript/serwer.ts`, `assets/probka/go/main.go` — kod z celowymi podatnościami i bezpiecznymi sobowtórami; sprawdzian zestawów i reguł (`pomiar-trafien.py`), nie edytuj bez przeliczenia liczb w `falszywe-trafienia.md`.
 - `assets/aplikacja-probna.py` — mała podatna aplikacja Flask do przepisów.
@@ -200,7 +200,7 @@ aplikacja. Szczegóły i kolejność w potoku: `references/integracje.md`.
 - `references/triage-i-ci.md` — czytaj przy wyciszaniu, trybie diff, SARIF, CI i wydajności.
 - `references/bledy-typowe-agenta.md` — czytaj przed pierwszym skanem: 20 błędów i ich naprawa.
 - `references/kryteria-jakosci.md` — czytaj przed oddaniem: progi skanu, reguły i raportu, lista kontrolna.
-- `references/integracje.md` — czytaj, gdy zadanie wykracza poza wzorce w kodzie: ast-grep, bramka, codeql, gitleaks, trivy, zap.
+- `references/integracje.md` — czytaj, gdy zadanie wykracza poza wzorce w kodzie: ast-grep, danaco-quality-check, codeql, gitleaks, trivy, zap.
 - `references/diagnoza.md` — czytaj przy błędzie lub pustym wyniku: objaw, przyczyna, naprawa.
 
 ## Pułapki
@@ -208,8 +208,8 @@ aplikacja. Szczegóły i kolejność w potoku: `references/integracje.md`.
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | „Nothing to scan” | pliki nieśledzone przez git | `--no-git-ignore` |
-| bramka zawsze zielona | brak `--error` | `--error` albo analiza JSON (`bramka-sast.sh`) |
-| zero trafień w TypeScript | tylko `typescript/lang` | zestawy `javascript/*` (bramka dokłada sama) |
+| kontrola zawsze zielona | brak `--error` | `--error` albo analiza JSON (`kontrola-sast.sh`) |
+| zero trafień w TypeScript | tylko `typescript/lang` | zestawy `javascript/*` (danaco-quality-check dokłada sama) |
 | `Cannot create auto config when metrics are off` | `--config auto` offline | lokalna ścieżka reguł |
 | `nosemgrep` nie działa | komentarz w złej linii | linia `start.line` dopasowania |
 | autopoprawka wstawia dosłownie `$...ARGS` | metazmienna niezwiązana we wzorcu | zwiąż ją w `pattern` |

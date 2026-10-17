@@ -3,20 +3,20 @@ skill: python-ocena
 danaco-id: danaco-id-0985
 program: python-ocena
 plik: references/integracje.md
-temat: "Wpięcie oceny w pętle innych programów: comfyui, sd-cpp, tailwindcss, inkscape i resvg; bramki z kodami wyjścia; granice wobec ocena-estetyki, ssimulacra2 i butteraugli"
+temat: "Wpięcie oceny w pętle innych programów: comfyui, sd-cpp, tailwindcss, inkscape i resvg; kontrole z kodami wyjścia; granice wobec ocena-estetyki, ssimulacra2 i butteraugli"
 ---
 # Integracje: ocena w pętlach innych programów
 
 ## Kiedy czytać ten plik
 
-Sięgnij po ten plik, gdy pracujesz w `comfyui`, `sd-cpp`, `tailwindcss` albo `inkscape` i chcesz, by wynik przeszedł maszynową bramkę, zanim go pokażesz. Każda pętla ma ten sam kształt:
+Sięgnij po ten plik, gdy pracujesz w `comfyui`, `sd-cpp`, `tailwindcss` albo `inkscape` i chcesz, by wynik przeszedł maszynową kontrolę, zanim go pokażesz. Każda pętla ma ten sam kształt:
 wygeneruj kilka wariantów, zmierz, popraw jedną rzecz, wybierz; różnią się tylko miary i kod wyjścia, który zatrzymuje pętlę.
 
 ## Wspólne zasady
 
 - **Kryteria przed wykonaniem.** Przed pierwszym wariantem zapisz, jakie miary i jakie progi uznajesz za gotowe (`references/przeplyw-oceny.md`, krok 0). Progi dobrane po zobaczeniu wyniku są wymówką.
 - **Tanio najpierw.** Techniczny odsiew całej serii, zgodność z zamówieniem i miary specjalistyczne tylko dla ocalałych, oko dla finalistów.
-- **Kod wyjścia jako bramka.** Skrypty paczki kończą się kodem 0 (zaliczone), 1 (uwagi albo odpada) lub 2 (błąd użycia); pętla `until` i `&&` wystarczą.
+- **Kod wyjścia jako kontrola.** Skrypty paczki kończą się kodem 0 (zaliczone), 1 (uwagi albo odpada) lub 2 (błąd użycia); pętla `until` i `&&` wystarczą.
 - **Jedna zmiana na iterację.** Skrypt wskazuje wadę; poprawiasz tę wadę i mierzysz ponownie. Dwie iteracje bez poprawy to powrót do koncepcji, nie do ustawień.
 - **Jeden ciężki proces naraz.** Modele oceny to ok. 1–4 GB każdy; serwer generowania obrazów trzyma kilkanaście GB. Nie uruchamiaj oceny, gdy serwer komfy właśnie rysuje; poczekaj na koniec serii.
 

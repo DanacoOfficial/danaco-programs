@@ -1,6 +1,6 @@
 ---
 name: oxlint
-description: "Lintuje JavaScript i TypeScript bardzo szybko bez formatowania i bez node_modules (oxlint 1.86, Rust, projekt Oxc): 871 reguł zgodnych z ESLint, wtyczki wbudowane — typescript, unicorn, react, jsx-a11y, import, jest, vitest, promise, node, vue, nextjs — kategorie correctness, suspicious, pedantic, poprawki --fix, raporty json, github, sarif, junit, reguły z typami przez oxlint-tsgolint. Używaj jako pierwszego, szybkiego filtra po zmianie kodu JS/TS, w haku i bramce, w dużym repozytorium, gdy projekt nie ma konfiguracji ESLint, przy „szybko sprawdź kod JS”, „lint całego monorepo”, „.oxlintrc.json”, także gdy użytkownik nie wymienia oxlint."
+description: "Lintuje JavaScript i TypeScript bardzo szybko bez formatowania i bez node_modules (oxlint 1.86, Rust, projekt Oxc): 871 reguł zgodnych z ESLint, wtyczki wbudowane — typescript, unicorn, react, jsx-a11y, import, jest, vitest, promise, node, vue, nextjs — kategorie correctness, suspicious, pedantic, poprawki --fix, raporty json, github, sarif, junit, reguły z typami przez oxlint-tsgolint. Używaj jako pierwszego, szybkiego filtra po zmianie kodu JS/TS, w haku i kontroli, w dużym repozytorium, gdy projekt nie ma konfiguracji ESLint, przy „szybko sprawdź kod JS”, „lint całego monorepo”, „.oxlintrc.json”, także gdy użytkownik nie wymienia oxlint."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,13 +15,13 @@ metadata:
 
 Linter JS/TS w Rust, rzędy wielkości szybszy od ESLint (pojedynczy plik ok. 0,1 s z uruchomieniem,
 monorepo w sekundy na 32 rdzeniach). Nie formatuje i nie potrzebuje konfiguracji ani `node_modules`,
-więc nadaje się na pierwszy filtr w haku i bramce.
+więc nadaje się na pierwszy filtr w haku i kontroli.
 
 ## 1. Kiedy oxlint, a kiedy inny program
 
 | Zadanie | Wybór |
 |---|---|
-| szybki lint JS/TS bez konfiguracji, hak, bramka, duże repozytorium | `oxlint` |
+| szybki lint JS/TS bez konfiguracji, hak, kontrola, duże repozytorium | `oxlint` |
 | React, jsx-a11y, Jest, import bez instalowania wtyczek | `oxlint --react-plugin --jsx-a11y-plugin ...` |
 | projekt z `eslint.config.*`, wtyczki spoza listy oxlint, własne reguły | `eslint` (oxlint może działać przed nim jako filtr) |
 | reguły z typami w pełnym zakresie typescript-eslint | `eslint`; podzbiór: `oxlint --type-aware` z `oxlint-tsgolint` |
@@ -38,11 +38,11 @@ więc nadaje się na pierwszy filtr w haku i bramce.
 | reguły | 871 (`oxlint --rules -f json`), 111 włączonych domyślnie (kategoria `correctness`), 60 wymaga typów |
 | konfiguracja | `.oxlintrc.json` w bieżącym katalogu (także zagnieżdżone w podkatalogach); `eslint.config.*` nie jest czytany |
 | reguły z typami | wymagają pakietu `oxlint-tsgolint` w `node_modules` projektu (npm, ok. 1 s) |
-| rejestr | dział `kod`, `w_bramce: true` |
+| rejestr | dział `kod`, `w_kontroli_jakosci: true` |
 
 ## 3. Zasady pracy
 
-1. Domyślnie wszystkie zgłoszenia są **ostrzeżeniami** i kod wyjścia to 0. W bramce zawsze
+1. Domyślnie wszystkie zgłoszenia są **ostrzeżeniami** i kod wyjścia to 0. W kontroli zawsze
    `--deny-warnings` albo `-D correctness` (błędy dają kod 1).
 2. Opcje `-A` (allow), `-W` (warn), `-D` (deny) kumulują się od lewej: `-A all -D no-debugger` włącza
    tylko jedną regułę; `-D correctness -A no-console` wyłącza jedną z kategorii.
@@ -60,16 +60,16 @@ więc nadaje się na pierwszy filtr w haku i bramce.
 
 ## 4. Przepisy
 
-### Przepis 1: domyślne ostrzeżenia a bramka
+### Przepis 1: domyślne ostrzeżenia a kontrola
 
 ```bash przepis
 printf 'const a = 1;\nif (a == NaN) { debugger; }\nlet u = 2;\n' > a.js
 oxlint a.js; echo "domyslnie kod=$?"
-oxlint --deny-warnings a.js > /dev/null || echo "bramka kod=$?"
+oxlint --deny-warnings a.js > /dev/null || echo "kontrola kod=$?"
 oxlint -A all -D no-debugger a.js || echo "jedna regula kod=$?"
 # oczekiwane: eslint(use-isnan)
 # oczekiwane: domyslnie kod=0
-# oczekiwane: bramka kod=1
+# oczekiwane: kontrola kod=1
 # oczekiwane: Found 0 warnings and 1 error.
 # oczekiwane: jedna regula kod=1
 ```
@@ -146,7 +146,7 @@ kompilatora TypeScript (eksperymentalne).
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| bramka przechodzi mimo zgłoszeń | domyślnie ostrzeżenia, kod 0 | `--deny-warnings` albo `-D correctness` |
+| kontrola przechodzi mimo zgłoszeń | domyślnie ostrzeżenia, kod 0 | `--deny-warnings` albo `-D correctness` |
 | reguły z `eslint.config.*` nie działają | oxlint czyta tylko `.oxlintrc.json` | przenieś reguły do `.oxlintrc.json`; wtyczki spoza listy oxlint zostają w `eslint` |
 | `Failed to find tsgolint executable` | `--type-aware` bez `oxlint-tsgolint` | `npm install -D oxlint-tsgolint` w projekcie |
 | zgłoszenia z `dist/` albo `build/` | brak `.gitignore` w katalogu | podaj `src/` albo `ignorePatterns` w `.oxlintrc.json` |

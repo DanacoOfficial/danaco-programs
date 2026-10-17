@@ -1,6 +1,6 @@
 ---
 name: clang-tidy
-description: "Analizuje statycznie kod C i C++ (clang-tidy 21.1.8, 584 kontrole): clang-analyzer (ścieżki wykonania: zmienne niezainicjalizowane, wycieki, dereferencje null), bugprone, cert, concurrency, performance, modernize, readability; konfiguracja .clang-tidy, WarningsAsErrors jako bramka, --fix dla poprawek mechanicznych, run-clang-tidy równolegle na całym projekcie, NOLINT dla wyjątków. Używaj zawsze przy przeglądzie kodu C/C++ przed scaleniem, przy szukaniu błędów bez uruchamiania, przy unowocześnianiu kodu C++ (nullptr, auto, override) i przy ustawianiu analizatora w CI."
+description: "Analizuje statycznie kod C i C++ (clang-tidy 21.1.8, 584 kontrole): clang-analyzer (ścieżki wykonania: zmienne niezainicjalizowane, wycieki, dereferencje null), bugprone, cert, concurrency, performance, modernize, readability; konfiguracja .clang-tidy, WarningsAsErrors jako kontrola, --fix dla poprawek mechanicznych, run-clang-tidy równolegle na całym projekcie, NOLINT dla wyjątków. Używaj zawsze przy przeglądzie kodu C/C++ przed scaleniem, przy szukaniu błędów bez uruchamiania, przy unowocześnianiu kodu C++ (nullptr, auto, override) i przy ustawianiu analizatora w CI."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -51,7 +51,7 @@ składni wybrane kontrole, w tym Clang Static Analyzer (`clang-analyzer-*`), kt�
 Skrypt `scripts/projekt-probny.sh` zakłada projekt C z trzema celowymi błędami (zmienna niezainicjalizowana
 w `main.c:8`, wyciek `k` w `main.c:17`, `strcpy`).
 
-### Konfiguracja projektu i bramka
+### Konfiguracja projektu i kontrola
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/projekt-probny.sh"
@@ -130,7 +130,7 @@ podawaj nazwę kontroli i uzasadnienie; `NOLINTNEXTLINE(…)` działa na następ
 ## Pliki paczki
 
 - `scripts/projekt-probny.sh` — projekt C z Makefile i trzema celowymi błędami.
-- `assets/clang-tidy.yaml` — wzorzec `.clang-tidy` (bramka na błędach, filtr nagłówków projektu); skopiuj jako `.clang-tidy`.
+- `assets/clang-tidy.yaml` — wzorzec `.clang-tidy` (kontrola na błędach, filtr nagłówków projektu); skopiuj jako `.clang-tidy`.
 
 ---
 

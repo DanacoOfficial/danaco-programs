@@ -91,7 +91,7 @@ tokeny z podstron tej samej domeny.
 ## 5. Dryf wizualny
 
 `--compare BAZA.json` porównuje bieżącą ekstrakcję z zapisaną bazą. Kod wyjścia 1 oznacza wykryty dryf, a 2 oznacza
-nieczytelny plik bazowy, więc polecenie jest gotową bramką dla skryptu lub CI.
+nieczytelny plik bazowy, więc polecenie jest gotową kontrolą dla skryptu lub CI.
 
 | Sytuacja | Wynik |
 |---|---|

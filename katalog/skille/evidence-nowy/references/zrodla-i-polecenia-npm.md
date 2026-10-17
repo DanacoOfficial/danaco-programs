@@ -35,7 +35,7 @@ Szablon (`evidence-szablon-danaco`) ma w `package.json` skrypty:
 | `dev` | `evidence dev --open /` | podgląd na żywo; `--open /` próbuje otworzyć przeglądarkę |
 | `test` | `evidence build` | to samo co `build` |
 | `sources` | `evidence sources` | wykonuje zapytania źródłowe i zapisuje dane do Parquet |
-| `sources:strict` | `evidence sources --strict` | nie testowany osobno; zweryfikuj przed użyciem jako bramki CI |
+| `sources:strict` | `evidence sources --strict` | nie testowany osobno; zweryfikuj przed użyciem jako kontroli w CI |
 | `preview` | `evidence preview` | serwer z gotowego `build/` |
 
 Skoro `build:strict` nie zaostrza kontroli błędów zapytań SQL, nie zakładaj, że `sources:strict` zachowa się inaczej

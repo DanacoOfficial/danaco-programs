@@ -3,7 +3,7 @@ skill: harper-cli
 danaco-id: danaco-id-0404
 program: harper-cli
 plik: references/korekta-tekstu-do-publikacji.md
-temat: "Pokrycie błędów harper i LanguageTool, procedura korekty angielskiego tekstu do publikacji, bramka CI"
+temat: "Pokrycie błędów harper i LanguageTool, procedura korekty angielskiego tekstu do publikacji, kontrola w CI"
 ---
 
 # Korekta angielskiego tekstu do publikacji
@@ -12,7 +12,7 @@ temat: "Pokrycie błędów harper i LanguageTool, procedura korekty angielskiego
 
 Sięgnij tu, gdy angielski tekst idzie do klienta albo na stronę (oferta, artykuł, opis produktu)
 i trzeba zdecydować, czy wystarczy harper, czy dołożyć LanguageTool i lekturę, albo gdy wpinasz
-harper jako bramkę w CI dokumentacji.
+harper jako kontrolę w CI dokumentacji.
 
 ## Pokrycie błędów (pomiar z 02.10.2026, 20 zdań z typowymi błędami)
 
@@ -44,7 +44,7 @@ przechodzą przez oba.
 6. Ponowny lint do zera zgłoszeń albo z listą świadomie pozostawionych; liczba zgłoszeń przed i po
    w raporcie dla klienta.
 
-## Bramka w CI
+## Kontrola w CI
 
 ```bash
 git diff --name-only -- '*.md' | xargs -r harper-cli lint --format compact --quiet -d us \

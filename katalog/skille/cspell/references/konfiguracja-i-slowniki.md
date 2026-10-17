@@ -53,7 +53,7 @@ konfigurację:
 ## 3. Słowa własne
 
 Nazwy własne, nazwy marek i terminy firmowe dopisuj do listy `words` w `cspell.json` projektu. Kod wyjścia jest różny od zera
-przy każdym nieznanym słowie, więc bez wpisów program nie przejdzie jako bramka w CI. Zasady:
+przy każdym nieznanym słowie, więc bez wpisów program nie przejdzie jako kontrola w CI. Zasady:
 
 - dopisuj tylko słowa, które naprawdę są poprawne (nazwy, terminy), nie literówki;
 - trzymaj `words` w jednym pliku projektu i wersjonuj go razem z tekstami;

@@ -83,7 +83,7 @@ pnpm add -D typescript@5
 pnpm exec tsc --version    # wersja z projektu, niezależna od globalnego tsc serwera
 ```
 
-Bramka projektu ma używać wersji z projektu — tej samej, co CI klienta.
+Kontrola projektu ma używać wersji z projektu — tej samej, co CI klienta.
 
 ## Magazyn i miejsce
 

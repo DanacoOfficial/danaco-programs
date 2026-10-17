@@ -6,7 +6,7 @@ const wizyty = [
   { godzina: "08:30", miejsce: "Kamienica, Długa 14", opis: "Przegląd instalacji gazowej", zrobiona: true },
   { godzina: "10:30", miejsce: "Biurowiec Ratusz, III piętro", opis: "Wymiana czujników dymu", zrobiona: false },
   { godzina: "13:00", miejsce: "Szkoła nr 4, kotłownia", opis: "Pomiar ciągu kominowego", zrobiona: false },
-  { godzina: "15:45", miejsce: "Hala Magna, brama D", opis: "Odbiór po remoncie", zrobiona: false },
+  { godzina: "15:45", miejsce: "Hala Magna, wejście D", opis: "Odbiór po remoncie", zrobiona: false },
 ];
 
 const odczytaj = (klucz, domyslna) => {

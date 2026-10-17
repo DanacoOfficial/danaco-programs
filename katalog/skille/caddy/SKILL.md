@@ -1,6 +1,6 @@
 ---
 name: caddy
-description: "Caddy 2.11.4: trening wdrożenia strony i usług za serwerem WWW. Uczy zrobić to, czego model nie zrobi z głowy: Caddyfile ze ścisłym CSP wyliczonym ze strony, HSTS i siedmioma nagłówkami (kontrola 7 z 7), pliki pre-kompresowane brotli, zstd i gzip (330 kB JS: 29 kB), cache z odciskami i 304, przekierowania i SPA, odwrotne proxy z kontrolą zdrowia (0 błędów przy awarii zaplecza wobec 50% błędów 502), WebSocket, limity, TLS z certyfikatem wewnętrznym w próbach i pomiar testssl. Sięgaj po caddy przy „napisz Caddyfile”, „postaw stronę”, „wdróż za proxy”, „nagłówki bezpieczeństwa”, „CSP”, „kompresja i cache”, „SPA”, „WebSocket”. Brama danaco-caddy i /etc/caddy należą do właściciela; próby tylko na portach powyżej 20000."
+description: "Caddy 2.11.4: trening wdrożenia strony i usług za serwerem WWW. Uczy zrobić to, czego model nie zrobi z głowy: Caddyfile ze ścisłym CSP wyliczonym ze strony, HSTS i siedmioma nagłówkami (kontrola 7 z 7), pliki pre-kompresowane brotli, zstd i gzip (330 kB JS: 29 kB), cache z odciskami i 304, przekierowania i SPA, odwrotne proxy z kontrolą zdrowia (0 błędów przy awarii zaplecza wobec 50% błędów 502), WebSocket, limity, TLS z certyfikatem wewnętrznym w próbach i pomiar testssl. Sięgaj po caddy przy „napisz Caddyfile”, „postaw stronę”, „wdróż za proxy”, „nagłówki bezpieczeństwa”, „CSP”, „kompresja i cache”, „SPA”, „WebSocket”. Serwer danaco-caddy i /etc/caddy należą do właściciela; próby tylko na portach powyżej 20000."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pomiary wymagają curl, ect, zstd, node, testssl; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -27,9 +27,9 @@ Zmierzone na tej paczce (Caddy 2.11.4, strona Nexus Home, 553 kB tekstu):
 
 ## 1. Zasady pracy na tym serwerze
 
-- **Nie ruszaj bramy.** Produkcyjną bramę obsługuje `danaco-caddy` (`/etc/caddy/Caddyfile`, porty 80 i 443). Nie edytujesz `/etc/caddy` i nie restartujesz usługi; nowa domena wymaga zgody Operatora. Oddajesz treść pliku witryny i dowód.
+- **Nie ruszaj produkcyjnego serwera.** Produkcyjny serwer obsługuje `danaco-caddy` (`/etc/caddy/Caddyfile`, porty 80 i 443). Nie edytujesz `/etc/caddy` i nie restartujesz usługi; nowa domena wymaga zgody Operatora. Oddajesz treść pliku witryny i dowód.
 - **Próby tylko na portach powyżej 20000** (przepisy paczki: 21310–21399), `bind 127.0.0.1`, stan w katalogu próby (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`), własne API (`admin off` albo gniazdo).
-- **Zatrzymuj własne procesy po numerze.** Brama produkcyjna działa na tej samej binarce: `pkill caddy` jej nie zabije (brak uprawnień), ale `pkill -f` trafia w twoją powłokę. Używaj numeru procesu z `$!`.
+- **Zatrzymuj własne procesy po numerze.** Produkcyjny serwer Caddy działa na tej samej binarce: `pkill caddy` jej nie zabije (brak uprawnień), ale `pkill -f` trafia w twoją powłokę. Używaj numeru procesu z `$!`.
 - **Wdrożenie** na maszyny robi `ansible-playbook`, stos kontenerów za proxy to `docker`, TLS ocenia `testssl-sh`, stronę w przeglądarce `lighthouse`, WebSocket `websockify`. Paczka odsyła, nie powtarza (`references/integracje.md`).
 
 ## 2. Przepływ pracy

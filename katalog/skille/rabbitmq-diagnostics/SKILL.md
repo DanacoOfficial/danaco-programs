@@ -172,7 +172,7 @@ bash $S/wezel-projektu.sh zatrzymaj wezel
 # limit: 300
 ```
 
-### Przepis 5: bramka zdrowia skryptem
+### Przepis 5: kontrola zdrowia skryptem
 
 ```bash przepis
 S=$SKILL_DIR/scripts
@@ -186,7 +186,7 @@ bash $S/wezel-projektu.sh zatrzymaj wezel
 
 ### Przepis 6: zatrzymany węzeł jest niezdrowy
 
-Po zatrzymaniu bramka kończy się kodem 1, a `ping` z `-t 5` nie wisi minuty.
+Po zatrzymaniu kontrola kończy się kodem 1, a `ping` z `-t 5` nie wisi minuty.
 
 ```bash przepis
 S=$SKILL_DIR/scripts
@@ -250,7 +250,7 @@ rabbitmq-diagnostics help
 # limit: 300
 ```
 
-### Przepis 11: bramka zdrowia istniejącego węzła projektu
+### Przepis 11: kontrola zdrowia istniejącego węzła projektu
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga istniejącego węzła projektu o podanej nazwie
@@ -262,14 +262,14 @@ rabbitmq-diagnostics -q -n projekt@localhost -t 5 check_running && rabbitmq-diag
 | Chcę | Zapis |
 |---|---|
 | sprawdzić, czy węzeł żyje | `rabbitmq-diagnostics -q -n projekt@localhost -t 5 ping` |
-| bramka w skrypcie | `check_running && check_alarms` |
+| kontrola w skrypcie | `check_running && check_alarms` |
 | czekać na start | pętla `until ... check_running; do sleep 0.5; done` z limitem |
 | porty nasłuchu | `rabbitmq-diagnostics -q listeners` |
 | alarmy | `rabbitmq-diagnostics alarms` |
 | podział pamięci | `rabbitmq-diagnostics -q memory_breakdown --unit mb` |
 | pełny stan do raportu | `rabbitmq-diagnostics -q status` |
 | wynik maszynowy | kody wyjścia `check_*` i `-q` do parsowania tekstu |
-| bramka paczki | `bash $SKILL_DIR/scripts/kontrola-zdrowia.sh projekt@localhost 30` |
+| kontrola paczki | `bash $SKILL_DIR/scripts/kontrola-zdrowia.sh projekt@localhost 30` |
 
 ## 10. Najczęstsze pułapki
 
@@ -301,7 +301,7 @@ rabbitmq-diagnostics -q -n projekt@localhost -t 5 check_running && rabbitmq-diag
 | „Czy RabbitMQ projektu działa?” | `ping` i `check_running` z `-n` i `-t 5` |
 | „Są alarmy pamięci?” | `check_alarms`, potem `alarms` i `memory_breakdown` |
 | „Na jakich portach nasłuchuje broker?” | `listeners`; interfejsy tylko `127.0.0.1` |
-| „Dodaj bramkę do wdrożenia” | `kontrola-zdrowia.sh projekt@localhost 30` |
+| „Dodaj kontrolę do wdrożenia” | `kontrola-zdrowia.sh projekt@localhost 30` |
 | „Co zjada pamięć?” | `memory_breakdown --unit mb` |
 | „Po starcie `check_running` daje błąd” | pętla z oczekiwaniem |
 | „Narzędzie nie łączy się z węzłem” | nazwa węzła, konto, ciasteczko |
@@ -330,12 +330,12 @@ opisuje skill o usługach zaplecza uruchamianych na zadanie.
 
 ## 15. Scenariusze krok po kroku
 
-### 15.1. Bramka po wdrożeniu aplikacji
+### 15.1. Kontrola po wdrożeniu aplikacji
 
 1. Po starcie brokera uruchom `bash $SKILL_DIR/scripts/kontrola-zdrowia.sh projekt@localhost 30`.
 2. Kod 0: broker działa i nie ma alarmów, wdrożenie może iść dalej.
 3. Kod 1: odczytaj komunikat; przy braku odpowiedzi sprawdź logi w `baza/log`, przy alarmach użyj `alarms`.
-4. Zapisz wynik bramki w raporcie wdrożenia.
+4. Zapisz wynik kontroli w raporcie wdrożenia.
 
 ### 15.2. „Aplikacja nie łączy się z brokerem”
 
@@ -367,7 +367,7 @@ uruchomiono narzędzie z innego konta (inne ciasteczko Erlanga).
 
 **Jak długo czekać na start węzła?** Około 2 sekund; skrypt `wezel-projektu.sh` czeka do około minuty.
 
-**Czy `check_running` wystarcza jako bramka?** Sprawdza działanie aplikacji; do pełnej bramki dodaj
+**Czy `check_running` wystarcza jako kontrola?** Sprawdza działanie aplikacji; do pełnej kontroli dodaj
 `check_alarms`.
 
 **Czy mogę użyć `rabbitmq-diagnostics` na węźle innego projektu?** Odczyt nie zmienia stanu, ale węzły
@@ -407,7 +407,7 @@ musi być wolny i nasłuchiwać na `127.0.0.1`.
 - Nie zostawiaj uruchomionych węzłów prób po pracy.
 - Nie wklejaj do raportu haseł ani wartości ciasteczka Erlanga.
 - Nie traktuj braku alarmów jako dowodu, że aplikacja się łączy; sprawdź nasłuch i uprawnienia.
-- Nie uruchamiaj kontroli co sekundę na stałe; bramka przy wdrożeniu i okresowy monitoring wystarczą.
+- Nie uruchamiaj kontroli co sekundę na stałe; kontrola przy wdrożeniu i okresowy monitoring wystarczą.
 - Nie pomijaj kodów wyjścia: sama obecność tekstu na ekranie nie mówi, czy kontrola się powiodła.
 - Nie uznawaj węzła za zdrowy po jednym udanym `ping`, jeśli `check_alarms` zgłasza alarm.
 - Nie kopiuj `rabbit.env` do repozytorium; zawiera ścieżki konta i nazwę węzła.
@@ -436,11 +436,11 @@ musi być wolny i nasłuchiwać na `127.0.0.1`.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/kontrole-zdrowia.md](references/kontrole-zdrowia.md) | gdy piszesz bramkę zdrowia, `ping` wisi albo `check_running` zawodzi po starcie |
+| [references/kontrole-zdrowia.md](references/kontrole-zdrowia.md) | gdy piszesz kontrolę zdrowia, `ping` wisi albo `check_running` zawodzi po starcie |
 | [references/wezel-i-ciasteczko.md](references/wezel-i-ciasteczko.md) | gdy narzędzie nie łączy się z węzłem albo uruchamiasz własny węzeł prób |
 | [references/zasoby-i-nasluch.md](references/zasoby-i-nasluch.md) | gdy sprawdzasz nasłuch, alarmy, pamięć lub zbierasz stan do raportu |
 | [scripts/wezel-projektu.sh](scripts/wezel-projektu.sh) | gdy uruchamiasz lub zatrzymujesz izolowany węzeł prób |
-| [scripts/kontrola-zdrowia.sh](scripts/kontrola-zdrowia.sh) | gdy potrzebujesz bramki zdrowia węzła z kodem wyjścia |
+| [scripts/kontrola-zdrowia.sh](scripts/kontrola-zdrowia.sh) | gdy potrzebujesz kontroli zdrowia węzła z kodem wyjścia |
 
 ---
 

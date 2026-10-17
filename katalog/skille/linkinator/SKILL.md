@@ -97,7 +97,7 @@ linkinator czyste --recurse --clean-urls 2>&1 | grep "ERROR:" || true
 
 Strona linkuje `/o-nas` i `/podstrona/`. Bez `--clean-urls` serwer lokalny nie dopasuje `/o-nas` do `o-nas.html` i zgłosi fałszywy błąd; z opcją zostaje tylko prawdziwy zepsuty link `/brak`.
 
-### Konfiguracja w pliku i bramka CI
+### Konfiguracja w pliku i kontrola w CI
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/strona-probna.sh" 20898
@@ -128,7 +128,7 @@ Plik `linkinator.config.json` trzyma stałe ustawienia potoku (`recurse`, `skip`
 
 - `references/opcje.md` — opcje linkinatora z `--help`, pola JSON i CSV; sięgnij, gdy potrzebujesz opcji spoza przepisów albo parsujesz wynik.
 - `references/scenariusze-kontroli.md` — kontrola przed publikacją, po migracji, przez mapę witryny, za logowaniem, dla Markdown i obcych serwisów; sięgnij, gdy zadanie wychodzi poza zwykłą kontrolę katalogu.
-- `references/raport-i-ci.md` — raport dla klienta, bramka CI, interpretacja błędów, łańcuch kontroli przed publikacją; sięgnij, gdy wynik ma trafić do człowieka albo potoku.
+- `references/raport-i-ci.md` — raport dla klienta, kontrola w CI, interpretacja błędów, łańcuch kontroli przed publikacją; sięgnij, gdy wynik ma trafić do człowieka albo potoku.
 - `scripts/strona-probna.sh` — strony próbne `site/` i `czyste/` oraz serwer statusów HTTP.
 - `scripts/raport-linkow.sh` — rekurencyjna kontrola z JSON i raportem po stronach nadrzędnych, kod 0, 1 albo 2.
 

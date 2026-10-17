@@ -1,6 +1,6 @@
 ---
 name: depcruise
-description: "Sprawdza reguły architektury importów w projektach JavaScript i TypeScript (dependency-cruiser 18.5.0): zakazane zależności między warstwami i funkcjami, cykle, moduły osierocone, zależności od devDependencies i zakazanych pakietów; kod wyjścia równy liczbie błędów, więc działa jako bramka CI; linia bazowa znanych naruszeń (--baseline, --ignore-known); grafy dot, archi, mermaid i d2 oraz raport HTML. Używaj zawsze, gdy pada „UI nie może importować bazy danych”, „pilnuj granic warstw”, „zablokuj cykle w CI”, „wprowadź reguły zależności w starym projekcie”, „narysuj graf zależności modułów”, także gdy użytkownik nie wymienia dependency-cruiser."
+description: "Sprawdza reguły architektury importów w projektach JavaScript i TypeScript (dependency-cruiser 18.5.0): zakazane zależności między warstwami i funkcjami, cykle, moduły osierocone, zależności od devDependencies i zakazanych pakietów; kod wyjścia równy liczbie błędów, więc działa jako kontrola w CI; linia bazowa znanych naruszeń (--baseline, --ignore-known); grafy dot, archi, mermaid i d2 oraz raport HTML. Używaj zawsze, gdy pada „UI nie może importować bazy danych”, „pilnuj granic warstw”, „zablokuj cykle w CI”, „wprowadź reguły zależności w starym projekcie”, „narysuj graf zależności modułów”, także gdy użytkownik nie wymienia dependency-cruiser."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -52,7 +52,7 @@ dependency-cruiser` — nie wpływa na wynik; w potokach przekieruj stderr.
 2. Uruchamiaj z korzenia projektu: `path` w regułach to wyrażenia regularne na ścieżce względnej
    (`^src/ui`).
 3. Kod wyjścia równa się liczbie naruszeń `error` **tylko przy formacie `err`** (domyślnym). `-T json`,
-   `dot`, `text`, `err-html` kończą się kodem 0 mimo naruszeń — bramka CI zawsze na `-T err`.
+   `dot`, `text`, `err-html` kończą się kodem 0 mimo naruszeń — kontrola w CI zawsze na `-T err`.
 4. Nowe reguły zaczynaj od `severity: "warn"`, a na `error` podnoś, gdy zespół je respektuje. Każda
    reguła ma `comment` — to komunikat dla autora zmiany.
 5. Stary projekt: zapisz linię bazową (`--baseline`), w CI `--ignore-known`, po naprawach
@@ -162,7 +162,7 @@ Więcej wzorców: `references/wzorce-regul-architektury.md`.
 |---|---|---|
 | pliki `.ts` nie pojawiają się w wyniku | TypeScript poza zakresem `>=2 <7` (globalny 7.0.2) | sprawdź `depcruise -i`; kopia 6.0.3 w `dependency-cruiser/node_modules` |
 | program tylko wypisuje zależności | brak pliku konfiguracji | `depcruise --init oneshot` albo `--config` |
-| CI przechodzi mimo naruszeń | `-T json` lub inny format niż `err`, albo `severity: "warn"` | bramka na `-T err`; `error` dla obowiązujących reguł |
+| CI przechodzi mimo naruszeń | `-T json` lub inny format niż `err`, albo `severity: "warn"` | kontrola na `-T err`; `error` dla obowiązujących reguł |
 | reguła nie łapie importu | `path` względem katalogu uruchomienia | `^src/…`, uruchamiaj z korzenia |
 | `unresolvable` przy aliasach `@/…` | brak `tsConfig` | `options.tsConfig.fileName` w konfiguracji |
 | znane naruszenia nadal zgłaszane | brak `--ignore-known` | dodaj `--ignore-known` |
@@ -176,7 +176,7 @@ Więcej wzorców: `references/wzorce-regul-architektury.md`.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `references/wzorce-regul-architektury.md` | piszesz reguły: warstwy, granice funkcji, monorepo, zakazane pakiety, `devDependencies`, sieroty, opcje `options` |
-| `references/grafy-baseline-i-ci.md` | formaty wyjścia i filtry grafu, linia bazowa i jej tryby, bramka CI i hak przed commitem, porównanie z madge i knip |
+| `references/grafy-baseline-i-ci.md` | formaty wyjścia i filtry grafu, linia bazowa i jej tryby, kontrola w CI i hak przed commitem, porównanie z madge i knip |
 | `assets/projekt-probny/.dependency-cruiser.cjs` | reguły projektu próbnego (warstwy, cykle, sieroty) — wzór pierwszej konfiguracji |
 | `assets/projekt-probny/src/ui/widok.js` | moduł UI importujący warstwę danych na skróty |
 | `assets/projekt-probny/src/domena/faktura.js` | moduł domeny, część cyklu z warstwą danych |

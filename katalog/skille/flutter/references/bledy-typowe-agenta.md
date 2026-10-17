@@ -32,7 +32,7 @@ Po napisaniu pierwszej wersji ekranu i przed oddaniem. Każda pozycja to wada za
 | 15 | emoji w tekście interfejsu lub jako ikony | niespójny wygląd per urządzenie | własne ikony marki | `emoji-w-tekscie` |
 | 16 | nazwy z polskimi literami w kodzie (`_krój`, `kwotaZł`) | błąd kompilacji `Illegal character` | nazwy ASCII, polskie litery w tekstach | `identyfikator-nie-ascii` |
 | 17 | `print` / `debugPrint` w `lib/` | śmieci w produkcji | rejestrowanie przez `dart:developer` `log` lub brak | `print-w-kodzie` |
-| 18 | `flutter analyze` ignorowany, bo „info” | kod 1 w bramce; uwagi narastają | `--no-fatal-infos` i zero ostrzeżeń | — |
+| 18 | `flutter analyze` ignorowany, bo „info” | kod 1 w kontroli; uwagi narastają | `--no-fatal-infos` i zero ostrzeżeń | — |
 | 19 | `build apk --release` z kluczem debug, oddane klientowi | nie wejdzie do Play, aktualizacji innym kluczem nie będzie | `android-wydanie.md` | — |
 | 20 | jeden duży APK dla wszystkich | ok. 3× większy niż jedna architektura | AAB do sklepu, `--split-per-abi` poza | — |
 | 21 | rozmiar „na oko” | brak progu = brak kontroli | `--analyze-size` i `scripts/rozmiar-apk.sh` | — |

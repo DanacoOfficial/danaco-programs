@@ -33,7 +33,7 @@ indeksie), `exactOptionalPropertyTypes` (`TS2375`), `erasableSyntaxOnly` (`TS129
 2. Włączaj najpierw opcję z najmniejszą liczbą błędów; każdą osobnym commitem z liczbą błędów w opisie.
 3. W starym kodzie bez `strict`: najpierw `strictNullChecks`, potem `noImplicitAny`, potem reszta.
 4. Setki błędów: osobny `tsconfig.strict.json` (`extends` głównego, dodatkowe opcje, `include` tylko
-   nowych katalogów) uruchamiany w bramce obok głównego.
+   nowych katalogów) uruchamiany w kontroli obok głównego.
 5. Nie zasypuj `TS2532` operatorem `!` — sprawdź wartość albo użyj `Map.get` z obsługą braku.
 
 ## Wzorce tsconfig.json

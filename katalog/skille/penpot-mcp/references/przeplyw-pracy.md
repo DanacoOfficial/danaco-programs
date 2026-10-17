@@ -12,7 +12,7 @@ Kiedy czytać ten plik: na początku każdego zlecenia „zrób makietę”, „
 Penpot daje coś, czego nie daje HTML: **plik, który projektant klienta otwiera i edytuje** (plansze, układy flex, tokeny,
 komponenty, biblioteka). Dlatego liczy się struktura pliku, nie tylko obraz.
 
-| # | Krok | Wynik | Bramka |
+| # | Krok | Wynik | Kontrola |
 |---|---|---|---|
 | 0 | `wzorce-przegladaj arkusz -k interfejsy-aplikacji` (3 arkusze), 3 cechy i 3 banały | notatka | hook wymaga przeglądu przed pracą wizualną |
 | 1 | koncepcja ekranu (`koncepcja-ekranu.md`) | karta: rdzeń, 3 idee, wybór, uzasadnienie | idea nazwana jednym zdaniem |

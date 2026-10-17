@@ -3,7 +3,7 @@ skill: backstop
 danaco-id: danaco-id-1004
 program: backstop
 plik: references/ci-i-zatwierdzanie.md
-temat: "Wzorce w repozytorium, bramka w CI, kody wyjścia, zatwierdzanie i reset"
+temat: "Wzorce w repozytorium, kontrola w CI, kody wyjścia, zatwierdzanie i reset"
 ---
 
 # CI i zatwierdzanie wzorców
@@ -23,8 +23,8 @@ Duże zestawy wzorców (setki PNG) w Git LFS. `wyniki/` w `.gitignore`; w CI zap
 ## Potok
 
 ```
-bramka                      # kod: testy, lint, typy
-bramka-backstop.sh backstop.json   # wygląd; kod 0 zgodne, 1 różnice, 3 błąd uruchomienia
+kontrola                      # kod: testy, lint, typy
+kontrola-backstop.sh backstop.json   # wygląd; kod 0 zgodne, 1 różnice, 3 błąd uruchomienia
 ```
 
 Wzorce muszą pochodzić z tego samego środowiska co test: ten sam obraz kontenera, te same fonty systemowe. Wzorzec z innego komputera daje różnice w całym tekście. Fonty strony ładuj lokalnie, nie z CDN (CDN może być niedostępny, a hak `onBefore` odrzuca żądania zewnętrzne).
@@ -35,7 +35,7 @@ Raport JUnit: `report: ["CI", "json"]` zapisuje `wyniki/ci_report/xunit.xml`; po
 
 1. Test czerwony po zamierzonej zmianie.
 2. Trójpanele obejrzane (`scripts/trojpanel.sh`), różnice zamierzone w całości.
-3. `bramka-backstop.sh backstop.json --zatwierdz [--filtr ETYKIETA]` (to `backstop approve`).
+3. `kontrola-backstop.sh backstop.json --zatwierdz [--filtr ETYKIETA]` (to `backstop approve`).
 4. Ponowny test: kod 0.
 5. Commit wzorców osobno od zmiany kodu, w opisie lista scenariuszy i powód.
 

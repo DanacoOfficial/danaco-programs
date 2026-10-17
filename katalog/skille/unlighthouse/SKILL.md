@@ -1,6 +1,6 @@
 ---
 name: unlighthouse
-description: "Uruchamia panel WWW Unlighthouse 0.19, który sam znajduje podstrony witryny (robots.txt, sitemap, linki), audytuje każdą Lighthouse (wydajność, dostępność, dobre praktyki, SEO) i pokazuje wyniki na żywo ze zrzutami i szczegółami reguł; ten sam panel wystawia API JSON z raportami, które agent może czytać. Używaj, gdy człowiek ma przejrzeć audyt całej witryny w przeglądarce, gdy pada „panel Unlighthouse”, „która podstrona ma najsłabszy wynik”, „pokaż audyt witryny na żywo”, także gdy użytkownik nie wymienia Unlighthouse. Raport do pliku i bramka CI to unlighthouse-ci, jedna strona lighthouse."
+description: "Uruchamia panel WWW Unlighthouse 0.19, który sam znajduje podstrony witryny (robots.txt, sitemap, linki), audytuje każdą Lighthouse (wydajność, dostępność, dobre praktyki, SEO) i pokazuje wyniki na żywo ze zrzutami i szczegółami reguł; ten sam panel wystawia API JSON z raportami, które agent może czytać. Używaj, gdy człowiek ma przejrzeć audyt całej witryny w przeglądarce, gdy pada „panel Unlighthouse”, „która podstrona ma najsłabszy wynik”, „pokaż audyt witryny na żywo”, także gdy użytkownik nie wymienia Unlighthouse. Raport do pliku i kontrola w CI to unlighthouse-ci, jedna strona lighthouse."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -35,7 +35,7 @@ konfiguracji, daje Chrome krótki prywatny katalog profilu, czeka na koniec skan
 `panel.sh stop KATALOG` zamyka panel i jego Chrome. Panel słucha na 127.0.0.1 — człowiekowi
 udostępnij go tunelem SSH (`ssh -L 5678:127.0.0.1:<port> danaco-nexus`).
 
-Kiedy co innego: raport JSON lub CSV, bramka `--budget`, praca bez człowieka — `unlighthouse-ci`;
+Kiedy co innego: raport JSON lub CSV, kontrola `--budget`, praca bez człowieka — `unlighthouse-ci`;
 jedna strona — `lighthouse`; wydajność wybranych adresów z wielu przebiegów — `sitespeed.io`.
 
 ## Przepisy

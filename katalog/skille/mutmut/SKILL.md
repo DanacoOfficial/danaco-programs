@@ -119,7 +119,7 @@ echo "kod=$kod"; mutmut results 2>/dev/null | grep -c 'not checked'
 2. `survived` → `mutmut show`, dopisz test, który rozróżnia oryginał i mutanta.
 3. Mutant równoważny (nie da się wskazać wejścia z innym wynikiem) → zostaw z komentarzem w raporcie
    albo przepisz kod, żeby zniknęła dwuznaczność.
-4. Bramka CI: `export-cicd-stats` i próg na `survived / total` (kod wyjścia `run` progu nie ma).
+4. Kontrola w CI: `export-cicd-stats` i próg na `survived / total` (kod wyjścia `run` progu nie ma).
 
 ## Pułapki
 

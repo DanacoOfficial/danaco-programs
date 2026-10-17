@@ -1,6 +1,6 @@
 ---
 name: buf
-description: "Lintuje pliki Protobuf według reguł stylu, wykrywa zmiany łamiące zgodność kontraktu gRPC (względem katalogu, obrazu albo gałęzi gita), formatuje .proto, konwertuje komunikaty JSON↔binarny↔tekst i generuje kod wbudowanymi generatorami protoc (buf 1.73). Używaj zawsze, gdy pada „sprawdź pliki proto”, „czy ta zmiana API gRPC złamie klientów”, „breaking change w protobuf”, „sformatuj .proto”, „bramka kontraktu proto w CI”, „wygeneruj kod z proto przez buf.gen.yaml”, także gdy użytkownik nie wymienia buf."
+description: "Lintuje pliki Protobuf według reguł stylu, wykrywa zmiany łamiące zgodność kontraktu gRPC (względem katalogu, obrazu albo gałęzi gita), formatuje .proto, konwertuje komunikaty JSON↔binarny↔tekst i generuje kod wbudowanymi generatorami protoc (buf 1.73). Używaj zawsze, gdy pada „sprawdź pliki proto”, „czy ta zmiana API gRPC złamie klientów”, „breaking change w protobuf”, „sformatuj .proto”, „kontrola kontraktu proto w CI”, „wygeneruj kod z proto przez buf.gen.yaml”, także gdy użytkownik nie wymienia buf."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/buf); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -37,7 +37,7 @@ bez wpisu obowiązuje `FILE`). Struktura katalogów musi odpowiadać pakietowi: 
 ## Przepisy
 
 Lint pliku pisanego bez konwencji. Każde naruszenie to osobny wiersz `plik:wiersz:kolumna:opis`,
-a kod wyjścia 100 zatrzymuje bramkę:
+a kod wyjścia 100 zatrzymuje kontrolę:
 
 ```bash przepis
 mkdir -p sklep && cat > sklep/sklep.proto <<'PROTO'
@@ -107,7 +107,7 @@ buf generate && find gen -name '*.py*' | sort
 
 - `0` — brak naruszeń; `100` — naruszenia lintu, zmiany łamiące albo różnice formatu przy
   `--exit-code`; `1` — błąd wywołania (zła ścieżka, błąd składni `.proto`, zły `buf.yaml`).
-  W bramce odróżniaj `1` od `100`, bo `1` to awaria narzędzia, a nie wynik.
+  W kontroli odróżniaj `1` od `100`, bo `1` to awaria narzędzia, a nie wynik.
 - `--error-format`: `text` (domyślny), `json` (pole `type` = identyfikator reguły), `msvs`, `junit`,
   `github-actions` (adnotacje w PR).
 

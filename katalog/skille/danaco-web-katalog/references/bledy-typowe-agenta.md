@@ -27,7 +27,7 @@ katalogu: objaw, przyczyna, poprawka.
 | 12 | `Placeholder` zostawiony jako „zdjęcie” | atrapa na pierwszym ekranie | wariant sekcji bez obrazu albo prawdziwe zdjęcie z `alt` |
 | 13 | tryb ciemny niezmierzony | kontrast, obrazy i akcent w ciemnym trybie mają inne wartości | `kontrola-witryny.cjs --tryb dark` i zrzuty |
 | 14 | zrzut szablonu z serwera deweloperskiego Next | wykresy puste, nakładki błędów | `next build` i `next start`, 9 s oczekiwania, `serwer.log` przy nieudanej odpowiedzi |
-| 15 | deklaracja „gotowe” bez pomiaru i oglądania zrzutu | wady widoczne na zrzucie przechodzą dalej | bramka po kroku 6 przepływu, raport z liczbami z uruchomienia |
+| 15 | deklaracja „gotowe” bez pomiaru i oglądania zrzutu | wady widoczne na zrzucie przechodzą dalej | kontrola po kroku 6 przepływu, raport z liczbami z uruchomienia |
 
 ## Przykład złe → dobre: strona główna piekarni
 

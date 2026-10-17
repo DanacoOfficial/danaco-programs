@@ -39,7 +39,7 @@ temat: "Od zlecenia do dowodu: kolejność kroków przy witrynie, proxy i wdroż
 ## Czego nie robić na tym serwerze
 
 - Nie ruszaj `/etc/caddy`, nie restartuj `danaco-caddy`. Instancje próbne mają porty powyżej 20000 (przepisy tej paczki: 21310–21399).
-- Nie zabijaj procesów po nazwie (`pkill caddy`, `pkill -f`): produkcyjna brama działa na tej samej binarce, a `pkill -f` trafia też w twoją własną powłokę. Zapisuj numer procesu przy starcie albo filtruj po `pgrep -u "$(id -u)" -x caddy`.
+- Nie zabijaj procesów po nazwie (`pkill caddy`, `pkill -f`): produkcyjny serwer Caddy działa na tej samej binarce, a `pkill -f` trafia też w twoją własną powłokę. Zapisuj numer procesu przy starcie albo filtruj po `pgrep -u "$(id -u)" -x caddy`.
 - Nie trzymaj stanu w `~`: certyfikaty i `autosave.json` idą do `XDG_DATA_HOME`.
 
 ---

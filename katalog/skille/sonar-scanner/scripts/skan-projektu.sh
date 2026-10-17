@@ -3,11 +3,11 @@
 # danaco-id: danaco-id-0883
 # program: sonar-scanner
 # plik: scripts/skan-projektu.sh
-# Uruchamia sonar-scanner dla katalogu projektu wobec działającego serwera SonarQube, czeka na bramkę jakości
+# Uruchamia sonar-scanner dla katalogu projektu wobec działającego serwera SonarQube, czeka na kontrolę jakości
 # i wypisuje jej status. Token czyta ze zmiennej SONAR_TOKEN (nie z wiersza poleceń, bo widać go w ps).
 # Bez katalogu .git w projekcie wyłącza wykrywanie SCM (inaczej skaner ostrzega).
 # Użycie: SONAR_TOKEN=... skan-projektu.sh KATALOG_PROJEKTU KLUCZ_PROJEKTU ADRES_SERWERA
-# Kody wyjścia: 0 bramka przeszła, 3 bramka niezaliczona, 1 błąd skanera lub serwera, 2 błąd użycia.
+# Kody wyjścia: 0 kontrola przeszła, 3 kontrola niezaliczona, 1 błąd skanera lub serwera, 2 błąd użycia.
 set -uo pipefail
 
 projekt=${1:-}

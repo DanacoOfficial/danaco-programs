@@ -1,6 +1,6 @@
 ---
 name: vnu
-description: "Waliduje HTML, CSS i SVG silnikiem validator.w3.org (Nu Html Checker 26.9, własna Java w pakiecie): zgodność ze specyfikacją WHATWG, niedozwolone zagnieżdżenia, niezamknięte elementy, duplikaty id, brak alt, złe wartości atrybutów i ról ARIA, brak lang; pliki, całe katalogi jednym wywołaniem, standardowe wejście; raport gnu, json, xml, text. Używaj zawsze, gdy zadanie brzmi: sprawdź poprawność HTML, walidacja jak validator.w3.org, zmieniłem szablon strony, błędy HTML w dist/, bramka wdrożenia strony, raport walidacji do CI, także gdy użytkownik nie wymienia vnu."
+description: "Waliduje HTML, CSS i SVG silnikiem validator.w3.org (Nu Html Checker 26.9, własna Java w pakiecie): zgodność ze specyfikacją WHATWG, niedozwolone zagnieżdżenia, niezamknięte elementy, duplikaty id, brak alt, złe wartości atrybutów i ról ARIA, brak lang; pliki, całe katalogi jednym wywołaniem, standardowe wejście; raport gnu, json, xml, text. Używaj zawsze, gdy zadanie brzmi: sprawdź poprawność HTML, walidacja jak validator.w3.org, zmieniłem szablon strony, błędy HTML w dist/, kontrola wdrożenia strony, raport walidacji do CI, także gdy użytkownik nie wymienia vnu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -43,7 +43,7 @@ jest w źródle, z wierszem i kolumną. Działa offline na własnym obrazie Javy
 4. **Raport idzie na stderr.** Do pliku i potoku: `--format json --stdout`.
 5. **Naprawiaj od pierwszego błędu.** Jeden niezamknięty element daje kaskadę „not allowed as child”
    i ukrywa dalsze błędy („Suppressing further errors from this subtree”); po poprawce sprawdź ponownie.
-6. **Ostrzeżenia nie zmieniają kodu wyjścia.** Bramka „zero zastrzeżeń” wymaga `--Werror`;
+6. **Ostrzeżenia nie zmieniają kodu wyjścia.** Kontrola „zero zastrzeżeń” wymaga `--Werror`;
    `--exit-zero-always` tylko w raportach informacyjnych.
 7. **Serwer lokalny przez standardowe wejście.** Adresy prywatne są blokowane
    (`non-document-error io: Forbidden host.`); użyj `curl -s URL | vnu -`.
@@ -81,7 +81,7 @@ python3 -c "import json; m=json.load(open('raport.json'))['messages']; print('js
 # oczekiwane: json: 11 komunikatów, 9 błędów
 ```
 
-Poziomy i bramka: `--Werror` dla ostrzeżeń, filtr wyjątków, strona z serwera lokalnego przez stdin:
+Poziomy i kontrola: `--Werror` dla ostrzeżeń, filtr wyjątków, strona z serwera lokalnego przez stdin:
 
 ```bash przepis
 printf '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>T</title></head><body><p>x</p></body></html>\n' > ostrzezenie.html
@@ -140,7 +140,7 @@ odnośniki (`lychee`), wydajność (`lighthouse`).
 - `assets/poprawna.html`, `assets/bledna.html` — strony próbne (poprawna i z dziewięcioma błędami:
   kaskada `h1`, brak `alt`, duplikat `id`, zła rola, brak `lang`); użyj do sprawdzenia opcji.
 - `assets/wyjatki-przyklad.txt` — wzór pliku wyjątków dla `--filterfile` z komentarzami.
-- `references/integracja-i-wydajnosc.md` — czytaj, gdy budujesz bramkę wdrożenia, hak pre-commit
+- `references/integracja-i-wydajnosc.md` — czytaj, gdy budujesz kontrolę wdrożenia, hak pre-commit
   z renderem szablonów, raport JSON dla wielu stron, porównujesz wynik z `achecker` lub
   `html-validate` albo walidacja trwa za długo.
 

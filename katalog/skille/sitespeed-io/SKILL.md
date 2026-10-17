@@ -1,6 +1,6 @@
 ---
 name: sitespeed-io
-description: "Mierzy wydajność strony w prawdziwym Chrome bez okna (sitespeed.io 42.7, Browsertime, Coach): kilka przebiegów z medianą i zmiennością, Core Web Vitals (TTFB, FCP, LCP, CLS, TBT), porady Coach, waga zasobów, HAR i zrzuty chwili LCP i przesunięć układu, budżet wydajności jako bramka CI (kod 1), dane JSON do skryptów, statystyczne porównanie z pomiarem bazowym (Mann-Whitney, delta Cliffa), dławienie CPU i profil telefonu. Używaj zawsze, gdy pada „zmierz szybkość strony”, „Core Web Vitals”, „porównaj przed i po optymalizacji”, „budżet wydajności”, „regresja wydajności”, „LCP”, „CLS”, „TBT”, także gdy użytkownik nie wymienia sitespeed.io. Jeden audyt z oceną SEO i dostępności to lighthouse, cały serwis unlighthouse-ci, obciążenie serwera k6 albo locust."
+description: "Mierzy wydajność strony w prawdziwym Chrome bez okna (sitespeed.io 42.7, Browsertime, Coach): kilka przebiegów z medianą i zmiennością, Core Web Vitals (TTFB, FCP, LCP, CLS, TBT), porady Coach, waga zasobów, HAR i zrzuty chwili LCP i przesunięć układu, budżet wydajności jako kontrola w CI (kod 1), dane JSON do skryptów, statystyczne porównanie z pomiarem bazowym (Mann-Whitney, delta Cliffa), dławienie CPU i profil telefonu. Używaj zawsze, gdy pada „zmierz szybkość strony”, „Core Web Vitals”, „porównaj przed i po optymalizacji”, „budżet wydajności”, „regresja wydajności”, „LCP”, „CLS”, „TBT”, także gdy użytkownik nie wymienia sitespeed.io. Jeden audyt z oceną SEO i dostępności to lighthouse, cały serwis unlighthouse-ci, obciążenie serwera k6 albo locust."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -59,7 +59,7 @@ przesuwa FCP i LCP, nie TBT. Diagnoza po metryce: wysokie FCP przy niskim TTFB �
 renderu; wysokie TBT — długie zadania po renderze; LCP dużo wyższe od FCP — sam element LCP
 (obraz, czcionka). Zrzuty: `r/pages/<host>/<ścieżka>/data/screenshots/1/{largestContentfulPaint,layoutShift}.png`.
 
-### Budżet wydajności jako bramka CI
+### Budżet wydajności jako kontrola w CI
 
 ```bash przepis
 read PORT PID < <($SKILL_DIR/scripts/serwuj-katalog.sh $SKILL_DIR/assets); trap "kill $PID" EXIT
@@ -80,7 +80,7 @@ pomijany bez ostrzeżenia. Po każdej zmianie budżetu policz metryki w `data/bu
 Klucz spoza listy (np. `ttfb` zamiast `timeToFirstByte`) wywraca wtyczkę wyjątkiem i daje kod 1
 bez pliku wyniku — rozpoznasz to po `TypeError` w logu. Lista kluczy:
 `references/metryki-i-budzet.md`. `--budget.output junit|tap|json` — format dla CI,
-`--budget.suppressExitCode true` wyłącza bramkę.
+`--budget.suppressExitCode true` wyłącza kontrolę.
 
 ### Dane JSON i porady Coach
 
@@ -124,7 +124,7 @@ początek `PATH` katalog `scripts/` z nakładką `python`. Raport strony ma sekc
 p-wartość Manna-Whitneya (< 0,05 — zmiana realna), przesunięcie Hodgesa-Lehmanna z 95%
 przedziałem (o ile) i deltę Cliffa (< 0,147 pomijalna, < 0,3 mała, < 0,5 średnia, wyżej
 duża). Do decyzji o wdrożeniu używaj co najmniej 21 przebiegów (narzędzie ostrzega przy mniejszej
-liczbie). Porównanie nie zmienia kodu wyjścia — bramką jest budżet.
+liczbie). Porównanie nie zmienia kodu wyjścia — kontrolą jest budżet.
 
 ## Inne ustawienia pomiaru
 

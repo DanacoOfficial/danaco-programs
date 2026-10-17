@@ -25,7 +25,7 @@ Kiedy czytać ten plik: zadanie wykracza poza kompozycję i konwersję. Ta paczk
 
 **Zdjęcie na stronę:** `exiftool` (audyt) → `kadruj-trojpodzial.sh` → skalowanie liniowe (`skalowanie-i-ostrosc.md`) → `dobierz-jakosc.sh` → `<picture>` (`obrazy-www.sh`) → `python-ocena` (opcjonalnie: estetyka, wyróżnik wad).
 
-**Obraz z generatora do publikacji:** `sd-cpp` (seria wariantów) → `python-ocena` (odsiew, zgodność z opisem) → `arkusz-porownawczy.sh` (wybór okiem) → kadr → skalowanie → eksport. Oceny maszynowe obrazów z generatora służą do porównania wariantów serii, nie jako bramka bezwzględna (powód: `python-ocena`, `ocena-obrazow.md`).
+**Obraz z generatora do publikacji:** `sd-cpp` (seria wariantów) → `python-ocena` (odsiew, zgodność z opisem) → `arkusz-porownawczy.sh` (wybór okiem) → kadr → skalowanie → eksport. Oceny maszynowe obrazów z generatora służą do porównania wariantów serii, nie jako kontrola bezwzględna (powód: `python-ocena`, `ocena-obrazow.md`).
 
 **Grafika social z napisem:** `social-grafiki.sh` (kadr, gradient, napis, logo, pomiar kontrastu) → `arkusz-porownawczy.sh` na komplet formatów → `Read` → eksport JPEG q 85–90 (po miarze).
 

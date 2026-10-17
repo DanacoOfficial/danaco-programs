@@ -3,7 +3,7 @@ skill: deno
 danaco-id: danaco-id-0683
 program: deno
 plik: references/projekt-serwer-kompilacja.md
-temat: "Projekt z deno.json, serwer HTTP (Deno.serve, deno serve --parallel), kompilacja na inne systemy, bramka jakości w CI"
+temat: "Projekt z deno.json, serwer HTTP (Deno.serve, deno serve --parallel), kompilacja na inne systemy, kontrola jakości w CI"
 ---
 
 # Projekt, serwer i kompilacja
@@ -71,7 +71,7 @@ Cele: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-pc-window
 --no-terminal`. Program dla Windows sprawdź na maszynie Windows (`danaco-vm windows`), plik
 dla macOS bez podpisu Apple wymaga zgody użytkownika.
 
-## Bramka jakości (hak, CI)
+## Kontrola jakości (hak, CI)
 
 ```bash
 NO_COLOR=1 deno fmt --check && NO_COLOR=1 deno lint && deno check . \

@@ -20,7 +20,7 @@ blokada zapisów przy zwykłym `CREATE INDEX`, skan tabeli przy dodaniu klucza o
 
 ## Kiedy sięgać, a kiedy po inny program
 
-- Każdy nowy plik migracji przed wdrożeniem i w PR; bramka CI dla katalogu migracji.
+- Każdy nowy plik migracji przed wdrożeniem i w PR; kontrola w CI dla katalogu migracji.
 - Pytanie „czy ta zmiana schematu zablokuje tabelę” — squawk odpowiada z opisem blokady.
 - Styl i formatowanie SQL — `sqlfluff`; generowanie kodu z zapytań — `sqlc`.
 - Ostateczna weryfikacja to próba migracji na kopii bazy (`psql`, `pg_dump`/`pg_restore`) — squawk

@@ -43,7 +43,7 @@ czasu w `references/przeplyw-zwiastunu.md`. Seria z danych i prosta plansza mog�
    (render `draft`, arkusz klatek, ocena rytmu). Wzór: `assets/warianty-tytulu.html`, trzy kierunki tytułu.
 4. **Ocena**: obejrzyj każdy `arkusz-N.png` narzędziem Read, potem pomiar (`references/ocena-klatek.md`:
    `ocena-ruchu.py`, `python-ocena` na klatce kluczowej). Wybór kierunku uzasadnij przekazem.
-5. **Bramka przed renderem**: `bash $SKILL_DIR/scripts/kontrola-projektu.sh projekt` (zasoby z sieci, lint, check).
+5. **Kontrola przed renderem**: `bash $SKILL_DIR/scripts/kontrola-projektu.sh projekt` (zasoby z sieci, lint, check).
 6. **Render pełny**: `bash $SKILL_DIR/scripts/render.sh projekt renders/film.mp4 -q delivery` (niski priorytet,
    2 procesy, kontrola `ffprobe`); formaty w `references/render-i-formaty.md`. Zwiastun 30 s w `draft` trwał
    ok. 2,5 min przy obciążeniu serwera powyżej 80.
@@ -84,7 +84,7 @@ czasu w `references/przeplyw-zwiastunu.md`. Seria z danych i prosta plansza mog�
 | `references/tryb-offline-i-serwer.md` | instalacja, ścieżki, praca bez sieci, brakujące moduły, usługi zewnętrzne |
 | `references/napisy-lektor-muzyka.md` | napisy słowo po słowie, lektor, podkład, głośność |
 | `references/koncepcja-ruchu.md` | etap koncepcji: pytania, kierunki, test klatkami, banały |
-| `references/kontrola-wyniku.md` | bramka przed oddaniem: check, klatki, ffprobe, arkusz ruchu, alfa |
+| `references/kontrola-wyniku.md` | kontrola przed oddaniem: check, klatki, ffprobe, arkusz ruchu, alfa |
 | `references/przeplyw-zwiastunu.md` | plan i budżet czasu pętli od zlecenia do renderu, decyzje na etapach |
 | `references/jezyk-zwiastunu.md` | anatomia zwiastuna 30 s, rytm, hierarchia, kamera, światło i ziarno z liczbami |
 | `references/receptury-gsap.md` | gotowe ruchy (wejścia tekstu, kamera, błysk, ziarno, liczba, maska) i zasady bezpieczne dla renderu |

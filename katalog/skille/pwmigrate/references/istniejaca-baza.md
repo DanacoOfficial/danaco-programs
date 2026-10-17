@@ -3,7 +3,7 @@ skill: pwmigrate
 danaco-id: danaco-id-0196
 program: pwmigrate
 plik: references/istniejaca-baza.md
-temat: "Wprowadzenie pwmigrate do istniejącej bazy z danymi: migracja początkowa, fake, skutki up i down, indeks na kluczu obcym, bramka w CI"
+temat: "Wprowadzenie pwmigrate do istniejącej bazy z danymi: migracja początkowa, fake, skutki up i down, indeks na kluczu obcym, kontrola w CI"
 ---
 
 # pwmigrate w istniejącej bazie
@@ -57,7 +57,7 @@ Po punkcie startowym zmieniaj modele i wykonuj `generate NAZWA modele`, `up`, `d
 `0002_dodaj_email.py`: `add_column('klienci', 'email', CharField(null=True, max_length=100))` w `up`
 i `drop_column` w `down`.
 
-## Bramka w CI
+## Kontrola w CI
 
 `pwmigrate baza.db status` zwraca kod 1, gdy jakaś migracja czeka na zastosowanie, i 0, gdy wszystkie są
 zastosowane lub nie ma żadnych. Zastosuj ją po `up` na kopii bazy testowej, aby wykryć zapomniane pliki.

@@ -12,7 +12,7 @@ Kiedy czytać ten plik: przed pracą w dużym nieznanym repozytorium i przed zmi
 
 ## Kolejność (oszczędność kontekstu i trafność)
 
-1. **Mapa** – `scripts/mapa-projektu.py`: symbole wszystkich plików. Kopia projektu `bramka`
+1. **Mapa** – `scripts/mapa-projektu.py`: symbole wszystkich plików. Kopia projektu `danaco-quality-check`
    (13 plików, 2797 wierszy, 126 199 B źródeł) → mapa 4656 znaków, 181 symboli w 2,5 s – ~27× mniej
    tekstu niż przeczytanie plików.
 2. **Lokalizacja** – `find_symbol` (`name_path_pattern`: `main`, `Klasa/metoda`, `include_body:
@@ -91,15 +91,15 @@ wzorca. ast-grep zostaje do zmian kształtu wywołań i reguł.
 
 ### Przykład 3: orientacja w nieznanym repozytorium – mapa symboli
 
-Kopia projektu `bramka` (narzędzie bramek jakości, 13 plików Pythona, 2797 wierszy, 126 199 B):
+Kopia projektu `danaco-quality-check` (narzędzie kontroli jakości, 13 plików Pythona, 2797 wierszy, 126 199 B):
 ```bash
 serena project create --language python --index --log-level WARNING . < /dev/null      # 2,63 s
 python3 $SKILL_DIR/scripts/mapa-projektu.py . -o mapa.md
 python3 $SKILL_DIR/scripts/serena-cli.py . --czas find_symbol '{"name_path_pattern": "main", "include_body": false}'
 ```
-Mapa: 181 symboli w 2,5 s, 4656 znaków (np. `bramka/jezyk_go.py`: `wykryj`, klasa `Go` z metodami
+Mapa: 181 symboli w 2,5 s, 4656 znaków (np. `kontrola/jezyk_go.py`: `wykryj`, klasa `Go` z metodami
 `_pakiety`, `uruchom`, `_profil`, `_jakosc`, `_mutacje`, `_wydmuszki`). `find_symbol main` – 0,11 s
-po starcie serwera (1,5 s): `bramka/glowny.py`, wiersze 68–136.
+po starcie serwera (1,5 s): `kontrola/glowny.py`, wiersze 68–136.
 
 **Wartość:** agent wie, gdzie co jest, po przeczytaniu ~4% objętości kodu, i czyta potem tylko ciało
 `main` (68 wierszy) zamiast całego `glowny.py`.

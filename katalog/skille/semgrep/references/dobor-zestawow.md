@@ -8,7 +8,7 @@ temat: "Który zestaw reguł do jakiego języka i ryzyka: OWASP, sekrety, wstrzy
 
 # Dobór zestawów reguł do języka i ryzyka
 
-Kiedy czytać ten plik: przy wyborze `--config`, gdy `bramka-sast.sh` nie wykrywa frameworka, i gdy trzeba
+Kiedy czytać ten plik: przy wyborze `--config`, gdy `kontrola-sast.sh` nie wykrywa frameworka, i gdy trzeba
 wiedzieć, czy dana klasa błędu jest w ogóle pokryta gotowymi regułami.
 
 Ścieżka bazowa: `R=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly`. Zestaw to katalog
@@ -30,7 +30,7 @@ wiedzieć, czy dana klasa błędu jest w ogóle pokryta gotowymi regułami.
 
 Pułapka TypeScript: `typescript/lang` nie dał na próbce TS ani jednego trafienia — wszystkie 11 reguł
 w wyniku pochodziło z `javascript/lang` i `javascript/express`. Skan TS samym `typescript/lang` jest więc
-pustym wynikiem, który wygląda jak czysty kod. `bramka-sast.sh` dokłada zestawy JS do TS automatycznie.
+pustym wynikiem, który wygląda jak czysty kod. `kontrola-sast.sh` dokłada zestawy JS do TS automatycznie.
 
 ## Klasa ryzyka na zestaw (OWASP Top 10 2021)
 

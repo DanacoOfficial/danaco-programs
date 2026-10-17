@@ -8,9 +8,9 @@ temat: "Dobór reguł, triage trafień, nosemgrep, tryb PR, CI i wydajność"
 
 # Triage trafień, wyciszanie, tryb PR, CI
 
-Kiedy czytać ten plik: gdy masz wynik skanu do oceny (scalanie miejsc, prawdziwe i fałszywe trafienia, wyciszanie), wdrażasz bramkę w PR lub CI albo skan dużego repozytorium trwa za długo.
+Kiedy czytać ten plik: gdy masz wynik skanu do oceny (scalanie miejsc, prawdziwe i fałszywe trafienia, wyciszanie), wdrażasz kontrolę w PR lub CI albo skan dużego repozytorium trwa za długo.
 
-Sprawdzone 02.10.2026 (semgrep 1.177.0, `scripts/bramka-sast.sh`, aplikacja próbna Flask + JS).
+Sprawdzone 02.10.2026 (semgrep 1.177.0, `scripts/kontrola-sast.sh`, aplikacja próbna Flask + JS).
 
 ## 1. Dobór reguł – mniej szumu, te same znaleziska
 
@@ -18,7 +18,7 @@ Sprawdzone 02.10.2026 (semgrep 1.177.0, `scripts/bramka-sast.sh`, aplikacja pró
 |---|---|---|
 | cały `python` + cały `javascript` + `generic/secrets` | 29 trafień; m.in. reguły **Django i SQLAlchemy** na kodzie Flask (duplikaty) | 10,4 s |
 | `python/lang,flask,requests` + `javascript/lang,browser` + `generic/secrets` | 24 trafienia w 13 miejscach, te same podatności | 7,2 s |
-| `bramka-sast.sh` (wykrywa języki/frameworki + reguły Danaco) | 27 trafień w **14 miejscach** (+ sekret `app.secret_key` z reguły własnej) | 7,2 s |
+| `kontrola-sast.sh` (wykrywa języki/frameworki + reguły Danaco) | 27 trafień w **14 miejscach** (+ sekret `app.secret_key` z reguły własnej) | 7,2 s |
 
 Zasada: język (`<język>/lang`) + wykryte frameworki + `generic/secrets` + reguły własne. Nie cały
 rejestr – reguły innych frameworków dublują i mylą.
@@ -26,7 +26,7 @@ rejestr – reguły innych frameworków dublują i mylą.
 ## 2. Triage – jak czytać i porządkować
 
 1. **Scal miejsca.** Kilka reguł w tej samej linii to jedna usterka (SQL: `formatted-sql-query`,
-   `tainted-sql-string`, `danaco-sql-z-danych-zadania`) – `bramka-sast.sh` scala je w jeden wiersz.
+   `tainted-sql-string`, `danaco-sql-z-danych-zadania`) – `kontrola-sast.sh` scala je w jeden wiersz.
 2. **Waga i pewność.** `severity` + `metadata.confidence/likelihood/impact`; reguły `audit` (szerokie,
    np. `dangerous-subprocess-use-audit`) wymagają oceny kontekstu, reguły `vuln`/taint – zwykle
    prawdziwe.
@@ -55,7 +55,7 @@ dalej = request.args.get("dalej", "")  # nosemgrep: python.flask.security.open-r
 ## 4. Tryb PR – tylko nowe trafienia
 
 ```bash
-scripts/bramka-sast.sh . --baseline origin/main      # semgrep scan --baseline-commit origin/main …
+scripts/kontrola-sast.sh . --baseline origin/main      # semgrep scan --baseline-commit origin/main …
 ```
 Sprawdzone: stary kod z 15 miejscami problemów + nowy endpoint z SQL injection → `--baseline HEAD~1`
 zgłosił **tylko 1 miejsce** (nowe), pełny skan – 15. Wymaga repozytorium git i zatwierdzonej bazy.
@@ -64,15 +64,15 @@ Dług w starym kodzie prowadź osobno (pełny skan cykliczny, zadania naprawcze)
 ## 5. CI i raporty
 
 ```bash
-scripts/bramka-sast.sh . --blokuj ERROR --sarif "$PWD/semgrep.sarif"   # kod 1 przy ERROR; SARIF 2.1.0 (27 wyników w próbie)
+scripts/kontrola-sast.sh . --blokuj ERROR --sarif "$PWD/semgrep.sarif"   # kod 1 przy ERROR; SARIF 2.1.0 (27 wyników w próbie)
 semgrep scan … --error            # semgrep sam zwraca 1 przy dowolnym trafieniu (bez --error kod 0 mimo trafień!)
 semgrep scan … --severity ERROR   # tylko reguły o wadze ERROR
 ```
-- Bez `--error` `semgrep scan` kończy się kodem **0** nawet przy 29 trafieniach (sprawdzone) – bramkę
-  buduj na `--error` albo na analizie JSON (jak `bramka-sast.sh`).
+- Bez `--error` `semgrep scan` kończy się kodem **0** nawet przy 29 trafieniach (sprawdzone) – kontrolę
+  buduj na `--error` albo na analizie JSON (jak `kontrola-sast.sh`).
 - SARIF – do zakładki „Security” GitHub/GitLab; JSON – do własnych raportów (`results[].check_id`,
   `.start.line`, `.extra.severity`, `.extra.metadata.cwe`).
-- Kolejność bramek bezpieczeństwa: `gitleaks` (historia) → **semgrep** (kod) → `osv-scanner`/`trivy`
+- Kolejność kontroli bezpieczeństwa: `gitleaks` (historia) → **semgrep** (kod) → `osv-scanner`/`trivy`
   (zależności, obrazy) → `zap` (działająca aplikacja).
 
 ## 5a. Tryb diff i SARIF: pomiar na próbce wielojęzycznej
@@ -82,19 +82,19 @@ Próbka `assets/probka` skopiowana do repozytorium git, po commicie bazowym dopi
 
 | Skan | Plików | Miejsca | Czas |
 |---|---|---|---|
-| pełny (`bramka-sast.sh assets/probka --wyklucz-reguly …`) | 3 | 28 (21 ERROR, 7 WARNING) | ok. 70 s |
+| pełny (`kontrola-sast.sh assets/probka --wyklucz-reguly …`) | 3 | 28 (21 ERROR, 7 WARNING) | ok. 70 s |
 | diff (`--baseline HEAD~1`) | 1 | 1: `danaco-go-sciezka-z-danych-zadania` | ok. 16 s |
 
 Diff skanuje tylko zmienione pliki, więc jest też wielokrotnie szybszy. Stary dług (27 miejsc) nie blokuje PR.
 
 SARIF sprawdź, zanim wpniesz w CI: `jq '.version, (.runs[0].results|length)' semgrep.sarif` → `"2.1.0"` i liczba
-miejsc-trafień. Gdy bramka ma `--wyklucz-reguly`, usuwa je także z SARIF; przy gołym `semgrep scan` użyj
+miejsc-trafień. Gdy kontrola ma `--wyklucz-reguly`, usuwa je także z SARIF; przy gołym `semgrep scan` użyj
 `--exclude-rule` z **pełnym** identyfikatorem (z prefiksem ścieżki) — sam sufiks nie działa w `--exclude-rule`.
 
 ## 6. Wydajność na dużym repo
 
 - `--jobs 4` na Nexusie (domyślnie wszystkie rdzenie: user 1 min 43 s przy 10 s czasu ściennego).
-- `--exclude node_modules --exclude .venv --exclude dist --exclude vendor` (bramka robi to sama).
+- `--exclude node_modules --exclude .venv --exclude dist --exclude vendor` (kontrola robi to sama).
 - `--timeout 30` na regułę/plik – chroni przed patologicznymi plikami (wygenerowane, zminifikowane).
 - Tryb PR (`--baseline`) skraca czas o tyle, ile plików się nie zmieniło.
 

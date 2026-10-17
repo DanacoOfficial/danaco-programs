@@ -3,29 +3,29 @@ skill: ast-grep
 danaco-id: danaco-id-0631
 program: ast-grep
 plik: references/integracje.md
-temat: "Wpięcie ast-grep w bramkę, lefthook, pre-commit, CI, formatery i kompilatory; wydajność skanu i dobór liczby wątków"
+temat: "Wpięcie ast-grep w kontrolę, lefthook, pre-commit, CI, formatery i kompilatory; wydajność skanu i dobór liczby wątków"
 ---
 
-# Integracje: bramka, haki gita, CI, formatery, wydajność
+# Integracje: kontrola, haki gita, CI, formatery, wydajność
 
 Kiedy czytać ten plik: gdy wpinasz skan reguł w proces zespołu, gdy po `-U` trzeba uruchomić
 formatery, albo gdy skan jest wolny.
 
-## Podział ról z bramką
+## Podział ról z kontrolą
 
-`bramka` (kontrola jakości zmiany: testy dotknięte zmianą, lint, typy, pokrycie, mutanty) woła ast-grep
+`danaco-quality-check` (kontrola jakości zmiany: testy dotknięte zmianą, lint, typy, pokrycie, mutanty) woła ast-grep
 sama, ale tylko do jednego celu: w trybie `--jakosc` i `--przed-scaleniem` dla JS i TS szuka w
 zmienionych plikach testów-wydmuszek (test bez asercji, tautologia, test pominięty, oczekiwanie bez
-dopasowania) regułami przekazanymi przez `--inline-rules`. Własnych reguł projektu `bramka` nie
-uruchamia, a `.bramka.toml` nie przyjmuje dodatkowych poleceń. Dlatego wpinasz oba narzędzia obok siebie:
+dopasowania) regułami przekazanymi przez `--inline-rules`. Własnych reguł projektu `danaco-quality-check` nie
+uruchamia, a `.quality-check.toml` nie przyjmuje dodatkowych poleceń. Dlatego wpinasz oba narzędzia obok siebie:
 
 | Etap | Co uruchomić |
 |---|---|
-| po każdej zmianie kodu | `bramka` (szybkie testy i lint dotknięte zmianą) |
-| po napisaniu testów | `bramka --jakosc` |
-| masowa zmiana ast-grep | `scripts/refaktor-bezpieczny.sh` z `-s` kompilatorem i testami, potem `bramka --od <początek zadania>` |
+| po każdej zmianie kodu | `danaco-quality-check` (szybkie testy i lint dotknięte zmianą) |
+| po napisaniu testów | `danaco-quality-check --jakosc` |
+| masowa zmiana ast-grep | `scripts/refaktor-bezpieczny.sh` z `-s` kompilatorem i testami, potem `danaco-quality-check --od <początek zadania>` |
 | przed commitem | hak (`lefthook` lub `pre-commit`) z `ast-grep scan --error` na plikach ze zmiany |
-| przed scaleniem i w CI | `bramka --przed-scaleniem` oraz `ast-grep test` i `ast-grep scan` całego repozytorium |
+| przed scaleniem i w CI | `danaco-quality-check --przed-scaleniem` oraz `ast-grep test` i `ast-grep scan` całego repozytorium |
 
 Reguły wydmuszek (`assets/przyklady/wydmuszki-testow.yml`) możesz uruchomić samodzielnie:
 `ast-grep scan -r assets/przyklady/wydmuszki-testow.yml testy/`.

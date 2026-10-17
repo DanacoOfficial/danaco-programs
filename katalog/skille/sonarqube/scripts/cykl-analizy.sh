@@ -4,12 +4,12 @@
 # program: sonarqube
 # plik: scripts/cykl-analizy.sh
 # Pełny cykl analizy w jednym skrypcie: start tymczasowej instancji SonarQube, czekanie na gotowość, token,
-# analiza sonar-scannerem z bramką jakości, odczyt metryk przez API i zatrzymanie z posprzątaniem.
+# analiza sonar-scannerem z kontrolą jakości, odczyt metryk przez API i zatrzymanie z posprzątaniem.
 # Użycie: cykl-analizy.sh KATALOG_PROJEKTU KLUCZ_PROJEKTU [POLECENIE_ZMIANY]
 # POLECENIE_ZMIANY (opcjonalne) wykonuje się w katalogu projektu po pierwszej analizie, po czym następuje druga
-# analiza na tej samej instancji; służy do pokazania bramki nowego kodu w projekcie z historią git.
+# analiza na tej samej instancji; służy do pokazania kontroli nowego kodu w projekcie z historią git.
 # Cały cykl trwa około minuty i zajmuje kilka GB pamięci; instancja słucha tylko na 127.0.0.1.
-# Kody wyjścia: 0 bramka przeszła, 3 bramka niezaliczona, 1 błąd uruchomienia, 2 błąd użycia.
+# Kody wyjścia: 0 kontrola przeszła, 3 kontrola niezaliczona, 1 błąd uruchomienia, 2 błąd użycia.
 set -uo pipefail
 
 projekt=${1:-}

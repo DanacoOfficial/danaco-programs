@@ -1,6 +1,6 @@
 ---
 name: zbarimg
-description: "zbarimg (ZBar 0.23): odczyt kodów QR, EAN, UPC, Code 128 i Code 39 z plików obrazów, także kilku kodów na jednym obrazie, z wynikiem surowym (opcja raw) lub z typem kodu i z kodem wyjścia 4, gdy niczego nie znaleziono. OBOWIĄZKOWO użyj, gdy trzeba odczytać lub zweryfikować kod QR albo kreskowy z PNG, JPG lub skanu, sprawdzić, że wygenerowany kod zawiera właściwy adres, zbudować bramkę kontrolną przed drukiem albo wyłuskać treść kodu ze zdjęcia. Czyta wyłącznie obrazy (PDF najpierw przez pdftoppm), nie czyta Micro QR ani kodów odwróconych. Generowanie kodów to qrencode, zint, segno i qr-marka, a odczyt w Pythonie to python-formaty (zxing-cpp)."
+description: "zbarimg (ZBar 0.23): odczyt kodów QR, EAN, UPC, Code 128 i Code 39 z plików obrazów, także kilku kodów na jednym obrazie, z wynikiem surowym (opcja raw) lub z typem kodu i z kodem wyjścia 4, gdy niczego nie znaleziono. OBOWIĄZKOWO użyj, gdy trzeba odczytać lub zweryfikować kod QR albo kreskowy z PNG, JPG lub skanu, sprawdzić, że wygenerowany kod zawiera właściwy adres, zbudować kontrolę przed drukiem albo wyłuskać treść kodu ze zdjęcia. Czyta wyłącznie obrazy (PDF najpierw przez pdftoppm), nie czyta Micro QR ani kodów odwróconych. Generowanie kodów to qrencode, zint, segno i qr-marka, a odczyt w Pythonie to python-formaty (zxing-cpp)."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -21,7 +21,7 @@ weryfikacji kodów wygenerowanych programem `qrencode`, do kontroli materiałów
 `zbarimg` wczytuje obraz, wyszukuje na nim kody i wypisuje treść każdego znalezionego kodu. Zastosowania:
 
 - potwierdzenie, że wygenerowany kod QR zawiera dokładnie ten adres, który miał zawierać,
-- bramka kontrolna w skrypcie: błąd, gdy kod nie odczytuje się zgodnie z oczekiwaniem,
+- kontrola w skrypcie: błąd, gdy kod nie odczytuje się zgodnie z oczekiwaniem,
 - odczyt kodu EAN lub Code 128 z fotografii opakowania lub etykiety,
 - odczyt kilku kodów z arkusza jednym przebiegiem,
 - kontrola kodów w materiale po kompozycji (nałożenie na tło, skalowanie, konwersja),
@@ -74,7 +74,7 @@ w `$TMPDIR`, a obrazy projektu w katalogu projektu.
 ## Zasady uruchamiania
 
 1. **`--raw` i `-q` w skryptach.** Bez `--raw` wynik jest poprzedzony typem kodu (`QR-Code:`), a bez `-q` program dopisuje podsumowanie.
-2. **Kod wyjścia jest bramką.** 0 oznacza odczyt, 4 brak kodu na obrazie.
+2. **Kod wyjścia jest kontrolą.** 0 oznacza odczyt, 4 brak kodu na obrazie.
 3. **Porównuj z treścią zamierzoną.** Sam kod wyjścia 0 nie dowodzi, że odczytana treść jest właściwa.
 4. **Tylko obrazy.** PDF renderuj przez `pdftoppm -r 300 -png`.
 5. **Dobry kontrast i margines.** Ciemne moduły na jasnym tle, z pustym marginesem wokół kodu.
@@ -264,7 +264,7 @@ zbarimg --raw -q strona-*.png
 2. Odczytaj wygenerowane obrazy.
 3. Przy braku odczytu podnieś rozdzielczość renderowania i spróbuj ponownie.
 
-### E. Bramka w skrypcie
+### E. Kontrola w skrypcie
 
 1. Wygeneruj kod z zamierzoną treścią.
 2. Odczytaj kod i porównaj z treścią zamierzoną.
@@ -373,7 +373,7 @@ Nie. To dowód odczytywalności struktury; ostateczny test wykonuje człowiek te
 - **Kod odwrócony:** kod z jasnymi modułami na ciemnym tle.
 - **Margines (quiet zone):** pusty obszar wokół kodu wymagany do odczytu.
 - **Odczyt surowy:** wynik samej treści kodu, bez typu symboliki.
-- **Bramka:** kontrola w skrypcie kończąca się błędem, gdy warunek nie jest spełniony.
+- **Kontrola:** kontrola w skrypcie kończąca się błędem, gdy warunek nie jest spełniony.
 - **Micro QR:** pomniejszony wariant kodu QR, nieodczytywany przez ten program.
 
 ## Granice zastosowania
@@ -449,7 +449,7 @@ Skrypt `scripts/odczytaj-kody.sh` dostarcza dwie pierwsze kolumny, a zgodność 
 ## Pliki paczki
 
 - `references/odczyt-kodow.md`: sięgnij po nią, gdy dobierasz opcje odczytu, interpretujesz format wyniku i kody wyjścia, odczytujesz kilka kodów z obrazu lub kody ze stron PDF.
-- `references/diagnostyka-i-integracje.md`: sięgnij po nią, gdy odczyt zawodzi (kod wyjścia 4), gdy trzeba przygotować obraz przed odczytem, budujesz bramkę w skrypcie
+- `references/diagnostyka-i-integracje.md`: sięgnij po nią, gdy odczyt zawodzi (kod wyjścia 4), gdy trzeba przygotować obraz przed odczytem, budujesz kontrolę w skrypcie
   albo łączysz odczyt z generatorami kodów.
 - `scripts/odczytaj-kody.sh`: uruchom go z listą obrazów, żeby dostać wiersz `plik: treść` dla każdego kodu i błąd, gdy któryś obraz nie dał odczytu.
 

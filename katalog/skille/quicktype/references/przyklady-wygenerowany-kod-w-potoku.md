@@ -3,12 +3,12 @@ skill: quicktype
 danaco-id: danaco-id-0843
 program: quicktype
 plik: references/przyklady-wygenerowany-kod-w-potoku.md
-temat: "Rozpracowany przykład: wygenerowany kod w potoku z bramką, ast-grep i hakiem gita"
+temat: "Rozpracowany przykład: wygenerowany kod w potoku z kontrolą, ast-grep i hakiem gita"
 ---
 
 # Przykład: wygenerowany kod w potoku kontroli
 
-Kiedy czytać ten plik: gdy wygenerowany model trafia do repozytorium z `bramka`; gdy trzeba zamienić
+Kiedy czytać ten plik: gdy wygenerowany model trafia do repozytorium z `danaco-quality-check`; gdy trzeba zamienić
 dotychczasowe `JSON.parse(...) as Typ` na wygenerowane konwertery w wielu plikach; gdy ktoś pyta, jak
 zapobiec ręcznym łatkom wygenerowanych plików.
 
@@ -19,14 +19,14 @@ Usługa rozliczeń w Pythonie czyta faktury przez model wygenerowany przez `quic
 60 plików z rzutowaniem `JSON.parse(...) as Faktura`. Zadanie: wpiąć wygenerowany kod w kontrolę jakości,
 nie obniżając progów, i zastąpić rzutowania konwerterami.
 
-## Część 1: bramka na projekcie z kodem wygenerowanym
+## Część 1: kontrola na projekcie z kodem wygenerowanym
 
 Projekt próbny: `bash $SKILL_DIR/scripts/projekt-z-wygenerowanym.sh projekt slaby`. Zatwierdzony jest
 tylko moduł bazowy; model, rozliczenia i testy to zmiana do zmierzenia.
 
 ### Rozumowanie
 
-Bramka mierzy zmienione linie. Wygenerowany plik jest cały „zmieniony”, więc miernik policzy go jako
+Kontrola mierzy zmienione linie. Wygenerowany plik jest cały „zmieniony”, więc miernik policzy go jako
 własny kod. Test, który go nie wykonuje, obniży pokrycie, a mutacje wejdą w wiersze, które nikt nie
 pisał. Dwie złe drogi: pisać testy wygenerowanego kodu albo obniżać progi. Dobra: wyłączyć plik z
 miernika i testować to, co napisał człowiek.
@@ -34,7 +34,7 @@ miernika i testować to, co napisał człowiek.
 ### Pomiar 1: bez konfiguracji
 
 ```bash
-cd projekt && bramka --jakosc
+cd projekt && danaco-quality-check --jakosc
 ```
 
 ```
@@ -55,11 +55,11 @@ WYNIK: BLAD (python:ruff, python:pokrycie, python:mutacje)
 
 ### Pomiar 2: wyłączenie pliku wygenerowanego
 
-`.bramka.toml` (`assets/bramka.toml`), osobny commit z powodem „kod wygenerowany przez quicktype, regeneracja
+`.quality-check.toml` (`assets/quality-check.toml`), osobny commit z powodem „kod wygenerowany przez quicktype, regeneracja
 sprawdzana poleceniem `zbuduj-typy.sh --sprawdz`”:
 
 ```toml
-[bramka]
+[kontrola]
 ignoruj = ["*.gen.ts", "*_gen.py", "*_gen.go", "*_gen.rs"]
 ```
 
@@ -72,12 +72,12 @@ ignoruj = ["*.gen.ts", "*_gen.py", "*_gen.go", "*_gen.rs"]
 WYNIK: OK
 ```
 
-Wynik formalnie OK, ale zostały dwa mutanty. Bramka wskazuje, że test `suma_netto` używa liczb,
+Wynik formalnie OK, ale zostały dwa mutanty. Kontrola wskazuje, że test `suma_netto` używa liczb,
 dla których zaokrąglenie do groszy nic nie zmienia.
 
 ### Pomiar 3: test, który zabija mutanty
 
-Pytanie z `bramka`: dla jakiego wejścia kod i kod z tą zmianą dają różny wynik? Dla sumy,
+Pytanie z `danaco-quality-check`: dla jakiego wejścia kod i kod z tą zmianą dają różny wynik? Dla sumy,
 która ma więcej niż dwa miejsca po przecinku: `ilosc=3`, `cena_netto=1,2345` daje `3,7035`, po
 zaokrągleniu do dwóch miejsc `3,7`, do trzech `3,704` (inaczej niż `3,7`), do zera `4`. Oczekiwana wartość `3,7`
 wynika z wymagania (grosze), nie z odczytu kodu.

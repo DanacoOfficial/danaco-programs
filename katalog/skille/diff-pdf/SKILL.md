@@ -47,7 +47,7 @@ liczba stron, ramki, metadane — `qpdf --json`, `pdfcpu info`; porównanie obra
 
 ## Przepisy
 
-### Bramka: identyczne, różne, brak pliku
+### Kontrola: identyczne, różne, brak pliku
 
 ```bash przepis
 printf -- '---\nlang: pl-PL\n---\n# Oferta\n\nSuma faktur: 12 400 zł.\n' > v1.md

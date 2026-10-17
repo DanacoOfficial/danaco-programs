@@ -72,7 +72,7 @@ danych (zamówienie bez przypisanego klienta), a nie z braków w pliku.
 
 ## Typowy przebieg w skrypcie
 
-1. `csvwvalidate zbior-metadata.json` — sam kod wyjścia jako bramka (`|| exit`).
+1. `csvwvalidate zbior-metadata.json` — sam kod wyjścia jako kontrola (`|| exit`).
 2. Przy kodzie różnym od zera ponowne uruchomienie przez `raport-bledow.sh`.
 3. Przy kodzie 1 sprawdź kolejno: istnienie plików z `url`, zgodność nagłówka z nazwami kolumn,
    zakresy i wzorce; przy kodzie 2 sprawdź unikalność kluczy i istnienie wierszy docelowych.

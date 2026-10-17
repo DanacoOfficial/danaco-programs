@@ -41,7 +41,7 @@ django-ninja, django-allauth, django-unfold, WhiteNoise, psycopg 3, django-tasks
 3. **Pocztę konfiguruj w `MAILERS`.** Django 6.1 generuje w `settings.py` słownik `MAILERS`;
    dopisanie starego `EMAIL_BACKEND` przerywa każde polecenie błędem `ImproperlyConfigured:
    Deprecated email settings are not allowed when MAILERS is defined`.
-4. **Bramki jakości mają kody wyjścia**: `makemigrations --check --dry-run` (1 = model niezgodny
+4. **Kontrole jakości mają kody wyjścia**: `makemigrations --check --dry-run` (1 = model niezgodny
    z migracjami), `test` (testy z `assertNumQueries` łapią N+1), `check --deploy` (1, gdy jest błąd
    E…). Używaj kodów w skryptach, nie czytaj wyjścia na oko.
 5. **Serwer podglądu tylko na 127.0.0.1 i z `--noreload`** w tle; po sprawdzeniu zabij proces.

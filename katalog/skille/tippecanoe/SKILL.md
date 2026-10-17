@@ -280,7 +280,7 @@ sh "$SKILL_DIR/scripts/buduj-kafelki.sh" warstwa.pmtiles warstwa warstwa.geojson
 7. **MBTiles zamiast PMTiles dla małych zbiorów.** Większy plik przez narzut kontenera.
 8. **Nazwa warstwy z nazwy pliku.** Ustaw `-l`, żeby klient mapy znał nazwę warstwy.
 9. **Zbyt mocne uproszczenie.** Kształty się wygładzają; sprawdź wynik wizualnie w kliencie mapy.
-10. **Brak weryfikacji.** `pmtiles verify` jest tanią bramką jakości.
+10. **Brak weryfikacji.** `pmtiles verify` jest tanią kontrolą jakości.
 
 ## Tablica objawów i napraw
 

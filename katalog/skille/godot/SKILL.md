@@ -340,7 +340,7 @@ Mapa: czytaj `SKILL.md`, potem plik odpowiedni do etapu.
 |---|---|
 | `references/przeplyw-pracy.md` | na początku zlecenia: kolejność kroków, czas, decyzje na każdym etapie |
 | `references/koncepcja-gry.md` | przed kodem: rdzeń, trzy kierunki, test koncepcji, karta gry, reguły kadru i palety z progami |
-| `references/gdscript-typowany.md` | gdy piszesz skrypty: typowanie jako bramka, sygnały, podział logiki i węzłów, `Resource`, składnia Godot 3 a 4 |
+| `references/gdscript-typowany.md` | gdy piszesz skrypty: typowanie jako kontrola, sygnały, podział logiki i węzłów, `Resource`, składnia Godot 3 a 4 |
 | `references/sceny-tscn-tekstowo.md` | gdy piszesz `.tscn` i `.tres` bez edytora: gramatyka, kontenery, motyw, weryfikacja |
 | `references/sterowanie-i-interfejs.md` | gdy definiujesz wejście (`[input]`, kody klawiszy) i budujesz HUD, menu, stany ekranu |
 | `references/testy-logiki.md` | gdy dodajesz zasadę gry: determinizm, testy sceny z wejściem, zęby testów, CI |

@@ -32,7 +32,7 @@ zgadywaniem po nazwie pakietu — ten plik mówi, gdzie zgadywanie zawodzi.
 |---|---|
 | sam format, uproszczenia `-s`, zamiana wyrażeń `-r` | `gofmt` (goimports nie ma `-s` ani `-r`) |
 | import pakietu spoza biblioteki standardowej | `gopls imports` — zna `go.mod`, goimports zgaduje z pamięci modułów |
-| format jako bramka z kodem 1 przy różnicach | `golangci-lint fmt --diff` |
+| format jako kontrola z kodem 1 przy różnicach | `golangci-lint fmt --diff` |
 | zmiana nazwy symbolu | `gopls rename` |
 
 ## Opcje
@@ -69,7 +69,7 @@ go build ./... && echo zbudowane
 Pakiety własnego modułu goimports znajduje sam, czytając `go.mod` w górę od pliku. `-local` decyduje tylko
 o grupie, nie o tym, czy import zostanie znaleziony.
 
-### Bramka CI: sprawdzaj pustość wyniku, nie kod wyjścia
+### Kontrola w CI: sprawdzaj pustość wyniku, nie kod wyjścia
 
 ```bash przepis
 printf 'package main\n\nimport (\n\t"os"\n\t"fmt"\n)\n\nfunc F() { fmt.Println() }\n' > u.go

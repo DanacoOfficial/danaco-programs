@@ -26,12 +26,12 @@ Naprawa ma zamknąć **klasę ataku w ujściu**, a nie ukryć konkretną wartoś
 
 1. alert prawdziwy z `sarif-miejsca.py --kroki` (miejsce, źródło, klasa);
 2. poprawka w kodzie (najmniejsza zmiana, która zamyka ścieżkę);
-3. testy aplikacji: zmiana nie może zepsuć działania (`bramka` albo testy projektu);
-4. **świeża baza**: `bramka-codeql.sh` buduje nową bazę w katalogu roboczym — analiza na starej bazie nie zobaczy zmian;
+3. testy aplikacji: zmiana nie może zepsuć działania (`danaco-quality-check` albo testy projektu);
+4. **świeża baza**: `kontrola-codeql.sh` buduje nową bazę w katalogu roboczym — analiza na starej bazie nie zobaczy zmian;
 5. alert zniknął, nowy się nie pojawił, liczba miejsc spadła o naprawione;
 6. w raporcie: przed i po (liczby miejsc), diff poprawki.
 
-Pomiar na próbce Pythona (4 podatności: SQL, ścieżka, XSS, deserializacja): przed `miejsca=4`, po poprawkach z tabeli `miejsca=0`, kod bramki 1 → 0 (przepis w `SKILL.md`).
+Pomiar na próbce Pythona (4 podatności: SQL, ścieżka, XSS, deserializacja): przed `miejsca=4`, po poprawkach z tabeli `miejsca=0`, kod kontroli 1 → 0 (przepis w `SKILL.md`).
 
 ## Gdy alert nie znika
 

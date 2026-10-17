@@ -1,6 +1,6 @@
 ---
 name: ace
-description: "Ace by DAISY 1.4.6 sprawdza dostępność publikacji EPUB według EPUB Accessibility 1.1 i WCAG 2.x (silnik axe-core w Chromium bez okna): metadane schema:accessibility*, nagłówki, teksty alternatywne, kontrast, nawigacja; zapisuje report.json (EARL) i report.html dla wydawcy, a z -E daje kod 2 do bramki CI. Używaj zawsze, gdy pada: sprawdź dostępność e-booka, czy EPUB spełnia Europejski akt o dostępności lub polską ustawę o dostępności, brakuje accessibilitySummary, raport dostępności dla wydawcy, zbuduj dostępny EPUB z Markdown. Poprawność formatu EPUB sprawdza najpierw epubcheck, dostępność stron WWW pa11y i axe."
+description: "Ace by DAISY 1.4.6 sprawdza dostępność publikacji EPUB według EPUB Accessibility 1.1 i WCAG 2.x (silnik axe-core w Chromium bez okna): metadane schema:accessibility*, nagłówki, teksty alternatywne, kontrast, nawigacja; zapisuje report.json (EARL) i report.html dla wydawcy, a z -E daje kod 2 do kontroli w CI. Używaj zawsze, gdy pada: sprawdź dostępność e-booka, czy EPUB spełnia Europejski akt o dostępności lub polską ustawę o dostępności, brakuje accessibilitySummary, raport dostępności dla wydawcy, zbuduj dostępny EPUB z Markdown. Poprawność formatu EPUB sprawdza najpierw epubcheck, dostępność stron WWW pa11y i axe."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -87,7 +87,7 @@ python3 "$SKILL_DIR/scripts/bledy-raportu.py" raport/report.json || echo "kod=$?
 
 Obraz bez opisu pojawia się zwykle z surowego HTML; w Markdownie opis obrazu wpisuj w nawiasy kwadratowe składni obrazka.
 
-### Kody wyjścia: -E w bramce i -f przy powtórce
+### Kody wyjścia: -E w kontroli i -f przy powtórce
 
 ```bash przepis
 printf -- '---\ntitle: T\nlang: pl-PL\n---\n# A\n\nTekst.\n' > t.md

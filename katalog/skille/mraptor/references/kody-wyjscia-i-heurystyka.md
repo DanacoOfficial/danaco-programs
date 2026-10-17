@@ -12,7 +12,7 @@ temat: "Kody wyjścia mraptor, znaczenie flag A, W i X, granice heurystyki oraz 
 
 Czytaj go, gdy `mraptor` zwrócił kod inny niż oczekiwany, gdy trzeba zinterpretować flagi A, W i X
 w wypisanym wyniku, gdy zlecenie wymaga ustalenia, ile wolno wnioskować z braku flag, albo gdy
-budujesz bramkę w skrypcie opartą na kodzie wyjścia. Wywołania i przepisy są w `SKILL.md`, a
+budujesz kontrolę w skrypcie opartą na kodzie wyjścia. Wywołania i przepisy są w `SKILL.md`, a
 postępowanie z dużą liczbą załączników w `references/przesiew-zalacznikow.md`.
 
 ## Kody wyjścia

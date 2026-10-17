@@ -33,7 +33,7 @@ i zapisuje gotową witrynę do `public/`: HTML, CSS z Sass, `sitemap.xml`, `robo
 1. **Nie używaj `zola init`.** To kreator interaktywny: bez TTY kończy się błędem, a tekst podany
    na stdin bierze za kolejne odpowiedzi i po cichu tworzy projekt z przypadkowymi wartościami.
    Szkielet twórz skryptem `$SKILL_DIR/scripts/zola-szkielet.sh <katalog> [base_url]`.
-2. **Bramką jakości jest `zola build` z kodem 0**, nie `zola check`. `check` wykrywa zepsute
+2. **Kontrolą jakości jest `zola build` z kodem 0**, nie `zola check`. `check` wykrywa zepsute
    odnośniki `@/…`, ale nie renderuje szablonów, więc brak szablonu albo pętla po polu `undefined`
    wychodzi dopiero przy `build`.
 3. **Witryna po polsku: `build_search_index = false`.** Przy `default_language = "pl"` i włączonym

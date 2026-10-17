@@ -66,7 +66,7 @@ Liczysz **miejsca** (ujście plik:linia), nie wiersze SARIF: jedno miejsce może
 
 SARIF kilku narzędzi łączysz w jedną listę: `jq -s '{version:"2.1.0", runs: map(.runs[]) }' a.sarif b.sarif`.
 Pomiar na próbce z adnotacjami: `scripts/pomiar-trafien.py KORPUS a.sarif semgrep.json` (TP, FP, FN, precyzja, czułość).
-Plik SARIF istnieje także przy zerze wyników: w bramce licz `results`, nie sprawdzaj samego pliku.
+Plik SARIF istnieje także przy zerze wyników: w kontroli licz `results`, nie sprawdzaj samego pliku.
 
 ---
 

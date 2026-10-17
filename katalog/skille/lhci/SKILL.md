@@ -1,6 +1,6 @@
 ---
 name: lhci
-description: "Bramka jakości stron Lighthouse CI (lhci 0.15.1 z Lighthouse 12.6.1 w środku): kilka przebiegów Lighthouse na każdej stronie z wyborem przebiegu reprezentatywnego (mediana), progi kategorii i Core Web Vitals (assert), budżety zasobów (waga obrazów i skryptów, liczba zasobów stron trzecich), presety, serwer statyczny z katalogu budowy albo własne polecenie startu, raporty HTML i JSON zapisane lokalnie, kod 1 przy nieudanej asercji; skrypty paczki: bramka z podsumowaniem i okazjami, porównanie raportów przed i po z wykrywaniem regresji, pomiar CLS w przeglądarce. Używaj zawsze, gdy pada: sprawdź stronę przed wdrożeniem, bramka wydajności lub dostępności w CI, budżet wagi strony, porównaj wersje strony, dlaczego strona jest wolna na telefonie — także gdy użytkownik nie wymienia lhci."
+description: "Kontrola jakości stron Lighthouse CI (lhci 0.15.1 z Lighthouse 12.6.1 w środku): kilka przebiegów Lighthouse na każdej stronie z wyborem przebiegu reprezentatywnego (mediana), progi kategorii i Core Web Vitals (assert), budżety zasobów (waga obrazów i skryptów, liczba zasobów stron trzecich), presety, serwer statyczny z katalogu budowy albo własne polecenie startu, raporty HTML i JSON zapisane lokalnie, kod 1 przy nieudanej asercji; skrypty paczki: kontrola z podsumowaniem i okazjami, porównanie raportów przed i po z wykrywaniem regresji, pomiar CLS w przeglądarce. Używaj zawsze, gdy pada: sprawdź stronę przed wdrożeniem, kontrola wydajności lub dostępności w CI, budżet wagi strony, porównaj wersje strony, dlaczego strona jest wolna na telefonie — także gdy użytkownik nie wymienia lhci."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie lhci; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,11 +11,11 @@ metadata:
   wersja-programu: "0.15.1"
 ---
 
-# lhci — Lighthouse CI jako bramka publikacji
+# lhci — Lighthouse CI jako kontrola publikacji
 
 `lhci` uruchamia Lighthouse kilka razy na każdej stronie, wybiera przebieg reprezentatywny,
 sprawdza progi (`assert`) i zapisuje raporty. Nieudana asercja na poziomie `error` daje kod 1 —
-gotowa bramka publikacji. Pojedynczy audyt bez progów robi `lighthouse`, cały serwis `unlighthouse-ci`.
+gotowa kontrola publikacji. Pojedynczy audyt bez progów robi `lighthouse`, cały serwis `unlighthouse-ci`.
 
 ## Na tym serwerze
 
@@ -49,15 +49,15 @@ Szczegóły: `references/konfiguracja-i-asercje.md`.
 ## Przepisy
 
 `scripts/strony-przed-po.py KATALOG` zakłada stronę oferty `przed/` (ciężki obraz bez `alt`, skrypt
-blokujący, brak `lang` i `viewport`, słaby kontrast) i poprawioną `po/`. `scripts/bramka-lhci.sh`
+blokujący, brak `lang` i `viewport`, słaby kontrast) i poprawioną `po/`. `scripts/kontrola-lhci.sh`
 uruchamia `lhci autorun` w czystym katalogu z progami `assets/lighthouserc-wzor.json` i streszcza wynik.
 
-### Bramka: strona z błędami
+### Kontrola: strona z błędami
 
 ```bash przepis
 # limit: 300
 python3 "$SKILL_DIR/scripts/strony-przed-po.py" s > /dev/null
-bash "$SKILL_DIR/scripts/bramka-lhci.sh" --dist s/przed --przebiegi 1 --wyniki przed > wynik.txt || echo "kod=$?"
+bash "$SKILL_DIR/scripts/kontrola-lhci.sh" --dist s/przed --przebiegi 1 --wyniki przed > wynik.txt || echo "kod=$?"
 grep -E 'okazja: Eliminate|\[error\] (image-alt|html-has-lang|viewport|color-contrast)|asercje:' wynik.txt
 # oczekiwane: okazja: Eliminate render-blocking resources
 # oczekiwane: [error] image-alt: >= 0.9 – jest 0
@@ -69,13 +69,13 @@ grep -E 'okazja: Eliminate|\[error\] (image-alt|html-has-lang|viewport|color-con
 Podsumowanie podaje kategorie, LCP, CLS, TBT, FCP, wagę strony, największe okazje z szacunkiem
 zysku i każdą nieudaną asercję — gotową listę poprawek.
 
-### Bramka: strona poprawiona i porównanie
+### Kontrola: strona poprawiona i porównanie
 
 ```bash przepis
 # limit: 400
 python3 "$SKILL_DIR/scripts/strony-przed-po.py" s > /dev/null
-bash "$SKILL_DIR/scripts/bramka-lhci.sh" --dist s/przed --przebiegi 1 --wyniki przed > /dev/null || true
-bash "$SKILL_DIR/scripts/bramka-lhci.sh" --dist s/po --przebiegi 1 --wyniki po > po.txt; echo "po=$?"
+bash "$SKILL_DIR/scripts/kontrola-lhci.sh" --dist s/przed --przebiegi 1 --wyniki przed > /dev/null || true
+bash "$SKILL_DIR/scripts/kontrola-lhci.sh" --dist s/po --przebiegi 1 --wyniki po > po.txt; echo "po=$?"
 grep -E 'asercje:' po.txt
 python3 "$SKILL_DIR/scripts/porownaj-raporty.py" przed po > porownanie.txt; echo "porownanie=$?"
 grep -E 'accessibility|bez regresji' porownanie.txt
@@ -120,7 +120,7 @@ progi bez ponownych pomiarów.
 | zawieszenie albo timeout Chrome | zmienna DISPLAY wskazuje wspólny ekran | `env -u DISPLAY` |
 | `Timed out waiting for the server to start listening` | serwer buforuje wyjście albo zły wzorzec gotowości | `python3 -u -m http.server`, zgodny `startServerReadyPattern` |
 | `Cannot use both budgets AND assertions` | `budgetsFile` razem z asercjami | budżet przez `resource-summary:<typ>:size\|count` |
-| `assert` przechodzi, choć nie powinien | wczytany stary `lighthouserc.json` z katalogu | czysty katalog roboczy (`bramka-lhci.sh`) albo `--no-lighthouserc` |
+| `assert` przechodzi, choć nie powinien | wczytany stary `lighthouserc.json` z katalogu | czysty katalog roboczy (`kontrola-lhci.sh`) albo `--no-lighthouserc` |
 | wyniki skaczą o 5–10 punktów | wspólny procesor, jeden przebieg | 3–5 przebiegów, mediana, progi z zapasem |
 | CLS 0 w profilu telefonu, a strona skacze | przesunięcie po oknie śladu | profil desktop i `scripts/cls-terenowy.mjs` |
 | kod 0 przez potok | `lhci … \| tail` zwraca kod `tail` | zapis do pliku albo `${PIPESTATUS[0]}` |
@@ -130,7 +130,7 @@ progi bez ponownych pomiarów.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [scripts/bramka-lhci.sh](scripts/bramka-lhci.sh) | gdy uruchamiasz bramkę na katalogu budowy albo adresach i chcesz podsumowania z okazjami |
+| [scripts/kontrola-lhci.sh](scripts/kontrola-lhci.sh) | gdy uruchamiasz kontrolę na katalogu budowy albo adresach i chcesz podsumowania z okazjami |
 | [scripts/porownaj-raporty.py](scripts/porownaj-raporty.py) | gdy porównujesz dwa przebiegi (przed i po, gałąź i `main`) z wykrywaniem regresji; `--markdown` do raportu |
 | [scripts/cls-terenowy.mjs](scripts/cls-terenowy.mjs) | gdy podejrzewasz przesunięcia układu, których laboratorium nie pokazało |
 | [scripts/strony-przed-po.py](scripts/strony-przed-po.py) | gdy potrzebujesz strony z typowymi błędami i jej poprawionej wersji do prób |

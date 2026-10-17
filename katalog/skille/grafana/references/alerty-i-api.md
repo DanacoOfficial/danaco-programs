@@ -57,7 +57,7 @@ Wywołania z uwierzytelnianiem podstawowym (`curl -u admin:admin`) na adresie in
 
 | Punkt końcowy | Do czego |
 |---|---|
-| `GET /api/health` | `{"database":"ok","version":"13.2.2"}`, bramka startu |
+| `GET /api/health` | `{"database":"ok","version":"13.2.2"}`, kontrola startu |
 | `GET /api/datasources` | czy provisioning źródeł zadziałał (`uid`, `type`) |
 | `GET /api/search?type=dash-db` | lista pulpitów (także z provisioning) |
 | `GET /api/dashboards/uid/<uid>` | eksport; do ponownego użycia weź `dashboard`, ustaw `id` na `null`, zostaw `uid` |

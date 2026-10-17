@@ -1,6 +1,6 @@
 ---
 name: i18next-cli
-description: "Zarządza kluczami tłumaczeń i18next w kodzie JavaScript, TypeScript i React (i18next-cli 1.74.4): extract wyciąga wywołania t() do plików JSON z formami liczby mnogiej według CLDR (dla polskiego _one, _few, _many, _other), status pokazuje procent przetłumaczenia i kończy się kodem 1 przy brakach, extract --ci wykrywa klucze dodane w kodzie bez aktualizacji zasobów, lint znajduje tekst na sztywno w JSX, sync wyrównuje strukturę języków, rename-key zmienia klucz w kodzie i plikach, types generuje definicje TypeScript. Używaj zawsze, gdy projekt używa i18next albo react-i18next i trzeba wyciągnąć klucze, sprawdzić kompletność tłumaczeń, dodać bramkę i18n do CI albo znaleźć nieprzetłumaczony tekst, także gdy użytkownik nie wymienia i18next-cli. Tłumaczenia gettext w Pythonie obsługuje pybabel, pliki PO translate-toolkit."
+description: "Zarządza kluczami tłumaczeń i18next w kodzie JavaScript, TypeScript i React (i18next-cli 1.74.4): extract wyciąga wywołania t() do plików JSON z formami liczby mnogiej według CLDR (dla polskiego _one, _few, _many, _other), status pokazuje procent przetłumaczenia i kończy się kodem 1 przy brakach, extract --ci wykrywa klucze dodane w kodzie bez aktualizacji zasobów, lint znajduje tekst na sztywno w JSX, sync wyrównuje strukturę języków, rename-key zmienia klucz w kodzie i plikach, types generuje definicje TypeScript. Używaj zawsze, gdy projekt używa i18next albo react-i18next i trzeba wyciągnąć klucze, sprawdzić kompletność tłumaczeń, dodać kontrolę i18n do CI albo znaleźć nieprzetłumaczony tekst, także gdy użytkownik nie wymienia i18next-cli. Tłumaczenia gettext w Pythonie obsługuje pybabel, pliki PO translate-toolkit."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -48,7 +48,7 @@ z `next-intl`, `lingui` albo `vue-i18n` wymaga innych narzędzi.
    surowy klucz. Zamiast tego jawna mapa wywołań `t('stan.oplacona')`.
 5. `extract` i `sync` zapisują pliki zasobów, `sync` usuwa klucze nieobecne w języku głównym —
    uruchamiaj na czystym drzewie gita i przeglądaj diff.
-6. Bramka CI: `extract --ci` (kod 1, gdy kod ma klucze bez zasobów), `lint`, `status` (kod 1 przy
+6. Kontrola w CI: `extract --ci` (kod 1, gdy kod ma klucze bez zasobów), `lint`, `status` (kod 1 przy
    brakach tłumaczeń).
 
 ## Przepisy
@@ -67,7 +67,7 @@ jq -c '.koszyk | keys' locales/en/translation.json
 # oczekiwane: ["produkty_one","produkty_other","tytul"]
 ```
 
-### Status jako bramka kompletności
+### Status jako kontrola kompletności
 
 ```bash przepis
 mkdir -p src
@@ -138,7 +138,7 @@ jq -c '.' locales/pl/translation.json
 | „2 produktów” albo brak formy | przetłumaczone tylko `_one` i `_other` | uzupełnij `_few` i `_many` |
 | zniknęło tłumaczenie po `sync` | klucz nieobecny w języku głównym | dodaj klucz do kodu i `extract`, potem `sync` |
 | `lint` nie widzi tekstu | stała napisowa poza JSX | przegląd kodu albo `instrument --dry-run` |
-| CI przechodzi mimo nowych kluczy | brak `extract --ci` w bramce | `extract --ci && lint && status` |
+| CI przechodzi mimo nowych kluczy | brak `extract --ci` w kontroli | `extract --ci && lint && status` |
 
 ## Pliki paczki
 

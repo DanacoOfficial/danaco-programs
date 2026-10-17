@@ -1,6 +1,6 @@
 ---
 name: cargo-deny
-description: "Egzekwuje politykę zależności projektu Rust z pliku deny.toml (cargo-deny 0.20.2): porady RustSec (podatności, porzucone i wycofane paczki), zakazane crate'y, zdublowane wersje i wieloznaczne wersje zależności, dozwolone źródła (rejestry, repozytoria git); kod wyjścia to suma bitów nieudanych kontroli, raport tekstowy albo JSON. Używaj zawsze, gdy trzeba ustawić bramkę zależności Rust w CI, zakazać paczki albo źródła git, ograniczyć duplikaty w grafie, wyjaśnić błąd banned, duplicate, wildcard lub source-not-allowed, także gdy użytkownik pyta tylko „czy te zależności są w porządku”."
+description: "Egzekwuje politykę zależności projektu Rust z pliku deny.toml (cargo-deny 0.20.2): porady RustSec (podatności, porzucone i wycofane paczki), zakazane crate'y, zdublowane wersje i wieloznaczne wersje zależności, dozwolone źródła (rejestry, repozytoria git); kod wyjścia to suma bitów nieudanych kontroli, raport tekstowy albo JSON. Używaj zawsze, gdy trzeba ustawić kontrolę zależności Rust w CI, zakazać paczki albo źródła git, ograniczyć duplikaty w grafie, wyjaśnić błąd banned, duplicate, wildcard lub source-not-allowed, także gdy użytkownik pyta tylko „czy te zależności są w porządku”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (cargo deny albo cargo-deny); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -32,7 +32,7 @@ CI wie, która zawiodła.
 
 | Pytanie | Program |
 |---|---|
-| zakazy, duplikaty, źródła i porady w jednej bramce CI | `cargo-deny` |
+| zakazy, duplikaty, źródła i porady w jednej kontroli w CI | `cargo-deny` |
 | tylko podatności, szybki raport JSON/SARIF | `cargo-audit` |
 | nieużywane zależności | `cargo-machete` |
 | podatności wielu ekosystemów naraz | `osv-scanner` |

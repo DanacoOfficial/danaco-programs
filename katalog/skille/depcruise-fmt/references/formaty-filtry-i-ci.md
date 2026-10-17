@@ -18,7 +18,7 @@ kilka artefaktów.
 
 | Odbiorca, cel | Format | Dalej |
 |---|---|---|
-| log CI, terminal | `err` | z `-e` jako bramka |
+| log CI, terminal | `err` | z `-e` jako kontrola |
 | przegląd w przeglądarce, artefakt CI | `err-html` | `-f raport.html` |
 | dokumentacja w Markdown | `mermaid` | blok ```` ```mermaid ````, obraz przez `mmdc` |
 | dokumentacja architektury | `archi` | `dot -Tsvg` |
@@ -55,13 +55,13 @@ Kolejność pracy na dużym projekcie: `archi` całości → `--collapse 2` → 
 | `summary.totalCruised`, `summary.totalDependenciesCruised` | liczba modułów i zależności |
 | `summary.optionsUsed`, `summary.ruleSetUsed` | konfiguracja użyta przy analizie |
 
-Bramka bez `depcruise-fmt`: `jq -e '.summary.error == 0' wynik.json`.
+Kontrola bez `depcruise-fmt`: `jq -e '.summary.error == 0' wynik.json`.
 
 ## CI: jedna analiza, kilka artefaktów
 
 ```
 depcruise src --ignore-known -T json -f wynik.json || true
-depcruise-fmt wynik.json -T err -e                          # bramka (kod niezerowy przy błędach)
+depcruise-fmt wynik.json -T err -e                          # kontrola (kod niezerowy przy błędach)
 depcruise-fmt wynik.json -T err-html -f raport.html         # artefakt dla przeglądu
 depcruise-fmt wynik.json -T archi -f warstwy.dot && dot -Tsvg warstwy.dot -o warstwy.svg
 ```

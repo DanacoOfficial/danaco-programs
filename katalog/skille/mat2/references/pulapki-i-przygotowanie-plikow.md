@@ -61,7 +61,7 @@ exiftool plik.cleaned.jpg | grep -E "Artist|GPS|Software|Comment"
 
 Brak dopasowania oznacza, że cztery kategorie danych z przykładu zniknęły. Zgodny wynik „brak metadanych” z
 dwóch różnych bibliotek daje realną pewność. Audyt przed publikacją całej paczki: `mat2 --show *` na katalogu
-materiałów jako ostatnia bramka jakości. To przegląd tekstowy bez ryzyka przypadkowej modyfikacji.
+materiałów jako ostatnia kontrola jakości. To przegląd tekstowy bez ryzyka przypadkowej modyfikacji.
 
 ## 4. Pułapki
 

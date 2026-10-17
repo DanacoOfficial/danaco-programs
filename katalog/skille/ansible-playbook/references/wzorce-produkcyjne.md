@@ -12,7 +12,7 @@ temat: "Wdrożenie falami (serial), block i rescue, handlery, tagi, become, sekr
 
 Czytaj, gdy playbook ma trafić na prawdziwe serwery: wdrożenie po jednym hoście z przerwaniem przy
 błędzie, obsługa błędu z wycofaniem, sekrety z `ansible-vault`, `sudo` na celu i plik
-`ansible.cfg` projektu. Proste uruchomienia i bramki jakości są w `SKILL.md`.
+`ansible.cfg` projektu. Proste uruchomienia i kontrole jakości są w `SKILL.md`.
 
 ## 1. Wdrożenie falami z przerwaniem
 

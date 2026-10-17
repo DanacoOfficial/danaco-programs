@@ -30,7 +30,7 @@ z Graphviz. Daje obraz do przeglądu i dokumentacji oraz dane JSON do dalszej ob
 | Zadanie | Wybór |
 |---|---|
 | obraz grafu importów, cykle, mapa architektury | `pydeps` |
-| reguły warstw i zakazane importy jako bramka CI | `lint-imports` |
+| reguły warstw i zakazane importy jako kontrola w CI | `lint-imports` |
 | kto zależy od pliku, liczony szybko w CI | `ruff analyze graph --direction dependents` |
 | zależności JS i TS | `depcruise`, `madge` |
 | nieużywane i brakujące zależności pakietów | `deptry` |

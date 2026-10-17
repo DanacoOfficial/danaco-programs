@@ -1,6 +1,6 @@
 ---
 name: gltf-waliduj
-description: "Walidator modeli glTF 2.0 i GLB według specyfikacji Khronos: liczy błędy, ostrzeżenia, informacje i podpowiedzi, podaje statystyki modelu (trójkąty, wierzchołki, materiały, rozszerzenia) i zapisuje raport JSON. Przy błędach kończy się kodem 1, więc nadaje się na bramkę w potoku. OBOWIĄZKOWO użyj go, gdy dostajesz model 3D od klienta przed wstawieniem na stronę, po każdej obróbce gltf-transform albo gltfpack, gdy trzeba sprawdzić, czy plik GLB nie jest ucięty lub uszkodzony, albo gdy potrzebujesz liczby trójkątów, materiałów i użytych rozszerzeń modelu. Nie optymalizuje i nie naprawia plików."
+description: "Walidator modeli glTF 2.0 i GLB według specyfikacji Khronos: liczy błędy, ostrzeżenia, informacje i podpowiedzi, podaje statystyki modelu (trójkąty, wierzchołki, materiały, rozszerzenia) i zapisuje raport JSON. Przy błędach kończy się kodem 1, więc nadaje się na kontrolę w potoku. OBOWIĄZKOWO użyj go, gdy dostajesz model 3D od klienta przed wstawieniem na stronę, po każdej obróbce gltf-transform albo gltfpack, gdy trzeba sprawdzić, czy plik GLB nie jest ucięty lub uszkodzony, albo gdy potrzebujesz liczby trójkątów, materiałów i użytych rozszerzeń modelu. Nie optymalizuje i nie naprawia plików."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -25,7 +25,7 @@ Użyj polecenia `gltf-waliduj`, gdy:
 - skończyłeś obróbkę poleceniem `gltf-transform` albo `gltfpack` i chcesz upewnić się, że wynik jest nadal poprawny (kompresja geometrii i tekstur potrafi dać plik, którego część przeglądarek nie odczyta);
 - podejrzewasz, że plik `.glb` został ucięty podczas pobierania lub przesyłania;
 - potrzebujesz statystyk: liczby trójkątów, wierzchołków, wywołań rysowania, materiałów, tekstur, animacji, szkieletów, celów morfingu;
-- budujesz automatyczną bramkę, która odrzuca modele z niepożądanymi cechami (na przykład ze szkieletem, gdy strona nie obsługuje animacji szkieletowych).
+- budujesz automatyczną kontrolę, która odrzuca modele z niepożądanymi cechami (na przykład ze szkieletem, gdy strona nie obsługuje animacji szkieletowych).
 
 Nie używaj go, gdy:
 
@@ -56,7 +56,7 @@ gltf-waliduj model.glb|model.gltf [--json raport.json] [--max-bledy 100]
 | 1 | w modelu są błędy |
 | 2 | złe wywołanie: plik nie istnieje albo użyto nieznanej opcji |
 
-Kod 1 oznacza błędy, a nie ostrzeżenia. Model z ostrzeżeniami kończy się kodem 0; jeśli bramka ma odrzucać także ostrzeżenia, czytaj raport JSON (`issues.numWarnings`). Szczegóły budowy raportu leżą w `references/raport-i-format.md`, a wzorce potoków w `references/potoki-i-bramki.md`.
+Kod 1 oznacza błędy, a nie ostrzeżenia. Model z ostrzeżeniami kończy się kodem 0; jeśli kontrola ma odrzucać także ostrzeżenia, czytaj raport JSON (`issues.numWarnings`). Szczegóły budowy raportu leżą w `references/raport-i-format.md`, a wzorce potoków w `references/potoki-i-kontrole.md`.
 
 ## Przepisy sprawdzalne
 
@@ -107,11 +107,11 @@ gltf-waliduj uszkodzony.glb --max-bledy 1 || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 
-Przepis 6: bramka modelu. Skrypt `bramka-modelu.sh` uruchamia `gltf-waliduj`, decyduje po kodzie wyjścia i wypisuje werdykt.
+Przepis 6: kontrola modelu. Skrypt `kontrola-modelu.sh` uruchamia `gltf-waliduj`, decyduje po kodzie wyjścia i wypisuje werdykt.
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/zbuduj-model.sh"
-bash "$SKILL_DIR/scripts/bramka-modelu.sh" trojkat.glb
+bash "$SKILL_DIR/scripts/kontrola-modelu.sh" trojkat.glb
 # oczekiwane: model-przyjety
 ```
 
@@ -120,14 +120,14 @@ Przepis 7: partia modeli od klienta. Wymaga plików klienta, więc nie jest uruc
 ```bash przepis-bez-uruchomienia
 # powód: wymaga katalogu klient/ z modelami .glb dostarczonymi przez klienta
 for plik in klient/*.glb; do
-  bash "$SKILL_DIR/scripts/bramka-modelu.sh" "$plik" || echo "odrzucony: $plik"
+  bash "$SKILL_DIR/scripts/kontrola-modelu.sh" "$plik" || echo "odrzucony: $plik"
 done
 ```
 
 ## Najczęstsze pułapki
 
 - Kod wyjścia 1 pojawia się tylko przy błędach. W potoku sprawdzaj `$?`, a w skrypcie z `set -e` pamiętaj, że kod 1 przerwie skrypt; jeśli chcesz zebrać wyniki dla wielu plików, używaj konstrukcji `polecenie || echo`.
-- Model z ostrzeżeniami przechodzi bramkę kodu wyjścia. Ostrzeżenia dotyczą rzeczy dopuszczalnych, ale podejrzanych (na przykład nieużywane obiekty); decyzję o ich akceptacji podejmuje człowiek albo reguła w skrypcie czytającym raport JSON.
+- Model z ostrzeżeniami przechodzi kontrolę kodu wyjścia. Ostrzeżenia dotyczą rzeczy dopuszczalnych, ale podejrzanych (na przykład nieużywane obiekty); decyzję o ich akceptacji podejmuje człowiek albo reguła w skrypcie czytającym raport JSON.
 - Tekstowe podsumowanie jest skrótem. Pola takie jak `hasSkins`, `hasMorphTargets`, `drawCallCount` czy wymiary tekstur znajdziesz dopiero w raporcie JSON (`info`).
 - Plik `.gltf` z zewnętrznymi zasobami (osobne `.bin` i tekstury) waliduj z miejsca, w którym leży razem z nimi; brakujący zasób jest zgłaszany jako problem modelu, a nie jako złe wywołanie.
 - Poprawny według walidatora model nie musi być szybki w przeglądarce. Walidator ocenia zgodność ze specyfikacją, nie wagę pliku ani liczbę wywołań rysowania; do zmniejszania służą `gltf-transform` i `gltfpack`, a po nich ponowna walidacja.
@@ -136,18 +136,18 @@ done
 
 ## Weryfikacja wyniku
 
-Po każdym uruchomieniu polecenia `gltf-waliduj` sprawdź trzy rzeczy: kod wyjścia (0, 1 albo 2), liczbę błędów w podsumowaniu (`bledy 0`) i, jeśli decyzja ma być automatyczna, wartość `issues.numErrors` w raporcie JSON. Gdy w potoku występują dwa kolejne kroki (obróbka, potem walidacja), waliduj wynik obróbki, a nie plik wejściowy: tylko to potwierdza, że obróbka nie zepsuła modelu. Sposób programowego odczytu raportu pokazuje skrypt `scripts/czytaj-raport.py`, a gotową bramkę `scripts/bramka-modelu.sh`.
+Po każdym uruchomieniu polecenia `gltf-waliduj` sprawdź trzy rzeczy: kod wyjścia (0, 1 albo 2), liczbę błędów w podsumowaniu (`bledy 0`) i, jeśli decyzja ma być automatyczna, wartość `issues.numErrors` w raporcie JSON. Gdy w potoku występują dwa kolejne kroki (obróbka, potem walidacja), waliduj wynik obróbki, a nie plik wejściowy: tylko to potwierdza, że obróbka nie zepsuła modelu. Sposób programowego odczytu raportu pokazuje skrypt `scripts/czytaj-raport.py`, a gotową kontrolę `scripts/kontrola-modelu.sh`.
 
-Typowy łańcuch kontroli modelu od klienta: model dostarczony, `gltf-waliduj` (bramka), `gltf-transform` albo `gltfpack` (optymalizacja, jeśli potrzebna), ponowna walidacja poleceniem `gltf-waliduj`, a na końcu `model-viewer-kadr` (miniatura do karty produktu).
+Typowy łańcuch kontroli modelu od klienta: model dostarczony, `gltf-waliduj` (kontrola), `gltf-transform` albo `gltfpack` (optymalizacja, jeśli potrzebna), ponowna walidacja poleceniem `gltf-waliduj`, a na końcu `model-viewer-kadr` (miniatura do karty produktu).
 
 ## Pliki paczki
 
 - `references/raport-i-format.md` — sięgnij po niego, gdy musisz zrozumieć budowę modelu glTF, wagi komunikatów albo pola raportu JSON i decydować na ich podstawie.
-- `references/potoki-i-bramki.md` — sięgnij po niego, gdy budujesz bramkę w skrypcie, przetwarzasz partię modeli albo łączysz `gltf-waliduj` z `gltf-transform`, `gltfpack` i `model-viewer-kadr`.
+- `references/potoki-i-kontrole.md` — sięgnij po niego, gdy budujesz kontrolę w skrypcie, przetwarzasz partię modeli albo łączysz `gltf-waliduj` z `gltf-transform`, `gltfpack` i `model-viewer-kadr`.
 - `references/diagnostyka-bledow.md` — sięgnij po niego, gdy walidator zgłasza błędy lub ostrzeżenia i trzeba ustalić, co je powoduje oraz czym naprawić.
 - `scripts/zbuduj-model.sh` — buduje najmniejszy poprawny model (trójkąt) w `.gltf` i `.glb`; używany przez wszystkie przepisy do wytworzenia danych wejściowych.
 - `scripts/czytaj-raport.py` — czyta raport JSON, wypisuje komunikaty i liczby, zwraca kod 1 przy błędach.
-- `scripts/bramka-modelu.sh` — gotowa bramka: wywołuje `gltf-waliduj`, decyduje po kodzie wyjścia, wypisuje `model-przyjety` albo `model-odrzucony`.
+- `scripts/kontrola-modelu.sh` — gotowa kontrola: wywołuje `gltf-waliduj`, decyduje po kodzie wyjścia, wypisuje `model-przyjety` albo `model-odrzucony`.
 
 ---
 

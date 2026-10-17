@@ -1,6 +1,6 @@
 ---
 name: oasdiff
-description: "Porównuje dwie wersje specyfikacji OpenAPI 3.x (pliki, adresy URL albo wersje z gita) i wykrywa zmiany łamiące zgodność wsteczną, tworzy dziennik zmian API i waliduje pojedynczą specyfikację (oasdiff 1.33). Używaj zawsze, gdy pada „czy ta zmiana API coś zepsuje”, „breaking changes”, „bramka zgodności API w CI”, „changelog API”, „porównaj openapi.yaml z main”, „zwaliduj specyfikację OpenAPI”, także gdy użytkownik nie wymienia oasdiff."
+description: "Porównuje dwie wersje specyfikacji OpenAPI 3.x (pliki, adresy URL albo wersje z gita) i wykrywa zmiany łamiące zgodność wsteczną, tworzy dziennik zmian API i waliduje pojedynczą specyfikację (oasdiff 1.33). Używaj zawsze, gdy pada „czy ta zmiana API coś zepsuje”, „breaking changes”, „kontrola zgodności API w CI”, „changelog API”, „porównaj openapi.yaml z main”, „zwaliduj specyfikację OpenAPI”, także gdy użytkownik nie wymienia oasdiff."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/oasdiff); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -21,7 +21,7 @@ lint stylu: **czy klient napisany pod starą specyfikację przestanie działać 
 
 | Zadanie | Polecenie |
 |---|---|
-| bramka CI: zmiany łamiące, kod 1 przy błędzie | `oasdiff breaking stara nowa --fail-on ERR` |
+| kontrola w CI: zmiany łamiące, kod 1 przy błędzie | `oasdiff breaking stara nowa --fail-on ERR` |
 | dziennik zmian dla ludzi (wszystkie zmiany z poziomem) | `oasdiff changelog stara nowa -f markdown` |
 | pełna różnica strukturalna (do dalszej obróbki) | `oasdiff diff stara nowa -f yaml` |
 | liczby zmian (ile ścieżek usunięto, zmieniono) | `oasdiff summary stara nowa` |
@@ -36,7 +36,7 @@ wersji do pliku.
 
 Zmiany łamiące między dwiema wersjami: parametr stał się wymagany, ścieżka zniknęła bez
 oznaczenia jako przestarzała. Bez `--fail-on ERR` kod wyjścia byłby 0, więc flaga jest obowiązkowa
-w każdej bramce.
+w każdej kontroli.
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/specyfikacje-przykladowe.sh"
@@ -87,7 +87,7 @@ oasdiff validate bez-wersji.yaml || echo "walidacja: kod $?"
   `markdown`, `html`, `junit` (raport testów w CI), `githubactions` (adnotacje w PR).
 - Kody wyjścia: `0` — brak zmian na poziomie `--fail-on` (albo flaga pominięta), `1` — są zmiany
   łamiące, `102` — nie udało się wczytać pliku (zła ścieżka, uszkodzony YAML). W skrypcie odróżniaj
-  `102` od `1`, bo `102` to awaria bramki, nie wynik.
+  `102` od `1`, bo `102` to awaria kontroli, nie wynik.
 
 ## Jak poprawnie wycofać endpoint
 
@@ -99,7 +99,7 @@ usuwa ścieżkę. Minimalny odstęp wymuszają `--deprecation-days-stable` i `--
 ## Pułapki
 
 - **Kod 0 bez `--fail-on`** — `oasdiff breaking` bez tej flagi zawsze kończy się sukcesem;
-  bramka „przechodzi” mimo błędów.
+  kontrola „przechodzi” mimo błędów.
 - **Kolejność argumentów**: najpierw baza (stara), potem rewizja (nowa). Odwrócenie zamienia
   „dodano wymagany parametr” w „usunięto parametr” i daje fałszywy wynik.
 - **Zewnętrzne `$ref`** są domyślnie pobierane (`--allow-external-refs` = true). Przy specyfikacji

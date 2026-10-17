@@ -11,9 +11,9 @@ temat: "Po czym poznać ekran z shadcn/ui dobry i słaby: progi liczbowe, trzy n
 Kiedy czytać ten plik: gdy oceniasz własny ekran przed oddaniem albo cudzy przed scaleniem. Wszystkie
 progi mają narzędzie, które je liczy; wynik liczbowy idzie do raportu.
 
-## Trzy bramki maszynowe
+## Trzy kontrole maszynowe
 
-| Bramka | Polecenie | Próg przejścia |
+| Kontrola | Polecenie | Próg przejścia |
 |---|---|---|
 | kod ekranów | `python3 -I $SKILL_DIR/scripts/kontrola-kodu-ui.py src` | `Razem błędów: 0`; ostrzeżenia uzasadnione |
 | motyw | `python3 -I $SKILL_DIR/scripts/kontrast-tokenow.py src/index.css` | `Razem par poniżej progu: 0` |

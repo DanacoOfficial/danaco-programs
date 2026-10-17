@@ -27,7 +27,7 @@ szyfry, krzywe, certyfikat i testy podatności.
 | kody wyjścia | 0 — skan wykonany (także z ustaleniami MEDIUM); inne wartości przy części ustaleń; 246 — brak połączenia |
 
 Skanuj własne serwery, serwery klienta za jego zgodą albo lokalne cele testowe. Kod wyjścia nie jest
-oceną — bramkę buduj na JSON (`severity`, `overall_grade`).
+oceną — kontrolę buduj na JSON (`severity`, `overall_grade`).
 
 Kiedy co innego: tylko certyfikat i daty — `openssl s_client … | openssl x509 -noout -dates`; SPF,
 DKIM, DMARC domeny — `checkdmarc`; podatności aplikacji WWW — `zap`, `nuclei`; nagłówki CSP
@@ -130,7 +130,7 @@ i decyzje:
 | `OCSP_stapling` not offered | Let's Encrypt wycofał OCSP w 2025 — oczekiwane |
 | `engine_problem` WARN | dotyczy lokalnego OpenSSL (brak GOST), nie serwera |
 
-Brama Caddy danaco-nexus.pl (01.10.2026): ocena A+, TLS 1.2 i 1.3, `X25519MLKEM768`, ustalenia jak w tabeli.
+Serwer Caddy danaco-nexus.pl (01.10.2026): ocena A+, TLS 1.2 i 1.3, `X25519MLKEM768`, ustalenia jak w tabeli.
 
 ## Pliki paczki
 

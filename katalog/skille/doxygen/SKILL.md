@@ -1,6 +1,6 @@
 ---
 name: doxygen
-description: "Generuje dokumentację API z komentarzy w kodzie C, C++, Java, Python i innych (doxygen 1.18.0) do HTML i XML oraz sprawdza jej kompletność: WARN_IF_UNDOCUMENTED, WARN_NO_PARAMDOC i WARN_AS_ERROR = FAIL_ON_WARNINGS dają pełny raport braków (funkcje bez opisu, brakujące lub błędne \\param, nieopisany zwrot) i kod 1 jako bramkę CI; XML pozwala policzyć pokrycie dokumentacją. Używaj zawsze, gdy trzeba wygenerować dokumentację biblioteki C/C++ z komentarzy, sprawdzić, czy publiczne API jest opisane, przygotować Doxyfile albo raport pokrycia dla klienta."
+description: "Generuje dokumentację API z komentarzy w kodzie C, C++, Java, Python i innych (doxygen 1.18.0) do HTML i XML oraz sprawdza jej kompletność: WARN_IF_UNDOCUMENTED, WARN_NO_PARAMDOC i WARN_AS_ERROR = FAIL_ON_WARNINGS dają pełny raport braków (funkcje bez opisu, brakujące lub błędne \\param, nieopisany zwrot) i kod 1 jako kontrolę w CI; XML pozwala policzyć pokrycie dokumentacją. Używaj zawsze, gdy trzeba wygenerować dokumentację biblioteki C/C++ z komentarzy, sprawdzić, czy publiczne API jest opisane, przygotować Doxyfile albo raport pokrycia dla klienta."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,7 +11,7 @@ metadata:
   wersja-programu: "1.18.0"
 ---
 
-# doxygen — dokumentacja API i jej bramka
+# doxygen — dokumentacja API i jej kontrola
 
 doxygen czyta komentarze dokumentacyjne (`/** … */`, `///`) i polecenia (`\brief`, `\param`, `\return`) i
 generuje HTML, XML, LaTeX albo man. Najcenniejsze dla jakości jest to, że umie zgłosić braki: funkcję bez
@@ -45,15 +45,15 @@ opisu, parametr bez `\param` i `\param` nazwany inaczej niż w sygnaturze.
 
 ## Przepisy
 
-`assets/konto.h` ma celowe braki; `assets/doxyfile-bramka.cfg` to ustawienia bramki dopisywane do krótkiego
+`assets/konto.h` ma celowe braki; `assets/doxyfile-kontrola.cfg` to ustawienia kontroli dopisywane do krótkiego
 Doxyfile.
 
-### Bramka kompletności
+### Kontrola kompletności
 
 ```bash przepis
 mkdir include && cp "$SKILL_DIR/assets/konto.h" include/
 doxygen -s -g Doxyfile > /dev/null
-cat "$SKILL_DIR/assets/doxyfile-bramka.cfg" >> Doxyfile
+cat "$SKILL_DIR/assets/doxyfile-kontrola.cfg" >> Doxyfile
 doxygen Doxyfile || echo "kod=$?"
 sed "s|$PWD/||" doxygen-ostrzezenia.txt | grep -oE "not documented\.|parameter 'na'|return type of member przelew is not documented|argument 'idd' of command @param is not found" | sort -u
 # oczekiwane: kod=1
@@ -71,7 +71,7 @@ ostrzeżeniu. Bez `WARN_NO_PARAMDOC` brak `\param` nie jest zgłaszany.
 ```bash przepis
 mkdir include && cp "$SKILL_DIR/assets/konto.h" include/
 doxygen -s -g Doxyfile > /dev/null
-cat "$SKILL_DIR/assets/doxyfile-bramka.cfg" >> Doxyfile
+cat "$SKILL_DIR/assets/doxyfile-kontrola.cfg" >> Doxyfile
 doxygen Doxyfile > /dev/null 2>&1 || true
 ls html/index.html xml/index.xml
 ls | grep -c latex || true
@@ -109,7 +109,7 @@ szablon bez komentarzy (do repozytorium); `doxygen -x Doxyfile` pokazuje tylko u
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| kod 0, a funkcje bez opisu | brak `WARN_IF_UNDOCUMENTED`/`WARN_NO_PARAMDOC` albo `EXTRACT_ALL = YES` | ustawienia z `assets/doxyfile-bramka.cfg` |
+| kod 0, a funkcje bez opisu | brak `WARN_IF_UNDOCUMENTED`/`WARN_NO_PARAMDOC` albo `EXTRACT_ALL = YES` | ustawienia z `assets/doxyfile-kontrola.cfg` |
 | katalog `latex/` z tysiącami plików | `GENERATE_LATEX` domyślnie YES | `GENERATE_LATEX = NO` |
 | `argument 'x' of command @param is not found` | opis nie nadąża za sygnaturą | popraw `\param` — to realny błąd dokumentacji |
 | generowanie trwa minuty | `HAVE_DOT`, `CALL_GRAPH` | włączaj diagramy tylko na życzenie |
@@ -117,8 +117,8 @@ szablon bez komentarzy (do repozytorium); `doxygen -x Doxyfile` pokazuje tylko u
 
 ## Pliki paczki
 
-- `assets/konto.h` — nagłówek z celowymi brakami dokumentacji do prób bramki.
-- `assets/doxyfile-bramka.cfg` — ustawienia bramki kompletności dopisywane do `Doxyfile`.
+- `assets/konto.h` — nagłówek z celowymi brakami dokumentacji do prób kontroli.
+- `assets/doxyfile-kontrola.cfg` — ustawienia kontroli kompletności dopisywane do `Doxyfile`.
 - `scripts/pokrycie-dokumentacji.py` — liczy publiczne funkcje z opisem w katalogu XML doxygena.
 
 ---

@@ -101,7 +101,7 @@ pdftotext r.pdf - | grep -o '??'
 ```
 
 Kod sprawdzaj z przekierowania do pliku — `tectonic … | tail` oddaje kod `tail`. Nierozwiązany
-odsyłacz nie jest błędem: PDF powstaje z `??`, więc w bramce jakości szukaj ostrzeżeń w `.log`.
+odsyłacz nie jest błędem: PDF powstaje z `??`, więc w kontroli jakości szukaj ostrzeżeń w `.log`.
 
 ### Tryb bez sieci
 

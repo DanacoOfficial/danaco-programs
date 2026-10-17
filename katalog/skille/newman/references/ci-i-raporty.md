@@ -14,7 +14,7 @@ Gdy wpinasz newmana w potok, publikujesz wyniki albo oceniasz stabilność czas�
 
 ## Kolejność w potoku
 
-Testy kodu (`bramka`, testy jednostkowe) → wdrożenie na środowisko testowe → `newman run ...` (testy API z zewnątrz). `bramka` nie wykonuje kolekcji Postmana, więc newman działa obok niej.
+Testy kodu (`danaco-quality-check`, testy jednostkowe) → wdrożenie na środowisko testowe → `newman run ...` (testy API z zewnątrz). `danaco-quality-check` nie wykonuje kolekcji Postmana, więc newman działa obok niej.
 
 ## Podział na foldery
 

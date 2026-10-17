@@ -47,7 +47,7 @@ sterowniki i część usług systemowych różnią się od prawdziwego systemu.
    (czeka ok. 3 s); `wineserver -k` zabija też Wine innych poleceń konta, więc tylko na własnym prefiksie.
 4. Pierwsze polecenie w sesji trwa 35–55 s (start `wineserver` na obciążonym serwerze, nowy prefiks
    ok. 45 s), kolejne ułamki sekundy. Zadawaj `timeout` 300 s.
-5. Kod wyjścia programu przechodzi do powłoki — `wine test.exe && echo OK` działa jako bramka.
+5. Kod wyjścia programu przechodzi do powłoki — `wine test.exe && echo OK` działa jako kontrola.
 6. Brak DLL kończy się kodem 53 bez komunikatu; przyczynę pokazuje `WINEDEBUG=err+module`.
 7. Własny, czysty prefiks do testu instalatora: `WINEPREFIX="$TMPDIR/prefiks-test"` (koszt ok. 45 s);
    wspólny prefiks konta zostaw dla szybkich prób i sprzątaj po instalacjach.

@@ -3,16 +3,16 @@ skill: vnu
 danaco-id: danaco-id-1115
 program: vnu
 plik: references/integracja-i-wydajnosc.md
-temat: "Bramka wdrożenia strony, hak pre-commit z renderem szablonów, raport JSON wielu stron, porównanie z achecker i html-validate, wydajność JVM"
+temat: "Kontrola wdrożenia strony, hak pre-commit z renderem szablonów, raport JSON wielu stron, porównanie z achecker i html-validate, wydajność JVM"
 ---
 
-# vnu w potoku: bramka, hak, raporty i wydajność
+# vnu w potoku: kontrola, hak, raporty i wydajność
 
-Kiedy czytać ten plik: gdy wpinasz `vnu` w pre-commit albo CI, budujesz bramkę wdrożenia strony,
+Kiedy czytać ten plik: gdy wpinasz `vnu` w pre-commit albo CI, budujesz kontrolę wdrożenia strony,
 zestawiasz raport walidacji wielu stron dla klienta, porównujesz wynik z `achecker` lub
 `html-validate` albo walidacja trwa dłużej niż kilka sekund.
 
-## Bramka wdrożenia strony
+## Kontrola wdrożenia strony
 
 Kolejność: poprawność, dostępność, odnośniki, wydajność. Każdy krok kończy się kodem 1 przy
 problemach, więc pierwszy błąd zatrzymuje wdrożenie:
@@ -69,7 +69,7 @@ Wynik prób z 29.09.2026 na stronie z kaskadą `h1`, brakiem `alt` i `lang`, dup
 | `achecker` (WCAG 2.2) | 4 naruszenia: `aria_role_allowed`, `html_lang_exists`, `img_alt_valid`, `skip_main_exists` | duplikat `id`, złe zagnieżdżenia |
 
 Wniosek: poprawny HTML nie jest automatycznie dostępny, a narzędzie dostępności nie zgłosi
-duplikatu `id` ani złego zagnieżdżenia — w bramce potrzebne są oba rodzaje kontroli.
+duplikatu `id` ani złego zagnieżdżenia — w kontroli potrzebne są oba rodzaje kontroli.
 
 ## Wydajność
 

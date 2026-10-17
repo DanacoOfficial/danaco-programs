@@ -38,7 +38,7 @@ pusty — skupiasz się na podatnościach naprawdę istotnych.
   build`/`go list`, więc kompilator Go musi być w PATH.
 - Wspólna pamięć modułów `/danaco-nexus/danaco-cache/packages/go-mod` jest tylko do odczytu — nowe moduły
   pobierz z własnym `GOMODCACHE` ustawionym na katalog zapisywalny (projekt lub `$TMPDIR`).
-- Kod wyjścia: 0 — brak wywoływanych podatności; 3 — są podatności wywoływane z kodu (bramka CI ma
+- Kod wyjścia: 0 — brak wywoływanych podatności; 3 — są podatności wywoływane z kodu (kontrola w CI ma
   odpadać na 3); inny — błąd (sieć, moduł się nie buduje).
 
 ## 3. Opcje istotne w praktyce

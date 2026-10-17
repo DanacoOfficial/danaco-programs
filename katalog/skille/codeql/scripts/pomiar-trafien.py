@@ -9,7 +9,7 @@ Uzycie: pomiar-trafien.py KORPUS WYNIK [WYNIK ...] [--bez-regul SUFIKS,SUFIKS] [
   --bez-regul   pomija reguly o podanych sufiksach identyfikatora (np. missing-rate-limiting).
   --pokaz       wypisuje kazde trafienie wraz z ocena.
 Wynik: tabela per jezyk (TP, FP, FN, precyzja, czulosc) i lista pominietych podatnosci.
-Kod 0 zawsze; liczby sa wynikiem pomiaru, nie bramka.
+Kod 0 zawsze; liczby sa wynikiem pomiaru, nie kontrola.
 """
 import argparse
 import collections

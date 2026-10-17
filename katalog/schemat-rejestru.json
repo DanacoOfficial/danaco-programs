@@ -181,9 +181,9 @@
               ]
             }
           },
-          "w_bramce": {
+          "w_kontroli_jakosci": {
             "type": "boolean",
-            "description": "narzedzie uruchamia `bramka` automatycznie"
+            "description": "narzedzie uruchamia `danaco-quality-check` automatycznie"
           },
           "w_audycie": {
             "type": "boolean",

@@ -1,6 +1,6 @@
 ---
 name: vulture
-description: "Wskazuje martwy kod w Pythonie w skali całego projektu (vulture 2.16): nieużywane funkcje, klasy, metody, zmienne, importy i kod nieosiągalny po return, z pewnością 60–100%, --min-confidence do bramki, --make-whitelist dla wywołań dynamicznych, --ignore-names i --ignore-decorators dla frameworków, konfiguracja [tool.vulture] w pyproject.toml. Używaj zawsze, gdy pada „martwy kod”, „nieużywane funkcje”, „co można usunąć”, „sprzątanie przed refaktoryzacją”, „ile kodu nikt nie woła”, albo przy audycie jakości projektu Pythona, także gdy użytkownik nie wymienia vulture. Pojedyncze nieużywane importy i zmienne przy codziennym lincie wyłapuje ruff."
+description: "Wskazuje martwy kod w Pythonie w skali całego projektu (vulture 2.16): nieużywane funkcje, klasy, metody, zmienne, importy i kod nieosiągalny po return, z pewnością 60–100%, --min-confidence do kontroli, --make-whitelist dla wywołań dynamicznych, --ignore-names i --ignore-decorators dla frameworków, konfiguracja [tool.vulture] w pyproject.toml. Używaj zawsze, gdy pada „martwy kod”, „nieużywane funkcje”, „co można usunąć”, „sprzątanie przed refaktoryzacją”, „ile kodu nikt nie woła”, albo przy audycie jakości projektu Pythona, także gdy użytkownik nie wymienia vulture. Pojedyncze nieużywane importy i zmienne przy codziennym lincie wyłapuje ruff."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -43,7 +43,7 @@ plikach tego nie wywołuje” — czyli także wywołania dynamiczne, których v
    `getattr`, wtyczki i punkty wejścia są niewidoczne dla vulture.
 3. Fałszywych alarmów nie usuwaj z kodu, tylko wycisz: `--ignore-names`, `--ignore-decorators` albo
    plik białej listy z `--make-whitelist`, przejrzany i zatwierdzony w repozytorium.
-4. Bramka CI: `--min-confidence 80` (importy i kod nieosiągalny) albo biała lista i pełny próg.
+4. Kontrola w CI: `--min-confidence 80` (importy i kod nieosiągalny) albo biała lista i pełny próg.
 5. Kod nieosiągalny (100%) usuwaj bez wahania.
 
 ## Przepisy
@@ -59,7 +59,7 @@ vulture kod.py || echo "kod=$?"
 # oczekiwane: kod=3
 ```
 
-### Bramka z progiem pewności
+### Kontrola z progiem pewności
 
 ```bash przepis
 printf 'import os\n\n\ndef nieuzywana():\n    return 1\n' > kod.py

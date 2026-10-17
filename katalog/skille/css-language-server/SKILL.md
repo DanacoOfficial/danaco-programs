@@ -33,7 +33,7 @@ skrypt) przez JSON-RPC na stdin i stdout. Odpowiada dopiero na `initialize`, dia
 |---|---|
 | LSP dla plików `.css` (także z dyrektywami Tailwinda) | `css-language-server --stdio` |
 | podpowiedzi i diagnostyka klas Tailwinda w HTML, JSX, CSS | `tailwindcss-language-server` |
-| lint stylów jako bramka CI | `stylelint`, `biome lint` |
+| lint stylów jako kontrola w CI | `stylelint`, `biome lint` |
 | formatowanie CSS | `prettier`, `biome format` |
 | SCSS i LESS | brak w katalogu serwera tych dialektów — `stylelint` z `postcss-scss` w projekcie |
 
@@ -43,7 +43,7 @@ skrypt) przez JSON-RPC na stdin i stdout. Odpowiada dopiero na `initialize`, dia
    proces bez odpowiedzi. Skrypt paczki robi pełny cykl `initialize`, `initialized`, `didOpen`,
    pytanie, `shutdown`, `exit`.
 2. Diagnostyka przychodzi asynchronicznie (`publishDiagnostics`) — czekaj 2–4 s po `didOpen`.
-3. Literówka we właściwości (`unknownProperties`) to tylko ostrzeżenie; w bramce traktuj ją jak błąd
+3. Literówka we właściwości (`unknownProperties`) to tylko ostrzeżenie; w kontroli traktuj ją jak błąd
    albo użyj `stylelint`.
 4. Pliki `.scss` i `.less` są parsowane jak CSS: `$zmienna`, `@mixin` i zmienne LESS dają fałszywe
    błędy. Zagnieżdżanie reguł (CSS nesting) jest akceptowane.
@@ -109,7 +109,7 @@ opcją `--ustawienia`.
 | brak diagnostyki | brak `didOpen` albo za krótkie czekanie | `--czekaj 4` w skrypcie paczki |
 | `--version` i `--help` dają ślad błędu Node | serwer nie ma opcji informacyjnych | wersja z `package.json` pakietu |
 | błędy na `$zmienna`, `@mixin` | SCSS i LESS parsowane jak CSS | lint SCSS w projekcie (`stylelint`) |
-| literówka we właściwości przechodzi bramkę | `unknownProperties` = ostrzeżenie | ustawienie `lint.unknownProperties: error` albo `stylelint` |
+| literówka we właściwości przechodzi kontrolę | `unknownProperties` = ostrzeżenie | ustawienie `lint.unknownProperties: error` albo `stylelint` |
 
 ## Pliki paczki
 

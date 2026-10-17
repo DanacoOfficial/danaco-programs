@@ -109,7 +109,7 @@ Przy klasie `kotlin` sam dokłada bibliotekę standardową do classpath; JAR uru
 
 ## Kiedy nie kotlin
 
-- kompilacja programu do JAR, bramka ostrzeżeń, wersja bajtkodu — `kotlinc`;
+- kompilacja programu do JAR, kontrola ostrzeżeń, wersja bajtkodu — `kotlinc`;
 - projekt z wieloma zależnościami — `gradle`; krótki kod Javy — `jshell`, `java Plik.java`;
 - styl i zapachy kodu — `ktlint`, `detekt`.
 

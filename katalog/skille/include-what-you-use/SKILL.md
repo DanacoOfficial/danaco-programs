@@ -57,7 +57,7 @@ grep -A1 -E 'should (add|remove) these lines' wynik.txt | grep -E '^#include|^- 
 Wynik idzie na stderr i kończy się sekcją `The full include-list for p.cpp:`. Bez `--error` kod wyjścia nie
 mówi nic o sugestiach.
 
-### Bramka CI
+### Kontrola w CI
 
 ```bash przepis
 cp "$SKILL_DIR/assets/licznik.cpp" p.cpp

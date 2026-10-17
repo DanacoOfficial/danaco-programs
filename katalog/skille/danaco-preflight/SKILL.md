@@ -93,7 +93,7 @@ Obraz 50 × 50 mm z 90% każdej farby (360%) zajmuje mały wycinek strony, więc
 wychodzi ok. 15% i nie budzi alarmu. Ciemne zdjęcie albo tło przekroczy limit tylko lokalnie —
 przy pracach z dużą ilością farby zawsze `--tac-dokladny`.
 
-### Wynik JSON w bramce wsadowej
+### Wynik JSON w kontroli wsadowej
 
 ```bash przepis
 python-druk "$SKILL_DIR/scripts/pdf-probny.py" a.pdf --spad 2 --cmyk \

@@ -51,7 +51,7 @@ brak danych Vectorizer.AI: ustaw VECTORIZER_AI_ID i VECTORIZER_AI_SECRET albo pl
 ```
 
 Kod wyjścia procesu jest wtedy równy 1. Kod 0 oznacza sukces. W skryptach traktuj kod wyjścia jako pierwszą
-automatyczną bramkę przed jakąkolwiek obróbką wyniku: nie otwieraj pliku wyniku, dopóki kod nie jest zerem.
+automatyczną kontrolę przed jakąkolwiek obróbką wyniku: nie otwieraj pliku wyniku, dopóki kod nie jest zerem.
 
 | Sytuacja | Kod wyjścia | Co zrobić |
 |---|---|---|

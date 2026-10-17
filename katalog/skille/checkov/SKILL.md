@@ -1,6 +1,6 @@
 ---
 name: checkov
-description: "Wykrywa błędy konfiguracji w infrastrukturze jako kodzie: Terraform, CloudFormation, Kubernetes, Helm, Dockerfile, GitHub Actions, Serverless (checkov 3.3.20). Setki wbudowanych reguł bezpieczeństwa i zgodności, własne reguły, wynik tekst, JSON, SARIF, JUnit, filtrowanie po identyfikatorach CKV i poziomie ważności. Używaj, gdy pada: audyt bezpieczeństwa Terraform lub Kubernetes, bramka CI dla konfiguracji infrastruktury, sprawdź Dockerfile pod kątem dobrych praktyk. Podatności w obrazach i pakietach systemowych skanuje trivy, a lint samego Dockerfile robi hadolint."
+description: "Wykrywa błędy konfiguracji w infrastrukturze jako kodzie: Terraform, CloudFormation, Kubernetes, Helm, Dockerfile, GitHub Actions, Serverless (checkov 3.3.20). Setki wbudowanych reguł bezpieczeństwa i zgodności, własne reguły, wynik tekst, JSON, SARIF, JUnit, filtrowanie po identyfikatorach CKV i poziomie ważności. Używaj, gdy pada: audyt bezpieczeństwa Terraform lub Kubernetes, kontrola w CI dla konfiguracji infrastruktury, sprawdź Dockerfile pod kątem dobrych praktyk. Podatności w obrazach i pakietach systemowych skanuje trivy, a lint samego Dockerfile robi hadolint."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie checkov; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

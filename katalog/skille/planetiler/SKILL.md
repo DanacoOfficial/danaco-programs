@@ -215,7 +215,7 @@ planetiler generate-custom --schema=schemat-budynki.yml --area=monaco --output=m
 osmium tags-filter / extract     zmniejsz dane
 osmium sort                      jeśli plik nieposortowany
 planetiler generate-custom ...   kafelki z --minzoom zgodnym ze schematem
-pmtiles verify kafelki.pmtiles   bramka jakości
+pmtiles verify kafelki.pmtiles   kontrola jakości
 pmtiles show kafelki.pmtiles --tilejson   metadane, atrybucja
 ```
 

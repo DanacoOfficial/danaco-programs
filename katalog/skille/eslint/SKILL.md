@@ -38,7 +38,7 @@ ale tylko on uruchomi reguły z informacją o typach, reguły wtyczek projektu i
 | wersja | `v10.12.0` (Node v26.8.2) |
 | wtyczki obok | **brak**: globalnie nie ma `@eslint/js`, `globals`, `typescript-eslint` ani wtyczek React |
 | instalacja wtyczek | w projekcie: `scripts/przygotuj-eslint.sh` (npm, sieć działa, ok. 5–9 s); pamięć npm `/danaco-nexus/danaco-cache/packages/npm` |
-| rejestr | dział `kod`, `obowiazkowy_dla: kod, web`, `w_bramce: true` |
+| rejestr | dział `kod`, `obowiazkowy_dla: kod, web`, `w_kontroli_jakosci: true` |
 
 Konfiguracja importuje moduły względem własnego położenia, więc wtyczki muszą być w `node_modules`
 projektu. Globalny `eslint` używa ich poprawnie (sprawdzone z typescript-eslint 8.71.0); w projekcie
@@ -54,7 +54,7 @@ Bez wtyczek działają tylko reguły wbudowane i parser JS (espree) — plików 
 3. `--fix` zmienia kod: osobny commit, przejrzany `git diff`. Najpierw `--fix-dry-run -f json`.
 4. Każde `eslint-disable` z nazwą reguły i powodem po `--`; zbędne wyłączenia jako błąd
    (`reportUnusedDisableDirectives: "error"`).
-5. Kolejność bramki web: `prettier --check` albo `biome format` → `eslint` → `tsc --noEmit` → testy.
+5. Kolejność kontroli web: `prettier --check` albo `biome format` → `eslint` → `tsc --noEmit` → testy.
 6. Kody wyjścia: 0 czysto, 1 błędy lub ostrzeżenia ponad `--max-warnings`, 2 błąd konfiguracji,
    parsowania konfiguracji albo niewyczyszczone tłumienia.
 
@@ -149,13 +149,13 @@ python3 -c "import json,collections; print(collections.Counter(m['ruleId'] for f
 Ten sam plik: `tsc --noEmit` 1 błąd, ESLint bez typów 4 problemy, z typami 11. Pierwszy przebieg
 z `projectService` trwa kilka sekund (serwer TypeScriptu).
 
-### Przepis 6: bramka z podsumowaniem według reguł
+### Przepis 6: kontrola z podsumowaniem według reguł
 
 ```bash przepis
 cp "$SKILL_DIR/assets/koszyk.js" .
 printf 'export default [{ files: ["**/*.js"], languageOptions: { sourceType: "commonjs", globals: { console: "readonly", module: "writable" } }, rules: { "no-var": "error", eqeqeq: "error", "no-unused-vars": "error" } }];\n' > eslint.config.mjs
-"$SKILL_DIR/scripts/bramka-eslint.sh" . --max-warnings 0 --wyniki "$PWD/.wyniki" || echo "kod=$?"
-# oczekiwane: BRAMKA ESLINT: pliki=2 błędy=8
+"$SKILL_DIR/scripts/kontrola-eslint.sh" . --max-warnings 0 --wyniki "$PWD/.wyniki" || echo "kod=$?"
+# oczekiwane: KONTROLA ESLINT: pliki=2 błędy=8
 # oczekiwane: 5 x no-var  (--fix: 5)
 # oczekiwane: kod=1
 ```
@@ -186,9 +186,9 @@ i ESLint zgłosiłby błąd parsowania samej konfiguracji.
 | `references/konfiguracja-typy-wdrozenie.md` | szablon `eslint.config.mjs` dla JS/TS/React, reguły z typami, tłumienia w starym kodzie, monorepo, wspólna konfiguracja |
 | `references/opcje-i-reguly.md` | pełna tabela opcji i formaterów, reguły wbudowane i wtyczki, diagnoza reguły, która się nie stosuje |
 | `scripts/przygotuj-eslint.sh` | przygotowanie ESLint w projekcie: wykrywa TS i React, instaluje wtyczki, zapisuje konfigurację (`KATALOG [--typy] [--bez-instalacji]`) |
-| `scripts/bramka-eslint.sh` | bramka z cache, raportem JSON i podsumowaniem według reguł i plików (`KATALOG [--max-warnings N] [--napraw] [--wyniki K]`) |
+| `scripts/kontrola-eslint.sh` | kontrola z cache, raportem JSON i podsumowaniem według reguł i plików (`KATALOG [--max-warnings N] [--napraw] [--wyniki K]`) |
 | `assets/zamowienia.ts` | moduł TS z błędami asynchroniczności i `any` — porównanie `tsc`, ESLint bez typów i z typami |
-| `assets/koszyk.js` | stary kod CommonJS z `var`, `==`, nieużywaną zmienną — próba bramki, `--fix` i tłumień |
+| `assets/koszyk.js` | stary kod CommonJS z `var`, `==`, nieużywaną zmienną — próba kontroli, `--fix` i tłumień |
 | `assets/Koszyk.jsx` | komponent React łamiący zasady hooków i dostępności — próba `react-hooks` i `jsx-a11y` (6 problemów) |
 
 ---

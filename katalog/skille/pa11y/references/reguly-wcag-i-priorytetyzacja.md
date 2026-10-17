@@ -73,7 +73,7 @@ Praktyczna kolejność priorytetów, od najbardziej blokujących:
   dostępności — resztę (logiczna kolejność czytania, sensowność opisów, użyteczność w praktyce)
   wykrywa tylko ręczny test z rzeczywistym czytnikiem ekranu (np. NVDA/VoiceOver) albo z udziałem
   użytkowników korzystających z technologii wspomagających na co dzień. Traktuj `pa11y` jako **pierwszą
-  linię obrony i bramkę automatyczną**, nie jedyny, wystarczający test dostępności przed oddaniem
+  linię obrony i kontrolę automatyczną**, nie jedyny, wystarczający test dostępności przed oddaniem
   ważnego projektu klienta.
 
 ## Audyt wielu podstron
@@ -94,7 +94,7 @@ teście funkcjonalnym. Różnica względem samodzielnego `pa11y`:
 | Kiedy używać | Dedykowany, cykliczny audyt dostępności całej strony w danym stanie (po załadowaniu) | Kontrola dostępności w konkretnym **stanie interakcji** (np. po otwarciu modala, po wypełnieniu formularza) w ramach istniejącego testu E2E |
 | Silniki | htmlcs + axe (dwa niezależne, lepsze pokrycie) | tylko axe |
 | Wygoda raportowania | Gotowy format CLI/JSON/CSV od razu | Trzeba samemu przetworzyć wynik `analyze()` |
-| Typowe miejsce w bramce | Osobny krok w bramce web, obok lighthouse | Wewnątrz istniejącego zestawu testów E2E, przy okazji sprawdzania konkretnego przepływu |
+| Typowe miejsce w kontroli | Osobny krok w kontroli web, obok lighthouse | Wewnątrz istniejącego zestawu testów E2E, przy okazji sprawdzania konkretnego przepływu |
 
 Dla pełnego przekonania o dostępności złożonej aplikacji (nie tylko strony statycznej, ale stanów
 interaktywnych: otwarte menu, rozwinięty formularz wieloetapowy) warto łączyć oba podejścia — `pa11y`

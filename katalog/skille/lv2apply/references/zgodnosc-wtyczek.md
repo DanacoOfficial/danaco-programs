@@ -39,7 +39,7 @@ Działają między innymi: LSP `chorus`, `flanger`, `phaser`, `filter`, `clipper
 `room_builder`, `loud_comp`, `surge_filter`; x42 `darc` (kompresor), `meters#*` (mierniki), `nodelay`, `stereoroute`, `xfade`, `mixtri`. Z wtyczek systemowych w
 `/usr/lib/x86_64-linux-gnu/lv2` sprawdzono ponadto Calf Compressor, Limiter i Reverb, które nakładają się na plik poprawnie.
 
-Nie działają: wszystkie kompresory LSP (24), limitery LSP (8), korektory `para_equalizer` i `graph_equalizer` (20), bramki, ekspandery i `dyna_processor` (48) oraz wszystkie
+Nie działają: wszystkie kompresory LSP (24), limitery LSP (8), korektory `para_equalizer` i `graph_equalizer` (20), noise gate'y, ekspandery i `dyna_processor` (48) oraz wszystkie
 wersje z sidechainem `sc_*` (segfault); x42 `dpl` (limiter true peak), `fil4` (korektor), `fat1` (autotune) i wtyczki MIDI (nieobsługiwane porty atom); pogłosy Dragonfly.
 
 ## Wniosek wyboru

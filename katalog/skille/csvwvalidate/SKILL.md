@@ -19,7 +19,7 @@ pakiet jest tam zależnością). Sprawdza dokładnie to, co zapisano w metadanyc
 
 ## Kiedy csvwvalidate, a kiedy inny program
 
-- Zbiór z metadanymi CSVW, powiązane tabele z kluczami obcymi, bramka w skrypcie: `csvwvalidate`.
+- Zbiór z metadanymi CSVW, powiązane tabele z kluczami obcymi, kontrola w skrypcie: `csvwvalidate`.
 - Raport błędów w tabeli lub JSON, reguły `pattern`, `enum`, polskie liczby z przecinkiem: `frictionless validate`.
 - JSON zgodny ze schematem JSON Schema: `jsonschema`.
 

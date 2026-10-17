@@ -1,6 +1,6 @@
 ---
 name: mockgen
-description: "Generuje atrapy interfejsów Go dla testów jednostkowych z biblioteką gomock (go.uber.org/mock 0.6): tryb source z pliku .go i tryb package z importu, oczekiwania EXPECT().Metoda(...).Return(...), kolejność wywołań, liczba wywołań. Używaj zawsze, gdy w teście Go trzeba podstawić zależność (baza, klient HTTP, kolejka) i sprawdzić, jak była wywołana, przy „mock w go”, „atrapa interfejsu”, „gomock”. Testy tabelaryczne bez atrap robi go test, uruchamianie przyrostowe bramka."
+description: "Generuje atrapy interfejsów Go dla testów jednostkowych z biblioteką gomock (go.uber.org/mock 0.6): tryb source z pliku .go i tryb package z importu, oczekiwania EXPECT().Metoda(...).Return(...), kolejność wywołań, liczba wywołań. Używaj zawsze, gdy w teście Go trzeba podstawić zależność (baza, klient HTTP, kolejka) i sprawdzić, jak była wywołana, przy „mock w go”, „atrapa interfejsu”, „gomock”. Testy tabelaryczne bez atrap robi go test, uruchamianie przyrostowe danaco-quality-check."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: stylelint
-description: "Wykrywa błędy w arkuszach CSS, SCSS i Less linterem Stylelint 17: nieznane właściwości, wartości i jednostki, zduplikowane właściwości i selektory, puste bloki, z poprawkami --fix, raportem JSON i bramką CI (--max-warnings, --suppress). Używaj zawsze, gdy zadanie brzmi: sprawdź CSS, zrób lint arkusza, znajdź literówki w stylach, dlaczego styl się nie stosuje, wepnij kontrolę CSS w pre-commit albo CI, napraw .stylelintrc, także gdy użytkownik nie wymienia Stylelint."
+description: "Wykrywa błędy w arkuszach CSS, SCSS i Less linterem Stylelint 17: nieznane właściwości, wartości i jednostki, zduplikowane właściwości i selektory, puste bloki, z poprawkami --fix, raportem JSON i kontrolą w CI (--max-warnings, --suppress). Używaj zawsze, gdy zadanie brzmi: sprawdź CSS, zrób lint arkusza, znajdź literówki w stylach, dlaczego styl się nie stosuje, wepnij kontrolę CSS w pre-commit albo CI, napraw .stylelintrc, także gdy użytkownik nie wymienia Stylelint."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -34,7 +34,7 @@ zestawu reguł i bez parserów SCSS i Less — to decyduje o sposobie konfigurac
    `ConfigurationError` z kodem 78. Na serwerze zacznij od jawnych reguł poprawności (przepis 1);
    zestaw standardowy instaluj w projekcie (`npm i -D stylelint-config-standard`), gdy klient go chce.
 2. **Rozróżniaj kody wyjścia.** `0` — czysto, `2` — są ustalenia, `78` — zepsuta konfiguracja (lint
-   się nie wykonał), `1` — glob nic nie dopasował albo brak modułu składni. Bramka CI, która traktuje 78 jak zwykłe
+   się nie wykonał), `1` — glob nic nie dopasował albo brak modułu składni. Kontrola w CI, która traktuje 78 jak zwykłe
    „nie przeszło”, ukrywa, że kontroli w ogóle nie było.
 3. **Raport JSON zapisuj opcją `-o`.** Formatter `json` pisze na standardowe wyjście błędów, więc
    `stylelint … -f json | jq` dostaje pusty strumień; użyj `-f json -o raport.json` (kopia nadal
@@ -129,7 +129,7 @@ grep -q 'Empty block' po.txt || echo 'pusty blok wyciszony'
   `--print-config`.
 - Pakiety `stylelint-config-*`, `postcss-scss`, `stylelint-scss` muszą być w `node_modules`
   projektu — globalnie ich nie ma.
-- Komentarz `/* stylelint-disable */` bez nazwy reguły wyłącza wszystko do końca pliku; w bramce
+- Komentarz `/* stylelint-disable */` bez nazwy reguły wyłącza wszystko do końca pliku; w kontroli
   dodaj `--report-needless-disables`.
 
 ## Weryfikacja wyniku

@@ -142,7 +142,7 @@ grep Kwota skan.txt
 # oczekiwane: Kwota: 3 500,00 zł miesięcznie
 ```
 
-`pdftotext wynik.pdf -` to bramka: pusty wynik albo bezsensowny ciąg znaków oznacza, że OCR się
+`pdftotext wynik.pdf -` to kontrola: pusty wynik albo bezsensowny ciąg znaków oznacza, że OCR się
 nie udał, nawet gdy kod wyjścia to 0.
 
 ### Plik z tekstem: kod 6 i dwa wyjścia

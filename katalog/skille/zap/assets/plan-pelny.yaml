@@ -1,6 +1,6 @@
 # skill: zap · danaco-id: danaco-id-0091 · program: zap · plik: assets/plan-pelny.yaml
 # Plan pełny dla środowiska testowego: pająk, skan pasywny, skan aktywny z własną polityką,
-# raporty HTML, JSON i SARIF (każdy pod inną nazwą pliku: szablony JSON i SARIF mają to samo rozszerzenie), bramka z kodem wyjścia. Skan aktywny wysyła ataki — tylko cel lokalny
+# raporty HTML, JSON i SARIF (każdy pod inną nazwą pliku: szablony JSON i SARIF mają to samo rozszerzenie), kontrola z kodem wyjścia. Skan aktywny wysyła ataki — tylko cel lokalny
 # albo za zgodą. Podmień ADRES_CELU i KATALOG_RAPORTU (bezwzględna).
 env:
   contexts:

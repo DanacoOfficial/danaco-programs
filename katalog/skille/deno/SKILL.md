@@ -48,7 +48,7 @@ i dostaje odmowę dostępu — wtedy wczytaj ten plik.
 2. Bez terminala Deno nie pyta o zgodę — kończy się od razu `NotCapable: Requires … access`.
    Wszystkie uprawnienia podawaj w poleceniu.
 3. `--deny-*` wygrywa z `--allow-*`: `--allow-net --deny-net=example.com` blokuje ten host.
-4. `deno run` nie sprawdza typów — w bramce `deno check`.
+4. `deno run` nie sprawdza typów — w kontroli `deno check`.
 5. Przypinaj wersje importów (`jsr:@std/csv@1`, `npm:zod@3`), w projekcie zatwierdzaj `deno.lock`.
 6. Na serwerze współdzielonym serwer nasłuchuje na `127.0.0.1`, a `deno serve --parallel` zawsze
    z `DENO_JOBS=4` (domyślnie wątek na każdy z 32 rdzeni).
@@ -142,7 +142,7 @@ w program. Inne systemy: `--target x86_64-pc-windows-msvc`, `aarch64-unknown-lin
   polecenia spoza przepisów (`bench`, `doc`, `info`, `outdated`, `audit`, `add`, `install`).
 - `references/projekt-serwer-kompilacja.md` — czytaj przy projekcie z `deno.json` (zadania, `fmt`,
   `lint`, mapa importów), serwerze HTTP (`Deno.serve`, `deno serve --parallel`), kompilacji na Windows
-  i macOS oraz bramce jakości w CI.
+  i macOS oraz kontroli jakości w CI.
 
 ---
 

@@ -3,7 +3,7 @@ skill: bloki-ui
 danaco-id: danaco-id-1063
 program: bloki-ui
 plik: references/przeplyw-pracy.md
-temat: "Od zlecenia do strony z gotowców: kolejność kroków, bramki liczbowe i miejsce każdego skryptu paczki"
+temat: "Od zlecenia do strony z gotowców: kolejność kroków, kontrole liczbowe i miejsce każdego skryptu paczki"
 ---
 
 # Przepływ pracy: od zlecenia do strony z gotowców
@@ -14,9 +14,9 @@ dopracowane detale. Ty dokładasz to, czego gotowiec nie ma: koncepcję, treść
 chroni przed dwoma błędami: startem od pustej kartki (wynik średni) i kopiowaniem pierwszego trafienia bez oglądania
 (wynik cudzy, angielski i niespójny).
 
-## Kolejność i bramki
+## Kolejność i kontrole
 
-| # | Krok | Wynik | Bramka przed następnym krokiem |
+| # | Krok | Wynik | Kontrola przed następnym krokiem |
 |---|---|---|---|
 | 0 | zlecenie w jednym zdaniu: kto, po co, jedno działanie | zdanie | użytkownik strony i jedno działanie nazwane |
 | 1 | karta koncepcji: rdzeń, 3 kierunki, wybór, 5 pól (`dobor-blokow.md`) | karta | test zamiany nazwy konkurenta: strona przestaje pasować |

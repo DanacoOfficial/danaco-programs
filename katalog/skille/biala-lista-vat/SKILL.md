@@ -93,7 +93,7 @@ biala-lista-vat nip 5261040828,7342867148 | jq -r '.result.entries[] | "\(.ident
 # oczekiwane: 7342867148 Czynny
 ```
 
-### Bramka przed przelewem z dziennikiem dowodów
+### Kontrola przed przelewem z dziennikiem dowodów
 
 Skrypt sprawdza status VAT i rachunek, dopisuje wiersz z `requestId` do dziennika CSV (rachunek skrócony do
 pierwszych i ostatnich cyfr) i kończy się kodem 0 tylko wtedy, gdy można płacić. Przy kodzie 1 i kwocie

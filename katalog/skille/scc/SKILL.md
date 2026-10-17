@@ -26,7 +26,7 @@ albo `--report`.
   wycena rzędu wielkości, podział pracy według masy kodu — `scc`.
 - Złożoność **funkcji** z progami i listą funkcji do rozbicia — `lizard`; dla Pythona oceny A–F —
   `radon`. Kolejność: `scc --by-file -s complexity` wskazuje plik, `lizard plik` — funkcję.
-- Błędy w kodzie — linter języka (`ruff`, `eslint`, `golangci-lint`, `shellcheck`) albo `bramka`.
+- Błędy w kodzie — linter języka (`ruff`, `eslint`, `golangci-lint`, `shellcheck`) albo `danaco-quality-check`.
 - Rozmiar repozytorium git (obiekty, historia, duże bloby) — `git-sizer`; analiza historii w stylu
   „code as a crime scene” — `code-maat`.
 - `cloc` nie ma w katalogu — `scc` daje te same liczby i format `cloc-yaml`; `tokei` jest osobnym programem
@@ -69,7 +69,7 @@ for j in d["languageSummary"]:
 `json2` ma klucze `languageSummary`, `estimatedCost`, `estimatedScheduleMonths`,
 `estimatedPeople`; każdy język: `Name`, `Count`, `Lines`, `Code`, `Comment`, `Blank`,
 `Complexity`, `WeightedComplexity`, `Bytes`, `ULOC`, a z `--by-file` tablicę `Files`. Na tym zbuduj
-bramkę progową w CI — sam scc nie ma progów i zawsze kończy się kodem 0.
+kontrolę progową w CI — sam scc nie ma progów i zawsze kończy się kodem 0.
 
 ### Raporty z historii git
 

@@ -40,8 +40,8 @@ temat: "Objaw, przyczyna, naprawa: Caddy nie startuje, odpowiada błędem albo z
 ## Dziennik i stan
 
 - Dziennik instancji próbnej idzie na stderr; przekieruj do pliku w katalogu próby. Format JSON: `jq -c 'select(.level=="error")'`.
-- Dziennik bramy produkcyjnej (`/var/log/caddy/caddy.log`) tylko do odczytu, analiza w `lnav` (skill `lnav`).
-- Status certyfikatów, kolejki i porty na produkcyjnej bramie: diagnostyka serwerów należy do dziedziny `diagnostyka`.
+- Dziennik produkcyjnego serwera Caddy (`/var/log/caddy/caddy.log`) tylko do odczytu, analiza w `lnav` (skill `lnav`).
+- Status certyfikatów, kolejki i porty na produkcyjnym serwerze Caddy: diagnostyka serwerów należy do dziedziny `diagnostyka`.
 
 ---
 

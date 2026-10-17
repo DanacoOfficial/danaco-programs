@@ -81,7 +81,7 @@ Przykładowy filtr wyłączający jeden typ zgłoszenia dla klasy testowej:
 ```
 
 Składnia pochodzi z dokumentacji filtrów SpotBugs. Nazwę wzorca (`PREDICTABLE_RANDOM`) sprawdź w raporcie,
-zanim użyjesz filtra w bramce CI; ta konkretna nazwa nie była tu osobno sprawdzana.
+zanim użyjesz filtra w kontroli CI; ta konkretna nazwa nie była tu osobno sprawdzana.
 
 ## Wdrażanie w istniejącym projekcie
 

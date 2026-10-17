@@ -1,6 +1,6 @@
 ---
 name: deadcode
-description: "Wskazuje funkcje i metody Go nieosiągalne z main() w całym programie (deadcode z golang.org/x/tools 0.50.0, graf wywołań Rapid Type Analysis): martwy kod przechodni, nieużywane funkcje eksportowane, metody typów, które nigdy nie powstają; -test pokazuje API używane tylko przez testy, -whylive wyjaśnia, dlaczego funkcja żyje. Używaj zawsze przy porządkach w projekcie Go po refaktoryzacji lub przed wydaniem, przy pytaniu „czy tej funkcji ktoś używa”, przy bramce bez nowego martwego kodu oraz przy błędach no main packages i packages contain errors."
+description: "Wskazuje funkcje i metody Go nieosiągalne z main() w całym programie (deadcode z golang.org/x/tools 0.50.0, graf wywołań Rapid Type Analysis): martwy kod przechodni, nieużywane funkcje eksportowane, metody typów, które nigdy nie powstają; -test pokazuje API używane tylko przez testy, -whylive wyjaśnia, dlaczego funkcja żyje. Używaj zawsze przy porządkach w projekcie Go po refaktoryzacji lub przed wydaniem, przy pytaniu „czy tej funkcji ktoś używa”, przy kontroli bez nowego martwego kodu oraz przy błędach no main packages i packages contain errors."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -104,7 +104,7 @@ deadcode ./faktury 2>&1 || echo "kod=$?"
 Plik `…_linux_arm.go` ma niejawne ograniczenie w nazwie i na amd64 nie wchodzi do analizy nawet z `-tags` —
 `go list -tags X -f '{{.GoFiles}}' ./pakiet` pokazuje, co jest brane pod uwagę.
 
-### Bramka: sprawdzaj treść, nie kod wyjścia
+### Kontrola: sprawdzaj treść, nie kod wyjścia
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/modul-probny.sh"
@@ -117,7 +117,7 @@ deadcode -json ./... | jq -r '.[] | .Path as $p | .Funcs[] | "\($p).\(.Name)"' |
 ```
 
 W projekcie z historycznym martwym kodem zapisz listę bazową i porównuj (`comm -13 baza nowe` = nowe znaleziska);
-w nowym projekcie bramką jest pusty wynik: `w=$(deadcode -test ./...) || exit 1; [ -z "$w" ] || { echo "$w"; exit 1; }`.
+w nowym projekcie kontrolą jest pusty wynik: `w=$(deadcode -test ./...) || exit 1; [ -z "$w" ] || { echo "$w"; exit 1; }`.
 
 ## Pułapki
 

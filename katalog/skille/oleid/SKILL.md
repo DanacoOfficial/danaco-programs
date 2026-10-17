@@ -34,7 +34,7 @@ projektu, nigdy w `~` ani w katalogu programów.
 | Pytanie | Program |
 |---|---|
 | czy plik ma makra, szyfrowanie, relacje zewnętrzne, ObjectPool | `oleid` |
-| czy makra są złośliwe (kod wyjścia do bramki) | `mraptor` |
+| czy makra są złośliwe (kod wyjścia do kontroli) | `mraptor` |
 | pełny kod makr, dekodowanie zaciemnienia, JSON do automatu | `olevba` |
 | łącza DDE bez makr | `msodde` |
 | wyciągnięcie osadzonych plików z DOC/DOCX/XLSX | `oleobj` |
@@ -136,7 +136,7 @@ bash "$SKILL_DIR/scripts/kontrola-pliku.sh" pusty.xls 2>&1 | grep -E '^(Typ plik
 | `VBA Macros: Yes` przy `Unknown file type` | tryb awaryjny dla nierozpoznanego pliku | ignoruj; ustal typ (`file`, rozmiar) |
 | `VBA Macros: No`, a plik zaszyfrowany | makra niewidoczne bez hasła | `olevba -p HASŁO`, hasło od nadawcy innym kanałem |
 | brak makr, a plik i tak podejrzany | zdalny szablon, DDE, obiekt OLE | `External Relationships`, `msodde`, `oleobj` |
-| automat opiera się na tabeli tekstowej | `oleid` nie ma JSON | bramkę buduj na kodzie `mraptor` albo `olevba -j` |
+| automat opiera się na tabeli tekstowej | `oleid` nie ma JSON | kontrolę buduj na kodzie `mraptor` albo `olevba -j` |
 | ślad błędu Pythona na ekranie | plik nie istnieje albo brak uprawnień | sprawdź kod wyjścia (1), nie uznawaj pliku za czysty |
 | wersja 0.60.1 w banerze | baner modułu | pakiet to 0.60.2 |
 

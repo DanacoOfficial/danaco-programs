@@ -40,7 +40,7 @@ mix run -e 'IO.puts(Sklep.kategoria(5000))' < /dev/null 2>&1 | tail -1
 Przykład `iex>` w `@doc` staje się testem dzięki `doctest Sklep`. `mix run -e` uruchamia kod z załadowanym
 projektem — w agencie zamiast `iex -S mix`.
 
-### Pokrycie z progiem jako bramka CI
+### Pokrycie z progiem jako kontrola w CI
 
 ```bash przepis
 sh "$SKILL_DIR/scripts/projekt-sklep.sh" > /dev/null

@@ -108,7 +108,7 @@ grep -E 'export type paths' alias.d.ts
 
 ### Kontrola aktualności w CI
 
-`--check` kończy się kodem 1, gdy zapisany plik różni się od świeżo wygenerowanego — bramka na rozjazd kontraktu.
+`--check` kończy się kodem 1, gdy zapisany plik różni się od świeżo wygenerowanego — kontrola na rozjazd kontraktu.
 
 ```bash przepis
 cat > spec.yaml <<'E'

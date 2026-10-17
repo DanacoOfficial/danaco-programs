@@ -48,16 +48,16 @@ Składnia wpisu, zapytania i predykaty: `references/skladnia-i-asercje.md`.
 `assets/testy/` to zestaw kontraktu dla API klientów: logowanie, cykl CRUD z ETag/304 i walidacją
 422, lista ze stronicowaniem, przesłanie pliku z sumą SHA-256 i przekierowanie. API uruchamia
 `scripts/serwer-api.py PORT` (127.0.0.1), a `scripts/przygotuj-przyklad.sh` zapisuje zmienne,
-sekret i plik do przesłania. `scripts/bramka-api.sh` startuje serwer, czeka na gotowość, uruchamia
+sekret i plik do przesłania. `scripts/kontrola-api.sh` startuje serwer, czeka na gotowość, uruchamia
 testy, streszcza porażki i zawsze zatrzymuje serwer.
 
-### Bramka: zielony zestaw kontraktu
+### Kontrola: zielony zestaw kontraktu
 
 ```bash przepis
 P=$(sh "$SKILL_DIR/scripts/przygotuj-przyklad.sh" d)
-bash "$SKILL_DIR/scripts/bramka-api.sh" "$SKILL_DIR/assets/testy" --env d/lokalne.env --sekrety d/sekrety.env --root d --serwer "python3 $SKILL_DIR/scripts/serwer-api.py $P" --zdrowie "http://127.0.0.1:$P/zdrowie" --wyniki w; echo "kod=$?"
+bash "$SKILL_DIR/scripts/kontrola-api.sh" "$SKILL_DIR/assets/testy" --env d/lokalne.env --sekrety d/sekrety.env --root d --serwer "python3 $SKILL_DIR/scripts/serwer-api.py $P" --zdrowie "http://127.0.0.1:$P/zdrowie" --wyniki w; echo "kod=$?"
 ls w
-# oczekiwane: BRAMKA API: pliki=4 zielone=4 czerwone=0 żądania=22 kod_hurl=0
+# oczekiwane: KONTROLA API: pliki=4 zielone=4 czerwone=0 żądania=22 kod_hurl=0
 # oczekiwane: kod=0
 # oczekiwane: junit.xml
 ```
@@ -66,7 +66,7 @@ ls w
 
 ```bash przepis
 P=$(sh "$SKILL_DIR/scripts/przygotuj-przyklad.sh" d)
-bash "$SKILL_DIR/scripts/bramka-api.sh" "$SKILL_DIR/assets/testy" --env d/lokalne.env --sekrety d/sekrety.env --root d --serwer "env BLAD_ROZMIAR=1 BLAD_UPLOAD=1 python3 $SKILL_DIR/scripts/serwer-api.py $P" --zdrowie "http://127.0.0.1:$P/zdrowie" --wyniki w || echo "kod=$?"
+bash "$SKILL_DIR/scripts/kontrola-api.sh" "$SKILL_DIR/assets/testy" --env d/lokalne.env --sekrety d/sekrety.env --root d --serwer "env BLAD_ROZMIAR=1 BLAD_UPLOAD=1 python3 $SKILL_DIR/scripts/serwer-api.py $P" --zdrowie "http://127.0.0.1:$P/zdrowie" --wyniki w || echo "kod=$?"
 # oczekiwane: zielone=2 czerwone=2
 # oczekiwane: jsonpath "$.rozmiar" == 2
 # oczekiwane: otrzymano integer <34> | oczekiwano integer <35>
@@ -80,7 +80,7 @@ i obcina koniec przesłanego pliku — asercje `count <= 2`, `bajty` i `sha256` 
 
 ```bash przepis
 P=$(sh "$SKILL_DIR/scripts/przygotuj-przyklad.sh" d)
-bash "$SKILL_DIR/scripts/bramka-api.sh" "$SKILL_DIR/assets/testy" --env d/lokalne.env --sekrety d/sekrety.env --root d --serwer "python3 $SKILL_DIR/scripts/serwer-api.py $P" --zdrowie "http://127.0.0.1:$P/zdrowie" --wyniki w > /dev/null
+bash "$SKILL_DIR/scripts/kontrola-api.sh" "$SKILL_DIR/assets/testy" --env d/lokalne.env --sekrety d/sekrety.env --root d --serwer "python3 $SKILL_DIR/scripts/serwer-api.py $P" --zdrowie "http://127.0.0.1:$P/zdrowie" --wyniki w > /dev/null
 echo "trafienia=$(grep -rl 'Tajne-Haslo-1' w | wc -l)"
 stat -c '%a' d/sekrety.env
 # oczekiwane: trafienia=0
@@ -147,7 +147,7 @@ nie częściej niż co kilka minut.
 | [references/skladnia-i-asercje.md](references/skladnia-i-asercje.md) | gdy piszesz plik .hurl i potrzebujesz dokładnej składni, zapytań, filtrów, predykatów |
 | [references/projektowanie-testow-api.md](references/projektowanie-testow-api.md) | gdy projektujesz zestaw testów kontraktu: co sprawdzać, podział plików, przepływy, środowiska |
 | [references/ci-i-diagnoza.md](references/ci-i-diagnoza.md) | gdy wpinasz testy w CI, czytasz kody i raporty albo diagnozujesz czerwony test |
-| [scripts/bramka-api.sh](scripts/bramka-api.sh) | gdy uruchamiasz zestaw z serwerem testowym i chcesz streszczenia porażek |
+| [scripts/kontrola-api.sh](scripts/kontrola-api.sh) | gdy uruchamiasz zestaw z serwerem testowym i chcesz streszczenia porażek |
 | [scripts/serwer-api.py](scripts/serwer-api.py) | gdy potrzebujesz lokalnego API do prób (z usterkami `BLAD_ROZMIAR`, `BLAD_UPLOAD`) |
 | [scripts/przygotuj-przyklad.sh](scripts/przygotuj-przyklad.sh) | gdy przygotowujesz zmienne, sekret i plik do uruchomienia zestawu z `assets/testy` |
 | [scripts/szkielet-z-openapi.py](scripts/szkielet-z-openapi.py) | gdy zaczynasz testy od specyfikacji OpenAPI |

@@ -15,7 +15,7 @@ logikę do węzłów, więc nic nie da się przetestować bez sceny.
 
 ## Spis treści
 
-1. Typowanie jako bramka jakości
+1. Typowanie jako kontrola jakości
 2. Styl i nazwy
 3. Sygnały
 4. Podział: logika, węzły, interfejs
@@ -23,7 +23,7 @@ logikę do węzłów, więc nic nie da się przetestować bez sceny.
 6. Pułapki składni
 7. Dwa tryby czasu: `_process` i `_physics_process`
 
-## 1. Typowanie jako bramka jakości
+## 1. Typowanie jako kontrola jakości
 
 Typy łapią błędy przed uruchomieniem i dają podpowiedzi. Włącz je jako błąd w `project.godot`:
 
@@ -35,7 +35,7 @@ gdscript/warnings/untyped_declaration=2
 Wartość `2` to błąd: `var x = 5` i funkcja bez `-> void` nie przejdą `--check-only`
 (`Variable "x" has no static type. (Warning treated as error.)`). Wymagania wtedy: zmienne `var x: int` albo `var x := 5`;
 parametry z typem; zwracany typ każdej funkcji i lambdy (`func(w: int) -> void: ...`); zmienna pętli nad tablicą
-`for s: String in [...]` (pętla po `range` i liczbie typuje się sama). Szablon przechodzi tę bramkę w całości,
+`for s: String in [...]` (pętla po `range` i liczbie typuje się sama). Szablon przechodzi tę kontrolę w całości,
 `scripts/testy.sh` sprawdza składnię każdego `.gd` przed testami.
 
 ## 2. Styl i nazwy

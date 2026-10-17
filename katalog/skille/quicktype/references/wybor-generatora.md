@@ -121,12 +121,12 @@ bez zmiany specyfikacji. Zasada: specyfikacja mówi, co dostawca obiecał, prób
 ## Po wygenerowaniu: wspólne zasady dla każdego generatora
 
 1. Wygenerowany plik ma w nazwie znacznik (`.gen.ts`, `_gen.py`, `_gen.go`, `db/` z nagłówkiem
-   `Code generated`) i trafia do `ignoruj` w `.bramka.toml`.
+   `Code generated`) i trafia do `ignoruj` w `.quality-check.toml`.
 2. Jedyny sposób zmiany: źródło (próbki, poprawki, schemat, SQL, OpenAPI, proto) i regeneracja.
 3. Rozjazd wygenerowanego z źródłem wykrywa polecenie, nie człowiek: `zbuduj-typy.sh --sprawdz`,
    `sqlc diff`, `go generate ./... && git diff --exit-code`, `buf breaking`.
-4. Kod, który z wygenerowanego korzysta, ma testy; bramka mierzy go normalnie
-   (`references/potok-bramka-ast-grep.md`).
+4. Kod, który z wygenerowanego korzysta, ma testy; kontrola mierzy go normalnie
+   (`references/potok-kontrola-ast-grep.md`).
 5. Masowa zmiana składniowa po zmianie nazwy typu: `ast-grep`, nie ręczna edycja.
 
 ---

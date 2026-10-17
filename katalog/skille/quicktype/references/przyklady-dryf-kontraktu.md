@@ -104,7 +104,7 @@ src/rozliczenie.ts(5,21): error TS2345: Argument of type 'string' is not assigna
 Kompilator wskazuje **jedyne** miejsce w kodzie konsumenta, które zakładało liczbę
 (`Math.round(faktura.kwota_brutto)`). Zmiana typu pola, której nikt nie zauważyłby w przeglądzie 200
 wierszy wygenerowanego kodu, kończy się jednym błędem kompilacji. Poprawka w kodzie: parsowanie napisu
-dziesiętnego w jednym miejscu (funkcja z testem, mierzona przez `bramka --jakosc`).
+dziesiętnego w jednym miejscu (funkcja z testem, mierzona przez `danaco-quality-check --jakosc`).
 
 Uwaga o okresie przejściowym: nowy konwerter, w którym `kwota_brutto` jest napisem, odrzuca **stare**
 odpowiedzi (zmierzone: 40 z 40 starych próbek odrzucone, 12 z 12 nowych przyjętych). Jeśli oba formaty

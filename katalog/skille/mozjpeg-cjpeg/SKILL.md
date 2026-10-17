@@ -182,7 +182,7 @@ Program jest jednowątkowy: wsady rozkładaj na procesy (`find … -exec` w kilk
 ## Pliki paczki
 
 - `scripts/dobierz-jakosc.sh` — uruchom, gdy trzeba wybrać najniższe `-quality` dla zadanego progu
-  ssimulacra2 (bramka jakości przy publikacji); argumenty: wzorzec PNG, próg, plik wyniku, opcjonalnie zakres.
+  ssimulacra2 (kontrola jakości przy publikacji); argumenty: wzorzec PNG, próg, plik wyniku, opcjonalnie zakres.
 
 ## Powiązane programy
 

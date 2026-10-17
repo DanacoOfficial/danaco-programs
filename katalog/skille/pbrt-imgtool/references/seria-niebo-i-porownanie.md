@@ -43,7 +43,7 @@ serii ma osobne ziarno, inaczej średnia nie poprawi niczego.
 `pbrt-imgtool diff --metric MSE --reference wzorzec.exr obraz.exr` wypisuje błąd i kończy się kodem 1 przy różnicy,
 więc w skrypcie dopisz `|| true` albo sprawdź kod. Metryka FLIP ocenia różnicę tak, jak widzi ją człowiek:
 render 16 spp wobec wzorca 64 spp dał FLIP 0,079 przy różnicy średniej jasności 0,005%. Wniosek: dla oceny „czy
-widać różnicę” używaj FLIP, dla bramki zbieżności MSE. `--outfile` zapisuje obraz różnic do obejrzenia, `--crop`
+widać różnicę” używaj FLIP, dla kontroli zbieżności MSE. `--outfile` zapisuje obraz różnic do obejrzenia, `--crop`
 ogranicza porównanie do fragmentu; próg dopuszczalnej różnicy w procentach ustawia `--difftol` (opis w `pbrt-imgtool help diff`).
 
 ## Niebo z makesky

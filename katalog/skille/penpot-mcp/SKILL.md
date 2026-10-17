@@ -154,7 +154,7 @@ python3 -I -c 'import zipfile, sys; z = zipfile.ZipFile(sys.argv[1]); print("pla
 
 ### references/
 
-- `references/przeplyw-pracy.md` — sięgnij na początku zlecenia: kroki, bramki, decyzje (Penpot czy HTML, trzy kierunki).
+- `references/przeplyw-pracy.md` — sięgnij na początku zlecenia: kroki, kontrole, decyzje (Penpot czy HTML, trzy kierunki).
 - `references/koncepcja-ekranu.md` — sięgnij przed pierwszym kodem: rdzeń, złoża, trzy idee, test, karta; wzór kancelarii.
 - `references/siatka-i-tokeny.md` — sięgnij przy tokenach, skali pisma, kolorach i odstępach (z liczonym kontrastem).
 - `references/komponenty-i-warianty.md` — sięgnij, gdy element się powtarza albo klient chce bibliotekę; pułapka usuwania wzorców.

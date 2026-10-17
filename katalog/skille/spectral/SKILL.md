@@ -1,6 +1,6 @@
 ---
 name: spectral
-description: "Sprawdza opisy API OpenAPI, AsyncAPI i Arazzo oraz dowolne pliki JSON i YAML według zestawów reguł (Stoplight Spectral 6.17): wbudowane spectral:oas i spectral:asyncapi, własne reguły firmowe w YAML i JS (nazewnictwo operationId, wersjonowanie ścieżek, opisy błędów), raporty stylish, text, json, junit, sarif, github-actions, html, bramka --fail-severity. Używaj zawsze, gdy pada „spectral”, „lint OpenAPI”, „sprawdź specyfikację API”, „reguły stylu API”, „opis API przed publikacją”, „OpenAPI w CI”, „AsyncAPI lint”."
+description: "Sprawdza opisy API OpenAPI, AsyncAPI i Arazzo oraz dowolne pliki JSON i YAML według zestawów reguł (Stoplight Spectral 6.17): wbudowane spectral:oas i spectral:asyncapi, własne reguły firmowe w YAML i JS (nazewnictwo operationId, wersjonowanie ścieżek, opisy błędów), raporty stylish, text, json, junit, sarif, github-actions, html, kontrola --fail-severity. Używaj zawsze, gdy pada „spectral”, „lint OpenAPI”, „sprawdź specyfikację API”, „reguły stylu API”, „opis API przed publikacją”, „OpenAPI w CI”, „AsyncAPI lint”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/spectral); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -61,7 +61,7 @@ spectral lint -q -f text api.yaml && echo "kod=0"
 
 Same ostrzeżenia nie zmieniają kodu wyjścia przy domyślnym `--fail-severity error`.
 
-### Wszystkie reguły i bramka na ostrzeżeniach
+### Wszystkie reguły i kontrola na ostrzeżeniach
 
 ```bash przepis
 printf 'openapi: 3.0.3\ninfo: {title: A, version: "1"}\npaths:\n  /a:\n    get:\n      responses: {"200": {description: OK}}\n' > api.yaml
@@ -76,7 +76,7 @@ spectral lint -q -r wszystkie.yaml -F warn api.yaml > /dev/null || echo "warn ko
 ```
 
 `all` dokłada reguły opcjonalne (`openapi-tags`, `info-license`, `license-url`) — używaj go w audycie
-przed publikacją, `recommended` w codziennej pracy. `-F warn` robi z ostrzeżeń bramkę.
+przed publikacją, `recommended` w codziennej pracy. `-F warn` robi z ostrzeżeń kontrolę.
 
 ### Reguły firmowe z funkcją JS
 
@@ -119,7 +119,7 @@ W JSON pole `severity` to liczba: 0 error, 1 warn, 2 info, 3 hint. Kilka raport�
 
 ## Pułapki
 
-- **Kod 2 to nie „czysto”** — to brak rulesetu albo pliku; w bramce odróżniaj go od 0 i 1.
+- **Kod 2 to nie „czysto”** — to brak rulesetu albo pliku; w kontroli odróżniaj go od 0 i 1.
 - **`.spectral.yaml` wyszukiwany jest w bieżącym katalogu**, nie obok lintowanego pliku.
 - **AsyncAPI** wymaga osobnego rulesetu `extends: spectral:asyncapi`; reguły OAS go nie sprawdzą.
 - **`$ref` do zewnętrznych URL** wymaga sieci; lokalne pliki rozwiązuje bez niej i zgłasza błędy z obu.

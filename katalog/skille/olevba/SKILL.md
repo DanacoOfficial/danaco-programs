@@ -1,6 +1,6 @@
 ---
 name: olevba
-description: "Wykrywa, wyciąga i dekoduje makra VBA w dokumentach Office (Word, Excel, PowerPoint; formaty OLE2 .doc .xls .ppt oraz OOXML .docm .xlsm .pptm) bez uruchamiania Office, z automatyczną klasyfikacją słów kluczowych: AutoExec, Suspicious, IOC, oraz dekodowaniem zaciemnienia (Hex, Base64, StrReverse, Dridex). Wynik tekstowy albo JSON do bramek automatycznych. Program olevba z pakietu oletools 0.60.2. OBOWIĄZKOWO użyj, gdy zlecenie brzmi: czy załącznik ma makra, przeanalizuj podejrzany dokument Word lub Excel, wyciągnij kod makra z pliku, zbadaj złośliwy docm lub xlsm, sprawdź załącznik od klienta przed otwarciem. Pierwszy szybki przegląd robi oleid; ocenę złośliwości mraptor; pliki RTF obsługuje rtfobj."
+description: "Wykrywa, wyciąga i dekoduje makra VBA w dokumentach Office (Word, Excel, PowerPoint; formaty OLE2 .doc .xls .ppt oraz OOXML .docm .xlsm .pptm) bez uruchamiania Office, z automatyczną klasyfikacją słów kluczowych: AutoExec, Suspicious, IOC, oraz dekodowaniem zaciemnienia (Hex, Base64, StrReverse, Dridex). Wynik tekstowy albo JSON do kontroli automatycznych. Program olevba z pakietu oletools 0.60.2. OBOWIĄZKOWO użyj, gdy zlecenie brzmi: czy załącznik ma makra, przeanalizuj podejrzany dokument Word lub Excel, wyciągnij kod makra z pliku, zbadaj złośliwy docm lub xlsm, sprawdź załącznik od klienta przed otwarciem. Pierwszy szybki przegląd robi oleid; ocenę złośliwości mraptor; pliki RTF obsługuje rtfobj."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie olevba; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -62,7 +62,7 @@ domowym.
 | `-r` | szukaj plików rekurencyjnie w podkatalogach |
 | `-a`, `--analysis` | tylko wynik analizy (tabela słów kluczowych), bez pełnego kodu |
 | `-c`, `--code` | tylko kod źródłowy makra, bez analizy |
-| `-j` | wynik jako JSON, do przetwarzania programowego i bramek CI |
+| `-j` | wynik jako JSON, do przetwarzania programowego i kontroli w CI |
 | `--decode` | automatyczne dekodowanie wykrytych technik zaciemniania (Hex, Base64, StrReverse, Dridex, VBA) |
 | `--deobf` | deobfuskacja zaciemnionych ciągów |
 | `--attr` | linie atrybutów VBA na początku kodu (metadane modułu) |
@@ -101,13 +101,13 @@ test -s wynik.json && echo json-zapisany
 # oczekiwane: json-zapisany
 ```
 
-**Bramka automatyczna na wyniku JSON**
+**Kontrola automatyczna na wyniku JSON**
 
 ```bash przepis
 truncate -s 0 pusty.xls
-olevba -j pusty.xls 2>/dev/null | python3 "$SKILL_DIR/scripts/bramka-json.py"
-echo bramka=$?
-# oczekiwane: bramka=0
+olevba -j pusty.xls 2>/dev/null | python3 "$SKILL_DIR/scripts/kontrola-json.py"
+echo kontrola=$?
+# oczekiwane: kontrola=0
 ```
 
 **Tryb tylko analiza (krótszy raport)**
@@ -178,7 +178,7 @@ uruchamia się przy interakcji z osadzonym obiektem ActiveX, bez jawnego wywoła
    sekcji `VBA MACRO`.
 3. Zaciemnione makra dekoduj opcją `--decode` albo `--deobf`. Wynik może zawierać adresy
    złośliwych serwerów: nie odwiedzaj ich.
-4. Do bramek automatycznych używaj JSON (`-j`), nie wyniku tekstowego. Pola `type` w `analysis`
+4. Do kontroli automatycznych używaj JSON (`-j`), nie wyniku tekstowego. Pola `type` w `analysis`
    (`AutoExec`, `Suspicious`, `IOC`) są stabilnym kontraktem między wersjami, format konsolowy nie.
 5. Makra `AutoExec` razem z `Suspicious` w pliku od nieznanego nadawcy oznaczają kwarantannę:
    nie otwieraj pliku w prawdziwym Office.
@@ -191,7 +191,7 @@ Szczegółowy katalog pułapek: `references/falszywe-wskazania-i-pulapki.md`.
 - `olevba -j` daje strukturę z sekcjami `MetaInformation`, `msg` (ostrzeżenia) oraz obiektem z
   listą `analysis` (pola `type`, `keyword`, `description`) i listą `macros` (pola `vba_filename`,
   `ole_stream`, `code`).
-- Skrypt `$SKILL_DIR/scripts/bramka-json.py` czyta ten JSON ze standardowego wejścia, wypisuje
+- Skrypt `$SKILL_DIR/scripts/kontrola-json.py` czyta ten JSON ze standardowego wejścia, wypisuje
   wskazania i kończy się kodem 1, gdy znajdzie którekolwiek z typów `AutoExec`, `Suspicious` lub
   `IOC`, a kodem 0, gdy nie ma żadnego.
 - Błędy (`FileNotFoundError`, `ERROR Given path ... does not exist`) są czytelne i nie oznaczają
@@ -214,7 +214,7 @@ analiza i archiwum decyzji), a dalej `mraptor` (ocena złośliwości), `msodde` 
   wynikowi.
 - [references/proces-kwarantanny-zalacznika.md](references/proces-kwarantanny-zalacznika.md): sięgnij,
   gdy badasz załącznik od klienta od początku do decyzji o dopuszczeniu.
-- [scripts/bramka-json.py](scripts/bramka-json.py): bramka automatyczna na wyniku `olevba -j`.
+- [scripts/kontrola-json.py](scripts/kontrola-json.py): kontrola automatyczna na wyniku `olevba -j`.
 
 ---
 

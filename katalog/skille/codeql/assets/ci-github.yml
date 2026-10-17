@@ -39,8 +39,8 @@ jobs:
         with:
           category: "/jezyk:${{ matrix.jezyk }}"
           upload: always
-      # Bramka serwera Danaco zamiast wyniku na karcie bezpieczenstwa: ten sam zestaw, kod wyjscia 1 przy wyniku error.
-      # - run: bramka-codeql.sh python . --blokuj error --sarif codeql.sarif
+      # Kontrola serwera Danaco zamiast wyniku na karcie bezpieczenstwa: ten sam zestaw, kod wyjscia 1 przy wyniku error.
+      # - run: kontrola-codeql.sh python . --blokuj error --sarif codeql.sarif
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
 # Skill `codeql` · danaco-id-0059 · plik `assets/ci-github.yml`

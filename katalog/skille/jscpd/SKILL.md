@@ -1,6 +1,6 @@
 ---
 name: jscpd
-description: "Wykrywa powielony kod (copy-paste) w ponad 200 językach i liczy odsetek duplikacji (jscpd 5.4.0, silnik w Rust): klony dokładne, przemianowane (--ignore-identifiers), zbliżone funkcje JS i TS (--similarity), klony między JS a TS (--cross-formats js-ts); raporty konsola, JSON, HTML, SARIF, Markdown; bramki CI --threshold, --exit-code i linia bazowa nowych klonów. Używaj zawsze, gdy pada „znajdź skopiowany kod”, „ile jest duplikacji”, „czy ktoś skopiował ten moduł i pozmieniał nazwy”, „bramka duplikacji w CI”, „nie wpuszczaj nowych klonów względem main”, przed refaktoryzacją i wydzielaniem wspólnej funkcji."
+description: "Wykrywa powielony kod (copy-paste) w ponad 200 językach i liczy odsetek duplikacji (jscpd 5.4.0, silnik w Rust): klony dokładne, przemianowane (--ignore-identifiers), zbliżone funkcje JS i TS (--similarity), klony między JS a TS (--cross-formats js-ts); raporty konsola, JSON, HTML, SARIF, Markdown; kontrole w CI --threshold, --exit-code i linia bazowa nowych klonów. Używaj zawsze, gdy pada „znajdź skopiowany kod”, „ile jest duplikacji”, „czy ktoś skopiował ten moduł i pozmieniał nazwy”, „kontrola duplikacji w CI”, „nie wpuszczaj nowych klonów względem main”, przed refaktoryzacją i wydzielaniem wspólnej funkcji."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -21,7 +21,7 @@ jest”, a nie „co jest nieużywane” ani „kto kogo importuje”.
 
 | Zadanie | Wybór |
 |---|---|
-| skopiowane bloki kodu, odsetek duplikacji, bramka „nie więcej niż X%” | `jscpd` |
+| skopiowane bloki kodu, odsetek duplikacji, kontrola „nie więcej niż X%” | `jscpd` |
 | nieużywane pliki, eksporty i zależności `package.json` w JS i TS | `knip` |
 | reguły architektury: kto może importować co, cykle jako błąd CI | `depcruise` |
 | szybki graf importów i lista cykli bez konfiguracji | `madge` |
@@ -104,7 +104,7 @@ jscpd mix --min-tokens 10 --cross-formats js-ts --no-colors | grep -E '^Found'
 `--similarity` porównuje drzewa składni funkcji JS i TS (kosztowniejsze niż zwykły skan). Bez
 `--cross-formats js-ts` plik `.js` i `.ts` nigdy nie są ze sobą porównywane.
 
-### Przepis 4: bramka procentowa
+### Przepis 4: kontrola procentowa
 
 ```bash przepis
 mkdir -p src
@@ -159,7 +159,7 @@ SARIF wczytuje GitHub Code Scanning (`--sarif-error-tokens 100` podnosi duże kl
 | w wyjściu sekwencje `^[[90m` | kolory ANSI w konsoli | `--no-colors` albo `-r json -o katalog` |
 | za mało plików w raporcie | respektowany `.gitignore`, limit 1 MB | `--no-gitignore`, `--max-size 2mb` |
 | duplikacja zawyżona | skanowane `node_modules`, `dist`, kod generowany | `-i "**/node_modules/**,**/dist/**"`, `-f` |
-| bramka CI przechodzi mimo klonów | brak `--threshold`, `--exit-code` | dodaj jedną z tych opcji |
+| kontrola w CI przechodzi mimo klonów | brak `--threshold`, `--exit-code` | dodaj jedną z tych opcji |
 | `--fail-on-new-clones` bez skutku | brak `--baseline` albo `--baseline-from-ref` | najpierw `--update-baseline` |
 | `-r silent` nadal wypisuje wiersz podsumowania | tak działa reporter `silent` | przekieruj wyjście do `/dev/null` |
 | `--semantic` pobiera 548 MB | model osadzeń ściągany z sieci | nie używaj w CI; do klonów wystarczą Type-1–3 |

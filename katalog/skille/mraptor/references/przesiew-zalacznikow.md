@@ -3,7 +3,7 @@ skill: mraptor
 danaco-id: danaco-id-0074
 program: mraptor
 plik: references/przesiew-zalacznikow.md
-temat: "Przesiew wielu załączników Office: bezpieczne postępowanie z plikami, kolejność narzędzi, bramka w skrypcie, raport"
+temat: "Przesiew wielu załączników Office: bezpieczne postępowanie z plikami, kolejność narzędzi, kontrola w skrypcie, raport"
 ---
 
 # Przesiew załączników Office
@@ -11,7 +11,7 @@ temat: "Przesiew wielu załączników Office: bezpieczne postępowanie z plikami
 ## Kiedy czytać ten plik
 
 Czytaj go, gdy do sprawdzenia jest więcej niż jeden dokument (katalog załączników, skrzynka, paczka
-od klienta), gdy trzeba zbudować bramkę, która przepuszcza lub zatrzymuje pliki, albo gdy po kodzie 20
+od klienta), gdy trzeba zbudować kontrolę, która przepuszcza lub zatrzymuje pliki, albo gdy po kodzie 20
 trzeba zdecydować, co dalej z plikiem. Opis kodów i flag jest w `references/kody-wyjscia-i-heurystyka.md`,
 a przepisy jednego pliku w `SKILL.md`.
 
@@ -58,7 +58,7 @@ Wzorzec musi być w apostrofach. Gdy chcesz dostać wiersz werdyktu na plik i je
 całości, użyj skryptu z paczki:
 
 ```bash
-sh "$SKILL_DIR/scripts/bramka-makr.sh" zalaczniki/*
+sh "$SKILL_DIR/scripts/kontrola-makr.sh" zalaczniki/*
 ```
 
 Skrypt drukuje wiersz `plik: WERDYKT` i kończy się kodem 20, gdy którykolwiek plik jest podejrzany,

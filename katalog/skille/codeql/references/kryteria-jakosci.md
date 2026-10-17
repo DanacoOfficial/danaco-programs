@@ -15,7 +15,7 @@ Kiedy czytać ten plik: przed oddaniem raportu z audytu i przy ocenie cudzej ana
 | Miara | Dobrze | Słabo |
 |---|---|---|
 | baza zawiera kod | `Successfully created database`, pliki wymienione w dzienniku, `print-baseline` niepusty | zero plików, kod kompilowany bez `--command` |
-| zestaw | `security-extended` dla audytu, `code-scanning` dla bramki CI | `security-and-quality` jako bramka bezpieczeństwa |
+| zestaw | `security-extended` dla audytu, `code-scanning` dla kontroli w CI | `security-and-quality` jako kontrola bezpieczeństwa |
 | model zagrożeń | dobrany do typu aplikacji (CLI: `all`) | domyślny dla skryptu wiersza poleceń |
 | każdy alert | oceniony: prawdziwy / fałszywy z uzasadnieniem w jednej linii | surowa lista |
 | precyzja na próbce z adnotacjami | ≥ 0,9 po wyłączeniu zmierzonego szumu (próbka: 0,79 → 1,00 po jednym zapytaniu) | wyłączanie zapytań bez pomiaru |

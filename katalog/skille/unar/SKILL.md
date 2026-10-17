@@ -44,7 +44,7 @@ samego pakietu listuje bez rozpakowania. Opcje mają postać z jednym myślnikie
 - **Autodetekcja kodowania myli się** dla ZIP z Windows (CP852): bez `-e` nazwy są błędne; sprawdź
   `lsar -e CP852 archiwum`, potem rozpakuj z tym samym `-e`.
 - **Format jest rozpoznawany po treści, nie po rozszerzeniu** — `Couldn't recognize the archive format`,
-  kod 1; `lsar` jest tanią bramką przed przetwarzaniem.
+  kod 1; `lsar` jest tanią kontrolą przed przetwarzaniem.
 - Hasło w `-p` widać w liście procesów; archiwa klienta rozpakowuj do pustego katalogu w `$TMPDIR`.
 
 ## Przepisy

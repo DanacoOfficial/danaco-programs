@@ -1,6 +1,6 @@
 ---
 name: pre-commit
-description: "Menedżer haków git z pliku .pre-commit-config.yaml (framework pre-commit): formatery i lintery przed commitem, przy komunikacie commitu albo przed push, każdy hak we własnym środowisku instalowanym z repozytorium haków (wersja przypięta w rev, cache konta) albo z narzędziami serwera (language: system, pygrep); przebieg na całym repozytorium (run --all-files), pomijanie haków (SKIP), aktualizacja wersji (autoupdate). Używaj zawsze, gdy projekt ma .pre-commit-config.yaml, gdy pada „uruchom pre-commit”, „zaktualizuj haki pre-commit”, „dlaczego hak pre-commit nie działa”, także w repozytoriach klientów z ekosystemu Pythona. Nowe projekty Danaco dostają lefthook, zadania ręczne just, bramkę testów bramka."
+description: "Menedżer haków git z pliku .pre-commit-config.yaml (framework pre-commit): formatery i lintery przed commitem, przy komunikacie commitu albo przed push, każdy hak we własnym środowisku instalowanym z repozytorium haków (wersja przypięta w rev, cache konta) albo z narzędziami serwera (language: system, pygrep); przebieg na całym repozytorium (run --all-files), pomijanie haków (SKIP), aktualizacja wersji (autoupdate). Używaj zawsze, gdy projekt ma .pre-commit-config.yaml, gdy pada „uruchom pre-commit”, „zaktualizuj haki pre-commit”, „dlaczego hak pre-commit nie działa”, także w repozytoriach klientów z ekosystemu Pythona. Nowe projekty Danaco dostają lefthook, zadania ręczne just, kontrolę testów danaco-quality-check."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/pre-commit); haki z repozytoriów wymagają sieci przy pierwszej instalacji, language: system działa offline; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -28,7 +28,7 @@ wszystkich. Haki `repo: local` z `language: system` używają poleceń z `PATH` 
 | tożsamość gita | `git -c user.name=… -c user.email=…` (`~/.gitconfig` nie powstanie) |
 
 Kiedy co innego: nowy projekt Danaco — `lefthook` (wzorzec w `zasoby/wzorce`, bez instalowania
-środowisk); zadania uruchamiane ręcznie — `just`; testy i pełna kontrola przed scaleniem — `bramka`.
+środowisk); zadania uruchamiane ręcznie — `just`; testy i pełna kontrola przed scaleniem — `danaco-quality-check`.
 
 ## Przepisy
 

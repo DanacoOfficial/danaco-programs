@@ -62,7 +62,7 @@ c2patool PLIK trust --trust_anchors ca-cert.pem      # odczyt z kotwicą zaufani
 
 1. **Trzy stany weryfikacji.** `Invalid` — podpis albo skrót danych się nie zgadza; `Valid` —
    kryptograficznie poprawny, wystawca nieznany (`signingCredential.untrusted`); `Trusted` — łańcuch
-   do zaufanej kotwicy. Bramka publikacji wymaga `Trusted`, nie samego `Valid`.
+   do zaufanej kotwicy. Kontrola publikacji wymaga `Trusted`, nie samego `Valid`.
 2. **Podpisuj ostatni plik łańcucha.** Każdy enkoder (`magick`, `vips`, `cwebp`, `ffmpeg`) usuwa
    manifest całkowicie (`Error: No claim found`), a zmiana samych metadanych **unieważnia** go:
    sprawdzone 2026-10-10 — `exiftool -Comment=x` na podpisanym JPEG i PNG dał `Invalid`

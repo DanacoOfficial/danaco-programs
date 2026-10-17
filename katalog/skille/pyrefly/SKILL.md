@@ -1,6 +1,6 @@
 ---
 name: pyrefly
-description: "Sprawdza typy Pythona bardzo szybko (Pyrefly 1.3.1 od Meta, silnik w Rust, wielowątkowy): całe duże repozytorium w ułamku sekundy, linia bazowa znanych błędów (--baseline), wyciszanie hurtem (suppress), sprawdzanie fragmentu kodu (snippet), raport JSON, SARIF, JUnit, migracja konfiguracji z mypy i pyright (init), serwer LSP. Używaj zawsze, gdy pada „sprawdź typy dużego repozytorium”, „mypy jest za wolne”, „wprowadź kontrolę typów do starego kodu bez ściany błędów”, „pyrefly”, także jako szybkiej bramki typów w pętli pracy agenta."
+description: "Sprawdza typy Pythona bardzo szybko (Pyrefly 1.3.1 od Meta, silnik w Rust, wielowątkowy): całe duże repozytorium w ułamku sekundy, linia bazowa znanych błędów (--baseline), wyciszanie hurtem (suppress), sprawdzanie fragmentu kodu (snippet), raport JSON, SARIF, JUnit, migracja konfiguracji z mypy i pyright (init), serwer LSP. Używaj zawsze, gdy pada „sprawdź typy dużego repozytorium”, „mypy jest za wolne”, „wprowadź kontrolę typów do starego kodu bez ściany błędów”, „pyrefly”, także jako szybkiej kontroli typów w pętli pracy agenta."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -22,7 +22,7 @@ i nie zgłasza błędów argumentów ani przypisań** — zielony wynik nic wted
 
 | Zadanie | Wybór |
 |---|---|
-| typy dużego repozytorium, szybka bramka w pętli agenta | `pyrefly check --preset default` |
+| typy dużego repozytorium, szybka kontrola w pętli agenta | `pyrefly check --preset default` |
 | projekt z dojrzałą konfiguracją mypy, wtyczki (Django, pydantic) | `mypy` |
 | najsurowsze reguły i podpowiedzi w edytorze | `basedpyright` |
 | styl, nieużywane importy | `ruff` |

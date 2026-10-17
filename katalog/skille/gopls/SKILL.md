@@ -31,7 +31,7 @@ module do kilku sekund na dużym), więc przy serii zapytań lepszy jest długo 
 | Zadanie | Program |
 |---|---|
 | definicje, odwołania, implementacje, zmiana nazwy z typami | **gopls** |
-| bramka z kodem wyjścia | `go vet`, `go build` (`gopls check` zwraca 0 przy błędach) |
+| kontrola z kodem wyjścia | `go vet`, `go build` (`gopls check` zwraca 0 przy błędach) |
 | samo formatowanie i importy biblioteki standardowej w potoku | `gofmt`, `goimports` |
 | martwy kod całego programu | `deadcode` |
 | wyszukiwanie tekstu, wzorce składni w wielu językach | `rg`, `ast-grep` |
@@ -108,7 +108,7 @@ gopls imports -d b.go | grep '^+import'
 # oczekiwane: +import "strings"
 ```
 
-`gopls check` służy do podglądu, nie do bramki. `gopls imports` zna `go.mod`, więc przy pakietach
+`gopls check` służy do podglądu, nie do kontroli. `gopls imports` zna `go.mod`, więc przy pakietach
 zewnętrznych wybiera właściwy moduł tam, gdzie `goimports` zgaduje ze wspólnej pamięci.
 
 ## Pułapki

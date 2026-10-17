@@ -36,7 +36,7 @@ numery telefonów z dywizami, daty ISO, znaczniki HTML i kod w `…` zostają be
 3. **Nigdy na danych.** Na JSON, CSV i YAML program zamienia też cudzysłowy składni (`{"a": 1}` →
    `{„a”: 1}`) i psuje plik. Przetwarzaj tylko wartości tekstowe albo wyłącz reguły `--bez`.
 4. **Przegląd przed zapisem:** `--pokaz` zastępuje twarde spacje znakiem `°`, `--sprawdz` wypisuje
-   uwagi pogrupowane według reguł i kończy się kodem 1, gdy są uwagi — nadaje się do bramki w CI.
+   uwagi pogrupowane według reguł i kończy się kodem 1, gdy są uwagi — nadaje się do kontroli w CI.
 
 ## Przepisy
 
@@ -49,7 +49,7 @@ typografia-pl --tekst 'Kup "Aroma 3000" - 10-20% taniej... Dostawa w 2 dni, ok. 
 # oczekiwane: sp.°z°o.o.°– 2 maja
 ```
 
-Lista uwag jako bramka (kod 1) i tekst już poprawny (kod 0):
+Lista uwag jako kontrola (kod 1) i tekst już poprawny (kod 0):
 
 ```bash przepis
 printf 'Kawa "Arabica" - 10-20 zł\n' > tekst.txt

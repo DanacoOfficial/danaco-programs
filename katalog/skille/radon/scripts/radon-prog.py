@@ -3,7 +3,7 @@
 # danaco-id: danaco-id-0844
 # program: radon
 # plik: scripts/radon-prog.py
-"""Bramka złożoności: czyta wynik `radon cc -j` i zgłasza bloki powyżej progu.
+"""Kontrola złożoności: czyta wynik `radon cc -j` i zgłasza bloki powyżej progu.
 
 Użycie: radon-prog.py WYNIK.json PROG
 Kod wyjścia: 0 brak przekroczeń, 1 są bloki powyżej progu, 2 plik z błędem analizy albo złe wywołanie.

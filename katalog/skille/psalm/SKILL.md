@@ -83,7 +83,7 @@ psalm --no-cache --threads=1 --output-format=compact 2>/dev/null | grep -o 'Poss
 ```
 
 `--set-baseline` zapisuje obecne błędy i dopisuje `errorBaseline="baseline.xml"` do `psalm.xml`.
-Po naprawach `--update-baseline` usuwa nieaktualne wpisy. Baseline w repozytorium to bramka „nie
+Po naprawach `--update-baseline` usuwa nieaktualne wpisy. Baseline w repozytorium to kontrola „nie
 pogarszaj”.
 
 ### Brak autoloadera i miara typowania

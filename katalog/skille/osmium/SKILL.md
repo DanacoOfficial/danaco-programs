@@ -229,7 +229,7 @@ osmium tags-filter ... w/TAG        zmniejsz dane
 osmium extract -b ...               opcjonalnie zmniejsz obszar
   osmium export -f geojson --geometry-types=polygon   potem tippecanoe
   planetiler generate-custom ...                      wprost z PBF
-pmtiles verify kafelki.pmtiles      bramka jakości
+pmtiles verify kafelki.pmtiles      kontrola jakości
 ```
 
 Gałąź `osmium export` i `tippecanoe` oraz gałąź `planetiler` wprost z PBF to alternatywy, nie kolejne kroki:
@@ -277,7 +277,7 @@ pojedynczej warstwy z GeoJSON.
 
 1. Filtr tagów (`w/highway` albo `w/building`), potem eksport GeoJSON z `--geometry-types`.
 2. Kafelki: `tippecanoe` z GeoJSON albo `planetiler` z PBF.
-3. Bramka: `pmtiles verify`.
+3. Kontrola: `pmtiles verify`.
 
 ### Scenariusz D: plik odrzucany przez planetiler
 

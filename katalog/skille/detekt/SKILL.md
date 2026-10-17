@@ -1,6 +1,6 @@
 ---
 name: detekt
-description: "Analizuje statycznie kod Kotlin (detekt 1.23.8): zapachy kodu, złożoność, zagnieżdżenie, magiczne liczby, połykane wyjątki, puste bloki, nazwy; raporty txt, md, html, xml i SARIF w jednym przebiegu, plik bazowy dla starego długu, bramka --max-issues, własny detekt.yml. Używaj zawsze, gdy pada „detekt”, „przegląd kodu Kotlin”, „audyt jakości Kotlina albo Androida”, „złożoność funkcji Kotlin”, „raport SARIF dla Kotlina”, „code smells w Kotlinie”, „bramka jakości dla projektu Kotlin”, także bez projektu Gradle — wystarczą same pliki .kt."
+description: "Analizuje statycznie kod Kotlin (detekt 1.23.8): zapachy kodu, złożoność, zagnieżdżenie, magiczne liczby, połykane wyjątki, puste bloki, nazwy; raporty txt, md, html, xml i SARIF w jednym przebiegu, plik bazowy dla starego długu, kontrola --max-issues, własny detekt.yml. Używaj zawsze, gdy pada „detekt”, „przegląd kodu Kotlin”, „audyt jakości Kotlina albo Androida”, „złożoność funkcji Kotlin”, „raport SARIF dla Kotlina”, „code smells w Kotlinie”, „kontrola jakości dla projektu Kotlin”, także bez projektu Gradle — wystarczą same pliki .kt."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/detekt); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -89,7 +89,7 @@ Bez `--build-upon-default-config` krótki `detekt.yml` zastępuje cały zestaw d
 pozostałe reguły — zawsze dodawaj tę opcję, gdy nadpisujesz kilka progów. Pełny plik z wszystkimi
 regułami do edycji: `detekt --generate-config`.
 
-### Bramka „nie gorzej niż dziś” i SARIF
+### Kontrola „nie gorzej niż dziś” i SARIF
 
 ```bash przepis
 mkdir src

@@ -1,6 +1,6 @@
 ---
 name: cspell
-description: "cspell 10.3 sprawdza pisownię w plikach projektu po polsku i angielsku naraz, ze słownikiem pl_PL z odmianą (SGJP); bez własnej konfiguracji nakładka używa gotowego pliku cspell-pl. Dobrze nadaje się do Markdown, MDX, Astro, TSX, HTML, kodu i komentarzy, bo pozwala dopisać własny słownik terminów. Sięgaj po ten skill, gdy zlecenie brzmi: sprawdź literówki w tekstach strony przed publikacją, korekta pisowni w plikach MDX, Astro, TSX i Markdown, bramka pisowni w CI, dopisz nazwy własne do słownika, dlaczego polskie słowa są zgłaszane jako błędy. Gramatykę i interpunkcję po polsku sprawdza languagetool, a pojedyncze słowa w potoku hunspell."
+description: "cspell 10.3 sprawdza pisownię w plikach projektu po polsku i angielsku naraz, ze słownikiem pl_PL z odmianą (SGJP); bez własnej konfiguracji nakładka używa gotowego pliku cspell-pl. Dobrze nadaje się do Markdown, MDX, Astro, TSX, HTML, kodu i komentarzy, bo pozwala dopisać własny słownik terminów. Sięgaj po ten skill, gdy zlecenie brzmi: sprawdź literówki w tekstach strony przed publikacją, korekta pisowni w plikach MDX, Astro, TSX i Markdown, kontrola pisowni w CI, dopisz nazwy własne do słownika, dlaczego polskie słowa są zgłaszane jako błędy. Gramatykę i interpunkcję po polsku sprawdza languagetool, a pojedyncze słowa w potoku hunspell."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie cspell (alias cspell-esm bez nakładki); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -23,7 +23,7 @@ Użyj `cspell`, gdy:
 
 - teksty strony wymagają korekty pisowni przed publikacją;
 - w plikach MDX, Astro, TSX, HTML lub Markdown mogą być literówki;
-- potrzebna jest bramka pisowni w CI (kod wyjścia różny od zera przy nieznanym słowie);
+- potrzebna jest kontrola pisowni w CI (kod wyjścia różny od zera przy nieznanym słowie);
 - trzeba dopisać nazwy własne i terminy firmowe do słownika projektu;
 - polskie słowa są zgłaszane jako błędy i trzeba ustalić dlaczego.
 
@@ -144,7 +144,7 @@ bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 
-Skrypt kończy się kodem 1, gdy są zgłoszenia, więc nadaje się jako bramka w CI.
+Skrypt kończy się kodem 1, gdy są zgłoszenia, więc nadaje się jako kontrola w CI.
 
 **Przepis 5. Własna konfiguracja z importem i słowami**
 
@@ -294,7 +294,7 @@ python3 -c "import json; d=json.load(open('projekt/cspell.json', encoding='utf-8
 
 Plik ma wersję konfiguracji 0.2, listę dwóch słów i bezwzględny import polskiej konfiguracji.
 
-**Przepis 19. Projekt z poprawioną konfiguracją przechodzi bramkę**
+**Przepis 19. Projekt z poprawioną konfiguracją przechodzi kontrolę**
 
 ```bash przepis
 mkdir projekt
@@ -305,7 +305,7 @@ printf '%s\n' 'Danaco przygotowuje ekspres do kawy dla klienta.' > projekt/t.md
 # oczekiwane: kod=0
 ```
 
-Poprawny polski tekst z nazwą własną z `words` przechodzi bramkę bez zgłoszeń.
+Poprawny polski tekst z nazwą własną z `words` przechodzi kontrolę bez zgłoszeń.
 
 ## 8. Najczęstsze pułapki
 
@@ -340,7 +340,7 @@ Poprawny polski tekst z nazwą własną z `words` przechodzi bramkę bez zgłosz
 2. Lista `words` zawiera tylko słowa poprawne, bez literówek, dopisane po sprawdzeniu u klienta lub w źródle.
 3. Każdy wpis ma uzasadnienie w historii zmian (nazwa marki, produkt, termin branżowy).
 4. Import polskiej konfiguracji zawsze bezwzględny (przepis 5).
-5. Po dopisaniu słów uruchom bramkę ponownie i sprawdź, że liczba zgłoszeń spadła tylko o dopisane słowa.
+5. Po dopisaniu słów uruchom kontrolę ponownie i sprawdź, że liczba zgłoszeń spadła tylko o dopisane słowa.
 6. Raz na jakiś czas przejrzyj `words`: usuń słowa, które przestały występować w tekstach.
 
 ### 8.3. Miejsce w łańcuchu redakcji tekstu
@@ -359,12 +359,12 @@ Kolejność ma znaczenie, ponieważ poprawki pisowni zmieniają tekst, a typogra
 |---|---|
 | „sprawdź pisownię strony” | `bash scripts/zlicz-bledy.sh "src/**/*.{md,mdx,astro,tsx,html}"` |
 | „dopisz nazwy do słownika” | `bash scripts/konfiguracja-projektu.sh . Nazwa1 Nazwa2` |
-| „bramka w CI” | `cspell lint --no-progress "WZORZEC"`; kod różny od zera blokuje scalenie |
+| „kontrola w CI” | `cspell lint --no-progress "WZORZEC"`; kod różny od zera blokuje scalenie |
 | „jak to się pisze” | `cspell suggestions słowo` |
 | „czy słowo jest w słowniku” | `cspell trace słowo` |
 | „tekst bez ogonków” | napraw kodowanie, potem ponownie `cspell lint` |
 
-### 8.5. Bramka w CI
+### 8.5. Kontrola w CI
 
 Przykład kroku, który blokuje scalenie zmian przy nieznanych słowach (ilustracja, nie przepis uruchamiany):
 
@@ -374,12 +374,12 @@ cspell lint --no-progress "src/**/*.{md,mdx,astro,tsx,html}"
 ```
 
 Z `set -e` kod 1 z `cspell` przerywa skrypt. Jeśli ma powstać raport, użyj skryptu `zlicz-bledy.sh`: zapisuje liczbę zgłoszeń i
-unikalne słowa, a kod wyjścia 1 pozostawia do obsłużenia przez CI. Zasady bramki:
+unikalne słowa, a kod wyjścia 1 pozostawia do obsłużenia przez CI. Zasady kontroli:
 
-- bramka działa na tych samych wzorcach plików, co korekta ręczna, żeby wyniki były porównywalne;
-- bramka korzysta z `cspell.json` z repozytorium, więc dopisanie słowa do `words` jest zmianą widoczną w przeglądzie;
-- nie wyłączaj sprawdzania pisowni dla całych katalogów tylko po to, żeby bramka przeszła;
-- wyniki bramki zapisuj w logu CI razem z listą unikalnych słów.
+- kontrola działa na tych samych wzorcach plików, co korekta ręczna, żeby wyniki były porównywalne;
+- kontrola korzysta z `cspell.json` z repozytorium, więc dopisanie słowa do `words` jest zmianą widoczną w przeglądzie;
+- nie wyłączaj sprawdzania pisowni dla całych katalogów tylko po to, żeby kontrola przeszła;
+- wyniki kontroli zapisuj w logu CI razem z listą unikalnych słów.
 
 ### 8.6. Co zapisać w raporcie z korekty
 
@@ -447,7 +447,7 @@ CSpell bez nakładki, z samymi słownikami angielskimi. Do projektów z własną
 
 - `references/konfiguracja-i-slowniki.md` — sięgnij przy własnym `cspell.json`, słowach własnych, trace i suggestions, zgubionych ogonkach i aliasie `cspell-esm`.
 - `scripts/konfiguracja-projektu.sh` — zapisuje `cspell.json` z importem polskiej konfiguracji i słowami własnymi.
-- `scripts/zlicz-bledy.sh` — liczy zgłoszenia i wypisuje unikalne nieznane słowa; użyj jako bramki w CI.
+- `scripts/zlicz-bledy.sh` — liczy zgłoszenia i wypisuje unikalne nieznane słowa; użyj jako kontroli w CI.
 
 ---
 

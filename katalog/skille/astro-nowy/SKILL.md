@@ -41,7 +41,7 @@ Szkielet projektu:
 
 1. **Ustaw `site` w `astro.config.mjs` od razu.** Mapa witryny i adresy kanoniczne biorą z niego
    domenę; przykład `https://example.com` trafi inaczej do `sitemap-index.xml`.
-2. **Bramką jest `npx astro build` z kodem 0.** Wpis niezgodny ze schematem kolekcji przerywa budowę
+2. **Kontrolą jest `npx astro build` z kodem 0.** Wpis niezgodny ze schematem kolekcji przerywa budowę
    błędem `InvalidContentEntryDataError` z nazwą pola, więc schemat pilnuje treści za ciebie.
 3. **Podgląd tylko w tle z zatrzymaniem:** `npx astro dev --background --port N`, potem
    `npx astro dev stop`. Zwykłe `astro dev` blokuje sesję.

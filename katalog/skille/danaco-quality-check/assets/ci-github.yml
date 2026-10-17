@@ -1,0 +1,31 @@
+# skill: danaco-quality-check
+# danaco-id: danaco-id-0643
+# program: danaco-quality-check
+# plik: assets/ci-github.yml
+name: danaco-quality-check
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Kontrola przed scaleniem
+        if: github.event_name == 'pull_request'
+        run: danaco-quality-check --przed-scaleniem --json > kontrola.json
+      - name: Kontrola pełna
+        if: github.event_name == 'push'
+        run: danaco-quality-check --pelna --json > kontrola.json
+      - name: Wynik kontroli
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: danaco-quality-check
+          path: kontrola.json
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/ci-github.yml`

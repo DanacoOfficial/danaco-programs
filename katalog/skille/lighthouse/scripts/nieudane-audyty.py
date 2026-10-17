@@ -5,7 +5,7 @@
 # plik: scripts/nieudane-audyty.py
 """Czyta raport JSON Lighthouse i wypisuje dla każdej kategorii wynik oraz identyfikatory audytów
 z wagą, które nie dostały pełnej oceny (posortowane). Z --prog P kończy się kodem 1, gdy któraś
-kategoria ma wynik poniżej P (bramka jakości; sam Lighthouse zwraca 0 przy każdym wyniku).
+kategoria ma wynik poniżej P (kontrola jakości; sam Lighthouse zwraca 0 przy każdym wyniku).
 Użycie: nieudane-audyty.py RAPORT.json [--prog 0.9]"""
 import argparse
 import json

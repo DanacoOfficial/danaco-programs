@@ -49,11 +49,11 @@ metoda dotyczy dowolnych wariantów):
 | `wariant C (blok usunięty z kolekcji)` | 12 | 4 | 2,53 | 1352 px | 0,92 | 1 |
 
 Wnioski z liczb: wariant 3 odpada (tytuły planów 2,53:1, przyciski 3,76:1: kontrast poniżej progu);
-warianty 1 i 2 przechodzą bramkę; o wyborze decyduje wzrok i koncepcja (wariant 2 jest dłuższy na
+warianty 1 i 2 przechodzą kontrolę; o wyborze decyduje wzrok i koncepcja (wariant 2 jest dłuższy na
 telefonie o 790 px, ale daje pełną listę funkcji; wariant 1 jest zwarty). Zrzuty:
 `porownanie/wariant-N/wariant-375.png` i `wariant-1280.png` — obejrzyj je Read.
 
-## Progi bramki (przed oceną wzrokiem)
+## Progi kontroli (przed oceną wzrokiem)
 
 | Miara | Odpada | Cel |
 |---|---|---|

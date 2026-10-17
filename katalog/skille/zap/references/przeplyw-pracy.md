@@ -33,7 +33,7 @@ Raport bez skanu potwierdzającego mówi tylko, co było źle, a nie, że jest d
 
 ```bash
 python3 "$SKILL_DIR/scripts/aplikacja-podatna.py" port.txt &        # cel na 127.0.0.1, port w port.txt
-"$SKILL_DIR/scripts/bramka-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "http://127.0.0.1:$(cat port.txt)" wyniki
+"$SKILL_DIR/scripts/kontrola-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "http://127.0.0.1:$(cat port.txt)" wyniki
 python3 "$SKILL_DIR/scripts/alerty.py" wyniki/zap-raport.json --szczegoly
 ```
 

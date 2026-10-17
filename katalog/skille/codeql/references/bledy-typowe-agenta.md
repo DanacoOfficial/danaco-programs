@@ -29,7 +29,7 @@ Kiedy czytać ten plik: przed uruchomieniem analizy i przed napisaniem wniosków
 | 15 | Zabicie analizy `pkill codeql` | trafia w cudze procesy | zapisany PID i `kill PID` |
 | 16 | Wniosek „bezpieczne” z pustego wyniku | zbyt mocny | „zapytania zestawu nie znalazły przepływu”; wymień ślepe punkty |
 | 17 | Powtarzanie zadania semgrepa w CodeQL | strata czasu | tryb PR i wzorce: `semgrep` |
-| 18 | `security-and-quality` jako bramka | szum blokuje zespół | `code-scanning` albo `security-extended` z filtrem |
+| 18 | `security-and-quality` jako kontrola | szum blokuje zespół | `code-scanning` albo `security-extended` z filtrem |
 
 ## Przykład: złe → dobre
 

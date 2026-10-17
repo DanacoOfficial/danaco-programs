@@ -38,7 +38,7 @@ pwmigrate [-c .pwmigrate] BAZA POLECENIE [argumenty]
 | `initial MODUL` | pierwsza migracja dla pustej bazy |
 | `create NAZWA` | pusty szkielet (`down` zakomentowany — napisz go sam) |
 | `up` / `down` | zastosuj oczekujące / cofnij **ostatnią** |
-| `status` | `[x]` zastosowane z datą, `[ ]` oczekujące; kod 1, gdy coś czeka (bramka w CI) |
+| `status` | `[x]` zastosowane z datą, `[ ]` oczekujące; kod 1, gdy coś czeka (kontrola w CI) |
 | `fake` | oznacz oczekujące jako zastosowane bez wykonania |
 
 `BAZA` to istniejący plik SQLite, URL (`sqlite:///nowa.db`, `postgres:///app`) albo kropkowana ścieżka
@@ -130,7 +130,7 @@ pwmigrate s.db status || echo "oryginał bez zmian, kod=$?"
 | `assets/migracja-z-bledem.py` | wzór ręcznej migracji z `up` i `down`; pokazuje wycofanie całości przy błędzie |
 | `references/operacje-migratora.md` | wszystkie operacje migratora, migracje danych, ograniczenia `down` i `alter_column_type` na SQLite |
 | `scripts/proba-migracji.sh` | cykl up-down-up na tymczasowej kopii bazy z porównaniem liczby wierszy |
-| `references/istniejaca-baza.md` | gdy projekt przejmuje bazę z danymi: migracja początkowa i `fake`, skutki `up` i `down`, indeks na kluczu obcym, bramka w CI |
+| `references/istniejaca-baza.md` | gdy projekt przejmuje bazę z danymi: migracja początkowa i `fake`, skutki `up` i `down`, indeks na kluczu obcym, kontrola w CI |
 | `scripts/punkt-startowy.sh` | gdy trzeba jednym poleceniem wprowadzić pwmigrate do istniejącej bazy SQLite (modele, `initial`, `fake`, status, `diff`) |
 
 ### Punkt startowy w istniejącej bazie

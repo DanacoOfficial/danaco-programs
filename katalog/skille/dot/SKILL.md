@@ -89,7 +89,7 @@ dot -Tjson r.dot | python3 -c "import json,sys; y={o['name']:o['pos'].split(',')
 # oczekiwane: B i C w jednej warstwie
 ```
 
-### 3. Bramka składni w skrypcie generującym DOT
+### 3. Kontrola składni w skrypcie generującym DOT
 
 Błędny DOT daje kod 1 i numer wiersza; `-o /dev/null` sprawdza bez zapisu.
 

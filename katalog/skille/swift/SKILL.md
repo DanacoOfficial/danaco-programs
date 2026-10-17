@@ -45,7 +45,7 @@ porównanie wydajności dwóch wersji — `hyperfine` na budowach `-c release`.
    do pamięci konta).
 5. `swift test` uruchamia XCTest i Swift Testing naraz. Log XCTest „All tests passed” przy zerze testów
    XCTest nic nie znaczy — decyduje kod wyjścia i wiersz `Test run with N tests passed|failed`.
-6. Bramka stylu wymaga `swift format lint --strict` (kod 1 przy ostrzeżeniach); bez `--strict`
+6. Kontrola stylu wymaga `swift format lint --strict` (kod 1 przy ostrzeżeniach); bez `--strict`
    kod wyjścia jest 0.
 
 ## Przepisy
@@ -100,7 +100,7 @@ swift test -j 4 --filter sumaGroszy < /dev/null 2>&1 | grep -o 'Test run with 1 
 Błędy modeluj jako `enum …: Error, Equatable`, wtedy `#expect(throws:)` sprawdza konkretny przypadek.
 `--xunit-output wynik.xml` zapisuje raport Swift Testing do `wynik-swift-testing.xml` (JUnit dla CI).
 
-### Formater i bramka stylu
+### Formater i kontrola stylu
 
 ```bash przepis
 printf 'struct  A{ var x:Int=1\n  func f()->Int{return x}\n}\n' > brzydki.swift

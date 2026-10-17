@@ -8,9 +8,9 @@ temat: "Kryteria jakości konfiguracji witryny Caddy: nagłówki bezpieczeństwa
 
 # Witryna w Caddy: nagłówki, cache, zaplecze i dziennik
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy piszesz lub oceniasz Caddyfile nowej witryny, ustawiasz nagłówki bezpieczeństwa i cache, przekazujesz ruch do aplikacji, chronisz stronę hasłem albo maskujesz sekrety w dzienniku. Wzorzec z bramy produkcyjnej sprawdzono 01.10.2026 (`curl -sI https://danaco-nexus.pl`), wyniki prób w Caddy 2.11.4.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy piszesz lub oceniasz Caddyfile nowej witryny, ustawiasz nagłówki bezpieczeństwa i cache, przekazujesz ruch do aplikacji, chronisz stronę hasłem albo maskujesz sekrety w dzienniku. Wzorzec z produkcyjnego serwera Caddy sprawdzono 01.10.2026 (`curl -sI https://danaco-nexus.pl`), wyniki prób w Caddy 2.11.4.
 
-Wzorzec nagłówków bramy produkcyjnej i listę kontrolną nowej witryny zawiera `SKILL.md`, w rozdziale 5.
+Wzorzec nagłówków produkcyjnego serwera Caddy i listę kontrolną nowej witryny zawiera `SKILL.md`, w rozdziale 5.
 
 ## Wynik wzorca z `assets/witryna.Caddyfile`
 
@@ -31,7 +31,7 @@ Reguła `header /index.html Cache-Control "no-cache"` nie działa dla żądania 
 
 - Fragment definiujesz blokiem `(nazwa) { … }` i wywołujesz przez `import nazwa argument`.
 - Argumenty fragmentu: `{args[0]}`, `{args[1]}`.
-- Ten wzorzec stosuje brama produkcyjna: wspólne nagłówki i zaplecze w jednym miejscu, a pliki witryn krótkie.
+- Ten wzorzec stosuje produkcyjny serwer Caddy: wspólne nagłówki i zaplecze w jednym miejscu, a pliki witryn krótkie.
 
 ## Kolejność dyrektyw
 
@@ -45,7 +45,7 @@ Reguła `header /index.html Cache-Control "no-cache"` nie działa dla żądania 
 - Nagłówkom klienta ufa tylko z adresów z `trusted_proxies` (blok globalny `servers { trusted_proxies static … }`); to potrzebne, gdy przed serwerem stoi Cloudflare.
 - Aplikacja za proxy ma brać adres klienta z `X-Forwarded-For` wyłącznie od Caddy.
 - Strumienie (SSE, długie odpowiedzi, gRPC): `flush_interval -1`.
-- Duże wysyłki: `request_body { max_size 16MB }` (wzorzec usług Nexus One na bramie).
+- Duże wysyłki: `request_body { max_size 16MB }` (wzorzec usług Nexus One na produkcyjnym serwerze).
 
 ## Hasło przed stroną
 
@@ -62,12 +62,12 @@ basic_auth {
 ```
 
 - W pliku zostaje tylko hash; samo hasło nie trafia do plików ani dzienników.
-- Na bramie hashe leżą poza repozytorium (`/etc/danaco/caddy/`, prawa `root:caddy 0640`) i są wczytywane przez `import` lub `{file.*}`.
+- Na produkcyjnym serwerze hashe leżą poza repozytorium (`/etc/danaco/caddy/`, prawa `root:caddy 0640`) i są wczytywane przez `import` lub `{file.*}`.
 
 ## Dziennik bez sekretów
 
 - `log { output file … format filter { wrap json request>uri query { replace token *** } } }` maskuje parametr `token`.
-- Brama zapisuje dziennik w `/var/log/caddy/caddy.log` (JSON, rotacja 50 MiB razy 10, retencja 720 h).
+- Produkcyjny serwer Caddy zapisuje dziennik w `/var/log/caddy/caddy.log` (JSON, rotacja 50 MiB razy 10, retencja 720 h).
 - Dziennik JSON czyta `lnav` (skill `lnav`, tabela `caddy_log`).
 
 ## Typowe błędy

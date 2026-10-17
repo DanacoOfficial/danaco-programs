@@ -1,6 +1,6 @@
 ---
 name: rubocop
-description: "Linter i formater kodu Ruby (RuboCop 1.91.0, Ruby 3.4.11): styl według Ruby Style Guide, błędy logiczne (Lint), zagrożenia (Security/Eval), złożoność (Metrics), autokorekta bezpieczna -a i niebezpieczna -A, raport JSON i bramka CI przez kod wyjścia, zamrożenie długu w .rubocop_todo.yml. Używaj zawsze, gdy pada „rubocop”, „sprawdź styl Ruby”, „popraw formatowanie .rb”, „lint Ruby przed commitem”, „autokorekta Ruby”, „.rubocop.yml”, „wprowadź rubocop do starego projektu”, także przy kodzie Rails wygenerowanym przez scaffold."
+description: "Linter i formater kodu Ruby (RuboCop 1.91.0, Ruby 3.4.11): styl według Ruby Style Guide, błędy logiczne (Lint), zagrożenia (Security/Eval), złożoność (Metrics), autokorekta bezpieczna -a i niebezpieczna -A, raport JSON i kontrola w CI przez kod wyjścia, zamrożenie długu w .rubocop_todo.yml. Używaj zawsze, gdy pada „rubocop”, „sprawdź styl Ruby”, „popraw formatowanie .rb”, „lint Ruby przed commitem”, „autokorekta Ruby”, „.rubocop.yml”, „wprowadź rubocop do starego projektu”, także przy kodzie Rails wygenerowanym przez scaffold."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/rubocop); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 RuboCop sprawdza pliki `.rb` regułami („copami”) w kategoriach `Style`, `Layout`, `Lint`, `Security`,
 `Metrics`, `Naming`, `Gemspec` i większość naruszeń poprawia sam. Działa offline i deterministycznie,
-więc nadaje się do bramki pre-commit i CI.
+więc nadaje się do kontroli pre-commit i CI.
 
 ## Na tym serwerze
 
@@ -79,7 +79,7 @@ grep Security s.txt
 # oczekiwane: 2
 ```
 
-`--only Security,Lint` daje wąską bramkę „czy kod ma błędy”, bez uwag czysto stylistycznych.
+`--only Security,Lint` daje wąską kontrolę „czy kod ma błędy”, bez uwag czysto stylistycznych.
 `--format json` służy do liczenia naruszeń w skryptach.
 
 ### Wprowadzenie RuboCopa do istniejącego projektu
@@ -89,10 +89,10 @@ sh "$SKILL_DIR/scripts/raport-rb.sh" > /dev/null
 mkdir lib && cp raport.rb lib/stary.rb
 rubocop --auto-gen-config --exclude-limit 50 2>&1 | tail -1
 head -1 .rubocop.yml
-rubocop > /dev/null && echo "bramka przechodzi"
+rubocop > /dev/null && echo "kontrola przechodzi"
 # oczekiwane: Created .rubocop_todo.yml.
 # oczekiwane: inherit_from: .rubocop_todo.yml
-# oczekiwane: bramka przechodzi
+# oczekiwane: kontrola przechodzi
 ```
 
 `--auto-gen-config` zapisuje obecne naruszenia do `.rubocop_todo.yml` jako wyłączenia, więc CI zatrzymuje

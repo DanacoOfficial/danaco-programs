@@ -119,7 +119,7 @@ gotestsum --format testname -- -count=1 -short ./kalk | grep SKIP | head -1
 # oczekiwane: SKIP kalk.TestWolny
 ```
 
-### Szybka bramka: przerwij po pierwszej porażce
+### Szybka kontrola: przerwij po pierwszej porażce
 
 ```bash przepis
 # limit: 300

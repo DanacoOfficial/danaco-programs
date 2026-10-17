@@ -21,7 +21,7 @@ Przed oddaniem wyniku i za każdym razem, gdy kusi, żeby „uciszyć” czerwon
 | Nie sprawdza stabilności | pierwszy fałszywy alarm uczy ignorować czerwień | `scripts/stabilnosc.sh` przed pierwszym wzorcem |
 | Własny `onReadyScript` bez obsługi hover i klik | stan nie powstaje, zrzut jest zielony i bezwartościowy | hak z `assets/` albo wywołanie pomocnika; obejrzeć wzorzec stanu |
 | Wzorzec z innego środowiska | różnice w całym tekście | wzorce i test w tym samym środowisku |
-| Czyta kod wyjścia po potoku (`backstop test` z `tail` na końcu) | bramka zielona przy czerwonym teście | `bramka-backstop.sh` albo `$?` wprost |
+| Czyta kod wyjścia po potoku (`backstop test` z `tail` na końcu) | kontrola zielona przy czerwonym teście | `kontrola-backstop.sh` albo `$?` wprost |
 | `report: ["browser"]` albo domyślny `init` | zawieszenie na serwerze bez ekranu | `["CI", "json"]`, `env -u DISPLAY` |
 | `backstop init` w katalogu z configiem | nadpisuje istniejący `backstop.json` | generator w pustym katalogu |
 | `removeSelectors` dla elementu zmiennego, który ma wysokość | zmienia wymiary strony i psuje układ | `hideSelectors` albo zamrożenie treści |

@@ -178,7 +178,7 @@ mutool draw -F txt -o - odwrotnie.pdf 2>/dev/null | head -1
 # oczekiwane: Aneks
 ```
 
-### Bramka poprawności
+### Kontrola poprawności
 
 ```bash przepis
 cat > b.json <<'EOF2'
@@ -192,7 +192,7 @@ pdfcpu validate zly.pdf 2>&1 | tail -1 || true
 # oczekiwane: read context
 ```
 
-Tryb `relaxed` jest twardą bramką. Tryb `strict` zgłasza w plikach z `typst` i `img2pdf` poprawne daty jako `invalid date`;
+Tryb `relaxed` jest twardą kontrolą. Tryb `strict` zgłasza w plikach z `typst` i `img2pdf` poprawne daty jako `invalid date`;
 nie traktuj tego jako uszkodzenia (`references/walidacja-i-optymalizacja.md`).
 
 ### Spady pod drukarnię
@@ -218,7 +218,7 @@ pdfcpu boxes list -u mm ulotka-boxy.pdf | grep TrimBox
 | `form fill` nic nie zmienia | nazwy pól z innego wzorca | `form list`, potem własny `form export` |
 | format netto 204 × 291 zamiast A4 | TrimBox na dokumencie bez spadu | dokument 216 × 303, potem `trim:3` |
 | n-up w rozmiarze pierwszej strony | brak `form:` | `form:A4` |
-| strict: `invalid date` | pedantyczna kontrola dat | relaxed jako bramka |
+| strict: `invalid date` | pedantyczna kontrola dat | relaxed jako kontrola |
 
 Szersza tabela z objawami i naprawami: `references/diagnoza.md`.
 

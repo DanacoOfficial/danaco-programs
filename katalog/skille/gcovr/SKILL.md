@@ -1,6 +1,6 @@
 ---
 name: gcovr
-description: "Tworzy raporty pokrycia testami kodu C i C++ z danych gcov (gcovr 7.2): jednym poleceniem tabela linii, gałęzi i funkcji z numerami niepokrytych wierszy, HTML ze szczegółami plików, Cobertura XML, JSON, podsumowanie JSON, lcov, SonarQube, Coveralls; wykluczanie testów i kodu obcego, łączenie przebiegów z plików JSON, progi --fail-under-line i --fail-under-branch jako bramka CI; obsługa clanga przez llvm-cov gcov. Używaj zawsze, gdy pada: pokrycie testami C lub C++, które linie i gałęzie nie są testowane, raport Cobertura do GitLab lub Jenkins, próg pokrycia w CI dla projektu CMake — także gdy użytkownik nie wymienia gcovr."
+description: "Tworzy raporty pokrycia testami kodu C i C++ z danych gcov (gcovr 7.2): jednym poleceniem tabela linii, gałęzi i funkcji z numerami niepokrytych wierszy, HTML ze szczegółami plików, Cobertura XML, JSON, podsumowanie JSON, lcov, SonarQube, Coveralls; wykluczanie testów i kodu obcego, łączenie przebiegów z plików JSON, progi --fail-under-line i --fail-under-branch jako kontrola w CI; obsługa clanga przez llvm-cov gcov. Używaj zawsze, gdy pada: pokrycie testami C lub C++, które linie i gałęzie nie są testowane, raport Cobertura do GitLab lub Jenkins, próg pokrycia w CI dla projektu CMake — także gdy użytkownik nie wymienia gcovr."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie gcovr; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -41,7 +41,7 @@ formatach naraz. Sam niczego nie kompiluje ani nie uruchamia testów.
 | `--json PLIK`, `--json-summary PLIK` | pełne dane do łączenia / podsumowanie dla skryptu |
 | `--lcov PLIK`, `--sonarqube PLIK`, `--coveralls PLIK` | inne formaty |
 | `-a, --add-tracefile PLIK.json` | łączy wyniki zapisane wcześniej w JSON |
-| `--fail-under-line N`, `--fail-under-branch N`, `--fail-under-function N` | progi — bramka CI |
+| `--fail-under-line N`, `--fail-under-branch N`, `--fail-under-function N` | progi — kontrola w CI |
 | `--gcov-executable 'llvm-cov gcov'` | dane z clanga |
 
 Kilka formatów zapisuje jedno wywołanie (Cobertura dla CI, HTML dla ludzi, JSON dla skryptu).
@@ -74,9 +74,9 @@ gcovr -r . -e tests/ --txt-metric branch 2> /dev/null | grep 'src/kwoty.c'
 ```
 
 Wiersz 2 (`if (stawka < 0) return -1;`) jest „pokryty” liniowo, bo warunek się wykonał, ale gałąź
-`return -1` nigdy. Dlatego bramka musi obejmować gałęzie, nie tylko linie.
+`return -1` nigdy. Dlatego kontrola musi obejmować gałęzie, nie tylko linie.
 
-### Bramka CI z progami
+### Kontrola w CI z progami
 
 ```bash przepis
 sh "$SKILL_DIR/scripts/projekt-probny.sh" p > /dev/null && cd p
@@ -88,7 +88,7 @@ gcovr -r . -e tests/ --fail-under-line 60 --fail-under-branch 70 > /dev/null 2>&
 # oczekiwane: spelnione=0
 ```
 
-W bramce traktuj każdy kod różny od 0 jako porażkę.
+W kontroli traktuj każdy kod różny od 0 jako porażkę.
 
 ### Kilka formatów naraz
 

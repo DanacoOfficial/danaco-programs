@@ -64,7 +64,7 @@ Skrobanie cudzych serwisów: szanuj `robots.txt`, limituj tempo, nie omijaj logo
 | `scripts/przeglad-responsywny.mjs URL [--katalog D] [--szerokosci 360,768,1280] [--przegladarki chromium,firefox,webkit] [--pelna]` | zrzuty + automatyczne wykrywanie: poziomy overflow (z nazwą winnego elementu), błędy konsoli/JS, HTTP ≥ 400, nieudane żądania, obrazy bez wymiarów, cele dotyku < 24 px | 36 usterek → 0 po poprawkach, 9 przebiegów w 8,3 s (przykład 03) |
 | `scripts/pdf-z-strony.mjs URL wynik.pdf [--format A4] [--margines 15mm] [--poziomo] [--czekaj-na SEL] [--stopka] [--tlo]` | PDF z `@media print`, czekaniem na fonty i dane, stopką „strona X z Y” | oferta 79 pozycji → 3 strony A4, nagłówek tabeli powtórzony, fonty osadzone, przycisk `.nie-drukuj` ukryty, 0,55 s |
 | `scripts/przygotuj-projekt.sh KATALOG [--bez-szablonu]` | lokalny `@playwright/test` w wersji globalnej + szablon configu i testu dymnego | 0,9 s |
-| `scripts/bramka-e2e.sh KATALOG [--flaky-blokuje] [args]` | uruchomienie, podsumowanie JSON, kody 0/1/2/3 | przykłady 01 i 02 |
+| `scripts/kontrola-e2e.sh KATALOG [--flaky-blokuje] [args]` | uruchomienie, podsumowanie JSON, kody 0/1/2/3 | przykłady 01 i 02 |
 
 ## 4. PDF – kontrola jakości wyniku
 

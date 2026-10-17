@@ -1,6 +1,6 @@
 ---
 name: sonarqube
-description: "SonarQube Community Build 26.9 uruchamiany na żądanie w katalogu tymczasowym: analiza jakości i utrzymywalności kodu w ponad 20 językach, dług techniczny, duplikaty, bramka jakości dla nowego kodu i API REST z wynikami. Sięgaj po ten skill przy zleceniach: pełny audyt jakości większego repozytorium, raport długu technicznego dla klienta, bramka jakości w CI, odczyt metryk i zgłoszeń z SonarQube, uruchom instancję SonarQube na czas analizy. Instancja jest ciężka (kilka procesów JVM, katalog około 1,1 GB), więc cały cykl start, analiza, odczyt i zatrzymanie prowadź w jednym skrypcie na własnym porcie i zawsze sprzątaj. Edycja Community nie wykrywa wstrzyknięć SQL ani poleceń, więc bezpieczeństwo uzupełnij semgrep, bandit i gitleaks. Szybką kontrolę plików robią ruff, eslint i semgrep."
+description: "SonarQube Community Build 26.9 uruchamiany na żądanie w katalogu tymczasowym: analiza jakości i utrzymywalności kodu w ponad 20 językach, dług techniczny, duplikaty, kontrola jakości dla nowego kodu i API REST z wynikami. Sięgaj po ten skill przy zleceniach: pełny audyt jakości większego repozytorium, raport długu technicznego dla klienta, kontrola jakości w CI, odczyt metryk i zgłoszeń z SonarQube, uruchom instancję SonarQube na czas analizy. Instancja jest ciężka (kilka procesów JVM, katalog około 1,1 GB), więc cały cykl start, analiza, odczyt i zatrzymanie prowadź w jednym skrypcie na własnym porcie i zawsze sprzątaj. Edycja Community nie wykrywa wstrzyknięć SQL ani poleceń, więc bezpieczeństwo uzupełnij semgrep, bandit i gitleaks. Szybką kontrolę plików robią ruff, eslint i semgrep."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -14,7 +14,7 @@ metadata:
 # sonarqube — instancja analizy jakości kodu na żądanie
 
 SonarQube to serwer analizy statycznej: reguły jakości dla ponad 20 języków, dług techniczny, duplikaty, pokrycie testami (z raportów
-zewnętrznych) i bramki jakości. Na tym serwerze nie działa jako stała usługa. Polecenie `sonarqube` zakłada instancję w wybranym katalogu,
+zewnętrznych) i kontroli jakości. Na tym serwerze nie działa jako stała usługa. Polecenie `sonarqube` zakłada instancję w wybranym katalogu,
 uruchamia ją na pierwszym planie, a analizę wysyła do niej `sonar-scanner` (osobny skill). Cały cykl — start, analiza, odczyt wyniku,
 zatrzymanie — prowadź w jednym skrypcie (`scripts/cykl-analizy.sh`).
 
@@ -41,7 +41,7 @@ zatrzymanie — prowadź w jednym skrypcie (`scripts/cykl-analizy.sh`).
 4. **Zawsze zatrzymaj i usuń katalog instancji** na końcu tego samego skryptu (`kill` numeru procesu, który uruchomiłeś, `wait`, potem `rm -r`).
    Instancja ma ponad tysiąc plików; pozostawiona zajmuje 1,1 GB i porty.
 5. **Token przez `SONAR_TOKEN`**, nie przez `-Dsonar.token=` w wierszu poleceń (widać go w `ps` i historii). Nigdy nie wypisuj go na ekran.
-6. **Bramka dotyczy nowego kodu i wymaga historii git.** Pierwsza analiza projektu zawsze przechodzi; druga, z nowymi problemami w świeżych
+6. **Kontrola dotyczy nowego kodu i wymaga historii git.** Pierwsza analiza projektu zawsze przechodzi; druga, z nowymi problemami w świeżych
    commitach, kończy się `FAILED` i kodem 3 skanera. Bez `.git` skaner ustawia `sonar.scm.disabled=true` i nowy kod nie jest rozpoznawany.
 7. **Edycja Community mierzy jakość, nie bezpieczeństwo.** Wstrzyknięcie SQL przez sklejanie tekstu, `subprocess` z `shell=True` i stała z hasłem
    nie zostały zgłoszone (przepis 4); literał `password = "…"` na poziomie modułu zgłoszony został (przepis 3). Bezpieczeństwo uzupełniaj
@@ -53,8 +53,8 @@ zatrzymanie — prowadź w jednym skrypcie (`scripts/cykl-analizy.sh`).
 
 1. Sprawdź wolną pamięć (`free -h`) i wybierz projekt; dla repozytorium z historią zadbaj o pełne drzewo commitów.
 2. Uruchom: `bash $SKILL_DIR/scripts/cykl-analizy.sh KATALOG_PROJEKTU KLUCZ_PROJEKTU`.
-3. Odczytaj kod wyjścia: 0 bramka przeszła, 3 niezaliczona, 1 błąd uruchomienia; metryki wypisane jako `metryka NAZWA WARTOŚĆ`.
-4. Do raportu użyj API (`references/api-i-metryki.md`): zgłoszenia z liniami, status bramki z warunkami, punkty bezpieczeństwa.
+3. Odczytaj kod wyjścia: 0 kontrola przeszła, 3 niezaliczona, 1 błąd uruchomienia; metryki wypisane jako `metryka NAZWA WARTOŚĆ`.
+4. Do raportu użyj API (`references/api-i-metryki.md`): zgłoszenia z liniami, status kontroli z warunkami, punkty bezpieczeństwa.
 5. Potwierdź, że po skrypcie nie zostały procesy `sonar-application` ani katalog instancji.
 
 ## Przepisy
@@ -95,7 +95,7 @@ cat wynik.txt
 # oczekiwane: metryka bugs 1
 ```
 
-### Przepis 4: bramka nowego kodu i granice edycji Community
+### Przepis 4: kontrola nowego kodu i granice edycji Community
 
 ```bash przepis
 # limit: 400
@@ -127,7 +127,7 @@ sonarqube /sciezka/instancji 29000
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | skan kończy się „Connection refused” | instancja jeszcze nie jest UP albo została zatrzymana wcześniej | czekaj na `UP`, licz limit czasu na cały cykl |
-| bramka zawsze `PASSED` | brak historii git (`sonar.scm.disabled=true`) albo pierwsza analiza | analizuj repozytorium z commitami i powtórz po zmianie |
+| kontrola zawsze `PASSED` | brak historii git (`sonar.scm.disabled=true`) albo pierwsza analiza | analizuj repozytorium z commitami i powtórz po zmianie |
 | `HTTP 401` przy `qualitygate.wait` | brak tokenu | `SONAR_TOKEN` w środowisku skanera |
 | port zajęty | domyślny 9000 lub zajęty `PORT+1` | wolny port powyżej 20000, para kolejnych portów |
 | druga instancja zaraz po starcie: `Process[Web Server] is stopped` | wbudowana baza H2 domyślnie słucha na stałym 9092 | nakładka dobiera wolny port H2 sama; własny podaj w `SONAR_H2_PORT` |
@@ -141,7 +141,7 @@ Szczegóły API, metryk i konfiguracji: `references/api-i-metryki.md`.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/api-i-metryki.md](references/api-i-metryki.md) | gdy odczytujesz wyniki przez API, ustawiasz bramkę jakości, importujesz pokrycie albo zmieniasz konfigurację instancji |
+| [references/api-i-metryki.md](references/api-i-metryki.md) | gdy odczytujesz wyniki przez API, ustawiasz kontrolę jakości, importujesz pokrycie albo zmieniasz konfigurację instancji |
 | [scripts/cykl-analizy.sh](scripts/cykl-analizy.sh) | gdy chcesz jednym poleceniem uruchomić instancję, przeanalizować projekt, odczytać metryki i posprzątać |
 | [assets/analizowany.py](assets/analizowany.py) | gdy próbujesz wykrywanie literału hasła i zduplikowanej gałęzi w Pythonie |
 | [assets/analizowany.js](assets/analizowany.js) | gdy próbujesz analizę drugiego języka (`eval`) w tym samym projekcie |

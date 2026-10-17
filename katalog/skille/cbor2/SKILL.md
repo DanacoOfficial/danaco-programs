@@ -57,7 +57,7 @@ cbor2 -s s.cbor | tr '\n' ' '
 # oczekiwane: 1 2 3
 ```
 
-Strumienie z bramek IoT i logi CBOR to zwykle sekwencje — zawsze porównaj liczbę obiektów z `-s`.
+Strumienie z kontroli IoT i logi CBOR to zwykle sekwencje — zawsze porównaj liczbę obiektów z `-s`.
 
 ### Walidacja: uszkodzone dane i znaczniki
 

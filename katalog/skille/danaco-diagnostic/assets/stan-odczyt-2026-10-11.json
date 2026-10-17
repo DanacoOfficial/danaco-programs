@@ -585,7 +585,7 @@
      "tekst": "Domena danaco-core.pl nie działa od 3 dni 1 godz. (sprawdzono z zewnątrz). Domena wskazuje na ten serwer, ale konfiguracja Caddy nie ma dla niej witryny, więc strona pod tym adresem się nie otworzy. Nie udało się nawiązać bezpiecznego połączenia (TLS).",
      "od": "2026-10-08T00:04:54Z",
      "cel": "https:danaco-core.pl",
-     "rada": "Sprawdź, czy serwer danaco-server działa oraz czy działa na nim brama Caddy i usługa tej strony."
+     "rada": "Sprawdź, czy serwer danaco-server działa oraz czy działa na nim serwer Caddy i usługa tej strony."
     },
     {
      "id": "powiadomienie:danaco-nexus-valkey-przedsionek.service:informacja",

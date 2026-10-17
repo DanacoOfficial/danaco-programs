@@ -36,7 +36,7 @@
     "ace": {
       "dziedzina": "dokumenty",
       "katalog": "system/dodatki-web-kod-p2a",
-      "opis": "Ace by DAISY 1.4.6 sprawdza dostępność publikacji EPUB według EPUB Accessibility 1.1 i WCAG 2.x (silnik axe-core w Chromium bez okna): metadane schema:accessibility*, nagłówki, teksty alternatywne, kontrast, nawigacja; zapisuje report.json (EARL) i report.html dla wydawcy, a z -E daje kod 2 do bramk",
+      "opis": "Ace by DAISY 1.4.6 sprawdza dostępność publikacji EPUB według EPUB Accessibility 1.1 i WCAG 2.x (silnik axe-core w Chromium bez okna): metadane schema:accessibility*, nagłówki, teksty alternatywne, kontrast, nawigacja; zapisuje report.json (EARL) i report.html dla wydawcy, a z -E daje kod 2 do kontr",
       "polecenia": [
         "ace"
       ]
@@ -721,12 +721,12 @@
         "bpftrace"
       ]
     },
-    "bramka": {
+    "danaco-quality-check": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Uczy sprawdzać kod maszynowo przed ogłoszeniem gotowości: bramka 2.0 w sekundy uruchamia testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a z --jakosc mierzy pokrycie zmienionych linii, wprowadza błędy do kodu i wypisuje te, których testy nie wykryły (przeżyłe mutanty plik:lini",
+      "opis": "Uczy sprawdzać kod maszynowo przed ogłoszeniem gotowości: danaco-quality-check 2.0 w sekundy uruchamia testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a z --jakosc mierzy pokrycie zmienionych linii, wprowadza błędy do kodu i wypisuje te, których testy nie wykryły (przeżyłe mutanty plik:lini",
       "polecenia": [
-        "bramka"
+        "danaco-quality-check"
       ]
     },
     "briefcase": {
@@ -900,7 +900,7 @@
     "cargo-clippy": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Lintuje cały crate albo workspace Rust setkami reguł Clippy 0.1.98 (cargo clippy): błędy logiki, nieidiomatyczny i wolny kod, bramka CI z -D warnings, automatyczne poprawki --fix, opis lintu --explain, grupy pedantic i nursery, konfiguracja clippy.toml i [lints] w Cargo.toml. Używaj zawsze przed com",
+      "opis": "Lintuje cały crate albo workspace Rust setkami reguł Clippy 0.1.98 (cargo clippy): błędy logiki, nieidiomatyczny i wolny kod, kontrola w CI z -D warnings, automatyczne poprawki --fix, opis lintu --explain, grupy pedantic i nursery, konfiguracja clippy.toml i [lints] w Cargo.toml. Używaj zawsze przed com",
       "polecenia": [
         "cargo-clippy"
       ]
@@ -940,7 +940,7 @@
     "cargo-fmt": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Formatuje wszystkie pliki crate'a albo całego workspace'u Rust przez rustfmt (cargo fmt, rustfmt 1.9.0) i sprawdza format w CI bez zmiany plików (--check, kod 1 przy różnicach). Używaj zawsze przed commitem i w bramce CI projektu Rust, gdy pada „sformatuj projekt”, „cargo fmt nie przechodzi”, „spraw",
+      "opis": "Formatuje wszystkie pliki crate'a albo całego workspace'u Rust przez rustfmt (cargo fmt, rustfmt 1.9.0) i sprawdza format w CI bez zmiany plików (--check, kod 1 przy różnicach). Używaj zawsze przed commitem i w kontroli CI projektu Rust, gdy pada „sformatuj projekt”, „cargo fmt nie przechodzi”, „spraw",
       "polecenia": [
         "cargo-fmt"
       ]
@@ -956,7 +956,7 @@
     "cargo-llvm-cov": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Mierzy pokrycie kodu Rust testami metodą LLVM source-based (cargo-llvm-cov 0.9.1): regiony, funkcje i linie w tabeli, raport tekstowy z miejscami niepokrytymi (^0), HTML, lcov, Cobertura XML i JSON, progi --fail-under-regions i --fail-under-lines jako bramka CI, także dla cargo nextest. Używaj zawsz",
+      "opis": "Mierzy pokrycie kodu Rust testami metodą LLVM source-based (cargo-llvm-cov 0.9.1): regiony, funkcje i linie w tabeli, raport tekstowy z miejscami niepokrytymi (^0), HTML, lcov, Cobertura XML i JSON, progi --fail-under-regions i --fail-under-lines jako kontrola w CI, także dla cargo nextest. Używaj zawsz",
       "polecenia": [
         "cargo-llvm-cov"
       ]
@@ -1212,7 +1212,7 @@
     "clang-tidy": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Analizuje statycznie kod C i C++ (clang-tidy 21.1.8, 584 kontrole): clang-analyzer (ścieżki wykonania: zmienne niezainicjalizowane, wycieki, dereferencje null), bugprone, cert, concurrency, performance, modernize, readability; konfiguracja .clang-tidy, WarningsAsErrors jako bramka, --fix dla poprawe",
+      "opis": "Analizuje statycznie kod C i C++ (clang-tidy 21.1.8, 584 kontrole): clang-analyzer (ścieżki wykonania: zmienne niezainicjalizowane, wycieki, dereferencje null), bugprone, cert, concurrency, performance, modernize, readability; konfiguracja .clang-tidy, WarningsAsErrors jako kontrola, --fix dla poprawe",
       "polecenia": [
         "clang-tidy"
       ]
@@ -1460,7 +1460,7 @@
     "coverage": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Mierzy pokrycie kodu Pythona testami lub uruchomieniem: wiersze i gałęzie (--branch), raport w terminalu z brakującymi liniami, HTML, XML w formacie Cobertura, JSON i LCOV, próg --fail-under dla bramki jakości (Coverage.py 7.16.1). Używaj, gdy pada: pokrycie testami projektu Pythona, raport pokrycia",
+      "opis": "Mierzy pokrycie kodu Pythona testami lub uruchomieniem: wiersze i gałęzie (--branch), raport w terminalu z brakującymi liniami, HTML, XML w formacie Cobertura, JSON i LCOV, próg --fail-under dla kontroli jakości (Coverage.py 7.16.1). Używaj, gdy pada: pokrycie testami projektu Pythona, raport pokrycia",
       "polecenia": [
         "coverage"
       ]
@@ -1673,12 +1673,12 @@
         "d2"
       ]
     },
-    "danaco-bramka-wydania": {
+    "danaco-release-check": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Bramka wydania Danaco: program danaco-bramka-wydania sprawdza, czy projekt jest gotowy do pełnej budowy oficjalnej i publikacji (czysty git, brak otwartych pozycji - [ ] w planie, zielona bramka --przed-scaleniem; kod 0 gotowy, 1 z powodami, --json), a hook hak-wydanie blokuje polecenia wydania (gh ",
+      "opis": "Kontrola wydania Danaco: program danaco-release-check sprawdza, czy projekt jest gotowy do pełnej budowy oficjalnej i publikacji (czysty git, brak otwartych pozycji - [ ] w planie, zaliczony przebieg danaco-quality-check --przed-scaleniem; kod 0 gotowy, 1 z powodami, --json), a hook hak-wydanie blokuje polecenia wydania (gh ",
       "polecenia": [
-        "danaco-bramka-wydania"
+        "danaco-release-check"
       ]
     },
     "danaco-diagnostic": {
@@ -1956,7 +1956,7 @@
     "depcruise": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Sprawdza reguły architektury importów w projektach JavaScript i TypeScript (dependency-cruiser 18.5.0): zakazane zależności między warstwami i funkcjami, cykle, moduły osierocone, zależności od devDependencies i zakazanych pakietów; kod wyjścia równy liczbie błędów, więc działa jako bramka CI; linia",
+      "opis": "Sprawdza reguły architektury importów w projektach JavaScript i TypeScript (dependency-cruiser 18.5.0): zakazane zależności między warstwami i funkcjami, cykle, moduły osierocone, zależności od devDependencies i zakazanych pakietów; kod wyjścia równy liczbie błędów, więc działa jako kontrola w CI; linia",
       "polecenia": [
         "depcruise"
       ]
@@ -2004,7 +2004,7 @@
     "detekt": {
       "dziedzina": "kod",
       "katalog": "kod/detekt",
-      "opis": "Analizuje statycznie kod Kotlin (detekt 1.23.8): zapachy kodu, złożoność, zagnieżdżenie, magiczne liczby, połykane wyjątki, puste bloki, nazwy; raporty txt, md, html, xml i SARIF w jednym przebiegu, plik bazowy dla starego długu, bramka --max-issues, własny detekt.yml. Używaj zawsze, gdy pada „detek",
+      "opis": "Analizuje statycznie kod Kotlin (detekt 1.23.8): zapachy kodu, złożoność, zagnieżdżenie, magiczne liczby, połykane wyjątki, puste bloki, nazwy; raporty txt, md, html, xml i SARIF w jednym przebiegu, plik bazowy dla starego długu, kontrola --max-issues, własny detekt.yml. Używaj zawsze, gdy pada „detek",
       "polecenia": [
         "detekt"
       ]
@@ -2036,7 +2036,7 @@
     "diff-cover": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Liczy pokrycie testami tylko wierszy zmienionych względem gałęzi bazowej (diff-cover 10.6.0): łączy git diff z raportem pokrycia Cobertura XML, lcov albo JaCoCo z dowolnego języka, wypisuje pliki z brakującymi wierszami, raport HTML, JSON i Markdown do komentarza w PR, próg --fail-under jako bramka ",
+      "opis": "Liczy pokrycie testami tylko wierszy zmienionych względem gałęzi bazowej (diff-cover 10.6.0): łączy git diff z raportem pokrycia Cobertura XML, lcov albo JaCoCo z dowolnego języka, wypisuje pliki z brakującymi wierszami, raport HTML, JSON i Markdown do komentarza w PR, próg --fail-under jako kontrola ",
       "polecenia": [
         "diff-cover"
       ]
@@ -2060,7 +2060,7 @@
     "difft": {
       "dziedzina": "kod",
       "katalog": "kod/narzedzia/difft",
-      "opis": "Difftastic porównuje pliki według drzewa składni (tree-sitter, dziesiątki języków), więc pomija zmiany wcięć, łamania wierszy i kolejności formatowania, a pokazuje rzeczywistą zmianę w kodzie, JSON czy YAML; działa jako zewnętrzny diff gita (GIT_EXTERNAL_DIFF, git difftool), daje bramkę „czy kod się",
+      "opis": "Difftastic porównuje pliki według drzewa składni (tree-sitter, dziesiątki języków), więc pomija zmiany wcięć, łamania wierszy i kolejności formatowania, a pokazuje rzeczywistą zmianę w kodzie, JSON czy YAML; działa jako zewnętrzny diff gita (GIT_EXTERNAL_DIFF, git difftool), daje kontrolę „czy kod się",
       "polecenia": [
         "difft"
       ]
@@ -3132,7 +3132,7 @@
     "gltf-waliduj": {
       "dziedzina": "3d",
       "katalog": "",
-      "opis": "Walidator modeli glTF 2.0 i GLB według specyfikacji Khronos: liczy błędy, ostrzeżenia, informacje i podpowiedzi, podaje statystyki modelu (trójkąty, wierzchołki, materiały, rozszerzenia) i zapisuje raport JSON. Przy błędach kończy się kodem 1, więc nadaje się na bramkę w potoku. OBOWIĄZKOWO użyj go,",
+      "opis": "Walidator modeli glTF 2.0 i GLB według specyfikacji Khronos: liczy błędy, ostrzeżenia, informacje i podpowiedzi, podaje statystyki modelu (trójkąty, wierzchołki, materiały, rozszerzenia) i zapisuje raport JSON. Przy błędach kończy się kodem 1, więc nadaje się na kontrolę w potoku. OBOWIĄZKOWO użyj go,",
       "polecenia": [
         "gltf-waliduj"
       ]
@@ -3932,7 +3932,7 @@
     "javac": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Kompiluje źródła Javy do plików .class kompilatorem JDK 21 (Temurin 21.0.12.1): wiele plików i pakietów, plik argumentów @, wersja docelowa --release 8–21 ze sprawdzeniem API, moduły JPMS, ostrzeżenia -Xlint jako bramka -Werror, kodowanie starych źródeł, nagłówki JNI. Używaj zawsze, gdy trzeba skomp",
+      "opis": "Kompiluje źródła Javy do plików .class kompilatorem JDK 21 (Temurin 21.0.12.1): wiele plików i pakietów, plik argumentów @, wersja docelowa --release 8–21 ze sprawdzeniem API, moduły JPMS, ostrzeżenia -Xlint jako kontrola -Werror, kodowanie starych źródeł, nagłówki JNI. Używaj zawsze, gdy trzeba skomp",
       "polecenia": [
         "javac"
       ]
@@ -3940,7 +3940,7 @@
     "javadoc": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Generuje dokumentację API w HTML z komentarzy /** */ w źródłach Javy — pakiety, moduły, @param, @return, wyszukiwarka, indeks — i sprawdza kompletność oraz poprawność komentarzy (-Xdoclint, -Werror jako bramka CI). javadoc z JDK 21.0.12.1 Temurin. Używaj zawsze, gdy pada „wygeneruj dokumentację Javy",
+      "opis": "Generuje dokumentację API w HTML z komentarzy /** */ w źródłach Javy — pakiety, moduły, @param, @return, wyszukiwarka, indeks — i sprawdza kompletność oraz poprawność komentarzy (-Xdoclint, -Werror jako kontrola w CI). javadoc z JDK 21.0.12.1 Temurin. Używaj zawsze, gdy pada „wygeneruj dokumentację Javy",
       "polecenia": [
         "javadoc"
       ]
@@ -4012,7 +4012,7 @@
     "jest": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Testy jednostkowe i integracyjne JavaScript i TypeScript w Node (Jest 30.5): asercje expect, testy parametryzowane test.each, atrapy funkcji, modułów i fetch, sztuczne zegary i daty, testy asynchroniczne, migawki z kontrolą w trybie --ci, pokrycie kodu z progami jako bramka, moduły ES przez --experi",
+      "opis": "Testy jednostkowe i integracyjne JavaScript i TypeScript w Node (Jest 30.5): asercje expect, testy parametryzowane test.each, atrapy funkcji, modułów i fetch, sztuczne zegary i daty, testy asynchroniczne, migawki z kontrolą w trybie --ci, pokrycie kodu z progami jako kontrola, moduły ES przez --experi",
       "polecenia": [
         "jest"
       ]
@@ -4388,7 +4388,7 @@
     "kotlinc": {
       "dziedzina": "kod",
       "katalog": "kod/java",
-      "opis": "Kompiluje kod Kotlin 2.4 na JVM bez Gradle: samodzielny JAR z biblioteką standardową (-include-runtime), klasy pod istniejący classpath, wersja bajtkodu dla JVM odbiorcy (-jvm-target), ostrzeżenia rozszerzone i bramka -Wextra -Werror, testy na kotlin.test bez frameworku, biblioteki dołączone do komp",
+      "opis": "Kompiluje kod Kotlin 2.4 na JVM bez Gradle: samodzielny JAR z biblioteką standardową (-include-runtime), klasy pod istniejący classpath, wersja bajtkodu dla JVM odbiorcy (-jvm-target), ostrzeżenia rozszerzone i kontrola -Wextra -Werror, testy na kotlin.test bez frameworku, biblioteki dołączone do komp",
       "polecenia": [
         "kotlinc"
       ]
@@ -4580,7 +4580,7 @@
     "lhci": {
       "dziedzina": "testy",
       "katalog": "kod/node",
-      "opis": "Bramka jakości stron Lighthouse CI (lhci 0.15.1 z Lighthouse 12.6.1 w środku): kilka przebiegów Lighthouse na każdej stronie z wyborem przebiegu reprezentatywnego (mediana), progi kategorii i Core Web Vitals (assert), budżety zasobów (waga obrazów i skryptów, liczba zasobów stron trzecich), presety,",
+      "opis": "Kontrola jakości stron Lighthouse CI (lhci 0.15.1 z Lighthouse 12.6.1 w środku): kilka przebiegów Lighthouse na każdej stronie z wyborem przebiegu reprezentatywnego (mediana), progi kategorii i Core Web Vitals (assert), budżety zasobów (waga obrazów i skryptów, liczba zasobów stron trzecich), presety,",
       "polecenia": [
         "lhci"
       ]
@@ -4884,7 +4884,7 @@
     "lychee": {
       "dziedzina": "web",
       "katalog": "web/lychee",
-      "opis": "Sprawdza odnośniki równolegle (lychee 0.24, Rust) w zbudowanej stronie, dokumentacji Markdown i pod adresami URL: martwe linki 404 i 403, brakujące pliki lokalne, kotwice #fragment, przekierowania, przekroczenia czasu, z raportem JSON, Markdown albo JUnit i kodem 2 do bramki CI. Używaj zawsze, gdy z",
+      "opis": "Sprawdza odnośniki równolegle (lychee 0.24, Rust) w zbudowanej stronie, dokumentacji Markdown i pod adresami URL: martwe linki 404 i 403, brakujące pliki lokalne, kotwice #fragment, przekierowania, przekroczenia czasu, z raportem JSON, Markdown albo JUnit i kodem 2 do kontroli w CI. Używaj zawsze, gdy z",
       "polecenia": [
         "lychee"
       ]
@@ -5108,7 +5108,7 @@
     "memray": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Śledzi każdą alokację pamięci programu Pythona ze stosem wywołań (memray 1.20.0, Bloomberg): memray run nagrywa przebieg, stats i summary pokazują szczyt, liczbę alokacji i najbardziej łakome funkcje w terminalu, stats --json daje liczby do bramki, flamegraph i table tworzą raport HTML szczytu, wyci",
+      "opis": "Śledzi każdą alokację pamięci programu Pythona ze stosem wywołań (memray 1.20.0, Bloomberg): memray run nagrywa przebieg, stats i summary pokazują szczyt, liczbę alokacji i najbardziej łakome funkcje w terminalu, stats --json daje liczby do kontroli, flamegraph i table tworzą raport HTML szczytu, wyci",
       "polecenia": [
         "memray"
       ]
@@ -5692,7 +5692,7 @@
     "oasdiff": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Porównuje dwie wersje specyfikacji OpenAPI 3.x (pliki, adresy URL albo wersje z gita) i wykrywa zmiany łamiące zgodność wsteczną, tworzy dziennik zmian API i waliduje pojedynczą specyfikację (oasdiff 1.33). Używaj zawsze, gdy pada „czy ta zmiana API coś zepsuje”, „breaking changes”, „bramka zgodnośc",
+      "opis": "Porównuje dwie wersje specyfikacji OpenAPI 3.x (pliki, adresy URL albo wersje z gita) i wykrywa zmiany łamiące zgodność wsteczną, tworzy dziennik zmian API i waliduje pojedynczą specyfikację (oasdiff 1.33). Używaj zawsze, gdy pada „czy ta zmiana API coś zepsuje”, „breaking changes”, „kontrola zgodnośc",
       "polecenia": [
         "oasdiff"
       ]
@@ -5740,7 +5740,7 @@
     "odiff": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Porównuje dwa obrazy piksel po pikselu (odiff 4.5.0, SIMD, AVX-512), zapisuje obraz różnic, maskę albo nakładkę i kończy się kodem wyjścia 0, 21 lub 22 gotowym do bramki CI; ignoruje wskazane regiony i antyaliasing, ma tryb serwera JSON do wielu porównań. Używaj zawsze, gdy pada „regresja wizualna”,",
+      "opis": "Porównuje dwa obrazy piksel po pikselu (odiff 4.5.0, SIMD, AVX-512), zapisuje obraz różnic, maskę albo nakładkę i kończy się kodem wyjścia 0, 21 lub 22 gotowym do kontroli w CI; ignoruje wskazane regiony i antyaliasing, ma tryb serwera JSON do wielu porównań. Używaj zawsze, gdy pada „regresja wizualna”,",
       "polecenia": [
         "odiff"
       ]
@@ -5876,7 +5876,7 @@
     "opengrep": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "bezpieczenstwo/opengrep",
-      "opis": "Skanuje kod regułami wzorców składni i przepływu danych zgodnymi z Semgrep (Opengrep 1.30.0, otwarta odmiana Semgrep, pojedyncza binarka bez telemetrii): reguły YAML z pattern, pattern-not, metavariable-regex, trybem taint i pattern-regex, testy reguł opengrep test, bramka CI (--error, --baseline-co",
+      "opis": "Skanuje kod regułami wzorców składni i przepływu danych zgodnymi z Semgrep (Opengrep 1.30.0, otwarta odmiana Semgrep, pojedyncza binarka bez telemetrii): reguły YAML z pattern, pattern-not, metavariable-regex, trybem taint i pattern-regex, testy reguł opengrep test, kontrola w CI (--error, --baseline-co",
       "polecenia": [
         "opengrep"
       ]
@@ -6452,7 +6452,7 @@
     "php-cs-fixer": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Formatuje kod PHP według zestawów reguł PER-CS, PSR-12, Symfony i PhpCsFixer (PHP CS Fixer 3.95): wcięcia, klamry, spacje, importy, składnia tablic; tryb check z różnicą jako bramka CI (kod 8), raporty json, checkstyle, junit, gitlab, reguły ryzykowne zmieniające zachowanie (strict_comparison, decla",
+      "opis": "Formatuje kod PHP według zestawów reguł PER-CS, PSR-12, Symfony i PhpCsFixer (PHP CS Fixer 3.95): wcięcia, klamry, spacje, importy, składnia tablic; tryb check z różnicą jako kontrola w CI (kod 8), raporty json, checkstyle, junit, gitlab, reguły ryzykowne zmieniające zachowanie (strict_comparison, decla",
       "polecenia": [
         "php-cs-fixer"
       ]
@@ -6540,7 +6540,7 @@
     "playwright": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Testuje strony i aplikacje web end-to-end w Chromium, Firefoksie i WebKicie (Playwright 1.63, bez okna): lokatory po roli, asercje web-first, mock sieci, logowanie storageState, profile telefonów, bramka CI z kodami wyjścia, diagnoza testów niestabilnych przez playwright trace w wierszu poleceń, mas",
+      "opis": "Testuje strony i aplikacje web end-to-end w Chromium, Firefoksie i WebKicie (Playwright 1.63, bez okna): lokatory po roli, asercje web-first, mock sieci, logowanie storageState, profile telefonów, kontrola w CI z kodami wyjścia, diagnoza testów niestabilnych przez playwright trace w wierszu poleceń, mas",
       "polecenia": [
         "playwright"
       ]
@@ -7732,7 +7732,7 @@
     "repomix": {
       "dziedzina": "kod",
       "katalog": "kod/node",
-      "opis": "Pakuje repozytorium albo katalog kodu do jednego pliku (XML, Markdown, JSON albo tekst) gotowego jako kontekst dla modelu językowego (repomix 1.18.1): respektuje .gitignore, pomija node_modules i binaria, liczy tokeny, ma bramkę --token-budget, zawężanie --include i --ignore, kompresję do sygnatur i",
+      "opis": "Pakuje repozytorium albo katalog kodu do jednego pliku (XML, Markdown, JSON albo tekst) gotowego jako kontekst dla modelu językowego (repomix 1.18.1): respektuje .gitignore, pomija node_modules i binaria, liczy tokeny, ma kontrolę --token-budget, zawężanie --include i --ignore, kompresję do sygnatur i",
       "polecenia": [
         "repomix"
       ]
@@ -7852,7 +7852,7 @@
     "rubocop": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Linter i formater kodu Ruby (RuboCop 1.91.0, Ruby 3.4.11): styl według Ruby Style Guide, błędy logiczne (Lint), zagrożenia (Security/Eval), złożoność (Metrics), autokorekta bezpieczna -a i niebezpieczna -A, raport JSON i bramka CI przez kod wyjścia, zamrożenie długu w .rubocop_todo.yml. Używaj zawsz",
+      "opis": "Linter i formater kodu Ruby (RuboCop 1.91.0, Ruby 3.4.11): styl według Ruby Style Guide, błędy logiczne (Lint), zagrożenia (Security/Eval), złożoność (Metrics), autokorekta bezpieczna -a i niebezpieczna -A, raport JSON i kontrola w CI przez kod wyjścia, zamrożenie długu w .rubocop_todo.yml. Używaj zawsz",
       "polecenia": [
         "rubocop"
       ]
@@ -8340,7 +8340,7 @@
     "sitespeed-io": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Mierzy wydajność strony w prawdziwym Chrome bez okna (sitespeed.io 42.7, Browsertime, Coach): kilka przebiegów z medianą i zmiennością, Core Web Vitals (TTFB, FCP, LCP, CLS, TBT), porady Coach, waga zasobów, HAR i zrzuty chwili LCP i przesunięć układu, budżet wydajności jako bramka CI (kod 1), dane ",
+      "opis": "Mierzy wydajność strony w prawdziwym Chrome bez okna (sitespeed.io 42.7, Browsertime, Coach): kilka przebiegów z medianą i zmiennością, Core Web Vitals (TTFB, FCP, LCP, CLS, TBT), porady Coach, waga zasobów, HAR i zrzuty chwili LCP i przesunięć układu, budżet wydajności jako kontrola w CI (kod 1), dane ",
       "polecenia": [
         "sitespeed.io"
       ]
@@ -8396,7 +8396,7 @@
     "sonar-scanner": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "SonarScanner CLI 8.1.0 skanuje projekt lokalnie i wysyła wynik analizy do serwera SonarQube, a z opcją qualitygate.wait czeka na bramkę jakości i zwraca kod 3, gdy bramka nie przeszła. Sięgaj po ten skill przy zleceniach: wyślij analizę projektu do SonarQube, bramka jakości w CI, skonfiguruj sonar-p",
+      "opis": "SonarScanner CLI 8.1.0 skanuje projekt lokalnie i wysyła wynik analizy do serwera SonarQube, a z opcją qualitygate.wait czeka na kontrolę jakości i zwraca kod 3, gdy kontrola nie przeszła. Sięgaj po ten skill przy zleceniach: wyślij analizę projektu do SonarQube, kontrola jakości w CI, skonfiguruj sonar-p",
       "polecenia": [
         "sonar-scanner"
       ]
@@ -8404,7 +8404,7 @@
     "sonarqube": {
       "dziedzina": "kod",
       "katalog": "serwery/sonarqube",
-      "opis": "SonarQube Community Build 26.9 uruchamiany na żądanie w katalogu tymczasowym: analiza jakości i utrzymywalności kodu w ponad 20 językach, dług techniczny, duplikaty, bramka jakości dla nowego kodu i API REST z wynikami. Sięgaj po ten skill przy zleceniach: pełny audyt jakości większego repozytorium,",
+      "opis": "SonarQube Community Build 26.9 uruchamiany na żądanie w katalogu tymczasowym: analiza jakości i utrzymywalności kodu w ponad 20 językach, dług techniczny, duplikaty, kontrola jakości dla nowego kodu i API REST z wynikami. Sięgaj po ten skill przy zleceniach: pełny audyt jakości większego repozytorium,",
       "polecenia": [
         "sonarqube"
       ]
@@ -8660,7 +8660,7 @@
     "stylelint": {
       "dziedzina": "web",
       "katalog": "",
-      "opis": "Wykrywa błędy w arkuszach CSS, SCSS i Less linterem Stylelint 17: nieznane właściwości, wartości i jednostki, zduplikowane właściwości i selektory, puste bloki, z poprawkami --fix, raportem JSON i bramką CI (--max-warnings, --suppress). Używaj zawsze, gdy zadanie brzmi: sprawdź CSS, zrób lint arkusz",
+      "opis": "Wykrywa błędy w arkuszach CSS, SCSS i Less linterem Stylelint 17: nieznane właściwości, wartości i jednostki, zduplikowane właściwości i selektory, puste bloki, z poprawkami --fix, raportem JSON i kontrolą w CI (--max-warnings, --suppress). Używaj zawsze, gdy zadanie brzmi: sprawdź CSS, zrób lint arkusz",
       "polecenia": [
         "stylelint"
       ]
@@ -9188,7 +9188,7 @@
     "tsc": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Sprawdza typy i kompiluje TypeScript poleceniem tsc (TypeScript 7.0.2, kompilator natywny): tsc --noEmit w bramce jakości, emisja .js i deklaracji .d.ts, tsc --init, -p i -b dla projektów złożonych, --showConfig, --explainFiles, --extendedDiagnostics, ścisłe opcje noUncheckedIndexedAccess, exactOpti",
+      "opis": "Sprawdza typy i kompiluje TypeScript poleceniem tsc (TypeScript 7.0.2, kompilator natywny): tsc --noEmit w kontroli jakości, emisja .js i deklaracji .d.ts, tsc --init, -p i -b dla projektów złożonych, --showConfig, --explainFiles, --extendedDiagnostics, ścisłe opcje noUncheckedIndexedAccess, exactOpti",
       "polecenia": [
         "tsc"
       ]
@@ -9636,7 +9636,7 @@
     "vulture": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Wskazuje martwy kod w Pythonie w skali całego projektu (vulture 2.16): nieużywane funkcje, klasy, metody, zmienne, importy i kod nieosiągalny po return, z pewnością 60–100%, --min-confidence do bramki, --make-whitelist dla wywołań dynamicznych, --ignore-names i --ignore-decorators dla frameworków, k",
+      "opis": "Wskazuje martwy kod w Pythonie w skali całego projektu (vulture 2.16): nieużywane funkcje, klasy, metody, zmienne, importy i kod nieosiągalny po return, z pewnością 60–100%, --min-confidence do kontroli, --make-whitelist dla wywołań dynamicznych, --ignore-names i --ignore-decorators dla frameworków, k",
       "polecenia": [
         "vulture"
       ]
@@ -9740,7 +9740,7 @@
     "web-ext": {
       "dziedzina": "web",
       "katalog": "kod/node",
-      "opis": "Sprawdza, pakuje i podpisuje rozszerzenia przeglądarki WebExtension dla Firefoksa i Chrome z jednego kodu (web-ext 10.7, Mozilla): lint tym samym silnikiem co recenzja AMO (manifest V3 i V2, uprawnienia, niebezpieczne wzorce innerHTML, eval, zdalne skrypty), wynik JSON do bramki CI, budowa ZIP z kon",
+      "opis": "Sprawdza, pakuje i podpisuje rozszerzenia przeglądarki WebExtension dla Firefoksa i Chrome z jednego kodu (web-ext 10.7, Mozilla): lint tym samym silnikiem co recenzja AMO (manifest V3 i V2, uprawnienia, niebezpieczne wzorce innerHTML, eval, zdalne skrypty), wynik JSON do kontroli w CI, budowa ZIP z kon",
       "polecenia": [
         "web-ext"
       ]
@@ -9884,7 +9884,7 @@
     "xfreerdp3": {
       "dziedzina": "devops",
       "katalog": "",
-      "opis": "xfreerdp3 (FreeRDP 3.32): klient pulpitu zdalnego RDP do Windows i serwerów RDP — sprawdzenie samego logowania bez okna (+auth-only), pełna sesja na własnym ekranie Xvfb ze zrzutem, udostępnienie katalogu (/drive), aplikacja zdalna (/app), brama RD Gateway, polski układ klawiatury, hasło przez stdin",
+      "opis": "xfreerdp3 (FreeRDP 3.32): klient pulpitu zdalnego RDP do Windows i serwerów RDP — sprawdzenie samego logowania bez okna (+auth-only), pełna sesja na własnym ekranie Xvfb ze zrzutem, udostępnienie katalogu (/drive), aplikacja zdalna (/app), RD Gateway, polski układ klawiatury, hasło przez stdin",
       "polecenia": [
         "xfreerdp3"
       ]
@@ -10251,7 +10251,7 @@
     "blenderproc": "blenderproc",
     "bloki-ui": "bloki-ui",
     "bpftrace": "bpftrace",
-    "bramka": "bramka",
+    "danaco-quality-check": "danaco-quality-check",
     "briefcase": "briefcase",
     "browser-use": "browser-use",
     "bubblewrap": "bubblewrap",
@@ -10446,7 +10446,7 @@
     "czkawka_cli": "czkawka-cli",
     "czytelnosc": "czytelnosc",
     "d2": "d2",
-    "danaco-bramka-wydania": "danaco-bramka-wydania",
+    "danaco-release-check": "danaco-release-check",
     "danaco-diagnostic": "danaco-diagnostic",
     "danaco-ikona": "danaco-ikona",
     "danaco-kosz-fuse": "danaco-kosz-fuse",

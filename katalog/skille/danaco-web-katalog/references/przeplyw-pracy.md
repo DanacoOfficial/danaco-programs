@@ -3,7 +3,7 @@ skill: danaco-web-katalog
 danaco-id: danaco-id-0099
 program: danaco-web-katalog
 plik: references/przeplyw-pracy.md
-temat: "Od zlecenia do witryny: wybór ścieżki, kolejność kroków, bramki z progami i kryterium zatrzymania"
+temat: "Od zlecenia do witryny: wybór ścieżki, kolejność kroków, kontrole z progami i kryterium zatrzymania"
 ---
 
 # Przepływ pracy: od zlecenia do witryny
@@ -43,9 +43,9 @@ aplikacji. Mieszanie ścieżek w jednym projekcie kończy się dwoma systemami s
 7. **Kontrola końcowa** (`references/kontrola-witryny.md`): budowa, HTML, linki, dostępność, wydajność.
 8. **Oddanie**: karta koncepcji, lista użytych identyfikatorów sekcji i motywu, wynik pomiaru, obejrzane zrzuty.
 
-## Bramki
+## Kontrole
 
-| Bramka | Warunek przejścia |
+| Kontrola | Warunek przejścia |
 |---|---|
 | po kroku 1 | karta ma wszystkie pola, a kierunek przechodzi test zamiany nazwy (strona przestaje pasować do konkurenta) |
 | po kroku 3 | 3 kandydaci z oceną ≥ 7 z 10 punktów rubryki |

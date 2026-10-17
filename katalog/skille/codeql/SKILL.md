@@ -1,6 +1,6 @@
 ---
 name: codeql
-description: "Głęboki audyt bezpieczeństwa kodu przepływem danych (CodeQL 2.27.1): kiedy CodeQL, a kiedy semgrep (pomiar czasu i trafień na tym samym projekcie), budowa bazy dla Pythona, JavaScript/TypeScript, Go i Javy z czasem i rozmiarem, zestawy security-extended i code-scanning, czytanie SARIF ze ścieżką źródło-ujście, odróżnianie trafień prawdziwych od fałszywych (SQL injection, path traversal, XSS, deserializacja), własne zapytanie QL z testem, modele źródeł i ujść własnego frameworka, poprawka z ponowną analizą, CI i bramka. Używaj przy audycie przed wydaniem, gdy dane od użytkownika mogą płynąć przez wiele funkcji i plików, i przy narzędziach wiersza poleceń."
+description: "Głęboki audyt bezpieczeństwa kodu przepływem danych (CodeQL 2.27.1): kiedy CodeQL, a kiedy semgrep (pomiar czasu i trafień na tym samym projekcie), budowa bazy dla Pythona, JavaScript/TypeScript, Go i Javy z czasem i rozmiarem, zestawy security-extended i code-scanning, czytanie SARIF ze ścieżką źródło-ujście, odróżnianie trafień prawdziwych od fałszywych (SQL injection, path traversal, XSS, deserializacja), własne zapytanie QL z testem, modele źródeł i ujść własnego frameworka, poprawka z ponowną analizą, CI i kontrola. Używaj przy audycie przed wydaniem, gdy dane od użytkownika mogą płynąć przez wiele funkcji i plików, i przy narzędziach wiersza poleceń."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie codeql (nakładka: pamięć pakietów i planów zapytań w katalogu konta); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -53,7 +53,7 @@ lecz **wynik**: każdy alert oceniony, prawdziwe naprawione w przyczynie, popraw
 | 4 | odczyt SARIF, ocena każdego alertu | `scripts/sarif-miejsca.py`, `references/czytanie-sarif.md` |
 | 5 | luka w pokryciu: model albo własne zapytanie z testem | `references/modele-ramy-wlasne.md`, `references/wlasne-zapytanie-ql.md` |
 | 6 | poprawka przyczyny i ponowna analiza | `references/poprawka-i-reanaliza.md` |
-| 7 | bramka, CI, potok z innymi skanerami | `scripts/bramka-codeql.sh`, `references/ci-i-bramka.md` |
+| 7 | kontrola, CI, potok z innymi skanerami | `scripts/kontrola-codeql.sh`, `references/ci-i-kontrola.md` |
 | 8 | pomiar TP/FP/FN i lista kontrolna | `scripts/pomiar-trafien.py`, `references/kryteria-jakosci.md` |
 
 Komendy podstawowe: `codeql database create BAZA --language=JĘZYK --source-root=KAT --threads=4 --overwrite`, potem
@@ -129,20 +129,20 @@ sed -i -e "s|kursor.execute(f\"SELECT \* FROM produkty WHERE nazwa = '{nazwa}'\"
   -e 's|send_file(os.path.join(KATALOG_PLIKOW, nazwa))  # \[V:sciezka\]|send_file(safe_join(KATALOG_PLIKOW, nazwa))|' \
   -e 's|make_response("<h1>Witaj, " + imie + "</h1>")  # \[V:xss\]|make_response("<h1>Witaj, " + str(escape(imie)) + "</h1>")|' \
   -e 's|pickle.loads(request.data)  # \[V:deserializacja\]|json.loads(request.data)|' po/sklep.py
-"$SKILL_DIR/scripts/bramka-codeql.sh" python przed --sarif przed.sarif | head -1 || echo "kod przed=$?"
-"$SKILL_DIR/scripts/bramka-codeql.sh" python po --sarif po.sarif | head -1
+"$SKILL_DIR/scripts/kontrola-codeql.sh" python przed --sarif przed.sarif | head -1 || echo "kod przed=$?"
+"$SKILL_DIR/scripts/kontrola-codeql.sh" python po --sarif po.sarif | head -1
 # oczekiwane: miejsca=4 (error 4
 # oczekiwane: miejsca=0 (error 0
 # limit: 900
 ```
 
-Poprawki: parametr zapytania, `safe_join`, kodowanie `escape`, `json.loads` zamiast `pickle`. Analiza na nowej bazie (`bramka-codeql.sh` buduje ją za każdym razem).
+Poprawki: parametr zapytania, `safe_join`, kodowanie `escape`, `json.loads` zamiast `pickle`. Analiza na nowej bazie (`kontrola-codeql.sh` buduje ją za każdym razem).
 
-### Bramka z zestawem bez szumu i kodem wyjścia
+### Kontrola z zestawem bez szumu i kodem wyjścia
 
 ```bash przepis
-"$SKILL_DIR/scripts/bramka-codeql.sh" javascript "$SKILL_DIR/assets/probka/javascript" --zestaw "$SKILL_DIR/assets/zestaw-bez-szumu.qls" --sarif w.sarif || echo "kod=$?"
-# oczekiwane: BRAMKA CODEQL: miejsca=4 (error 4, warning 0)
+"$SKILL_DIR/scripts/kontrola-codeql.sh" javascript "$SKILL_DIR/assets/probka/javascript" --zestaw "$SKILL_DIR/assets/zestaw-bez-szumu.qls" --sarif w.sarif || echo "kod=$?"
+# oczekiwane: KONTROLA CODEQL: miejsca=4 (error 4, warning 0)
 # oczekiwane: js/path-injection
 # oczekiwane: kod=1
 # limit: 600
@@ -231,7 +231,7 @@ metadanych: `codeql query run --database=baza --output=w.bqrs plik.ql` i `codeql
 ## Granice: odsyłaj, nie dubluj
 
 `semgrep`, `opengrep`: skan wzorcami, tryb PR, reguły YAML; `joern`: interaktywny graf kodu; `trivy`, `osv-scanner`: zależności i obrazy; `gitleaks`: sekrety;
-`zizmor`: workflow GitHub Actions; `zap`: działająca aplikacja; `bramka`: testy, lint, typy i mutanty zmiany. Kolejność w potoku: `references/ci-i-bramka.md`.
+`zizmor`: workflow GitHub Actions; `zap`: działająca aplikacja; `danaco-quality-check`: testy, lint, typy i mutanty zmiany. Kolejność w potoku: `references/ci-i-kontrola.md`.
 
 ## Pliki paczki
 
@@ -243,12 +243,12 @@ metadanych: `codeql query run --database=baza --output=w.bqrs plik.ql` i `codeql
 - `references/wlasne-zapytanie-ql.md`: czytaj, gdy standardowe zapytania milczą; zapytanie przepływu z testem `codeql test run`.
 - `references/modele-ramy-wlasne.md`: czytaj przy własnym frameworku; źródła i ujścia jako rozszerzenie modeli.
 - `references/poprawka-i-reanaliza.md`: czytaj przy naprawie alertu; poprawka przyczyny i potwierdzenie nową bazą.
-- `references/ci-i-bramka.md`: czytaj przy automatyzacji; CI GitHub, bramka, kolejność skanerów.
+- `references/ci-i-kontrola.md`: czytaj przy automatyzacji; CI GitHub, kontrola, kolejność skanerów.
 - `references/kryteria-jakosci.md`: czytaj przed oddaniem raportu; progi i lista kontrolna.
 - `references/bledy-typowe-agenta.md`: czytaj przed analizą i wnioskami; 18 błędów z naprawą.
 - `references/diagnoza.md`: czytaj, gdy polecenie kończy się błędem lub wynik jest pusty.
 - `scripts/budowa-bazy.sh`: buduje bazę jednego języka i wypisuje czas oraz rozmiar; użyj zamiast gołego `database create`.
-- `scripts/bramka-codeql.sh`: baza, analiza, SARIF i kod wyjścia według wagi; użyj w CI, haku i do potwierdzenia poprawki.
+- `scripts/kontrola-codeql.sh`: baza, analiza, SARIF i kod wyjścia według wagi; użyj w CI, haku i do potwierdzenia poprawki.
 - `scripts/sarif-miejsca.py`: ujście, źródło i kroki przepływu z SARIF; użyj przy ocenie alertów.
 - `scripts/pomiar-trafien.py`: TP, FP, FN, precyzja i czułość dla SARIF i JSON semgrepa na próbce z adnotacjami; użyj przed wyłączeniem zapytania.
 - `scripts/porownanie-semgrep.sh`: ten sam projekt przez CodeQL i semgrepa z pomiarem czasu i trafień; użyj do uzasadnienia wyboru narzędzia.

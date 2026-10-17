@@ -38,7 +38,7 @@ dodatkowo analizuje plik. Analizuje więc dokładnie to, co budowa kompiluje —
 
 Skrypt `scripts/projekt-probny.sh` zakłada projekt C z Makefile używającym `$(CC)` i trzema celowymi błędami.
 
-### Analiza budowy i bramka
+### Analiza budowy i kontrola
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/projekt-probny.sh"

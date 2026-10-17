@@ -28,7 +28,7 @@ powtarzają się najczęściej, z poprawką.
 | 13 | nadpisuje plik źródłowy | brak drogi powrotu, `--force` bez namysłu | wynik pod nową nazwą, źródło nietknięte |
 | 14 | `crop` jako sposób usunięcia danych | treść zostaje w pliku | `mutool` (redakcja) albo `pages remove` |
 | 15 | łączy bez sprawdzenia rozmiarów stron | skok formatu w dokumencie | `info` źródeł, `resize` albo `nup form:A4` |
-| 16 | `validate -m strict` jako jedyna bramka | fałszywy błąd `invalid date` w plikach z typst | relaxed jako bramka, strict informacyjnie |
+| 16 | `validate -m strict` jako jedyna kontrola | fałszywy błąd `invalid date` w plikach z typst | relaxed jako kontrola, strict informacyjnie |
 | 17 | `form lock` jako zabezpieczenie danych | flaga, którą część programów ignoruje | wypalenie albo hasło, zależnie od celu |
 | 18 | ogląda tylko stronę 1 | błąd na stronie 7 zostaje | `arkusz.png` i strona o największej gęstości |
 | 19 | wpisuje hasło w polecenie zapisane w raporcie | wyciek do historii | hasło ze zmiennej środowiskowej |

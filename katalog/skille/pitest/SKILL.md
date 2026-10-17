@@ -1,6 +1,6 @@
 ---
 name: pitest
-description: "Testy mutacyjne kodu Java i Kotlin na JVM (PIT 1.30.0 z wtyczką JUnit 5): mutuje bajtkod klas (granice warunków, negacje, arytmetyka, wartości zwracane), uruchamia testy JUnit i podaje wynik mutacyjny, pokrycie linii, siłę testów oraz listę mutantów SURVIVED i NO_COVERAGE z klasą, metodą i wierszem; raporty HTML, XML i CSV, progi --mutationThreshold, --coverageThreshold, --testStrengthThreshold jako bramka CI, grupy mutatorów DEFAULTS i STRONGER. Używaj zawsze, gdy pada: czy testy Java naprawdę łapią błędy, jakość testów projektu Spring lub Kotlin, raport mutacji JVM przed wydaniem, wysoki coverage a błędy przechodzą — także gdy użytkownik nie wymienia pitest ani PIT."
+description: "Testy mutacyjne kodu Java i Kotlin na JVM (PIT 1.30.0 z wtyczką JUnit 5): mutuje bajtkod klas (granice warunków, negacje, arytmetyka, wartości zwracane), uruchamia testy JUnit i podaje wynik mutacyjny, pokrycie linii, siłę testów oraz listę mutantów SURVIVED i NO_COVERAGE z klasą, metodą i wierszem; raporty HTML, XML i CSV, progi --mutationThreshold, --coverageThreshold, --testStrengthThreshold jako kontrola w CI, grupy mutatorów DEFAULTS i STRONGER. Używaj zawsze, gdy pada: czy testy Java naprawdę łapią błędy, jakość testów projektu Spring lub Kotlin, raport mutacji JVM przed wydaniem, wysoki coverage a błędy przechodzą — także gdy użytkownik nie wymienia pitest ani PIT."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie pitest; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -42,7 +42,7 @@ albo `gradle-pitest-plugin` z `pitest-junit5-plugin` — ścieżkę klas składa
 | `--outputFormats HTML,XML,CSV` | formaty raportu |
 | `--threads N` | wątki (na wspólnym serwerze 2) |
 | `--mutators DEFAULTS\|STRONGER\|lista` | zestaw mutatorów |
-| `--mutationThreshold N`, `--coverageThreshold N`, `--testStrengthThreshold N` | progi — bramka CI |
+| `--mutationThreshold N`, `--coverageThreshold N`, `--testStrengthThreshold N` | progi — kontrola w CI |
 | `--excludedClasses`, `--excludedMethods` | wyłączenia (np. kod generowany) |
 | `--timeoutConst ms`, `--failWhenNoMutations` | limity i zachowanie przy braku mutantów |
 
@@ -86,7 +86,7 @@ Kolumny CSV: plik, klasa, mutator, metoda, wiersz, status, test zabijający. Ka�
 dopisania: brak kwoty 1000 na granicy rabatu, brak `czyDodatnia(0)` i przypadku `false`; `netto()`
 nie ma żadnego testu.
 
-### Bramka CI z progiem
+### Kontrola w CI z progiem
 
 ```bash przepis
 # limit: 300

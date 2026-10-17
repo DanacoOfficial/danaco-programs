@@ -1,6 +1,6 @@
 ---
 name: jest
-description: "Testy jednostkowe i integracyjne JavaScript i TypeScript w Node (Jest 30.5): asercje expect, testy parametryzowane test.each, atrapy funkcji, modułów i fetch, sztuczne zegary i daty, testy asynchroniczne, migawki z kontrolą w trybie --ci, pokrycie kodu z progami jako bramka, moduły ES przez --experimental-vm-modules, wynik JSON dla CI. Używaj zawsze, gdy pada: napisz testy do tej funkcji, uruchom testy projektu z Jest, pokrycie testami JS, zaktualizuj migawki, test zawodzi tylko w CI, zamockuj fetch albo bazę — także gdy użytkownik nie wymienia Jest, a projekt ma go w package.json. Nowe projekty Vite i ESM obsłuży vitest, przeglądarkę playwright."
+description: "Testy jednostkowe i integracyjne JavaScript i TypeScript w Node (Jest 30.5): asercje expect, testy parametryzowane test.each, atrapy funkcji, modułów i fetch, sztuczne zegary i daty, testy asynchroniczne, migawki z kontrolą w trybie --ci, pokrycie kodu z progami jako kontrola, moduły ES przez --experimental-vm-modules, wynik JSON dla CI. Używaj zawsze, gdy pada: napisz testy do tej funkcji, uruchom testy projektu z Jest, pokrycie testami JS, zaktualizuj migawki, test zawodzi tylko w CI, zamockuj fetch albo bazę — także gdy użytkownik nie wymienia Jest, a projekt ma go w package.json. Nowe projekty Vite i ESM obsłuży vitest, przeglądarkę playwright."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie jest; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -81,7 +81,7 @@ jest --maxWorkers=2 -t 'brutto' 2>&1 | grep Tests:
 Atrapa `jest.fn().mockResolvedValue(…)` zastępuje sieć, `jest.useFakeTimers()` i
 `advanceTimersByTime` sprawdzają dobę w milisekundach.
 
-### Próg pokrycia jako bramka
+### Próg pokrycia jako kontrola
 
 ```bash przepis
 sh "$SKILL_DIR/scripts/projekt-probny.sh" p > /dev/null && cd p

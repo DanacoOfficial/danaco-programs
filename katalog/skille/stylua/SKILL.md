@@ -23,7 +23,7 @@ StyLua przepisuje plik według własnego stylu (`stylua.toml` lub `.stylua.toml`
 | błędy, nieużywane i globalne zmienne w Lua | `luacheck` |
 | formatowanie Go | `gofmt`, `golangci-lint fmt` |
 | formatowanie wielu języków naraz | `prettier`, `dprint` |
-| bramka jakości przed scaleniem | `bramka` |
+| kontrola jakości przed scaleniem | `danaco-quality-check` |
 
 ## Przepisy
 

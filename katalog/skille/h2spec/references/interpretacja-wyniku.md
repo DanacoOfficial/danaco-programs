@@ -44,7 +44,7 @@ Wniosek: kod wyjścia 1 w trybie `-S` nie znaczy awarii. Porównuj liczbę i lis
 
 ## Raport dla CI
 
-`-j junit.xml` zapisuje raport w formacie JUnit (jeden `testcase` na przypadek). Wersja bez `-S` pomija przypadki ostre i daje stabilniejszy wynik w bramce; przebieg z `-S` zostaw jako raport informacyjny.
+`-j junit.xml` zapisuje raport w formacie JUnit (jeden `testcase` na przypadek). Wersja bez `-S` pomija przypadki ostre i daje stabilniejszy wynik w kontroli; przebieg z `-S` zostaw jako raport informacyjny.
 
 ---
 

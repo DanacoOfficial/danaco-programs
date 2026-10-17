@@ -6,7 +6,7 @@
 """Streszcza report.json z Ace: wynik, naruszenia według wagi, brakujące metadane i teksty alternatywne.
 
 Użycie: bledy-raportu.py KATALOG_RAPORTU/report.json
-Kod wyjścia: 0 przy wyniku pass, 2 przy fail (do bramki w skrypcie).
+Kod wyjścia: 0 przy wyniku pass, 2 przy fail (do kontroli w skrypcie).
 """
 import json
 import sys

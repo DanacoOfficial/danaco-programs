@@ -95,7 +95,7 @@ zapisu plików, poświadczeń oraz TLS: `references/siec-i-bezpieczenstwo.md`.
 | `-c plik`, `-b plik` | zapis i odczyt ciasteczek |
 | `-k` | wyłącza weryfikację TLS; tylko świadoma diagnostyka |
 
-Wzorzec bramki w skrypcie: `curl -fsS -o wynik "$URL"` kończy się błędem, gdy serwer zwróci 4xx lub 5xx.
+Wzorzec kontroli w skrypcie: `curl -fsS -o wynik "$URL"` kończy się błędem, gdy serwer zwróci 4xx lub 5xx.
 
 ## 6. Przepisy
 

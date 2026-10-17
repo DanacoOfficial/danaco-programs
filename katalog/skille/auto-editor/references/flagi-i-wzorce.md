@@ -3,7 +3,7 @@ skill: auto-editor
 danaco-id: danaco-id-1127
 program: auto-editor
 plik: references/flagi-i-wzorce.md
-temat: "Pełna lista opcji auto-editor 31.6.0, podkomendy, porównanie z innymi programami i bramka jakości przed renderem"
+temat: "Pełna lista opcji auto-editor 31.6.0, podkomendy, porównanie z innymi programami i kontrola jakości przed renderem"
 ---
 
 # auto-editor — opcje, podkomendy i wzorce
@@ -59,7 +59,7 @@ Zawsze przed nazwą pliku.
 | `whisper plik MODEL` | transkrypcja wbudowanym Whisperem (`-f srt`, `-l pl`); wymaga pliku modelu — na serwerze do transkrypcji używaj `whisperx` |
 | `cache` | wpisy pamięci podręcznej analizy |
 
-## Bramka jakości przed renderem
+## Kontrola jakości przed renderem
 
 Procent długości wyniku czytaj ze `--stats` i zatrzymuj render, gdy wypada poza zakres:
 

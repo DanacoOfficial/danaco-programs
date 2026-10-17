@@ -566,7 +566,7 @@ kubernetes	devops	devops/kubectl	kubectl helm kind
 lancuch-dostaw	bezpieczenstwo	devops/cosign	cosign syft
 kontenery	devops		podman buildah
 platformy-budowy	kod	kod/platformy-budowy	danaco-platformy
-bramka-wydania	kod	kod/bramka-wydania	danaco-bramka-wydania
+release-check	kod	kod/release-check	danaco-release-check
 go-duze-repo	jezyk-go	kod/go-generowanie-analiza	benchstat goda mockery
 searxng	web	web/searxng	danaco-szukaj danaco-searxng
 danaco-preflight	grafika	grafika/python-druk	danaco-preflight

@@ -3,7 +3,7 @@ skill: linkinator
 danaco-id: danaco-id-1090
 program: linkinator
 plik: references/raport-i-ci.md
-temat: "Raport zepsutych linków dla klienta, bramka CI i łańcuch kontroli przed publikacją"
+temat: "Raport zepsutych linków dla klienta, kontrola w CI i łańcuch kontroli przed publikacją"
 ---
 
 # Raport i CI
@@ -19,7 +19,7 @@ Gdy wynik ma trafić do klienta, do potoku albo do dalszej analizy.
 3. W podsumowaniu rozdziel: zepsute własne linki (do naprawy), zewnętrzne odpowiedzi blokujące boty (do oceny), przekierowania (do uporządkowania).
 4. Dla arkusza użyj `--format csv`; wczytanie do `duckdb` albo arkusza daje filtrowanie po statusie.
 
-## Bramka CI
+## Kontrola w CI
 
 ```bash
 linkinator dist --recurse --skip "twitter.com|linkedin.com" --status-code "429:warn"

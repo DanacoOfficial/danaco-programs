@@ -15,7 +15,7 @@ Kiedy czytać ten plik: gdy masz raport i musisz zdecydować, co jest realne, co
 | Pole | Znaczenie | Jak używać |
 |---|---|---|
 | `pluginid` | identyfikator reguły, stały | klucz w skryptach, wyciszeniach i porównaniach |
-| `riskcode` | 0 informacja, 1 niskie, 2 średnie, 3 wysokie | próg bramki; nie czytaj `riskdesc`, bo jest tłumaczony |
+| `riskcode` | 0 informacja, 1 niskie, 2 średnie, 3 wysokie | próg kontroli; nie czytaj `riskdesc`, bo jest tłumaczony |
 | `confidence` | 0 fałszywy, 1 niska, 2 średnia, 3 wysoka, 4 potwierdzona | niska pewność = zweryfikuj ręcznie zanim zgłosisz |
 | `instances[]` | każde trafienie: `uri`, `method`, `param`, `attack`, `evidence`, `otherinfo` | **dowód**: co dokładnie wysłano i co odpowiedziało |
 | `count` | liczba wystąpień | jeden brakujący nagłówek na 40 adresach to jedna poprawka, nie 40 |
@@ -61,7 +61,7 @@ adresu lub parametru:
 ```
 
 Zasady: wyciszenie dotyczy **konkretnej** reguły i adresu, nigdy całej klasy; każdy wpis ma powód w komentarzu planu
-(kto, dlaczego, do kiedy). Wyciszenie, które „uciszyło bramkę”, a nie zostało zweryfikowane, to ukryta luka.
+(kto, dlaczego, do kiedy). Wyciszenie, które „uciszyło kontrolę”, a nie zostało zweryfikowane, to ukryta luka.
 
 ## Co raport musi odróżnić
 

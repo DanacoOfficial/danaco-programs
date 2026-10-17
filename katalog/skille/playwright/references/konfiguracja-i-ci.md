@@ -122,12 +122,12 @@ Zasada: dane testowe twórz przez API, a przez UI testuj tylko to, co jest celem
 | Pomiar niestabilności | `--repeat-each=20 --workers=4` |
 | Zatrzymaj po N porażkach | `--max-failures=5` |
 | Lista testów bez uruchamiania | `--list` |
-| Flaky = porażka | `--fail-on-flaky-tests` (albo `scripts/bramka-e2e.sh --flaky-blokuje`) |
+| Flaky = porażka | `--fail-on-flaky-tests` (albo `scripts/kontrola-e2e.sh --flaky-blokuje`) |
 | Podział na maszyny CI | `--shard=1/4` … `--shard=4/4`, raporty `blob` + `playwright merge-reports` |
 
-## 6. Bramka CI (GitHub Actions / Forgejo / skrypt Nexusa)
+## 6. Kontrola w CI (GitHub Actions / Forgejo / skrypt Nexusa)
 
-Na Nexusie: `scripts/bramka-e2e.sh KATALOG` (kody wyjścia 0/1/2/3). W zewnętrznym CI:
+Na Nexusie: `scripts/kontrola-e2e.sh KATALOG` (kody wyjścia 0/1/2/3). W zewnętrznym CI:
 ```yaml
 - run: npm ci
 - run: npx playwright install --with-deps chromium webkit   # w obrazie CI, nie na Nexusie
@@ -136,9 +136,9 @@ Na Nexusie: `scripts/bramka-e2e.sh KATALOG` (kody wyjścia 0/1/2/3). W zewnętrz
   if: ${{ !cancelled() }}
   with: { name: raport-playwright, path: playwright-report/, retention-days: 14 }
 ```
-Kolejność w bramce web Danaco: lint (`eslint`) → testy jednostkowe (`vitest`) → build →
+Kolejność w kontroli web Danaco: lint (`eslint`) → testy jednostkowe (`vitest`) → build →
 `playwright test` na zbudowanej paczce → `lhci`/`pa11y` na tym samym adresie → regresja wizualna.
-Najtańsze bramki pierwsze – zła składnia nie powinna czekać na start przeglądarek.
+Najtańsze kontrole pierwsze – zła składnia nie powinna czekać na start przeglądarek.
 
 ## 7. Wersje i aktualizacje
 

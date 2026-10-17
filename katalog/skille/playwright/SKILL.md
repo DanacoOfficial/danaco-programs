@@ -1,6 +1,6 @@
 ---
 name: playwright
-description: "Testuje strony i aplikacje web end-to-end w Chromium, Firefoksie i WebKicie (Playwright 1.63, bez okna): lokatory po roli, asercje web-first, mock sieci, logowanie storageState, profile telefonów, bramka CI z kodami wyjścia, diagnoza testów niestabilnych przez playwright trace w wierszu poleceń, maszynowa ocena wyniku wizualnego (zrzuty w 3 szerokościach, kontrast, przepełnienia, nawigacja klawiaturą, porównanie z wzorcem) w pętli „zbuduj, zrzut, oceń, popraw”, przegląd responsywności w trzech silnikach oraz zrzuty i PDF stron generowanych przez JavaScript. Używaj zawsze, gdy zbudowałeś lub zmieniłeś stronę, ekran albo komponent i trzeba sprawdzić, jak wygląda i działa na telefonie i komputerze, a także gdy trzeba przetestować stronę jak użytkownik, sprawdzić ją w Safari/WebKit albo na telefonie, zrobić zrzut lub PDF strony, zeskrobać SPA, naprawić test, który czasem nie przechodzi, albo błąd Executable doesn't exist, także gdy użytkownik nie wymienia Playwrighta."
+description: "Testuje strony i aplikacje web end-to-end w Chromium, Firefoksie i WebKicie (Playwright 1.63, bez okna): lokatory po roli, asercje web-first, mock sieci, logowanie storageState, profile telefonów, kontrola w CI z kodami wyjścia, diagnoza testów niestabilnych przez playwright trace w wierszu poleceń, maszynowa ocena wyniku wizualnego (zrzuty w 3 szerokościach, kontrast, przepełnienia, nawigacja klawiaturą, porównanie z wzorcem) w pętli „zbuduj, zrzut, oceń, popraw”, przegląd responsywności w trzech silnikach oraz zrzuty i PDF stron generowanych przez JavaScript. Używaj zawsze, gdy zbudowałeś lub zmieniłeś stronę, ekran albo komponent i trzeba sprawdzić, jak wygląda i działa na telefonie i komputerze, a także gdy trzeba przetestować stronę jak użytkownik, sprawdzić ją w Safari/WebKit albo na telefonie, zrobić zrzut lub PDF strony, zeskrobać SPA, naprawić test, który czasem nie przechodzi, albo błąd Executable doesn't exist, także gdy użytkownik nie wymienia Playwrighta."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 Playwright steruje prawdziwymi silnikami (Chromium ≈ Chrome i Edge, Firefox, WebKit ≈ Safari):
 wykonuje JavaScript strony, klika, wypełnia formularze, przechwytuje sieć, robi zrzuty i PDF. To
-najszersza bramka jakości stron klientów, bo sprawdza zachowanie widziane przez użytkownika, a nie
+najszersza kontrola jakości stron klientów, bo sprawdza zachowanie widziane przez użytkownika, a nie
 implementację.
 
 ## Na tym serwerze
@@ -81,20 +81,20 @@ Do jednorazowej kontroli wystarczy moduł globalny i CommonJS (`require`). W ESM
 w projekcie klienta zainstaluj lokalny `@playwright/test` skryptem paczki i uruchamiaj lokalną
 binarką — globalna binarka z lokalnym modułem daje „two different versions of @playwright/test”.
 
-### Bramka CI na wzorcowym sklepie (trzy profile, mock sieci)
+### Kontrola w CI na wzorcowym sklepie (trzy profile, mock sieci)
 
 ```bash przepis
 # limit: 300
 cp -a $SKILL_DIR/assets/sklep/. .
 $SKILL_DIR/scripts/przygotuj-projekt.sh . --bez-szablonu >/dev/null
-PORT=$((20000 + RANDOM % 20000)) $SKILL_DIR/scripts/bramka-e2e.sh .
+PORT=$((20000 + RANDOM % 20000)) $SKILL_DIR/scripts/kontrola-e2e.sh .
 # oczekiwane: 15 passed
-# oczekiwane: BRAMKA: zaliczone=15 nieudane=0 niestabilne=0
+# oczekiwane: KONTROLA: zaliczone=15 nieudane=0 niestabilne=0
 ```
 
 `assets/sklep` to kompletny wzorzec: `app/serwer.mjs` (strona i API z walidacją), konfiguracja
 z `webServer`, trzema projektami (Chromium, WebKit, Pixel 7) i `locale: pl-PL`, pięć testów
-(ścieżka szczęśliwa, walidacja, awaria API przez `page.route`, czysta konsola). Bramka zwraca
+(ścieżka szczęśliwa, walidacja, awaria API przez `page.route`, czysta konsola). Kontrola zwraca
 0 zielono, 1 testy nieudane, 2 niestabilne (z `--flaky-blokuje`), 3 brak testów lub konfiguracji.
 Sprawdź też „zęby” testów: wyłącz celowo jedną regułę aplikacji — co najmniej jeden test musi
 się zaczerwienić.
@@ -149,7 +149,7 @@ zrzuty (Read na PNG) i odpowiadasz na osiem pytań o hierarchię, rytm i charakt
 oznacza dobrej strony: potrafi przejść pomiary i być goła (przykład w `references/przyklad-petla-na-stronie.md`).
 Cały obrót to jedno polecenie (`scripts/petla-wzroku.sh`); budowę stylu i komponentów prowadzą `tailwindcss`
 i `shadcn` (mają własne skrypty zrzutów — nie dubluj ich, odsyłaj), regresję dużych zestawów `backstop`,
-wydajność `lighthouse`, kod `bramka`.
+wydajność `lighthouse`, kod `danaco-quality-check`.
 
 ```bash przepis
 cp $SKILL_DIR/assets/responsywna/*.html .
@@ -222,13 +222,13 @@ node $SKILL_DIR/scripts/ocena-wizualna.mjs 'data:text/html;charset=utf-8,<html l
 | wzorzec, `odiff`, `toHaveScreenshot`, stabilność zrzutu | `references/regresja-wizualna.md` |
 | E2E ścieżek krytycznych ze stanami (pusty, ładowanie, błąd) i zrzutami w 3 szerokościach | `references/e2e-sciezki-krytyczne.md` |
 | czego agent zwykle nie robi przy ocenie wizualnej | `references/bledy-typowe-agenta.md` |
-| zazębienie z `tailwindcss`, `shadcn`, `bramka`, `backstop`, `lighthouse` | `references/integracje.md` |
+| zazębienie z `tailwindcss`, `shadcn`, `danaco-quality-check`, `backstop`, `lighthouse` | `references/integracje.md` |
 | jak czytać raport na wzorcowej stronie (artefakty a realne usterki) | `references/kalibracja-na-wzorcu.md` |
 | rozpracowany obrót pętli na stronie z usterkami | `references/przyklad-petla-na-stronie.md` |
 | jeden obrót pętli (serwer, ocena w 3 szerokościach, lista zrzutów) | `scripts/petla-wzroku.sh KATALOG [PLIK] [WYNIKI] [opcje oceny]` |
 | ocena wizualna: zrzuty, kontrast, overflow, klawiatura, wzorzec | `node scripts/ocena-wizualna.mjs URL [--katalog D] [--szerokosci …] [--silnik …] [--ciemny] [--wzorzec D [--zatwierdz]] [--prog-roznicy 0.5]` |
 | nowy projekt testów z lokalnym `@playwright/test` 1.63.0 | `scripts/przygotuj-projekt.sh KATALOG [--bez-szablonu]` |
-| uruchomienie z werdyktem dla CI | `scripts/bramka-e2e.sh KATALOG [--flaky-blokuje] [argumenty playwright test]` |
+| uruchomienie z werdyktem dla CI | `scripts/kontrola-e2e.sh KATALOG [--flaky-blokuje] [argumenty playwright test]` |
 | przegląd responsywności | `node scripts/przeglad-responsywny.mjs URL [--katalog D] [--szerokosci …] [--przegladarki …] [--pelna]` |
 | PDF do druku | `node scripts/pdf-z-strony.mjs URL wynik.pdf [--format A4] [--margines 15mm] [--poziomo] [--czekaj-na SEL] [--stopka] [--tlo]` |
 | wzorzec konfiguracji projektu klienta (webServer, trzy profile, pl-PL, raporty) | `assets/sklep/playwright.config.mjs` |

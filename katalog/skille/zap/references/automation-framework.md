@@ -64,7 +64,7 @@ Kolejność: kontekst → import lub pająk → `passiveScan-wait` → aktywny �
 
 Zadanie może mieć `tests`: statystyka (`automation.spider.urls.added >= 4`) albo alert (`type: alert`,
 `scanRuleId`, `action: passIfPresent|passIfAbsent`, `onFail: error|warn|info`). Test `error` kończy plan kodem 1.
-Użyj testu statystyki jako dowodu pokrycia: bramka zielona, bo pająk niczego nie znalazł, to fałszywe bezpieczeństwo.
+Użyj testu statystyki jako dowodu pokrycia: kontrola zielona, bo pająk niczego nie znalazł, to fałszywe bezpieczeństwo.
 
 ## Zmienne i sekrety
 

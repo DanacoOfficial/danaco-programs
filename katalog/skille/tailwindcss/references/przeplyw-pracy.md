@@ -3,7 +3,7 @@ skill: tailwindcss
 danaco-id: danaco-id-1246
 program: tailwindcss
 plik: references/przeplyw-pracy.md
-temat: "Od zlecenia do oddania: kolejność kroków, decyzje i bramki przy budowie interfejsu w Tailwind"
+temat: "Od zlecenia do oddania: kolejność kroków, decyzje i kontrole przy budowie interfejsu w Tailwind"
 ---
 
 # Przepływ pracy: od zlecenia do oddania
@@ -22,7 +22,7 @@ trzy równe karty) to decyzje podjęte przez kogoś innego dla kogoś innego.
 
 ## Kroki
 
-| # | Krok | Wynik | Bramka przejścia dalej |
+| # | Krok | Wynik | Kontrola przejścia dalej |
 |---|---|---|---|
 | 1 | Zlecenie na jedno zdanie: dla kogo, po co, jedno główne działanie | zdanie w notatce | umiesz powiedzieć, co użytkownik ma zrobić po wejściu |
 | 2 | Koncepcja (`koncepcja.md`): karta koncepcji | karta koncepcji: rdzeń, złoża, idea w zdaniu, uzasadnienie palety, kroju i rytmu | przeszła test koncepcji (nie da się zamienić nazwy marki) |

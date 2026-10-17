@@ -28,7 +28,7 @@ każdego skryptu `.sh` i `.bash`.
 - Formatowanie (wcięcia, układ `then`, `do`) robi `shfmt` — najpierw shellcheck, potem shfmt.
 - Skrypty w krokach `run:` workflow GitHub Actions sprawdza `actionlint` (wywołuje shellcheck sam).
 - Instrukcje `RUN` w Dockerfile sprawdza `hadolint` (ma wbudowany, okrojony shellcheck).
-- `bramka` nie uruchamia shellchecka — skrypty sprawdzaj osobno albo w haku (`lefthook`, `pre-commit`).
+- `danaco-quality-check` nie uruchamia shellchecka — skrypty sprawdzaj osobno albo w haku (`lefthook`, `pre-commit`).
 
 ## Sposób użycia
 

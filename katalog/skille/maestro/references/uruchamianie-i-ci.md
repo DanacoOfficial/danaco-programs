@@ -32,7 +32,7 @@ i sumowany do jednego raportu.
 
 ## Kolejność w CI
 
-1. `scripts/sprawdz-przeplywy.sh przeplywy/` — tania bramka składni.
+1. `scripts/sprawdz-przeplywy.sh przeplywy/` — tania kontrola składni.
 2. `adb devices` — niepusta lista; inaczej przerwij z czytelnym komunikatem.
 3. `maestro test --format=JUNIT --output=raport.xml --test-output-dir=wyniki przeplywy/`.
 4. Zapisz `raport.xml` i `wyniki/` jako artefakty; plik JUnit czyta każdy system CI.

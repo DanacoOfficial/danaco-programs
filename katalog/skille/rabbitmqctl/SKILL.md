@@ -160,7 +160,7 @@ Szczegóły: `references/uzytkownicy-kolejki-i-polityki.md` i `references/wezel-
 - `rabbitmqctl version` i `rabbitmq-diagnostics version` pokazują wersję (`4.3.6`) i działają bez węzła.
 - `rabbitmqctl list_queues name messages consumers`, `list_vhosts`, `list_users`, `list_connections`, `list_bindings`, `list_exchanges` to odczyt.
 - `rabbitmq-diagnostics ping`, `status`, `is_running`, `listeners`, `alarms` pokazują stan węzła.
-- `check_running` i `check_alarms` kończą się kodem niezerowym, gdy węzeł nie działa lub są alarmy, więc nadają się do bramek.
+- `check_running` i `check_alarms` kończą się kodem niezerowym, gdy węzeł nie działa lub są alarmy, więc nadają się do kontroli.
 - Próba bez działającego węzła: `rabbitmqctl status` z nazwą nieistniejącego węzła kończy się komunikatem `unable to perform an operation on node … Target node is not running` z listą przyczyn.
 - To poprawny wynik diagnostyczny, a nie awaria narzędzia.
 

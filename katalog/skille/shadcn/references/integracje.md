@@ -28,7 +28,7 @@ komponentów). Nazwy programów są poleceniami z katalogu; przed pierwszym uży
 | `storybook` | katalog wariantów komponentów marki dla zespołu | gdy komponenty żyją w rejestrze |
 | `dembrandt`, `designlang` | tokeny z istniejącej strony klienta jako punkt wyjścia motywu | motyw dla istniejącej marki |
 | `@fontsource-variable/*` (npm) | kroje z `latin-ext` jako zależności projektu | kroje |
-| `ocena-estetyki` | **nie jako bramka ekranów aplikacji**: model ocenia atrakcyjność fotografii; sprawdzone na zrzutach wzoru i kontrprzykładu: 4,49 wobec 4,41 (brak rozróżnienia), więc o jakości ekranu decydują pomiar, kontrola kodu i oglądanie zrzutu | tylko do rankingu obrazów w treści (zdjęcia, ilustracje) |
+| `ocena-estetyki` | **nie jako kontrola ekranów aplikacji**: model ocenia atrakcyjność fotografii; sprawdzone na zrzutach wzoru i kontrprzykładu: 4,49 wobec 4,41 (brak rozróżnienia), więc o jakości ekranu decydują pomiar, kontrola kodu i oglądanie zrzutu | tylko do rankingu obrazów w treści (zdjęcia, ilustracje) |
 
 ## Zasady spójności z innymi paczkami
 

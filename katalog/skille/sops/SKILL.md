@@ -44,7 +44,7 @@ serwerze backendem kluczy jest **age** (lokalny klucz, bez chmurowych KMS).
 | `sops set plik '["klucz"]' '"wartość"'` | zmiana lub dodanie wartości bez edytora (wartość w JSON) |
 | `sops unset plik '["klucz"]'` | usunięcie klucza (podpolecenie; flagi `--unset` nie ma) |
 | `sops exec-env plik -- polecenie` | sekrety jako zmienne środowiskowe tylko dla procesu potomnego |
-| `sops filestatus plik` | `{"encrypted":true}` albo `false` — bramka przed commitem |
+| `sops filestatus plik` | `{"encrypted":true}` albo `false` — kontrola przed commitem |
 | `sops updatekeys -y plik` | przeszyfrowanie klucza danych dla odbiorców z aktualnego `.sops.yaml` |
 | `sops rotate -i plik` | nowy klucz danych (po odebraniu dostępu) |
 | `--input-type`, `--output-type` | `json`, `yaml`, `dotenv`, `ini`, `binary`, gdy rozszerzenie nie wystarcza |
@@ -93,7 +93,7 @@ sops exec-env app.enc.env 'echo "haslo=$DB_HASLO"'
 # oczekiwane: haslo=tajne
 ```
 
-### Przepis 4: bramka „czy plik jest zaszyfrowany” przed commitem
+### Przepis 4: kontrola „czy plik jest zaszyfrowany” przed commitem
 
 ```bash przepis
 age-keygen -o k.txt 2>/dev/null

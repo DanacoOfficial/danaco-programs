@@ -121,7 +121,7 @@ Import.insert("/sciezka/od_klienta.step", doc.Name)
 ```
 
 Po imporcie przejdź po `doc.Objects` i dla obiektów mających `Shape` odczytaj `Volume` oraz
-`BoundBox` (`scripts/import_step.py`). Pierwszy pomiar dostarczonego modelu jest bramką przed
+`BoundBox` (`scripts/import_step.py`). Pierwszy pomiar dostarczonego modelu jest kontrolą przed
 dalszą pracą: porównaj wymiary z limitami drukarki albo zamówienia, a objętość z oczekiwaną
 masą. Dla plików siatkowych (STL, OBJ, PLY) użyj kontroli z `kontrola-i-druk-3d.md`, bo siatka
 nie jest bryłą parametryczną.

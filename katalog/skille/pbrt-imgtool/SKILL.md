@@ -90,7 +90,7 @@ pbrt-imgtool diff --metric MSE --reference wzorzec.exr wzorzec.exr && echo "iden
 # oczekiwane: identyczne: kod 0
 ```
 
-Kod 1 przy różnicy pozwala użyć `diff` jako bramki w skrypcie (z `--difftol` w procentach). Do
+Kod 1 przy różnicy pozwala użyć `diff` jako kontroli w skrypcie (z `--difftol` w procentach). Do
 doboru liczby próbek porównuj render N spp z renderem 4× dłuższym.
 
 ### Średnia serii renderów z różnymi ziarnami

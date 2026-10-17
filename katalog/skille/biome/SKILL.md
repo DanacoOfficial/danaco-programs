@@ -36,7 +36,7 @@ nie potrzebują wtyczek ESLint; działa bez `node_modules` i na całym repozytor
 | wersja | `Version: 2.5.15` |
 | konfiguracja | `biome.json` / `biome.jsonc` szukany od bieżącego katalogu w górę; bez niego ustawienia domyślne |
 | dzienniki | tylko serwer w tle (`biome start`, LSP); zwykłe `check`, `lint`, `format` niczego nie zapisują poza plikami z `--write` |
-| rejestr | dział `kod`, `w_bramce: true` |
+| rejestr | dział `kod`, `w_kontroli_jakosci: true` |
 
 Domyślne formatowanie biome różni się od prettier: wcięcie **tabulatorem**, cudzysłowy podwójne,
 szerokość 80. Projekt przechodzący z prettier zaczyna od `biome migrate prettier --write`.
@@ -167,7 +167,7 @@ biome lint --colors=off e.js && echo "wyciszone"
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/konfiguracja-i-opcje.md` | wzorzec `biome.json` (includes, overrides, VCS, preset), najważniejsze opcje `check`/`lint`/`format`/`ci`, hak i bramka, `--staged`/`--changed` |
+| `references/konfiguracja-i-opcje.md` | wzorzec `biome.json` (includes, overrides, VCS, preset), najważniejsze opcje `check`/`lint`/`format`/`ci`, hak i kontrola, `--staged`/`--changed` |
 
 ---
 

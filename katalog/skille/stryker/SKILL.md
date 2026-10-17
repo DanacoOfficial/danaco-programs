@@ -1,6 +1,6 @@
 ---
 name: stryker
-description: "Testy mutacyjne JavaScript i TypeScript (StrykerJS 10.0.0 z runnerem Vitest): mutuje kod (operatory, warunki, literały, wyrażenia regularne), uruchamia testy pokrywające każdy mutant i liczy wynik mutacyjny; przeżyłe i niepokryte mutanty wskazują brakujące asercje, raport tekstowy, JSON i HTML, próg thresholds.break jako bramka CI (kod 1), tryb przyrostowy. Używaj zawsze, gdy pytanie brzmi: czy testy JS lub TS coś naprawdę sprawdzają, mutation score projektu Vitest, przeżyłe mutanty, ocena testów w PR front-endu lub Node, także gdy użytkownik nie wymienia Strykera."
+description: "Testy mutacyjne JavaScript i TypeScript (StrykerJS 10.0.0 z runnerem Vitest): mutuje kod (operatory, warunki, literały, wyrażenia regularne), uruchamia testy pokrywające każdy mutant i liczy wynik mutacyjny; przeżyłe i niepokryte mutanty wskazują brakujące asercje, raport tekstowy, JSON i HTML, próg thresholds.break jako kontrola w CI (kod 1), tryb przyrostowy. Używaj zawsze, gdy pytanie brzmi: czy testy JS lub TS coś naprawdę sprawdzają, mutation score projektu Vitest, przeżyłe mutanty, ocena testów w PR front-endu lub Node, także gdy użytkownik nie wymienia Strykera."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie stryker; projekt potrzebuje lokalnego vitest 4.1.x; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -70,7 +70,7 @@ python3 -I "$SKILL_DIR/scripts/podsumuj-mutacje.py"
 `>=` → `>` przeżył, bo żaden test nie sprawdza kwoty dokładnie na progu; `NoCoverage` w wierszu 3,
 bo nikt nie wywołuje `rabat(…, true)`.
 
-### Próg break jako bramka CI
+### Próg break jako kontrola w CI
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/projekt-probny.sh" proj --prog 90 > /dev/null && cd proj

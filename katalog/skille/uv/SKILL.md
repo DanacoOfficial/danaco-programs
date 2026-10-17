@@ -74,7 +74,7 @@ grep -E '^requires-python|tomli' pyproject.toml
 # oczekiwane: "tomli<3",
 ```
 
-### Przepis 2: bramka CI — `--locked` łapie nieaktualny lock, `--frozen` nie
+### Przepis 2: kontrola w CI — `--locked` łapie nieaktualny lock, `--frozen` nie
 
 ```bash przepis
 uv init -q --no-workspace --no-readme --name faktury . && uv add -q 'tomli<3'

@@ -33,7 +33,7 @@ cargo-modules 0.27.0 analizuje crate silnikiem rust-analyzer (bez generowania ko
 - `--focus-on` wymaga pełnej ścieżki z nazwą crate'a albo `crate::` (`mo::domena::*`); sama nazwa modułu daje `no items found matching use tree`.
 - `dependencies` zawsze z `--no-sysroot` (bez tego graf zalewają węzły `std`/`core`); `--no-externs` usuwa zewnętrzne crate'y.
 - Krawędź `uses` powstaje z typów w sygnaturach i ciałach funkcji; wywołanie funkcji powiązanej przez samą ścieżkę (`crate::infra::Baza::zapisz(…)`) bez użycia typu w sygnaturze w 0.27 nie tworzy krawędzi — sprawdzając warstwy, analizuj też `rg 'crate::infra'`.
-- `orphans` kończy się kodem 1 przy znalezisku (z `--deny` i bez) — gotowa bramka CI.
+- `orphans` kończy się kodem 1 przy znalezisku (z `--deny` i bez) — gotowa kontrola w CI.
 - `--acyclic` ocenia graf przed filtrami i potrafi wskazać „cykl” typ ↔ własna metoda; do kontroli warstw używaj `scripts/warstwy.sh`.
 
 ## Przepisy
@@ -49,7 +49,7 @@ NO_COLOR=1 cargo-modules structure --lib
 # oczekiwane: struct Zamowienie: pub
 ```
 
-### 2. Osierocony plik jako bramka
+### 2. Osierocony plik jako kontrola
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/crate-warstwy.sh" && cd mo
@@ -83,7 +83,7 @@ Graphviz może wypisać `Error: lost … edge` przy krawędziach między sąsied
 ## Pliki paczki
 
 - `scripts/crate-warstwy.sh` — tworzy przykładowy crate `mo` (domena, infrastruktura, osierocony plik); użyj do nauki i do sprawdzenia, czy cargo-modules działa.
-- `scripts/warstwy.sh` — z pliku DOT wypisuje zliczone krawędzie między modułami najwyższego poziomu (`N a -> b`); bramka architektury w CI.
+- `scripts/warstwy.sh` — z pliku DOT wypisuje zliczone krawędzie między modułami najwyższego poziomu (`N a -> b`); kontrola architektury w CI.
 
 ## Pułapki
 

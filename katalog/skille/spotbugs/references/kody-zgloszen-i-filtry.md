@@ -98,7 +98,7 @@ Najprostszy filtr, sprawdzony: jeden typ zgłoszenia w całym projekcie (plik `a
 ```
 
 Rozszerzone elementy dopasowania pochodzą z dokumentacji filtrów SpotBugs i nie były osobno sprawdzone
-na tym serwerze. Przed użyciem w bramce CI przetestuj filtr na docelowym projekcie:
+na tym serwerze. Przed użyciem w kontroli CI przetestuj filtr na docelowym projekcie:
 
 ```xml
 <FindBugsFilter>

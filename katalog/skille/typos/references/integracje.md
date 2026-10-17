@@ -10,7 +10,7 @@ temat: "Hak lefthook i pre-commit, krok CI z SARIF, zmiany względem gałęzi, a
 
 Kiedy czytać ten plik: gdy kontrola literówek ma działać automatycznie (hak przed commitem, krok
 CI z adnotacjami), gdy chcesz sprawdzić tylko zmiany względem gałęzi bazowej albo przygotować
-zestawienie literówek w dużym, starym repozytorium przed włączeniem bramki.
+zestawienie literówek w dużym, starym repozytorium przed włączeniem kontroli.
 
 ## Hak przed commitem
 
@@ -46,11 +46,11 @@ git diff --name-only --diff-filter=ACMR main...HEAD | typos --file-list - --forc
 ```
 
 Sprawdza tylko pliki zmienione w gałęzi — nie zgłasza starych literówek w nietkniętych plikach,
-więc nadaje się do wdrażania bramki w repozytorium z długiem.
+więc nadaje się do wdrażania kontroli w repozytorium z długiem.
 
 ## CI
 
-- Bramka: `typos --format silent .` (kod 2 zatrzymuje potok, log zostaje czysty); pełną listę
+- Kontrola: `typos --format silent .` (kod 2 zatrzymuje potok, log zostaje czysty); pełną listę
   człowiek uruchamia osobno.
 - GitHub code scanning: `typos --format sarif . > "$TMPDIR/typos.sarif"` — wynik zawiera
   propozycje poprawek (`fixes`), które interfejs może zaproponować do zastosowania.

@@ -1,6 +1,6 @@
 ---
 name: markdownlint-cli2
-description: "Sprawdza pliki Markdown regułami MD001–MD060 (markdownlint-cli2 0.23.3, silnik markdownlint 0.41.1): nagłówki i odstępy wokół nich, listy, bloki kodu bez języka, długość linii, gołe adresy, puste i nieopisowe linki, kotwice spisu treści, tabele, spacje na końcu; poprawia mechanicznie (--fix, --format ze stdin), konfiguracja .markdownlint-cli2.jsonc z globami i wykluczeniami, własne reguły JS. Używaj zawsze przy pisaniu i przeglądzie README, dokumentacji, skilli i plików .md przed publikacją oraz jako bramki stylu Markdown w haku i CI."
+description: "Sprawdza pliki Markdown regułami MD001–MD060 (markdownlint-cli2 0.23.3, silnik markdownlint 0.41.1): nagłówki i odstępy wokół nich, listy, bloki kodu bez języka, długość linii, gołe adresy, puste i nieopisowe linki, kotwice spisu treści, tabele, spacje na końcu; poprawia mechanicznie (--fix, --format ze stdin), konfiguracja .markdownlint-cli2.jsonc z globami i wykluczeniami, własne reguły JS. Używaj zawsze przy pisaniu i przeglądzie README, dokumentacji, skilli i plików .md przed publikacją oraz jako kontroli stylu Markdown w haku i CI."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/markdownlint-cli2, Node.js), offline, bez okna; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -20,7 +20,7 @@ decyzje treściowe zostawia człowiekowi. Węzeł Node.js, offline, około 0,2 s
 
 ## Kiedy sięgać, a kiedy po inny program
 
-- README, dokumentacja projektu, dzienniki zmian, skille i standardy przed publikacją; bramka stylu
+- README, dokumentacja projektu, dzienniki zmian, skille i standardy przed publikacją; kontrola stylu
   w haku i CI.
 - Pisownia i gramatyka polska — `copy-sprawdz`, `languagetool`, `hunspell`; styl i terminologia —
   `vale`; literówki angielskie w kodzie i README — `typos`.
@@ -45,7 +45,7 @@ markdownlint-cli2 a.md 2>&1 || echo "kod=$?"
 ```
 
 Kody wyjścia: 0 — brak uwag, 1 — są uwagi, 2 — błąd (np. nieczytelna konfiguracja). Plik, który nie
-istnieje, albo glob bez dopasowań daje `Linting: 0 files` i **kod 0** — w bramce sprawdzaj, czy liczba
+istnieje, albo glob bez dopasowań daje `Linting: 0 files` i **kod 0** — w kontroli sprawdzaj, czy liczba
 plików jest większa od zera. `--version` nie jest opcją: zostaje potraktowane jak wzorzec.
 
 ### Poprawki automatyczne

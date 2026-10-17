@@ -32,7 +32,7 @@ $ ip route get 10.77.0.1
 
 | Pole | Znaczenie |
 |---|---|
-| `via` | brama; brak `via` oznacza cel w tej samej podsieci |
+| `via` | router; brak `via` oznacza cel w tej samej podsieci |
 | `dev` | interfejs wyjściowy |
 | `src` | adres źródłowy, który dostanie pakiet (ważne dla zapór po drugiej stronie) |
 | `uid`, `cache` | informacje pomocnicze, nie są częścią trasy |
@@ -66,9 +66,9 @@ default via 5.39.69.254 dev enp6s0 proto dhcp src 5.39.69.152 metric 100
 | Słowo | Znaczenie |
 |---|---|
 | `proto kernel` | trasa dodana automatycznie z adresu interfejsu |
-| `proto dhcp` | trasa z DHCP (brama domyślna, trasa do serwera DNS dostawcy) |
+| `proto dhcp` | trasa z DHCP (router domyślny, trasa do serwera DNS dostawcy) |
 | `proto static` | trasa z konfiguracji (netplan, networkd) |
-| `scope link` | cel bezpośrednio w segmencie, bez bramy |
+| `scope link` | cel bezpośrednio w segmencie, bez routera |
 | `metric` | priorytet przy kilku trasach do tego samego celu; mniejsza wygrywa |
 | `linkdown` | trasa nieaktywna, interfejs bez nośnika (most Dockera bez kontenerów) |
 
@@ -96,7 +96,7 @@ lookup 100` albo `fwmark 0x1 lookup 200`) pojawiają się przy VPN-ach i wielu �
 ## 5. IPv6
 
 - `ip -6 route` pokazuje trasy IPv6; trasa domyślna na serwerach ma `proto static`, `metric 1024`
-  i `onlink` (brama poza prefiksem `/64`, ustawiona przez konfigurację dostawcy).
+  i `onlink` (router poza prefiksem `/64`, ustawiony przez konfigurację dostawcy).
 - Każdy interfejs z IPv6 ma trasę `fe80::/64`; to adresy link-local i ich obecność jest normalna.
 - Adres globalny serwera ma `scope global`; sam `fe80::` nie wystarczy do ruchu z Internetem.
 - Sąsiedzi IPv6 (NDP) z flagą `router` to routery dostawcy.
@@ -107,7 +107,7 @@ lookup 100` albo `fwmark 0x1 lookup 200`) pojawiają się przy VPN-ach i wielu �
 |---|---|---|---|
 | `10.10.0.1` (danaco-server) | `enp7s0` | 9000 | sieć prywatna; `ping -M do -s 8972` przechodzi |
 | `10.77.0.1` (danaco-server) | `danaco-vrack` | 1420 | WireGuard; `ping -M do -s 1392` przechodzi, `1393` nie |
-| adres publiczny danaco-server | `enp6s0` | 1500 | przez Internet i bramę dostawcy |
+| adres publiczny danaco-server | `enp6s0` | 1500 | przez Internet i router dostawcy |
 
 Trasa w drugą stronę na danaco-server: `ip route get 10.10.0.2` daje `dev enp7s0 src 10.10.0.1`. Gdy obie
 strony wybierają ten sam rodzaj łącza, ruch jest symetryczny; asymetria (zapytanie przez `enp7s0`,
@@ -116,7 +116,7 @@ odpowiedź przez `danaco-vrack`) kończy się odrzuceniem przez zapory ze stanem
 ## 7. Kontenery Dockera
 
 - Każda sieć Dockera to most (`docker0`, `br-<id>`) z trasą `172.x.0.0/16 dev br-... proto kernel`.
-- Ruch kontenera do Internetu: `ip route get 1.1.1.1 from 172.17.0.2 iif docker0` daje `via` bramy
+- Ruch kontenera do Internetu: `ip route get 1.1.1.1 from 172.17.0.2 iif docker0` daje `via` routera
   dostawcy i `dev enp6s0`; NAT (maskarada) robi zapora, nie `ip`.
 - Most bez kontenerów ma trasę z `linkdown`, co jest normalne.
 
@@ -128,7 +128,7 @@ odpowiedź przez `danaco-vrack`) kończy się odrzuceniem przez zapory ze stanem
 | `Network is unreachable` | `ip route`, `ip -br link` | brak trasy albo interfejs wyłączony |
 | odpowiedzi nie wracają | `ip route get` po obu stronach | asymetria tras, filtr `rp_filter` |
 | zapora po drugiej stronie odrzuca | `ip route get CEL` (pole `src`) | inny adres źródłowy niż oczekiwany |
-| brak Internetu po zmianie sieci | `ip route show default` | zniknęła brama domyślna (DHCP, ręczny `flush`) |
+| brak Internetu po zmianie sieci | `ip route show default` | zniknęła trasa domyślna (DHCP, ręczny `flush`) |
 | tylko część celów osiągalna | `ip rule`, `ip route show table all` | reguła polityki kieruje ruch do innej tablicy |
 
 ---

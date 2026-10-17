@@ -10,7 +10,7 @@ temat: "Kontrole zdrowia węzła RabbitMQ: ping, check_running, check_alarms, li
 
 ## Kiedy czytać ten plik
 
-Sięgnij po ten plik, gdy piszesz bramkę zdrowia dla skryptu wdrożenia albo monitoringu, gdy `check_running`
+Sięgnij po ten plik, gdy piszesz kontrolę zdrowia dla skryptu wdrożenia albo monitoringu, gdy `check_running`
 zwraca błąd tuż po starcie, gdy `ping` wisi minutę albo gdy ustalasz, czy węzeł działa i nie ma alarmów.
 
 ## Spis treści
@@ -43,7 +43,7 @@ zwraca błąd tuż po starcie, gdy `ping` wisi minutę albo gdy ustalasz, czy w�
 ## 2. Kody wyjścia
 
 `check_running` i `check_alarms` kończą się kodem różnym od zera, gdy węzeł nie działa albo są alarmy; nadają się
-do bramek skryptów i CI. Zaraz po `rabbitmq-server -detached` `check_running` zwraca błąd
+do kontroli skryptów i CI. Zaraz po `rabbitmq-server -detached` `check_running` zwraca błąd
 `not running or has not fully booted`, więc odczekaj w pętli.
 
 ## 3. Limit czasu

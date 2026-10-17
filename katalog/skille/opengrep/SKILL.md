@@ -1,6 +1,6 @@
 ---
 name: opengrep
-description: "Skanuje kod regułami wzorców składni i przepływu danych zgodnymi z Semgrep (Opengrep 1.30.0, otwarta odmiana Semgrep, pojedyncza binarka bez telemetrii): reguły YAML z pattern, pattern-not, metavariable-regex, trybem taint i pattern-regex, testy reguł opengrep test, bramka CI (--error, --baseline-commit), JSON i SARIF. Używaj, gdy trzeba napisać i przetestować własną regułę wykrywającą wzorzec błędu albo naruszenie konwencji, przeskanować kod regułami Semgrep bez konta i środowiska Pythona, albo gdy reguła ma działać w kilku językach naraz. Pełny audyt bezpieczeństwa z bramką doboru reguł prowadzi semgrep, analizę międzyproceduralną codeql i joern, masową zamianę kodu ast-grep."
+description: "Skanuje kod regułami wzorców składni i przepływu danych zgodnymi z Semgrep (Opengrep 1.30.0, otwarta odmiana Semgrep, pojedyncza binarka bez telemetrii): reguły YAML z pattern, pattern-not, metavariable-regex, trybem taint i pattern-regex, testy reguł opengrep test, kontrola w CI (--error, --baseline-commit), JSON i SARIF. Używaj, gdy trzeba napisać i przetestować własną regułę wykrywającą wzorzec błędu albo naruszenie konwencji, przeskanować kod regułami Semgrep bez konta i środowiska Pythona, albo gdy reguła ma działać w kilku językach naraz. Pełny audyt bezpieczeństwa z kontrolą doboru reguł prowadzi semgrep, analizę międzyproceduralną codeql i joern, masową zamianę kodu ast-grep."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie opengrep (nakładka: dziennik i ustawienia w katalogu konta); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -28,7 +28,7 @@ drzewa składni (nie tekstu) i tryb taint, bez konta, funkcji Pro i telemetrii (
 | kody wyjścia | bez `--error` 0 mimo trafień; z `--error` 1; `opengrep test` 0 — testy przeszły, 1 — nie |
 
 Kiedy co innego: audyt aplikacji z automatycznym doborem zestawów, scalaniem miejsc i gotowymi
-regułami własnymi — `semgrep` (skill `semgrep`, bramka `bramka-sast.sh`); przepływ danych między
+regułami własnymi — `semgrep` (skill `semgrep`, kontrola `kontrola-sast.sh`); przepływ danych między
 funkcjami i plikami — `codeql`, `joern`; przepisywanie kodu wzorcem — `ast-grep`; Python w samym
 edytorze — `ruff` (reguły `S`), `bandit`; sekrety w historii — `gitleaks`.
 
@@ -46,7 +46,7 @@ edytorze — `ruff` (reguły `S`), `bandit`; sekrety w historii — `gitleaks`.
 
 ## Przepisy
 
-### Skan lokalnym zestawem reguł z kodem bramki
+### Skan lokalnym zestawem reguł z kodem kontroli
 
 ```bash przepis
 cat > app.py <<'EOF'
@@ -164,7 +164,7 @@ Stare trafienie z linii 3 nie blokuje zmiany (reguła `subprocess-shell-true` po
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | skan wysyła zapytanie do semgrep.dev | `--config auto` | lokalne ścieżki reguł |
-| bramka zawsze zielona | brak `--error` | `--error` albo `jq '.results \| length'` |
+| kontrola zawsze zielona | brak `--error` | `--error` albo `jq '.results \| length'` |
 | `pattern-not` nie wyklucza | stoi obok `pattern`, nie w `patterns` | przenieś do `patterns`, dodaj test `# ok:` |
 | zginęło pokrycie zestawu ogólnego | pojedynczy `--config moje.yml` | kilka `--config` naraz |
 | `--metrics` nieznana opcja | opengrep nie ma telemetrii | usuń opcję (dotyczy skryptów z semgrep) |

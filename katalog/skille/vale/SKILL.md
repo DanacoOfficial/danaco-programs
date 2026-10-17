@@ -1,6 +1,6 @@
 ---
 name: vale
-description: "vale 3.19 to linter prozy według reguł YAML dla Markdown, AsciiDoc, reStructuredText i HTML: terminologia marki (zamień X na Y), zakazane zwroty, polska typografia (półpauza, cudzysłowy „”, podwójne spacje), kolokwializmy, spójność zapisu, powtórzenia; pomija bloki kodu, wynik tekstowy albo JSON z kodem wyjścia dla bramki publikacji. Używaj zawsze, gdy trzeba wymusić słownik terminów i typografię w dokumentacji albo tekstach marketingowych, sprawdzić prozę przed publikacją, wpiąć kontrolę tekstu w commit lub CI, albo sprawdzić angielski tekst stylem write-good i proselint. Pisownię polską sprawdza hunspell, gramatykę languagetool, typografię poprawia typograf."
+description: "vale 3.19 to linter prozy według reguł YAML dla Markdown, AsciiDoc, reStructuredText i HTML: terminologia marki (zamień X na Y), zakazane zwroty, polska typografia (półpauza, cudzysłowy „”, podwójne spacje), kolokwializmy, spójność zapisu, powtórzenia; pomija bloki kodu, wynik tekstowy albo JSON z kodem wyjścia dla kontroli publikacji. Używaj zawsze, gdy trzeba wymusić słownik terminów i typografię w dokumentacji albo tekstach marketingowych, sprawdzić prozę przed publikacją, wpiąć kontrolę tekstu w commit lub CI, albo sprawdzić angielski tekst stylem write-good i proselint. Pisownię polską sprawdza hunspell, gramatykę languagetool, typografię poprawia typograf."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -48,7 +48,7 @@ BasedOnStyles = TypografiaPL, Marka
 |---|---|
 | `--config=PLIK` | inny plik konfiguracji (profil) |
 | `--output=line` / `JSON` | wiersz na alert / JSON do `jq` |
-| `--minAlertLevel=error` | tylko błędy — bramka publikacji |
+| `--minAlertLevel=error` | tylko błędy — kontrola publikacji |
 | `--glob='*.{md,mdx}'` | filtr plików przy katalogu |
 | `--filter='.Name == "Marka.Terminologia"'` | tylko wybrana reguła |
 | `--no-exit` | zawsze kod 0 (raport informacyjny) |
@@ -74,18 +74,18 @@ vale --output=line t.md || echo kod=$?
 Blok kodu Markdown jest pomijany (dywiz w `echo` nie dał alertu). Kod 1 wynika z reguł na poziomie
 `error` (Spacje, Terminologia). Słownik terminów klienta wpisujesz w `styles/Marka/Terminologia.yml`.
 
-### Bramka publikacji i raport JSON
+### Kontrola publikacji i raport JSON
 
 ```bash przepis
 cp -r $SKILL_DIR/assets/styles .
 printf 'StylesPath = styles\n[*.md]\nBasedOnStyles = TypografiaPL, Marka\n' > .vale.ini
 printf 'Tekst - z dywizem i "cudzysłowem".\n' > ostrzezenia.md
 printf 'Agent AI  wymaga zmian.\n' > bledy.md
-vale --minAlertLevel=error ostrzezenia.md > /dev/null && echo bramka-przepuszcza
-vale --minAlertLevel=error bledy.md > /dev/null || echo bramka-blokuje
+vale --minAlertLevel=error ostrzezenia.md > /dev/null && echo kontrola-przepuszcza
+vale --minAlertLevel=error bledy.md > /dev/null || echo kontrola-blokuje
 vale --output=JSON ostrzezenia.md bledy.md > raport.json || true; jq '[.[] | .[]] | length' raport.json
-# oczekiwane: bramka-przepuszcza
-# oczekiwane: bramka-blokuje
+# oczekiwane: kontrola-przepuszcza
+# oczekiwane: kontrola-blokuje
 # oczekiwane: 4
 ```
 
@@ -135,7 +135,7 @@ vale a.md > /dev/null 2>&1 || echo kod=$?
 
 - `assets/styles/TypografiaPL/Pauza.yml` — dywiz ze spacjami zamiast półpauzy; kopiuj z całym katalogiem do `styles/` projektu.
 - `assets/styles/TypografiaPL/Cudzyslow.yml` — proste cudzysłowy zamiast „”; kopiuj jak wyżej.
-- `assets/styles/TypografiaPL/Spacje.yml` — podwójne spacje (poziom `error`, blokuje bramkę); kopiuj jak wyżej.
+- `assets/styles/TypografiaPL/Spacje.yml` — podwójne spacje (poziom `error`, blokuje kontrolę); kopiuj jak wyżej.
 - `assets/styles/TypografiaPL/Kolokwializmy.yml` — kolokwializmy z gotowym zamiennikiem; rozszerzaj o zwroty klienta.
 - `assets/styles/Marka/Terminologia.yml` — wzór słownika terminów marki (`substitution`); uzupełnij terminami klienta.
 - `references/pakiety-i-reguly.md` — sięgnij przy tekstach angielskich, pisaniu własnych reguł (typy, pola) i łączeniu katalogów stylów.

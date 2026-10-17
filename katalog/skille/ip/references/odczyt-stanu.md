@@ -96,7 +96,7 @@ Przyrost bajtów podzielony przez 10 daje średnią przepustowość w bajtach na
 fe80::727d:b9ff:fe02:deed lladdr 70:7d:b9:02:de:ed router STALE
 ```
 
-- Brama IPv4 (adres z `ip route show default`) musi mieć adres MAC i stan inny niż `FAILED`.
+- Router IPv4 (adres z `ip route show default`) musi mieć adres MAC i stan inny niż `FAILED`.
 - `ip -s neigh` dodaje `used A/B/C` (sekundy od ostatniego użycia, potwierdzenia, aktualizacji) i `probes`.
 - Wpisy w kontenerowych mostach (`172.17.0.2 dev docker0 ... STALE`) to kontenery.
 - `ip neigh show nud failed` pokazuje tylko nieudane wpisy; pusty wynik jest dobrym znakiem.
@@ -113,7 +113,7 @@ Wzorce:
 |---|---|
 | adresy globalne | `ip -j a \| python3 -c 'import json,sys; [print(i["ifname"], a["local"]) for i in json.load(sys.stdin) for a in i["addr_info"] if a.get("scope")=="global"]'` |
 | interfejsy z błędami | `ip -j -s link \| python3 -c 'import json,sys; [print(i["ifname"]) for i in json.load(sys.stdin) if i["stats64"]["rx"]["errors"] or i["stats64"]["tx"]["errors"]]'` |
-| brama domyślna | `ip -j route show default \| python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["gateway"])'` |
+| router domyślny | `ip -j route show default \| python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["gateway"])'` |
 | interfejs do celu | `ip -j route get 10.10.0.1 \| python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["dev"])'` |
 
 Skrypt `scripts/podsumowanie-sieci.py` łączy te wzorce w jeden raport z uwagami i kodem wyjścia 1, gdy

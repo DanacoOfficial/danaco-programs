@@ -273,7 +273,7 @@ Znalezione łącze zapisz w raporcie jako dowód. Nie wklejaj jego treści do po
 
 1. Pełna ocena załącznika: `oleid` → `msodde` → `mraptor` → `olevba`.
 2. Osadzone obiekty: `oleobj` dla OLE2 i OOXML, `rtfobj` dla RTF.
-3. Wynik do bramki CI: `msodde -j` daje JSON, `mraptor` daje kod wyjścia, `olevba -j` daje JSON z polem
+3. Wynik do kontroli w CI: `msodde -j` daje JSON, `mraptor` daje kod wyjścia, `olevba -j` daje JSON z polem
    `type`.
 4. Poczta klienta: `checkdmarc` ocenia konfigurację domeny nadawcy, a `msodde` załączniki.
 5. Wiele plików: `scripts/przesiew-dde.sh` lub potok powłoki.

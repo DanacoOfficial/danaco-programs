@@ -37,19 +37,19 @@ daje ten sam wynik. Zajmuje się wyłącznie wyglądem — logiki, typów i jako
 | języki | 23 wbudowane (`prettier --support-info`); wtyczek `prettier-plugin-*` brak |
 | konfiguracja globalna | brak; `--find-config-path` w pustym katalogu kończy się `Can not find configure file` |
 | pamięć podręczna | tylko z `--cache`; domyślnie `node_modules/.cache/prettier` — podawaj `--cache-location` w `$TMPDIR` |
-| rejestr | dział `kod`, `obowiazkowy_dla: kod, web`, `w_bramce: true` (polecenie `bramka` go nie wywołuje — formatowanie pilnuje hak albo CI) |
+| rejestr | dział `kod`, `obowiazkowy_dla: kod, web`, `w_kontroli_jakosci: true` (polecenie `danaco-quality-check` go nie wywołuje — formatowanie pilnuje hak albo CI) |
 
 ## 3. Zasady pracy
 
 1. Na nieznanym projekcie najpierw podgląd (`prettier plik` albo `--check`), potem `--write`.
    Pierwsze formatowanie starego kodu zrób w osobnym commicie, oddzielnie od zmiany merytorycznej.
-2. W bramce i CI tylko `--check` (kod 0/1); `--write` wyłącznie na wyraźne żądanie zmiany plików.
+2. W kontroli i CI tylko `--check` (kod 0/1); `--write` wyłącznie na wyraźne żądanie zmiany plików.
 3. Sprawdź styl projektu, zanim go narzucisz: `.prettierrc*`, pole `"prettier"` w `package.json`,
    `.editorconfig` (czytany domyślnie). `--find-config-path plik` mówi, który plik zadziała.
 4. Ignorowanie: domyślnie `.gitignore` **i** `.prettierignore`. Plik zignorowany „przechodzi” `--check`
    z kodem 0 — przy podejrzanie łatwym sukcesie sprawdź `--file-info`.
 5. Wzorce podawaj w apostrofach (`'src/**/*.ts'`), żeby rozwinął je prettier, nie powłoka.
-6. Kolejność bramki web: `prettier --check` → `eslint`/`oxlint` → `tsc` → testy; przy CSS
+6. Kolejność kontroli web: `prettier --check` → `eslint`/`oxlint` → `tsc` → testy; przy CSS
    `stylelint` przed `prettier --write`.
 7. Kody wyjścia: 0 sformatowane albo pominięte, 1 pliki do formatowania, 2 błąd składni, brak parsera,
    wzorzec bez dopasowań.

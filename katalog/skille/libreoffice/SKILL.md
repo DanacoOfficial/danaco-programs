@@ -264,7 +264,7 @@ Szerzej, z objawami arkuszy, prezentacji i PDF: `references/diagnoza.md`.
 | `scripts/konwertuj.sh` | każda konwersja silnikiem: profil tymczasowy, limit czasu z SIGKILL, sprzątanie, kontrola wyników; `LO_INFILTER` dla CSV |
 | `scripts/lo.py` | operacje wymagające silnika układu: `info`, `zamien`, `spis`, `aktualizuj`, `zmiany`, `lista-zmian`, `porownaj`, `polacz`, `przelicz`, `eksport` (PDF/A, PDF/UA), `wykonaj` własnego skryptu UNO |
 | `scripts/zamien-tekst.py` | zamiana tekstu i pól w DOCX, PPTX, XLSX bez przepisywania pliku; seria pism w pętli |
-| `scripts/typografia-dokumentu.py` | polska typografia w DOCX i PPTX po ostatniej zmianie treści; `--sprawdz` jako bramka |
+| `scripts/typografia-dokumentu.py` | polska typografia w DOCX i PPTX po ostatniej zmianie treści; `--sprawdz` jako kontrola |
 | `scripts/kontrola-struktury.py` | przed oddaniem każdego pliku: style, formatowanie ręczne, obrazy bez opisu, formuły bez wartości, slajdy bez tytułu |
 | `scripts/kontrola-wizualna.py` | przed oddaniem i po każdej poprawce wyglądu: strony PNG, arkusz podglądu, kroje, nagłówki osierocone, `###`; kilka plików daje porównanie wariantów |
 | `scripts/przelej-do-szablonu.py` | cudzy plik DOCX ze złym formatowaniem do wzorca ze stylami; `--plan` pokazuje klasyfikację |

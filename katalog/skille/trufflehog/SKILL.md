@@ -89,7 +89,7 @@ grep -q 'SlackWebhook' wynik.txt && echo wykryto-webhook
 # oczekiwane: wykryto-webhook
 ```
 
-### Przepis 3: bramka CI — kod wyjścia 183 przy znaleziskach
+### Przepis 3: kontrola w CI — kod wyjścia 183 przy znaleziskach
 
 ```bash przepis
 printf 'curl https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX\n' > a.sh

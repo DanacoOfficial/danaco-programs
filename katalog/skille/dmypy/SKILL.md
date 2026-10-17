@@ -21,7 +21,7 @@ w tle, więc po zmianie jednego pliku przeliczane są tylko zależne moduły.
 | Zadanie | Wybór |
 |---|---|
 | wiele sprawdzeń tego samego projektu w jednej sesji pracy | `dmypy run -- …` |
-| jednorazowe sprawdzenie, bramka w CI | `mypy` (demon się nie zwróci) |
+| jednorazowe sprawdzenie, kontrola w CI | `mypy` (demon się nie zwróci) |
 | propozycja sygnatury dla nieotypowanej funkcji | `dmypy suggest` |
 | typ wyrażenia w konkretnym miejscu pliku | `dmypy inspect` (z `--export-types`) |
 | podpowiedzi typów w edytorze (LSP) | `basedpyright-langserver` |

@@ -115,14 +115,14 @@ fuzzy, brakujące, słowa brakujące, razem, słowa razem. Bez `--csv` wynik ma 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `Nieznane polecenie translate-toolkit: --version`, kod 2 | dyspozytor wymaga polecenia | `translate-toolkit pocount --version` |
-| angielski tekst w polskiej wersji aplikacji | `po2json` uzupełnia brakujące źródłem | `--removeuntranslated` albo bramka `pocount` |
+| angielski tekst w polskiej wersji aplikacji | `po2json` uzupełnia brakujące źródłem | `--removeuntranslated` albo kontrola `pocount` |
 | tłumaczenia znikają po wydaniu | wpisy fuzzy pomijane domyślnie | przejrzyj fuzzy albo `--fuzzy` |
 | „22 plików” w aplikacji | `Plural-Forms` z angielskiego | `pofilter -t nplurals --language=pl` |
 | kolory ANSI w raporcie | domyślny format `pocount` | `--csv` |
 
 ## Pliki paczki
 
-- `assets/kontrola-pl.po` — plik PO z typowymi błędami tłumaczenia i poprawnym polskim nagłówkiem `Plural-Forms`; użyj do sprawdzenia bramki jakości i jako wzór nagłówka.
+- `assets/kontrola-pl.po` — plik PO z typowymi błędami tłumaczenia i poprawnym polskim nagłówkiem `Plural-Forms`; użyj do sprawdzenia kontroli jakości i jako wzór nagłówka.
 
 ---
 

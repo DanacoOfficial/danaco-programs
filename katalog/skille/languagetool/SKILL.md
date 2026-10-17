@@ -1,6 +1,6 @@
 ---
 name: languagetool
-description: "Sprawdza pisownię, gramatykę, interpunkcję i styl tekstu polskiego (LanguageTool 6.6): brak przecinków przed czy, bo, który, literówki, niezalecane zwroty, powtórzenia, liczby z jednostkami; usługa HTTP na 127.0.0.1:8010 do pracy hurtowej i integracji oraz CLI do pojedynczych plików, raport ze słownikiem projektu. Używaj zawsze, gdy pada: sprawdź pisownię, korekta tekstu, błędy językowe, interpunkcja, bramka korekty przed publikacją, sprawdź e-mail, ofertę albo treść strony po polsku. Tekst angielski sprawdza harper-cli, typografię typograf i typografia-pl, zrozumiałość fog-pl, sam słownik hunspell."
+description: "Sprawdza pisownię, gramatykę, interpunkcję i styl tekstu polskiego (LanguageTool 6.6): brak przecinków przed czy, bo, który, literówki, niezalecane zwroty, powtórzenia, liczby z jednostkami; usługa HTTP na 127.0.0.1:8010 do pracy hurtowej i integracji oraz CLI do pojedynczych plików, raport ze słownikiem projektu. Używaj zawsze, gdy pada: sprawdź pisownię, korekta tekstu, błędy językowe, interpunkcja, kontrola korekty przed publikacją, sprawdź e-mail, ofertę albo treść strony po polsku. Tekst angielski sprawdza harper-cli, typografię typograf i typografia-pl, zrozumiałość fog-pl, sam słownik hunspell."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (JDK 21) oraz usługa HTTP 127.0.0.1:8010; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -135,7 +135,7 @@ Kolejność w redakcji: treść i zrozumiałość (`fog-pl`) → `languagetool` 
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `scripts/lt_sprawdz.py` | korekta pliku przez usługę: raport `wiersz:kolumna`, słownik projektu, wyłączone reguły, kod wyjścia do bramki |
+| `scripts/lt_sprawdz.py` | korekta pliku przez usługę: raport `wiersz:kolumna`, słownik projektu, wyłączone reguły, kod wyjścia do kontroli |
 
 ---
 

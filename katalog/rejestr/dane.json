@@ -399,14 +399,14 @@
       "kiedy_uzywac": [
         "walidacja CSV względem schematu CSVW",
         "spójność kluczy obcych między plikami CSV",
-        "bramka OK/FAIL w skrypcie lub CI"
+        "kontrola OK/FAIL w skrypcie lub CI"
       ],
       "wywolanie": "csvwvalidate -v sklep-metadata.json",
       "proba": "csvwvalidate --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-10",
       "skill": "csvwvalidate",
-      "krotki_opis": "Sprawdza pliki CSV względem metadanych CSVW, czyli standardu W3C CSV on the Web: typy i ograniczenia kolumn, unikalność klucza głównego oraz klucze obce między tabelami. Wypisuje OK albo FAIL z kodem 1 dla złej wartości i 2 dla błędu klucza, z -v podaje wiersz i przyczynę, z -l przepuszcza puste klucze obce. Dobra bramka w skrypcie dla zbioru powiązanych plików. Czytelny raport błędów i reguły Data Package z polskimi formatami liczb daje frictionless validate.",
+      "krotki_opis": "Sprawdza pliki CSV względem metadanych CSVW, czyli standardu W3C CSV on the Web: typy i ograniczenia kolumn, unikalność klucza głównego oraz klucze obce między tabelami. Wypisuje OK albo FAIL z kodem 1 dla złej wartości i 2 dla błędu klucza, z -v podaje wiersz i przyczynę, z -l przepuszcza puste klucze obce. Dobra kontrola w skrypcie dla zbioru powiązanych plików. Czytelny raport błędów i reguły Data Package z polskimi formatami liczb daje frictionless validate.",
       "opis_szczegolowy": "Do czego: csvwvalidate z pakietu csvw 4.1.0 (środowisko /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, pakiet jest tam zależnością) sprawdza pliki CSV opisane metadanymi W3C CSVW: typy i ograniczenia datatype (minimum, format), unikalność primaryKey i istnienie wartości wskazywanych przez foreignKeys. Wynik OK albo FAIL; -v dopisuje przyczyny z numerem wiersza.\nKiedy używać: zbiór z metadanymi CSVW; kilka powiązanych plików CSV z kluczami; warunek w skrypcie lub CI.\nKiedy nie używać: raport w tabeli lub JSON, reguły pattern i enum, liczby z przecinkiem dziesiętnym — frictionless validate; JSON względem JSON Schema — jsonschema.\nWejście i wyjście: plik metadanych (albo sam CSV — wtedy tylko struktura); na stdout OK lub FAIL, kod 0, 1 albo 2.\nWywołanie (przykład): csvwvalidate -v sklep-metadata.json\nTest działania: `csvwvalidate --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (wiek -5 przy minimum 0: FAIL i kod 1; brak klienta 9: Key `9` not found, powtórzone id: duplicate primary key, kod 2; pusty klucz obcy przechodzi dopiero z -l).\nPułapki:\n- Sprawdza tylko to, co zapisano w metadanych — szkic z csvwdescribe bez ograniczeń przepuści złe dane.\n- Bez -v wypisuje samo FAIL; przyczyny z -v są długie (pełny opis Datatype) — w raporcie podaj plik, wiersz i regułę.\n- Pusty klucz obcy jest domyślnie błędem; -l, gdy brak powiązania jest dopuszczalny.\n- Kod 1 i kod 2 oznaczają różne klasy błędów — skrypt sprawdza kod różny od zera.\nPowiązane programy: csvwdescribe, frictionless, csvw2sqlite, jsonschema.\nPełna instrukcja: skill csvwvalidate — /danaco-nexus/danaco-programs/katalog/skille/csvwvalidate/SKILL.md",
       "wersja": "csvw 4.1.0",
       "standard": 2
@@ -2137,14 +2137,14 @@
       "kiedy_uzywac": [
         "czy dwa pliki RDF to ten sam graf",
         "czy konwersja formatu niczego nie zgubiła",
-        "bramka porównania grafów w skrypcie lub CI"
+        "kontrola porównania grafów w skrypcie lub CI"
       ],
       "wywolanie": "rdfgraphisomorphism --format=nt przed.nt po.nt",
       "proba": "d=$(mktemp -d) && printf '_:a <http://x/p> \"1\" .\\n' > $d/a.nt && printf '_:b <http://x/p> \"1\" .\\n' > $d/b.nt && printf '_:c <http://x/p> \"2\" .\\n' > $d/c.nt && rdfgraphisomorphism --format=nt $d/a.nt $d/b.nt && ! rdfgraphisomorphism --format=nt $d/a.nt $d/c.nt 2>/dev/null; r=$?; rm -rf $d; exit $r",
       "status": "dziala",
       "zweryfikowano": "2026-10-10",
       "skill": "rdfgraphisomorphism",
-      "krotki_opis": "Sprawdza, czy pliki RDF opisują ten sam graf niezależnie od kolejności trójek, prefiksów i nazw węzłów pustych: kod 0 oznacza zgodność wszystkich par, 1 różnicę z parami na stderr. Czyta RDF/XML domyślnie oraz N3 i Turtle, N-Triples, TriX i RDFa po podaniu formatu. Dobry jako bramka po konwersji formatu i do porównania dwóch wersji grafu w skrypcie albo CI. Listę konkretnych różnic poda graph_diff z rdflib, a konwersje między formatami RDF wykona rdfpipe.",
+      "krotki_opis": "Sprawdza, czy pliki RDF opisują ten sam graf niezależnie od kolejności trójek, prefiksów i nazw węzłów pustych: kod 0 oznacza zgodność wszystkich par, 1 różnicę z parami na stderr. Czyta RDF/XML domyślnie oraz N3 i Turtle, N-Triples, TriX i RDFa po podaniu formatu. Dobry jako kontrola po konwersji formatu i do porównania dwóch wersji grafu w skrypcie albo CI. Listę konkretnych różnic poda graph_diff z rdflib, a konwersje między formatami RDF wykona rdfpipe.",
       "opis_szczegolowy": "Do czego: /danaco-nexus/danaco-programs/bin/rdfgraphisomorphism to skrypt Danaco w Pythonie środowiska dzwiek/glos, który zastępuje polecenie z rdflib 7.6.0 kończące się TypeError i zachowuje jego wywołanie (--format, -s, lista plików). Porównuje każdą parę przez rdflib.compare.isomorphic; różne pary wypisuje na stderr jako a != b.\nKiedy używać: kontrola konwersji formatu RDF; porównanie dwóch wersji grafu z węzłami pustymi; warunek w skrypcie lub CI.\nKiedy nie używać: lista różnic — rdflib.compare.graph_diff; graf bez węzłów pustych — rdfpipe -o nt, sort i comm; konwersje — rdfpipe.\nWejście i wyjście: dwa lub więcej plików w jednym formacie; wynik w kodzie wyjścia 0, 1 albo 2 (zła opcja).\nWywołanie (przykład): rdfgraphisomorphism --format=nt przed.nt po.nt\nTest działania: `printf … | rdfgraphisomorphism --format=nt a.nt b.nt` (próba z węzłami _:a, _:b i _:c) — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (Turtle z innymi prefiksami i węzłami pustymi: kod 0, a.ttl != c.ttl przy zmianie literału; Turtle → JSON-LD → N-Triples bez straty; graph_diff wskazał zmianę typu literału na xsd:integer).\nPułapki:\n- Domyślny format to xml: Turtle wczytany bez --format=n3 kończy się wyjątkiem i kodem 1, jak przy różnych grafach.\n- --format=turtle jest odrzucane (invalid choice, kod 2); JSON-LD najpierw do nt przez rdfpipe.\n- Kod 1 nie odróżnia różnicy od błędu wczytania — czytaj stderr.\n- Duże grafy z wieloma węzłami pustymi porównują się długo (200 000 trójek: 13,4 s, 528 MB).\nPowiązane programy: rdfpipe, sparqlquery, comm.\nPełna instrukcja: skill rdfgraphisomorphism — /danaco-nexus/danaco-programs/katalog/skille/rdfgraphisomorphism/SKILL.md",
       "wersja": "rdflib 7.6.0",
       "standard": 2

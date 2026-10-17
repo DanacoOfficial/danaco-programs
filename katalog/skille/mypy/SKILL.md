@@ -1,6 +1,6 @@
 ---
 name: mypy
-description: "Statycznie sprawdza typy kodu Pythona według adnotacji i konfiguracji [tool.mypy] albo mypy.ini (mypy 2.3.1, wersja kompilowana): błędy przypisań, argumentów, zwracanych wartości, brakujące moduły, tryb --strict, nadpisania per moduł, raport JSON (-O json) i JUnit, reveal_type. Używaj zawsze, gdy pada „sprawdź typy”, „type check”, „mypy zgłasza błąd”, „dodaj adnotacje typów”, „włącz strict”, „missing library stubs”, „bramka typów w CI”, także w projekcie z istniejącą konfiguracją mypy, gdy użytkownik nie wymienia programu."
+description: "Statycznie sprawdza typy kodu Pythona według adnotacji i konfiguracji [tool.mypy] albo mypy.ini (mypy 2.3.1, wersja kompilowana): błędy przypisań, argumentów, zwracanych wartości, brakujące moduły, tryb --strict, nadpisania per moduł, raport JSON (-O json) i JUnit, reveal_type. Używaj zawsze, gdy pada „sprawdź typy”, „type check”, „mypy zgłasza błąd”, „dodaj adnotacje typów”, „włącz strict”, „missing library stubs”, „kontrola typów w CI”, także w projekcie z istniejącą konfiguracją mypy, gdy użytkownik nie wymienia programu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -22,7 +22,7 @@ Domyślnie łagodny: funkcji bez adnotacji nie sprawdza, dopóki nie włączysz 
 
 | Zadanie | Wybór |
 |---|---|
-| projekt z konfiguracją `[tool.mypy]` albo `mypy.ini`, bramka typów w CI | `mypy` |
+| projekt z konfiguracją `[tool.mypy]` albo `mypy.ini`, kontrola typów w CI | `mypy` |
 | wiele sprawdzeń tego samego projektu w pętli edycji | `dmypy` (demon, drugie sprawdzenie ok. 10× szybciej) |
 | nowy projekt bez konfiguracji, ostrzejsze reguły, LSP w edytorze | `basedpyright` |
 | bardzo duże repozytorium, szybkość | `pyrefly` |
@@ -37,7 +37,7 @@ Domyślnie łagodny: funkcji bez adnotacji nie sprawdza, dopóki nie włączysz 
 | polecenie | `/danaco-nexus/danaco-programs/bin/mypy` → `kod/python/srodowiska/narzedzia/bin/mypy` |
 | wersja | `mypy 2.3.1 (compiled: yes)`, środowisko na Pythonie 3.13 |
 | pamięć podręczna | `MYPY_CACHE_DIR=/danaco-nexus/danaco-cache/konta/<konto>/xdg/mypy` z `/etc/profile.d/51-danaco-cache.sh` |
-| rejestr | `obowiazkowy_dla: kod`, `w_bramce: true` |
+| rejestr | `obowiazkowy_dla: kod`, `w_kontroli_jakosci: true` |
 
 mypy widzi tylko pakiety środowiska `narzedzia`. Biblioteki projektu pokazuje mu
 `--python-executable .venv/bin/python` (przepis 3). Bez `MYPY_CACHE_DIR` (cron, `env -i`) powstaje
@@ -47,7 +47,7 @@ mypy widzi tylko pakiety środowiska `narzedzia`. Biblioteki projektu pokazuje m
 
 1. Uruchamiaj z katalogu głównego projektu: konfigurację (`mypy.ini`, `.mypy.ini`, `pyproject.toml`
    z `[tool.mypy]`, `setup.cfg`) mypy bierze z bieżącego katalogu.
-2. Kody wyjścia: 0 brak błędów, 1 błędy typów, 2 błąd wywołania lub konfiguracji. W bramce odróżniaj
+2. Kody wyjścia: 0 brak błędów, 1 błędy typów, 2 błąd wywołania lub konfiguracji. W kontroli odróżniaj
    1 od 2 — kod 2 to zepsute polecenie, nie kod.
 3. Najpierw napraw błędy trybu domyślnego (to realne błędy), potem zaostrzaj: `--warn-unreachable`,
    `--strict-equality`, `--extra-checks`, `disallow_untyped_defs` per moduł, na końcu `strict = true`.

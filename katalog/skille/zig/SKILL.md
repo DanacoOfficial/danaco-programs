@@ -105,7 +105,7 @@ zig build -j4 -Dtarget=x86_64-windows-gnu -Doptimize=ReleaseSmall && ls zig-out/
 z `.root_source_file` bezpośrednio w `addExecutable` albo z `addStaticLibrary` są dla wersji
 sprzed 0.15 i nie skompilują się — szczegóły w `references/build-zig.md`.
 
-### Formatowanie i kontrola składni jako bramka
+### Formatowanie i kontrola składni jako kontrola
 
 ```bash przepis
 printf 'const std = @import("std");\npub fn main() void {\n        std.debug.print("x\\n", .{});\n}\n' > b.zig

@@ -17,7 +17,7 @@ Czytaj go, gdy dobierasz właściwości analizy, konfigurujesz wykluczenia i rap
 1. Właściwości podstawowe
 2. Wykluczenia i kodowanie
 3. Pokrycie testami
-4. Bramka jakości i kody wyjścia
+4. Kontrola jakości i kody wyjścia
 5. CI
 6. Dobór narzędzia
 
@@ -53,12 +53,12 @@ Skaner pokrycia nie mierzy — wskazujesz gotowy raport:
 
 Raport generuj przed skanem (`coverage xml`, `nyc`, JaCoCo). Wersja języka: `sonar.python.version=3.13`.
 
-## 4. Bramka jakości i kody wyjścia
+## 4. Kontrola jakości i kody wyjścia
 
 - `sonar.qualitygate.wait=true` — skaner czeka na wynik; limit oczekiwania ustawia `sonar.qualitygate.timeout` (sekundy).
-- Kody wyjścia: 0 — analiza i bramka w porządku; 3 — bramka niezaliczona (w dzienniku `ERROR QUALITY GATE STATUS: FAILED`); 1 — błąd skanera,
+- Kody wyjścia: 0 — analiza i kontrola w porządku; 3 — kontrola niezaliczona (w dzienniku `ERROR QUALITY GATE STATUS: FAILED`); 1 — błąd skanera,
   serwera lub konfiguracji (`EXECUTION FAILURE`).
-- Bramka ocenia nowy kod względem historii SCM; pierwsza analiza przechodzi, a druga po dodaniu problemów w nowych commitach nie przechodzi
+- Kontrola ocenia nowy kod względem historii SCM; pierwsza analiza przechodzi, a druga po dodaniu problemów w nowych commitach nie przechodzi
   (warunki: `new_violations`, `new_duplicated_lines_density`, `new_coverage`).
 
 ## 5. CI

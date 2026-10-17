@@ -73,7 +73,7 @@ wskazaniu `VBA Macros` dla tego pliku.
 | makro silnie zaciemnione | brak wskazań mimo podejrzanego pliku | wynik „nierozstrzygnięte”, dalsza analiza w izolacji |
 | plik RTF | `olevba` nie jest właściwym narzędziem | `rtfobj` |
 | wynik wygląda na czysty, a plik pochodzi z niepewnego źródła | brak wskazań | analiza statyczna to pierwszy sygnał, nie werdykt |
-| bramka zbudowana na tekście konsolowym | zmiana formatu między wersjami psuje bramkę | bramka na JSON (`-j`) |
+| kontrola zbudowana na tekście konsolowym | zmiana formatu między wersjami psuje kontrolę | kontrola na JSON (`-j`) |
 | kod wyjścia > 0 w skrypcie z `set -e` | skrypt przerywa się przy wykryciu makr | `olevba plik > wynik.txt || true` |
 | adresy w wyniku (IOC) | pokusa weryfikacji w przeglądarce | nie odwiedzaj, zapisz do raportu |
 

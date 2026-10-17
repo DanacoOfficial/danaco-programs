@@ -1,6 +1,6 @@
 ---
 name: javadoc
-description: "Generuje dokumentację API w HTML z komentarzy /** */ w źródłach Javy — pakiety, moduły, @param, @return, wyszukiwarka, indeks — i sprawdza kompletność oraz poprawność komentarzy (-Xdoclint, -Werror jako bramka CI). javadoc z JDK 21.0.12.1 Temurin. Używaj zawsze, gdy pada „wygeneruj dokumentację Javy”, „javadoc biblioteki”, „brakujące komentarze dokumentacji”, „sprawdź @param i @return”, „dokumentacja API do opublikowania”, także gdy użytkownik nie wymienia javadoc."
+description: "Generuje dokumentację API w HTML z komentarzy /** */ w źródłach Javy — pakiety, moduły, @param, @return, wyszukiwarka, indeks — i sprawdza kompletność oraz poprawność komentarzy (-Xdoclint, -Werror jako kontrola w CI). javadoc z JDK 21.0.12.1 Temurin. Używaj zawsze, gdy pada „wygeneruj dokumentację Javy”, „javadoc biblioteki”, „brakujące komentarze dokumentacji”, „sprawdź @param i @return”, „dokumentacja API do opublikowania”, także gdy użytkownik nie wymienia javadoc."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/javadoc, JDK 21 w /danaco-nexus/danaco-programs/kod/java/jdk-21); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -25,7 +25,7 @@ metadata:
 | wskazane pakiety | `javadoc -d dok -sourcepath src pl.danaco.faktury pl.danaco.klienci` |
 | z zależnościami | dodaj `-cp lib/*` (inaczej „package … does not exist”) |
 | także prywatne składowe (dokumentacja wewnętrzna) | `--show-members private` |
-| bramka kompletności komentarzy | `-Xdoclint:all -Werror` (kod 1 przy brakach) |
+| kontrola kompletności komentarzy | `-Xdoclint:all -Werror` (kod 1 przy brakach) |
 | tytuł witryny | `-doctitle 'API faktur' -windowtitle 'API faktur'` |
 | powtarzalny wynik (bez znacznika czasu w HTML) | `-notimestamp` |
 
@@ -51,15 +51,15 @@ test -f dok/search.html && echo "wyszukiwarka jest"
 # oczekiwane: wyszukiwarka jest
 ```
 
-Bramka w CI: każdy brak komentarza i błędny znacznik przerywa budowę:
+Kontrola w CI: każdy brak komentarza i błędny znacznik przerywa budowę:
 
 ```bash przepis
 sh "$SKILL_DIR/scripts/zrodla-przykladowe.sh"
 # opcja-spoza-pomocy: -Xdoclint — javadoc --help-extra
-javadoc -Xdoclint:all -Werror -quiet -d dok -sourcepath src -subpackages pl.danaco 2>&1 || echo "bramka: kod $?"
+javadoc -Xdoclint:all -Werror -quiet -d dok -sourcepath src -subpackages pl.danaco 2>&1 || echo "kontrola: kod $?"
 # oczekiwane: Faktura.java:20: warning: no comment
 # oczekiwane: error: warnings found and -Werror specified
-# oczekiwane: bramka: kod 1
+# oczekiwane: kontrola: kod 1
 ```
 
 Dokumentacja wewnętrzna z prywatnymi polami i brak zależności na ścieżce klas:

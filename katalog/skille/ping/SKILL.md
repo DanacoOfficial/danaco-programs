@@ -1,6 +1,6 @@
 ---
 name: ping
-description: "ping z iputils 20250605: sprawdzenie osiągalności hosta przez ICMP echo, pomiar strat i opóźnień (rtt min/avg/max/mdev), IPv4 i IPv6, test MTU ścieżki z -M do -s, oraz tracepath z tego samego pakietu: ścieżka i PMTU bez roota. Działa bez sudo (cap_net_raw) na danaco-nexus i danaco-server. Sięgaj po ten skill obowiązkowo przy zleceniach: czy serwer odpowiada, czy sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack działa, gubi pakiety, rosną opóźnienia, jaka jest strata do bramy, jakie MTU przejdzie przez tunel, którędy idą pakiety do hosta, porównanie z mtr. Zawsze z limitem -c i -W, wynik oceniaj po podsumowaniu, nie po pojedynczym pakiecie."
+description: "ping z iputils 20250605: sprawdzenie osiągalności hosta przez ICMP echo, pomiar strat i opóźnień (rtt min/avg/max/mdev), IPv4 i IPv6, test MTU ścieżki z -M do -s, oraz tracepath z tego samego pakietu: ścieżka i PMTU bez roota. Działa bez sudo (cap_net_raw) na danaco-nexus i danaco-server. Sięgaj po ten skill obowiązkowo przy zleceniach: czy serwer odpowiada, czy sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack działa, gubi pakiety, rosną opóźnienia, jaka jest strata do routera, jakie MTU przejdzie przez tunel, którędy idą pakiety do hosta, porównanie z mtr. Zawsze z limitem -c i -W, wynik oceniaj po podsumowaniu, nie po pojedynczym pakiecie."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie ping i tracepath, bez roota; danaco-server: /usr/bin/ping i /usr/bin/tracepath z iputils 20250605 przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -30,7 +30,7 @@ strat: przy częściowej stracie `ping` kończy się kodem 0.
 
 ## 1. Do czego służy `ping`
 
-- Czy host odpowiada (serwer, brama, drugi koniec tunelu).
+- Czy host odpowiada (serwer, router, drugi koniec tunelu).
 - Strata pakietów w procentach na zadanej próbie.
 - Opóźnienie: minimalne, średnie, maksymalne i rozrzut (`mdev`).
 - Porównanie dróg: sieć prywatna `enp7s0` (10.10.0.0/24) i tunel `danaco-vrack` (10.77.0.0/24).
@@ -256,7 +256,7 @@ analizują podsumowanie, a nie komunikaty.
 |---|---|---|---|
 | strata | 0% | pojedynczy pakiet na 100 | 1% i więcej w powtarzalnych próbach |
 | RTT w sieci prywatnej i tunelu Danaco | około 2 ms (vRack 1,8–2,1 ms, `enp7s0` 1,8–4 ms) | do 10 ms | więcej albo skoki |
-| RTT do bramy dostawcy | poniżej 1 ms | 1–5 ms | więcej |
+| RTT do routera dostawcy | poniżej 1 ms | 1–5 ms | więcej |
 | `mdev` | mniej niż 10–20% średniej | do 50% | ponad 50% średniej |
 | `max` | do 2–3 razy średnia | pojedyncze skoki | regularne skoki wielokrotne |
 

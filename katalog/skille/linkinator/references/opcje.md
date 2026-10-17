@@ -44,7 +44,7 @@ Gdy potrzebujesz opcji spoza przepisów w `SKILL.md` albo przetwarzasz wynik w s
 
 ## Wynik JSON
 
-`{"links": [...], "passed": true|false}`. Element `links`: `url`, `status` (kod HTTP albo 0 przy błędzie połączenia), `state` (`OK`, `BROKEN`, `SKIPPED`), `parent` (strona zawierająca link), `displayText` (tekst kotwicy, gdy jest). Pole `passed` jest gotową bramką. Stan `BROKEN` przy statusie 200 oznacza zepsutą kotwicę.
+`{"links": [...], "passed": true|false}`. Element `links`: `url`, `status` (kod HTTP albo 0 przy błędzie połączenia), `state` (`OK`, `BROKEN`, `SKIPPED`), `parent` (strona zawierająca link), `displayText` (tekst kotwicy, gdy jest). Pole `passed` jest gotową kontrolą. Stan `BROKEN` przy statusie 200 oznacza zepsutą kotwicę.
 
 ## Wynik CSV
 

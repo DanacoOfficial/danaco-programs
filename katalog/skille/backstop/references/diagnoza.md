@@ -22,7 +22,7 @@ Gdy `backstop` kończy się błędem, wisi, zwraca zielone tam, gdzie powinno by
 | zielone przy zmianie komponentu | tylko zrzut całej strony albo próg za duży | scenariusz sekcji, próg 0, `usePreciseMatching` |
 | stan hover niewidoczny | własny `onReadyScript` bez obsługi hover | hak z `assets/`; obejrzeć wzorzec |
 | `Expect N images … but actually M` | zmieniła się liczba elementów w selektorze (pole `expect`) | zamierzone: zaktualizować `expect` i zatwierdzić; niezamierzone: usterka |
-| `WYMIARY INNE` w podsumowaniu bramki | wysokość strony inna niż we wzorcu | zmiana układu: obejrzeć trójpanel |
+| `WYMIARY INNE` w podsumowaniu kontroli | wysokość strony inna niż we wzorcu | zmiana układu: obejrzeć trójpanel |
 | `init` zamazał config | `init` nadpisuje | pusty katalog, config z generatora |
 | `ERR_FILE_NOT_FOUND` przy `file://` | adres względny lub zła ścieżka | adres bezwzględny `file:///…` |
 | puste miejsca na zdjęciach | `loading=lazy` | hak `onReady` przewija stronę; `readySelector` |

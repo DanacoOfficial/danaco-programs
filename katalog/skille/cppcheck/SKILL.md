@@ -1,6 +1,6 @@
 ---
 name: cppcheck
-description: "Analizuje statycznie kod C i C++ bez kompilacji (Cppcheck 2.19.0): wycieki pamięci, przepełnienia tablic, zmienne niezainicjalizowane, dereferencje null, brak sprawdzenia wyniku malloc, problemy przenośności i wydajności; działa na katalogu albo na compile_commands.json, ma własny szablon wyniku, XML, wyjątki w kodzie i kod wyjścia dla CI. Używaj zawsze przy szybkim przeglądzie kodu C/C++ bez budowania, jako drugiego, niezależnego analizatora obok clang-tidy, przy wyciekach i przepełnieniach bufora w C oraz w bramce CI. Dodatek MISRA na tym serwerze nie działa."
+description: "Analizuje statycznie kod C i C++ bez kompilacji (Cppcheck 2.19.0): wycieki pamięci, przepełnienia tablic, zmienne niezainicjalizowane, dereferencje null, brak sprawdzenia wyniku malloc, problemy przenośności i wydajności; działa na katalogu albo na compile_commands.json, ma własny szablon wyniku, XML, wyjątki w kodzie i kod wyjścia dla CI. Używaj zawsze przy szybkim przeglądzie kodu C/C++ bez budowania, jako drugiego, niezależnego analizatora obok clang-tidy, przy wyciekach i przepełnieniach bufora w C oraz w kontroli CI. Dodatek MISRA na tym serwerze nie działa."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -39,7 +39,7 @@ Nie potrzebuje kompilującego się projektu, co przydaje się przy obcym kodzie.
 | Opcja | Działanie |
 |---|---|
 | `--enable=warning,performance,portability` | poza błędami także ostrzeżenia, wydajność, przenośność (domyślnie tylko `error`) |
-| `--enable=all` | dodatkowo `style` i `information` — przy porządkach, za głośne jako bramka |
+| `--enable=all` | dodatkowo `style` i `information` — przy porządkach, za głośne jako kontrola |
 | `--suppress=missingIncludeSystem` | bez informacji o nagłówkach systemowych |
 | `--project=compile_commands.json` | pliki, `-I` i `-D` z bazy kompilacji |
 | `--error-exitcode=1` | kod 1 przy zgłoszeniach (CI) |
@@ -60,12 +60,12 @@ bash "$SKILL_DIR/scripts/projekt-probny.sh"
 cppcheck -q --enable=warning,performance,portability --template='{file}:{line}:{severity}:{id}' main.c 2> wynik.txt
 echo "kod=$?"
 sort -u wynik.txt
-cppcheck -q --enable=warning --error-exitcode=1 main.c 2>/dev/null || echo "bramka: kod=$?"
+cppcheck -q --enable=warning --error-exitcode=1 main.c 2>/dev/null || echo "kontrola: kod=$?"
 # oczekiwane: kod=0
 # oczekiwane: main.c:17:error:memleak
 # oczekiwane: main.c:13:warning:nullPointerOutOfMemory
 # oczekiwane: main.c:8:warning:uninitvar
-# oczekiwane: bramka: kod=1
+# oczekiwane: kontrola: kod=1
 ```
 
 Wynik idzie na stderr. Bez `--error-exitcode` CI nie zauważy zgłoszeń.

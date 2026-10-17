@@ -23,7 +23,7 @@ temat: "Caddy w potoku z innymi programami serwera: docker, ansible-playbook, te
 | dziennik JSON | `lnav` | tabela `caddy_log` |
 | aplikacje PHP | `frankenphp` | Caddy z modułem PHP |
 | serwer aplikacji Pythona | `gunicorn`, `granian`, `uvicorn` | zaplecze za `reverse_proxy` |
-| DNS i domena | `dnscontrol`, `wrangler` | rekord musi wskazywać bramę, zanim Caddy pobierze certyfikat |
+| DNS i domena | `dnscontrol`, `wrangler` | rekord musi wskazywać serwer Caddy, zanim Caddy pobierze certyfikat |
 
 ## Potok „strona od buildu do dowodu”
 

@@ -56,7 +56,7 @@ sam przegląd na danaco-server. Polecenia `sudo` dotyczą danaco-nexus (konta `a
 1. `sudo dmesg --time-format iso | grep -E 'Link is (Up|Down)|NETDEV WATCHDOG|carrier'`.
 2. Czasy utraty łącza porównaj z dziennikiem usług sieciowych:
    `sudo journalctl -q -b -u systemd-networkd -o short-iso --no-pager | tail -n 30`.
-3. Liczniki: `ip -s link show enp6s0`; utrata pakietów do bramy: `ping -c 20` adresu bramy.
+3. Liczniki: `ip -s link show enp6s0`; utrata pakietów do routera: `ping -c 20` adresu routera.
 4. Powtarzające się `Link is Down` — zgłoszenie dostawcy serwera z godzinami w UTC.
 
 ## 6. Bufor od klienta albo z innej maszyny

@@ -57,7 +57,7 @@ Obejrzyj mapę: ramka zmiany mówi, gdzie szukać, a oko, czy zmiana jest zamier
 ## Kiedy wystarczy `magick compare`
 
 Do stwierdzenia identyczności pikseli wystarczy `magick compare -metric AE` (0 oznacza identyczne). `regresja-wizualna.py` dokłada tolerancję na wygładzanie krawędzi
-(próg 24 na kanał), ramkę zmiany i werdykt, więc nadaje się do bramki w pętli, gdzie każde ponowne wyrenderowanie różni się o pojedyncze piksele.
+(próg 24 na kanał), ramkę zmiany i werdykt, więc nadaje się do kontroli w pętli, gdzie każde ponowne wyrenderowanie różni się o pojedyncze piksele.
 
 ---
 

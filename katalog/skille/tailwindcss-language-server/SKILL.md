@@ -34,7 +34,7 @@ roboczym projektów Tailwinda; dopiero gdy jakiś znajdzie, podpowiada klasy i z
 | diagnostyka zwykłego CSS (właściwości, składnia) | `css-language-server` |
 | sortowanie i formatowanie klas w plikach | `prettier` z `prettier-plugin-tailwindcss` w projekcie |
 | budowa CSS z klas | `tailwindcss` (CLI) albo `vite` |
-| lint stylów jako bramka CI | `stylelint` |
+| lint stylów jako kontrola w CI | `stylelint` |
 
 ## Zasady pracy
 

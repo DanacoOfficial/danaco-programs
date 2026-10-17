@@ -57,8 +57,8 @@ kompilatora uzyskaj w `buildah build --layers` (`budowa-i-pamiec.md`).
 ## 9. Skan tylko „jakiegoś” obrazu i ignorowanie wyniku
 
 Złe: `trivy image` na obrazie bazowym, a liczbę podatności odczytana z tabeli bez statusów. Dobre: skan zbudowanego obrazu,
-filtr `--ignore-unfixed --severity HIGH,CRITICAL` jako bramka, pełna liczba w raporcie, wersja kompilatora podbita do
-łatki, gdy podatności siedzą w `stdlib` (`gobinary`). Trivy domyślnie kończy się kodem 0 — bramka wymaga `--exit-code 1`.
+filtr `--ignore-unfixed --severity HIGH,CRITICAL` jako kontrola, pełna liczba w raporcie, wersja kompilatora podbita do
+łatki, gdy podatności siedzą w `stdlib` (`gobinary`). Trivy domyślnie kończy się kodem 0 — kontrola wymaga `--exit-code 1`.
 
 ## 10. Port bez adresu
 

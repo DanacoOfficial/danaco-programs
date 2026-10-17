@@ -80,7 +80,7 @@ W skryptach oceniaj treść wyjścia: nierozpoznany typ nie zmienia kodu wyjści
 
 ## Pliki paczki
 
-- `references/kontrola-uploadu.md` — gdy filetype bramkuje upload lub załącznik albo trzeba znać granice sygnatury (poliglota, formaty tekstowe).
+- `references/kontrola-uploadu.md` — gdy filetype filtruje upload lub załącznik albo trzeba znać granice sygnatury (poliglota, formaty tekstowe).
 
 ---
 

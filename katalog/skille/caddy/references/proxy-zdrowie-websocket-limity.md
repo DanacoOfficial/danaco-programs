@@ -76,7 +76,7 @@ servers {
 ```
 
 - `read_header` i `read_body` zatrzymują powolne połączenia (slowloris); `write` zbyt krótki zerwie duże pobrania, więc dla strumieni zostaw dłuższy lub wyłącz.
-- Rdzeń nie ma ograniczania liczby żądań na klienta: `caddy list-modules | grep -i rate` jest puste. Potrzebę zgłoś właścicielowi (wtyczka wymaga przebudowy bramy); do tego czasu ograniczaj w aplikacji, w `ufw`/`nftables` albo w Cloudflare.
+- Rdzeń nie ma ograniczania liczby żądań na klienta: `caddy list-modules | grep -i rate` jest puste. Potrzebę zgłoś właścicielowi (wtyczka wymaga przebudowy serwera Caddy); do tego czasu ograniczaj w aplikacji, w `ufw`/`nftables` albo w Cloudflare.
 
 ## Nagłówki zaufania
 

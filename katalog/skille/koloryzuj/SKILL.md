@@ -37,7 +37,7 @@ rekonstrukcja historyczna.
 
 ## Przepisy
 
-### Przepis 1. Koloryzacja pliku i bramka nasycenia
+### Przepis 1. Koloryzacja pliku i kontrola nasycenia
 
 ```bash przepis
 # limit: 300
@@ -49,7 +49,7 @@ magick kolor.png -colorspace HSB -channel G -separate -format "%[fx:mean*255 > 3
 # oczekiwane: pokolorowano
 ```
 
-Średnie nasycenie (kanał S w HSB) bliskie zeru oznacza, że koloryzacja się nie udała — dobra bramka
+Średnie nasycenie (kanał S w HSB) bliskie zeru oznacza, że koloryzacja się nie udała — dobra kontrola
 w skrypcie; nie mówi jednak, czy kolor jest poprawny.
 
 ### Przepis 2. Cały katalog jednym wywołaniem

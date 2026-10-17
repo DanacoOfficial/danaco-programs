@@ -105,7 +105,7 @@ Powtarzaj kroki 3–5 do zera. Typowy przebieg to dwie–trzy iteracje.
 1. Struktura: `kontrakt/probki/`, `kontrakt/poprawki.json`, `src/wygenerowane/` (wynik), kopie
    `zbuduj-typy.sh` i `dopracuj-schemat.py` w `narzedzia/`.
 2. Nazwy wygenerowanych plików mają znacznik (`.gen.ts`, `_gen.py`, `_gen.go`, `_gen.rs`).
-3. `.bramka.toml`: `ignoruj` z tymi wzorcami (`assets/bramka.toml`); osobny commit z powodem.
+3. `.quality-check.toml`: `ignoruj` z tymi wzorcami (`assets/quality-check.toml`); osobny commit z powodem.
 4. Hak i CI: `assets/lefthook.yml` i `assets/ci-github.yml` uruchamiają `zbuduj-typy.sh --sprawdz`.
 5. Commity: osobno próbki i poprawki (decyzja człowieka), osobno wygenerowane pliki (wynik).
 
@@ -114,8 +114,8 @@ Powtarzaj kroki 3–5 do zera. Typowy przebieg to dwie–trzy iteracje.
 1. Kod, który dotąd rzutował `JSON.parse(...) as Typ`, przechodzi na `Convert.toTyp` regułami ast-grep
    (`assets/ast-grep/`), w trybie `scan -U`; potem `tsc --noEmit`.
 2. Nowy kod używa wygenerowanych typów i konwerterów; kompilator wskazuje reszty.
-3. Testy kodu konsumenta (nie generatora): bramka mierzy je normalnie
-   (`references/potok-bramka-ast-grep.md`).
+3. Testy kodu konsumenta (nie generatora): kontrola mierzy je normalnie
+   (`references/potok-kontrola-ast-grep.md`).
 
 ## 10. Krok 8: dowód i raport
 
@@ -127,7 +127,7 @@ Raport zawiera tylko liczby z ostatniego przebiegu po ostatniej zmianie:
 - kompilator: wynik dla każdego języka;
 - `--sprawdz`: kod 0;
 - zmiany ast-grep: trafienia przed i po;
-- bramka: pokrycie zmian i mutanty dla kodu konsumenta;
+- kontrola: pokrycie zmian i mutanty dla kodu konsumenta;
 - niesprawdzone: np. brak zestawu sprawdzającego, brak kompilatora dla Javy, rzadkie wartości wyliczeń
   spoza dokumentacji.
 

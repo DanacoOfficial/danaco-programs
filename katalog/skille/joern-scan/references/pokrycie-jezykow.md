@@ -58,7 +58,7 @@ ogólnej reguły SQL injection przez JDBC; jedyna reguła Java i Spring to
 
 | Język | Pierwszy wybór | Uzupełnienie |
 |---|---|---|
-| C/C++ | `joern-scan` jako szybka bramka | `semgrep`, `codeql`, własne zapytania `joern` |
+| C/C++ | `joern-scan` jako szybka kontrola | `semgrep`, `codeql`, własne zapytania `joern` |
 | Java, Kotlin | `spotbugs` z `findsecbugs`, `pmd` | `joern` z własnym zapytaniem |
 | Python, JavaScript, Go, PHP, C# | `semgrep`, `codeql` | `joern-scan` jako uzupełnienie |
 | Android | `joern-scan` ma kilka reguł specyficznych | narzędzia dedykowane Androidowi |

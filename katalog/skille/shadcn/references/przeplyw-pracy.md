@@ -3,7 +3,7 @@ skill: shadcn
 danaco-id: danaco-id-1102
 program: shadcn
 plik: references/przeplyw-pracy.md
-temat: "Od zlecenia do ekranu z komponentów shadcn/ui: kolejność kroków, decyzje na każdym etapie, bramki z progami"
+temat: "Od zlecenia do ekranu z komponentów shadcn/ui: kolejność kroków, decyzje na każdym etapie, kontrole z progami"
 ---
 
 # Przepływ pracy: od zlecenia do ekranu
@@ -15,7 +15,7 @@ tokenu po koncepcji kosztuje jedną linię.
 
 ## Kroki
 
-| # | Krok | Wynik | Bramka przed następnym |
+| # | Krok | Wynik | Kontrola przed następnym |
 |---|---|---|---|
 | 0 | `shadcn info` (cudzy projekt) albo `szkielet-aplikacji.sh` (nowy) | wiadomo: framework, Tailwind, baza (`radix` albo `base`), aliasy | `components.json` istnieje, `tsc -b` przechodzi na pustym projekcie |
 | 1 | zlecenie na jedno zdanie: kto, ile razy dziennie, jedna decyzja ekranu | zdanie zlecenia | czy z niego wynika, co ma być największe na ekranie |

@@ -17,7 +17,7 @@ liczby z paczki zgadzają się na twoim zadaniu; gdy dobierasz liczbę próbek a
 2. Ile kodu powstaje z ilu danych
 3. Ile błędów łapie generator, a ile wnosi ślepe zaufanie
 4. Języki docelowe obok siebie
-5. Kod wygenerowany w potoku z bramką
+5. Kod wygenerowany w potoku z kontrolą
 6. Zmiana masowa po wygenerowaniu (ast-grep)
 7. Siostrzane generatory: mnożnik wejścia na wyjście
 8. Jak odtworzyć
@@ -96,19 +96,19 @@ Różnice, które liczą się przy wyborze: konwerter TypeScript i Python sprawd
 pasują do typów (Go nie wymaga pól wymaganych), Zod pomija nieznane pola, konwerter TypeScript je
 odrzuca (opcja `--runtime-typecheck-ignore-unknown-properties` zmienia to na tolerancję).
 
-## 5. Kod wygenerowany w potoku z bramką
+## 5. Kod wygenerowany w potoku z kontrolą
 
 Projekt próbny (`scripts/projekt-z-wygenerowanym.sh`): model Pythona wygenerowany z 12 próbek
 (246 wierszy), 13 wierszy rozliczeń napisanych ręcznie, 4 testy:
 
-| Ustawienie bramki | Pokrycie zmian | Mutanty zabite | Lint | Wynik |
+| Ustawienie kontroli | Pokrycie zmian | Mutanty zabite | Lint | Wynik |
 |---|---|---|---|---|
 | bez `ignoruj` | 66,3% (130/196) | 40,0% (18/45) | błąd w pliku wygenerowanym | BLAD |
 | `ignoruj = ["*_gen.py"]`, słabe testy | 100,0% (9/9) | 85,7% (12/14) | czysto | OK, 2 mutanty do zabicia |
 | `ignoruj`, dopisany przypadek zaokrąglenia | 100,0% (9/9) | 100,0% (14/14) | czysto | OK |
 
 25 z 27 przeżytych mutantów bez `ignoruj` leżało w pliku wygenerowanym i nic nie mówiło o jakości
-własnego kodu; pozostałe 2 dotyczyły rozliczeń. Z `ignoruj` bramka mierzy wyłącznie to, co napisał człowiek, i wskazuje realną lukę
+własnego kodu; pozostałe 2 dotyczyły rozliczeń. Z `ignoruj` kontrola mierzy wyłącznie to, co napisał człowiek, i wskazuje realną lukę
 (zaokrąglenie do groszy).
 
 ## 6. Zmiana masowa po wygenerowaniu (ast-grep)
@@ -158,8 +158,8 @@ od wejścia nie znaczy „mniej pracy”. Liczba wierszy nie jest jakością: op
 bash $SKILL_DIR/scripts/pomiar-zbioru.sh "$TMPDIR/pomiar-zbioru" $SKILL_DIR/assets/poprawki-faktura.json
 # pomiar 2 i 4: języki
 bash $SKILL_DIR/scripts/pomiar-jezykow.sh "$TMPDIR/pomiar-jezykow" $SKILL_DIR/assets/poprawki-faktura.json
-# pomiar 5: bramka
-bash $SKILL_DIR/scripts/projekt-z-wygenerowanym.sh "$TMPDIR/projekt-bramka" slaby
+# pomiar 5: kontrola
+bash $SKILL_DIR/scripts/projekt-z-wygenerowanym.sh "$TMPDIR/projekt-kontrola" slaby
 # pomiar 6: drzewo 60 plików z rzutowaniami (potem reguły z assets/ast-grep)
 bash $SKILL_DIR/scripts/zbuduj-typy.sh -p probki -t Faktura -o drzewo/src -d $SKILL_DIR/assets/poprawki-faktura.json -l ts
 bash $SKILL_DIR/scripts/drzewo-rzutowan.sh drzewo 60 4

@@ -3,7 +3,7 @@ skill: depcruise-baseline
 danaco-id: danaco-id-0685
 program: depcruise-baseline
 plik: references/linia-bazowa-i-ci.md
-temat: "Plik linii bazowej dependency-cruiser 18.5.0, tryby aktualizacji, wdrożenie w starym projekcie i monorepo, bramka CI i hak przed commitem"
+temat: "Plik linii bazowej dependency-cruiser 18.5.0, tryby aktualizacji, wdrożenie w starym projekcie i monorepo, kontrola w CI i hak przed commitem"
 ---
 
 # Linia bazowa w praktyce
@@ -57,10 +57,10 @@ Pakiet z własnym plikiem reguł ma własną linię bazową w swoim katalogu. Ur
 pakietu, w CI wywołuj `--ignore-known` osobno dla każdego pakietu. Jedna wspólna linia bazowa dla
 całego repozytorium jest możliwa, gdy reguły są wspólne i analiza startuje z korzenia.
 
-## Bramka CI i hak przed commitem
+## Kontrola w CI i hak przed commitem
 
 ```
-depcruise src --ignore-known                                   # bramka
+depcruise src --ignore-known                                   # kontrola
 depcruise src --ignore-known -T json -f wynik.json || true     # artefakt
 depcruise-fmt wynik.json -T err-html -f raport.html            # raport do przeglądu
 depcruise src --affected origin/main --ignore-known            # hak: tylko zmienione pliki i ich zależni

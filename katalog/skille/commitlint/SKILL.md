@@ -25,7 +25,7 @@ Commits wymaga nagłówka `typ(zakres)!: opis` — z niego narzędzia wydań lic
 | uruchamianie commitlint przy każdym commicie | `lefthook` albo `pre-commit` (etap `commit-msg`) |
 | dziennik zmian i numer wersji z historii zgodnej z konwencją | `git-cliff` |
 | literówki w treści komunikatu | `typos` |
-| testy dotknięte zmianą przed wypchnięciem | `bramka` (etap `pre-push`) |
+| testy dotknięte zmianą przed wypchnięciem | `danaco-quality-check` (etap `pre-push`) |
 
 ## 2. Instalacja na serwerze
 

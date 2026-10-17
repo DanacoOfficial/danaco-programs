@@ -11,7 +11,7 @@ temat: "Opcje jscpd 5.4.0, plik .jscpd.json, wdrożenie w starym projekcie i w C
 ## Kiedy czytać ten plik
 
 Czytaj, gdy potrzebujesz opcji spoza przepisów w `SKILL.md`, zakładasz `.jscpd.json` dla projektu,
-wprowadzasz bramkę duplikacji do CI starego repozytorium albo chcesz użyć analiz pobocznych jscpd
+wprowadzasz kontrolę duplikacji do CI starego repozytorium albo chcesz użyć analiz pobocznych jscpd
 (podsumowanie rozmiaru, złożoność, trend w historii gita).
 
 ## Opcje wykrywania (z `jscpd --help`, wersja 5.4.0)
@@ -36,7 +36,7 @@ wprowadzasz bramkę duplikacji do CI starego repozytorium albo chcesz użyć ana
 | `--skip-isolated GRUPY` | pomija klony między katalogami jednej grupy izolacji (monorepo) |
 | `--no-gitignore`, `--follow-symlinks`, `-z, --max-size`, `--workers` | zakres i wydajność |
 
-## Opcje wyjścia i bramek
+## Opcje wyjścia i kontroli
 
 | Opcja | Działanie |
 |---|---|

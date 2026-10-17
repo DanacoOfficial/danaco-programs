@@ -1,6 +1,6 @@
 ---
 name: ssimulacra2
-description: "Mierzy percepcyjną jakość obrazu względem wzorca jedną liczbą (SSIMULACRA 2 z libjxl 0.12.0): 100 identyczny, 90 wizualnie bezstratny, 80 nie do odróżnienia obok siebie, 70 wysoka jakość, 50 średnia, wartości ujemne silne zniekształcenie; uwzględnia kanał alfa. Używaj zawsze, gdy trzeba liczbowo sprawdzić skutek kompresji, skalowania lub konwersji formatu bez oglądania każdego pliku: bramka jakości w skrypcie publikacji, dobór najniższej jakości JPEG, WebP, AVIF lub JPEG XL do progu, porównanie koderów przy równej jakości, kontrola PNG po pngquant, także gdy zlecenie mówi tylko „czy to nadal dobrze wygląda” albo „sprawdź jakość po kompresji”. Mapę miejsc różnic i najgorszy lokalny błąd daje butteraugli."
+description: "Mierzy percepcyjną jakość obrazu względem wzorca jedną liczbą (SSIMULACRA 2 z libjxl 0.12.0): 100 identyczny, 90 wizualnie bezstratny, 80 nie do odróżnienia obok siebie, 70 wysoka jakość, 50 średnia, wartości ujemne silne zniekształcenie; uwzględnia kanał alfa. Używaj zawsze, gdy trzeba liczbowo sprawdzić skutek kompresji, skalowania lub konwersji formatu bez oglądania każdego pliku: kontrola jakości w skrypcie publikacji, dobór najniższej jakości JPEG, WebP, AVIF lub JPEG XL do progu, porównanie koderów przy równej jakości, kontrola PNG po pngquant, także gdy zlecenie mówi tylko „czy to nadal dobrze wygląda” albo „sprawdź jakość po kompresji”. Mapę miejsc różnic i najgorszy lokalny błąd daje butteraugli."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -113,14 +113,14 @@ awk 'NR>1 && $3<=p {zle=1} {p=$3} END{if (!zle) print "rosnie-z-jakoscia"}' krzy
 # oczekiwane: rosnie-z-jakoscia
 ```
 
-### 3. Bramka jakości w skrypcie publikacji
+### 3. Kontrola jakości w skrypcie publikacji
 
 ```bash przepis
 cp /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/a-53lXH3huw.jpg zdjecie.jpg
 magick zdjecie.jpg -resize 75% wzorzec.png
 mozjpeg-cjpeg -quality 50 -outfile slaby.jpg wzorzec.png
 mozjpeg-cjpeg -quality 92 -outfile dobry.jpg wzorzec.png
-"$SKILL_DIR/scripts/bramka.sh" 80 wzorzec.png dobry.jpg slaby.jpg || echo "kod=$?"
+"$SKILL_DIR/scripts/kontrola.sh" 80 wzorzec.png dobry.jpg slaby.jpg || echo "kod=$?"
 # oczekiwane: OK dobry.jpg
 # oczekiwane: ODRZUCONE slaby.jpg
 # oczekiwane: kod=1
@@ -161,7 +161,7 @@ po setkach plików uruchamiaj kilka procesów naraz z `nice -n 10`.
 
 ## Pliki paczki
 
-- `scripts/bramka.sh` — uruchom jako bramkę jakości w skrypcie (próg, wzorzec, warianty; kod 1 przy
+- `scripts/kontrola.sh` — uruchom jako kontrolę jakości w skrypcie (próg, wzorzec, warianty; kod 1 przy
   odrzuceniu, 2 przy błędzie pomiaru).
 - `scripts/porownaj.sh` — uruchom, gdy porównujesz kilka wariantów: tabela rozmiaru, ssimulacra2,
   butteraugli i 3-normy.

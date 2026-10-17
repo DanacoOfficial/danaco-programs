@@ -23,13 +23,13 @@ albo niezadeklarowane”, a nie „czy import jest dozwolony” ani „co jest s
 | Zadanie | Wybór |
 |---|---|
 | nieużywane pliki, eksporty, typy, zależności; brakujące zależności | `knip` |
-| reguły architektury (UI nie importuje bazy), cykle jako błąd bramki | `depcruise` |
+| reguły architektury (UI nie importuje bazy), cykle jako błąd kontroli | `depcruise` |
 | szybki graf importów, lista cykli, obraz grafu bez konfiguracji | `madge` |
 | skopiowane bloki kodu, odsetek duplikacji | `jscpd` |
 | nieużywane zmienne wewnątrz pliku | `eslint` (`no-unused-vars`), `tsc --noUnusedLocals` |
 | martwy kod w Pythonie, Go | `vulture`, `deadcode` |
 
-`knip --cycles` znajduje cykle, ale nie zmienia kodu wyjścia i nie egzekwuje reguł — do bramki
+`knip --cycles` znajduje cykle, ale nie zmienia kodu wyjścia i nie egzekwuje reguł — do kontroli
 cykli i warstw służy `depcruise`.
 
 ## 2. Instalacja na serwerze

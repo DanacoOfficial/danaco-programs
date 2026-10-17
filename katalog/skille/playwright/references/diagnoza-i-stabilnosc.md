@@ -54,7 +54,7 @@ Sprawdzone 01.10.2026 na danaco-nexus (Playwright 1.63.0).
 | Zrzuty różnią się o kilka pikseli | fonty, antyaliasing, animacje, kursor | `references/regresja-wizualna.md` (maski, `animations: 'disabled'`, progi) i skill `reg-cli` |
 
 `retries` w CI wykrywają niestabilność (status `flaky`), ale jej nie naprawiają. Polityka Danaco:
-`flaky` w raporcie = zadanie naprawy w tym samym cyklu; `scripts/bramka-e2e.sh --flaky-blokuje`
+`flaky` w raporcie = zadanie naprawy w tym samym cyklu; `scripts/kontrola-e2e.sh --flaky-blokuje`
 zwraca wtedy kod 2.
 
 ## 3. Test zależny od kolejności

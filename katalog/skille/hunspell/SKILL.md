@@ -115,7 +115,7 @@ echo "deployment pipeline wdrożenia" | hunspell -d pl_PL,en_US -l | wc -l
 # oczekiwane: 0
 ```
 
-### Bramka pisowni w skrypcie
+### Kontrola pisowni w skrypcie
 
 ```bash przepis
 printf 'Poprawny tekst oferty.\n' > ok.md && printf 'Tekst z bledem.\n' > zly.md

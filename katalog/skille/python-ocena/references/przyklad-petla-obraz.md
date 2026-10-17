@@ -26,9 +26,9 @@ python-ocena $SKILL_DIR/scripts/ocena-obrazu.py warianty/*.png | column -t -s$'\
 ```
 
 Werdykt z progów zdjęć: obraz ze stołem (bez krzesła) dostał **dobry** (NIQE 4,48, MUSIQ 74,5, CLIP-IQA 0,64), a obrazy z krzesłem i wolną ścianą „uwaga” albo „odpada” (własny: NIQE 9,07, CLIP-IQA 0,45).
-Miary techniczne oceniają czystość statystyki obrazu jak zdjęcia z aparatu; stół w warsztacie jest ostrym, szczegółowym obrazem, a miękka ściana z grainem nie. Gdyby werdykt był bramką, wybrałoby się obraz niepasujący do zlecenia.
+Miary techniczne oceniają czystość statystyki obrazu jak zdjęcia z aparatu; stół w warsztacie jest ostrym, szczegółowym obrazem, a miękka ściana z grainem nie. Gdyby werdykt był kontrolą, wybrałoby się obraz niepasujący do zlecenia.
 
-## Zgodność z opisem: pierwsza bramka
+## Zgodność z opisem: pierwsza kontrola
 
 ```bash
 python-ocena $SKILL_DIR/scripts/zgodnosc.py opisy.tsv --modele ir,clip      # opisy.tsv: plik, krótki opis
@@ -68,7 +68,7 @@ wskazuje okno na wolnej ścianie i podaje, czy biały albo ciemny napis ma w nim
 
 ## Wnioski
 
-1. Miary techniczne bez zgodności z opisem wybrały obraz niepasujący do zlecenia; zgodność jest bramką, ranking kolejnym krokiem, oko ostatnim.
+1. Miary techniczne bez zgodności z opisem wybrały obraz niepasujący do zlecenia; zgodność jest kontrolą, ranking kolejnym krokiem, oko ostatnim.
 2. Najlepszy według miar nie jest najlepszy dla projektu: obraz, który oko ocenia najlepiej (2 albo 4), ma przeciętne miary techniczne, bo grain filmowy jest tu cechą stylu.
 3. Różnice poniżej 0,5 w wyniku z serii to remis. Rozstrzyga kryterium spoza miar: miejsce na tekst, spójność z marką, idea.
 4. Pomiar jest orientacyjny: 8 obrazów jednego modelu. Dla własnego generatora i stylu skalibruj progi (`references/kalibracja.md`).

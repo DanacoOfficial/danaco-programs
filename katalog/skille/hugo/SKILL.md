@@ -37,7 +37,7 @@ w kilkadziesiąt milisekund, 2000 wpisów — w ok. 0,13 s.
    `hugo new site` działa bez pytań, ale daje projekt bez szablonów: budowa „przechodzi”, a strony są
    puste (ostrzeżenie `found no layout file`). Skrypt dopisuje polską konfigurację, szablony w nowym
    układzie (`layouts/baseof.html`, `home.html`, `list.html`, `page.html`), Sass i pierwszy wpis.
-2. **Bramka jakości: `hugo --panicOnWarning`** w CI. Bez niej brak szablonu, przestarzałe funkcje
+2. **Kontrola jakości: `hugo --panicOnWarning`** w CI. Bez niej brak szablonu, przestarzałe funkcje
    i błędy tłumaczeń są tylko ostrzeżeniami, a kod wyjścia wynosi 0.
 3. **Wdrożenie: `hugo --minify --cleanDestinationDir`** albo budowa do świeżego katalogu `-d`. Hugo
    domyślnie dopisuje do `public/` i nie usuwa stron, których źródło zniknęło.
@@ -62,7 +62,7 @@ grep -o 'class=data>[^<]*' strona/public/blog/pierwszy-wpis/index.html
 # oczekiwane: 15 stycznia 2026
 ```
 
-Zepsuty odnośnik `ref` przerywa budowę kodem 1 — bramka przed publikacją:
+Zepsuty odnośnik `ref` przerywa budowę kodem 1 — kontrola przed publikacją:
 
 ```bash przepis
 sh "$SKILL_DIR/scripts/hugo-szkielet.sh" strona >/dev/null

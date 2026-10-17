@@ -1,6 +1,6 @@
 ---
 name: ip
-description: "ip z iproute2 6.19.0: odczyt stanu sieci serwera Linux, czyli adresy (ip -br a), łącza i ich stan (ip -br link), liczniki błędów i odrzuceń (ip -s link), trasy i wybór trasy do celu (ip route get), sąsiedzi ARP i NDP (ip neigh), reguły trasowania, wyjście JSON (ip -j) do skryptów. Odczyt działa bez roota na danaco-nexus i danaco-server. Sięgaj po ten skill obowiązkowo przy zleceniach: jaki adres ma serwer, czy interfejs działa, którędy idzie ruch do hosta, czy są błędy lub odrzucone pakiety na karcie, jakie MTU ma tunel, brak łączności z bramą, sprawdź sieć na danaco-server. Zmiany (ip addr add, ip link set, ip route add) są ulotne i wymagają roota: opisuj je wyłącznie jako ostrzeżenie."
+description: "ip z iproute2 6.19.0: odczyt stanu sieci serwera Linux, czyli adresy (ip -br a), łącza i ich stan (ip -br link), liczniki błędów i odrzuceń (ip -s link), trasy i wybór trasy do celu (ip route get), sąsiedzi ARP i NDP (ip neigh), reguły trasowania, wyjście JSON (ip -j) do skryptów. Odczyt działa bez roota na danaco-nexus i danaco-server. Sięgaj po ten skill obowiązkowo przy zleceniach: jaki adres ma serwer, czy interfejs działa, którędy idzie ruch do hosta, czy są błędy lub odrzucone pakiety na karcie, jakie MTU ma tunel, brak łączności z routerem, sprawdź sieć na danaco-server. Zmiany (ip addr add, ip link set, ip route add) są ulotne i wymagają roota: opisuj je wyłącznie jako ostrzeżenie."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie ip, odczyt bez roota; danaco-server: /usr/sbin/ip z iproute2-6.19.0 przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -16,7 +16,7 @@ metadata:
 `ip` z pakietu iproute2 jest podstawowym narzędziem do oglądania i zmiany konfiguracji sieci jądra
 Linuksa. Zastępuje dawne `ifconfig`, `route` i `arp`. W diagnozie serwerów służy prawie wyłącznie do
 odczytu: jakie adresy ma serwer, czy interfejs ma nośnik, którędy jądro wyśle pakiet do danego celu,
-ile pakietów odrzucono na karcie, czy brama odpowiada na ARP.
+ile pakietów odrzucono na karcie, czy router odpowiada na ARP.
 
 Najważniejsze: każde polecenie odczytu (`show`, `get`, `list`) działa bez roota. Każda zmiana (`add`,
 `del`, `set`, `flush`, `replace`) wymaga roota, działa natychmiast, nie pyta o potwierdzenie i znika po
@@ -80,7 +80,7 @@ możesz bezpiecznie sprawdzić składnię `ip addr add`, `ip link set`, `ip rout
 | `enx...` | interfejs USB (sterownik `cdc_ether`), `DOWN`, bez adresu | to samo | nieużywany |
 
 Ruch do `10.10.0.0/24` idzie przez `enp7s0`, do `10.77.0.0/24` przez tunel `danaco-vrack`, reszta przez
-`enp6s0` do bramy dostawcy. Potwierdzisz to poleceniem `ip route get ADRES`. Karta `enp6s0` ma drugą
+`enp6s0` do routera dostawcy. Potwierdzisz to poleceniem `ip route get ADRES`. Karta `enp6s0` ma drugą
 nazwę (`altname enx9c6b00d77cbc`); obie nazwy działają w poleceniach.
 
 ## 5. Najważniejsze polecenia odczytu
@@ -114,9 +114,9 @@ Opcje globalne skracasz: `-br` (`-brief`), `-s` (`-statistics`), `-d` (`-details
    fizycznej to brak łącza (kabel, przełącznik dostawcy); na moście Dockera to brak kontenerów.
 2. **Czy ma właściwy adres?** `ip -br a`: adres i maska; dla DHCP `ip a show dev enp6s0` pokazuje
    `dynamic` i `valid_lft`.
-3. **Którędy pójdzie pakiet?** `ip route get CEL`: interfejs, brama (`via`) i adres źródłowy (`src`).
+3. **Którędy pójdzie pakiet?** `ip route get CEL`: interfejs, router (`via`) i adres źródłowy (`src`).
    Zły interfejs albo źródło to błąd trasy, nie zapory.
-4. **Czy sąsiad odpowiada?** `ip neigh show dev IFACE`: brama w stanie `FAILED` albo `INCOMPLETE` to brak
+4. **Czy sąsiad odpowiada?** `ip neigh show dev IFACE`: router w stanie `FAILED` albo `INCOMPLETE` to brak
    odpowiedzi ARP/NDP, czyli problem warstwy łącza.
 5. **Czy karta gubi pakiety?** `ip -s link show IFACE` dwa razy w odstępie 10 s: rosnące `errors` i
    `dropped` to problem karty, sterownika albo przeciążenia; stała wartość to historia.
@@ -154,11 +154,11 @@ wypisuje uwagi; z `--host danaco-server` robi to samo na serwerze przez SSH.
 | `STALE` | wpis stary, zostanie sprawdzony przy następnym użyciu | nie |
 | `DELAY`, `PROBE` | trwa sprawdzanie | nie, jeśli przejdzie w `REACHABLE` |
 | `INCOMPLETE` | wysłano zapytanie ARP/NDP, brak odpowiedzi | tak, jeśli trwa |
-| `FAILED` | sąsiad nie odpowiedział | tak: brama lub host nieosiągalny w warstwie łącza |
+| `FAILED` | sąsiad nie odpowiedział | tak: router lub host nieosiągalny w warstwie łącza |
 | `PERMANENT` | wpis ręczny, nie wygasa | sprawdź, kto go dodał |
 | `router` (słowo w wierszu IPv6) | sąsiad ogłasza się jako router | informacja |
 
-Na `enp6s0` nexusa brama IPv4 jest w stanie `REACHABLE`, a routery IPv6 dostawcy w `STALE` i `REACHABLE`.
+Na `enp6s0` nexusa router IPv4 jest w stanie `REACHABLE`, a routery IPv6 dostawcy w `STALE` i `REACHABLE`.
 Na `danaco-vrack` (WireGuard, `NOARP`) tablicy sąsiadów nie ma i nie powinno jej być.
 
 ## 9. Liczniki błędów: co znaczą
@@ -185,7 +185,7 @@ błędów są zerowe. Liczniki są narastające od startu systemu: oceniaj przyr
 |---|---|
 | `ip -j a` | `ifname`, `operstate`, `mtu`, `flags`, `addr_info[].local`, `addr_info[].prefixlen`, `addr_info[].scope` |
 | `ip -j -s link` | jak wyżej oraz `stats64.rx.errors`, `stats64.rx.dropped`, `stats64.tx.errors`, `stats64.tx.dropped` |
-| `ip -j route get CEL` | `dst`, `gateway` (gdy jest brama), `dev`, `prefsrc` |
+| `ip -j route get CEL` | `dst`, `gateway` (gdy jest router), `dev`, `prefsrc` |
 | `ip -j route show default` | `gateway`, `dev`, `protocol` (`dhcp`, `static`), `metric` |
 | `ip -j neigh` | `dst`, `dev`, `lladdr`, `state` (lista) |
 
@@ -386,7 +386,7 @@ serwerze daje `dev enp7s0`).
 1. Stan zebrano poleceniami odczytu, bez `sudo`, na właściwym serwerze (nexus lokalnie, serwer przez SSH).
 2. Wybór trasy sprawdzono `ip route get` dla konkretnego celu, nie tylko lekturą tablicy.
 3. Liczniki błędów oceniono jako przyrost w czasie, nie wartość bezwzględną.
-4. Obraz potwierdzono drugim narzędziem: `ping` do bramy, `ss` dla połączeń, `tcpdump` dla pakietów.
+4. Obraz potwierdzono drugim narzędziem: `ping` do routera, `ss` dla połączeń, `tcpdump` dla pakietów.
 5. W raporcie nie ma zmian konfiguracji wykonanych bez polecenia właściciela.
 
 ## 17. Typowe zlecenia
@@ -396,7 +396,7 @@ serwerze daje `dev enp7s0`).
 | „Jaki adres ma serwer?” | `ip -br a`, `ip -6 -br a show enp6s0` |
 | „Czy sieć prywatna działa?” | `ip -br link show enp7s0`, `ip route get 10.10.0.1`, `ping -c 3 10.10.0.1` |
 | „Tunel nie działa” | `ip -d link show danaco-vrack`, `ip -s link show danaco-vrack`, `networkctl status danaco-vrack`, `ping -c 3 10.77.0.1` |
-| „Serwer nie ma Internetu” | `ip route show default`, `ip neigh show dev enp6s0`, `ping -c 3` bramy |
+| „Serwer nie ma Internetu” | `ip route show default`, `ip neigh show dev enp6s0`, `ping -c 3` routera |
 | „Kontener nie wychodzi do sieci” | `ip -br a show docker0`, `ip route get 1.1.1.1 from 172.17.0.2 iif docker0` |
 | „Czy karta gubi pakiety?” | `ip -s -s link show enp6s0` dwa razy w odstępie |
 | „Porównaj sieć obu serwerów” | `podsumowanie-sieci.py` lokalnie i z `--host danaco-server` |
@@ -408,7 +408,7 @@ ale nie pokazuje czytelnie wielu adresów na interfejsie, tras według polityki 
 skryptach używaj `ip`.
 
 **Dlaczego trasa domyślna IPv6 ma `metric 1024` i `onlink`?** Jest ustawiona statycznie przez konfigurację
-dostawcy, a brama leży poza podsiecią `/64`; `onlink` każe jądru uznać ją za osiągalną bezpośrednio.
+dostawcy, a router leży poza podsiecią `/64`; `onlink` każe jądru uznać go za osiągalny bezpośrednio.
 
 **Skąd wiem, czy adres pochodzi z DHCP?** `ip a show dev enp6s0` ma przy adresie słowo `dynamic` i czasy
 `valid_lft`, a trasa domyślna `proto dhcp`.

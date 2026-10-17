@@ -47,7 +47,7 @@ Stan zarządzania sprawdzisz bez roota: `networkctl list` (kolumna `SETUP`: `con
 | `ip addr flush dev IFACE` | usuwa wszystkie adresy | odcięcie interfejsu | nigdy na `enp6s0` |
 | `ip link set IFACE down` | wyłącza interfejs | koniec sesji, usług, tunelu | konsola awaryjna dostawcy |
 | `ip link set IFACE mtu N` | zmienia MTU | czarne dziury MTU, zrywane TLS | najpierw pomiar `ping -M do`, `tracepath` |
-| `ip route add/replace default ...` | zmienia bramę | brak Internetu | konfiguracja netplan i `netplan try` |
+| `ip route add/replace default ...` | zmienia trasę domyślną | brak Internetu | konfiguracja netplan i `netplan try` |
 | `ip route del 10.10.0.0/24 ...` | usuwa trasę sieci prywatnej | ruch między serwerami przez Internet albo wcale | nie usuwać tras `proto kernel` |
 | `ip neigh flush dev IFACE` | czyści sąsiadów | chwilowa strata pakietów | zwykle niepotrzebne |
 | `ip link add ... type dummy` | nowy interfejs | śmieci w konfiguracji | tylko w `unshare -rn` |
@@ -62,7 +62,7 @@ właściwa droga trwałej zmiany na serwerze zdalnym i decyzja właściciela.
    adresu, z którego jesteś połączony).
 3. Przygotuj powrót: zaplanowane polecenie przywracające stan (np. przez `systemd-run --on-active=5min`)
    albo dostęp do konsoli awaryjnej dostawcy.
-4. Wykonaj zmianę jednym poleceniem i sprawdź `ip route get`, `ping` do bramy i drugiego serwera.
+4. Wykonaj zmianę jednym poleceniem i sprawdź `ip route get`, `ping` do routera i drugiego serwera.
 5. Jeśli zmiana ma przetrwać restart, przenieś ją do netplan lub networkd i zastosuj `netplan try`.
 
 ## 5. Ćwiczenie zmian bez roota: `unshare -rn`

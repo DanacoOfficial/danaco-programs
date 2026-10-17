@@ -1,6 +1,6 @@
 ---
 name: svglint
-description: "Sprawdza pliki SVG według reguł zapisanych w module JavaScript (svglint 4.2.1): wymagany viewBox o zadanej wartości, tytuł dla czytników ekranu, zakazane elementy (script, image, foreignObject) i atrybuty (style, class), kolory tylko z palety marki przez regułę własną, kod wyjścia 1 przy błędzie jako bramka CI. Używaj zawsze, gdy trzeba skontrolować zestaw ikon marki przed wydaniem, eksport SVG z Figmy, Inkscape lub Illustratora, ujednolicić atrybuty ikon albo wpiąć kontrolę SVG w skrypt, także gdy użytkownik nie wymienia svglint. Bez konfiguracji uznaje każdy plik za poprawny. Sam nic nie naprawia: zmniejszenie i czyszczenie SVG robi svgo, obrys na wypełnienie oslllo-svg-fixer, sprite svg-sprite, font ikon fantasticon."
+description: "Sprawdza pliki SVG według reguł zapisanych w module JavaScript (svglint 4.2.1): wymagany viewBox o zadanej wartości, tytuł dla czytników ekranu, zakazane elementy (script, image, foreignObject) i atrybuty (style, class), kolory tylko z palety marki przez regułę własną, kod wyjścia 1 przy błędzie jako kontrola w CI. Używaj zawsze, gdy trzeba skontrolować zestaw ikon marki przed wydaniem, eksport SVG z Figmy, Inkscape lub Illustratora, ujednolicić atrybuty ikon albo wpiąć kontrolę SVG w skrypt, także gdy użytkownik nie wymienia svglint. Bez konfiguracji uznaje każdy plik za poprawny. Sam nic nie naprawia: zmniejszenie i czyszczenie SVG robi svgo, obrys na wypełnienie oslllo-svg-fixer, sprite svg-sprite, font ikon fantasticon."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie, bez sieci; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 `svglint` parsuje każdy plik SVG, stosuje reguły z modułu konfiguracji i wypisuje błędy z numerem
 wiersza i kolumny oraz węzłem. Kod wyjścia 1 przy choćby jednym błędnym pliku, 0 gdy wszystkie
-przechodzą — to wystarcza jako bramka w skrypcie. Program niczego nie zmienia w plikach.
+przechodzą — to wystarcza jako kontrola w skrypcie. Program niczego nie zmienia w plikach.
 
 ## Na tym serwerze
 
@@ -66,9 +66,9 @@ svglint --ci zly.svg
 # oczekiwane: 1 valid files
 ```
 
-Domyślny zestaw reguł jest pusty — dlatego bramka bez `-c` albo `.svglintrc.js` niczego nie pilnuje.
+Domyślny zestaw reguł jest pusty — dlatego kontrola bez `-c` albo `.svglintrc.js` niczego nie pilnuje.
 
-### 2. Bramka zestawu ikon marki
+### 2. Kontrola zestawu ikon marki
 
 Wzorzec `assets/reguly-ikon-marki.mjs` wymaga `viewBox="0 0 24 24"` i `<title>`, zakazuje `style`,
 `class`, `script`, `image`, `foreignObject` i kolorów spoza palety. Kod wyjścia sprawdzaj bez potoku:
@@ -127,14 +127,14 @@ przepuściłby ikony, które stracą opis dostępności.
 | każdy plik „valid” | brak konfiguracji | `-c reguly.mjs` albo `.svglintrc.js` |
 | błąd `viewBox` na `<path>` | `attr` bez `"rule::selector"` | `"rule::selector": "svg"` |
 | `!!! custom-1 TypeError` | wyjątek w funkcji reguły | `$.find(...)`, `el.attribs`; wyjątek liczy się jako błąd pliku |
-| bramka zawsze przechodzi | kod wyjścia z potoku | sprawdzaj `$?` bez potoku albo `PIPESTATUS[0]` |
+| kontrola zawsze przechodzi | kod wyjścia z potoku | sprawdzaj `$?` bez potoku albo `PIPESTATUS[0]` |
 | znaki ramek w logu CI | tryb interaktywny | `--ci` |
 | `export default` nie działa w `.js` | `.js` traktowany jako CommonJS | rozszerzenie `.mjs` albo `module.exports` |
 
 ## Pliki paczki
 
 - `assets/reguly-ikon-marki.mjs` — wzorzec reguł zestawu ikon marki (viewBox, tytuł, zakazy,
-  paleta); skopiuj do projektu i zmień paletę oraz viewBox, gdy przygotowujesz bramkę dla nowej marki.
+  paleta); skopiuj do projektu i zmień paletę oraz viewBox, gdy przygotowujesz kontrolę dla nowej marki.
 
 ---
 

@@ -47,7 +47,7 @@ ls dwa*
 # oczekiwane: dwa.rmeta
 ```
 
-### 2. Bramka: ostrzeżenie jako błąd
+### 2. Kontrola: ostrzeżenie jako błąd
 
 ```bash przepis
 # opcja-spoza-pomocy: --edition — rustc --help (clippy-driver przyjmuje argumenty rustc)

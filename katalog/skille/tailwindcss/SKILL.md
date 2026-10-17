@@ -215,7 +215,7 @@ zrzuty **obejrzane** narzędziem Read (osiem pytań z `kryteria-jakosci.md`); dl
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/przeplyw-pracy.md` | na początku zlecenia: kolejność kroków, bramki, czego unikać |
+| `references/przeplyw-pracy.md` | na początku zlecenia: kolejność kroków, kontrole, czego unikać |
 | `references/koncepcja.md` | przed pierwszą klasą: rdzeń, złoża, idee, test zamiany nazwy, karta koncepcji; błąd „poprawne, ale płaskie” |
 | `references/wzorce-referencyjne.md` | gdy trzeba wiedzieć, co daje jakość: Nexus Home, marka Nexus, e-kancelaria, reguły z progami |
 | `references/gotowce.md` | gdy szukasz sekcji, bloku, motywu lub systemu ze strony wzorcowej zamiast pisać od zera |

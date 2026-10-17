@@ -95,7 +95,7 @@ tail -1 wynik.txt | grep -o '(ERROR \[0, 0\] - \[0, 10\])'
 ```
 
 tree-sitter zawsze buduje drzewo — błędne fragmenty dostają węzeł `ERROR`, brakujące tokeny
-`MISSING`. Kod wyjścia `parse` jest gotową bramką „plik poprawny według gramatyki”.
+`MISSING`. Kod wyjścia `parse` jest gotową kontrolą „plik poprawny według gramatyki”.
 
 ### Podświetlanie po rejestracji gramatyki
 

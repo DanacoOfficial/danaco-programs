@@ -44,7 +44,7 @@ woła go z profilem `production` (`references/ansible-lint.md`).
 1. **Stan, nie czynność.** „Plik ma treść T, tryb 0644, usługa działa” — nie „uruchom skrypt”.
 2. **Cel próbny najpierw.** `localhost` z `connection: local` w `$TMPDIR`, katalog `korzen` zamiast `/`.
 3. **Rola, nie długi play.** Wzór: `assets/projekt/` (lint `production` bez naruszeń, przebieg 2 `changed=0`).
-4. **Pięć bramek, w tej kolejności:** `--syntax-check` → `scripts/lint.sh` → `--check --diff` →
+4. **Pięć kontroli, w tej kolejności:** `--syntax-check` → `scripts/lint.sh` → `--check --diff` →
    `scripts/mierz-idempotencje.sh` → `scripts/zgodnosc-check.sh`.
 5. **Sekret zmierzony:** `grep -c` wartości w `-v --diff` i `--check --diff` = 0.
 6. **Serwer docelowy od jednego hosta:** `--check --diff --limit H`, potem `--limit H`, potem grupa z `serial`.
@@ -138,12 +138,12 @@ cat app.conf
 # oczekiwane: port=9090
 ```
 
-### Przepis 5: bramki przed wdrożeniem
+### Przepis 5: kontrole przed wdrożeniem
 
 ```bash przepis
 cp "$SKILL_DIR"/assets/site.yml "$SKILL_DIR"/assets/hosty.ini .
-bash "$SKILL_DIR"/scripts/bramki-przed-wdrozeniem.sh hosty.ini site.yml --idempotencja
-# oczekiwane: BRAMKA idempotencja: OK
+bash "$SKILL_DIR"/scripts/kontrole-przed-wdrozeniem.sh hosty.ini site.yml --idempotencja
+# oczekiwane: KONTROLA idempotencja: OK
 ```
 
 ### Przepis 6: zmienna z Vault w playbooku
@@ -267,7 +267,7 @@ ansible-playbook -i inv.ini site.yml --limit danaco-server 2>&1 | tee wdrozenie.
 - `assets/site.yml`, `assets/hosty.ini` — minimalny playbook i inwentarz lokalny do prób bez SSH.
 - `assets/nieidempotentny.yml`, `assets/idempotentny.yml` — ten sam cel zapisany błędnie i poprawnie; do ćwiczenia pomiaru.
 - `assets/zly-lint.yml` — playbook z 18 naruszeniami `ansible-lint`, do ćwiczenia naprawy.
-- `scripts/bramki-przed-wdrozeniem.sh` — składnia, lista zadań, `--check --diff`, opcjonalnie idempotencja.
+- `scripts/kontrole-przed-wdrozeniem.sh` — składnia, lista zadań, `--check --diff`, opcjonalnie idempotencja.
 - `scripts/mierz-idempotencje.sh` — dwa przebiegi, `changed` na host, nazwy zadań winnych drugiego przebiegu.
 - `scripts/zgodnosc-check.sh` — `changed` z `--check` kontra rzeczywiste.
 - `scripts/lint.sh` — `ansible-lint` w profilu `production` z jednorazowego środowiska.

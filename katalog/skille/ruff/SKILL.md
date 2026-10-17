@@ -36,7 +36,7 @@ działa offline i na całym repozytorium kończy w ułamku sekundy, więc urucha
 | polecenie | `/danaco-nexus/danaco-programs/bin/ruff` → `kod/python/ruff/ruff` (plik statyczny 25 MB) |
 | wersja | `ruff 0.16.7` |
 | pamięć podręczna | `RUFF_CACHE_DIR=/danaco-nexus/danaco-cache/konta/<konto>/xdg/ruff` z `/etc/profile.d/51-danaco-cache.sh` |
-| rejestr | dział `kod`, `obowiazkowy_dla: kod`, `w_bramce: true` — `bramka` uruchamia `ruff check` na zmienionych plikach |
+| rejestr | dział `kod`, `obowiazkowy_dla: kod`, `w_kontroli_jakosci: true` — `danaco-quality-check` uruchamia `ruff check` na zmienionych plikach |
 
 Inne kopie ruff leżą w środowiskach programów (np. 0.12, 0.15) i w `.venv` projektów. Gdy wyniki
 różnią się między maszynami albo hakiem a terminalem, zacznij od `ruff --version` i `command -v ruff`.
@@ -184,7 +184,7 @@ cat stary.py
 ```
 
 `--add-noqa` wprowadza ruff do starego projektu bez „ściany błędów”: wycisza zastane naruszenia,
-nowe już blokują. Plan wdrożenia etapami: `references/wdrazanie-haki-i-bramka.md`.
+nowe już blokują. Plan wdrożenia etapami: `references/wdrazanie-haki-i-kontrola.md`.
 
 ### Przepis 8: notatnik Jupyter i opis reguły offline
 
@@ -204,7 +204,7 @@ ruff rule B006 | head -3
 | po `select = ["E","F"]` ruff zgłasza mniej niż bez konfiguracji | `select` zastępuje domyślne reguły | `extend-select` |
 | `--fix` nie poprawił F841, B006 | poprawki niebezpieczne | `--unsafe-fixes --diff`, przegląd, testy |
 | w projekcie pojawił się `.ruff_cache/` | brak `RUFF_CACHE_DIR` w środowisku | `. /etc/profile.d/51-danaco-cache.sh` albo `--no-cache`; `ruff clean` usuwa katalog |
-| `bramka` przechodzi, CI zgłasza formatowanie | `bramka` nie uruchamia `ruff format --check` | hak `ruff format` albo krok CI |
+| `danaco-quality-check` przechodzi, CI zgłasza formatowanie | `danaco-quality-check` nie uruchamia `ruff format --check` | hak `ruff format` albo krok CI |
 | plik z `exclude` sprawdzany w haku | ścieżki podane wprost omijają `exclude` | `--force-exclude` |
 | import nadal nieposortowany po `ruff format` | sortowanie to reguła lintera `I001` | `ruff check --select I --fix` |
 | `-q` nadal wypisuje naruszenia | `-q` wycisza tylko komunikaty | `-s` |
@@ -217,7 +217,7 @@ ruff rule B006 | head -3
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `references/opcje-i-konfiguracja.md` | pełna tabela opcji `check`/`format`, rodziny reguł, wzorzec `pyproject.toml`, migracja z flake8/isort/black |
-| `references/wdrazanie-haki-i-bramka.md` | wprowadzenie ruff do starego projektu, hak lefthook/pre-commit, współpraca z `bramka`, LSP |
+| `references/wdrazanie-haki-i-kontrola.md` | wprowadzenie ruff do starego projektu, hak lefthook/pre-commit, współpraca z `danaco-quality-check`, LSP |
 | `scripts/ruff-zmienione.sh` | ruff tylko na plikach `.py` zmienionych względem gałęzi bazowej (`$SKILL_DIR/scripts/ruff-zmienione.sh main`) |
 
 ---

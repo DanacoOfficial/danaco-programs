@@ -340,7 +340,7 @@ nuclei -duc -td -t "$SKILL_DIR/assets/env-exposure.yaml"
 2. Zapisz wynik `-jsonl` i wyciągnij pole `extracted-results`.
 3. Porównaj wersje z bazą CVE (`osv-scanner`, `grype`) i oceń, które są poza wsparciem.
 
-### D. Bramka przed wdrożeniem
+### D. Kontrola przed wdrożeniem
 
 1. Uruchom własny zestaw szablonów na środowisku staging.
 2. Przeczytaj wynik `-jsonl`; kod wyjścia nie wystarczy.
@@ -396,7 +396,7 @@ jest krytyczny niezależnie od `severity` w szablonie.
 3. `osv-scanner`, `grype` → porównanie wersji z ekstraktora z bazą CVE.
 4. `testssl.sh` → szczegółowy audyt TLS tego samego hosta.
 5. `zap` → szerszy test aplikacji z interfejsem.
-6. Hooki Git i potok CI → bramka przed wdrożeniem oparta na wyniku `-jsonl`.
+6. Hooki Git i potok CI → kontrola przed wdrożeniem oparta na wyniku `-jsonl`.
 
 ## Listy kontrolne
 

@@ -1,6 +1,6 @@
 ---
 name: repomix
-description: "Pakuje repozytorium albo katalog kodu do jednego pliku (XML, Markdown, JSON albo tekst) gotowego jako kontekst dla modelu językowego (repomix 1.18.1): respektuje .gitignore, pomija node_modules i binaria, liczy tokeny, ma bramkę --token-budget, zawężanie --include i --ignore, kompresję do sygnatur i podział wyniku na części. Używaj zawsze, gdy model albo inny agent ma dostać cały projekt lub jego moduł naraz (przegląd, refaktoryzacja, pytanie o architekturę, audyt), gdy trzeba przygotować jeden plik z kodem do przekazania dalej albo sprawdzić, czy projekt zmieści się w oknie kontekstu — zamiast ręcznego find i cat."
+description: "Pakuje repozytorium albo katalog kodu do jednego pliku (XML, Markdown, JSON albo tekst) gotowego jako kontekst dla modelu językowego (repomix 1.18.1): respektuje .gitignore, pomija node_modules i binaria, liczy tokeny, ma kontrolę --token-budget, zawężanie --include i --ignore, kompresję do sygnatur i podział wyniku na części. Używaj zawsze, gdy model albo inny agent ma dostać cały projekt lub jego moduł naraz (przegląd, refaktoryzacja, pytanie o architekturę, audyt), gdy trzeba przygotować jeden plik z kodem do przekazania dalej albo sprawdzić, czy projekt zmieści się w oknie kontekstu — zamiast ręcznego find i cat."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/repomix, Node.js), offline dla katalogów lokalnych, sieć tylko dla --remote; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -93,7 +93,7 @@ podzbiór, potem `--compress` (struktura zamiast pełnej treści), na końcu `--
 | `--no-gitignore`, `--no-default-patterns` | wyłącza `.gitignore` / wbudowane wykluczenia |
 | `--compress` | struktura kodu przez Tree-sitter |
 | `--remove-comments`, `--remove-empty-lines` | redukcja treści |
-| `--token-budget N`, `--token-count-encoding` | bramka i tokenizer (`o200k_base`, `cl100k_base`) |
+| `--token-budget N`, `--token-count-encoding` | kontrola i tokenizer (`o200k_base`, `cl100k_base`) |
 | `--top-files-len N`, `--token-count-tree [PRÓG]` | co zajmuje najwięcej tokenów |
 | `--split-output ROZMIAR` | wynik w ponumerowanych częściach (`w.1.xml`, `w.2.xml`) |
 | `--no-files` | sam nagłówek i drzewo, bez treści plików |
@@ -103,7 +103,7 @@ podzbiór, potem `--compress` (struktura zamiast pełnej treści), na końcu `--
 
 ## Pułapki
 
-- **Skaner sekretów nie jest bramką.** W próbie na 1.18.1 nie zgłosił ani klucza RSA w `klucz.pem`,
+- **Skaner sekretów nie jest kontrolą.** W próbie na 1.18.1 nie zgłosił ani klucza RSA w `klucz.pem`,
   ani tokenu `ghp_…`, ani przykładowego klucza AWS — wszystkie trafiły do wyniku z komunikatem „No suspicious files
   detected”. Przed wysłaniem wyniku poza zaufany krąg przeskanuj katalog programem `gitleaks` albo
   `trufflehog` i wyklucz pliki przez `--ignore '**/*.pem,**/.env*'`.
@@ -117,7 +117,7 @@ podzbiór, potem `--compress` (struktura zamiast pełnej treści), na końcu `--
 ## Pliki paczki
 
 - `references/style-json-i-wzorce.md` — czytaj, gdy wynik ma być przetwarzany skryptem (struktura
-  stylu `json`), gdy pilnujesz okna kontekstu bramką tokenów, dzielisz duże repozytorium albo
+  stylu `json`), gdy pilnujesz okna kontekstu kontrolą tokenów, dzielisz duże repozytorium albo
   wybierasz redukcję treści.
 
 ---

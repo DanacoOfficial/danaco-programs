@@ -8,15 +8,15 @@ temat: "Po czym poznać dobry skan, dobrą regułę i dobry raport; lista kontro
 
 # Kryteria jakości
 
-Kiedy czytać ten plik: przed oddaniem raportu z audytu, przed dodaniem reguły do bramki i przed ogłoszeniem kodu gotowym.
+Kiedy czytać ten plik: przed oddaniem raportu z audytu, przed dodaniem reguły do kontroli i przed ogłoszeniem kodu gotowym.
 
 ## Skan
 
 | Miara | Próg | Skąd |
 |---|---|---|
-| plików przeskanowanych | równa liczbie plików źródłowych języków w projekcie (±wykluczenia) | `paths.scanned` w JSON, wiersz `plików=` bramki |
+| plików przeskanowanych | równa liczbie plików źródłowych języków w projekcie (±wykluczenia) | `paths.scanned` w JSON, wiersz `plików=` kontroli |
 | błędów parsowania | 0, albo każdy plik z błędem wymieniony w raporcie | `errors` w JSON |
-| zestawów reguł | język + frameworki + `generic/secrets` + własne; co najmniej 1 zestaw na język w projekcie | `bramka-sast.sh --pokaz` |
+| zestawów reguł | język + frameworki + `generic/secrets` + własne; co najmniej 1 zestaw na język w projekcie | `kontrola-sast.sh --pokaz` |
 | `--no-git-ignore` albo tryb diff | zawsze jedno z dwóch | polecenie |
 | czas | skan 3 małych aplikacji do ok. 2 minut; powyżej 10 minut ogranicz zestawy lub wyklucz katalogi | pomiar |
 

@@ -1,6 +1,6 @@
 ---
 name: mraptor
-description: "mraptor (MacroRaptor, oletools 0.60): szybkie sito, które ocenia, czy makra VBA w plikach Office (Word, Excel, PowerPoint, formaty OLE2 i OOXML) są złośliwe. Heurystyka flag A (autostart), W (zapis), X (uruchamianie); kod wyjścia 20 oznacza podejrzany plik, 2 makro bez oznak, 0 brak makr. OBOWIĄZKOWO użyj, gdy trzeba ocenić załącznik Office od klienta lub nieznanego nadawcy, przesiać wiele dokumentów w katalogu albo zbudować bramkę w skrypcie opartą na kodzie wyjścia. Pełny kod makr i dekodowanie zaciemnienia to olevba, a łącza DDE bez makr wykrywa msodde."
+description: "mraptor (MacroRaptor, oletools 0.60): szybkie sito, które ocenia, czy makra VBA w plikach Office (Word, Excel, PowerPoint, formaty OLE2 i OOXML) są złośliwe. Heurystyka flag A (autostart), W (zapis), X (uruchamianie); kod wyjścia 20 oznacza podejrzany plik, 2 makro bez oznak, 0 brak makr. OBOWIĄZKOWO użyj, gdy trzeba ocenić załącznik Office od klienta lub nieznanego nadawcy, przesiać wiele dokumentów w katalogu albo zbudować kontrolę w skrypcie opartą na kodzie wyjścia. Pełny kod makr i dekodowanie zaciemnienia to olevba, a łącza DDE bez makr wykrywa msodde."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 Skill opisuje program `mraptor` (MacroRaptor) z pakietu oletools 0.60, zainstalowany na serwerze
 danaco-nexus. Program ocenia, czy makra VBA w dokumentach Office wyglądają na złośliwe, i zgłasza wynik
-kodem wyjścia, dzięki czemu nadaje się do bramek w skryptach.
+kodem wyjścia, dzięki czemu nadaje się do kontroli w skryptach.
 
 ## Do czego służy
 
@@ -44,8 +44,8 @@ robi makro. Pełny kod i wskaźniki pokaże `olevba`.
 | Zadanie | Program | Uwaga |
 |---|---|---|
 | czy makra w załączniku Office są złośliwe | `mraptor` | szybka ocena, kod wyjścia |
-| przesiew wielu dokumentów w katalogu | `mraptor` | opcja `-r` i bramka w skrypcie |
-| bramka w skrypcie: kod 20 to podejrzany plik | `mraptor` | sprawdzaj kod, nie tylko tekst |
+| przesiew wielu dokumentów w katalogu | `mraptor` | opcja `-r` i kontrola w skrypcie |
+| kontrola w skrypcie: kod 20 to podejrzany plik | `mraptor` | sprawdzaj kod, nie tylko tekst |
 | pełny kod makr, dekodowanie zaciemnienia, wskaźniki | `olevba` | po kodzie 20 lub 2 przy nieznanym nadawcy |
 | szybka ocena formatu, szyfrowania, makr VBA i XLM | `oleid` | przed oceną wyniku `mraptor` |
 | łącza DDE i DDEAUTO uruchamiające polecenia bez makr | `msodde` | `mraptor` ich nie wykrywa |
@@ -179,11 +179,11 @@ echo "kod=$kod"
 # oczekiwane: kod=2
 ```
 
-### Przepis 5: bramka z werdyktem dla pliku
+### Przepis 5: kontrola z werdyktem dla pliku
 
 ```bash przepis
 printf 'To jest zwykły tekst, nie dokument Office.\n' > notatka.txt
-sh "$SKILL_DIR/scripts/bramka-makr.sh" notatka.txt
+sh "$SKILL_DIR/scripts/kontrola-makr.sh" notatka.txt
 echo "koniec=$?"
 # oczekiwane: MAKRO-BEZ-OZNAK
 ```
@@ -242,14 +242,14 @@ msodde dokument.docm
 ### B. Przesiew wielu dokumentów
 
 1. Zbierz dokumenty w jednym katalogu w `$TMPDIR`.
-2. Uruchom `mraptor -m -r 'katalog/*'` albo `scripts/bramka-makr.sh katalog/*`.
+2. Uruchom `mraptor -m -r 'katalog/*'` albo `scripts/kontrola-makr.sh katalog/*`.
 3. Zatrzymaj pliki z kodem 20 i 10.
 4. Dla zatrzymanych uruchom `olevba`.
 5. Przygotuj tabelę: plik, werdykt, decyzja.
 
-### C. Bramka w skrypcie
+### C. Kontrola w skrypcie
 
-1. Wywołaj `scripts/bramka-makr.sh` i sprawdź jego kod wyjścia.
+1. Wywołaj `scripts/kontrola-makr.sh` i sprawdź jego kod wyjścia.
 2. Kod 20 oznacza, że co najmniej jeden plik jest podejrzany; kod 10 oznacza błąd analizy; kod 0 oznacza,
    że żaden plik nie jest podejrzany.
 3. Nie traktuj kodu 0 jako atestu. To znaczy tylko, że sito nie znalazło wzorców.
@@ -310,7 +310,7 @@ załączników: `references/przesiew-zalacznikow.md`.
 
 1. Pełna ocena załącznika: `oleid` → `mraptor` → `msodde` → `olevba`.
 2. Obiekty osadzone: `oleobj` dla dokumentów OLE2 i OOXML, `rtfobj` dla RTF.
-3. Wynik do bramki CI: `olevba -j` daje stabilny JSON z polem `type` (`AutoExec`, `Suspicious`, `IOC`),
+3. Wynik do kontroli w CI: `olevba -j` daje stabilny JSON z polem `type` (`AutoExec`, `Suspicious`, `IOC`),
    a `mraptor` daje kod wyjścia.
 4. Poczta klienta: `checkdmarc` ocenia konfigurację domeny nadawcy, a `mraptor` załączniki.
 5. Wiele plików równolegle: potoki powłoki i `parallel`, z ostrożnością co do zużycia procesora.
@@ -367,7 +367,7 @@ Użyj `rtfobj`. `mraptor` kończy się na nich wyjątkiem.
 Użyj `msodde`. `mraptor` ich nie wykrywa.
 
 **Jak sprawdzić dużo plików?**
-`mraptor -m -r 'katalog/*'` albo `scripts/bramka-makr.sh katalog/*`.
+`mraptor -m -r 'katalog/*'` albo `scripts/kontrola-makr.sh katalog/*`.
 
 ## Słownik pojęć
 
@@ -454,10 +454,10 @@ jakie dodatkowe kroki są potrzebne.
 - `references/kody-wyjscia-i-heurystyka.md`: sięgnij po nią, gdy kod wyjścia jest niejasny, trzeba
   zinterpretować flagi A, W i X albo ocenić granice heurystyki i opcje programu.
 - `references/przesiew-zalacznikow.md`: sięgnij po nią, gdy sprawdzasz wiele dokumentów, budujesz
-  bramkę, układasz kolejność narzędzi oletools i raport.
+  kontrolę, układasz kolejność narzędzi oletools i raport.
 - `scripts/ocena-kodu-mraptor.sh`: uruchom go, żeby zamienić kod wyjścia `mraptor` na jednowyrazowy
   werdykt.
-- `scripts/bramka-makr.sh`: uruchom go na liście plików, żeby dostać wiersz werdyktu na plik i kod
+- `scripts/kontrola-makr.sh`: uruchom go na liście plików, żeby dostać wiersz werdyktu na plik i kod
   wyjścia dla całości.
 
 ---

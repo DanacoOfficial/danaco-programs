@@ -1,6 +1,6 @@
 ---
 name: pa11y-ci
-description: "Testuje dostępność WCAG wielu stron naraz (pa11y-ci 4.1.1 z pa11y 9.1.1 i axe-core 4.11): lista adresów w pliku .pa11yci albo mapa strony sitemap.xml z podmianą domeny produkcyjnej na lokalną i wykluczeniami, silniki htmlcs i axe, próg błędów globalny lub na adres, wynik w terminalu albo JSON, kod 2 przy błędach — bramka dostępności w CI. Używaj zawsze, gdy pada: sprawdź dostępność całego serwisu, wszystkie podstrony z mapy strony, bramka WCAG w potoku po zmianie szablonu, ile podstron nie spełnia WCAG, audyt dostępności przed wdrożeniem — także gdy użytkownik nie wymienia pa11y-ci."
+description: "Testuje dostępność WCAG wielu stron naraz (pa11y-ci 4.1.1 z pa11y 9.1.1 i axe-core 4.11): lista adresów w pliku .pa11yci albo mapa strony sitemap.xml z podmianą domeny produkcyjnej na lokalną i wykluczeniami, silniki htmlcs i axe, próg błędów globalny lub na adres, wynik w terminalu albo JSON, kod 2 przy błędach — kontrola dostępności w CI. Używaj zawsze, gdy pada: sprawdź dostępność całego serwisu, wszystkie podstrony z mapy strony, kontrola WCAG w potoku po zmianie szablonu, ile podstron nie spełnia WCAG, audyt dostępności przed wdrożeniem — także gdy użytkownik nie wymienia pa11y-ci."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie pa11y-ci; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

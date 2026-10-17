@@ -10,7 +10,7 @@ import (
 )
 
 func TestZaplac(t *testing.T) {
-	b := NewMockBramka(t)
+	b := NewMockKontrola(t)
 	b.EXPECT().Obciaz(mock.Anything, 500).Return("T-1", nil).Once()
 	b.EXPECT().Obciaz(mock.Anything, 0).Return("", errors.New("odmowa")).Once()
 	if id, err := Zaplac(context.Background(), b, 500); err != nil || id != "T-1" {

@@ -62,7 +62,7 @@ KONIEC
 ```
 
 Skala ΔE2000: poniżej 1 niewidoczne; 1–2 widoczne przy bezpośrednim porównaniu; 2–3,5 widoczne;
-powyżej 5 inny kolor. Bramka „kolor marki w materiale”: ΔE2000 ≤ 2 (druk wysokiej jakości ≤ 3).
+powyżej 5 inny kolor. Kontrola „kolor marki w materiale”: ΔE2000 ≤ 2 (druk wysokiej jakości ≤ 3).
 Odczyt piksela z pliku: `magick plik.png -crop 20x20+X+Y -resize 1x1! -format '%[hex:p{0,0}]' info:`.
 
 ### 2. OKLCH tam i z powrotem oraz CAM16

@@ -21,7 +21,7 @@ zamierzona poprawa.
 
 | Potrzeba | Narzędzie |
 |---|---|
-| jedna strona, trzy szerokości, szybka bramka w pętli pracy | `scripts/ocena-wizualna.mjs --wzorzec wz` (odiff w środku) |
+| jedna strona, trzy szerokości, szybka kontrola w pętli pracy | `scripts/ocena-wizualna.mjs --wzorzec wz` (odiff w środku) |
 | asercja w teście e2e przy konkretnym komponencie lub ekranie | `expect(page).toHaveScreenshot()` (silnik Playwrighta) |
 | duży zestaw scenariuszy i raport HTML do zatwierdzania | `backstop` (paczka `backstop`) |
 | porównanie dwóch plików PNG | `odiff` (paczka `odiff`) |
@@ -50,7 +50,7 @@ zmiana. Zamierzona — zatwierdź ponownie (`--zatwierdz` po obejrzeniu nowego z
 
 ## Próg
 
-0,1% pikseli to szum antyaliasingu; 0,5% to domyślny próg bramki. Mała zmiana (cena, jedna etykieta)
+0,1% pikseli to szum antyaliasingu; 0,5% to domyślny próg kontroli. Mała zmiana (cena, jedna etykieta)
 to ok. 0,02% pikseli i przejdzie przez każdy próg procentowy. Dlatego zrzut elementu
 (`locator.screenshot()`) dla krytycznych miejsc, a nie tylko całej strony.
 

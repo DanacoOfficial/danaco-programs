@@ -3,7 +3,7 @@ skill: depcruise
 danaco-id: danaco-id-0684
 program: depcruise
 plik: references/grafy-baseline-i-ci.md
-temat: "dependency-cruiser 18.5.0: formaty wyjścia i filtry grafu, linia bazowa i jej tryby, bramka CI, porównanie z madge i knip"
+temat: "dependency-cruiser 18.5.0: formaty wyjścia i filtry grafu, linia bazowa i jej tryby, kontrola w CI, porównanie z madge i knip"
 ---
 
 # Grafy, linia bazowa i CI
@@ -29,7 +29,7 @@ Pomiary z 10.10.2026, dependency-cruiser 18.5.0, Graphviz 14.1.2.
 | `flat` | graf dot bez grupowania w katalogi (dla dużych, płaskich projektów) | 0 |
 | `baseline` | lista naruszeń w formacie linii bazowej | 0 |
 
-`-f PLIK` zapisuje wynik do pliku zamiast na stdout. Bramka CI musi używać `err` albo czytać
+`-f PLIK` zapisuje wynik do pliku zamiast na stdout. Kontrola w CI musi używać `err` albo czytać
 `summary.error` z JSON.
 
 ## Filtry grafu
@@ -66,7 +66,7 @@ depcruise src --baseline --baseline-mode shrink-only     # usuwa naprawione, nie
 - Wycofywany alias `depcruise-baseline` robi to samo (w 18.5.0 zapisuje poprawny plik); w nowych
   skryptach używaj `depcruise --baseline`.
 
-## Bramka CI i hak przed commitem
+## Kontrola w CI i hak przed commitem
 
 ```
 depcruise src --ignore-known                          # kod > 0 przy nowym błędzie
@@ -83,7 +83,7 @@ origin/main --ignore-known`. Pamięć podręczna `--cache` przyspiesza powtórki
 | Pytanie | Narzędzie |
 |---|---|
 | czy import jest dozwolony, czy warstwy są szczelne | `depcruise` |
-| czy są cykle — jako błąd bramki z regułą i wyjątkami | `depcruise` |
+| czy są cykle — jako błąd kontroli z regułą i wyjątkami | `depcruise` |
 | czy są cykle — szybki przegląd bez konfiguracji, obraz grafu | `madge --circular`, `madge -i` |
 | kto zależy od pliku | `madge --depends`, `depcruise --reaches` |
 | czy plik, eksport albo zależność jest nieużywana | `knip` |

@@ -46,7 +46,7 @@ i identyczny wszędzie, albo Dart jest wymogiem → Flutter. Gdy zlecenie tego n
 |---|---|
 | zrzuty i ocena wizualna wersji web | skill `playwright` (`ocena-wizualna.mjs`, `references/petla-wzroku.md`) |
 | wydajność i Core Web Vitals wersji web | `lighthouse`, `lhci` |
-| bramka jakości kodu przed oddaniem | `bramka` (tsc, lint, formatowanie) |
+| kontrola jakości kodu przed oddaniem | `danaco-quality-check` (tsc, lint, formatowanie) |
 | kontrola, podpis i instalacja APK | `adb` (`aapt2`, `apksigner`), `bundletool` dla AAB |
 | emulator Androida | `android-emulator` |
 | ikony i zrzuty do sklepu, fastlane | skill `flutter` `references/sklep-i-integracje.md` (te same narzędzia), `fastlane` |

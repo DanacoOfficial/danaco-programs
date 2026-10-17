@@ -3,7 +3,7 @@ skill: docker
 danaco-id: danaco-id-1211
 program: docker
 plik: references/integracje.md
-temat: "Potok od kodu do wdrożenia: hadolint, docker, trivy, bramka, caddy, ansible-playbook, buildah, podman, syft i cosign — kto za co odpowiada"
+temat: "Potok od kodu do wdrożenia: hadolint, docker, trivy, danaco-quality-check, caddy, ansible-playbook, buildah, podman, syft i cosign — kto za co odpowiada"
 ---
 
 # Integracje: potok obrazu i stosu
@@ -15,12 +15,12 @@ instrukcji sąsiednich programów; wskazuje, w którym miejscu potoku po nie si�
 
 | Krok | Program | Co dostajesz | Gdzie szczegóły |
 |---|---|---|---|
-| 1. kod i testy aplikacji | `bramka` | testy, lint, typy dotknięte zmianą, pokrycie i mutanty; obraz buduj dopiero po zielonej bramce | skill `bramka` |
+| 1. kod i testy aplikacji | `danaco-quality-check` | testy, lint, typy dotknięte zmianą, pokrycie i mutanty; obraz buduj dopiero po zaliczonej kontroli | skill `danaco-quality-check` |
 | 2. kontrola Dockerfile | `hadolint` | reguły DL i ShellCheck dla `RUN`, bez dockera | skill `hadolint` |
 | 3. konfiguracja | `trivy config` | root, brak kontroli zdrowia, błędy w manifestach | skill `trivy` |
 | 4. budowa | `docker build` albo `buildah build` | obraz; pamięć kompilatora tylko w `buildah` | `budowa-i-pamiec.md` |
 | 5. pomiar | `scripts/pomiar-obrazu.sh` | rozmiar, czas, podatności | `kryteria-jakosci.md` |
-| 6. skan obrazu | `trivy image` | CVE z poprawką, `--ignore-unfixed --exit-code 1` jako bramka | skill `trivy` |
+| 6. skan obrazu | `trivy image` | CVE z poprawką, `--ignore-unfixed --exit-code 1` jako kontrola | skill `trivy` |
 | 7. SBOM i podpis | `syft`, `cosign` | spis składników, podpis obrazu | skille `syft`, `cosign` |
 | 8. stos | `docker compose` | usługi, zdrowie, sieci, wolumeny | `compose-stos.md` |
 | 9. dostęp z internetu | `caddy` | TLS i odwrotny proxy na `127.0.0.1:port` | skill `caddy` (osobna paczka, tej dziedziny) |
@@ -36,13 +36,13 @@ instrukcji sąsiednich programów; wskazuje, w którym miejscu potoku po nie si�
 - `trivy` odpowiada za skan, tu uruchamiasz go na zbudowanym obrazie i interpretujesz wynik w kontekście Dockerfile
   (obraz bazowy, wersja kompilatora). Szczegóły opcji, wyjątków `.trivyignore` i planu naprawy: skill `trivy`.
 - `hadolint` odpowiada za styl i praktyki Dockerfile. Tu: które zgłoszenia nie obejmują `USER`, `HEALTHCHECK` i wartości `ARG`.
-- `bramka` odpowiada za jakość kodu aplikacji w obrazie. Obraz o dobrych liczbach z kodem bez testów nie jest gotowy.
+- `danaco-quality-check` odpowiada za jakość kodu aplikacji w obrazie. Obraz o dobrych liczbach z kodem bez testów nie jest gotowy.
 - `podman` uruchamia jednorazowe kontenery rootless bez demona; `buildah` buduje obrazy w tym samym magazynie.
 - Maszyny innych systemów to strefy `danaco-vm`, nie kontenery.
 - Diagnoza kontenerów produkcyjnych jest odczytem; `rm`, `stop`, `restart`, `prune` i `compose down` na cudzych obiektach
   to zalecenia dla Właściciela (`zajetosc-i-operacje.md`).
 
-## Wiersz do bramki CI
+## Wiersz do kontroli w CI
 
 ```bash
 hadolint --no-color Dockerfile \

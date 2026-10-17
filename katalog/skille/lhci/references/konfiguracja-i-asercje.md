@@ -47,7 +47,7 @@ zawieszony). Wyniki w `.lighthouseci/` katalogu bieżącego – uruchamiaj w kat
   proces po teście (sprawdzone: port wolny po zakończeniu).
 - Strony za logowaniem: `puppeteerScript` (skrypt logujący przed audytem) + `settings.disableStorageReset: true`.
 - `--collect.X` / `--assert.X` / `--upload.X` w wierszu poleceń nadpisują plik (używa tego
-  `$SKILL_DIR/scripts/bramka-lhci.sh`).
+  `$SKILL_DIR/scripts/kontrola-lhci.sh`).
 
 ## 3. Asercje
 

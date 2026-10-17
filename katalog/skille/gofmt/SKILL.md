@@ -43,7 +43,7 @@ gofmt czyta stdin — w potoku bez końca danych czeka bez końca, więc zawsze 
 
 ## Przepisy
 
-### Lista niesformatowanych plików i bramka CI
+### Lista niesformatowanych plików i kontrola w CI
 
 ```bash przepis
 printf 'package main\nfunc  Zle( a int)int{\nreturn a}\n' > zly.go

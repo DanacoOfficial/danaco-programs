@@ -4,7 +4,7 @@
 # program: evidence-nowy
 # plik: scripts/zbuduj-i-sprawdz.sh
 # Użycie: bash zbuduj-i-sprawdz.sh KATALOG_PROJEKTU [WYNIKI=kontrola]
-# Jedna bramka po edycji stron: źródła, budowa z logiem, kontrola logu, lang="pl" w wygenerowanym HTML (Evidence wpisuje
+# Jedna kontrola po edycji stron: źródła, budowa z logiem, kontrola logu, lang="pl" w wygenerowanym HTML (Evidence wpisuje
 # en), zrzuty w 375 i 1280 px z pomiarem (kontrola-raportu.mjs). Kod wyjścia 0 tylko, gdy wszystko czyste.
 set -u
 projekt="${1:?podaj katalog projektu Evidence}"

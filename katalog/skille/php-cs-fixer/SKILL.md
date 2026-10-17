@@ -1,6 +1,6 @@
 ---
 name: php-cs-fixer
-description: "Formatuje kod PHP według zestawów reguł PER-CS, PSR-12, Symfony i PhpCsFixer (PHP CS Fixer 3.95): wcięcia, klamry, spacje, importy, składnia tablic; tryb check z różnicą jako bramka CI (kod 8), raporty json, checkstyle, junit, gitlab, reguły ryzykowne zmieniające zachowanie (strict_comparison, declare_strict_types) za --allow-risky. Używaj zawsze, gdy pada „php-cs-fixer”, „sformatuj kod PHP”, „PSR-12”, „PER-CS”, „styl PHP w CI”, „popraw formatowanie PHP przed commitem”, „dlaczego php-cs-fixer utworzył .php-cs-fixer.dist.php”."
+description: "Formatuje kod PHP według zestawów reguł PER-CS, PSR-12, Symfony i PhpCsFixer (PHP CS Fixer 3.95): wcięcia, klamry, spacje, importy, składnia tablic; tryb check z różnicą jako kontrola w CI (kod 8), raporty json, checkstyle, junit, gitlab, reguły ryzykowne zmieniające zachowanie (strict_comparison, declare_strict_types) za --allow-risky. Używaj zawsze, gdy pada „php-cs-fixer”, „sformatuj kod PHP”, „PSR-12”, „PER-CS”, „styl PHP w CI”, „popraw formatowanie PHP przed commitem”, „dlaczego php-cs-fixer utworzył .php-cs-fixer.dist.php”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/php-cs-fixer); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -38,7 +38,7 @@ jest; jednorazowo podawaj `--rules=@PER-CS`.
 
 ## Przepisy
 
-### Kontrola z różnicą (bramka CI)
+### Kontrola z różnicą (kontrola w CI)
 
 ```bash przepis
 mkdir src

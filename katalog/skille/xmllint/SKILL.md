@@ -13,7 +13,7 @@ metadata:
 
 # xmllint
 
-Najszybsza bramka jakości dla XML: dobra forma, zgodność ze schematem i odczyt pól w jednym
+Najszybsza kontrola jakości dla XML: dobra forma, zgodność ze schematem i odczyt pól w jednym
 programie bez Javy. Wynik czytaj z kodu wyjścia, nie z braku tekstu na wyjściu.
 
 ## Na tym serwerze

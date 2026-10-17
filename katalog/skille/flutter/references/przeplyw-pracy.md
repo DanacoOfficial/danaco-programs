@@ -3,7 +3,7 @@ skill: flutter
 danaco-id: danaco-id-0940
 program: flutter
 plik: references/przeplyw-pracy.md
-temat: "Od zlecenia do APK/AAB: kolejność kroków, decyzje na każdym etapie, bramki z progami"
+temat: "Od zlecenia do APK/AAB: kolejność kroków, decyzje na każdym etapie, kontrole z progami"
 ---
 
 # Przepływ pracy: od zlecenia do wydania
@@ -26,7 +26,7 @@ Poniższa kolejność zmusza do pomiaru i oglądania w miejscach, w których mod
 | 4 | komponenty i cztery stany ekranu | ekran jako czysta funkcja stanu | `komponenty-i-stany.md` |
 | 5 | złote zrzuty: 4 warianty × stany, **obejrzane** | arkusz zrzutów, lista uwag | `zlote-zrzuty.md` |
 | 6 | dostępność: wytyczne w teście, semantyka, skala tekstu 200% | testy zielone | `dostepnosc.md` |
-| 7 | kontrola kodu i bramka jakości | `kontrola-kodu-ui.py` 0 uwag, `analyze` 0, testy zielone | `bledy-typowe-agenta.md` |
+| 7 | kontrola kodu i kontrola jakości | `kontrola-kodu-ui.py` 0 uwag, `analyze` 0, testy zielone | `bledy-typowe-agenta.md` |
 | 8 | budowa APK i AAB, pomiar rozmiaru, podpis | liczby w MB, `apksigner verify` | `budowa-i-rozmiar.md`, `android-wydanie.md` |
 | 9 | ikony i zrzuty do sklepu, instalacja na emulatorze | pliki sklepu | `sklep-i-integracje.md` |
 

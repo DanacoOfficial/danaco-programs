@@ -1,6 +1,6 @@
 ---
 name: valgrind
-description: "Valgrind 3.26.0 uruchamia gotowy program natywny (C, C++, Rust) na wirtualnym procesorze bez rekompilacji: memcheck wykrywa wycieki, zapis poza tablicą, użycie po zwolnieniu i niezainicjowane wartości z miejscem w kodzie, helgrind i drd — wyścigi wątków, massif i dhat — profil sterty, callgrind — profil instrukcji per funkcja (działa bez uprawnień perf). Używaj zawsze, gdy pada „wyciek pamięci”, „segfault”, „invalid write”, „wyścig wątków”, „gdzie program zjada CPU” bez roota, „bramka pamięci w CI”. Szybszą alternatywą z rekompilacją są sanitizery clang, samą stertę liczy heaptrack."
+description: "Valgrind 3.26.0 uruchamia gotowy program natywny (C, C++, Rust) na wirtualnym procesorze bez rekompilacji: memcheck wykrywa wycieki, zapis poza tablicą, użycie po zwolnieniu i niezainicjowane wartości z miejscem w kodzie, helgrind i drd — wyścigi wątków, massif i dhat — profil sterty, callgrind — profil instrukcji per funkcja (działa bez uprawnień perf). Używaj zawsze, gdy pada „wyciek pamięci”, „segfault”, „invalid write”, „wyścig wątków”, „gdzie program zjada CPU” bez roota, „kontrola pamięci w CI”. Szybszą alternatywą z rekompilacją są sanitizery clang, samą stertę liczy heaptrack."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:

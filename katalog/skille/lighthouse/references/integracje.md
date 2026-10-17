@@ -3,7 +3,7 @@ skill: lighthouse
 danaco-id: danaco-id-1034
 program: lighthouse
 plik: references/integracje.md
-temat: "lhci w CI, zazębienie z playwright, backstop, tailwindcss, bramka, python-ocena, unlighthouse, sitespeed.io"
+temat: "lhci w CI, zazębienie z playwright, backstop, tailwindcss, danaco-quality-check, python-ocena, unlighthouse, sitespeed.io"
 ---
 
 # Integracje
@@ -16,7 +16,7 @@ jedną stronę lub wydajność. Ten plik odsyła, nie powtarza: szczegóły w sk
 | Potrzeba | Program | Dlaczego nie lighthouse |
 |---|---|---|
 | jedna strona, raport dla klienta, diagnoza | `lighthouse` | tu jest najnowsza wersja (13.4.1) |
-| bramka w CI: mediana przebiegów, progi, budżety zasobów, kod 1 | `lhci` | lighthouse zwraca 0 zawsze; lhci ma `assert` |
+| kontrola w CI: mediana przebiegów, progi, budżety zasobów, kod 1 | `lhci` | lighthouse zwraca 0 zawsze; lhci ma `assert` |
 | cały serwis (sitemap, setki podstron) | `unlighthouse`, `unlighthouse-ci` | lighthouse bada jedną stronę |
 | wyniki wodospadu, wideo ładowania, wiele przeglądarek, historia | `sitespeed.io` | inna metodyka, pełniejsza analiza ładowania |
 | pełny audyt WCAG | `pa11y`, `axe` | Lighthouse sprawdza podzbiór reguł axe |
@@ -38,7 +38,7 @@ Progi z `assets/budzet.json` w `lighthouserc.json` (zbieranie 5 przebiegów, med
 ```
 
 Uruchomienie: `env -u DISPLAY lhci autorun` w czystym katalogu. Szczegóły, budżet zasobów i pułapki:
-skill `lhci` (`references/konfiguracja-i-asercje.md`, `scripts/bramka-lhci.sh`). Zawsze
+skill `lhci` (`references/konfiguracja-i-asercje.md`, `scripts/kontrola-lhci.sh`). Zawsze
 `--upload.target=filesystem`: `temporary-public-storage` wysyła raport na publiczny serwer.
 
 ## playwright
@@ -61,12 +61,12 @@ Poprawki wizualne wynikające z audytu (kontrast, rozmiary celów dotyku, odstę
 klasach narzędziowych z tokenami projektu. Skill `tailwindcss` ma wzorce i pomiar kontrastu; budowa
 produkcyjna (`tailwindcss --minify`) zmniejsza CSS bez zmiany wyglądu.
 
-## bramka
+## kontrola
 
-Ocena gotowości kodu przed oddaniem (testy, typy, mutanty) to `bramka`. Audyt Lighthouse jest
-dodatkowym krokiem tej bramki dla projektów stron: `bramka` odpowiada na „czy kod działa”, `lighthouse`
+Ocena gotowości kodu przed oddaniem (testy, typy, mutanty) to `danaco-quality-check`. Audyt Lighthouse jest
+dodatkowym krokiem tej kontroli dla projektów stron: `danaco-quality-check` odpowiada na „czy kod działa”, `lighthouse`
 na „czy strona jest szybka, dostępna i widoczna”. Wynik audytu (`roznica.py`, kod 0) wpisz do
-listy przed oddaniem obok wyniku bramki.
+listy przed oddaniem obok wyniku kontroli.
 
 ## python-ocena
 

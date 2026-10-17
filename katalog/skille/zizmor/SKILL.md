@@ -58,7 +58,7 @@ jq -r '.[] | "\(.ident) \(.determinations.severity) \(.determinations.confidence
 
 Domyślna persona `regular` ukrywa ustalenia o niskiej pewności (w podsumowaniu „N suppressed”).
 `--persona auditor` pokazuje wszystko (audyt repozytorium klienta), `--persona pedantic` dokłada
-uwagi stylistyczne. W bramce traktuj kod `!= 0` jako „są ustalenia”, liczby bierz z JSON.
+uwagi stylistyczne. W kontroli traktuj kod `!= 0` jako „są ustalenia”, liczby bierz z JSON.
 
 ### Poprawki automatyczne
 
@@ -121,7 +121,7 @@ zizmor --offline --config zizmor.yml --format json w.yml 2>/dev/null | jq -r '[.
 
 - `--format sarif` — do code scanning; `--format github` — komendy `::warning file=…,line=…::` jako
   adnotacje na diffie PR.
-- `--min-severity high`, `--min-confidence medium` — zawężenie bramki (kod wyjścia nadal niezerowy,
+- `--min-severity high`, `--min-confidence medium` — zawężenie kontroli (kod wyjścia nadal niezerowy,
   jeśli coś zostało).
 - Wejście: plik, katalog (zbiera workflow, akcje, dependabot; `--collect=workflows,actions`), albo
   `właściciel/repo@ref` — to ostatnie wymaga sieci i tokenu GitHub, tylko na wyraźne zlecenie.
@@ -130,7 +130,7 @@ zizmor --offline --config zizmor.yml --format json w.yml 2>/dev/null | jq -r '[.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `no inputs collected`, kod 3 | błąd YAML (np. `run: echo "PR: $X"` — dwukropek ze spacją) jest tylko ostrzeżeniem | popraw YAML, w bramce `--strict-collection` |
+| `no inputs collected`, kod 3 | błąd YAML (np. `run: echo "PR: $X"` — dwukropek ze spacją) jest tylko ostrzeżeniem | popraw YAML, w kontroli `--strict-collection` |
 | bez `--offline` błędy sieci albo żądanie tokenu | audyty online | `--offline` |
 | po scaleniu nadal `unpinned-uses` | tag zamiast SHA | pełny SHA z komentarzem wersji; aktualizacje przez Dependabot |
 | `--fix` zmienił pliki bez przeglądu | poprawki w miejscu | uruchamiaj w repozytorium git, `git diff` |

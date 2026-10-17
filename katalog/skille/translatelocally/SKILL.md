@@ -95,7 +95,7 @@ echo test | translateLocally -m de-pl-tiny 2>&1 || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 
-W bramkach automatycznych kod wyjścia jest wiarygodny (w przeciwieństwie do `madlad`, który przy
+W kontrolach automatycznych kod wyjścia jest wiarygodny (w przeciwieństwie do `madlad`, który przy
 złym kodzie języka kończy się sukcesem).
 
 ## Jakość — co sprawdzić przed oddaniem

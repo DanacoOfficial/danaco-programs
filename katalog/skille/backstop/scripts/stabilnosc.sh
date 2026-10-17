@@ -13,7 +13,7 @@ SKRYPTY="$(cd "$(dirname "$0")" && pwd)"
 env -u DISPLAY nice -n 10 backstop reference --config="$CFG" > /dev/null 2>&1 || { echo "reference nie powiódł się"; exit 3; }
 CZERWONE=0
 for i in $(seq 1 "$N"); do
-  WYNIK="$(bash "$SKRYPTY/bramka-backstop.sh" "$CFG")"; KOD=$?
+  WYNIK="$(bash "$SKRYPTY/kontrola-backstop.sh" "$CFG")"; KOD=$?
   echo "przebieg $i: $(echo "$WYNIK" | head -1)"
   [ "$KOD" = 0 ] || { CZERWONE=$((CZERWONE+1)); echo "$WYNIK" | tail -n +2; }
 done

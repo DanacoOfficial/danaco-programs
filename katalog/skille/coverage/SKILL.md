@@ -1,6 +1,6 @@
 ---
 name: coverage
-description: "Mierzy pokrycie kodu Pythona testami lub uruchomieniem: wiersze i gałęzie (--branch), raport w terminalu z brakującymi liniami, HTML, XML w formacie Cobertura, JSON i LCOV, próg --fail-under dla bramki jakości (Coverage.py 7.16.1). Używaj, gdy pada: pokrycie testami projektu Pythona, raport pokrycia do CI, próg pokrycia w bramce. Pokrycie tylko zmienionych wierszy liczy diff-cover; coverage nie zastępuje testów, mierzy tylko, co testy objęły."
+description: "Mierzy pokrycie kodu Pythona testami lub uruchomieniem: wiersze i gałęzie (--branch), raport w terminalu z brakującymi liniami, HTML, XML w formacie Cobertura, JSON i LCOV, próg --fail-under dla kontroli jakości (Coverage.py 7.16.1). Używaj, gdy pada: pokrycie testami projektu Pythona, raport pokrycia do CI, próg pokrycia w kontroli. Pokrycie tylko zmienionych wierszy liczy diff-cover; coverage nie zastępuje testów, mierzy tylko, co testy objęły."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie coverage; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -125,7 +125,7 @@ if coverage report --fail-under=100 >/dev/null 2>&1; then echo prog-przekroczyl;
 
 1. `coverage --version` wypisuje 7.16.1.
 2. Raport pokazuje procent pokrycia i, z `-m`, brakujące wiersze.
-3. Próg `--fail-under` zwraca niezerowy kod wyjścia poniżej progu — nadaje się do bramki CI.
+3. Próg `--fail-under` zwraca niezerowy kod wyjścia poniżej progu — nadaje się do kontroli w CI.
 
 ---
 

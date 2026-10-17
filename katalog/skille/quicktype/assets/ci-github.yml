@@ -24,7 +24,7 @@ jobs:
       - name: Typy i testy
         run: |
           tsc --noEmit -p .
-          bramka --przed-scaleniem
+          danaco-quality-check --przed-scaleniem
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
 # Skill `quicktype` · danaco-id-0843 · plik `assets/ci-github.yml`

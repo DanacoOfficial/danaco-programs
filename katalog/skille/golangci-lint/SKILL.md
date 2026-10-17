@@ -1,6 +1,6 @@
 ---
 name: golangci-lint
-description: "Uruchamia naraz zestaw linterów Go (golangci-lint 2.13.2, 117 linterów: errcheck, govet, staticcheck, unused, ineffassign domyślnie, do włączenia gosec, revive, gocritic i inne) sterowany plikiem .golangci.yml w formacie v2, z --fix, formaterami (golangci-lint fmt), wyjściem JSON i checkstyle oraz filtrem tylko nowych ustaleń (--new-from-rev). Używaj zawsze przy przeglądzie kodu Go pod kątem błędów i stylu, w bramce przed scaleniem i w CI, przy konfiguracji albo migracji .golangci.yml, przy błędzie unknown flag: --enable-all, także gdy użytkownik pisze tylko „zlintuj projekt Go”."
+description: "Uruchamia naraz zestaw linterów Go (golangci-lint 2.13.2, 117 linterów: errcheck, govet, staticcheck, unused, ineffassign domyślnie, do włączenia gosec, revive, gocritic i inne) sterowany plikiem .golangci.yml w formacie v2, z --fix, formaterami (golangci-lint fmt), wyjściem JSON i checkstyle oraz filtrem tylko nowych ustaleń (--new-from-rev). Używaj zawsze przy przeglądzie kodu Go pod kątem błędów i stylu, w kontroli przed scaleniem i w CI, przy konfiguracji albo migracji .golangci.yml, przy błędzie unknown flag: --enable-all, także gdy użytkownik pisze tylko „zlintuj projekt Go”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -34,7 +34,7 @@ Na współdzielonym serwerze dodawaj `--concurrency 4` — domyślnie narzędzie
 | Zadanie | Program |
 |---|---|
 | pełny lint przed scaleniem, CI | **golangci-lint** |
-| szybka bramka po zmianie (vet i testy dotkniętych pakietów) | `bramka` |
+| szybka kontrola po zmianie (vet i testy dotkniętych pakietów) | `danaco-quality-check` |
 | sam błąd kompilacji lub typów | `go build`, `go vet` |
 | jedno narzędzie z pełnym zestawem reguł SA/S/ST, bez konfiguracji | `staticcheck` |
 | możliwe dereferencje nil między funkcjami | `nilaway` |
@@ -118,10 +118,10 @@ golangci-lint run --concurrency 4 --new-from-rev=HEAD ./... | grep -E '^[a-z]+\.
 # oczekiwane: nowa.go:5:24: Error return value of `os.Remove` is not checked (errcheck)
 ```
 
-Stare usterki z `main.go` nie wchodzą do raportu. W CI porównuj z `origin/main` — bramka „nie dodawaj
+Stare usterki z `main.go` nie wchodzą do raportu. W CI porównuj z `origin/main` — kontrola „nie dodawaj
 nowych problemów” bez spłacania całego długu naraz. Nowe, nieśledzone pliki są traktowane jako zmiana.
 
-### Formatery jako bramka
+### Formatery jako kontrola
 
 ```bash przepis
 go mod init przyklad >/dev/null 2>&1
@@ -151,7 +151,7 @@ Bez `--diff` `fmt` zapisuje pliki na miejscu.
 
 - `assets/main.go` — plik z dwiema celowymi usterkami do prób.
 - `assets/golangci.yml` — wzorcowa konfiguracja v2 (lintery poprawności i bezpieczeństwa, wykluczenia, formatery); skopiuj jako `.golangci.yml` i dostosuj.
-- `references/konfiguracja-i-ci.md` — sekcje pliku v2, wykluczenia, ustawienia linterów, wyjścia dla CI i miejsce w bramce; czytaj przy tworzeniu lub migracji konfiguracji.
+- `references/konfiguracja-i-ci.md` — sekcje pliku v2, wykluczenia, ustawienia linterów, wyjścia dla CI i miejsce w kontroli; czytaj przy tworzeniu lub migracji konfiguracji.
 
 ---
 

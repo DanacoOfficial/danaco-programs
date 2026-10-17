@@ -1,6 +1,6 @@
 ---
 name: tsc
-description: "Sprawdza typy i kompiluje TypeScript poleceniem tsc (TypeScript 7.0.2, kompilator natywny): tsc --noEmit w bramce jakości, emisja .js i deklaracji .d.ts, tsc --init, -p i -b dla projektów złożonych, --showConfig, --explainFiles, --extendedDiagnostics, ścisłe opcje noUncheckedIndexedAccess, exactOptionalPropertyTypes, erasableSyntaxOnly. Używaj zawsze po zmianie kodu TypeScript i przed commitem, gdy pada błąd TSxxxx („Type 'number' is not assignable…”, „implicitly has an 'any' type”, TS5112), gdy trzeba założyć albo zaostrzyć tsconfig.json, wygenerować typy biblioteki albo ustalić, dlaczego kod przechodzi lokalnie, a nie w CI, także gdy użytkownik nie wymienia tsc. Jako jedyny program w katalogu naprawdę sprawdza typy — eslint, node, bun i vite ich nie sprawdzają."
+description: "Sprawdza typy i kompiluje TypeScript poleceniem tsc (TypeScript 7.0.2, kompilator natywny): tsc --noEmit w kontroli jakości, emisja .js i deklaracji .d.ts, tsc --init, -p i -b dla projektów złożonych, --showConfig, --explainFiles, --extendedDiagnostics, ścisłe opcje noUncheckedIndexedAccess, exactOptionalPropertyTypes, erasableSyntaxOnly. Używaj zawsze po zmianie kodu TypeScript i przed commitem, gdy pada błąd TSxxxx („Type 'number' is not assignable…”, „implicitly has an 'any' type”, TS5112), gdy trzeba założyć albo zaostrzyć tsconfig.json, wygenerować typy biblioteki albo ustalić, dlaczego kod przechodzi lokalnie, a nie w CI, także gdy użytkownik nie wymienia tsc. Jako jedyny program w katalogu naprawdę sprawdza typy — eslint, node, bun i vite ich nie sprawdzają."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 Kompilator TypeScriptu: sprawdza zgodność typów i opcjonalnie emituje JavaScript z deklaracjami
 `.d.ts`. Node, Bun, Vite i eslint usuwają albo czytają typy, ale ich nie sprawdzają — dlatego
-`tsc --noEmit` stoi w bramce jakości obok `eslint` i `prettier` (`w_bramce: true`).
+`tsc --noEmit` stoi w kontroli jakości obok `eslint` i `prettier` (`w_kontroli_jakosci: true`).
 
 ## Na tym serwerze
 

@@ -52,7 +52,7 @@ zawsze połóż własny `pyrightconfig.json` (choćby `{}`) albo `pyproject.toml
 1. Ustaw tryb jawnie (`typeCheckingMode`). Na tym samym pliku próbnym: `off` 0/0, `basic` 2/0,
    `standard` 2/0, `strict` 8/0, `recommended` 2/14, `all` 16/0 (błędy/ostrzeżenia). Stary kod:
    `standard` + baseline; nowy kod: `recommended` albo `strict`.
-2. Kod wyjścia 1 dają błędy **i ostrzeżenia**. Bramka reagująca tylko na błędy: `--level error`
+2. Kod wyjścia 1 dają błędy **i ostrzeżenia**. Kontrola reagująca tylko na błędy: `--level error`
    (ostrzeżenia znikają z wyniku, kod 0).
 3. Wskaż interpreter projektu: `--pythonpath .venv/bin/python` albo `venvPath`/`venv` w konfiguracji.
    Bez tego importy rozwiązuje `python3` z PATH (środowisko `narzedzia`).

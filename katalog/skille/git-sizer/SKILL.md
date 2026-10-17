@@ -1,6 +1,6 @@
 ---
 name: git-sizer
-description: "Ocenia, czy repozytorium git jest za duże albo źle zbudowane: największe pliki (bloby) i drzewa, liczba i głębokość commitów, liczba referencji, rozmiar pełnego checkoutu, każda metryka z poziomem niepokoju względem progów, przy których hostingi zaczynają mieć kłopoty; raport tekstowy (tylko alarmy albo --verbose) i JSON. Używaj zawsze, gdy pada „czy to repozytorium jest rozdęte”, „dlaczego klon trwa tak długo”, „przed migracją albo przekazaniem repozytorium klientowi”, „zmierz repozytorium”, także jako bramka przed wysłaniem na GitHub. Usunięcie dużych plików z historii robi git-filter-repo, przeniesienie binariów git-lfs."
+description: "Ocenia, czy repozytorium git jest za duże albo źle zbudowane: największe pliki (bloby) i drzewa, liczba i głębokość commitów, liczba referencji, rozmiar pełnego checkoutu, każda metryka z poziomem niepokoju względem progów, przy których hostingi zaczynają mieć kłopoty; raport tekstowy (tylko alarmy albo --verbose) i JSON. Używaj zawsze, gdy pada „czy to repozytorium jest rozdęte”, „dlaczego klon trwa tak długo”, „przed migracją albo przekazaniem repozytorium klientowi”, „zmierz repozytorium”, także jako kontrola przed wysłaniem na GitHub. Usunięcie dużych plików z historii robi git-filter-repo, przeniesienie binariów git-lfs."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/git-sizer, binarka Go), offline; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -92,7 +92,7 @@ liczba referencji 25000, wpisy w jednym drzewie 1000, głębokość ścieżki 10
 ## Pliki paczki
 
 - `scripts/alarmy.py` — uruchom na wyniku `git-sizer --json --json-version=2`, gdy potrzebujesz
-  listy metryk powyżej progu i kodu wyjścia do bramki (0 brak alarmów, 1 alarmy).
+  listy metryk powyżej progu i kodu wyjścia do kontroli (0 brak alarmów, 1 alarmy).
 
 ---
 

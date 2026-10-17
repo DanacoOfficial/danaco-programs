@@ -3,7 +3,7 @@ skill: radicale
 danaco-id: danaco-id-0330
 program: radicale
 plik: references/dane-kopie-wdrozenie.md
-temat: "Układ danych Radicale, kontrola spójności, kopie, limity, wdrożenie u klienta i bramki przed oddaniem"
+temat: "Układ danych Radicale, kontrola spójności, kopie, limity, wdrożenie u klienta i kontrole przed oddaniem"
 ---
 
 # Dane, kopie i wdrożenie Radicale
@@ -11,7 +11,7 @@ temat: "Układ danych Radicale, kontrola spójności, kopie, limity, wdrożenie 
 ## Kiedy czytać ten plik
 
 Czytaj go, gdy trzeba zrobić albo przywrócić kopię danych kalendarza, sprawdzić spójność magazynu po imporcie, ustalić
-limity rozmiarów, przygotować instalację u klienta za `caddy` z HTTPS, albo przejść bramki przed oddaniem usługi.
+limity rozmiarów, przygotować instalację u klienta za `caddy` z HTTPS, albo przejść kontrole przed oddaniem usługi.
 Wartości pochodzą z prób na serwerze z 1 października 2026 (Radicale 3.8.1).
 
 ## Spis treści
@@ -21,7 +21,7 @@ Wartości pochodzą z prób na serwerze z 1 października 2026 (Radicale 3.8.1).
 3. Kopia i przywracanie
 4. Limity i czasy
 5. Wdrożenie u klienta
-6. Bramki przed oddaniem
+6. Kontrole przed oddaniem
 
 ## 1. Układ danych
 
@@ -75,7 +75,7 @@ Instancja trwała wykracza poza pojedyncze zadanie i wymaga decyzji właściciel
 - w instrukcji dla zespołu podaj adres serwera, adres wspólnych kalendarzy (`https://…/zespol/projekt/`) i konfigurację
   DAVx⁵ albo Thunderbirda.
 
-## 6. Bramki przed oddaniem
+## 6. Kontrole przed oddaniem
 
 1. Odpowiedź 401 bez hasła i z błędnym hasłem.
 2. Macierz uprawnień: dla każdego konta i każdej kolekcji `GET` i `PUT` z kodami 200, 201 albo 403 zapisanymi w tabeli.

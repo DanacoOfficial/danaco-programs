@@ -3,7 +3,7 @@
 # danaco-id: danaco-id-1139
 # program: hyperframes
 # plik: scripts/kontrola-projektu.sh
-# Bramka przed renderem na serwerze: zasoby z sieci w projekcie, lint i pełna kontrola (check).
+# Kontrola przed renderem na serwerze: zasoby z sieci w projekcie, lint i pełna kontrola (check).
 # Lint nie zgłasza skryptów i czcionek z sieci, a render bez sieci wtedy pada, więc kontrola sieci
 # jest osobnym krokiem. Użycie: kontrola-projektu.sh PROJEKT   (kod 0 = można renderować)
 set -uo pipefail

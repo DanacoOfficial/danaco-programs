@@ -120,7 +120,7 @@ cat wynik.txt
 # oczekiwane: Faktura OK
 ```
 
-Wine przekazuje kod wyjścia programu, więc test nadaje się do bramki. Pierwsze uruchomienie w sesji
+Wine przekazuje kod wyjścia programu, więc test nadaje się do kontroli. Pierwsze uruchomienie w sesji
 trwa ok. 35 s (start `wineserver`), kolejne ułamek sekundy.
 
 ## 5. Pułapki

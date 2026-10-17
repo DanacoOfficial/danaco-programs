@@ -14,7 +14,7 @@ Gdy wybierasz ścieżki do testu e2e aplikacji i chcesz sprawdzić także stany 
 
 
 Test e2e mówi, że ścieżka działa. Ocena wizualna mówi, że wygląda dobrze w każdym stanie. Razem są
-bramką oddania aplikacji: jedno bez drugiego przepuszcza strony działające i brzydkie albo ładne i martwe.
+kontrolą oddania aplikacji: jedno bez drugiego przepuszcza strony działające i brzydkie albo ładne i martwe.
 
 ## Które ścieżki
 
@@ -65,7 +65,7 @@ obejrzeniu. Konfiguracja z trzema profilami (Chromium, WebKit, Pixel 7) i `local
 3. `scripts/petla-wzroku.sh` na każdym stanie: pomiar plus oko.
 4. Trzy profile i `--repeat-each=10` (stabilność).
 5. Zęby: celowo zepsuj regułę aplikacji lub styl; co najmniej jeden test lub pomiar musi zaczerwienić się.
-6. Wzorce zatwierdzone po obejrzeniu, bramka (`scripts/bramka-e2e.sh`) w CI.
+6. Wzorce zatwierdzone po obejrzeniu, kontrola (`scripts/kontrola-e2e.sh`) w CI.
 
 ---
 

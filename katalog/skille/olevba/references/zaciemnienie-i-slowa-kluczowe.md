@@ -77,11 +77,11 @@ trakcie działania mogą częściowo umknąć klasyfikacji. Wówczas traktuj bra
 
 ## Tryby wyjścia a klasyfikacja
 
-- `-a` pokazuje tylko tabelę `Type / Keyword / Description`, bez kodu. To dobry wybór do bramki i
+- `-a` pokazuje tylko tabelę `Type / Keyword / Description`, bez kodu. To dobry wybór do kontroli i
   szybkiej oceny.
 - `-c` pokazuje tylko kod, bez tabeli. Dobry wybór, gdy człowiek i tak przeczyta cały kod.
 - `-j` daje obie rzeczy w strukturze: `analysis` (wskazania) i `macros` (kod), więc nadaje się do
-  archiwizacji decyzji i do skryptu `bramka-json.py`.
+  archiwizacji decyzji i do skryptu `kontrola-json.py`.
 
 ## Co olevba mówi o kontenerze
 

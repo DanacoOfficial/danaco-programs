@@ -437,7 +437,7 @@ Tabela kontroli bez interfejsu graficznego:
 
 | Kontrola | Polecenie | Co mówi |
 |---|---|---|
-| kod wyjścia | `echo $?` po wywołaniu | 0 to sukces, 1 to błąd lub brak klucza; pierwsza bramka przed obróbką |
+| kod wyjścia | `echo $?` po wywołaniu | 0 to sukces, 1 to błąd lub brak klucza; pierwsza kontrola przed obróbką |
 | liczba ścieżek | `grep -o "<path" plik.svg \| wc -l` | zbyt wiele na prostym logo oznacza zbyt szumne źródło |
 | podgląd | `resvg` albo `tvg-svg2png` do PNG, potem oględziny | jedyny pewny sposób oceny, czy kontur odwzorował kształt |
 | rozmiar | `ls -la` względem oryginału | sygnał orientacyjny, nie miara jakości |

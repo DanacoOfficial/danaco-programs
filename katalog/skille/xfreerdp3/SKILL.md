@@ -1,6 +1,6 @@
 ---
 name: xfreerdp3
-description: "xfreerdp3 (FreeRDP 3.32): klient pulpitu zdalnego RDP do Windows i serwerów RDP — sprawdzenie samego logowania bez okna (+auth-only), pełna sesja na własnym ekranie Xvfb ze zrzutem, udostępnienie katalogu (/drive), aplikacja zdalna (/app), brama RD Gateway, polski układ klawiatury, hasło przez stdin albo plik zamiast argumentu. Używaj zawsze, gdy trzeba sprawdzić, czy dane logowania RDP klienta działają, zdiagnozować, czemu pulpit zdalny się nie łączy (port, zabezpieczenia, certyfikat), albo otworzyć sesję Windows na serwerze bez monitora i zrobić zrzut. Polecenia na Windows bez pulpitu wykonasz pwsh przez SSH, maszynę testową Windows daje danaco-vm."
+description: "xfreerdp3 (FreeRDP 3.32): klient pulpitu zdalnego RDP do Windows i serwerów RDP — sprawdzenie samego logowania bez okna (+auth-only), pełna sesja na własnym ekranie Xvfb ze zrzutem, udostępnienie katalogu (/drive), aplikacja zdalna (/app), RD Gateway, polski układ klawiatury, hasło przez stdin albo plik zamiast argumentu. Używaj zawsze, gdy trzeba sprawdzić, czy dane logowania RDP klienta działają, zdiagnozować, czemu pulpit zdalny się nie łączy (port, zabezpieczenia, certyfikat), albo otworzyć sesję Windows na serwerze bez monitora i zrobić zrzut. Polecenia na Windows bez pulpitu wykonasz pwsh przez SSH, maszynę testową Windows daje danaco-vm."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -13,7 +13,7 @@ metadata:
 
 # xfreerdp3
 
-FreeRDP łączy się z serwerem RDP (Windows, xrdp, brama RD Gateway). Na serwerze bez monitora ma
+FreeRDP łączy się z serwerem RDP (Windows, xrdp, RD Gateway). Na serwerze bez monitora ma
 dwa tryby: `+auth-only` sprawdza logowanie (NLA) i kończy pracę bez okna, a pełna sesja potrzebuje
 ekranu X — własnego Xvfb. Na danaco-nexus nie ma serwera RDP, więc przepisy uruchamiane sprawdzają
 zachowanie klienta na błędach połączenia; udane logowanie i sesja są opisane jako przepisy bez
@@ -81,7 +81,7 @@ RDP_HASLO=x bash "$SKILL_DIR/scripts/rdp-logowanie.sh" "127.0.0.1:$(cat e.port)"
 
 Kod 133 (`ERRCONNECT_SECURITY_NEGO_CONNECT_FAILED`) znaczy, że TCP się połączyło, ale uzgodnienie
 zabezpieczeń nie wyszło: pod portem działa inna usługa, pośrednik przecina ruch albo serwer wymaga
-innego trybu (`/sec:tls`, `/sec:rdp`). Tę samą diagnozę daje brama, która nie przepuszcza RDP.
+innego trybu (`/sec:tls`, `/sec:rdp`). Tę samą diagnozę daje RD Gateway, który nie przepuszcza RDP.
 
 ### Pełna sesja wymaga ekranu
 
@@ -124,7 +124,7 @@ Pliki z `$PWD/wymiana` są w sesji Windows jako dysk `wymiana` w „Ten komputer
 | `Using /p is insecure` | hasło w argumentach | `/args-from:stdin`, `/args-from:env:…` |
 | pytanie o certyfikat blokuje skrypt | brak `/cert:` | `/cert:tofu` (stały serwer) albo `/cert:ignore` (tylko próba) |
 
-Więcej: `references/opcje-sesji.md` (rozmiar, klawiatura, dźwięk, dyski, schowek, brama, RemoteApp,
+Więcej: `references/opcje-sesji.md` (rozmiar, klawiatura, dźwięk, dyski, schowek, RD Gateway, RemoteApp,
 zabezpieczenia), `references/diagnostyka.md` (kody wyjścia, kolejność kontroli, certyfikaty, logi).
 
 ## Pliki paczki
@@ -135,7 +135,7 @@ zabezpieczenia), `references/diagnostyka.md` (kody wyjścia, kolejność kontrol
 | `scripts/ekran.sh` | własny ekran Xvfb z ciasteczkiem dla pełnej sesji i zrzutu |
 | `scripts/wolny-port.py` | wolny port na 127.0.0.1 (zamknięty port do prób, tunel `ssh -L`) |
 | `scripts/echo-tcp.py` | usługa TCP, która nie jest RDP — do odróżnienia błędu sieci od błędu protokołu |
-| `references/opcje-sesji.md` | gdy otwierasz pełną sesję: rozmiar, klawiatura, dyski, schowek, dźwięk, brama, RemoteApp |
+| `references/opcje-sesji.md` | gdy otwierasz pełną sesję: rozmiar, klawiatura, dyski, schowek, dźwięk, RD Gateway, RemoteApp |
 | `references/diagnostyka.md` | gdy połączenie nie wychodzi: kody, kolejność kontroli, certyfikaty, dziennik |
 
 ---

@@ -1,6 +1,6 @@
 ---
 name: backstop
-description: "Uczy robić regresję wizualną stron tak, żeby zatrzymać zmianę psującą wygląd (BackstopJS 6.3.25): scenariusze stron i komponentów w kilku szerokościach, zrzuty sekcji z progiem 0, stany hover i klik, zamrożenie daty i losowości, test stabilności przed wzorcem, trójpanel wzorzec-nowy-różnica do obejrzenia, zatwierdzanie i reset wzorców, raport JUnit i JSON dla CI, porównanie dwóch adresów przez referenceUrl. Rozstrzyga, kiedy backstop, a kiedy playwright z odiff. Używaj zawsze, gdy pada: czy po zmianie CSS coś się przesunęło, regresja wizualna przed wdrożeniem lub scaleniem, porównaj wygląd na telefonie i komputerze, bramka wyglądu w CI, zatwierdź nowy wygląd — także gdy nie wymieniono BackstopJS."
+description: "Uczy robić regresję wizualną stron tak, żeby zatrzymać zmianę psującą wygląd (BackstopJS 6.3.25): scenariusze stron i komponentów w kilku szerokościach, zrzuty sekcji z progiem 0, stany hover i klik, zamrożenie daty i losowości, test stabilności przed wzorcem, trójpanel wzorzec-nowy-różnica do obejrzenia, zatwierdzanie i reset wzorców, raport JUnit i JSON dla CI, porównanie dwóch adresów przez referenceUrl. Rozstrzyga, kiedy backstop, a kiedy playwright z odiff. Używaj zawsze, gdy pada: czy po zmianie CSS coś się przesunęło, regresja wizualna przed wdrożeniem lub scaleniem, porównaj wygląd na telefonie i komputerze, kontrola wyglądu w CI, zatwierdź nowy wygląd — także gdy nie wymieniono BackstopJS."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie backstop; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -26,13 +26,13 @@ przed pierwszym wzorcem.
 
 | Sytuacja | Narzędzie |
 |---|---|
-| wiele stron i scenariuszy, raport HTML do zatwierdzania przez człowieka, bramka w CI, porównanie dwóch adresów | **backstop** |
+| wiele stron i scenariuszy, raport HTML do zatwierdzania przez człowieka, kontrola w CI, porównanie dwóch adresów | **backstop** |
 | jedna strona w pętli pracy agenta, zrzut w 3 szerokościach z pomiarem kontrastu i przepełnień | `playwright` (`ocena-wizualna.mjs --wzorzec`, w środku `odiff`) |
 | asercja przy komponencie w teście E2E | `playwright` (`toHaveScreenshot`) |
 | dwa gotowe pliki lub katalogi PNG | `odiff` |
 | ramka zmiany i klasa różnicy dla pary zrzutów | `python-ocena` (`regresja-wizualna.py`) |
 
-Pełne drzewo decyzji i zazębienie z `bramka` (kod przed scaleniem, wygląd po kodzie, obie bramki kodem 0):
+Pełne drzewo decyzji i zazębienie z `danaco-quality-check` (kod przed scaleniem, wygląd po kodzie, obie kontrole kodem 0):
 `references/wybor-narzedzia.md`.
 
 ## Pętla pracy
@@ -41,9 +41,9 @@ Pełne drzewo decyzji i zazębienie z `bramka` (kod przed scaleniem, wygląd po 
 2. `scripts/generuj-konfiguracje.py` buduje config i haki stabilizujące (zamrożona data i losowość, wyłączone animacje, odrzucone żądania zewnętrzne).
 3. `scripts/stabilnosc.sh backstop.json 3`: wzorce plus 3 testy bez zmian, wszystkie zielone. Czerwony przebieg to szum do usunięcia, nie próg do podniesienia.
 4. Obejrzyj wzorce (Read): pusta strona, 404 albo brak fontu to wzorzec zatwierdzający usterkę.
-5. Po zmianie kodu: `scripts/bramka-backstop.sh backstop.json`. Kod 0 kończy; kod 1 prowadzi do kroku 6.
+5. Po zmianie kodu: `scripts/kontrola-backstop.sh backstop.json`. Kod 0 kończy; kod 1 prowadzi do kroku 6.
 6. `scripts/trojpanel.sh backstop.json` składa wzorzec, nowy zrzut i różnicę w jeden obraz; obejrzyj go (Read), sprawdź wymiary.
-7. Usterka: napraw i wróć do 5. Zmiana zamierzona: `bramka-backstop.sh backstop.json --zatwierdz --filtr ETYKIETA`, osobny commit wzorców.
+7. Usterka: napraw i wróć do 5. Zmiana zamierzona: `kontrola-backstop.sh backstop.json --zatwierdz --filtr ETYKIETA`, osobny commit wzorców.
 8. Raport: `zrzuty=N zgodne=M różne=K`, zatwierdzone wzorce z uzasadnieniem, czego zestaw nie pokrywa.
 
 ## Progi w skrócie
@@ -86,7 +86,7 @@ Najważniejsze pola configu: `viewports`, `scenarios[]` (`url`, `selectors`, `hi
 
 `scripts/projekt-probny.sh KATALOG` zakłada stronę ofertową (z datą, losowym licznikiem i animacją),
 hak `onReady.js` i `backstop.json` z dwoma scenariuszami: cała strona (próg 0,1%) i sekcja `.karty`
-(próg 0), szerokości 375 i 1280 px. `scripts/bramka-backstop.sh` uruchamia test i streszcza
+(próg 0), szerokości 375 i 1280 px. `scripts/kontrola-backstop.sh` uruchamia test i streszcza
 `jsonReport.json`.
 
 ### Wzorzec i test bez zmian
@@ -96,10 +96,10 @@ hak `onReady.js` i `backstop.json` z dwoma scenariuszami: cała strona (próg 0,
 sh "$SKILL_DIR/scripts/projekt-probny.sh" p > /dev/null && cd p
 env -u DISPLAY nice -n 10 backstop reference --config=backstop.json > ref.txt 2>&1; echo "reference=$?"
 ls wzorce | sort
-bash "$SKILL_DIR/scripts/bramka-backstop.sh" backstop.json
+bash "$SKILL_DIR/scripts/kontrola-backstop.sh" backstop.json
 # oczekiwane: reference=0
 # oczekiwane: oferta_oferta_karty_0_karty_1_desktop.png
-# oczekiwane: BRAMKA BACKSTOP: zrzuty=4 zgodne=4 różne=0 (kod backstop 0)
+# oczekiwane: KONTROLA BACKSTOP: zrzuty=4 zgodne=4 różne=0 (kod backstop 0)
 ```
 
 Nazwa wzorca koduje identyfikator, etykietę scenariusza, selektor (`document` = cała strona)
@@ -113,8 +113,8 @@ nie wystarcza: ukryty licznik zachowuje szerokość, więc inna liczba cyfr prze
 sh "$SKILL_DIR/scripts/projekt-probny.sh" p > /dev/null && cd p
 env -u DISPLAY nice -n 10 backstop reference --config=backstop.json > ref.txt 2>&1
 sed -i 's/border-radius:6px/border-radius:10px/' strona/styl.css
-bash "$SKILL_DIR/scripts/bramka-backstop.sh" backstop.json > bramka.txt || echo "kod=$?"
-cat bramka.txt; ls wyniki/ci_report
+bash "$SKILL_DIR/scripts/kontrola-backstop.sh" backstop.json > kontrola.txt || echo "kod=$?"
+cat kontrola.txt; ls wyniki/ci_report
 # oczekiwane: zgodne=2 różne=2 (kod backstop 1)
 # oczekiwane: oferta_karty [desktop] .karty
 # oczekiwane: failed_diff_oferta_oferta_karty_0_karty_1_desktop.png
@@ -188,8 +188,8 @@ cp -r strona strona-b && sed -i 's/border-radius:6px/border-radius:10px/' strona
 python3 "$SKILL_DIR/scripts/generuj-konfiguracje.py" --katalog . --id oferta --szerokosci 375,1280 \
   --adres "oferta|file://$PWD/strona-b/index.html|.karty|file://$PWD/strona/index.html" > /dev/null
 env -u DISPLAY nice -n 10 backstop reference --config=backstop.json > ref.txt 2>&1
-bash "$SKILL_DIR/scripts/bramka-backstop.sh" backstop.json > bramka.txt || echo "kod=$?"
-cat bramka.txt
+bash "$SKILL_DIR/scripts/kontrola-backstop.sh" backstop.json > kontrola.txt || echo "kod=$?"
+cat kontrola.txt
 bash "$SKILL_DIR/scripts/trojpanel.sh" backstop.json
 # oczekiwane: zgodne=2 różne=2
 # oczekiwane: oferta_sekcje [telefon] .karty
@@ -218,7 +218,7 @@ sekcja z progiem 0 wykryła zmianę. Obrazy `wyniki/trojpanele/*.png` obejrzyj (
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/wybor-narzedzia.md](references/wybor-narzedzia.md) | zanim założysz kontrolę: backstop czy playwright z odiff, zazębienie z bramką i python-ocena |
+| [references/wybor-narzedzia.md](references/wybor-narzedzia.md) | zanim założysz kontrolę: backstop czy playwright z odiff, zazębienie z kontrolą i python-ocena |
 | [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | od zlecenia do raportu: kolejność kroków, redesign, decyzje, które agent podejmuje źle |
 | [references/kryteria-jakosci.md](references/kryteria-jakosci.md) | dobór progów, klasy różnic, pokrycie zestawu, lista kontrolna przed oddaniem |
 | [references/konfiguracja-scenariuszy.md](references/konfiguracja-scenariuszy.md) | edycja `backstop.json` ręcznie: stany, `referenceUrl`, `expect`, mock API, tryb ciemny, pułapka haka onReady |
@@ -229,7 +229,7 @@ sekcja z progiem 0 wykryła zmianę. Obrazy `wyniki/trojpanele/*.png` obejrzyj (
 | [scripts/projekt-probny.sh](scripts/projekt-probny.sh) | strona próbna z datą, licznikiem i animacją oraz wzorcowy config do nauki i prób działania |
 | [scripts/generuj-konfiguracje.py](scripts/generuj-konfiguracje.py) | start konfiguracji dla prawdziwej witryny: adresy, sekcje, stany, adres referencyjny |
 | [scripts/stabilnosc.sh](scripts/stabilnosc.sh) | po konfiguracji i przed pierwszym zatwierdzeniem wzorców: N testów bez zmian |
-| [scripts/bramka-backstop.sh](scripts/bramka-backstop.sh) | test z prawdziwym kodem wyjścia i podsumowaniem różnic; `--zatwierdz` po przeglądzie |
+| [scripts/kontrola-backstop.sh](scripts/kontrola-backstop.sh) | test z prawdziwym kodem wyjścia i podsumowaniem różnic; `--zatwierdz` po przeglądzie |
 | [scripts/trojpanel.sh](scripts/trojpanel.sh) | gdy test jest czerwony: obraz wzorzec, nowy, różnica do obejrzenia |
 | [assets/onBefore-stabilizacja.js](assets/onBefore-stabilizacja.js) | hak zamrażający datę i losowość oraz odrzucający żądania zewnętrzne |
 | [assets/onReady-stabilizacja.js](assets/onReady-stabilizacja.js) | hak wyłączający animacje, czekający na fonty i obrazy, obsługujący hover i klik |

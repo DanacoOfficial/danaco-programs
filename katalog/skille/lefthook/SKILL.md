@@ -1,6 +1,6 @@
 ---
 name: lefthook
-description: "Menedżer haków gita bez zależności od Pythona: według lefthook.yml uruchamia równolegle formatery, lintery, wykrywanie sekretów i testy przy pre-commit, commit-msg i pre-push, tylko na plikach pasujących do glob ze zmiany ({staged_files}, {push_files}), z ponownym dodaniem poprawionych plików do indeksu (stage_fixed), lokalnymi odstępstwami (lefthook-local.yml) i jednorazowym pominięciem (LEFTHOOK=0). Używaj zawsze przy zakładaniu nowego projektu (obowiązkowy krok), gdy pada „podepnij bramkę jakości pod commit”, „git hooks”, „commit przechodzi mimo błędów lintera”, „uruchom haki na wszystkich plikach”. Projekt z .pre-commit-config.yaml obsługuje pre-commit, zadania ręczne just."
+description: "Menedżer haków gita bez zależności od Pythona: według lefthook.yml uruchamia równolegle formatery, lintery, wykrywanie sekretów i testy przy pre-commit, commit-msg i pre-push, tylko na plikach pasujących do glob ze zmiany ({staged_files}, {push_files}), z ponownym dodaniem poprawionych plików do indeksu (stage_fixed), lokalnymi odstępstwami (lefthook-local.yml) i jednorazowym pominięciem (LEFTHOOK=0). Używaj zawsze przy zakładaniu nowego projektu (obowiązkowy krok), gdy pada „podepnij kontrolę jakości pod commit”, „git hooks”, „commit przechodzi mimo błędów lintera”, „uruchom haki na wszystkich plikach”. Projekt z .pre-commit-config.yaml obsługuje pre-commit, zadania ręczne just."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/lefthook, binarka Go), offline; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -31,11 +31,11 @@ Nowy projekt: skopiuj wzorzec jako `lefthook.yml`, dostosuj, `lefthook validate`
 zacommituj konfigurację.
 
 Kiedy co innego: projekt z `.pre-commit-config.yaml` — `pre-commit`; zadania uruchamiane ręcznie —
-`just`; pełna bramka przed scaleniem — CI i `bramka`.
+`just`; pełna kontrola przed scaleniem — CI i `danaco-quality-check`.
 
 ## Przepisy
 
-### Bramka zatrzymuje commit
+### Kontrola zatrzymuje commit
 
 ```bash przepis
 git init -q r && cd r
@@ -53,7 +53,7 @@ LEFTHOOK=0 git -c user.name=A -c user.email=a@example.com commit -qm "wyjatek" &
 ```
 
 `LEFTHOOK=0` pomija wszystkie haki — tylko w wyjątkowej sytuacji i za zgodą; w raporcie zaznacz,
-że bramkę pominięto.
+że kontrolę pominięto.
 
 ### Tylko pliki pasujące do glob i poprawki dodawane do indeksu
 

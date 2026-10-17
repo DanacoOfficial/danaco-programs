@@ -22,7 +22,7 @@ i wyłącza metryki skanu. Silnik dopasowania jest ten sam co w `semgrep`; róż
 
 | Potrzeba | Polecenie |
 |---|---|
-| skan, bramka `--error`, SARIF, tryb PR | `semgrep scan` (skill semgrep) |
+| skan, kontrola `--error`, SARIF, tryb PR | `semgrep scan` (skill semgrep) |
 | testy i walidacja reguł | `semgrep test`, `semgrep validate` — pysemgrep nie ma tych poleceń |
 | `show`, `lsp` | tylko `semgrep` |
 | ślad błędu z Pythona, gdy `semgrep` zgłasza niejasny błąd | `pysemgrep scan … --debug` |
@@ -40,7 +40,7 @@ robi to sam. Kod klienta jest poufny i nie może opuszczać serwera w metadanych
 
 ## Przepisy
 
-### Skan lokalnymi regułami z kodem bramki
+### Skan lokalnymi regułami z kodem kontroli
 
 ```bash przepis
 mkdir app && cp "$SKILL_DIR/assets/aplikacja-probna.py" app/app.py

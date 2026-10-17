@@ -28,8 +28,8 @@ w kodzie, a **ponowna analiza na świeżej bazie** pokazuje, że alert zniknął
 | 5. Odczyt | `scripts/sarif-miejsca.py --kroki`: ujście, źródło, kroki przepływu; ocena prawdziwy/fałszywy | `references/czytanie-sarif.md` |
 | 6. Luka w pokryciu | własny framework, własne opakowanie SQL → model (data extension) albo własne zapytanie z testem | `references/wlasne-zapytanie-ql.md`, `references/modele-ramy-wlasne.md` |
 | 7. Poprawka | przyczyna, nie objaw (parametryzacja, normalizacja ścieżki, kodowanie wyjścia) | `references/poprawka-i-reanaliza.md` |
-| 8. Potwierdzenie | nowa baza, ta sama analiza, alert znika; testy aplikacji dalej przechodzą | `scripts/bramka-codeql.sh` |
-| 9. Bramka | CI i `bramka` | `references/ci-i-bramka.md` |
+| 8. Potwierdzenie | nowa baza, ta sama analiza, alert znika; testy aplikacji dalej przechodzą | `scripts/kontrola-codeql.sh` |
+| 9. Kontrola | CI i `danaco-quality-check` | `references/ci-i-kontrola.md` |
 
 ## Kolejność przy dużym projekcie
 

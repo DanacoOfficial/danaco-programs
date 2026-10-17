@@ -21,7 +21,7 @@ moduły, które ucierpią na zmianie pliku. Nie egzekwuje reguł architektury �
 | Zadanie | Wybór |
 |---|---|
 | lista cykli, sieroty, „kto importuje ten plik”, szybki obraz grafu | `madge` |
-| reguły warstw i granic jako bramka CI, linia bazowa naruszeń | `depcruise` |
+| reguły warstw i granic jako kontrola w CI, linia bazowa naruszeń | `depcruise` |
 | raporty i grafy z zapisanego wyniku depcruise | `depcruise-fmt` |
 | nieużywane pliki, eksporty i zależności `package.json` | `knip` |
 | skopiowany kod | `jscpd` |
@@ -111,7 +111,7 @@ madge --no-spinner -s --extensions ts --ts-config tsconfig.json src/ 2> /dev/nul
 | `index.ts` na liście sierot | punkt wejścia nie jest importowany | pomijaj punkty wejścia przy ocenie |
 | `-i` nie tworzy obrazu | brak Graphviz w środowisku | `--dot` i `dot -Tsvg` |
 | znaki sterujące w logu CI | animacja postępu | `--no-spinner` |
-| potrzebna bramka architektury | madge nie ma reguł | `depcruise` |
+| potrzebna kontrola architektury | madge nie ma reguł | `depcruise` |
 
 ## 6. Pliki paczki
 

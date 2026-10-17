@@ -32,7 +32,7 @@ oraz gdy wpinasz yamllint w hak przed commitem i krok CI.
 | `liczba: 1e3` | napis `"1e3"` | 1000 | `float-values` (`forbid-scientific-notation`) |
 | powtórzony klucz | ostatnia wartość | oba klucze w wyniku | `key-duplicates` |
 
-Wniosek: wartości, które mają być napisami, zawsze w cudzysłowie; w bramce włącz `octal-values`.
+Wniosek: wartości, które mają być napisami, zawsze w cudzysłowie; w kontroli włącz `octal-values`.
 
 ## Reguły opcjonalne w praktyce
 

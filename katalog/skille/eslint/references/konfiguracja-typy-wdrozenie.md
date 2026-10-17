@@ -106,7 +106,7 @@ npx eslint . --prune-suppressions      # po naprawie zmniejsza liczniki
   wyłącza tę kontrolę (tylko przejściowo).
 - `eslint-suppressions.json` trzymaj w repozytorium; `--suppressions-location` zmienia ścieżkę.
 - Kolejność wdrożenia: konfiguracja i `files` → `--fix` reguł naprawialnych (osobny commit) →
-  `--suppress-all` → bramka w CI → spłata długu od reguł bezpieczeństwa (`no-eval`,
+  `--suppress-all` → kontrola w CI → spłata długu od reguł bezpieczeństwa (`no-eval`,
   `no-implied-eval`), potem logicznych.
 
 Tłumienia są lepsze niż `--max-warnings 999`, obniżanie reguł do `warn` albo `/* eslint-disable */`

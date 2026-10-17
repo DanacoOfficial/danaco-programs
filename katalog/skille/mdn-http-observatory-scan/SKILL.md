@@ -81,7 +81,7 @@ print('grade' in json.load(sys.stdin)['scan'])"
 ```
 
 `--headers` przyjmuje obiekt JSON i wysyła go tylko przez HTTPS (`--send-headers-over-http` dodaje HTTP). Przydatne
-do skanu strony za bramką wymagającą nagłówka albo do porównania odpowiedzi dla innego języka.
+do skanu strony za kontrolą wymagającą nagłówka albo do porównania odpowiedzi dla innego języka.
 
 ### Host niedostępny
 

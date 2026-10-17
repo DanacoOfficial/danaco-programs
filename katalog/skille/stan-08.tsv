@@ -16,5 +16,5 @@ hyperfine	12238	12238	4	-m to MINIMUM nie liczba dokladna (58 uruchomien przy -m
 jpegoptim	12259	12259	7	tryb bezstratny domyslnie nadpisuje plik w miejscu; 0% zysk bezstratny na juz zoptymalizowanych plikach magick to oczekiwane, nie blad
 jq	12018	12018	11	add na pustej tablicy daje null nie 0; pole nieistniejace daje null a dalsze odwolanie do niego rzuca blad - uzywac .pole? albo //
 k6	12406	12406	4	KRYTYCZNE potwierdzone testem: pole thresholds w --summary-export JSON NIE jest wiarygodne (pokazuje false mimo ✓ w konsoli i exit 0) - polegac na kodzie wyjscia/konsoli, nie na tym polu JSON
-lychee	12134	12134	7	--include-mail generuje realne zapytania SMTP do domen (7.7s zmierzone) - uzywac swiadomie, nie domyslnie; exit 0/2 jako bramka
+lychee	12134	12134	7	--include-mail generuje realne zapytania SMTP do domen (7.7s zmierzone) - uzywac swiadomie, nie domyslnie; exit 0/2 jako kontrola
 magick	18603	26652	12	KRYTYCZNE: Ghostscript zepsuty (brak gs_init.ps) - magick nie czyta PDF, tylko zapisuje; uzywac pdftoppm do rasteryzacji; SVG przez delegat Inkscape (nieszkodliwe ostrzezenia GTK); pozorne restrykcje coder w policy.xml to komentarz XML nie aktywna regula

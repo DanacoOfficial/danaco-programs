@@ -1,6 +1,6 @@
 ---
 name: difft
-description: "Difftastic porównuje pliki według drzewa składni (tree-sitter, dziesiątki języków), więc pomija zmiany wcięć, łamania wierszy i kolejności formatowania, a pokazuje rzeczywistą zmianę w kodzie, JSON czy YAML; działa jako zewnętrzny diff gita (GIT_EXTERNAL_DIFF, git difftool), daje bramkę „czy kod się zmienił” (--exit-code --check-only) i wynik JSON. Używaj zawsze, gdy pada „co naprawdę zmieniło się po refaktoryzacji albo przeformatowaniu”, „diff bez szumu formatowania”, „porównaj dwie wersje pliku po strukturze”, „czy ta zmiana to tylko formatowanie”. Łatek nie tworzy — do tego diff -u i git diff; kolorowy zwykły diff to delta."
+description: "Difftastic porównuje pliki według drzewa składni (tree-sitter, dziesiątki języków), więc pomija zmiany wcięć, łamania wierszy i kolejności formatowania, a pokazuje rzeczywistą zmianę w kodzie, JSON czy YAML; działa jako zewnętrzny diff gita (GIT_EXTERNAL_DIFF, git difftool), daje kontrolę „czy kod się zmienił” (--exit-code --check-only) i wynik JSON. Używaj zawsze, gdy pada „co naprawdę zmieniło się po refaktoryzacji albo przeformatowaniu”, „diff bez szumu formatowania”, „porównaj dwie wersje pliku po strukturze”, „czy ta zmiana to tylko formatowanie”. Łatek nie tworzy — do tego diff -u i git diff; kolorowy zwykły diff to delta."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/difft), offline; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -46,7 +46,7 @@ diff -q o.js n.js >/dev/null || echo "diff tekstowy widzi roznice"
 ```
 
 `--exit-code` daje 1 tylko przy zmianach składniowych, `--check-only` pomija liczenie wyświetlanego
-diffu (szybciej) — razem to tania bramka „czy zmiana dotyka kodu, czy tylko formatowania”.
+diffu (szybciej) — razem to tania kontrola „czy zmiana dotyka kodu, czy tylko formatowania”.
 Dodany średnik albo nawias to już zmiana drzewa składni, więc też da kod 1.
 
 ### Raport tekstowy do pliku

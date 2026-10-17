@@ -26,7 +26,7 @@ jakiego przypadku brakuje.
 | wersja | v0.0.0-20251226130216-48d0401f00fb (github.com/avito-tech/go-mutesting); brak opcji `--version` |
 | pamięć Go | wspólna pamięć modułów bywa tylko do odczytu — ustaw `GOMODCACHE`, `GOCACHE` na katalog zapisywalny |
 | kopie mutantów | `$TMPDIR/go-mutesting-*`, usuwane po przebiegu (`--do-not-remove-tmp-folder` zostawia) |
-| kod wyjścia | 0 także przy niskim wyniku — próg sprawdzaj sam (przepis „Bramka”) |
+| kod wyjścia | 0 także przy niskim wyniku — próg sprawdzaj sam (przepis „Kontrola”) |
 | czas | moduł z 19 mutantami 2–7 s |
 
 ## Jak czytać wynik
@@ -130,7 +130,7 @@ nice -n 10 go-mutesting --disable='numbers/*' ./... 2>&1 | tail -1
 
 Bez `numbers/*` znikają mutacje stałych — szybciej, ale bez kontroli wartości granicznych.
 
-### Bramka z progiem i raport HTML
+### Kontrola z progiem i raport HTML
 
 ```bash przepis
 # limit: 300
@@ -154,7 +154,7 @@ go-mutesting nie ma opcji progu — wynik wyciągnij z ostatniego wiersza i por�
 | mutanty „failed” przez przekroczenie czasu | wolne testy integracyjne, limit 10 s | `--exec-timeout=60` albo `--match` na logikę biznesową |
 | wynik źle odczytany w raporcie | „passed” to zabite mutanty | podawaj w raporcie: zabite / wszystkie, wyżej = lepiej |
 | mutant nie do zabicia | mutant równoważny (np. `a > b` → `a >= b` w `Max`) | uprość kod albo dodaj sumę MD5 do `--blacklist` |
-| kod 0 przy słabym wyniku | brak progu w programie | próg w skrypcie (przepis „Bramka”) |
+| kod 0 przy słabym wyniku | brak progu w programie | próg w skrypcie (przepis „Kontrola”) |
 | długi przebieg | testy uruchamiane na każdy mutant | `--match`, `--disable`, mniejsze pakiety |
 
 ## Pliki paczki

@@ -97,7 +97,7 @@ pre-commit (`.pre-commit-config.yaml`, potem `pre-commit install -t commit-msg`)
 ```
 
 W CI dla PR: `commitlint --default-config --from origin/main --to HEAD --git-log-args "--no-merges"`
-obok `bramka --przed-scaleniem` (testy). `bramka` komunikatów commitów nie sprawdza.
+obok `danaco-quality-check --przed-scaleniem` (testy). `danaco-quality-check` komunikatów commitów nie sprawdza.
 
 ## Tytuł PR przy scalaniu „squash”
 

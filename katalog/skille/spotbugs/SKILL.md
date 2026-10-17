@@ -149,7 +149,7 @@ Zasady:
 
 - zacznij od progu `-high`, gdy zespół widzi `spotbugs` po raz pierwszy,
 - przejdź na domyślny `-medium`, gdy zgłoszenia `-high` są zamknięte,
-- `-low` stosuj w przeglądach jednorazowych, nie w bramce.
+- `-low` stosuj w przeglądach jednorazowych, nie w kontroli.
 
 ## 7. CI: kody wyjścia, SARIF, HTML
 
@@ -158,14 +158,14 @@ Wywołanie bez `-exitcode` kończy się kodem 0, mimo że zgłoszenia istnieją.
 
 ```bash
 spotbugs -textui -low -quiet klasy ; echo $?            # 0, mimo zgłoszeń
-spotbugs -textui -low -quiet -exitcode klasy ; echo $?  # 1, bramka
+spotbugs -textui -low -quiet -exitcode klasy ; echo $?  # 1, kontrola
 spotbugs -textui -low -sarif=wynik.sarif klasy          # raport SARIF
 spotbugs -textui -low -html -output raport.html klasy   # raport HTML
 ```
 
 Zasady dla CI:
 
-1. Bramka wymaga `-exitcode`.
+1. Kontrola wymaga `-exitcode`.
 2. Raport SARIF zapisuj jako artefakt budowy; tego formatu używa skanowanie kodu w GitHub.
 3. Raport HTML służy do czytania opisów wzorców przez ludzi.
 4. Próg w CI ustal świadomie (`-medium` albo `-high`), a nie `-low`.
@@ -263,7 +263,7 @@ Klasa `Faktury` zawiera SQL sklejany z parametru, niezamknięte zasoby, `String 
 pole nigdy nieprzypisane. Pomiar z 10.10.2026 (SpotBugs 4.10.4, javac 21): 14 zgłoszeń w 5 s, w tym 4 typu
 `THROWS` o niskiej pewności (zbyt ogólne `throws Exception`).
 
-### Przepis 4: kod wyjścia bez bramki i z bramką
+### Przepis 4: kod wyjścia bez kontroli i z kontrolą
 
 ```bash przepis
 cp $SKILL_DIR/assets/Przyklad.java .
@@ -361,7 +361,7 @@ spotbugs -textui -effort:max -low -html -output spotbugs.html target/classes
 4. Uruchom `findsecbugs` na tych samych klasach, a `pmd` na źródłach.
 5. Zgłoś ustalenia z klasą, metodą i numerem wiersza.
 
-### Scenariusz B: bramka SpotBugs w CI
+### Scenariusz B: kontrola SpotBugs w CI
 
 1. Zbuduj projekt.
 2. Uruchom `spotbugs -textui -medium -quiet -exitcode -sarif=wynik.sarif target/classes`.

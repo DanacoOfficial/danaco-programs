@@ -1,6 +1,6 @@
 ---
 name: cargo-clippy
-description: "Lintuje cały crate albo workspace Rust setkami reguł Clippy 0.1.98 (cargo clippy): błędy logiki, nieidiomatyczny i wolny kod, bramka CI z -D warnings, automatyczne poprawki --fix, opis lintu --explain, grupy pedantic i nursery, konfiguracja clippy.toml i [lints] w Cargo.toml. Używaj zawsze przed commitem i w CI projektu Rust oraz gdy pada „sprawdź kod Rusta”, „clippy zgłasza ostrzeżenia”, „popraw automatycznie sugestie”, „co znaczy lint len_zero”. Pojedynczy plik bez Cargo.toml lintuje clippy-driver."
+description: "Lintuje cały crate albo workspace Rust setkami reguł Clippy 0.1.98 (cargo clippy): błędy logiki, nieidiomatyczny i wolny kod, kontrola w CI z -D warnings, automatyczne poprawki --fix, opis lintu --explain, grupy pedantic i nursery, konfiguracja clippy.toml i [lints] w Cargo.toml. Używaj zawsze przed commitem i w CI projektu Rust oraz gdy pada „sprawdź kod Rusta”, „clippy zgłasza ostrzeżenia”, „popraw automatycznie sugestie”, „co znaczy lint len_zero”. Pojedynczy plik bez Cargo.toml lintuje clippy-driver."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie jako cargo clippy (nakładka bin/cargo-clippy); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -37,7 +37,7 @@ Clippy 0.1.98 z toolchainu 1.98.1. Wołaj jako `cargo clippy` — tak dziedziczy
 
 ## Przepisy
 
-### 1. Ostrzeżenia, bramka -D warnings i kod 101
+### 1. Ostrzeżenia, kontrola -D warnings i kod 101
 
 ```bash przepis
 cargo new --vcs none -q --lib lib1 && cd lib1
@@ -72,13 +72,13 @@ grep -m1 '^error: length comparison to zero' lint.txt
 # oczekiwane: error: length comparison to zero
 ```
 
-## Bramka przed commitem
+## Kontrola przed commitem
 
 ```bash
 cargo fmt --all --check && cargo clippy --all-targets -j 4 -- -D warnings && cargo test -q -j 4
 ```
 
-`bramka` nie uruchamia clippy — dodaj go do haka `lefthook` i do CI.
+`danaco-quality-check` nie uruchamia clippy — dodaj go do haka `lefthook` i do CI.
 
 ## Pułapki
 

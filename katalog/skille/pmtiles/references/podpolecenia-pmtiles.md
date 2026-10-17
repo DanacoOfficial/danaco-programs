@@ -84,7 +84,7 @@ Adresy: `/NAZWA.json` zwraca TileJSON (200 z `--public-url`, 501 bez niego), `/N
 ## Pomiary
 
 Na archiwach rzędu setek kilobajtów `show`, `verify`, `extract` i `convert` trwają od mikro- do milisekund:
-praktycznie darmowa bramka jakości.
+praktycznie darmowa kontrola jakości.
 
 | Operacja | Wynik |
 |---|---|

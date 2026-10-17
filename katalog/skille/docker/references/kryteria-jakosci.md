@@ -19,7 +19,7 @@ Przymiotniki („lekki”, „bezpieczny”) nie są wynikiem; wynikiem jest wie
 |---|---|---|---|
 | rozmiar obrazu usługi w języku kompilowanym | poniżej 30 MB (statyczne binarium w `scratch`/`distroless`) | `pomiar-obrazu.sh` | 8,7 MB |
 | rozmiar obrazu usługi w Node/Python | poniżej 250 MB, bez kompilatora i narzędzi budowy w obrazie | `docker image ls` | nie mierzono w paczce |
-| HIGH i CRITICAL z poprawką | 0 w bramce (`--ignore-unfixed`); pozostałe w raporcie ryzyka z terminem | `trivy image` | 3 (stdlib Go 1.25) |
+| HIGH i CRITICAL z poprawką | 0 w kontroli (`--ignore-unfixed`); pozostałe w raporcie ryzyka z terminem | `trivy image` | 3 (stdlib Go 1.25) |
 | wszystkie podatności | raportowane jako liczba i trend, nie jako warunek | `trivy image` | 13 (przed: 8505) |
 | zimna budowa po pobraniu obrazów bazowych | do 30 s dla małej usługi | `pomiar-obrazu.sh --bez-pamieci` | 12–19 s |
 | budowa po zmianie jednego pliku kodu | poniżej 15 s; z pamięcią kompilatora poniżej 5 s | `pomiar-obrazu.sh`, `buildah` | 8–14 s; 2 s |

@@ -93,7 +93,7 @@ if bash $SKILL_DIR/scripts/uruchom-k6.sh scen.js >/dev/null 2>&1; then echo kod=
 ```
 
 Próg `rate>1.5` jest nieosiągalny (odsetek jest z zakresu 0–1), więc k6 celowo kończy się kodem 99 —
-tak wygląda bramka CI, która odpada przy niespełnionym progu.
+tak wygląda kontrola w CI, która odpada przy niespełnionym progu.
 
 ## 5. Pułapki
 
@@ -108,7 +108,7 @@ tak wygląda bramka CI, która odpada przy niespełnionym progu.
 
 1. `k6 version` wypisuje 2.2.0.
 2. Podsumowanie zawiera `checks`, `http_req_duration` (z percentylami) i odsetek błędów.
-3. Progi decydują o kodzie wyjścia (99 przy przekroczeniu) — to one, a nie średnie, są bramką CI.
+3. Progi decydują o kodzie wyjścia (99 przy przekroczeniu) — to one, a nie średnie, są kontrolą w CI.
 
 ## 7. Pliki paczki
 

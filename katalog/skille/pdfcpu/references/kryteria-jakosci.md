@@ -14,7 +14,7 @@ Kiedy czytać ten plik: przed oddaniem każdego pliku PDF i po każdej poprawce 
 
 | Miara | Próg | Skąd |
 |---|---|---|
-| `pdfcpu validate` (relaxed) | kod 0 | bramka strukturalna |
+| `pdfcpu validate` (relaxed) | kod 0 | kontrola strukturalna |
 | liczba stron wyniku | równa oczekiwanej (`--stron`) | operacje na stronach zmieniają ją wprost |
 | fraza z polskimi znakami (ą ę ł ś ż ź ć ń ó) | obecna w tekście strony | wykrywa po cichu zgubione litery |
 | wartość pola formularza | równa wartości z danych (`--pole`) | wykrywa nieudane `fill` |

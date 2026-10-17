@@ -58,7 +58,7 @@ dart compile exe kwota.dart -o kwota >/dev/null
 `compile exe` daje samodzielny plik (środowisko Dart w środku) — kopiujesz go na inny serwer Linux
 x86_64 bez instalacji SDK. `compile js` robi z tego samego kodu skrypt dla przeglądarki lub Node.
 
-### Bramka formatowania i analizy w CI
+### Kontrola formatowania i analizy w CI
 
 ```bash przepis
 printf "import 'dart:io';\nvoid main() { var x = 1; print('a'); }\n" > zly.dart

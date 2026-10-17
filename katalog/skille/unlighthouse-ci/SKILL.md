@@ -1,6 +1,6 @@
 ---
 name: unlighthouse-ci
-description: "Audytuje Lighthouse całą witrynę naraz bez panelu (Unlighthouse 0.19): sam znajduje podstrony przez robots.txt, sitemap i linki, uruchamia Lighthouse na każdej (wydajność, dostępność, dobre praktyki, SEO) i zapisuje zbiorczy raport JSON lub CSV, a próg --budget daje kod 1, gdy którakolwiek strona w którejkolwiek kategorii spadnie poniżej — bramka CI przed wdrożeniem. Używaj zawsze, gdy pada „audyt Lighthouse całej witryny”, „raport SEO i dostępności wszystkich podstron”, „bramka jakości strony w CI”, „ile stron spełnia próg”, także gdy użytkownik nie wymienia Unlighthouse. Jedna strona to lighthouse, panel na żywo unlighthouse, pomiar wydajności wybranych adresów sitespeed.io, sama dostępność pa11y-ci."
+description: "Audytuje Lighthouse całą witrynę naraz bez panelu (Unlighthouse 0.19): sam znajduje podstrony przez robots.txt, sitemap i linki, uruchamia Lighthouse na każdej (wydajność, dostępność, dobre praktyki, SEO) i zapisuje zbiorczy raport JSON lub CSV, a próg --budget daje kod 1, gdy którakolwiek strona w którejkolwiek kategorii spadnie poniżej — kontrola w CI przed wdrożeniem. Używaj zawsze, gdy pada „audyt Lighthouse całej witryny”, „raport SEO i dostępności wszystkich podstron”, „kontrola jakości strony w CI”, „ile stron spełnia próg”, także gdy użytkownik nie wymienia Unlighthouse. Jedna strona to lighthouse, panel na żywo unlighthouse, pomiar wydajności wybranych adresów sitespeed.io, sama dostępność pa11y-ci."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -64,7 +64,7 @@ Raport to płaska tablica: `path`, `score`, `performance`, `accessibility`, `bes
 zbadanych stron sprawdzaj zawsze w logu i w raporcie, zanim napiszesz „wszystkie strony spełniają
 próg”.
 
-### Bramka CI: próg w każdej kategorii
+### Kontrola w CI: próg w każdej kategorii
 
 ```bash przepis
 $SKILL_DIR/scripts/zbuduj-witryne-probna.sh w 2

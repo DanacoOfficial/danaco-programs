@@ -38,7 +38,7 @@ zachowanie — to mocniejsza miara.
 | `--dry-run`, `-d` | znajdź mutacje bez uruchamiania testów (szybkie) |
 | `--output PLIK`, `-o` | wynik maszynowy (JSON) do pliku |
 | `--tags LISTA`, `-t` | tagi budowania Go |
-| `--threshold-efficacy N` | próg efektywności — niezerowy kod wyjścia poniżej progu (bramka CI) |
+| `--threshold-efficacy N` | próg efektywności — niezerowy kod wyjścia poniżej progu (kontrola w CI) |
 | `--threshold-mcover N` | próg pokrycia mutantami |
 | `--silent`, `-s` | bez wypisywania postępu |
 
@@ -110,7 +110,7 @@ test -s wynik.json && echo json-zapisany
 | błąd zapisu pamięci modułów lub budowy | `GOMODCACHE`/`GOCACHE` tylko do odczytu | ustaw je na katalog zapisywalny |
 | przebieg trwa bardzo długo | testy uruchamiane raz na mutant | ogranicz zakres pakietów; `--dry-run` do oszacowania |
 | wysoka efektywność, a kod ma błędy | testy mutacyjne oceniają testy, nie poprawność logiki | uzupełnij o testy jednostkowe |
-| kod wyjścia 0 mimo niskiej efektywności | brak progu | `--threshold-efficacy` w bramce CI |
+| kod wyjścia 0 mimo niskiej efektywności | brak progu | `--threshold-efficacy` w kontroli CI |
 
 ## 7. Weryfikacja wyniku
 

@@ -97,7 +97,7 @@ ipptool -tv -f plakat.pdf -d job=plakat -d copies=1 -d sides=one-sided \
 # oczekiwane: Unsupported media keyword value.
 ```
 
-Zadanie przyjęto, ale wydruk pójdzie na papierze domyślnym. W bramce automatycznej usuń z testu
+Zadanie przyjęto, ale wydruk pójdzie na papierze domyślnym. W kontroli automatycznej usuń z testu
 wiersz `STATUS successful-ok-ignored-or-substituted-attributes` — wtedy taki przypadek da `[FAIL]`.
 
 ### Drukarka zajęta: server-error-busy i ponowienie -R

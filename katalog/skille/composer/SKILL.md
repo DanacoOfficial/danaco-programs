@@ -103,7 +103,7 @@ wyjątek dla konkretnego identyfikatora wpisz do `config.audit.ignore` z uzasadn
 | `update PAKIET` | podniesienie jednego pakietu w granicach `composer.json` |
 | `create-project laravel/laravel app` | nowy projekt z szablonu (sieć) |
 | `show`, `depends`, `why-not`, `licenses`, `outdated` | co jest zainstalowane, dlaczego, metadane pakietów, nowsze wersje |
-| `validate --strict`, `check-platform-reqs`, `audit` | bramki przed oddaniem |
+| `validate --strict`, `check-platform-reqs`, `audit` | kontrole przed oddaniem |
 | `dump-autoload -o`, `run-script NAZWA` | autoload i skrypty z sekcji `scripts` |
 
 ## Pułapki
@@ -128,7 +128,7 @@ wyjątek dla konkretnego identyfikatora wpisz do `config.audit.ignore` z uzasadn
 ## Pliki paczki
 
 - `scripts/projekt-path.sh` — zakłada lokalną bibliotekę `pakiety/vat` i aplikację `app/` z repozytorium
-  `path` bez Packagist; używaj do prób instalacji, autoloadu i bramek bez sieci.
+  `path` bez Packagist; używaj do prób instalacji, autoloadu i kontroli bez sieci.
 
 ---
 

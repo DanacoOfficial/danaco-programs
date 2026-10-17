@@ -94,7 +94,7 @@ W skrypcie sprawdzaj kod wyjścia i kod HTTP razem: kod wyjścia 0 bez `-f` ozna
 
 | Cel | Polecenie |
 |---|---|
-| bramka sukcesu dla API | `curl -fsS "$URL" -o wynik.json` |
+| kontrola sukcesu dla API | `curl -fsS "$URL" -o wynik.json` |
 | sprawdzenie dostępności z czasem | `curl -sS -o /dev/null -w '%{http_code} %{time_total}s\n' "$URL"` |
 | pobranie z ponowieniami i limitem | `curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o plik "$URL"` |
 | JSON z tokenem z pliku | `curl -fsS --json @zapytanie.json -H @naglowki.txt "$URL"` |

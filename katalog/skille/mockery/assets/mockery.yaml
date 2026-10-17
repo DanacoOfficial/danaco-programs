@@ -9,5 +9,5 @@ template: testify
 packages:
   przyklad.pl/sklep/platnosci:
     interfaces:
-      Bramka: {}
+      Kontrola: {}
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

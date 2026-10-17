@@ -81,7 +81,7 @@ ruby --yjit -e 'puts "yjit: #{RubyVM::YJIT.enabled?}"'
 
 | Opcja | Kiedy |
 |---|---|
-| `-c plik.rb` | tylko składnia, bez wykonania — tania bramka przed uruchomieniem cudzego kodu |
+| `-c plik.rb` | tylko składnia, bez wykonania — tania kontrola przed uruchomieniem cudzego kodu |
 | `-e KOD`, `-n`, `-p`, `-r BIBL` | jednolinijkowce; `-n` owija kod w pętlę po wierszach stdin, `-p` dodatkowo wypisuje `$_` |
 | `-I KATALOG` | dopisuje katalog do `$LOAD_PATH` (np. `-Ilib` w testach) |
 | `-w` | ostrzeżenia (nieużyte zmienne, podejrzane konstrukcje) |

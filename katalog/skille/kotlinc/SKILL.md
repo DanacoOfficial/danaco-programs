@@ -1,6 +1,6 @@
 ---
 name: kotlinc
-description: "Kompiluje kod Kotlin 2.4 na JVM bez Gradle: samodzielny JAR z biblioteką standardową (-include-runtime), klasy pod istniejący classpath, wersja bajtkodu dla JVM odbiorcy (-jvm-target), ostrzeżenia rozszerzone i bramka -Wextra -Werror, testy na kotlin.test bez frameworku, biblioteki dołączone do kompilatora (stdlib, reflect, coroutines, kotlin-test). Używaj zawsze, gdy pada „kotlinc”, „skompiluj kod Kotlin”, „zbuduj jar z programu Kotlin”, „czy ten Kotlin się kompiluje”, „mały program narzędziowy w Kotlinie bez projektu Gradle”, „UnsupportedClassVersionError po Kotlinie”."
+description: "Kompiluje kod Kotlin 2.4 na JVM bez Gradle: samodzielny JAR z biblioteką standardową (-include-runtime), klasy pod istniejący classpath, wersja bajtkodu dla JVM odbiorcy (-jvm-target), ostrzeżenia rozszerzone i kontrola -Wextra -Werror, testy na kotlin.test bez frameworku, biblioteki dołączone do kompilatora (stdlib, reflect, coroutines, kotlin-test). Używaj zawsze, gdy pada „kotlinc”, „skompiluj kod Kotlin”, „zbuduj jar z programu Kotlin”, „czy ten Kotlin się kompiluje”, „mały program narzędziowy w Kotlinie bez projektu Gradle”, „UnsupportedClassVersionError po Kotlinie”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/kotlinc); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -73,7 +73,7 @@ java -Xmx64m -cp testy2:$L/kotlin-stdlib.jar:$L/kotlin-test.jar app.TestyKt 2>&1
 Test celowo zepsuty musi paść (kod 1) — to dowód, że test cokolwiek sprawdza. `assertEquals`,
 `assertFailsWith`, `assertTrue` daje `kotlin-test.jar`.
 
-### Bramka ostrzeżeń
+### Kontrola ostrzeżeń
 
 ```bash przepis
 # limit: 300

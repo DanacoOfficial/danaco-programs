@@ -1,6 +1,6 @@
 #!/bin/bash
 # skill: mockery · danaco-id-0787 · program: mockery · plik: scripts/modul-probny.sh
-# Tworzy w bieżącym katalogu moduł przyklad.pl/sklep z interfejsem Bramka, konfiguracją .mockery.yaml
+# Tworzy w bieżącym katalogu moduł przyklad.pl/sklep z interfejsem Kontrola, konfiguracją .mockery.yaml
 # i testem korzystającym z atrapy; zależności testify bierze ze wspólnej pamięci modułów bez sieci.
 set -euo pipefail
 skill_dir="$(cd "$(dirname "$0")/.." && pwd)"
@@ -11,11 +11,11 @@ package platnosci
 
 import "context"
 
-type Bramka interface {
+type Kontrola interface {
 	Obciaz(ctx context.Context, kwota int) (string, error)
 }
 
-func Zaplac(ctx context.Context, b Bramka, kwota int) (string, error) {
+func Zaplac(ctx context.Context, b Kontrola, kwota int) (string, error) {
 	return b.Obciaz(ctx, kwota)
 }
 GO

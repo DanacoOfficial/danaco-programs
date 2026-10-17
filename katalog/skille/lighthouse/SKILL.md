@@ -1,6 +1,6 @@
 ---
 name: lighthouse
-description: "Mierzy i poprawia jakość strony maszynowo (Lighthouse 13.4.1 w Chrome for Testing, bez okna): Core Web Vitals (LCP, CLS, TBT jako zastępnik INP, FCP, Speed Index), dostępność, SEO, dobre praktyki, agentic-browsing. Uczy pętli zmierz, popraw, zmierz: budżet z progami, mediana 3–5 przebiegów na obciążonym serwerze, ranking napraw wg punktów do zdobycia, różnica przed i po z bramką, zrzut oglądany oczami. Raporty HTML, JSON, CSV, profile telefonu i komputera, ocena z artefaktów (-G, -A). Używaj zawsze, gdy pada: audyt strony, Core Web Vitals, wynik Lighthouse, strona wolna, popraw wydajność, SEO i dostępność przed oddaniem — także bez nazwy Lighthouse. Cały serwis: unlighthouse; bramka i progi w CI: lhci."
+description: "Mierzy i poprawia jakość strony maszynowo (Lighthouse 13.4.1 w Chrome for Testing, bez okna): Core Web Vitals (LCP, CLS, TBT jako zastępnik INP, FCP, Speed Index), dostępność, SEO, dobre praktyki, agentic-browsing. Uczy pętli zmierz, popraw, zmierz: budżet z progami, mediana 3–5 przebiegów na obciążonym serwerze, ranking napraw wg punktów do zdobycia, różnica przed i po z kontrolą, zrzut oglądany oczami. Raporty HTML, JSON, CSV, profile telefonu i komputera, ocena z artefaktów (-G, -A). Używaj zawsze, gdy pada: audyt strony, Core Web Vitals, wynik Lighthouse, strona wolna, popraw wydajność, SEO i dostępność przed oddaniem — także bez nazwy Lighthouse. Cały serwis: unlighthouse; kontrola i progi w CI: lhci."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie lighthouse; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 Lighthouse otwiera stronę w Chrome bez okna i ocenia ją w pięciu kategoriach (wynik 0–1 z listą
 audytów i zaleceń): wydajność, dostępność (podzbiór reguł axe), dobre praktyki, SEO i
-agentic-browsing. Raport HTML jest dowodem dla klienta, JSON — danymi do porównań i bramek.
+agentic-browsing. Raport HTML jest dowodem dla klienta, JSON — danymi do porównań i kontroli.
 
 Ta paczka uczy to, czego agent sam nie robi: nie poprawiać wydajności „z głowy”, tylko mierzyć, brać
 poprawki z rankingu punktów, mierzyć ponownie i pokazać różnicę. Agent bez metody minifikuje CSS i
@@ -117,16 +117,16 @@ python3 "$SKILL_DIR/scripts/nieudane-audyty.py" dobra.json
 # oczekiwane: seo 1
 ```
 
-### Bramka jakości ze skryptu
+### Kontrola jakości ze skryptu
 
 ```bash przepis
 # limit: 300
 python3 "$SKILL_DIR/scripts/strony-probne.py" s > /dev/null
 P=$(sh "$SKILL_DIR/scripts/serwer-stron.sh" s); trap 'kill "$(cat s/serwer.pid)"' EXIT
 nice -n 10 lighthouse "http://127.0.0.1:$P/zla.html" --only-categories=accessibility,seo --output=json --output-path=./zla.json --chrome-flags="--headless --no-sandbox" --quiet
-python3 "$SKILL_DIR/scripts/nieudane-audyty.py" zla.json --prog 0.9 > bramka.txt || echo "bramka=$?"
-tail -1 bramka.txt
-# oczekiwane: bramka=1
+python3 "$SKILL_DIR/scripts/nieudane-audyty.py" zla.json --prog 0.9 > kontrola.txt || echo "kontrola=$?"
+tail -1 kontrola.txt
+# oczekiwane: kontrola=1
 # oczekiwane: PONIŻEJ PROGU 0.9: accessibility, seo
 ```
 
@@ -192,7 +192,7 @@ print("lcp po w budzecie:", b["lcp_ms"]["mediana"] <= 2500, "cls po w budzecie:"
 # oczekiwane: lcp po w budzecie: True cls po w budzecie: True tbt po w budzecie: True
 ```
 
-Odwrócona kolejność (po jako baza, przed jako wynik) musi dać kod 1 i błędy: bramka reaguje na
+Odwrócona kolejność (po jako baza, przed jako wynik) musi dać kod 1 i błędy: kontrola reaguje na
 regresję i przekroczony budżet, nie tylko przepuszcza. Pierwszy plik to mediana, nie pojedynczy pomiar.
 
 ### Ranking napraw z jednego raportu
@@ -237,7 +237,7 @@ Audytuj wersję produkcyjną (`vite build` i `vite preview`), nie serwer dewelop
 | [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | przed pierwszym audytem i gdy wynik „nie ma sensu”: 17 błędów z poprawkami |
 | [references/diagnoza.md](references/diagnoza.md) | metryka wskazana w rankingu, a nie wiadomo co zrobić: objaw, przyczyna, naprawa |
 | [references/przyklad-petli-sklep.md](references/przyklad-petli-sklep.md) | zobaczyć pętlę na liczbach: sklep, wynik 31 → 100 |
-| [references/integracje.md](references/integracje.md) | CI z lhci, odesłania do playwright, backstop, tailwindcss, bramka, python-ocena, unlighthouse, sitespeed.io |
+| [references/integracje.md](references/integracje.md) | CI z lhci, odesłania do playwright, backstop, tailwindcss, danaco-quality-check, python-ocena, unlighthouse, sitespeed.io |
 | [references/pomiar-i-zaawansowane.md](references/pomiar-i-zaawansowane.md) | Core Web Vitals, profile, sesje, blokowanie skryptów, wspólny Chrome, Node API, agentic-browsing, SEO |
 | [scripts/mediana.py](scripts/mediana.py) | pomiar: N przebiegów po kolei, mediana, min, max do JSON |
 | [scripts/roznica.py](scripts/roznica.py) | porównanie przed i po z budżetem; kod 1 przy regresji lub przekroczeniu |
@@ -245,11 +245,11 @@ Audytuj wersję produkcyjną (`vite build` i `vite preview`), nie serwer dewelop
 | [scripts/sklep-wydajnosc.py](scripts/sklep-wydajnosc.py) | strona sklepu w wersji przed i po do ćwiczenia pętli |
 | [scripts/strony-probne.py](scripts/strony-probne.py) | strona z błędami dostępności i SEO oraz poprawiona |
 | [scripts/serwer-stron.sh](scripts/serwer-stron.sh) | serwowanie plików lokalnych do audytu na 127.0.0.1 |
-| [scripts/nieudane-audyty.py](scripts/nieudane-audyty.py) | lista nieudanych audytów z raportu JSON i bramka progowa kategorii |
+| [scripts/nieudane-audyty.py](scripts/nieudane-audyty.py) | lista nieudanych audytów z raportu JSON i kontrola progowa kategorii |
 | [assets/budzet.json](assets/budzet.json) | wzorcowy budżet wydajności dla `roznica.py` |
 
 Zazębienia: `playwright` (zrzut i interakcje), `backstop` (regresja wizualna po poprawkach),
-`tailwindcss` (poprawki kontrastu i odstępów), `bramka` (gotowość kodu), `lhci` (CI), `unlighthouse`
+`tailwindcss` (poprawki kontrastu i odstępów), `danaco-quality-check` (gotowość kodu), `lhci` (CI), `unlighthouse`
 (cały serwis), `sitespeed.io` (wodospad i wideo) — opis w `references/integracje.md`.
 
 ---

@@ -1,6 +1,6 @@
 ---
 name: cargo-audit
-description: "Sprawdza Cargo.lock projektu Rust pod kątem podatności i porzuconych paczek z bazy RustSec (cargo-audit 0.22.2): identyfikator RUSTSEC, waga CVSS, wersja naprawcza, ostrzeżenia unmaintained, unsound i yanked, wynik tekstowy, JSON albo SARIF, wyjątki w .cargo/audit.toml. Używaj zawsze, gdy trzeba sprawdzić zależności Rust przed wydaniem, przygotować bramkę bezpieczeństwa CI projektu Rust, ocenić zgłoszenie RUSTSEC albo wyjaśnić, skąd pochodzi podatna paczka, także gdy użytkownik mówi tylko „audyt bezpieczeństwa projektu w Ruście”."
+description: "Sprawdza Cargo.lock projektu Rust pod kątem podatności i porzuconych paczek z bazy RustSec (cargo-audit 0.22.2): identyfikator RUSTSEC, waga CVSS, wersja naprawcza, ostrzeżenia unmaintained, unsound i yanked, wynik tekstowy, JSON albo SARIF, wyjątki w .cargo/audit.toml. Używaj zawsze, gdy trzeba sprawdzić zależności Rust przed wydaniem, przygotować kontrolę bezpieczeństwa CI projektu Rust, ocenić zgłoszenie RUSTSEC albo wyjaśnić, skąd pochodzi podatna paczka, także gdy użytkownik mówi tylko „audyt bezpieczeństwa projektu w Ruście”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (cargo audit albo cargo-audit audit); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -163,7 +163,7 @@ python3 -I -c 'import json; d=json.load(open("audit.sarif")); print(d["version"]
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [scripts/projekt-z-zaleznoscia.sh](scripts/projekt-z-zaleznoscia.sh) | gdy potrzebujesz próbnego crate z konkretną wersją zależności, żeby sprawdzić audyt, wyjątek albo bramkę CI |
+| [scripts/projekt-z-zaleznoscia.sh](scripts/projekt-z-zaleznoscia.sh) | gdy potrzebujesz próbnego crate z konkretną wersją zależności, żeby sprawdzić audyt, wyjątek albo kontrolę w CI |
 
 ---
 

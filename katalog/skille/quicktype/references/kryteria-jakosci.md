@@ -27,7 +27,7 @@ wygenerowanego kodu; przy pisaniu raportu z liczbami.
 | idempotencja | dwa kolejne przebiegi dają identyczne pliki | `--sprawdz` zaraz po generowaniu |
 | nazwy typów | opis dziedziny, bez `Wca`, liczby mnogiej dla elementu, przyrostków wersji | przegląd `schemat.json` |
 | reguły ast-grep | 0 trafień (`ts-json-parse-rzutowanie` i pokrewne) | `ast-grep scan -c .ast-grep/sgconfig.yml src` |
-| pokrycie zmian kodu konsumenta | 100% | `bramka --jakosc` z `ignoruj` dla plików wygenerowanych |
+| pokrycie zmian kodu konsumenta | 100% | `danaco-quality-check --jakosc` z `ignoruj` dla plików wygenerowanych |
 | mutanty kodu konsumenta | co najmniej 80% zabitych | to samo |
 | zmiany schematu względem poprzedniego | każda wyjaśniona w raporcie | `scripts/roznica-schematow.py` |
 
@@ -54,9 +54,9 @@ wygenerowanego kodu; przy pisaniu raportu z liczbami.
 4. `kontrola-kontraktu.sh` z kodem 0 i wyniki w raporcie.
 5. Kompilator czysty dla wszystkich wygenerowanych języków.
 6. `zbuduj-typy.sh --sprawdz` z kodem 0 (w haku i CI).
-7. `ignoruj` w `.bramka.toml` ma wzorce nazw wygenerowanych plików i uzasadnienie w commicie.
+7. `ignoruj` w `.quality-check.toml` ma wzorce nazw wygenerowanych plików i uzasadnienie w commicie.
 8. Kod konsumenta używa konwerterów; reguły ast-grep przechodzą; kompilator czysty.
-9. `bramka --jakosc` dla kodu konsumenta: pokrycie 100%, mutanty co najmniej 80%.
+9. `danaco-quality-check --jakosc` dla kodu konsumenta: pokrycie 100%, mutanty co najmniej 80%.
 10. Zmiany schematu względem poprzedniej wersji wylistowane i wyjaśnione.
 11. Lista niesprawdzonego: brakujący zestaw sprawdzający, języki bez kompilatora, rzadkie wartości
     wyliczeń spoza dokumentacji, zależności wykonania (np. `zod`, `serde`, `jackson`).
@@ -68,7 +68,7 @@ Kontrakt Faktura: 12 próbek, zestaw sprawdzający 400.
 Wygenerowano: TypeScript 277, Go 85, Python 244 wierszy z 14 wierszy poprawek (2 s).
 Odrzucone przez konwerter: 0/400 (bez poprawek i --no-enums: 54/400).
 Niezgodne ze schematem: 0/400. Kompilatory: tsc, go vet, import Pythona czyste.
---sprawdz: kod 0. ast-grep: 240 trafień przed, 0 po. Bramka (kod konsumenta): 100%, 14/14.
+--sprawdz: kod 0. ast-grep: 240 trafień przed, 0 po. Kontrola (kod konsumenta): 100%, 14/14.
 Niesprawdzone: zestaw sprawdzający syntetyczny; wartości statusów z dokumentacji dostawcy.
 ```
 

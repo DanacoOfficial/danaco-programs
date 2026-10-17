@@ -104,7 +104,7 @@ zgłosiło. Brak zgłoszenia nie jest dowodem braku błędu.
 
 1. Pobierz listę reguł: `joern-scan --list-query-names`.
 2. Wybierz z niej reguły istotne dla języka i dla wzorców, które cię interesują.
-3. Uruchom zestaw domyślny (jedno wywołanie) jako szybką bramkę.
+3. Uruchom zestaw domyślny (jedno wywołanie) jako szybką kontrolę.
 4. Uruchom jawnie wybrane reguły przez `--names`, osobno dla każdej.
 5. Dla wzorców, których żadna reguła nie pokrywa, napisz własne zapytanie w skillu `joern`.
 6. Porównaj wyniki z niezależnym narzędziem (`semgrep`, `codeql`, a dla Javy `spotbugs`).

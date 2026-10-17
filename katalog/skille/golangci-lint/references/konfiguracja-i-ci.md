@@ -3,7 +3,7 @@ skill: golangci-lint
 danaco-id: danaco-id-0723
 program: golangci-lint
 plik: references/konfiguracja-i-ci.md
-temat: "Konfiguracja .golangci.yml v2, wykluczenia, ustawienia linterów, wyjścia dla CI i miejsce w bramce Go"
+temat: "Konfiguracja .golangci.yml v2, wykluczenia, ustawienia linterów, wyjścia dla CI i miejsce w kontroli Go"
 ---
 
 # Konfiguracja .golangci.yml v2 i CI
@@ -11,7 +11,7 @@ temat: "Konfiguracja .golangci.yml v2, wykluczenia, ustawienia linterów, wyjśc
 ## Kiedy czytać ten plik
 
 Gdy tworzysz albo przenosisz konfigurację projektu, wyciszasz fałszywe ustalenia, podłączasz wynik do CI
-albo planujesz, co golangci-lint robi w bramce obok innych narzędzi.
+albo planujesz, co golangci-lint robi w kontroli obok innych narzędzi.
 
 ## Sekcje pliku
 
@@ -58,12 +58,12 @@ golangci-lint run ./... --output.junit-xml.path=junit.xml
 
 Kilka wyjść w jednym przebiegu zasila i log, i system CI.
 
-## Miejsce w bramce Go
+## Miejsce w kontroli Go
 
 Od najszybszego kroku: `test -z "$(gofmt -l .)"` → `go vet ./...` → `go build ./...` → `go test -race ./...`
 → `golangci-lint run --new-from-rev=origin/main ./...` → `deadcode ./...`. Na haku przed wypchnięciem
 (`lefthook`) wystarcza `--new-from-rev`; pełny `golangci-lint run ./...` w CI na gałęzi głównej.
-Lint i testy to osobne wymiary: `bramka` liczy testy i pokrycie, golangci-lint — analizę statyczną.
+Lint i testy to osobne wymiary: `danaco-quality-check` liczy testy i pokrycie, golangci-lint — analizę statyczną.
 
 ## Wydajność
 

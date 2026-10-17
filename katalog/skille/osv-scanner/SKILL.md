@@ -1,6 +1,6 @@
 ---
 name: osv-scanner
-description: "Sprawdza podatności zależności z bazy OSV (GitHub Advisory, PyPA, RustSec, Go, npm i inne) na podstawie plików blokad i manifestów wielu ekosystemów naraz, także SBOM CycloneDX i SPDX (osv-scanner 2.6.0); raport tabela, JSON, SARIF, Markdown, wyjątki z datą ważności, tryb offline. Używaj zawsze po zmianie zależności i przed wydaniem, przy audycie bibliotek projektu albo monorepo (package-lock, yarn.lock, requirements.txt, poetry.lock, go.mod, Cargo.lock, pom.xml), w bramce CI i gdy pada pytanie, czy biblioteki projektu mają znane CVE. Obrazy kontenerów i pakiety systemowe to trivy, dosięgalność w Go to govulncheck, sekrety to gitleaks."
+description: "Sprawdza podatności zależności z bazy OSV (GitHub Advisory, PyPA, RustSec, Go, npm i inne) na podstawie plików blokad i manifestów wielu ekosystemów naraz, także SBOM CycloneDX i SPDX (osv-scanner 2.6.0); raport tabela, JSON, SARIF, Markdown, wyjątki z datą ważności, tryb offline. Używaj zawsze po zmianie zależności i przed wydaniem, przy audycie bibliotek projektu albo monorepo (package-lock, yarn.lock, requirements.txt, poetry.lock, go.mod, Cargo.lock, pom.xml), w kontroli CI i gdy pada pytanie, czy biblioteki projektu mają znane CVE. Obrazy kontenerów i pakiety systemowe to trivy, dosięgalność w Go to govulncheck, sekrety to gitleaks."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie osv-scanner (wymaga sieci albo pobranej bazy offline); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -125,7 +125,7 @@ Pierwsze wywołanie pobiera bazę ekosystemów obecnych w projekcie do
 pobranej bazy kończy się błędem „no offline version of the OSV database is available”. Bazę
 odświeżaj przed audytem, bo nowe podatności pojawiają się bez zmian w kodzie.
 
-## Bramka i naprawa
+## Kontrola i naprawa
 
 - CI: `osv-scanner scan source -r . --format sarif --output-file osv.sarif` — kod 1 zatrzymuje potok;
   w repozytorium bez plików zależności dodaj `--allow-no-lockfiles`, inaczej kod 128.

@@ -1,6 +1,6 @@
 ---
 name: gitleaks
-description: "Wykrywa sekrety (klucze API, tokeny, webhooki, klucze prywatne, hasła) w plikach, w całej historii git i na stdin regułami i entropią, w pełni offline (Gitleaks 8.30.1); raport JSON, CSV, JUnit, SARIF, baseline, własne reguły TOML. Używaj zawsze przed commitem, przed publikacją repozytorium lub przekazaniem kodu klientowi, w haku pre-commit i w bramce CI, a także gdy pada pytanie, czy w repozytorium albo jego historii nie wyciekło hasło, token lub klucz. Audyt z weryfikacją aktywności klucza u dostawcy to trufflehog, podatności zależności to osv-scanner i trivy."
+description: "Wykrywa sekrety (klucze API, tokeny, webhooki, klucze prywatne, hasła) w plikach, w całej historii git i na stdin regułami i entropią, w pełni offline (Gitleaks 8.30.1); raport JSON, CSV, JUnit, SARIF, baseline, własne reguły TOML. Używaj zawsze przed commitem, przed publikacją repozytorium lub przekazaniem kodu klientowi, w haku pre-commit i w kontroli CI, a także gdy pada pytanie, czy w repozytorium albo jego historii nie wyciekło hasło, token lub klucz. Audyt z weryfikacją aktywności klucza u dostawcy to trufflehog, podatności zależności to osv-scanner i trivy."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie gitleaks; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 Gitleaks przepuszcza tekst przez ponad 150 nazwanych reguł (AWS, GitHub, Slack, Stripe, klucze
 prywatne PEM i OpenSSH) oraz reguły ogólne z progiem entropii. Działa bez sieci, w milisekundach
-na małym repozytorium. Jest obowiązkową bramką jakości dla dziedzin `kod` i `web`.
+na małym repozytorium. Jest obowiązkową kontrolą jakości dla dziedzin `kod` i `web`.
 
 ## Na tym serwerze
 
@@ -99,7 +99,7 @@ gitleaks dir . --no-banner -c reguly.toml -f json -r - --exit-code 0 2>/dev/null
 # oczekiwane: slack-webhook-url src/b.py
 ```
 
-Bez sekcji `[extend] useDefault = true` plik `-c` zastępuje cały wbudowany zestaw reguł i bramka
+Bez sekcji `[extend] useDefault = true` plik `-c` zastępuje cały wbudowany zestaw reguł i kontrola
 traci pokrycie dostawców. Plik `.gitleaks.toml` w skanowanym katalogu jest wczytywany sam. Regex to
 składnia RE2 (Go): bez lookahead i lookbehind. `[[allowlists]]` na najwyższym poziomie działa dla
 wszystkich reguł.
@@ -120,7 +120,7 @@ rm -f "$TMPDIR/baseline-$$.json"
 
 `gitleaks:allow` i `.gitleaksignore` (lista `Fingerprint`) wyciszają fałszywe trafienia, np. dane
 testowe. W audycie cudzego kodu dodaj `--ignore-gitleaks-allow`, bo komentarz mógł dopisać autor
-wycieku. Baseline wprowadza bramkę w starym repozytorium: znane trafienia są pomijane, bramka
+wycieku. Baseline wprowadza kontrolę w starym repozytorium: znane trafienia są pomijane, kontrola
 pilnuje tylko nowych.
 
 ### Hak przed commitem
@@ -137,11 +137,11 @@ gitleaks git . --staged --no-banner --redact >/dev/null 2>&1 || echo "staged=$?"
 W `.git/hooks/pre-commit` (albo w `lefthook.yml`) wpisz `gitleaks git . --staged --redact`: sekret
 zatrzymany przed commitem nie trafia do historii, więc nie trzeba jej przepisywać.
 
-## Bramka CI i pełny audyt
+## Kontrola w CI i pełny audyt
 
 - CI: `gitleaks git . --no-banner --redact -f sarif -r gitleaks.sarif` — kod 1 przy trafieniu
   zatrzymuje potok, SARIF trafia do code scanning.
-- Duża historia: `--log-opts="--since=2025-01-01"` albo `--log-opts="HEAD~500..HEAD"` w bramce,
+- Duża historia: `--log-opts="--since=2025-01-01"` albo `--log-opts="HEAD~500..HEAD"` w kontroli,
   pełny skan rzadziej.
 - Archiwa (`.zip`, `.tar.gz`) w repozytorium: dodaj `--max-archive-depth 2`.
 - Pliki binarne są pomijane; tekst zaszyty w binarce: `strings plik | gitleaks stdin --no-banner`.

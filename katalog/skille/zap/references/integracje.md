@@ -3,7 +3,7 @@ skill: zap
 danaco-id: danaco-id-0091
 program: zap
 plik: references/integracje.md
-temat: "Współpraca z innymi programami: nuclei, semgrep, codeql, testssl, caddy, bramka, playwright"
+temat: "Współpraca z innymi programami: nuclei, semgrep, codeql, testssl, caddy, danaco-quality-check, playwright"
 ---
 
 # Integracje i granice
@@ -20,7 +20,7 @@ Kiedy czytać ten plik: gdy zadanie wykracza poza dynamiczny skan aplikacji — 
 | zależności i obrazy z podatnościami | `trivy`, `osv-scanner` | ZAP nie czyta kodu ani manifestów |
 | podgląd i modyfikacja ruchu | `mitmdump` | ZAP ma własne proxy, mitmdump służy do skryptowego ruchu |
 | nagranie ruchu i klikanie aplikacji | `playwright` | test E2E przez proxy demona ZAP skanuje to, co przeglądarka naprawdę wysyła; zrzut weryfikuje, że CSP nie psuje strony |
-| bramka jakości zmiany (testy, lint, typy, mutanty) | `bramka` | ZAP to jedno z wejść bramki dla zmian w aplikacji, nie jej zamiennik |
+| kontrola jakości zmiany (testy, lint, typy, mutanty) | `danaco-quality-check` | ZAP to jedno z wejść kontroli dla zmian w aplikacji, nie jej zamiennik |
 | wydajność, dostępność | `lighthouse` | poza zakresem ZAP |
 | API: testy losowe względem kontraktu | `schemathesis`, `hurl` | wykrywają błędy zgodności z opisem, ZAP — wstrzyknięcia |
 

@@ -1,6 +1,6 @@
 ---
 name: clang-format
-description: "Formatuje kod C, C++, Objective-C, Java, JavaScript, JSON, Protobuf i C# (clang-format 21.1.8) według pliku .clang-format albo stylu LLVM, Google, Chromium, Mozilla, WebKit, GNU, Microsoft: -i zapisuje, --dry-run --Werror sprawdza w CI z kodem 1, git clang-format formatuje tylko zmienione linie, clang-format-diff działa na łatce, // clang-format off wyłącza fragment. Używaj zawsze, gdy trzeba sformatować pliki C/C++, ustawić styl projektu, dodać bramkę formatowania do CI lub haka albo poprawić styl tylko w zmienionych liniach starego repozytorium."
+description: "Formatuje kod C, C++, Objective-C, Java, JavaScript, JSON, Protobuf i C# (clang-format 21.1.8) według pliku .clang-format albo stylu LLVM, Google, Chromium, Mozilla, WebKit, GNU, Microsoft: -i zapisuje, --dry-run --Werror sprawdza w CI z kodem 1, git clang-format formatuje tylko zmienione linie, clang-format-diff działa na łatce, // clang-format off wyłącza fragment. Używaj zawsze, gdy trzeba sformatować pliki C/C++, ustawić styl projektu, dodać kontrolę formatowania do CI lub haka albo poprawić styl tylko w zmienionych liniach starego repozytorium."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -45,7 +45,7 @@ metadata:
 
 ## Przepisy
 
-### Bramka CI i zapis
+### Kontrola w CI i zapis
 
 ```bash przepis
 printf 'BasedOnStyle: LLVM\n' > .clang-format
@@ -60,7 +60,7 @@ clang-format --dry-run --Werror a.c && echo czysto
 # oczekiwane: czysto
 ```
 
-Bez `--dry-run --Werror` clang-format zawsze zwraca 0 — bramka by nie działała.
+Bez `--dry-run --Werror` clang-format zawsze zwraca 0 — kontrola by nie działała.
 
 ### Styl projektu w .clang-format
 
@@ -115,7 +115,7 @@ printf 'int  main( ){return 0;}' | clang-format --assume-filename=x.cpp
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| bramka zawsze przechodzi | brak `--dry-run --Werror` | dodaj obie flagi |
+| kontrola zawsze przechodzi | brak `--dry-run --Werror` | dodaj obie flagi |
 | inny styl niż w projekcie | brak `.clang-format` w drzewie, domyślnie LLVM | plik w korzeniu repozytorium; `--fallback-style=none` |
 | obcy styl (np. Chromium) w katalogu bez `.clang-format` | plik stylu w katalogu nadrzędnym, np. w `$TMPDIR` | własny `.clang-format` w katalogu pracy; `clang-format --dump-config plik \| grep BasedOnStyle` pokaże użyty styl |
 | plik nadpisany bez możliwości cofnięcia | `-i` bez kopii | najpierw `--dry-run` albo czyste drzewo git |

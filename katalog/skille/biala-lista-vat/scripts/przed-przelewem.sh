@@ -3,7 +3,7 @@
 # danaco-id: danaco-id-0094
 # program: biala-lista-vat
 # plik: scripts/przed-przelewem.sh
-# Bramka przed przelewem B2B: status VAT kontrahenta i obecność rachunku na białej liście, wpis do dziennika CSV.
+# Kontrola przed przelewem B2B: status VAT kontrahenta i obecność rachunku na białej liście, wpis do dziennika CSV.
 # Użycie: przed-przelewem.sh NIP NRB KWOTA_PLN [dziennik.csv]
 # Kod wyjścia: 0 = można płacić; 1 = rachunek spoza listy, podatnik nie jest czynny albo błąd zapytania (decyzja człowieka).
 NIP="$1"; NRB="${2// /}"; KWOTA="$3"; DZIENNIK="${4:-kontrole-bialej-listy.csv}"

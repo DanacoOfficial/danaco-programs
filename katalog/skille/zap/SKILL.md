@@ -1,6 +1,6 @@
 ---
 name: zap
-description: "Dynamiczny skan bezpieczeństwa działających stron i API (DAST, ZAP 2.17) bez okna, do pętli skan, poprawka, skan potwierdzający: kiedy skan pasywny, a kiedy aktywny z polityką reguł; plan Automation Framework (pająk klasyczny i AJAX, raporty HTML, JSON, SARIF, progi i kod wyjścia do CI); skan za logowaniem (formularz, token w nagłówku, weryfikacja sesji); API z OpenAPI i GraphQL; czytanie alertów, odróżnianie fałszywych trafień i poprawka przyczyny (nagłówki, CSP, ciasteczka, XSS, SQL injection); demon z REST API. Używaj przed wdrożeniem strony lub API, przy pytaniu o nagłówki i podatności aplikacji, jako bramki bezpieczeństwa w CI. Skan aktywny wyłącznie na celu lokalnym albo za zgodą. Kod źródłowy to semgrep i codeql, szablony znanych podatności nuclei, TLS testssl.sh."
+description: "Dynamiczny skan bezpieczeństwa działających stron i API (DAST, ZAP 2.17) bez okna, do pętli skan, poprawka, skan potwierdzający: kiedy skan pasywny, a kiedy aktywny z polityką reguł; plan Automation Framework (pająk klasyczny i AJAX, raporty HTML, JSON, SARIF, progi i kod wyjścia do CI); skan za logowaniem (formularz, token w nagłówku, weryfikacja sesji); API z OpenAPI i GraphQL; czytanie alertów, odróżnianie fałszywych trafień i poprawka przyczyny (nagłówki, CSP, ciasteczka, XSS, SQL injection); demon z REST API. Używaj przed wdrożeniem strony lub API, przy pytaniu o nagłówki i podatności aplikacji, jako kontroli bezpieczeństwa w CI. Skan aktywny wyłącznie na celu lokalnym albo za zgodą. Kod źródłowy to semgrep i codeql, szablony znanych podatności nuclei, TLS testssl.sh."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie zap (nakładka: JDK 21, katalog roboczy w katalogu konta); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -69,15 +69,15 @@ Wartość paczki to nie obsługa polecenia, lecz **wynik**: aplikacja po poprawk
 
 Przepisy skanują aplikację próbną `scripts/aplikacja-podatna.py` na wolnym porcie 127.0.0.1: strona z formularzem
 wyszukiwania (XSS), logowanie z ciasteczkiem sesji, panel i API z SQL injection, opis OpenAPI, GraphQL. Z `--poprawiona`
-te same ścieżki są naprawione. `scripts/bramka-zap.sh` podstawia adresy w planie, wybiera port, uruchamia ZAP i drukuje tabelę alertów.
+te same ścieżki są naprawione. `scripts/kontrola-zap.sh` podstawia adresy w planie, wybiera port, uruchamia ZAP i drukuje tabelę alertów.
 
-### Skan pasywny z kodem bramki
+### Skan pasywny z kodem kontroli
 
 ```bash przepis
 python3 "$SKILL_DIR/scripts/aplikacja-podatna.py" port.txt & SP=$!
 trap 'kill $SP' EXIT
 sleep 1
-"$SKILL_DIR/scripts/bramka-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "http://127.0.0.1:$(cat port.txt)" przed || true
+"$SKILL_DIR/scripts/kontrola-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "http://127.0.0.1:$(cat port.txt)" przed || true
 # oczekiwane: kod planu: 2
 # oczekiwane: 10038
 # oczekiwane: 10021
@@ -95,8 +95,8 @@ python3 "$SKILL_DIR/scripts/aplikacja-podatna.py" p1.txt & A=$!
 python3 "$SKILL_DIR/scripts/aplikacja-podatna.py" p2.txt --poprawiona & B=$!
 trap 'kill $A $B' EXIT
 sleep 1
-"$SKILL_DIR/scripts/bramka-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "http://127.0.0.1:$(cat p1.txt)" przed > /dev/null || true
-"$SKILL_DIR/scripts/bramka-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "http://127.0.0.1:$(cat p2.txt)" po
+"$SKILL_DIR/scripts/kontrola-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "http://127.0.0.1:$(cat p1.txt)" przed > /dev/null || true
+"$SKILL_DIR/scripts/kontrola-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "http://127.0.0.1:$(cat p2.txt)" po
 python3 "$SKILL_DIR/scripts/alerty.py" --porownaj przed/zap-raport.json po/zap-raport.json
 # oczekiwane: kod planu: 0
 # oczekiwane: razem: 0 rodzajow alertow
@@ -113,7 +113,7 @@ Nagłówki celu po poprawce: `Content-Security-Policy: default-src 'self'; frame
 python3 "$SKILL_DIR/scripts/aplikacja-podatna.py" port.txt & SP=$!
 trap 'kill $SP' EXIT
 sleep 1
-nice -n 10 "$SKILL_DIR/scripts/bramka-zap.sh" "$SKILL_DIR/assets/plan-pelny.yaml" "http://127.0.0.1:$(cat port.txt)" wyniki --limit 800 || true
+nice -n 10 "$SKILL_DIR/scripts/kontrola-zap.sh" "$SKILL_DIR/assets/plan-pelny.yaml" "http://127.0.0.1:$(cat port.txt)" wyniki --limit 800 || true
 echo "sql injection: $(jq '[.site[].alerts[].pluginid] | index("40018")' wyniki/zap-raport.json)"
 ls wyniki
 # oczekiwane: 40012
@@ -134,7 +134,7 @@ python3 "$SKILL_DIR/scripts/aplikacja-podatna.py" port.txt & SP=$!
 trap 'kill $SP' EXIT
 sleep 1
 export TOKEN_API=token-api-jan
-nice -n 10 "$SKILL_DIR/scripts/bramka-zap.sh" "$SKILL_DIR/assets/plan-api.yaml" "http://127.0.0.1:$(cat port.txt)" wyniki --limit 800 || true
+nice -n 10 "$SKILL_DIR/scripts/kontrola-zap.sh" "$SKILL_DIR/assets/plan-api.yaml" "http://127.0.0.1:$(cat port.txt)" wyniki --limit 800 || true
 curl -s "http://127.0.0.1:$(cat port.txt)/_trafienia" | jq -r 'keys | join(" ")'
 # oczekiwane: SQL Injection
 # oczekiwane: /api/zamowienia
@@ -145,7 +145,7 @@ curl -s "http://127.0.0.1:$(cat port.txt)/_trafienia" | jq -r 'keys | join(" ")'
 `assets/plan-api.yaml`: `replacer` dokłada `Authorization: Bearer ${TOKEN_API}`, `openapi` wprowadza operacje z opisu,
 polityka ogranicza się do SQL injection. Pewność `niska` w alercie to polecenie weryfikacji ręcznej, nie dowód:
 `curl "$CEL/api/produkty?kategoria='"` zwraca komunikat bazy (błąd składni), `kategoria=x' or '1'='1` zwraca wszystkie rekordy.
-GraphQL: `assets/plan-graphql.yaml` + `assets/schemat.graphql` (`bramka-zap.sh PLAN CEL WYNIKI --schemat plik`);
+GraphQL: `assets/plan-graphql.yaml` + `assets/schemat.graphql` (`kontrola-zap.sh PLAN CEL WYNIKI --schemat plik`);
 zmierzone: ok. 5 tysięcy żądań dla jednego zapytania, więc `maxQueryDepth: 3` i limit czasu.
 
 ### Skan za logowaniem
@@ -155,7 +155,7 @@ python3 "$SKILL_DIR/scripts/aplikacja-podatna.py" port.txt & SP=$!
 trap 'kill $SP' EXIT
 sleep 1
 export HASLO_ZAP=haslo123
-nice -n 10 "$SKILL_DIR/scripts/bramka-zap.sh" "$SKILL_DIR/assets/plan-logowanie.yaml" "http://127.0.0.1:$(cat port.txt)" wyniki --limit 800 || true
+nice -n 10 "$SKILL_DIR/scripts/kontrola-zap.sh" "$SKILL_DIR/assets/plan-logowanie.yaml" "http://127.0.0.1:$(cat port.txt)" wyniki --limit 800 || true
 curl -s "http://127.0.0.1:$(cat port.txt)/_trafienia" | jq -r 'keys | join(" ")'
 # oczekiwane: SQL Injection
 # oczekiwane: Cookie No HttpOnly Flag
@@ -217,15 +217,15 @@ Poprawki z kodem i kontekstem: `references/poprawki.md`.
 ## Granice — odsyłaj, nie dubluj
 
 `nuclei` — znane podatności z szablonów; `semgrep`, `codeql` — kod źródłowy; `testssl.sh` — TLS; `caddy` — wdrożenie nagłówków;
-`bramka` — bramka jakości zmiany; `playwright` — ruch E2E przez proxy ZAP i kontrola wizualna po zmianie CSP;
+`danaco-quality-check` — kontrola jakości zmiany; `playwright` — ruch E2E przez proxy ZAP i kontrola wizualna po zmianie CSP;
 `trivy`, `osv-scanner` — zależności. Szczegóły: `references/integracje.md`.
 
 ## Pliki paczki
 
 - `scripts/aplikacja-podatna.py` — aplikacja próbna na `127.0.0.1` z XSS, SQL injection, logowaniem, OpenAPI i GraphQL; `--poprawiona` daje wersję naprawioną; użyj jako cel szkoleniowy i testowy.
-- `scripts/bramka-zap.sh` — uruchamia plan na celu, podstawia adresy, wybiera port, drukuje tabelę alertów i zwraca kod planu; odmawia celu spoza `127.0.0.1` bez jawnej zgody.
+- `scripts/kontrola-zap.sh` — uruchamia plan na celu, podstawia adresy, wybiera port, drukuje tabelę alertów i zwraca kod planu; odmawia celu spoza `127.0.0.1` bez jawnej zgody.
 - `scripts/alerty.py` — tabela alertów z `riskcode` i `confidence`, szczegóły trafień, filtr ryzyka, porównanie dwóch skanów; użyj do czytania raportu i skanu potwierdzającego.
-- `assets/plan-pasywny.yaml` — pająk, skan pasywny, raporty JSON i Markdown, bramka; pierwszy plan każdego zlecenia.
+- `assets/plan-pasywny.yaml` — pająk, skan pasywny, raporty JSON i Markdown, kontrola; pierwszy plan każdego zlecenia.
 - `assets/plan-pelny.yaml` — plan ze skanem aktywnym, polityką, testem pokrycia, raportami HTML, JSON, SARIF; wzór planu nocnego.
 - `assets/plan-logowanie.yaml` — kontekst z uwierzytelnianiem formularzem, weryfikacją sesji i użytkownikiem; wzór dla aplikacji z panelem.
 - `assets/plan-api.yaml` — import OpenAPI i token w nagłówku; wzór dla API.
@@ -237,7 +237,7 @@ Poprawki z kodem i kontekstem: `references/poprawki.md`.
 - `references/api-openapi-graphql.md` — czytaj, gdy celem jest API: import opisu, pokrycie, granice skanu.
 - `references/alerty-i-falszywe-trafienia.md` — czytaj przy ocenie raportu: dowód, pewność, fałszywe, wyciszenia.
 - `references/poprawki.md` — czytaj przy poprawce: nagłówki, CSP, ciasteczka, XSS, SQL injection z kodem.
-- `references/ci-i-progi.md` — czytaj przy bramce CI: kody wyjścia, progi, SARIF, wyciszenia z terminem.
+- `references/ci-i-progi.md` — czytaj przy kontroli w CI: kody wyjścia, progi, SARIF, wyciszenia z terminem.
 - `references/demon-rest.md` — czytaj, gdy sterujesz ZAP przez API: kolejność wywołań, sprzątanie procesu.
 - `references/kryteria-jakosci.md` — czytaj przed oddaniem: progi skanu i raportu, lista kontrolna.
 - `references/bledy-typowe-agenta.md` — czytaj przed pierwszym skanem: 22 błędy i ich naprawa.

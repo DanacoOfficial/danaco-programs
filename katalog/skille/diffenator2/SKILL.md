@@ -1,6 +1,6 @@
 ---
 name: diffenator2
-description: "Porównuje dwie wersje tego samego kroju pisma (diffenator2 0.5.0, Google Fonts): zmienione tabele (glyf, hmtx, cmap, OS/2, hhea, name), glify narysowane inaczej, słowa wyglądające inaczej po kształtowaniu i kerningu — raport HTML plus podsumowanie w terminalu skryptem paczki z kodem wyjścia do automatycznej bramki. Używaj zawsze, gdy pada: co się zmieniło w nowej wersji kroju, sprawdź poprawki fontu przed wydaniem, czy kompilacja zmieniła wygląd, regresja kroju marki, porównaj dwa buildy fontu, także gdy użytkownik nie wymienia diffenator2. Kontrola jakości jednego pliku: fontspector; wgląd w tabele: fonttools ttx."
+description: "Porównuje dwie wersje tego samego kroju pisma (diffenator2 0.5.0, Google Fonts): zmienione tabele (glyf, hmtx, cmap, OS/2, hhea, name), glify narysowane inaczej, słowa wyglądające inaczej po kształtowaniu i kerningu — raport HTML plus podsumowanie w terminalu skryptem paczki z kodem wyjścia do automatycznej kontroli. Używaj zawsze, gdy pada: co się zmieniło w nowej wersji kroju, sprawdź poprawki fontu przed wydaniem, czy kompilacja zmieniła wygląd, regresja kroju marki, porównaj dwa buildy fontu, także gdy użytkownik nie wymienia diffenator2. Kontrola jakości jednego pliku: fontspector; wgląd w tabele: fonttools ttx."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -73,7 +73,7 @@ diffenator2 diff -fb przed/Kroj-Regular.ttf -fa po/Kroj-Regular.ttf -o raport --
 Raport pokazuje dokładnie to, co zrobiono: znak U+0030 wskazuje teraz glif `zero.alt01`. Inne tabele
 poza `head` (data, suma kontrolna) się nie zmieniły.
 
-### 2. Identyczne kroje: bramka przechodzi
+### 2. Identyczne kroje: kontrola przechodzi
 
 ```bash przepis
 # limit: 300

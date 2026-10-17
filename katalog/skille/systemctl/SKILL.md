@@ -21,7 +21,7 @@ w przepisach (ochrona usług produkcyjnych). Polecenia odczytu z tej paczki spra
 ## Zasady
 
 1. Zawsze `--no-pager`: bez niego `status` otwiera `less` i zawiesza wywołanie.
-2. Do bramek w skryptach `is-active --quiet` (kod 0 lub różny od 0), nie `status`: `status` kończy się
+2. Do kontroli w skryptach `is-active --quiet` (kod 0 lub różny od 0), nie `status`: `status` kończy się
    kodem 3 dla zatrzymanej usługi, a kodem 4 dla nieistniejącej.
 3. Do parsowania `show -p Właściwość` (`ActiveState`, `SubState`, `MainPID`, `ExecMainStartTimestamp`,
    `NRestarts`, `Result`), nie tekst `status`.
@@ -46,7 +46,7 @@ w przepisach (ochrona usług produkcyjnych). Polecenia odczytu z tej paczki spra
 
 ## Przepisy
 
-### Przepis 1. Czy usługa działa (bramka w skrypcie)
+### Przepis 1. Czy usługa działa (kontrola w skrypcie)
 
 ```bash przepis-bez-uruchomienia
 # powód: test paczek zabrania polecenia systemctl w przepisach uruchamianych

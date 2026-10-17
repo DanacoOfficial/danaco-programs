@@ -1,6 +1,6 @@
 ---
 name: typos
-description: "Wykrywa i poprawia literówki angielskie w kodzie źródłowym, identyfikatorach camelCase i snake_case, komentarzach, nazwach plików i dokumentacji (typos-cli 1.50.0, wbudowany słownik par błąd → poprawka, mało fałszywych alarmów); --diff pokazuje poprawki, -w je nanosi, formaty brief, json, sarif, wyjątki w _typos.toml. Używaj zawsze przed commitem i przy przeglądzie PR, przy porządkowaniu repozytorium i jako bramki pisowni w CI, gdy tekst lub nazwy są po angielsku. Polskiego tekstu nie sprawdza — do tego hunspell, languagetool, copy-sprawdz."
+description: "Wykrywa i poprawia literówki angielskie w kodzie źródłowym, identyfikatorach camelCase i snake_case, komentarzach, nazwach plików i dokumentacji (typos-cli 1.50.0, wbudowany słownik par błąd → poprawka, mało fałszywych alarmów); --diff pokazuje poprawki, -w je nanosi, formaty brief, json, sarif, wyjątki w _typos.toml. Używaj zawsze przed commitem i przy przeglądzie PR, przy porządkowaniu repozytorium i jako kontroli pisowni w CI, gdy tekst lub nazwy są po angielsku. Polskiego tekstu nie sprawdza — do tego hunspell, languagetool, copy-sprawdz."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/typos), offline, bez okna; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -22,7 +22,7 @@ binarium, offline, tysiące plików w ułamku sekundy, niczego nie zapisuje poza
 
 - Przed commitem i przy przeglądzie PR — cały katalog albo tylko zmienione pliki.
 - Audyt starego repozytorium (zestawienie per plik) i hurtowa poprawka po przejrzeniu `--diff`.
-- Bramka pisowni w CI (`--format silent` albo `sarif`).
+- Kontrola pisowni w CI (`--format silent` albo `sarif`).
 - Polszczyzna: ortografia — `hunspell -d pl_PL`, gramatyka i interpunkcja — `languagetool`,
   redakcja — `copy-sprawdz`. typos nie zna polskiego i milczy na „zwaraca warotść”.
 - Styl i terminologia dokumentacji — `vale`; struktura Markdown — `markdownlint-cli2`.
@@ -44,7 +44,7 @@ typos --format brief . || echo "kod=$?"
 
 Kody wyjścia: 0 — czysto, **2 — znaleziono literówki** (normalny wynik kontroli), 64 — błąd użycia
 (zła ścieżka: `argument … is not found`, zła flaga). `--diff` i `-w` kończą się kodem 0 nawet przy
-literówkach — nie nadają się na bramkę.
+literówkach — nie nadają się na kontrolę.
 
 ### Podgląd i poprawka
 
@@ -106,7 +106,7 @@ z listą plików dodawaj `--force-exclude`. `typos --dump-config -` pokazuje sca
 
 ## Pułapki
 
-- Kod 2 typos to wynik kontroli, a kod 2 `bramka` to błąd użycia — łącząc je w CI, sprawdzaj, który
+- Kod 2 typos to wynik kontroli, a kod 2 `danaco-quality-check` to błąd użycia — łącząc je w CI, sprawdzaj, który
   program zwrócił kod.
 - `ND` → `AND`, nazwy własne i skróty dają fałszywe alarmy — wyjątek w `_typos.toml`, nie flaga przy
   każdym uruchomieniu.

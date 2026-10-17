@@ -3,7 +3,7 @@
 # danaco-id: danaco-id-0323
 # program: rabbitmq-diagnostics
 # plik: scripts/kontrola-zdrowia.sh
-# Bramka zdrowia węzła RabbitMQ: check_running i check_alarms z krótkim limitem czasu, opcjonalnie z oczekiwaniem na start.
+# Kontrola zdrowia węzła RabbitMQ: check_running i check_alarms z krótkim limitem czasu, opcjonalnie z oczekiwaniem na start.
 # Użycie: kontrola-zdrowia.sh WĘZEŁ [SEKUNDY_OCZEKIWANIA] ; WĘZEŁ w postaci nazwa@localhost ; kod 0 = zdrowy, 1 = niezdrowy
 wezel="${1:?podaj węzeł, np. projekt@localhost}"
 czekaj="${2:-0}"

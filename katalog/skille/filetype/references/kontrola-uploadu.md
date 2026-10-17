@@ -3,12 +3,12 @@ skill: filetype
 danaco-id: danaco-id-0134
 program: filetype
 plik: references/kontrola-uploadu.md
-temat: "Bramka uploadu: granice sygnatury, poliglota, ponowne kodowanie"
+temat: "Kontrola uploadu: granice sygnatury, poliglota, ponowne kodowanie"
 ---
 
 # Kontrola pliku przyjmowanego od klienta
 
-Kiedy czytać ten plik: gdy `filetype` ma bramkować upload lub załącznik (formularz, e-mail, import), albo gdy trzeba wiedzieć, czego sama sygnatura nie wykryje.
+Kiedy czytać ten plik: gdy `filetype` ma filtrować upload lub załącznik (formularz, e-mail, import), albo gdy trzeba wiedzieć, czego sama sygnatura nie wykryje.
 
 ## Granice sygnatury (sprawdzone 02.10.2026, `filetype` 1.2.0 i systemowe `file --mime-type`)
 
@@ -24,7 +24,7 @@ Wnioski: sygnatura mówi, jaki to prawdopodobnie format, nie czy plik jest popra
 Doklejone archiwum (poliglota) przechodzi sam test sygnatury. 20 wywołań CLI trwa 0,36 s (start
 Pythona), więc w pętli po tysiącach plików używaj biblioteki (`filetype.guess`), nie CLI.
 
-## Przepis: bramka uploadu
+## Przepis: kontrola uploadu
 
 1. Rozmiar w granicy (np. do 20 MB) — przed czytaniem czegokolwiek.
 2. `filetype.guess` musi dać typ z białej listy (`image/jpeg`, `image/png`, `application/pdf`, …);

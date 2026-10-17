@@ -123,7 +123,7 @@ echo "kod $kod"
 # oczekiwane: kod 1
 ```
 
-### Bramka jakości: uwagi `info` a ostrzeżenia
+### Kontrola jakości: uwagi `info` a ostrzeżenia
 
 ```bash przepis
 # limit: 300

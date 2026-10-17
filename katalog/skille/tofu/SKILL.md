@@ -65,7 +65,7 @@ tofu plan -detailed-exitcode -input=false -no-color -var srodowisko=prod > /dev/
 # oczekiwane: kod=2
 ```
 
-`-detailed-exitcode`: 0 — zgodne, 1 — błąd, 2 — są zmiany. W bramce CI albo w zadaniu
+`-detailed-exitcode`: 0 — zgodne, 1 — błąd, 2 — są zmiany. W kontroli w CI albo w zadaniu
 cyklicznym kod 2 oznacza dryf (ktoś zmienił zasób ręcznie albo kod się zmienił).
 
 ### Formatowanie i kontrola stylu

@@ -1,6 +1,6 @@
 ---
 name: achecker
-description: "Audytuje dostępność stron, plików i katalogów HTML regułami IBM Equal Access według WCAG 2.2, 2.1 i 2.0 w Chrome for Testing (IBM Equal Access Accessibility Checker 4.0.34): naruszenia z XPath, obliczony kontrast tekstu, brak alt, lang, etykiet formularzy, landmarków; raport JSON, HTML, CSV, XLSX, bramka z --failLevels, baseline. Używaj jako drugiego, niezależnego od axe audytu WCAG, do raportu dostępności dla klienta (HTML, XLSX), do kontroli kontrastu i etykiet formularzy oraz w bramce przed publikacją strony. Szybki audyt w CI regułami axe to axe, wiele podstron z mapy strony pa11y-ci, ocena całego serwisu z wydajnością unlighthouse-ci i lighthouse."
+description: "Audytuje dostępność stron, plików i katalogów HTML regułami IBM Equal Access według WCAG 2.2, 2.1 i 2.0 w Chrome for Testing (IBM Equal Access Accessibility Checker 4.0.34): naruszenia z XPath, obliczony kontrast tekstu, brak alt, lang, etykiet formularzy, landmarków; raport JSON, HTML, CSV, XLSX, kontrola z --failLevels, baseline. Używaj jako drugiego, niezależnego od axe audytu WCAG, do raportu dostępności dla klienta (HTML, XLSX), do kontroli kontrastu i etykiet formularzy oraz w kontroli przed publikacją strony. Szybki audyt w CI regułami axe to axe, wiele podstron z mapy strony pa11y-ci, ocena całego serwisu z wydajnością unlighthouse-ci i lighthouse."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie achecker (reguły pobierane z able.ibm.com, wymaga sieci); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -88,7 +88,7 @@ jq -r '.results[] | select(.ruleId=="text_contrast_sufficient" and .level=="viol
 achecker liczy rzeczywisty współczynnik kontrastu z kolorów (tu 2,32 przy wymaganych 4,5 dla tekstu
 16 px o grubości 400) i podaje XPath elementu — gotowe do raportu dla klienta.
 
-### Bramka: strona poprawiona przechodzi
+### Kontrola: strona poprawiona przechodzi
 
 ```bash przepis
 cat > dobra.html <<'EOF'

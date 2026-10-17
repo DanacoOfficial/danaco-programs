@@ -1,6 +1,6 @@
 ---
 name: javac
-description: "Kompiluje źródła Javy do plików .class kompilatorem JDK 21 (Temurin 21.0.12.1): wiele plików i pakietów, plik argumentów @, wersja docelowa --release 8–21 ze sprawdzeniem API, moduły JPMS, ostrzeżenia -Xlint jako bramka -Werror, kodowanie starych źródeł, nagłówki JNI. Używaj zawsze, gdy trzeba skompilować kod Java bez Gradle i Mavena, sprawdzić zgodność z Java 8, 11 albo 17, znaleźć użycie API przeznaczonego do usunięcia albo naprawić „krzaki” w polskich znakach; także gdy pada „skompiluj”, „cannot find symbol”, „UnsupportedClassVersionError”, „unmappable character”."
+description: "Kompiluje źródła Javy do plików .class kompilatorem JDK 21 (Temurin 21.0.12.1): wiele plików i pakietów, plik argumentów @, wersja docelowa --release 8–21 ze sprawdzeniem API, moduły JPMS, ostrzeżenia -Xlint jako kontrola -Werror, kodowanie starych źródeł, nagłówki JNI. Używaj zawsze, gdy trzeba skompilować kod Java bez Gradle i Mavena, sprawdzić zgodność z Java 8, 11 albo 17, znaleźć użycie API przeznaczonego do usunięcia albo naprawić „krzaki” w polskich znakach; także gdy pada „skompiluj”, „cannot find symbol”, „UnsupportedClassVersionError”, „unmappable character”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/javac, JDK 21); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -37,7 +37,7 @@ Komunikaty kompilatora są po angielsku niezależnie od `LANG`.
   na Javie 8 `NoSuchMethodError`. `--release 8` daje ostrzeżenie `[options] … obsolete` —
   wycisza je `-Xlint:-options`.
 - `-Xlint:all -Werror` — każde ostrzeżenie (przestarzałe API, surowe typy, brak
-  `serialVersionUID`) przerywa kompilację kodem 1; bramka w CI.
+  `serialVersionUID`) przerywa kompilację kodem 1; kontrola w CI.
 - `-encoding` — kodowanie źródeł. JDK 21 domyślnie czyta UTF-8 niezależnie od `LANG` (JEP 400),
   więc opcja jest potrzebna tylko dla starych plików w ISO-8859-2 albo Windows-1250.
 - `-g` — pełne informacje debugowania (zmienne lokalne w `jdb`); `-parameters` — nazwy parametrów
@@ -81,7 +81,7 @@ javac --release 8 -Xlint:-options -d k8 Tekst.java 2>&1 || echo "kod wyjścia: $
 # oczekiwane: kod wyjścia: 1
 ```
 
-Bramka jakości: ostrzeżenie o API przeznaczonym do usunięcia przechodzi przy zwykłej kompilacji,
+Kontrola jakości: ostrzeżenie o API przeznaczonym do usunięcia przechodzi przy zwykłej kompilacji,
 a z `-Xlint:all -Werror` zatrzymuje budowę:
 
 ```bash przepis
@@ -89,10 +89,10 @@ cat > Kwota.java <<'EOF'
 public class Kwota { public static void main(String[] a) { Integer x = new Integer(5); System.out.println(x); } }
 EOF
 javac -d k Kwota.java
-javac -Xlint:all -Werror -d k Kwota.java || echo "bramka: kod $?"
+javac -Xlint:all -Werror -d k Kwota.java || echo "kontrola: kod $?"
 # oczekiwane: warning: [removal] Integer(int) in Integer has been deprecated and marked for removal
 # oczekiwane: error: warnings found and -Werror specified
-# oczekiwane: bramka: kod 1
+# oczekiwane: kontrola: kod 1
 ```
 
 Stare źródło w ISO-8859-2: domyślny UTF-8 odrzuca bajty polskich liter, `-encoding` naprawia
@@ -123,7 +123,7 @@ javac -h naglowki -d klasy Liczby.java
   52 = Java 8).
 - **Brak `-d`** zostawia `.class` w katalogu źródeł, a kolejne `jar -C` zabiera je razem ze
   źródłami.
-- **Kod wyjścia** 0 przy samych ostrzeżeniach — bramka w skrypcie wymaga `-Werror`.
+- **Kod wyjścia** 0 przy samych ostrzeżeniach — kontrola w skrypcie wymaga `-Werror`.
 - Wyniki kompilacji trzymaj w katalogu projektu albo `$TMPDIR`; stare katalogi klas usuwaj `rm -r`
   (kosz), żeby usunięte źródła nie zostawiały klas-sierot.
 

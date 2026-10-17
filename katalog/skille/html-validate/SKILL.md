@@ -15,7 +15,7 @@ metadata:
 
 html-validate parsuje statyczny HTML i sprawdza go regułami z presetów (`recommended`, `standard`,
 `a11y`, `document`, `prettier`) albo z pliku `.htmlvalidate.json`. Działa lokalnie, bez sieci i bez
-przeglądarki, więc mieści się w pre-commit i w każdej bramce CI. Domyślny preset `recommended` łączy
+przeglądarki, więc mieści się w pre-commit i w każdej kontroli w CI. Domyślny preset `recommended` łączy
 poprawność składni, wymagane atrybuty, reguły WCAG i styl zapisu.
 
 ## Kiedy html-validate, a kiedy inny program
@@ -34,7 +34,7 @@ poprawność składni, wymagane atrybuty, reguły WCAG i styl zapisu.
    `html-validate --rule 'wcag/h37:off' zla.html` kończy się kodem 0, bo nie zostaje żadna inna
    reguła. Jednorazowo: `-p recommended --rule 'wcag/h37:off'`; na stałe `.htmlvalidate.json`
    z `extends`.
-2. **Kod 0 bez wyjścia to sukces, kod 1 to zgłoszenia.** W bramce wystarczy kod wyjścia;
+2. **Kod 0 bez wyjścia to sukces, kod 1 to zgłoszenia.** W kontroli wystarczy kod wyjścia;
    `--max-warnings 0` zamienia też ostrzeżenia w porażkę.
 3. **`--fix` naprawia mało.** W 11.16.1 poprawia m.in. `doctype-style`; nie dodaje cudzysłowów
    (`attr-quotes`), nie usuwa wartości atrybutów logicznych, nie uzupełnia `alt` ani `lang`.
@@ -130,7 +130,7 @@ i `lychee` dla odnośników.
 - `references/konfiguracja-i-reguly.md` — czytaj, gdy dobierasz preset i reguły, piszesz
   `.htmlvalidate.json` albo wynik różni się od oczekiwanego.
 - `references/formaty-fix-i-integracja-ci.md` — czytaj, gdy budujesz raport zbiorczy wielu stron,
-  bramkę CI albo planujesz automatyczną naprawę.
+  kontrolę w CI albo planujesz automatyczną naprawę.
 
 ---
 

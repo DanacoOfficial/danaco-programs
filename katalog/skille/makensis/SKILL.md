@@ -71,7 +71,7 @@ makensis -V1 zle.nsi || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 
-Kod wyjścia 1 przy każdym błędzie kompilacji — wystarcza jako bramka w CI.
+Kod wyjścia 1 przy każdym błędzie kompilacji — wystarcza jako kontrola w CI.
 
 ### Wartości z wiersza poleceń i warunki
 

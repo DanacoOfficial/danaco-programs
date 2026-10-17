@@ -1,6 +1,6 @@
 ---
 name: axe
-description: "Audytuje dostępność stron silnikiem axe-core 4.13 z wiersza poleceń (axe-core CLI 4.13.0) w Chrome bez okna przez chromedriver: reguły WCAG 2.0–2.2 A/AA wybierane tagami (wcag2a, wcag2aa, wcag22aa, best-practice) albo listą reguł, kilka adresów naraz, wynik w terminalu albo pełny JSON z naruszeniami, regułami zaliczonymi i niepewnymi, kod 1 z --exit dla CI. Używaj zawsze, gdy zadanie brzmi: sprawdź stronę silnikiem axe, lista naruszeń WCAG z selektorami w JSON, czy szablon przechodzi reguły WCAG 2.2, bramka dostępności w potoku, porównanie z wynikiem axe DevTools — także gdy użytkownik nie wymienia axe."
+description: "Audytuje dostępność stron silnikiem axe-core 4.13 z wiersza poleceń (axe-core CLI 4.13.0) w Chrome bez okna przez chromedriver: reguły WCAG 2.0–2.2 A/AA wybierane tagami (wcag2a, wcag2aa, wcag22aa, best-practice) albo listą reguł, kilka adresów naraz, wynik w terminalu albo pełny JSON z naruszeniami, regułami zaliczonymi i niepewnymi, kod 1 z --exit dla CI. Używaj zawsze, gdy zadanie brzmi: sprawdź stronę silnikiem axe, lista naruszeń WCAG z selektorami w JSON, czy szablon przechodzi reguły WCAG 2.2, kontrola dostępności w potoku, porównanie z wynikiem axe DevTools — także gdy użytkownik nie wymienia axe."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie axe; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -74,7 +74,7 @@ grep -E 'Violation of|issues detected' wynik.txt
 
 Każde naruszenie ma odnośnik do opisu reguły na dequeuniversity.com (po angielsku).
 
-### Bramka CI z --exit
+### Kontrola w CI z --exit
 
 ```bash przepis
 set -- $(sh "$SKILL_DIR/scripts/strony-probne.sh" s)
@@ -136,7 +136,7 @@ python3 -c 'import json; [print(r["url"].rsplit("/",1)[1], len(r["violations"]))
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [scripts/strony-probne.sh](scripts/strony-probne.sh) | gdy potrzebujesz strony z naruszeniami WCAG i strony poprawnej do prób albo do pokazania działania bramki |
+| [scripts/strony-probne.sh](scripts/strony-probne.sh) | gdy potrzebujesz strony z naruszeniami WCAG i strony poprawnej do prób albo do pokazania działania kontroli |
 
 ---
 

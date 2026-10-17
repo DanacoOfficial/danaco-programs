@@ -3856,7 +3856,7 @@
     },
     "danaco-id-0643": {
       "typ": "program",
-      "nazwa": "bramka",
+      "nazwa": "danaco-quality-check",
       "dzial": "kod",
       "stan": "aktywny"
     },
@@ -4072,7 +4072,7 @@
     },
     "danaco-id-0679": {
       "typ": "program",
-      "nazwa": "danaco-bramka-wydania",
+      "nazwa": "danaco-release-check",
       "dzial": "kod",
       "stan": "aktywny"
     },

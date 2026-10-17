@@ -30,7 +30,7 @@ tablicę. Zgłasza tylko to, co umie udowodnić — brak zgłoszeń nie dowodzi 
 Domyślnie włączone analizatory: `pulse` (null, wycieki), `racerd` (wyścigi), `starvation`
 (zakleszczenia), `liveness`. Pełna lista z informacją o C i Javie: `infer help --list-checkers`.
 
-**Kod wyjścia `infer run` jest 0 także przy zgłoszeniach.** Do bramki CI dodaj `--fail-on-issue`
+**Kod wyjścia `infer run` jest 0 także przy zgłoszeniach.** Do kontroli w CI dodaj `--fail-on-issue`
 (kod 2, gdy są zgłoszenia) albo czytaj `report.json`.
 
 ## Przepisy
@@ -48,7 +48,7 @@ tail -3 wynik.txt
 `assets/wpis.c`: `malloc` i `strdup` bez sprawdzenia (`w` i `w->nazwa` mogą być `NULL`) oraz wyciek
 struktury w `policz` — wykryty, choć alokacja jest w innej funkcji.
 
-### Raport JSON i bramka --fail-on-issue
+### Raport JSON i kontrola --fail-on-issue
 
 ```bash przepis
 printf '#include <stdlib.h>\nint f(void) {\n  int *p = malloc(4);\n  return 1;\n}\n' > w.c
@@ -79,7 +79,7 @@ done
 # oczekiwane: introduced ['NULLPTR_DEREFERENCE']
 ```
 
-W CI na PR bramką jest pusty `introduced.json`: stary dług (`preexisting`) nie blokuje pracy, a
+W CI na PR kontrolą jest pusty `introduced.json`: stary dług (`preexisting`) nie blokuje pracy, a
 naprawy widać w `fixed`. Raport „przed” zbuduj z gałęzi głównej.
 
 ### Java: null z Map.get i wyścig danych

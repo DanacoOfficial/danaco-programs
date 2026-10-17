@@ -21,13 +21,13 @@ skryptów trafiających do repozytorium.
 
 ## Kiedy sięgać, a kiedy po inny program
 
-- Skrypt `.sh`, `.bash`, `.bats` przed commitem; ujednolicenie stylu katalogu skryptów; bramka stylu
+- Skrypt `.sh`, `.bash`, `.bats` przed commitem; ujednolicenie stylu katalogu skryptów; kontrola stylu
   w CI i haku.
 - Błędy logiki, cytowanie, `rm` na pustej zmiennej — `shellcheck`. Kolejność: najpierw shellcheck
   (błędy), potem shfmt (styl).
 - `shfmt -p` nie jest walidatorem POSIX (przepuszcza `[[ ]]`) — przenośność sprawdza `shellcheck -s dash`.
 - JS, CSS, JSON, YAML, Markdown — `prettier`; Go — `gofmt`; Python — `ruff format`.
-- `bramka` nie wywołuje shfmt — wpinaj go obok niej w `lefthook` albo `pre-commit`.
+- `danaco-quality-check` nie wywołuje shfmt — wpinaj go obok niej w `lefthook` albo `pre-commit`.
 
 ## Sposób użycia
 

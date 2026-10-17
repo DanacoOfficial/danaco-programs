@@ -3,14 +3,14 @@ skill: xfreerdp3
 danaco-id: danaco-id-0371
 program: xfreerdp3
 plik: references/opcje-sesji.md
-temat: "Opcje pełnej sesji RDP: ekran, klawiatura, dyski, schowek, dźwięk, brama, RemoteApp, zabezpieczenia, certyfikaty"
+temat: "Opcje pełnej sesji RDP: ekran, klawiatura, dyski, schowek, dźwięk, RD Gateway, RemoteApp, zabezpieczenia, certyfikaty"
 ---
 
 # xfreerdp3: opcje sesji
 
 Kiedy czytać ten plik: gdy otwierasz pełną sesję pulpitu (nie samo `+auth-only`) — trzeba dobrać
 rozmiar ekranu, polski układ klawiatury, przekazać pliki, uruchomić pojedynczą aplikację zdalną,
-przejść przez bramę RD Gateway albo zmienić tryb zabezpieczeń. Opcje sprawdzone w pomocy
+przejść przez RD Gateway albo zmienić tryb zabezpieczeń. Opcje sprawdzone w pomocy
 `xfreerdp3 --help` wersji 3.32.1; udanej sesji nie dało się sprawdzić na serwerze bez serwera RDP.
 
 ## Połączenie i konto
@@ -57,10 +57,10 @@ służy `xdotool` na ekranie Xvfb z sesją.
 | `/sound`, `/microphone` | dźwięk i mikrofon (na serwerze bez urządzeń audio bez znaczenia) |
 | `/printer` | drukarki |
 
-## Brama i aplikacja zdalna
+## RD Gateway i aplikacja zdalna
 
-- `/gateway:g:brama.firma.pl,u:jan,d:FIRMA,p:hasło` — połączenie przez RD Gateway (HTTPS 443);
-  hasło bramy też lepiej przekazać przez `/args-from`.
+- `/gateway:g:rdg.firma.pl,u:jan,d:FIRMA,p:hasło` — połączenie przez RD Gateway (HTTPS 443);
+  hasło RD Gateway też lepiej przekazać przez `/args-from`.
 - `/app:program:||kalkulator` (alias RemoteApp) albo `/app:program:C:\Windows\notepad.exe` — jedna
   aplikacja zamiast całego pulpitu; serwer musi mieć publikację RemoteApp.
 

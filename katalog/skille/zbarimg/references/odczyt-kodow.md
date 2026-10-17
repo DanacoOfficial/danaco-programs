@@ -11,7 +11,7 @@ temat: "Odczyt kodów z obrazów zbarimg: opcje raw quiet xml, format wyniku, ko
 ## Kiedy czytać ten plik
 
 Czytaj go, gdy odczytujesz treść kodu QR, EAN, UPC, Code 128 lub Code 39 z pliku obrazu, gdy potrzebujesz wyniku w postaci surowej albo z typem kodu, gdy
-na obrazie jest kilka kodów, gdy kod jest w PDF-ie albo gdy wynik odczytu ma być bramką w skrypcie. Diagnostykę nieudanych odczytów i integracje opisuje
+na obrazie jest kilka kodów, gdy kod jest w PDF-ie albo gdy wynik odczytu ma być kontrolą w skrypcie. Diagnostykę nieudanych odczytów i integracje opisuje
 `references/diagnostyka-i-integracje.md`.
 
 ## Składnia i opcje
@@ -44,7 +44,7 @@ zeskanowanych kodów, co psuje porównanie, więc w skryptach zawsze łącz `--r
 | 4 | na obrazie nie znaleziono żadnego kodu |
 
 Kod 4 nie oznacza awarii programu, tylko brak odczytu: obraz bez kodu, kod uszkodzony, kod odwrócony (jasny na ciemnym) albo symbolika, której program nie czyta.
-Dzięki temu `zbarimg` nadaje się na bramkę: skrypt kończy się błędem, gdy kod nie odczytuje się zgodnie z oczekiwaniem.
+Dzięki temu `zbarimg` nadaje się na kontrolę: skrypt kończy się błędem, gdy kod nie odczytuje się zgodnie z oczekiwaniem.
 
 ## Obsługiwane symboliki
 

@@ -48,8 +48,8 @@ kilka. Duże diffy z deltą rysują się wolniej niż zwykłe.
 customCommands:
   - key: "<c-b>"
     context: "global"
-    command: "bramka"
-    description: "Bramka jakości dla zmian"
+    command: "danaco-quality-check"
+    description: "Kontrola jakości dla zmian"
     output: terminal
   - key: "X"
     context: "files"

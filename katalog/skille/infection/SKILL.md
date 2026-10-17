@@ -1,6 +1,6 @@
 ---
 name: infection
-description: "Testy mutacyjne kodu PHP (Infection 0.35.5 z PHPUnit lub Pest): wprowadza do kodu drobne błędy (granice porównań, stałe, operatory, zwracane wartości), uruchamia na każdym testy i podaje MSI, pokrycie mutacjami i MSI kodu pokrytego oraz listę mutantów, które przeżyły, z diffem; tryb tylko zmienionych linii względem gałęzi (PR), progi --min-msi i --min-covered-msi jako bramka CI, raporty tekstowy, JSON i HTML. Używaj zawsze, gdy pada: czy testy PHP naprawdę łapią błędy, jakość testów projektu Laravel lub Symfony, wysoki coverage a błędy przechodzą, bramka jakości testów PHP w CI — także gdy użytkownik nie wymienia Infection."
+description: "Testy mutacyjne kodu PHP (Infection 0.35.5 z PHPUnit lub Pest): wprowadza do kodu drobne błędy (granice porównań, stałe, operatory, zwracane wartości), uruchamia na każdym testy i podaje MSI, pokrycie mutacjami i MSI kodu pokrytego oraz listę mutantów, które przeżyły, z diffem; tryb tylko zmienionych linii względem gałęzi (PR), progi --min-msi i --min-covered-msi jako kontrola w CI, raporty tekstowy, JSON i HTML. Używaj zawsze, gdy pada: czy testy PHP naprawdę łapią błędy, jakość testów projektu Laravel lub Symfony, wysoki coverage a błędy przechodzą, kontrola jakości testów PHP w CI — także gdy użytkownik nie wymienia Infection."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie infection; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -45,7 +45,7 @@ W raporcie podawaj co najmniej dwie: MSI (z `--with-uncovered`) i Covered Code M
 | `-j, --threads N` | wątki (na wspólnym serwerze 2–4) |
 | `--with-uncovered` | mutuj też kod bez testów — bez tego kod nieprzetestowany znika z wyniku |
 | `-s, --show-mutations=max` | pokaż wszystkie przeżyte mutanty z diffem |
-| `--min-msi N`, `--min-covered-msi N` | progi — bramka CI |
+| `--min-msi N`, `--min-covered-msi N` | progi — kontrola w CI |
 | `--git-diff-lines`, `--git-diff-base=GAŁĄŹ` | tylko dodane i zmienione linie (tryb PR) |
 | `--filter=PLIKI`, `--mutators=LISTA` | zawężenie plików i mutatorów |
 | `--only-covering-test-cases` | tylko testy pokrywające mutowaną linię (wolne zestawy) |
@@ -96,7 +96,7 @@ python3 -c 'import json; s=json.load(open("wyniki/podsumowanie.json"))["stats"];
 Bez `--with-uncovered` metoda `netto()` bez testów w ogóle nie trafia do wyniku i raport wygląda
 lepiej, niż jest.
 
-### Bramka CI z progami
+### Kontrola w CI z progami
 
 ```bash przepis
 # limit: 300
@@ -121,7 +121,7 @@ grep -E 'mutations were generated' wynik.txt
 # oczekiwane: 8 mutations were generated
 ```
 
-Tryb PR mutuje tylko dodane i zmienione linie — szybka bramka na każdą zmianę; pełny przebieg rzadziej.
+Tryb PR mutuje tylko dodane i zmienione linie — szybka kontrola na każdą zmianę; pełny przebieg rzadziej.
 
 ## Pułapki
 

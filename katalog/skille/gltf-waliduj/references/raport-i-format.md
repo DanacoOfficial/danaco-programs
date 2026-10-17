@@ -10,7 +10,7 @@ temat: "Budowa modelu glTF 2.0 i GLB oraz struktura raportu JSON walidatora: wag
 
 ## Kiedy czytać ten plik
 
-Sięgnij po ten plik, gdy musisz zrozumieć, co walidator sprawdza w modelu, albo gdy piszesz skrypt czytający raport zapisany opcją `--json`. Nie zawiera przepisów potoków (są w `potoki-i-bramki.md`) ani katalogu przyczyn błędów (jest w `diagnostyka-bledow.md`). Opis budowy glTF pochodzi ze specyfikacji Khronos glTF 2.0; opis raportu dotyczy walidatora Khronos, na którym działa polecenie `gltf-waliduj` w wersji 2.0.0-dev.3.10.
+Sięgnij po ten plik, gdy musisz zrozumieć, co walidator sprawdza w modelu, albo gdy piszesz skrypt czytający raport zapisany opcją `--json`. Nie zawiera przepisów potoków (są w `potoki-i-kontrole.md`) ani katalogu przyczyn błędów (jest w `diagnostyka-bledow.md`). Opis budowy glTF pochodzi ze specyfikacji Khronos glTF 2.0; opis raportu dotyczy walidatora Khronos, na którym działa polecenie `gltf-waliduj` w wersji 2.0.0-dev.3.10.
 
 ## Spis treści
 
@@ -94,7 +94,7 @@ Raport zapisany opcją `--json raport.json` zawiera obiekty:
 
 Obiekt `issues` ma pola `numErrors`, `numWarnings`, `numInfos`, `numHints`, listę `messages` oraz znacznik `truncated`, który mówi, że lista komunikatów została skrócona (do limitu ustawionego opcją `--max-bledy`). Pojedynczy komunikat ma pola `code`, `message`, `severity` (waga z tabeli wyżej) i `pointer`, czyli wskaźnik JSON do miejsca w dokumencie, na przykład `/accessors/1`. Wskaźnik pozwala od razu znaleźć element, który walidator uznał za wadliwy.
 
-Liczniki w `issues` obejmują wszystkie komunikaty, także te, które nie zmieściły się na liście po skróceniu, więc decyzje bramki opieraj na `numErrors`, a nie na długości listy `messages`.
+Liczniki w `issues` obejmują wszystkie komunikaty, także te, które nie zmieściły się na liście po skróceniu, więc decyzje kontrole opieraj na `numErrors`, a nie na długości listy `messages`.
 
 ## 6. Raport JSON: sekcja info
 

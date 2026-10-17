@@ -86,7 +86,7 @@ pmtiles serve . --interface=127.0.0.1 --port=20810 --public-url="http://127.0.0.
 | `extract wejście wyjście --bbox=...` | wycinek regionu | brak `--force`, nadpisuje bez pytania |
 | `serve katalog` | lokalny serwer kafli | `--public-url` wymagany dla TileJSON |
 
-Pełne opcje i pomiary: `references/podpolecenia-pmtiles.md`. Budowa archiwów, bramka jakości i publikacja:
+Pełne opcje i pomiary: `references/podpolecenia-pmtiles.md`. Budowa archiwów, kontrola jakości i publikacja:
 `references/budowa-i-publikacja-kafelkow.md`.
 
 ## 5. Zasady działania
@@ -320,7 +320,7 @@ pmtiles show mapa.pmtiles > metadane.txt
 pmtiles show mapa.pmtiles --tilejson > tilejson.json 2>/dev/null
 ```
 
-Bramka jakości po budowie:
+Kontrola jakości po budowie:
 
 ```bash
 pmtiles verify mapa.pmtiles && pmtiles show mapa.pmtiles --tilejson 2>/dev/null

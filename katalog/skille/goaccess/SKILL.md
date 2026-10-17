@@ -19,7 +19,7 @@ systemy, roboty, hosty wirtualne, rodzaje treści i wersje TLS. Wynik zapisuje j
 HTML, JSON albo CSV. Asystent diagnostyki używa go do pytań: co działo się na witrynie, ile było błędów,
 kto skanuje serwer i które adresy są wolne.
 
-Najważniejsza wiedza: na serwerach Danaco bramą WWW jest Caddy, który pisze dzienniki dostępu w formacie
+Najważniejsza wiedza: na serwerach Danaco serwerem WWW jest Caddy, który pisze dzienniki dostępu w formacie
 JSON — do nich służy `--log-format=CADDY`. Wbudowany format CADDY w wersji 1.12 obcina ułamki sekund pola
 `duration`, więc czas obsługi wychodzi 0; poprawny czas daje skrypt paczki `scripts/raport-caddy.sh`.
 W sesji agenta zawsze podawaj `-o` (plik albo `json`/`csv` na wyjście) i `--no-progress`: bez `-o`
@@ -78,7 +78,7 @@ Raporty zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest 
 Ścieżki ustala konfiguracja Caddy: `/etc/caddy/Caddyfile` i `/etc/caddy/witryny/*.caddy` (dyrektywa
 `log { output file … }` w bloku witryny). Plik `caddy.log` w `…/logs/caddy/` to dziennik pracy samego
 Caddy (start, certyfikaty, błędy), nie dziennik dostępu. Katalog `/etc/danaco/caddy` na danaco-nexus
-zawiera tylko sekrety bramy, nie dzienniki. Pełna lista i obsługa rotacji:
+zawiera tylko sekrety serwera Caddy, nie dzienniki. Pełna lista i obsługa rotacji:
 `references/dzienniki-caddy.md`.
 
 ## 5. Szybki start

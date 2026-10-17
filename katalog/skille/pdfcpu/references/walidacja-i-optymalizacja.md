@@ -14,14 +14,14 @@ ważnego dokumentu, albo gdy plik jest większy, niż powinien.
 ## 1. Walidacja
 
 ```bash
-pdfcpu validate plik.pdf                    # relaxed (domyślny): twarda bramka
+pdfcpu validate plik.pdf                    # relaxed (domyślny): twarda kontrola
 pdfcpu validate -m strict plik.pdf          # pedantyczna zgodność ze specyfikacją
 pdfcpu validate -q plik.pdf; echo $?        # w skryptach: sam kod
 ```
 
 | Tryb | Kiedy | Uwaga |
 |---|---|---|
-| relaxed | zawsze jako bramka przed wysyłką | zgłasza uszkodzone obiekty, brak głównego słownika, błędny xref |
+| relaxed | zawsze jako kontrola przed wysyłką | zgłasza uszkodzone obiekty, brak głównego słownika, błędny xref |
 | strict | gdy odbiorca wymaga zgodności (archiwum, przetarg) | zgłasza `invalid date` dla dat `D:20261010…Z` z `typst` i `img2pdf`, choć są poprawne w PDF 2.0 |
 
 Komunikat błędu mówi, gdzie jest problem: `read context: root version: missing root dict` oznacza plik, który nie jest PDF

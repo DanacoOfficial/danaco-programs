@@ -78,7 +78,7 @@ wątków. `-g` podmienia cały gimprc użytkownika — dopisz do pliku inne potr
 - **`krita`**: pliki `.kra` konwertuj Kritą (`xvfb-run -a`), dalszą obróbkę rób w GIMP-ie lub magick.
 - **`inkscape`**: grafika wektorowa → PNG, potem warstwy i efekty rastrowe w GIMP-ie.
 - **`gmic`**: filtry, których GEGL nie ma; wynik wczytuje GIMP jako warstwę.
-- `bramka` nie dotyczy (GIMP nie jest narzędziem do kodu). Skrypty `.scm` trzymaj w repozytorium
+- `danaco-quality-check` nie dotyczy (GIMP nie jest narzędziem do kodu). Skrypty `.scm` trzymaj w repozytorium
   projektu i testuj przepisem 3 (`defined?`) po aktualizacji GIMP-a.
 
 ---

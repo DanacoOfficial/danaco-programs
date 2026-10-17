@@ -12,7 +12,7 @@ temat: "Dwie instancje Caddy na serwerze, uruchamianie prób, sprawdzanie konfig
 
 ## Dwa różne Caddy na danaco-nexus
 
-| | Brama produkcyjna | Narzędzie do prób |
+| | Produkcyjny serwer Caddy | Narzędzie do prób |
 |---|---|---|
 | program | `/danaco-nexus/danaco-services/caddy/caddy` (usługa `danaco-caddy`, użytkownik `caddy`) | `caddy` = `/danaco-nexus/danaco-programs/bin/caddy` → `/danaco-nexus/danaco-programs/serwery/caddy/caddy` |
 | wersja | 2.11.4 | 2.11.4 |
@@ -22,8 +22,8 @@ temat: "Dwie instancje Caddy na serwerze, uruchamianie prób, sprawdzanie konfig
 
 Zasady:
 
-- Brama obsługuje witryny Nexusa (`danaco-nexus.pl`, `api.`, `cloud.`, `test.`, poczta); każda domena w osobnym pliku.
-- Zmiany w `/etc/caddy` i przeładowanie bramy to decyzja właściciela. Agent nie edytuje `/etc/caddy` i nie restartuje `danaco-caddy`.
+- Produkcyjny serwer Caddy obsługuje witryny Nexusa (`danaco-nexus.pl`, `api.`, `cloud.`, `test.`, poczta); każda domena w osobnym pliku.
+- Zmiany w `/etc/caddy` i przeładowanie produkcyjnego serwera Caddy to decyzja właściciela. Agent nie edytuje `/etc/caddy` i nie restartuje `danaco-caddy`.
 - Nowa domena wymaga zgody Operatora.
 - Agent przygotowuje treść pliku witryny i dowód, że działa (`fmt`, `validate`, `adapt`, próba na własnej instancji).
 

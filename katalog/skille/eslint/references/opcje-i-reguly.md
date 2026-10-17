@@ -24,7 +24,7 @@ dla projektu, albo reguła „nie działa”, choć jest w konfiguracji.
 | `--fix` / `--fix-dry-run` | poprawki z zapisem / bez zapisu (pole `output` w raporcie JSON) |
 | `--fix-type problem,suggestion,layout,directive` | rodzaje poprawek |
 | `--quiet` | tylko błędy |
-| `--max-warnings N` | kod 1, gdy ostrzeżeń jest więcej niż N; w bramce `0` |
+| `--max-warnings N` | kod 1, gdy ostrzeżeń jest więcej niż N; w kontroli `0` |
 | `-f stylish\|json\|json-with-metadata\|html` | formatery wbudowane; `compact`, `checkstyle`, `junit` wymagają pakietu `eslint-formatter-*` w projekcie |
 | `-o PLIK` | raport do pliku |
 | `--stdin --stdin-filename a.ts` | kod ze stdin; nazwa decyduje o dopasowaniu `files` |

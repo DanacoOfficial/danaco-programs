@@ -73,7 +73,7 @@ w kontekście, a nie importowane na sztywno (nie potrzeba `jest.mock` modułów)
 ## Kod wyjścia jest dowodem
 
 `jest` kończy się kodem 0 przy zielonych testach i 1 przy czerwonych. W skryptach nie filtruj
-wyjścia przez `grep` bez sprawdzenia kodu (`jest > wynik.txt; kod=$?`). Bramka przed oddaniem:
+wyjścia przez `grep` bez sprawdzenia kodu (`jest > wynik.txt; kod=$?`). Kontrola przed oddaniem:
 
 ```bash
 ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/jest

@@ -3,7 +3,7 @@ skill: ksef
 danaco-id: danaco-id-0102
 program: ksef
 plik: references/przeplyw-pracy.md
-temat: "Od danych sprzedaży do UPO: kolejność kroków, bramki przed wysyłką i decyzje na każdym etapie"
+temat: "Od danych sprzedaży do UPO: kolejność kroków, kontrole przed wysyłką i decyzje na każdym etapie"
 ---
 
 # Przepływ pracy: dane, XML, kontrola, wysyłka, UPO

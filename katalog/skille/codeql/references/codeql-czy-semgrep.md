@@ -16,7 +16,7 @@ Projekt próbny `assets/probka`: sklep w Pythonie (Flask), JavaScript (Express),
 z adnotacjami: 15 podatności (`[V:]`: SQL injection, path traversal, XSS, deserializacja) i bezpieczne sobowtóry (`[S:]`).
 Czas na obciążonym serwerze (średnia obciążenia ok. 30), 4 wątki, `nice`.
 
-| | CodeQL `security-extended` | semgrep (zestawy dobrane przez `bramka-sast.sh`, bez strojenia) |
+| | CodeQL `security-extended` | semgrep (zestawy dobrane przez `kontrola-sast.sh`, bez strojenia) |
 |---|---|---|
 | czas: budowa baz 4 języków | 4–14 s na język, razem ok. 20 s | brak budowy |
 | czas: analiza | 10–25 s na język, razem ok. 70 s | 21 s w jednym przebiegu, 199 s w drugim (obciążenie) |

@@ -41,7 +41,7 @@ go wymuszają. Działa lokalnie, poniżej sekundy.
 ## Zasady pracy
 
 1. **Kod wyjścia nie mówi o progu.** „Cel: NIE SPEŁNIA” kończy się kodem 0; kod 1 jest tylko
-   przy tekście bez zdań. W bramce jakości czytaj `cel.spelnia` z `--json`.
+   przy tekście bez zdań. W kontroli jakości czytaj `cel.spelnia` z `--json`.
 2. **Patrz na obie składowe FOG-PL.** Tekst może mieć krótkie zdania (13 słów) i być bardzo trudny
    przez długie słowa (34% słów 4+ sylabowych) — wtedy skracanie zdań nic nie da.
 3. **Nagłówki i punkty list liczą się jako zdania** i zaniżają średnią długość zdania. Mierz
@@ -85,13 +85,13 @@ czytelnosc t.txt --zdania | grep '^  \['
 # oczekiwane: trudne: Oferujemy, kompleksowe, rozwiązania, optymalizacji, podatkowej
 ```
 
-Bramka jakości: kod 1, gdy tekst nie spełnia celu (program sam tego nie robi):
+Kontrola jakości: kod 1, gdy tekst nie spełnia celu (program sam tego nie robi):
 
 ```bash przepis
 printf 'W związku z koniecznością przeprowadzenia optymalizacji infrastrukturalnej uprzejmie informujemy o czasowym zawieszeniu funkcjonowania.\n' > t.txt
 czytelnosc t.txt --cel b2c --json > wynik.json
-if python3 -c "import json, sys; w = json.load(open('wynik.json')); print('FOG-PL', w['fog_pl']); sys.exit(0 if w['cel']['spelnia'] else 1)"; then echo "bramka: przechodzi"; else echo "bramka: odrzucony"; fi
-# oczekiwane: bramka: odrzucony
+if python3 -c "import json, sys; w = json.load(open('wynik.json')); print('FOG-PL', w['fog_pl']); sys.exit(0 if w['cel']['spelnia'] else 1)"; then echo "kontrola: przechodzi"; else echo "kontrola: odrzucony"; fi
+# oczekiwane: kontrola: odrzucony
 ```
 
 Tekst angielski — język wykryty automatycznie:

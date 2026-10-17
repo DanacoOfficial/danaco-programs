@@ -43,7 +43,7 @@ które już działają: stan, restarty, OOM, dzienniki, dysk. Ta część jest w
 4. Zmierz „po”; porównaj z progami `references/kryteria-jakosci.md`; popraw to, co ich nie spełnia.
 5. `scripts/kontrola-obrazu.sh Dockerfile OBRAZ`: hadolint, trivy config, użytkownik, zdrowie, HIGH i CRITICAL z poprawką.
 6. Stos: `assets/compose-wzorzec.yaml`, `docker compose -p k4-proba up -d --wait`, dowód zdrowia i odpowiedzi usługi, `down -v`.
-7. Raport: tabela przed/po, wynik bramki, co niesprawdzone, lista usuniętych obiektów próby.
+7. Raport: tabela przed/po, wynik kontroli, co niesprawdzone, lista usuniętych obiektów próby.
 
 ## A3. Pięć decyzji, które zmieniają wynik
 
@@ -81,7 +81,7 @@ OBRAZ_USLUGI=k4-po docker compose -f $SKILL_DIR/assets/compose-wzorzec.yaml conf
 bash $SKILL_DIR/scripts/kontrola-obrazu.sh $SKILL_DIR/assets/przyklad-go/Dockerfile
 # oczekiwane: hadolint: czysto
 # oczekiwane: trivy config HIGH/CRITICAL: 0
-# oczekiwane: bramka obrazu: uwag 0
+# oczekiwane: kontrola obrazu: uwag 0
 ```
 
 ```bash przepis-bez-uruchomienia
@@ -112,9 +112,9 @@ OBRAZ_USLUGI=k4-po docker compose -p k4-proba -f $SKILL_DIR/assets/compose-wzorz
 | [references/budowa-i-pamiec.md](references/budowa-i-pamiec.md) | gdy budowa jest wolna albo `--mount` zgłasza błąd; buildah z pamięcią kompilatora |
 | [references/kryteria-jakosci.md](references/kryteria-jakosci.md) | przed oddaniem: progi liczbowe i lista kontrolna |
 | [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | po napisaniu pliku: 13 wzorców złych zapisów i kolejność diagnozy stosu |
-| [references/integracje.md](references/integracje.md) | gdy zlecenie dotyka kontroli, skanu, proxy, wdrożenia na maszyny (hadolint, trivy, bramka, caddy, ansible-playbook) |
+| [references/integracje.md](references/integracje.md) | gdy zlecenie dotyka kontroli, skanu, proxy, wdrożenia na maszyny (hadolint, trivy, danaco-quality-check, caddy, ansible-playbook) |
 | [scripts/pomiar-obrazu.sh](scripts/pomiar-obrazu.sh) | gdy potrzebny wiersz przed/po: rozmiar, czas budowy, podatności |
-| [scripts/kontrola-obrazu.sh](scripts/kontrola-obrazu.sh) | jako bramka przed oddaniem obrazu |
+| [scripts/kontrola-obrazu.sh](scripts/kontrola-obrazu.sh) | jako kontrola przed oddaniem obrazu |
 | [assets/przyklad-go/Dockerfile](assets/przyklad-go/Dockerfile), [Dockerfile.przed](assets/przyklad-go/Dockerfile.przed) | wzorzec wieloetapowy i punkt odniesienia „przed” do pomiarów |
 | [assets/przyklad-go/Dockerfile.cache-buildah](assets/przyklad-go/Dockerfile.cache-buildah) | gdy potrzebna pamięć kompilatora (buildah, nie docker build) |
 | [assets/przyklad-go/.dockerignore](assets/przyklad-go/.dockerignore) | przy każdym nowym Dockerfile: co wykluczyć z kontekstu |

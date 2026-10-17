@@ -3,7 +3,7 @@ skill: repomix
 danaco-id: danaco-id-0847
 program: repomix
 plik: references/style-json-i-wzorce.md
-temat: "Styl json do skryptów, bramka --token-budget, podział dużego repozytorium, redukcja treści, tryb MCP"
+temat: "Styl json do skryptów, kontrola --token-budget, podział dużego repozytorium, redukcja treści, tryb MCP"
 ---
 
 # repomix — styl JSON, budżet tokenów, duże repozytoria
@@ -34,7 +34,7 @@ Zapytanie `jq '.files[].path'` zwraca błąd — `.files` jest kluczowany ście�
 Jeśli potrzebny jest XML przechodzący przez parser, `--parsable-style` dodaje ucieczki znaków
 specjalnych w treści.
 
-## `--token-budget` — twarda bramka
+## `--token-budget` — twarda kontrola
 
 ```bash
 repomix --quiet --token-budget 50000 -o "$TMPDIR/wynik.xml" projekt || echo "za duże: kod $?"

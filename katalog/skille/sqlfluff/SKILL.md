@@ -1,6 +1,6 @@
 ---
 name: sqlfluff
-description: "Sprawdza i automatycznie formatuje kod SQL w 28 dialektach (SQLFluff 4.3.0): postgres, sqlite, mysql, mariadb, tsql, bigquery, snowflake, duckdb, clickhouse i inne; sqlfluff lint z kodami reguł (LT01, LT09, CP01) i pozycjami, sqlfluff fix i format nadpisujące pliki, raport --format json, wybór i wykluczanie reguł, konfiguracja .sqlfluff, wyciszenie -- noqa, szablony Jinja i dbt. Używaj zawsze, gdy trzeba sprawdzić albo sformatować zapytania, widoki i migracje SQL, ujednolicić styl SQL w repozytorium, wpiąć regułę stylu SQL w bramkę CI albo gdy pojawia się błąd „No dialect was specified” lub „Found unparsable section”, także gdy użytkownik nie wymienia sqlfluff. Ryzyko blokad w migracjach PostgreSQL ocenia squawk."
+description: "Sprawdza i automatycznie formatuje kod SQL w 28 dialektach (SQLFluff 4.3.0): postgres, sqlite, mysql, mariadb, tsql, bigquery, snowflake, duckdb, clickhouse i inne; sqlfluff lint z kodami reguł (LT01, LT09, CP01) i pozycjami, sqlfluff fix i format nadpisujące pliki, raport --format json, wybór i wykluczanie reguł, konfiguracja .sqlfluff, wyciszenie -- noqa, szablony Jinja i dbt. Używaj zawsze, gdy trzeba sprawdzić albo sformatować zapytania, widoki i migracje SQL, ujednolicić styl SQL w repozytorium, wpiąć regułę stylu SQL w kontrolę w CI albo gdy pojawia się błąd „No dialect was specified” lub „Found unparsable section”, także gdy użytkownik nie wymienia sqlfluff. Ryzyko blokad w migracjach PostgreSQL ocenia squawk."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -44,7 +44,7 @@ nie działa — podawaj `--dialect` albo trzymaj go w `.sqlfluff` projektu.
 3. `fix` i `format` nadpisują pliki w miejscu — uruchamiaj na czystym drzewie gita i przejrzyj diff.
    `format` zmienia tylko układ, `fix` także treść według reguł (np. wielkość liter).
 4. Plik z błędem parsowania (`PRS`) nie zostanie poprawiony — najpierw dialekt albo składnia.
-5. Bramka CI: `sqlfluff lint --format json` albo `github-annotation`; wyłączenia reguł zapisuj
+5. Kontrola w CI: `sqlfluff lint --format json` albo `github-annotation`; wyłączenia reguł zapisuj
    w `.sqlfluff` (`exclude_rules`), pojedyncze wiersze wyciszaj `-- noqa: KOD`.
 
 ## Przepisy

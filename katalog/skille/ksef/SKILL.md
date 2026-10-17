@@ -46,7 +46,7 @@ naprawa odrzuceń.
    `-odwrotne-obciazenie`, `korekta`). Kwoty jako napisy.
 3. **Kontekst:** `python3 $SKILL_DIR/scripts/kontekst-faktury.py dane.json` (status nabywcy, kurs).
 4. **XML:** `python3 $SKILL_DIR/scripts/buduj-fa3.py dane.json -o faktura.xml --raport-vat`.
-5. **Bramki:** `python3 $SKILL_DIR/scripts/audyt-fa3.py faktura.xml` i `ksef-narzedzia waliduj faktura.xml`: oba muszą być czyste.
+5. **Kontrole:** `python3 $SKILL_DIR/scripts/audyt-fa3.py faktura.xml` i `ksef-narzedzia waliduj faktura.xml`: oba muszą być czyste.
 6. **Wysyłka:** `ksef send online --invoice faktura.xml --wait-status --wait-upo --save-upo upo.xml`.
 7. **Zapis i raport:** numer KSeF, status, UPO, środowisko; przy odrzuceniu kod i `hint` (`references/kody-odrzucenia.md`).
 
@@ -251,7 +251,7 @@ podane, a dla korekty sprawdzona faktura pierwotna. Pełna lista kontrolna: `ref
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | od zlecenia do UPO: kolejność kroków, bramki i co zapisać w raporcie |
+| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | od zlecenia do UPO: kolejność kroków, kontrole i co zapisać w raporcie |
 | [references/kwoty-i-zaokraglenia.md](references/kwoty-i-zaokraglenia.md) | faktura z kilkoma wierszami, ceny brutto, waluta; błędy E03 do E07 |
 | [references/kody-odrzucenia.md](references/kody-odrzucenia.md) | `send` zwrócił `ok: false` (410, 440, 450 i błędy klienta), oraz co KSeF przyjmie mimo błędu |
 | [references/korekty.md](references/korekty.md) | trzeba poprawić przyjętą fakturę |

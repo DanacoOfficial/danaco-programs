@@ -8,7 +8,7 @@ temat: "Własne reguły: wzorce, taint, autopoprawki, testy --test"
 
 # Pisanie własnych reguł – wzorce, taint, testy, autopoprawki
 
-Kiedy czytać ten plik: gdy piszesz albo poprawiasz własną regułę semgrep (konwencja projektu, regresja jako reguła, przepływ danych od źródła do ujścia) i chcesz ją przetestować przed dołączeniem do bramki.
+Kiedy czytać ten plik: gdy piszesz albo poprawiasz własną regułę semgrep (konwencja projektu, regresja jako reguła, przepływ danych od źródła do ujścia) i chcesz ją przetestować przed dołączeniem do kontroli.
 
 Wszystkie konstrukcje sprawdzone 02.10.2026 i 10.10.2026 (semgrep 1.177.0) w `assets/reguly-danaco/` (`python.yaml`, `javascript.yaml`)
 (`semgrep scan --test assets/reguly-danaco/` → „10/10 All tests passed”, „1/1 All fix tests passed”).
@@ -125,11 +125,11 @@ Zapis dopiero po obejrzeniu różnicy: `--autofix`.
 ## 5. Dobre reguły – kryteria
 
 - **Komunikat naprawczy**: co jest źle, dlaczego, jak poprawić (przykład kodu), po polsku dla zespołu.
-- **Precyzja > czułość** w bramce blokującej (ERROR): fałszywe alarmy uczą wyciszać. Reguły „audytowe”
+- **Precyzja > czułość** w kontroli blokującej (ERROR): fałszywe alarmy uczą wyciszać. Reguły „audytowe”
   (szerokie) jako WARNING/INFO.
 - `metadata.cwe`, `category`, `owasp` – raporty i SARIF grupują po nich.
 - Identyfikator z prefiksem organizacji (`danaco-…`) – łatwe filtrowanie i `nosemgrep`.
-- Testy `ruleid`/`ok` + `fixed` dla autopoprawek; reguła bez testu nie trafia do bramki.
+- Testy `ruleid`/`ok` + `fixed` dla autopoprawek; reguła bez testu nie trafia do kontroli.
 
 ## 6. Szybka pętla pisania
 

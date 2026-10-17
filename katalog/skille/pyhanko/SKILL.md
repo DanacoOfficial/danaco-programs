@@ -63,7 +63,7 @@ pyhanko sign validate --executive-summary --trust cert.pem --trust-replace zmien
 ```
 
 `--executive-summary` daje wiersz `pole:odcisk SHA-256:VALID|INVALID`, a kod wyjścia 1 przy
-nieważnym podpisie — gotowa bramka w skrypcie.
+nieważnym podpisie — gotowa kontrola w skrypcie.
 
 ### Drugi podpis w nowym polu, zajęte pole odrzucone
 

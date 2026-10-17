@@ -16,7 +16,7 @@ temat: "Od zlecenia do sprawdzonego wdrożenia: kolejność kroków, decyzje na 
 2. **Wybierz narzędzie.** Jedna czynność na wielu hostach: `ansible` (ad hoc). Maszyny, DNS, sieć w chmurze: `tofu`. Aplikacja w kontenerze: playbook tylko kładzie pliki i wywołuje `docker compose` (patrz `integracje.md`), nie powtarza wiedzy z paczki `docker`. Reszta: ten program.
 3. **Zbuduj cel próbny.** Katalog w `$TMPDIR/k4-<zadanie>/` z `ansible.cfg`, inwentarzem `localhost ansible_connection=local` i zmienną `korzen`, która zastępuje `/` (pliki lądują w `$korzen/etc/...`). Playbook nie wie, że to próba: różni się tylko wartość `korzen` w `group_vars`. Wzór: `assets/projekt/`.
 4. **Szkielet z roli.** Zadania w roli (`roles/<nazwa>/tasks`), stałe wartości w `defaults`, szablony w `templates`, handlery w `handlers`. Play w `site.yml` zawiera tylko listę ról i tagi. Powód: rola jest jednostką, którą testujesz, wersjonujesz i ponownie używasz; play z 40 zadaniami nie jest.
-5. **Bramki w tej kolejności**, każda zatrzymuje pracę przy błędzie:
+5. **Kontrole w tej kolejności**, każda zatrzymuje pracę przy błędzie:
    1. `--syntax-check` (YAML i Jinja, bez połączeń),
    2. `scripts/lint.sh` — `ansible-lint` w profilu `production` (0 naruszeń),
    3. `--check --diff` i przegląd różnic: czy zmienia się dokładnie to, co zamierzono,

@@ -62,10 +62,10 @@ git diff --name-only --diff-filter=AM origin/main -- '*.py' | xargs -r radon mi 
 
 | Zakres | `cc` | `mi` |
 |---|---|---|
-| moduł `bramka` (2717 wierszy) | 0,06 s | — |
+| moduł `danaco-quality-check` (2717 wierszy) | 0,06 s | — |
 | biblioteka standardowa (1037 plików) | 2,2–3,3 s | 1 min 54 s |
 
-## Wzór opisu wyniku w audycie (moduł `bramka`)
+## Wzór opisu wyniku w audycie (moduł `danaco-quality-check`)
 
 | Obserwacja | Liczba z radon | Znaczenie |
 |---|---|---|

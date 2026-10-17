@@ -1,6 +1,6 @@
 ---
 name: diff-cover
-description: "Liczy pokrycie testami tylko wierszy zmienionych względem gałęzi bazowej (diff-cover 10.6.0): łączy git diff z raportem pokrycia Cobertura XML, lcov albo JaCoCo z dowolnego języka, wypisuje pliki z brakującymi wierszami, raport HTML, JSON i Markdown do komentarza w PR, próg --fail-under jako bramka CI. Używaj zawsze, gdy pytanie brzmi: czy nowy kod w PR ma testy, próg pokrycia zmian zamiast całego projektu, które dodane wiersze nie są testowane, raport pokrycia diffu dla przeglądu, także gdy użytkownik nie wymienia diff-cover."
+description: "Liczy pokrycie testami tylko wierszy zmienionych względem gałęzi bazowej (diff-cover 10.6.0): łączy git diff z raportem pokrycia Cobertura XML, lcov albo JaCoCo z dowolnego języka, wypisuje pliki z brakującymi wierszami, raport HTML, JSON i Markdown do komentarza w PR, próg --fail-under jako kontrola w CI. Używaj zawsze, gdy pytanie brzmi: czy nowy kod w PR ma testy, próg pokrycia zmian zamiast całego projektu, które dodane wiersze nie są testowane, raport pokrycia diffu dla przeglądu, także gdy użytkownik nie wymienia diff-cover."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie diff-cover; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -60,7 +60,7 @@ diff-cover coverage.xml --compare-branch=main
 
 Wiersz z `def mnoz` liczy się jako pokryty (wykonuje się przy imporcie), ciało — nie.
 
-### Bramka CI
+### Kontrola w CI
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/repo-probne.sh" repo > /dev/null && cd repo

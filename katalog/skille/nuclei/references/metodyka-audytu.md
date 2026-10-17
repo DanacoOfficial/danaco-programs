@@ -92,8 +92,8 @@ trafić do dokumentu, który ktoś prześle dalej.
 
 ## Integracja z potokiem wdrożeniowym
 
-Własny zestaw szablonów można uruchamiać na środowisku staging przed wypchnięciem na produkcję jako bramkę
-jakości. Ponieważ kod wyjścia nie koduje liczby trafień, bramka musi czytać wynik `-jsonl` i sama podjąć
+Własny zestaw szablonów można uruchamiać na środowisku staging przed wypchnięciem na produkcję jako kontrolę
+jakości. Ponieważ kod wyjścia nie koduje liczby trafień, kontrola musi czytać wynik `-jsonl` i sama podjąć
 decyzję, na przykład zatrzymać wdrożenie przy dowolnym trafieniu o wadze `high` lub `critical`.
 
 ---

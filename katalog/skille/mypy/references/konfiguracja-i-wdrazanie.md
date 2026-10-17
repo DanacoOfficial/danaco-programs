@@ -54,7 +54,7 @@ ignore_missing_imports = true
 
 ## Wprowadzanie ścisłości do istniejącego kodu (pomiar z 01.10.2026)
 
-Kopia modułu `bramka` (13 plików, 2797 wierszy):
+Kopia modułu `danaco-quality-check` (13 plików, 2797 wierszy):
 
 | Przebieg | Czas | Błędy |
 |---|---|---|

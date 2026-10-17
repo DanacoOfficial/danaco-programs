@@ -66,7 +66,7 @@ w raporcie wdrożenie nie jest sprawdzone.
 ## 7. Sprzątanie i raport
 
 Usuń wszystko, co sam założyłeś w demonie: kontenery, sieci i woluminy projektu próbnego (`down -v`), obrazy z prefiksem
-próby. Raport: tabela przed/po z `pomiar-obrazu.sh`, wynik bramki, stan zdrowia stosu, lista rzeczy niesprawdzonych.
+próby. Raport: tabela przed/po z `pomiar-obrazu.sh`, wynik kontroli, stan zdrowia stosu, lista rzeczy niesprawdzonych.
 Zmiany na produkcyjnych stosach (`up`, `down`, `restart`, `prune`) bez polecenia Właściciela opisujesz jako zalecenie.
 
 ## Decyzje na rozwidleniach

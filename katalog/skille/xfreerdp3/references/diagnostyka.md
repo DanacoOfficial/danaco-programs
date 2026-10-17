@@ -41,7 +41,7 @@ Odczytuj wtedy wiersze `ERRCONNECT_…` i `freerdp_…` z dziennika (`/log-level
 ## Tunel do serwera w sieci klienta
 
 ```bash
-ssh -N -L 13389:serwer-rdp.lan:3389 brama-klienta & TUNEL=$!
+ssh -N -L 13389:serwer-rdp.lan:3389 posrednik-klienta & TUNEL=$!
 RDP_HASLO_PLIK=haslo.txt bash "$SKILL_DIR/scripts/rdp-logowanie.sh" 127.0.0.1:13389 jan FIRMA
 kill "$TUNEL"
 ```

@@ -3,7 +3,7 @@ skill: pmtiles
 danaco-id: danaco-id-0190
 program: pmtiles
 plik: references/budowa-i-publikacja-kafelkow.md
-temat: "Skąd archiwum PMTiles: tippecanoe, planetiler, MBTiles; bramka jakości, atrybucja, zawartość kafli, publikacja"
+temat: "Skąd archiwum PMTiles: tippecanoe, planetiler, MBTiles; kontrola jakości, atrybucja, zawartość kafli, publikacja"
 ---
 
 # Budowa, kontrola i publikacja archiwów kafelków
@@ -33,7 +33,7 @@ zbiorów PMTiles jest zwykle korzystniejszy rozmiarowo i wygodny do hostowania s
 MBTiles ma sens, gdy docelowe narzędzie (starszy serwer kafelków) nie obsługuje PMTiles. Wtedy `pmtiles
 convert` zamienia zapis w jedną stronę: MBTiles na PMTiles.
 
-## Bramka jakości po budowie
+## Kontrola jakości po budowie
 
 1. `pmtiles verify archiwum.pmtiles` musi zakończyć się kodem 0.
 2. `pmtiles show archiwum.pmtiles` sprawdź: `tile type`, `min zoom`, `max zoom`, `bounds`.

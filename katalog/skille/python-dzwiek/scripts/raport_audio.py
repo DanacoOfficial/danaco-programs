@@ -44,7 +44,7 @@ def raport(sciezka):
                 st.append(v)
     st = np.array(st)
     if len(st) > 2:
-        st = st[st > (lufs - 20)]  # bramka względna -20 LU
+        st = st[st > (lufs - 20)]  # kontrola względna -20 LU
         lra = float(np.percentile(st, 95) - np.percentile(st, 10)) if len(st) > 2 else None
     else:
         lra = None

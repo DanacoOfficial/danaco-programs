@@ -146,7 +146,7 @@ magick identify -format 'paleta: %[type]\n' paleta/ui.png
 # oczekiwane: paleta: Palette
 ```
 
-### 5. Bramka w skrypcie: błędy z raportu JSON
+### 5. Kontrola w skrypcie: błędy z raportu JSON
 
 ```bash przepis
 set -eo pipefail

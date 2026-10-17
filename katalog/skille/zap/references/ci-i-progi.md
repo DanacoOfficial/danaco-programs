@@ -3,7 +3,7 @@ skill: zap
 danaco-id: danaco-id-0091
 program: zap
 plik: references/ci-i-progi.md
-temat: "Bramka w CI: exitStatus, progi, SARIF, plan nocny, wyciszenia z terminem"
+temat: "Kontrola w CI: exitStatus, progi, SARIF, plan nocny, wyciszenia z terminem"
 ---
 
 # Progi i kod wyjścia do CI
@@ -33,12 +33,12 @@ z listą) albo po tym, czy powstał raport.
 | nocny aktywny na środowisku testowym | High | Medium | raport trafia do zgłoszeń, nie zatrzymuje wszystkich |
 
 Zacznij od progu, który dziś przechodzi, i go **zaostrzaj** — próg, który od pierwszego dnia czerwieni potok,
-kończy wyłączeniem bramki. Zasada „nie pogarszaj”: porównanie z raportem poprzedniego skanu
+kończy wyłączeniem kontroli. Zasada „nie pogarszaj”: porównanie z raportem poprzedniego skanu
 (`scripts/alerty.py --porownaj`) i porażka tylko przy nowych alertach.
 
-## Pokrycie jako część bramki
+## Pokrycie jako część kontroli
 
-Bramka zielona przy skanie, który nie dotarł do aplikacji, jest gorsza niż czerwona. Do planu dopisz test statystyki
+Kontrola zielona przy skanie, który nie dotarł do aplikacji, jest gorsza niż czerwona. Do planu dopisz test statystyki
 pająka (`automation.spider.urls.added >= N`, `onFail: error`) i, dla logowania, `requestor` ze statusem 200 na stronie
 chronionej. Dla API: liczba operacji z opisu = liczba zaimportowanych adresów.
 
@@ -56,14 +56,14 @@ wyciszeń co kwartał: lista, która tylko rośnie, to lista zaakceptowanych luk
 ## Przykład potoku (skrypt)
 
 ```bash
-"$SKILL_DIR/scripts/bramka-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "$ADRES_TESTOWY" wyniki
+"$SKILL_DIR/scripts/kontrola-zap.sh" "$SKILL_DIR/assets/plan-pasywny.yaml" "$ADRES_TESTOWY" wyniki
 KOD=$?
 [ $KOD -eq 0 ] || python3 "$SKILL_DIR/scripts/alerty.py" wyniki/zap-raport.json --min-ryzyko 2 --szczegoly
 exit $KOD
 ```
 
-`bramka-zap.sh` odmawia celu spoza `127.0.0.1`, dopóki nie ustawisz `ZAP_CEL_UZGODNIONY=tak` — to świadomy krok, nie domyślność.
-Szerszą bramkę jakości zmiany (testy, lint, typy) prowadzi program `bramka`; ZAP jest jednym z jej wejść dla zmian w aplikacji.
+`kontrola-zap.sh` odmawia celu spoza `127.0.0.1`, dopóki nie ustawisz `ZAP_CEL_UZGODNIONY=tak` — to świadomy krok, nie domyślność.
+Szerszą kontrolę jakości zmiany (testy, lint, typy) prowadzi program `danaco-quality-check`; ZAP jest jednym z jej wejść dla zmian w aplikacji.
 
 ---
 

@@ -85,8 +85,8 @@ baseline w repozytorium pełny przebieg i tak pokazuje tylko nowe zgłoszenia �
 
 - `ruff check --fix` przed basedpyright: usuwa nieużywane importy i unowocześnia składnię
   (`--select UP` usuwa zgłoszenia `reportDeprecated`).
-- `bramka` nie uruchamia basedpyright (uruchamia testy, `ruff` i opcjonalnie `mypy`); projekt, który
-  wybrał basedpyright, ma go w haku i CI, a `mypy` w bramce zostaje wyłączone.
+- `danaco-quality-check` nie uruchamia basedpyright (uruchamia testy, `ruff` i opcjonalnie `mypy`); projekt, który
+  wybrał basedpyright, ma go w haku i CI, a `mypy` w kontroli zostaje wyłączone.
 - Edytor albo agent LSP: `basedpyright-langserver --stdio` czyta tę samą konfigurację.
 
 ---

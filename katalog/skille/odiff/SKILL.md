@@ -1,6 +1,6 @@
 ---
 name: odiff
-description: "Porównuje dwa obrazy piksel po pikselu (odiff 4.5.0, SIMD, AVX-512), zapisuje obraz różnic, maskę albo nakładkę i kończy się kodem wyjścia 0, 21 lub 22 gotowym do bramki CI; ignoruje wskazane regiony i antyaliasing, ma tryb serwera JSON do wielu porównań. Używaj zawsze, gdy pada „regresja wizualna”, „porównaj dwa zrzuty ekranu”, „czy wygląd się zmienił po wdrożeniu”, „obraz różnic”, „czy te obrazy są identyczne”, także gdy użytkownik nie wymienia odiff. Ocena percepcyjna to dssim, całe katalogi zrzutów z raportem HTML to reg-cli, zrzuty stron w wielu szerokościach to backstop."
+description: "Porównuje dwa obrazy piksel po pikselu (odiff 4.5.0, SIMD, AVX-512), zapisuje obraz różnic, maskę albo nakładkę i kończy się kodem wyjścia 0, 21 lub 22 gotowym do kontroli w CI; ignoruje wskazane regiony i antyaliasing, ma tryb serwera JSON do wielu porównań. Używaj zawsze, gdy pada „regresja wizualna”, „porównaj dwa zrzuty ekranu”, „czy wygląd się zmienił po wdrożeniu”, „obraz różnic”, „czy te obrazy są identyczne”, także gdy użytkownik nie wymienia odiff. Ocena percepcyjna to dssim, całe katalogi zrzutów z raportem HTML to reg-cli, zrzuty stron w wielu szerokościach to backstop."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -14,7 +14,7 @@ metadata:
 # odiff
 
 Najszybsza na serwerze odpowiedź na pytanie „czy obraz B różni się od wzorca A i gdzie”. Wynik
-jest binarny (kod wyjścia), więc odiff nadaje się do bramek w skryptach i CI; nie ocenia, czy
+jest binarny (kod wyjścia), więc odiff nadaje się do kontroli w skryptach i CI; nie ocenia, czy
 różnica jest widoczna dla człowieka.
 
 ## Na tym serwerze
@@ -33,7 +33,7 @@ szerokościach — `backstop`; samo wykonanie zrzutu — `playwright` albo `shot
 
 ## Przepisy
 
-### Bramka: identyczne, różne, obraz różnic
+### Kontrola: identyczne, różne, obraz różnic
 
 ```bash przepis
 magick -size 200x100 xc:white -fill '#1f4e78' -draw 'rectangle 20,20 80,60' wzorzec.png
@@ -78,7 +78,7 @@ odiff a.png c.png r2.png || echo "kod=$?"
 # oczekiwane: kod=22
 ```
 
-Bez `--fail-on-layout` inny rozmiar to zwykła różnica pikseli (tu 62,51%, kod 22). W bramce CI
+Bez `--fail-on-layout` inny rozmiar to zwykła różnica pikseli (tu 62,51%, kod 22). W kontroli w CI
 dawaj tę opcję zawsze, żeby „zmienił się układ” dało się odróżnić od „zmieniła się treść”.
 
 ### Regiony dynamiczne, maska i nakładka

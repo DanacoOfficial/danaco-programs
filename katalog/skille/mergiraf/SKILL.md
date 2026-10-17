@@ -135,7 +135,7 @@ mergiraf languages | grep -c .
 - `git` — `merge`, `rebase`, `range-diff`, reflog przy odwrocie.
 - `difft` — przegląd scalonego pliku względem obu stron (`difft plik.orig plik`).
 - `lazygit` — rozwiązywanie konfliktów przez człowieka w terminalu.
-- `bramka` — szybkie testy zmienionych plików po scaleniu.
+- `danaco-quality-check` — szybkie testy zmienionych plików po scaleniu.
 
 ## Pliki paczki
 

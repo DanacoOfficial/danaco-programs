@@ -3,21 +3,21 @@ skill: sonarqube
 danaco-id: danaco-id-0884
 program: sonarqube
 plik: references/api-i-metryki.md
-temat: "SonarQube: API REST, metryki, bramki jakości, import pokrycia, konfiguracja instancji i granice edycji Community"
+temat: "SonarQube: API REST, metryki, kontrole jakości, import pokrycia, konfiguracja instancji i granice edycji Community"
 ---
 
 # API, metryki i konfiguracja SonarQube
 
 ## Kiedy czytać ten plik
 
-Czytaj go, gdy odczytujesz wyniki analizy przez API, interpretujesz bramkę jakości, importujesz pokrycie testami albo ustawiasz instancję na dłużej niż jedną analizę.
+Czytaj go, gdy odczytujesz wyniki analizy przez API, interpretujesz kontrolę jakości, importujesz pokrycie testami albo ustawiasz instancję na dłużej niż jedną analizę.
 
 ## Spis treści
 
 1. Uwierzytelnianie
 2. Najważniejsze punkty API
 3. Metryki i klasyfikacja zgłoszeń
-4. Bramka jakości
+4. Kontrola jakości
 5. Pokrycie testami
 6. Konfiguracja instancji
 7. Granice edycji Community
@@ -35,7 +35,7 @@ Czytaj go, gdy odczytujesz wyniki analizy przez API, interpretujesz bramkę jako
 |---|---|
 | `GET /api/system/status` | stan instancji (`"status":"UP"` po starcie) |
 | `GET /api/measures/component?component=KLUCZ&metricKeys=ncloc,bugs,vulnerabilities,code_smells` | metryki projektu |
-| `GET /api/qualitygates/project_status?projectKey=KLUCZ` | status bramki i warunki z wartościami |
+| `GET /api/qualitygates/project_status?projectKey=KLUCZ` | status kontroli i warunki z wartościami |
 | `GET /api/issues/search?componentKeys=KLUCZ&ps=100` | lista zgłoszeń z plikiem, wierszem i regułą; filtr `inNewCodePeriod=true` |
 | `GET /api/hotspots/search?project=KLUCZ` | punkty wymagające przeglądu bezpieczeństwa |
 | `GET /api/ce/activity?component=KLUCZ` | zadania przetwarzania raportu po stronie serwera |
@@ -56,12 +56,12 @@ Przetwarzanie raportu odbywa się asynchronicznie; `-Dsonar.qualitygate.wait=tru
 | `duplicated_lines_density` | procent zduplikowanych linii |
 | `sqale_index` | dług techniczny w minutach |
 
-## 4. Bramka jakości
+## 4. Kontrola jakości
 
-Domyślna bramka „Sonar way” w tej wersji ocenia nowy kod: `new_violations`, `new_duplicated_lines_density`, `new_coverage`. Pierwsza analiza
+Domyślna kontrola „Sonar way” w tej wersji ocenia nowy kod: `new_violations`, `new_duplicated_lines_density`, `new_coverage`. Pierwsza analiza
 projektu przechodzi, bo cały kod jest „stary”; nowy kod rozpoznaje się po historii SCM (git), dlatego analizuj repozytorium z commitami i bez
-`sonar.scm.disabled`. Skaner z `qualitygate.wait=true` kończy się kodem 3, gdy bramka jest niezaliczona, i kodem 0, gdy przeszła.
-Własną bramkę definiujesz w panelu lub przez `api/qualitygates/*`; warunki na pokrycie dodaj sam, jeśli projekt ma testy.
+`sonar.scm.disabled`. Skaner z `qualitygate.wait=true` kończy się kodem 3, gdy kontrola jest niezaliczona, i kodem 0, gdy przeszła.
+Własną kontrolę definiujesz w panelu lub przez `api/qualitygates/*`; warunki na pokrycie dodaj sam, jeśli projekt ma testy.
 
 ## 5. Pokrycie testami
 
@@ -82,7 +82,7 @@ SonarQube wyświetla pokrycie z raportów zewnętrznych, sam go nie liczy. Wska�
 - Brak analizy przepływu danych (taint): wstrzyknięcia SQL i poleceń nie są zgłaszane. Literał hasła wykrywa reguła dopasowana do nazwy zmiennej —
   stała o nazwie `HASLO_BAZY` nie została zgłoszona.
 - Brak analizy gałęzi i dekoracji pull requestów (są w edycjach płatnych); analizuje się jedną gałąź projektu.
-- Dług techniczny i bramki działają na jednej linii historii; do porównań między gałęziami użyj osobnych kluczy projektu.
+- Dług techniczny i kontrole działają na jednej linii historii; do porównań między gałęziami użyj osobnych kluczy projektu.
 
 ---
 

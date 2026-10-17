@@ -66,7 +66,7 @@ Adres z nazwą hosta bez schematu (`localhost:21381`) w nagłówku bloku oznacza
 
 ## 14. `pkill` po nazwie
 
-Zob. `przeplyw-pracy.md`: na tym serwerze działa produkcyjna brama na tej samej binarce, a `pkill -f` potrafi zabić własną powłokę. Zapisuj numer procesu.
+Zob. `przeplyw-pracy.md`: na tym serwerze działa produkcyjny serwer Caddy na tej samej binarce, a `pkill -f` potrafi zabić własną powłokę. Zapisuj numer procesu.
 
 ---
 

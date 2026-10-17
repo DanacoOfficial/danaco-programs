@@ -1,6 +1,6 @@
 ---
 name: lint-imports
-description: "Sprawdza kontrakty architektury importów w projekcie Pythona (import-linter 2.15, polecenie lint-imports): warstwy (layers z containers), zakazane importy (forbidden, także pakietów zewnętrznych), niezależne moduły (independence), z dokładnym łańcuchem importu i numerem wiersza naruszenia oraz kodem wyjścia 1 do bramki CI; konfiguracja w .importlinter, setup.cfg albo [tool.importlinter] w pyproject.toml, --contract, --config, --no-cache. Używaj zawsze, gdy trzeba pilnować warstw architektury Pythona, zakazać importu między modułami, odciąć warstwę danych od widoków, sprawdzić kontrakt importów przed scaleniem albo zdiagnozować błąd „Could not find package”, także gdy użytkownik nie wymienia import-linter. Obraz grafu importów rysuje pydeps."
+description: "Sprawdza kontrakty architektury importów w projekcie Pythona (import-linter 2.15, polecenie lint-imports): warstwy (layers z containers), zakazane importy (forbidden, także pakietów zewnętrznych), niezależne moduły (independence), z dokładnym łańcuchem importu i numerem wiersza naruszenia oraz kodem wyjścia 1 do kontroli w CI; konfiguracja w .importlinter, setup.cfg albo [tool.importlinter] w pyproject.toml, --contract, --config, --no-cache. Używaj zawsze, gdy trzeba pilnować warstw architektury Pythona, zakazać importu między modułami, odciąć warstwę danych od widoków, sprawdzić kontrakt importów przed scaleniem albo zdiagnozować błąd „Could not find package”, także gdy użytkownik nie wymienia import-linter. Obraz grafu importów rysuje pydeps."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 Buduje graf importów pakietu i sprawdza go względem kontraktów zapisanych w konfiguracji. Każde
 naruszenie pokazuje pełny łańcuch, także pośredni (`widoki → uslugi → dane`), więc nadaje się na
-bramkę CI pilnującą architektury.
+kontrolę w CI pilnującą architektury.
 
 ## Na tym serwerze
 
@@ -30,7 +30,7 @@ bramkę CI pilnującą architektury.
 
 | Zadanie | Wybór |
 |---|---|
-| reguły warstw, zakazane i niezależne moduły jako bramka | `lint-imports` |
+| reguły warstw, zakazane i niezależne moduły jako kontrola | `lint-imports` |
 | obraz grafu importów, cykle do obejrzenia | `pydeps` |
 | kto importuje plik, szybko w CI | `ruff analyze graph` |
 | reguły architektury JS i TS | `depcruise` |

@@ -123,7 +123,7 @@ pybabel --version
 | tłumaczenie znika po `init` | `init` nadpisał `.po` | po zmianie kodu tylko `update` |
 | aplikacja pokazuje tekst angielski mimo tłumaczenia | wpis `fuzzy` pominięty w `compile` | przejrzyj i usuń `fuzzy` albo `compile -f` |
 | teksty z szablonów nie trafiają do `.pot` | brak `-F babel.cfg` | mapowanie `[jinja2: **.html]` |
-| `compile` kod 0 przy brakach | kompilacja nie jest bramką | `translate-toolkit pocount`, `msgfmt --statistics` |
+| `compile` kod 0 przy brakach | kompilacja nie jest kontrolą | `translate-toolkit pocount`, `msgfmt --statistics` |
 | `FileNotFoundError` w `gettext.translation` | zły katalog albo domena | `localedir/pl/LC_MESSAGES/<domena>.mo` |
 
 ## Pliki paczki

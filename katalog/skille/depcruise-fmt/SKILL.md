@@ -46,7 +46,7 @@ widoków: raport HTML dla przeglądu, graf warstw do dokumentacji, graf jednej f
    błędem Node `SyntaxError: … is not valid JSON` i kodem 1.
 2. Bez `-e` kod wyjścia jest zawsze 0. Z `-e` jest niezerowy przy naruszeniach `error` (w projekcie
    próbnym 3, gdy `depcruise` dał 2 — `depcruise-fmt` liczy każdą krawędź cyklu osobno); same
-   ostrzeżenia dają 0. W bramce porównuj z zerem, nie z konkretną liczbą.
+   ostrzeżenia dają 0. W kontroli porównuj z zerem, nie z konkretną liczbą.
 3. Filtry działają na zapisanym grafie: wynik pokazuje tylko to, co było w analizie. JSON zbieraj
    z tymi samymi `--include-only`, `--exclude` i `tsConfig`, co docelowe widoki.
 4. JSON jest migawką — po zmianie kodu wygeneruj go ponownie, inaczej raport kłamie.
@@ -140,7 +140,7 @@ grep -c 'is not valid JSON' blad.txt
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `SyntaxError: … is not valid JSON` | wejście nie jest wynikiem `depcruise -T json` (np. wynik `-T err` albo pusty plik) | `depcruise src -T json -f wynik.json` |
-| bramka przechodzi mimo naruszeń | brak `-e` | `depcruise-fmt wynik.json -T err -e` |
+| kontrola przechodzi mimo naruszeń | brak `-e` | `depcruise-fmt wynik.json -T err -e` |
 | kod z `-e` różny od kodu `depcruise` | inne liczenie (krawędzie cyklu) | porównuj z zerem |
 | raport nie widzi nowego modułu | JSON z wcześniejszej analizy | wygeneruj JSON ponownie |
 | pusty graf po filtrze | wyrażenie nie pasuje do ścieżek w JSON | sprawdź ścieżki w wyniku: `jq -r '.modules[].source' wynik.json` |

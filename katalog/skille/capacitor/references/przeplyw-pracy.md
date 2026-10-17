@@ -3,7 +3,7 @@ skill: capacitor
 danaco-id: danaco-id-1248
 program: capacitor
 plik: references/przeplyw-pracy.md
-temat: "Od strony web do podpisanego AAB: kolejność kroków, decyzje, bramki z progami"
+temat: "Od strony web do podpisanego AAB: kolejność kroków, decyzje, kontrole z progami"
 ---
 
 # Przepływ pracy: strona web w aplikację Android

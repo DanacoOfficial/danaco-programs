@@ -8,7 +8,7 @@ temat: "Nagłówki bezpieczeństwa i CSP w Caddy: wyliczanie polityki ze strony,
 
 # Nagłówki bezpieczeństwa i CSP
 
-**Kiedy czytać ten plik.** Gdy piszesz lub oceniasz blok `header` witryny, ustawiasz CSP albo HSTS, albo masz uzasadnić ocenę nagłówków. Wzorcem jest brama Nexusa: `danaco-nexus.pl` ma w MDN Observatory A+ (115 pkt, 12 z 12 testów, `csp-implemented-with-no-unsafe`, sprawdzone 10.10.2026).
+**Kiedy czytać ten plik.** Gdy piszesz lub oceniasz blok `header` witryny, ustawiasz CSP albo HSTS, albo masz uzasadnić ocenę nagłówków. Wzorcem jest serwer Caddy Nexusa: `danaco-nexus.pl` ma w MDN Observatory A+ (115 pkt, 12 z 12 testów, `csp-implemented-with-no-unsafe`, sprawdzone 10.10.2026).
 
 ## Zestaw i po co każdy
 
