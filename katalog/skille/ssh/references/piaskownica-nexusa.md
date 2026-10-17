@@ -18,7 +18,7 @@ w piaskownicy Nexusa (narzędzie `run_program`), a nie w sesji konta admin lub a
 Piaskownica nie ma bezpośredniej sieci; jedyna droga to proxy HTTP na `127.0.0.1:3128`
 (`HTTP_PROXY`, `HTTPS_PROXY`). `ssh` nie czyta tych zmiennych — otwiera surowe połączenie TCP,
 które nigdzie nie dochodzi. Proxy obsługuje `CONNECT`, ale przepuszcza tylko porty z ustawienia
-`NEXUS_POSREDNIK_PORTY` (domyślnie 80 i 443). `CONNECT host:22` kończy się odpowiedzią
+`NEXUS_PROXY_PORTY` (domyślnie 80 i 443). `CONNECT host:22` kończy się odpowiedzią
 `HTTP/1.1 403 Odmowa` w proxy, zanim pakiet wyjdzie do hosta — żaden `ProxyCommand`, `nc`
 ani `socat` tego nie obejdzie.
 
