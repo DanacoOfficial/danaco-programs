@@ -65,17 +65,17 @@ class BladAgenta(Exception):
 
 #: Limity liczby agentów jako zmienne Danaco (rejestr `danaco-code-cli-variables.json`, decyzja Danaco Official 19.10.2026);
 #: wartość z `agenci.json` jest domyślna, gdy rejestr nie ustala innej.
-ZMIENNE_LIMITOW = {"limit_jednoczesnych": "DANACO_CODE_CLI_BACKGROUND_AGENTS_RUNNING_LIMIT",
-                   "limit_naraz": "DANACO_CODE_CLI_BACKGROUND_AGENTS_START_BURST_LIMIT"}
-ZMIENNA_LIMITU_POMOCNIKOW = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_HELPERS_LIMIT"
+ZMIENNE_LIMITOW = {"limit_jednoczesnych": "DCC_BACKGROUND_AGENTS_RUNNING_LIMIT",
+                   "limit_naraz": "DCC_BACKGROUND_AGENTS_START_BURST_LIMIT"}
+ZMIENNA_LIMITU_POMOCNIKOW = "DCC_WORKFLOW_ORCHESTRATOR_HELPERS_LIMIT"
 #: Uruchamianie agentów w tle jako zmienne Danaco: przełącznik i konta systemowe sesji, które mogą uruchamiać agentów
 #: (domyślnie `konta` z `agenci.json`).
 ZMIENNA_URUCHAMIANIA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED"
-ZMIENNA_KONT_URUCHAMIAJACYCH = "DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ACCOUNTS"
+ZMIENNA_KONT_URUCHAMIAJACYCH = "DCC_BACKGROUND_AGENTS_LAUNCH_ACCOUNTS"
 #: Modele agentów w tle osobno dla każdego konta systemowego sesji: przedrostek + człon konta (`czlon_konta`), np.
-#: DANACO_CODE_CLI_BACKGROUND_AGENTS_ALLOWED_MODELS_DANACO_OFFICIAL; bez wpisu w rejestrze obowiązuje `modele` z `agenci.json`.
-ZMIENNA_MODELI_KONTA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_ALLOWED_MODELS_"
-ZMIENNA_MODELU_DOMYSLNEGO_KONTA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_DEFAULT_MODEL_"
+#: DCC_BACKGROUND_AGENTS_ALLOWED_MODELS_DANACO_OFFICIAL; bez wpisu w rejestrze obowiązuje `modele` z `agenci.json`.
+ZMIENNA_MODELI_KONTA = "DCC_BACKGROUND_AGENTS_ALLOWED_MODELS_"
+ZMIENNA_MODELU_DOMYSLNEGO_KONTA = "DCC_BACKGROUND_AGENTS_DEFAULT_MODEL_"
 LIMIT_POMOCNIKOW_DOMYSLNY = 20
 #: Zmienne Code CLI, którymi orkiestrator ogranicza liczbę pomocników i agentów przepływu pracy.
 ZMIENNE_CODE_CLI_LIMITU_POMOCNIKOW = ("CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS")
