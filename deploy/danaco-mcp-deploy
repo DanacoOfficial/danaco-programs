@@ -5,7 +5,7 @@
 #   deploy/danaco-mcp-deploy --check                tylko porównanie (kod 1, gdy są różnice)
 # Opcje:
 #   --server NAZWA          danaco-nexus | danaco-server (domyślnie nazwa hosta); wyznacza katalog z programem claude
-#   --accounts "K1 K2"      konta, którym zakres user dostaje serwery (domyślnie: admin danaco-agent)
+#   --accounts "K1 K2"      konta, którym zakres user dostaje serwery (domyślnie: danaco-official danaco-agent)
 #   --account-config D      zamiast kont: katalog CLAUDE_CONFIG_DIR konta próbnego (bez roota)
 #
 # Dlaczego zakres user, a nie ustawienia zarządzane: managed-mcp.json przejmuje wyłączną kontrolę nad MCP, a
@@ -13,7 +13,7 @@
 # Rejestracja idzie przez program claude konta, który sam zapisuje ~/.claude.json bez naruszania pozostałych wpisów.
 set -euo pipefail
 REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
-SERVER=$(hostname); CHECK=0; ACCOUNTS_LIST="admin danaco-agent"; ACCOUNT_CONFIG=""
+SERVER=$(hostname); CHECK=0; ACCOUNTS_LIST="danaco-official danaco-agent"; ACCOUNT_CONFIG=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--server) SERVER="$2"; shift 2 ;;
