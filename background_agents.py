@@ -69,6 +69,7 @@ class BladAgenta(Exception):
 #: w nim nie ma, ma wartość bezpieczną (agenci i orkiestracja wyłączeni, limity i modele z `agenci.json`). Opisy: `docs/session-variables.md`.
 ZMIENNA_URUCHAMIANIA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED"
 ZMIENNE_LIMITOW = {"limit_jednoczesnych": "DCC_BACKGROUND_AGENTS_RUNNING_LIMIT", "limit_naraz": "DCC_BACKGROUND_AGENTS_START_BURST_LIMIT"}
+ZMIENNA_OKNA_NARAZ = "DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS"
 ZMIENNA_MODELI = "DCC_BACKGROUND_AGENTS_ALLOWED_MODELS"
 ZMIENNA_MODELU_DOMYSLNEGO = "DCC_BACKGROUND_AGENTS_DEFAULT_MODEL"
 ZMIENNA_ORKIESTRACJI = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_MODE"
@@ -100,6 +101,8 @@ def konfiguracja() -> dict:
         dane = json.load(plik)
     for klucz, zmienna in ZMIENNE_LIMITOW.items():
         dane[klucz] = zmienna_sesji(zmienna, int(dane.get(klucz, 0) or 0))
+    # Okno startów naraz (agenci.json okno_naraz_s) z pliku konta: DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS (1–3600).
+    dane["okno_naraz_s"] = ZK.liczba(ZMIENNA_OKNA_NARAZ, int(dane.get("okno_naraz_s", 60) or 60), 1, 3600)
     dane["uruchamianie_wlaczone"] = zmienna_sesji(ZMIENNA_URUCHAMIANIA, False)
     dane["orkiestracja_wlaczona"] = zmienna_sesji(ZMIENNA_ORKIESTRACJI, False)
     dane["modele"] = zmienna_sesji(ZMIENNA_MODELI, list(dane.get("modele") or []))
@@ -169,6 +172,7 @@ G_PODGLAD, Z_PODGLAD_KROKI, Z_PODGLAD_ZNAKI = ("DANACO_CODE_CLI_BACKGROUND_AGENT
                                                "DCC_BACKGROUND_AGENT_PREVIEW_STEP_CHARS")
 G_MODEL_POMOCNIKOW, Z_MODEL_POMOCNIKOW = "DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL_FORCE_ENABLED", "DCC_WORKFLOW_HELPERS_MODEL"
 G_PRZEPLYWY = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_WORKFLOWS_ENABLED"
+G_BUDZET_ZESPOLU, Z_BUDZET_ZESPOLU = "DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED", "DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD"
 
 
 def odmowa_konta(powod: str, zmienna: str) -> BladAgenta:
@@ -669,12 +673,15 @@ def utworz_worktree(katalog: str, sesja: str, nr: int, nazwa: str, przedrostek: 
 
 
 def budzet_zespolu(sesja: str) -> float:
-    """Budżet łączny zespołu sesji: z `zespol.json` (polecenie `/zespol`), bez niego domyślny z `limits.json` (`team.usd`, 30 USD)."""
+    """Budżet łączny zespołu sesji: z `zespol.json` (polecenie `/zespol`), bez niego z pliku konta
+    (`DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED`, `DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD`), a bez obu domyślny z `limits.json`
+    (`team.usd`, 30 USD)."""
     sesja_kat = katalog_sesji_glownej(sesja)
     dane = czytaj_json(os.path.join(sesja_kat, "zespol.json"), {}) if sesja_kat else {}
     limity = czytaj_json(os.path.join(os.path.dirname(PLIK_ROL), "limits.json"), {}) or {}
+    konto = ZK.liczba(Z_BUDZET_ZESPOLU, 0, 1, 10000) if ZK.wlaczona(G_BUDZET_ZESPOLU) else 0
     try:
-        return float((dane or {}).get("budget_usd") or (limity.get("team") or {}).get("usd") or 30)
+        return float((dane or {}).get("budget_usd") or konto or (limity.get("team") or {}).get("usd") or 30)
     except (TypeError, ValueError):
         return 30.0
 

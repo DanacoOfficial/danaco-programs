@@ -219,6 +219,28 @@ class UruchamianieTests(Baza):
             self.assertEqual(A.kolejnosc_kont_agenta({"konto_modelu_sesji": "account-4"}, konta), ["account-1", "account-2", "account-3"])
 
 
+class ZasadyZPlikowTrybowTests(Baza):
+    """Wartości dotąd tylko w agenci.json i limits.json, teraz z pliku konta (decyzja Danaco Official 19.10.2026)."""
+
+    def test_okno_startow_naraz(self) -> None:
+        self.assertEqual(A.konfiguracja()["okno_naraz_s"], 60)
+        self.konto(DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="300")
+        self.assertEqual(A.konfiguracja()["okno_naraz_s"], 300)
+        self.konto(DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="0")  # spoza zakresu = agenci.json
+        self.assertEqual(A.konfiguracja()["okno_naraz_s"], 60)
+
+    def test_budzet_zespolu(self) -> None:
+        self.assertEqual(A.budzet_zespolu("t1"), 30.0)
+        self.konto(DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED="1", DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD="12")
+        self.assertEqual(A.budzet_zespolu("t1"), 12.0)
+        sesja = os.path.join(self.tmp.name, "sesja")
+        os.makedirs(sesja)
+        with open(os.path.join(sesja, "zespol.json"), "w", encoding="utf-8") as plik:
+            json.dump({"budget_usd": 7}, plik)
+        A.katalog_sesji_glownej = lambda s: sesja  # /zespol z budżetem ma pierwszeństwo
+        self.assertEqual(A.budzet_zespolu("t1"), 7.0)
+
+
 class WiadomosciIWidokiTests(Baza):
     def test_limity_wiadomosci_i_wznowien_dla_agenta_glownego(self) -> None:
         self.agent("w1", 1, stan="gotowy", pid_runnera=None, wznowien=2)
