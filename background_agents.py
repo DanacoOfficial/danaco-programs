@@ -63,9 +63,46 @@ class BladAgenta(Exception):
     """Błąd zrozumiały dla modelu i Danaco Official (wraca jako treść odpowiedzi narzędzia)."""
 
 
+#: Limity liczby agentów jako zmienne Danaco (rejestr `danaco-code-cli-variables.json`, decyzja Danaco Official 19.10.2026);
+#: wartość z `agenci.json` jest domyślna, gdy rejestr nie ustala innej.
+ZMIENNE_LIMITOW = {"limit_jednoczesnych": "DANACO_CODE_CLI_BACKGROUND_AGENTS_RUNNING_LIMIT",
+                   "limit_naraz": "DANACO_CODE_CLI_BACKGROUND_AGENTS_START_BURST_LIMIT"}
+ZMIENNA_LIMITU_POMOCNIKOW = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_HELPERS_LIMIT"
+#: Uruchamianie agentów w tle jako zmienne Danaco: przełącznik i konta systemowe sesji, które mogą uruchamiać agentów
+#: (domyślnie `konta` z `agenci.json`).
+ZMIENNA_URUCHAMIANIA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED"
+ZMIENNA_KONT_URUCHAMIAJACYCH = "DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ACCOUNTS"
+#: Modele agentów w tle osobno dla każdego konta systemowego sesji: przedrostek + człon konta (`czlon_konta`), np.
+#: DANACO_CODE_CLI_BACKGROUND_AGENTS_ALLOWED_MODELS_DANACO_OFFICIAL; bez wpisu w rejestrze obowiązuje `modele` z `agenci.json`.
+ZMIENNA_MODELI_KONTA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_ALLOWED_MODELS_"
+ZMIENNA_MODELU_DOMYSLNEGO_KONTA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_DEFAULT_MODEL_"
+LIMIT_POMOCNIKOW_DOMYSLNY = 20
+#: Zmienne Code CLI, którymi orkiestrator ogranicza liczbę pomocników i agentów przepływu pracy.
+ZMIENNE_CODE_CLI_LIMITU_POMOCNIKOW = ("CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS")
+
+
 def konfiguracja() -> dict:
     with open(PLIK_KONFIGURACJI, encoding="utf-8") as plik:
-        return json.load(plik)
+        dane = json.load(plik)
+    import rules as R  # noqa: PLC0415 — zmienne Danaco: ta sama funkcja co hook trybów (SKRYPTY_HOOKA w sys.path)
+    for klucz, zmienna in ZMIENNE_LIMITOW.items():
+        dane[klucz] = R.zmienna_danaco(zmienna, int(dane.get(klucz, 0) or 0))
+    dane["konta"] = R.zmienna_danaco(ZMIENNA_KONT_URUCHAMIAJACYCH, list(dane.get("konta") or []))
+    dane["uruchamianie_wlaczone"] = R.zmienna_danaco(ZMIENNA_URUCHAMIANIA, True)
+    czlon = czlon_konta(konto_systemowe())
+    dane["modele"] = R.zmienna_danaco(ZMIENNA_MODELI_KONTA + czlon, list(dane.get("modele") or []))
+    dane["model_domyslny_konta"] = R.zmienna_danaco(ZMIENNA_MODELU_DOMYSLNEGO_KONTA + czlon, "")
+    return dane
+
+
+def czlon_konta(konto: str) -> str:
+    """Człon nazwy zmiennej Danaco dla konta systemowego: `danaco-official` → `DANACO_OFFICIAL`."""
+    return re.sub(r"[^A-Z0-9]+", "_", konto.upper()).strip("_")
+
+
+def limit_pomocnikow_orkiestratora() -> int:
+    import rules as R  # noqa: PLC0415
+    return R.zmienna_danaco(ZMIENNA_LIMITU_POMOCNIKOW, LIMIT_POMOCNIKOW_DOMYSLNY)
 
 
 def teraz() -> str:
@@ -412,6 +449,8 @@ def ustaw_flage(wiersz: list[str], flaga: str, wartosc: str) -> list[str]:
 # --- uruchomienie, wiadomości, zatrzymanie -------------------------------------------------------------------------------
 
 def miejsce_dla(konfig: dict, typ: str) -> str:
+    if not konfig.get("uruchamianie_wlaczone", True):
+        raise BladAgenta(f"Uruchamianie agentów w tle jest wyłączone zmienną Danaco {ZMIENNA_URUCHAMIANIA}.")
     konto = konto_systemowe()
     if konto not in konfig["konta"]:
         raise BladAgenta(f"Konto {konto} nie ma miejsc podagentów (obsługiwane: {', '.join(konfig['konta'])}).")
@@ -534,7 +573,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
     typ = str(typ or opis_roli.get("type") or "ogolny")
     miejsce = miejsce_dla(konfig, typ)
     model = pelny_model(konfig, model or opis_roli.get("model") or "")
-    model = model or konfig["model_domyslny"].get(typ) or konfig["modele"][0]
+    model = model or pelny_model(konfig, konfig.get("model_domyslny_konta") or "") or konfig["model_domyslny"].get(typ) or konfig["modele"][0]
     if model not in konfig["modele"]:
         raise BladAgenta(f"Model {model!r} niedozwolony; dostępne: {', '.join(konfig['modele'])}.")
     wymuszony = konfig.get("model_wymuszony", {}).get(typ)
@@ -1368,6 +1407,8 @@ def runner(katalog: str) -> int:
                 wznowienie = bool(dane.get("sesja_zalozona"))
                 wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
                 wiersz = wiersz_zespolu(wiersz, przebieg.dane)
+                if srodowisko.get("DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_MODE") == "1":
+                    srodowisko.update({z: str(limit_pomocnikow_orkiestratora()) for z in ZMIENNE_CODE_CLI_LIMITU_POMOCNIKOW})
                 srodowisko.update(CLAUDE_CODE_OAUTH_TOKEN=token, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
                                   DANACO_SUBAGENT="1", DANACO_SUBAGENT_NUMBER=str(dane["nr"]), DANACO_PARENT_SESSION=dane["sesja"],
                                   DANACO_WORK_DEFAULT_LOCKS=dane.get("blokady", ""), DANACO_MODEL_ACCOUNT=konto,

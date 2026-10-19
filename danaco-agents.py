@@ -76,11 +76,11 @@ TOOLS = {
                       "Uruchamia podagenta jako osobny proces Code CLI w tle (konto systemowe tej sesji, konto modelu z największym zapasem, "
                       "inne niż konta sesji). Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (czytanie kodu i serwera bez zmian), "
                       "wykonawca (wykonanie wydzielonej części zadania do końca), planowanie (plan bez zmian), weryfikator (sprawdzenie "
-                      "wyniku prawdziwą drogą, bez zmian). Podagent nie widzi rozmowy — zadanie ma być samowystarczalne. Zwraca numer; "
+                      "wyniku prawdziwą drogą, bez zmian), orkiestrator (agent-pośrednik, który we własnej sesji prowadzi całą orkiestrację: pomocnicy narzędziem Agent i przepływy pracy Workflow; używaj go, gdy Danaco Official zleca orkiestrację albo workflow). Podagent nie widzi rozmowy — zadanie ma być samowystarczalne. Zwraca numer; "
                       "wynik odbierasz przez agent_wynik, a po zakończeniu dostajesz powiadomienie. Zespół (/zespol): role badacz, "
                       "wykonawca, kontroler, debuger z roles.json (typ, model, effort, limit tur, budżet); write_scope to jedyne katalogi "
                       "zapisu agenta (nakładanie na zakres pracującego agenta = odmowa), worktree daje własne drzewo git na osobnej gałęzi.",
-                      schema({"typ": {"type": "string", "enum": ["ogolny", "rozpoznanie", "wykonawca", "planowanie", "weryfikator"],
+                      schema({"typ": {"type": "string", "enum": sorted(A.konfiguracja()["miejsca"]),
                                       "description": "Typ podagenta (domyślnie z roli, bez roli ogolny)"},
                               "zadanie": {"type": "string", "description": "Pełne zadanie: zakres, zakazy, oczekiwany wynik, ścieżki"},
                               "opis": {"type": "string", "description": "Krótki opis do listy (domyślnie początek zadania)"},
