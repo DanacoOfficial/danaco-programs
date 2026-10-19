@@ -125,6 +125,14 @@ def respond(id_, result=None, error=None):
 
 
 def call_tool(id_, name: str, arg: dict):
+    # Plik konta sesji (DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_FILTER_ENABLED): narzędzia dozwolone agentowi głównemu.
+    # Lista `tools/list` zostaje pełna (składanie miejsc pyta o nią bez środowiska sesji); odmowa zapada przy wywołaniu.
+    dozwolone = A.narzedzia_agenta_glownego()
+    if dozwolone is not None and name not in dozwolone:
+        respond(id_, {"content": [{"type": "text", "text": (
+            f"Błąd: narzędzie {name} jest wyłączone dla agenta głównego w pliku konta Danaco Official "
+            f"(DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED: {', '.join(dozwolone)}). Nie szukaj obejścia.")}], "isError": True})
+        return
     try:
         respond(id_, {"content": [{"type": "text", "text": TOOLS[name][0](arg)}], "isError": False})
     except A.BladAgenta as error:

@@ -50,6 +50,7 @@ KATALOG_MODULU = os.path.dirname(os.path.realpath(__file__))
 if KATALOG_MODULU not in sys.path:  # proces w tle startuje z `python3 -I`, które nie dodaje katalogu skryptu
     sys.path.insert(0, KATALOG_MODULU)
 
+import account_variables as ZK  # noqa: E402  (zmienne Danaco plików kont: odczyt wartości, migawka dla agenta w tle)
 import agent_display as D  # noqa: E402  (układ komunikatów: cel, zadanie, wiadomość, konto z limitem, liczniki)
 import model_accounts as KM  # noqa: E402  (konta modelu: pomiar zapasu, tokeny, rotacja po błędzie)
 
@@ -107,12 +108,254 @@ def konfiguracja() -> dict:
 
 
 def srodowisko_orkiestratora() -> dict[str, str]:
-    """Zmienne przekazywane procesowi orkiestratora z pliku konta sesji: narzędzia orkiestracji i limit pomocników."""
+    """Zmienne przekazywane procesowi orkiestratora z pliku konta sesji: narzędzia orkiestracji, limit pomocników, model pomocników,
+    narzędzie Workflow oraz zasady pomocników i wiadomości orkiestratora (czyta je hook w procesie orkiestratora)."""
     limit = str(zmienna_sesji(ZMIENNA_LIMITU_POMOCNIKOW, LIMIT_POMOCNIKOW_DOMYSLNY))
     wynik = {z: limit for z in ZMIENNE_CODE_CLI_LIMITU_POMOCNIKOW}
     if os.environ.get(ZMIENNA_NARZEDZI_ORKIESTRATORA):
         wynik[ZMIENNA_NARZEDZI_ORKIESTRATORA] = os.environ[ZMIENNA_NARZEDZI_ORKIESTRATORA]
+    if ZK.wlaczona(G_MODEL_POMOCNIKOW):
+        wynik.update(CLAUDE_CODE_SUBAGENT_MODEL=ZK.tekst(Z_MODEL_POMOCNIKOW, ZK.MODELE, ZK.MODELE[0]), CLAUDE_CODE_SUBAGENT_MODEL_FORCE="1")
+    przeplywy = ZK.tekst(G_PRZEPLYWY, ("1", "0"), "")
+    if przeplywy:
+        wynik["CLAUDE_CODE_DISABLE_WORKFLOWS"] = "0" if przeplywy == "1" else "1"
+    wynik.update(ZK.migawka(ZK.DLA_ORKIESTRATORA))
     return wynik
+
+
+# --- zmienne pliku konta: agent główny → agenci w tle (indeks: danaco-users-config/danaco-variables-index.json) ----------------
+# Głowa grupy (pełna nazwa) równa 1 włącza grupę; członkowie (DCC_…) działają tylko przy włączonej głowie. Brak zmiennej w pliku
+# konta = zachowanie sprzed indeksu. Czyta je ten serwer (środowisko sesji zlecającej); to, co działa w procesie w tle, trafia do
+# `agent.json` przy uruchomieniu (proces w tle startuje bez środowiska sesji).
+G_TYPY, Z_TYPY, Z_TYP_DOMYSLNY = ("DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_FILTER_ENABLED", "DCC_BACKGROUND_AGENT_TYPES_ALLOWED",
+                                  "DCC_BACKGROUND_AGENT_DEFAULT_TYPE")
+G_ROLE, Z_ROLE, Z_ROLA_WYMAGANA = ("DANACO_CODE_CLI_BACKGROUND_AGENT_ROLES_FILTER_ENABLED", "DCC_BACKGROUND_AGENT_ROLES_ALLOWED",
+                                   "DCC_BACKGROUND_AGENT_ROLE_REQUIRED")
+G_EFFORT, Z_EFFORT_MAKS, Z_EFFORT_DOMYSLNY = ("DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_EFFORT_MAX",
+                                              "DCC_BACKGROUND_AGENT_EFFORT_DEFAULT")
+G_TURY, Z_TURY_MAKS, Z_TURY_DOMYSLNE = ("DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_TURNS_MAX",
+                                        "DCC_BACKGROUND_AGENT_TURNS_DEFAULT")
+G_BUDZET, Z_BUDZET_MAKS, Z_BUDZET_DOMYSLNY, Z_BUDZET_WYMAGANY = (
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_BUDGET_MAX_USD", "DCC_BACKGROUND_AGENT_BUDGET_DEFAULT_USD",
+    "DCC_BACKGROUND_AGENT_BUDGET_REQUIRED")
+G_KOSZT_SESJI, Z_KOSZT_SESJI = "DANACO_CODE_CLI_BACKGROUND_AGENTS_COST_LIMIT_ENABLED", "DCC_BACKGROUND_AGENTS_SESSION_COST_MAX_USD"
+G_LACZNIE, Z_LACZNIE = "DANACO_CODE_CLI_BACKGROUND_AGENTS_TOTAL_LIMIT_ENABLED", "DCC_BACKGROUND_AGENTS_SESSION_TOTAL_MAX"
+G_LIMITY_TYPOW = "DANACO_CODE_CLI_BACKGROUND_AGENT_TYPE_LIMITS_ENABLED"
+Z_LIMITY_TYPOW = {"ogolny": "DCC_BACKGROUND_AGENT_GENERAL_RUNNING_MAX", "rozpoznanie": "DCC_BACKGROUND_AGENT_RESEARCH_RUNNING_MAX",
+                  "wykonawca": "DCC_BACKGROUND_AGENT_EXECUTOR_RUNNING_MAX", "planowanie": "DCC_BACKGROUND_AGENT_PLANNING_RUNNING_MAX",
+                  "weryfikator": "DCC_BACKGROUND_AGENT_VERIFIER_RUNNING_MAX", "orkiestrator": "DCC_BACKGROUND_AGENT_ORCHESTRATOR_RUNNING_MAX"}
+G_ZADANIE, Z_ZADANIE_MIN, Z_ZADANIE_MAKS, Z_OPIS_WYMAGANY = (
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_SIZE_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_TASK_MIN_CHARS", "DCC_BACKGROUND_AGENT_TASK_MAX_CHARS",
+    "DCC_BACKGROUND_AGENT_DESCRIPTION_REQUIRED")
+G_ZAKRES, Z_ZAKRES_ZWOLNIONE, Z_ZAKRES_MAKS = ("DANACO_CODE_CLI_BACKGROUND_AGENT_WRITE_SCOPE_REQUIRED_ENABLED",
+                                               "DCC_BACKGROUND_AGENT_WRITE_SCOPE_EXEMPT_TYPES", "DCC_BACKGROUND_AGENT_WRITE_SCOPE_MAX_PATHS")
+G_WORKTREE, Z_WORKTREE_ZAKAZ, Z_WORKTREE_TYPY = ("DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_POLICY_ENABLED",
+                                                 "DCC_BACKGROUND_AGENT_WORKTREE_FORBIDDEN", "DCC_BACKGROUND_AGENT_WORKTREE_FORCED_TYPES")
+G_KATALOG = "DANACO_CODE_CLI_BACKGROUND_AGENT_WORKDIR_CONFINE_ENABLED"
+G_CZAS, Z_CZAS, Z_BEZCZYNNOSC = ("DANACO_CODE_CLI_BACKGROUND_AGENT_RUNTIME_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_RUNTIME_SECONDS",
+                                 "DCC_BACKGROUND_AGENT_IDLE_CLOSE_SECONDS")
+G_WZNOWIENIA, Z_WZNOWIENIA, Z_WIADOMOSCI = ("DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_RESUME_MAX",
+                                            "DCC_BACKGROUND_AGENT_MESSAGES_MAX")
+G_KONTA, Z_KONTA, Z_KONTO_SESJI = ("DANACO_CODE_CLI_BACKGROUND_AGENT_MODEL_ACCOUNTS_FILTER_ENABLED", "DCC_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED",
+                                   "DCC_BACKGROUND_AGENT_SESSION_ACCOUNT_SHARED")
+G_ZGODA, Z_ZGODA_TYPY = "DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED", "DCC_BACKGROUND_AGENT_CONSENT_TYPES"
+G_POWIADOMIENIA, Z_POWIADOMIENIE_ZNAKI, Z_WYBUDZENIA, Z_ODSTEP_WYBUDZEN = (
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED", "DCC_BACKGROUND_AGENT_NOTIFICATION_MAX_CHARS", "DCC_BACKGROUND_AGENT_WAKEUP_ENABLED",
+    "DCC_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS")
+G_WYNIK, Z_WYNIK_WIERSZE, Z_WYNIK_ZNAKI, Z_WYNIK_PELNY = (
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_SIZE_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_RESULT_MAX_LINES", "DCC_BACKGROUND_AGENT_RESULT_MAX_CHARS",
+    "DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED")
+G_PODGLAD, Z_PODGLAD_KROKI, Z_PODGLAD_ZNAKI = ("DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_DETAIL_ENABLED", "DCC_BACKGROUND_AGENT_PREVIEW_STEPS",
+                                               "DCC_BACKGROUND_AGENT_PREVIEW_STEP_CHARS")
+G_MODEL_POMOCNIKOW, Z_MODEL_POMOCNIKOW = "DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL_FORCE_ENABLED", "DCC_WORKFLOW_HELPERS_MODEL"
+G_PRZEPLYWY = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_WORKFLOWS_ENABLED"
+
+
+def odmowa_konta(powod: str, zmienna: str) -> BladAgenta:
+    return BladAgenta(f"Odmowa: {powod} (plik konta Danaco Official, {zmienna}). Nie ponawiaj i nie szukaj obejścia; "
+                      "zmianę zasad zleca wyłącznie Danaco Official.")
+
+
+def typ_domyslny_konta() -> str:
+    """Rodzaj agenta, gdy zlecenie nie podaje typu ani roli (brak = `ogolny`)."""
+    return ZK.tekst(Z_TYP_DOMYSLNY, ZK.TYPY_AGENTOW, "ogolny") if ZK.wlaczona(G_TYPY) else "ogolny"
+
+
+def sprawdz_typ_i_role(typ: str, rola: str) -> None:
+    dozwolone = ZK.czlonek_listy(G_TYPY, Z_TYPY, ZK.TYPY_AGENTOW)
+    if dozwolone and typ not in dozwolone:
+        raise odmowa_konta(f"rodzaj agenta {typ!r} niedozwolony; dozwolone: {', '.join(dozwolone)}", Z_TYPY)
+    if not ZK.wlaczona(G_ROLE):
+        return
+    if not rola and ZK.przelacznik(Z_ROLA_WYMAGANA):
+        raise odmowa_konta("agent w tle wymaga roli zespołu (parametr role)", Z_ROLA_WYMAGANA)
+    role = ZK.lista(Z_ROLE, ZK.ROLE_AGENTOW)
+    if rola and role and rola not in role:
+        raise odmowa_konta(f"rola {rola!r} niedozwolona; dozwolone: {', '.join(role)}", Z_ROLE)
+
+
+def effort_konta(effort: str) -> str:
+    """Effort po zasadach konta: domyślny, gdy zlecenie go nie podaje; powyżej najwyższego = odmowa."""
+    if not ZK.wlaczona(G_EFFORT):
+        return effort
+    effort = effort or ZK.tekst(Z_EFFORT_DOMYSLNY, ZK.EFFORTY, "")
+    maks = ZK.tekst(Z_EFFORT_MAKS, ZK.EFFORTY, "")
+    if effort and maks and effort in ZK.EFFORTY and ZK.EFFORTY.index(effort) > ZK.EFFORTY.index(maks):
+        raise odmowa_konta(f"effort {effort!r} powyżej najwyższego dozwolonego {maks!r}", Z_EFFORT_MAKS)
+    return effort
+
+
+def tury_i_budzet_konta(max_turns: int, budget_usd: float) -> tuple[int, float]:
+    """Limit tur i budżet po zasadach konta: wartości domyślne i najwyższe (zlecenie bez limitu dostaje limit najwyższy) oraz budżet
+    obowiązkowy."""
+    if ZK.wlaczona(G_TURY):
+        max_turns = max_turns or ZK.liczba(Z_TURY_DOMYSLNE, 0, 1, MAKS_TUR)
+        maks = ZK.liczba(Z_TURY_MAKS, 0, 1, MAKS_TUR)
+        max_turns = max_turns or maks
+        if maks and max_turns > maks:
+            raise odmowa_konta(f"max_turns {max_turns} powyżej limitu {maks}", Z_TURY_MAKS)
+    if ZK.wlaczona(G_BUDZET):
+        budget_usd = budget_usd or float(ZK.liczba(Z_BUDZET_DOMYSLNY, 0, 1, int(MAKS_BUDZETU_USD)))
+        maks = ZK.liczba(Z_BUDZET_MAKS, 0, 1, int(MAKS_BUDZETU_USD))
+        budget_usd = budget_usd or float(maks)
+        if maks and budget_usd > maks:
+            raise odmowa_konta(f"budget_usd {budget_usd:g} USD powyżej limitu {maks} USD", Z_BUDZET_MAKS)
+        if not budget_usd and ZK.przelacznik(Z_BUDZET_WYMAGANY):
+            raise odmowa_konta("agent w tle wymaga budżetu (parametr budget_usd)", Z_BUDZET_WYMAGANY)
+    return max_turns, budget_usd
+
+
+def sprawdz_zlecenie_konta(typ: str, zadanie: str, opis: str, zakres: list[str], worktree: bool, zakres_roli: bool,
+                           katalog_roboczy: str) -> None:
+    """Zadanie (długość, opis), zakres zapisu (obowiązkowy, liczba ścieżek) i katalog roboczy (w katalogu sesji zlecającej)."""
+    if ZK.wlaczona(G_ZADANIE):
+        najmniej, najwiecej = ZK.liczba(Z_ZADANIE_MIN, 0, 1, 100000), ZK.liczba(Z_ZADANIE_MAKS, 0, 1, 1000000)
+        if najmniej and len(zadanie) < najmniej:
+            raise odmowa_konta(f"zadanie ma {len(zadanie)} znaków, najmniej {najmniej} (pełny zakres, zakazy i wynik)", Z_ZADANIE_MIN)
+        if najwiecej and len(zadanie) > najwiecej:
+            raise odmowa_konta(f"zadanie ma {len(zadanie)} znaków, najwyżej {najwiecej} (długą treść podaj w pliku)", Z_ZADANIE_MAKS)
+        if not (opis or "").strip() and ZK.przelacznik(Z_OPIS_WYMAGANY):
+            raise odmowa_konta("agent w tle wymaga krótkiego opisu celu (parametr opis)", Z_OPIS_WYMAGANY)
+    if ZK.wlaczona(G_ZAKRES):
+        maks = ZK.liczba(Z_ZAKRES_MAKS, 0, 1, MAKS_KATALOGOW_ZAKRESU)
+        if maks and len(zakres) > maks:
+            raise odmowa_konta(f"write_scope ma {len(zakres)} ścieżek, najwyżej {maks}", Z_ZAKRES_MAKS)
+        if typ not in ZK.lista(Z_ZAKRES_ZWOLNIONE, ZK.TYPY_AGENTOW) and not (zakres or worktree or zakres_roli):
+            raise odmowa_konta(f"agent rodzaju {typ} wymaga zakresu zapisu (write_scope albo worktree)", G_ZAKRES)
+    if ZK.wlaczona(G_KATALOG):
+        katalog, sesji = os.path.realpath(katalog_roboczy), os.path.realpath(os.getcwd())
+        if not (katalog == sesji or katalog.startswith(sesji.rstrip("/") + "/")):
+            raise odmowa_konta(f"katalog roboczy {katalog} leży poza katalogiem sesji zlecającej {sesji}", G_KATALOG)
+
+
+def worktree_konta(typ: str, worktree: bool) -> bool:
+    """Worktree po zasadach konta: zakaz dla wszystkich albo obowiązek dla wskazanych rodzajów (zakaz ma pierwszeństwo)."""
+    if not ZK.wlaczona(G_WORKTREE):
+        return worktree
+    if ZK.przelacznik(Z_WORKTREE_ZAKAZ):
+        if worktree:
+            raise odmowa_konta("własne drzewo robocze git (worktree) jest wyłączone", Z_WORKTREE_ZAKAZ)
+        return False
+    return worktree or typ in ZK.lista(Z_WORKTREE_TYPY, ZK.TYPY_AGENTOW)
+
+
+def sprawdz_sesje_konta(typ: str, agenci: list[dict]) -> None:
+    """Limity sesji z pliku konta (pod blokadą sesji): łączna liczba agentów, pracujący danego rodzaju, koszt łączny agentów."""
+    laczny = ZK.liczba(Z_LACZNIE, 0, 1, 100000) if ZK.wlaczona(G_LACZNIE) else 0
+    if laczny and len(agenci) >= laczny:
+        raise odmowa_konta(f"ta sesja uruchomiła już {len(agenci)} agentów w tle (limit łączny {laczny})", Z_LACZNIE)
+    if ZK.wlaczona(G_LIMITY_TYPOW) and typ in Z_LIMITY_TYPOW:
+        limit = ZK.liczba(Z_LIMITY_TYPOW[typ], 0, 1, 1000)
+        pracujacych = sum(1 for a in agenci if a.get("stan") in STANY_PRACY and a.get("typ") == typ)
+        if limit and pracujacych >= limit:
+            raise odmowa_konta(f"pracuje już {pracujacych} agentów rodzaju {typ} (limit {limit})", Z_LIMITY_TYPOW[typ])
+    sprawdz_koszt_sesji(agenci)
+
+
+def sprawdz_koszt_sesji(agenci: list[dict]) -> None:
+    limit = ZK.liczba(Z_KOSZT_SESJI, 0, 1, 100000) if ZK.wlaczona(G_KOSZT_SESJI) else 0
+    wydano = sum(koszt_agenta(a) for a in agenci)
+    if limit and wydano >= limit:
+        raise odmowa_konta(f"agenci w tle tej sesji wydali już {wydano:.2f} USD (limit sesji {limit} USD)", Z_KOSZT_SESJI)
+
+
+def zgoda_wymagana(typ: str) -> bool:
+    """Czy start agenta tego rodzaju wymaga zgody Danaco Official (`/agent-zgoda N`) niezależnie od limitu startów naraz."""
+    if not ZK.wlaczona(G_ZGODA):
+        return False
+    typy = ZK.lista(Z_ZGODA_TYPY, ZK.TYPY_AGENTOW)
+    return not typy or typ in typy
+
+
+def parametry_procesu_konta() -> dict:
+    """Pola `agent.json` dla procesu w tle (startuje bez środowiska sesji): czas pracy, zamknięcie po bezczynności, konta modelu
+    i migawka zmiennych działających w procesie agenta (`zmienne_konta`)."""
+    wynik: dict = {"zmienne_konta": ZK.migawka(ZK.DLA_AGENTA_W_TLE)}
+    if ZK.wlaczona(G_CZAS):
+        wynik["czas_pracy_s"] = ZK.liczba(Z_CZAS, None, 60, 86400)
+        wynik["zamkniecie_po_bezczynnosci_s"] = ZK.liczba(Z_BEZCZYNNOSC, None, 5, 3600)
+    if ZK.wlaczona(G_KONTA):
+        wynik["konta_modelu_dozwolone"] = list(ZK.lista(Z_KONTA, ZK.KONTA_MODELU))
+        wynik["konto_sesji_wspolne"] = ZK.przelacznik(Z_KONTO_SESJI)
+    return {k: v for k, v in wynik.items() if v not in (None, [])}
+
+
+def sprawdz_wiadomosc_konta(dane: dict, katalog: str, wznowienie: bool) -> None:
+    """Wiadomość agenta głównego do agenta w tle: limit wiadomości, limit wznowień i koszt sesji (Danaco Official bez limitów)."""
+    if ZK.wlaczona(G_WZNOWIENIA):
+        maks = ZK.liczba(Z_WIADOMOSCI, 0, 1, 10000)
+        try:
+            wyslane = len([n for n in os.listdir(os.path.join(katalog, "skrzynka")) if n.endswith((".json", ".odebrane"))]) - 1
+        except OSError:
+            wyslane = 0
+        if maks and wyslane >= maks:
+            raise odmowa_konta(f"agent #{dane.get('nr')} dostał już {wyslane} wiadomości (limit {maks})", Z_WIADOMOSCI)
+        wznowien = ZK.liczba(Z_WZNOWIENIA, None, 0, 1000)
+        if wznowienie and wznowien is not None and int(dane.get("wznowien") or 0) >= wznowien:
+            raise odmowa_konta(f"agent #{dane.get('nr')} był już wznawiany {int(dane.get('wznowien') or 0)} razy (limit {wznowien})",
+                               Z_WZNOWIENIA)
+    if wznowienie:
+        sprawdz_koszt_sesji(agenci_sesji(dane["sesja"]))
+
+
+def limit_powiadomienia() -> int:
+    return ZK.liczba(Z_POWIADOMIENIE_ZNAKI, POWIADOMIENIE_MAKS, 40, 2000) if ZK.wlaczona(G_POWIADOMIENIA, brak=True) else POWIADOMIENIE_MAKS
+
+
+def wybudzenia_wlaczone() -> bool:
+    """Czuwanie budzi bezczynną sesję główną (brak = tak); głowa powiadomień równa 0 wyłącza też wybudzenia."""
+    return ZK.wlaczona(G_POWIADOMIENIA, brak=True) and ZK.przelacznik(Z_WYBUDZENIA, True)
+
+
+def odstep_wybudzen() -> float:
+    if not ZK.wlaczona(G_POWIADOMIENIA, brak=True):
+        return ODSTEP_WYBUDZEN_S
+    return float(ZK.liczba(Z_ODSTEP_WYBUDZEN, int(ODSTEP_WYBUDZEN_S), 5, 3600))
+
+
+def limity_wyniku() -> tuple[int, int]:
+    """(wiersze, znaki) skróconego wyniku agent_wynik."""
+    if not ZK.wlaczona(G_WYNIK):
+        return WYNIK_MAKS_WIERSZY, WYNIK_MAKS_ZNAKOW
+    return ZK.liczba(Z_WYNIK_WIERSZE, WYNIK_MAKS_WIERSZY, 1, 10000), ZK.liczba(Z_WYNIK_ZNAKI, WYNIK_MAKS_ZNAKOW, 100, 1000000)
+
+
+def pelny_wynik_dozwolony() -> bool:
+    return not ZK.wlaczona(G_WYNIK) or ZK.przelacznik(Z_WYNIK_PELNY, True)
+
+
+def podglad_konta() -> tuple[int | None, int]:
+    """(liczba kroków, znaki kroku) podglądu `/agent-podglad`; None = `podglad_krokow` z agenci.json."""
+    if not ZK.wlaczona(G_PODGLAD):
+        return None, 300
+    return ZK.liczba(Z_PODGLAD_KROKI, None, 1, 500), ZK.liczba(Z_PODGLAD_ZNAKI, 300, 50, 5000)
+
+
+def narzedzia_agenta_glownego() -> tuple[str, ...] | None:
+    """Narzędzia serwera `danaco-agents` dozwolone agentowi głównemu (None = wszystkie)."""
+    if not ZK.wlaczona(ZK.MAIN_AGENT_TOOLS):
+        return None
+    return ZK.lista(ZK.MAIN_AGENT_TOOLS_LIST, ZK.NARZEDZIA_AGENTOW_W_TLE) or None
 
 
 def teraz() -> str:
@@ -531,19 +774,22 @@ def dziennik_hooka(sesja: str, zdarzenie: str, opis: str) -> None:
         pass
 
 
-def sprawdz_start_naraz(sesja: str, konfig: dict) -> None:
+def sprawdz_start_naraz(sesja: str, konfig: dict, typ_zgody: str = "") -> None:
     """Zabezpieczenie przed nagłym uruchomieniem wielu agentów (decyzja Danaco Official): najwyżej `limit_naraz` startów sesji w
     przesuwnym oknie `okno_naraz_s`; kolejne tylko za zgodą (`/agent-zgoda N`, stan sesji hooka). Wywołanie pod blokadą sesji.
+    `typ_zgody` (plik konta, `DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED`): start tego rodzaju zawsze zużywa zgodę.
 
     Okno liczy starty tej sesji (agenci o dowolnym stanie), więc stopniowe uruchamianie nie jest ograniczane."""
     limit = int(konfig.get("limit_naraz", 0) or 0)
-    if limit <= 0:
-        return
     okno = float(konfig.get("okno_naraz_s", 60))
-    granica = time.time() - okno
-    w_oknie = sum(1 for a in agenci_sesji(sesja) if (start_agenta(a) or 0) > granica)
-    if w_oknie < limit:
-        return
+    w_oknie = 0
+    if not typ_zgody:
+        if limit <= 0:
+            return
+        granica = time.time() - okno
+        w_oknie = sum(1 for a in agenci_sesji(sesja) if (start_agenta(a) or 0) > granica)
+        if w_oknie < limit:
+            return
     try:
         import state as S  # noqa: PLC0415
         magazyn = S.Magazyn()
@@ -553,11 +799,19 @@ def sprawdz_start_naraz(sesja: str, konfig: dict) -> None:
             if pozostalo is not None:
                 magazyn.zapisz(stan, None)
                 magazyn.dopisz({"zdarzenie": "agenci-zgoda-uzyta", "sesja": bezpieczna_sesja(sesja),
-                                "powod": f"start ponad limit {limit} w {okno:g} s za zgodą Danaco Official; pozostało {pozostalo}"})
+                                "powod": (f"start agenta rodzaju {typ_zgody} (zgoda wymagana w pliku konta)" if typ_zgody
+                                          else f"start ponad limit {limit} w {okno:g} s") +
+                                         f" za zgodą Danaco Official; pozostało {pozostalo}"})
                 return
             magazyn.zapisz(stan, None)  # zgoda wygasła albo wyczerpana: zapis usuwa ją ze stanu
     except Exception:  # noqa: BLE001 — bez dostępu do stanu hooka nie ma zgody, więc odmowa poniżej
         pass
+    if typ_zgody:
+        dziennik_hooka(sesja, "agenci-odmowa", f"start agenta rodzaju {typ_zgody} wymaga zgody Danaco Official (plik konta)")
+        raise BladAgenta(
+            f"Odmowa: start agenta w tle rodzaju {typ_zgody} wymaga zgody Danaco Official (plik konta, {G_ZGODA}). "
+            "Nie ponawiaj i nie szukaj obejścia. Zapytaj Danaco Official (AskUserQuestion albo wiadomość), czy zezwala, "
+            "i poproś go o wpisanie /agent-zgoda <liczba> [minuty].")
     dziennik_hooka(sesja, "agenci-odmowa", f"{w_oknie} startów w ostatnich {okno:g} s (limit {limit}); potrzebna zgoda Danaco Official")
     raise BladAgenta(
         f"Odmowa: w ostatnich {okno:g} s ta sesja uruchomiła już {w_oknie} agentów w tle (limit {limit} w jednej chwili). "
@@ -582,8 +836,9 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
     opis_roli = role_kfg["roles"].get(rola, {}) if rola else {}
     if rola and not opis_roli.get("type"):
         raise BladAgenta(f"Rola {opis_roli.get('label') or rola} to sesja główna (koordynator), nie agent w tle.")
-    typ = str(typ or opis_roli.get("type") or "ogolny")
+    typ = str(typ or opis_roli.get("type") or typ_domyslny_konta())
     miejsce = miejsce_dla(konfig, typ)
+    sprawdz_typ_i_role(typ, rola)
     model = pelny_model(konfig, model or opis_roli.get("model") or "")
     model = model or pelny_model(konfig, konfig.get("model_domyslny_konta") or "") or konfig["model_domyslny"].get(typ) or konfig["modele"][0]
     if model not in konfig["modele"]:
@@ -592,7 +847,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
     if wymuszony and model != wymuszony:
         # Decyzja Danaco Official: weryfikator pracuje wyłącznie na modelu wymuszonym (punkt 124 listy napraw, 13.10.2026).
         raise BladAgenta(f"Typ {typ} pracuje wyłącznie na modelu {wymuszony}; podano {model!r}.")
-    effort = str(effort or opis_roli.get("effort") or "").strip().lower()
+    effort = effort_konta(str(effort or opis_roli.get("effort") or "").strip().lower())
     if effort and effort not in EFFORTY:
         raise BladAgenta(f"effort {effort!r} niedozwolony; dostępne: {', '.join(EFFORTY)}.")
     try:
@@ -600,13 +855,15 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
         budget_usd = round(float(budget_usd or opis_roli.get("budget_usd") or 0), 2)
     except (TypeError, ValueError):
         raise BladAgenta("max_turns musi być liczbą całkowitą, a budget_usd liczbą (USD).") from None
+    max_turns, budget_usd = tury_i_budzet_konta(max_turns, budget_usd)
     if not 0 <= max_turns <= MAKS_TUR:
         raise BladAgenta(f"max_turns poza zakresem 0–{MAKS_TUR}.")
     if not 0 <= budget_usd <= MAKS_BUDZETU_USD:
         raise BladAgenta(f"budget_usd poza zakresem 0–{MAKS_BUDZETU_USD:g} USD.")
-    worktree = bool(opis_roli.get("worktree")) if worktree is None else bool(worktree)
+    worktree = worktree_konta(typ, bool(opis_roli.get("worktree")) if worktree is None else bool(worktree))
     katalog_roboczy = katalog_roboczy or os.getcwd()
     jawny_zakres = normalizuj_zakres(write_scope, katalog_roboczy)
+    sprawdz_zlecenie_konta(typ, zadanie, opis, jawny_zakres, worktree, bool(opis_roli.get("write_scope")), katalog_roboczy)
     utworz_katalog(baza())
     zapewnij_opis_katalogu()
     utworz_katalog(katalog_sesji(sesja))
@@ -617,6 +874,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
             raise BladAgenta(f"Limit {konfig['limit_jednoczesnych']} jednocześnie pracujących podagentów w sesji; "
                              "poczekaj na wynik (agent_wynik) albo zatrzymaj jednego (agent_zatrzymaj).")
         wszyscy = agenci_sesji(sesja)
+        sprawdz_sesje_konta(typ, wszyscy)
         kolizja = kolizja_zakresu(jawny_zakres, wszyscy)
         if kolizja:
             raise BladAgenta(f"Odmowa: write_scope nakłada się na zakres pracującego agenta ({kolizja}). Agenci jednej sesji "
@@ -627,7 +885,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
             if zajete + budget_usd > limit_zespolu + 1e-9:
                 raise BladAgenta(f"Odmowa: budżet zespołu {limit_zespolu:g} USD; przydzielono już {zajete:g} USD, a rola "
                                  f"{opis_roli.get('label') or rola} prosi o {budget_usd:g} USD. Zmniejsz budget_usd albo zatrzymaj agenta.")
-        sprawdz_start_naraz(sesja, konfig)
+        sprawdz_start_naraz(sesja, konfig, typ if zgoda_wymagana(typ) else "")
         nr = (numery(sesja) or [0])[-1] + 1
         katalog = katalog_agenta(sesja, nr)
         utworz_katalog(katalog)
@@ -671,7 +929,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
                 "tur": 0, "pid_runnera": None, "pid_procesu": None,
                 "rola": rola, "rola_nazwa": nazwa_roli if rola else "", "effort": effort, "max_turns": max_turns,
                 "budget_usd": budget_usd, "write_scope": zakres, "write_scope_logical": jawny_zakres, "worktree": drzewo,
-                "koszt_laczny_usd": 0.0}
+                "koszt_laczny_usd": 0.0, **parametry_procesu_konta()}
         zapisz_json(os.path.join(katalog, "agent.json"), dane)
         dopisz_wiadomosc(katalog, "agent główny", zadanie)
         pid = uruchom_runner(katalog)
@@ -749,6 +1007,8 @@ def wiadomosc(sesja: str, nr: int, tekst: str, od: str = "Danaco Official") -> d
     katalog = katalog_agenta(sesja, nr)
     if dane["stan"] == "blad" and not dane.get("sesja_zalozona"):
         raise BladAgenta(f"Podagent #{nr} nie zdążył rozpocząć pracy ({dane.get('blad') or 'błąd'}); uruchom nowego.")
+    if od == "agent główny":  # limity pliku konta dotyczą agenta głównego; Danaco Official i hook piszą bez nich
+        sprawdz_wiadomosc_konta(dane, katalog, wznowienie=not proces_zyje(dane.get("pid_runnera")))
     dopisz_wiadomosc(katalog, od, tekst)
     wznowiony = False
     if not proces_zyje(dane.get("pid_runnera")):
@@ -758,7 +1018,7 @@ def wiadomosc(sesja: str, nr: int, tekst: str, od: str = "Danaco Official") -> d
             except OSError:
                 pass
         dane["pid_runnera"] = uruchom_runner(katalog)
-        dane.update(stan="uruchamianie", koniec=None, blad="")
+        dane.update(stan="uruchamianie", koniec=None, blad="", wznowien=int(dane.get("wznowien") or 0) + 1)
         zapisz_json(os.path.join(katalog, "agent.json"), dane)
         wznowiony = True
     wynik_dane = wczytaj(sesja, nr)
@@ -843,13 +1103,14 @@ def opis_zdarzenia(zdarzenie: dict, dlugosc: int = 300) -> str | None:
 
 def podglad_tekst(sesja: str, nr: int, ile: int | None = None) -> str:
     dane = wczytaj(sesja, nr)
-    ile = ile or int(konfiguracja()["podglad_krokow"])
+    kroki_konta, znaki_kroku = podglad_konta()
+    ile = ile or kroki_konta or int(konfiguracja()["podglad_krokow"])
     wiersze = []
     try:
         with open(os.path.join(katalog_agenta(sesja, nr), "przebieg.jsonl"), encoding="utf-8") as plik:
             for linia in plik:
                 try:
-                    opis = opis_zdarzenia(json.loads(linia))
+                    opis = opis_zdarzenia(json.loads(linia), znaki_kroku)
                 except ValueError:
                     continue
                 if opis:
@@ -866,7 +1127,10 @@ def podglad_tekst(sesja: str, nr: int, ile: int | None = None) -> str:
 def powiadomienia(sesja: str) -> str:
     """Wiadomość dla agenta głównego o podagentach, którzy zakończyli pracę albo zgłosili prośbę od ostatniego powiadomienia
     (każde zdarzenie raz). Hook trybów pracy podaje ją przy najbliższym kroku; to samo zdarzenie odebrane wcześniej przez
-    czuwanie (wybudzenie bezczynnej sesji, `czuwaj`) już tu nie wraca — oba kanały zajmują ten sam znacznik."""
+    czuwanie (wybudzenie bezczynnej sesji, `czuwaj`) już tu nie wraca — oba kanały zajmują ten sam znacznik.
+    `DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED=0` (plik konta): bez powiadomień; agent główny pyta agent_wynik."""
+    if not ZK.wlaczona(G_POWIADOMIENIA, brak=True):
+        return ""
     czesci = []
     for z in odbierz_zdarzenia(sesja):
         dane, nr = z["dane"], z["nr"]
@@ -878,7 +1142,7 @@ def powiadomienia(sesja: str) -> str:
         tresc = bez_podpisu(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
         # Jeden wiersz do kontekstu agenta głównego: pierwsze zdanie wyniku; całość przez agent_wynik (plik z pełnym wynikiem).
         stan = "" if dane["stan"] in ("gotowy", "zakonczony") else f" ({NAZWY_STANOW.get(dane['stan'], dane['stan'])})"
-        czesci.append(f"Podagent #{nr} — {cel} — zakończył{stan}: {pierwsze_zdanie(tresc, POWIADOMIENIE_MAKS)}; "
+        czesci.append(f"Podagent #{nr} — {cel} — zakończył{stan}: {pierwsze_zdanie(tresc, limit_powiadomienia())}; "
                       f"wynik: agent_wynik nr {nr}")
     return "\n".join(czesci)
 
@@ -995,7 +1259,7 @@ def wiersz_wybudzenia(z: dict) -> str:
     dane, nr = z["dane"], z["nr"]
     cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
     if z["rodzaj"] == "prosba":
-        return (f"[danaco-agent] #{nr} {cel} potrzebuje: {skroc(bez_podpisu(z['tekst']), POWIADOMIENIE_MAKS)} "
+        return (f"[danaco-agent] #{nr} {cel} potrzebuje: {skroc(bez_podpisu(z['tekst']), limit_powiadomienia())} "
                 f"— odpowiedz agent_wiadomosc {nr}")
     stan = {"blad": " z błędem", "zatrzymany": " (zatrzymany)"}.get(dane.get("stan"), "")
     return f"[danaco-agent] #{nr} {cel} zakończył{stan} — odbierz agent_wynik {nr}"
@@ -1016,10 +1280,18 @@ def zglos(tekst: str, sesja: str | None = None, nr: int | str | None = None) -> 
     katalog = katalog_agenta(sesja, int(nr))
     if not os.path.isfile(os.path.join(katalog, "agent.json")):
         raise BladAgenta(f"Podagent #{nr} sesji {sesja} nie istnieje.")
+    # Plik konta zlecającego (migawka `zmienne_konta` w środowisku procesu agenta): zgłoszenia wyłączone albo ich limit.
+    if not ZK.wlaczona(ZK.BG_REQUESTS, brak=True):
+        raise BladAgenta(f"Zgłoszenia do agenta głównego są wyłączone w pliku konta Danaco Official ({ZK.BG_REQUESTS}=0); "
+                         "dokończ pracę w zakresie zlecenia, a pytanie opisz w raporcie.")
+    limit_prosb = ZK.liczba(ZK.BG_REQUESTS_MAX, 0, 1, 1000)
     prosby = os.path.join(katalog, KATALOG_PROSB)
     utworz_katalog(prosby)
     with open(os.path.join(katalog, ".blokada"), "a", encoding="utf-8") as zamek:
         fcntl.flock(zamek, fcntl.LOCK_EX)
+        if limit_prosb and len(os.listdir(prosby)) >= limit_prosb:
+            raise BladAgenta(f"Limit {limit_prosb} zgłoszeń do agenta głównego wyczerpany (plik konta, {ZK.BG_REQUESTS_MAX}); "
+                             "dokończ pracę w zakresie zlecenia, a pytanie opisz w raporcie.")
         numer = len(os.listdir(prosby)) + 1
         zapisz_json(os.path.join(prosby, f"{numer:04d}.json"), {"od": f"podagent #{nr}", "czas": teraz(), "czas_ts": time.time(),
                                                                 "tekst": skroc(tekst, 2000)})
@@ -1028,12 +1300,14 @@ def zglos(tekst: str, sesja: str | None = None, nr: int | str | None = None) -> 
 
 
 def czuwaj(sesja: str, zyje=lambda: True, limit_s: float = 86400.0, okres_s: float = OKRES_CZUWANIA_S,
-           zbieranie_s: float = ZBIERANIE_S, odstep_s: float = ODSTEP_WYBUDZEN_S) -> str:
+           zbieranie_s: float = ZBIERANIE_S, odstep_s: float | None = None) -> str:
     """Czeka na zdarzenia agentów sesji i zwraca komunikat wybudzenia (pusty: nie ma czego czekać, czuwa już inny proces
     tej sesji, sesja się zakończyła albo minął limit). Jedno czuwanie na sesję (blokada `.czuwanie`); zdarzenia z okna
-    `zbieranie_s` po pierwszym łączą się w jedno wybudzenie, a dwa wybudzenia dzieli co najmniej `odstep_s`."""
+    `zbieranie_s` po pierwszym łączą się w jedno wybudzenie, a dwa wybudzenia dzieli co najmniej `odstep_s` (bez niego: plik konta,
+    `DCC_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS`, brak = ODSTEP_WYBUDZEN_S). Plik konta może wyłączyć wybudzenia."""
+    odstep_s = odstep_wybudzen() if odstep_s is None else odstep_s
     katalog = katalog_sesji(sesja)
-    if not os.path.isdir(katalog):
+    if not os.path.isdir(katalog) or not wybudzenia_wlaczone():
         return ""  # sesja bez podagentów: nie ma na co czekać (agent_uruchom działa w turze, po niej Stop uruchomi czuwanie)
     zamek = open(os.path.join(katalog, ".czuwanie"), "a", encoding="utf-8")
     try:
@@ -1112,11 +1386,13 @@ def pierwsze_zdanie(tekst, limit: int) -> str:
 
 
 def skroc_wynik(tekst: str) -> tuple[str, bool]:
-    """Wynik skrócony do WYNIK_MAKS_WIERSZY wierszy i WYNIK_MAKS_ZNAKOW znaków (początek); drugi element: czy skrócono."""
+    """Wynik skrócony do WYNIK_MAKS_WIERSZY wierszy i WYNIK_MAKS_ZNAKOW znaków (początek; plik konta może je zmienić:
+    `limity_wyniku`); drugi element: czy skrócono."""
+    maks_wierszy, maks_znakow = limity_wyniku()
     wiersze = tekst.splitlines()
-    skrocony = "\n".join(wiersze[:WYNIK_MAKS_WIERSZY])
-    if len(skrocony) > WYNIK_MAKS_ZNAKOW:
-        skrocony = skrocony[:WYNIK_MAKS_ZNAKOW]
+    skrocony = "\n".join(wiersze[:maks_wierszy])
+    if len(skrocony) > maks_znakow:
+        skrocony = skrocony[:maks_znakow]
     return skrocony, skrocony != tekst.rstrip("\n")
 
 
@@ -1156,11 +1432,16 @@ def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False, *, z_z
         wiersze.append(f"błąd: {bez_podpisu(dane['blad'])}")
     if z_wynikiem and dane.get("wynik"):
         tresc = bez_podpisu(dane["wynik"])
-        if pelny:
+        caly = pelny_wynik_dozwolony()  # plik konta: DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0 — tylko wynik skrócony
+        if pelny and caly:
             wiersze += ["", "wynik:", tresc]
         else:
             skrocony, ucieto = skroc_wynik(tresc)
-            wiersze += ["", "wynik" + (f" (skrócony do {WYNIK_MAKS_WIERSZY} wierszy / {WYNIK_MAKS_ZNAKOW} znaków)" if ucieto else "") + ":", skrocony]
+            maks_wierszy, maks_znakow = limity_wyniku()
+            wiersze += ["", "wynik" + (f" (skrócony do {maks_wierszy} wierszy / {maks_znakow} znaków)" if ucieto else "") + ":", skrocony]
+            if not caly:
+                wiersze.append("Pełny wynik jest wyłączony dla agenta głównego w pliku konta (DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0).")
+                return "\n".join(wiersze)
             try:
                 wiersze.append(f"Pełny wynik w pliku: {plik_wyniku(dane, tresc)}" + (" (albo agent_wynik z pelny=true)." if ucieto else "."))
             except (OSError, KeyError):
@@ -1321,7 +1602,9 @@ class Przebieg:
             watek = threading.Thread(target=self.czytaj_strumien, daemon=True)
             watek.start()
             konfig = self.konfig
-            granica = time.time() + int(konfig["czas_pracy_s"])
+            # Czas pracy i zamknięcie po bezczynności: z pliku konta zlecającego (agent.json), bez nich z agenci.json.
+            granica = time.time() + int(self.dane.get("czas_pracy_s") or konfig["czas_pracy_s"])
+            bezczynnosc = float(self.dane.get("zamkniecie_po_bezczynnosci_s") or konfig["zamkniecie_po_bezczynnosci_s"])
             while self.proces.poll() is None:
                 if os.path.exists(os.path.join(self.katalog, "zatrzymaj")) or time.time() > granica:
                     self.zatrzymano = os.path.exists(os.path.join(self.katalog, "zatrzymaj"))
@@ -1332,7 +1615,7 @@ class Przebieg:
                         self.wyslij_skrzynke()
                     except (BrokenPipeError, OSError):
                         break
-                    bezczynny = time.time() - self.ostatnie_zdarzenie > float(konfig["zamkniecie_po_bezczynnosci_s"])
+                    bezczynny = time.time() - self.ostatnie_zdarzenie > bezczynnosc
                     if self.bylo_wynik and self.wynik_tury is not None and bezczynny and not self.skrzynka_niepusta():
                         self.stdin_zamkniete = True
                         try:
@@ -1389,6 +1672,21 @@ def wiersz_zespolu(wiersz: list[str], dane: dict) -> list[str]:
     return wiersz
 
 
+def kolejnosc_kont_agenta(dane: dict, konta: list[str]) -> list[str]:
+    """Kolejność prób kont modelu: bez konta sesji zlecającej (chyba że plik konta pozwala je współdzielić) i tylko konta dozwolone
+    w pliku konta (`konta_modelu_dozwolone`, migawka z uruchomienia)."""
+    wyklucz = [dane["konto_modelu_sesji"]] if dane.get("konto_modelu_sesji") and not dane.get("konto_sesji_wspolne") else None
+    kolejnosc = KM.kolejnosc_prob(konta, wyklucz=wyklucz)
+    dozwolone = dane.get("konta_modelu_dozwolone") or []
+    return [k for k in kolejnosc if k in dozwolone] if dozwolone else kolejnosc
+
+
+def zmienne_konta_agenta(dane: dict) -> dict[str, str]:
+    """Migawka zmiennych pliku konta dla procesu agenta: tylko nazwy z `account_variables.DLA_AGENTA_W_TLE`."""
+    zmienne = dane.get("zmienne_konta") if isinstance(dane.get("zmienne_konta"), dict) else {}
+    return {k: str(v) for k, v in zmienne.items() if k in ZK.DLA_AGENTA_W_TLE}
+
+
 def runner(katalog: str) -> int:
     konfig = konfiguracja()
     dane = czytaj_json(os.path.join(katalog, "agent.json"))
@@ -1401,9 +1699,11 @@ def runner(katalog: str) -> int:
     program = konfig["polecenie_code_cli"]
     try:
         _, _, konta = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
-        kolejnosc = KM.kolejnosc_prob(konta, wyklucz=[dane["konto_modelu_sesji"]] if dane.get("konto_modelu_sesji") else None)
+        kolejnosc = kolejnosc_kont_agenta(dane, konta)
         if not kolejnosc:
-            raise RuntimeError("miejsce podagenta nie ma kont modelu (konta.json)")
+            raise RuntimeError("miejsce podagenta nie ma kont modelu (konta.json)" if not dane.get("konta_modelu_dozwolone")
+                               else "żadne konto modelu dozwolone w pliku konta (DCC_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED) "
+                                    "nie jest dostępne dla miejsca podagenta")
         utworz_katalog(os.path.join(baza(), "profil-cli"))
         kat_tokenow = konfig["katalog_tokenow_kont"]
         wstrzymane: list[str] = []
@@ -1417,6 +1717,7 @@ def runner(katalog: str) -> int:
                     wstrzymane.append(f"{konto}: brak tokenu")
                     continue
                 wiersz, srodowisko, _ = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
+                srodowisko.update(zmienne_konta_agenta(dane))  # zasady pliku konta zlecającego dla hooka w procesie agenta
                 wznowienie = bool(dane.get("sesja_zalozona"))
                 wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
                 wiersz = wiersz_zespolu(wiersz, przebieg.dane)
