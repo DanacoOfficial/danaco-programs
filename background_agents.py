@@ -1718,7 +1718,45 @@ def runner(katalog: str) -> int:
             if budzet_wyczerpany(przebieg):
                 return 0
             wykonano = False
-            for konto in kolejnosc:
+            # Brama kont modelu najpierw (ten sam wzorzec co KM.uruchom): proces podagenta dostaje adres lokalny bramy i atrapę
+            # tokenu, a wybór konta i prawdziwy token zostają w bramie. Przy bramie wymaganej nie ma przejścia na tokeny kont.
+            proxy = KM.srodowisko_proxy(konfig) if KM.ustawienia_proxy(konfig) else None
+            if proxy:
+                wiersz, srodowisko, _ = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
+                srodowisko.update(zmienne_konta_agenta(dane))
+                wznowienie = bool(dane.get("sesja_zalozona"))
+                wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
+                wiersz = wiersz_zespolu(wiersz, przebieg.dane)
+                if srodowisko.get(ZMIENNA_ORKIESTRACJI) == "1":
+                    srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
+                srodowisko = {k: v for k, v in srodowisko.items() if k not in KM.ZMIENNE_AUTORYZACJI}
+                srodowisko.update(proxy, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
+                                  DANACO_SUBAGENT="1", DANACO_SUBAGENT_NUMBER=str(dane["nr"]), DANACO_PARENT_SESSION=dane["sesja"],
+                                  DANACO_WORK_DEFAULT_LOCKS=dane.get("blokady", ""), DANACO_MODEL_ACCOUNT="gateway",
+                                  DANACO_PARENT_STATE=dane.get("stan_zlecajacej") or "")
+                if dane.get("write_scope"):
+                    srodowisko["DANACO_WRITE_SCOPE"] = json.dumps(dane["write_scope"], ensure_ascii=False)
+                przebieg.zapisz(konto_modelu="gateway", stan="pracuje")
+                przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
+                kod, bledy = przebieg.uruchom(wiersz, srodowisko)
+                dziennik(przebieg.dane, zdarzenie="przebieg", konto_modelu="gateway", wyklucz=dane.get("konto_modelu_sesji"),
+                         wznowienie=wznowienie, pid_procesu=przebieg.dane.get("pid_procesu"), kod=kod,
+                         pid_runnera=os.getpid(), kolejnosc_prob=["gateway"])
+                if przebieg.zatrzymano:
+                    przebieg.zapisz(stan="zatrzymany", koniec=teraz())
+                    return 0
+                rodzaj = KM.rodzaj_bledu(types.SimpleNamespace(
+                    returncode=kod, stderr=bledy, stdout=json.dumps(przebieg.wynik_tury) if przebieg.wynik_tury else ""))
+                if rodzaj is None and (kod == 0 or przebieg.bylo_wynik):
+                    wykonano = True
+                else:
+                    wstrzymane.append(f"gateway: {rodzaj or f'kod {kod}'}")
+            else:
+                wstrzymane.append("gateway: wyłączona lub nie odpowiada")
+            if not wykonano and KM.proxy_wymagane(konfig):
+                raise RuntimeError("brama kont modelu jest wymagana (DANACO_CODE_CLI_GATEWAY_REQUIRED), a podagent nie przeszedł przez nią ("
+                                   + "; ".join(wstrzymane) + "); bez przejścia na bezpośrednie tokeny kont")
+            for konto in ([] if wykonano else kolejnosc):
                 token = KM.token_konta(konto, kat_tokenow)
                 if not token:
                     wstrzymane.append(f"{konto}: brak tokenu")
