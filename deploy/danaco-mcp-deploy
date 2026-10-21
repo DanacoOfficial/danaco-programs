@@ -36,7 +36,7 @@ while IFS=$'\t' read -r name file; do
 	MCP_NAMES+=("$name")
 	MCP_PATTERNS+=("$(python3 -c 'import json,sys; print(json.dumps({"type": "stdio", "command": "/usr/bin/python3", "args": [sys.argv[1]], "alwaysLoad": True}, sort_keys=True))' "$REPO/$file")")
 done <"$REPO/servers.tsv"
-CLAUDE_BIN=$ROOT/danaco-services/code-cli/bin/danaco-official-engine-production
+CLAUDE_BIN=$ROOT/danaco-services/danaco-code-cli/bin/danaco-official-engine-production
 MCP_ACCOUNTS=()
 if [ -n "$ACCOUNT_CONFIG" ]; then MCP_ACCOUNTS=(":$ACCOUNT_CONFIG"); else for a in $ACCOUNTS_LIST; do MCP_ACCOUNTS+=("$a:"); done; fi
 
