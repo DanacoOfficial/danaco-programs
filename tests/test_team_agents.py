@@ -26,7 +26,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(MCP), str(SKRYPTY)]
 
 import background_agents as A  # noqa: E402
-import model_accounts as KM  # noqa: E402
+import gateway_runner as KM  # noqa: E402
 
 _STAN = "DANACO_WORK" "_STATE"
 SESJA = "a8e5c0de-1111-2222-3333-444455556666"

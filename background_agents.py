@@ -52,7 +52,7 @@ if KATALOG_MODULU not in sys.path:  # proces w tle startuje z `python3 -I`, któ
 
 import account_variables as ZK  # noqa: E402  (zmienne Danaco plików kont: odczyt wartości, migawka dla agenta w tle)
 import agent_display as D  # noqa: E402  (układ komunikatów: cel, zadanie, wiadomość, konto z limitem, liczniki)
-import model_accounts as KM  # noqa: E402  (konta modelu: pomiar zapasu, tokeny, rotacja po błędzie)
+import gateway_runner as KM  # noqa: E402  (konta modelu: pomiar zapasu, tokeny, rotacja po błędzie)
 
 STANY_KONCOWE = ("gotowy", "zakonczony", "blad", "zatrzymany")
 STANY_PRACY = ("uruchamianie", "pracuje")
