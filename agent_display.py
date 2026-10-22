@@ -3,7 +3,7 @@
 Moduł nie zna stanu agentów ani procesu w tle: dostaje dane i ścieżki jako argumenty, więc `background_agents.py` (odpowiedzi
 `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`, powiadomienia, `/agent-lista`, `/agent-podglad`) składa z niego
 każdy komunikat tak samo. Pliki tokenów kont modelu nie są tu czytane ani wypisywane: konto jest pokazywane jako etykieta
-(`@domena` z `labels` w `model-accounts/config.json` albo `konto-N`) razem z pozostałym limitem z `state.json`.
+(`@domena` z `labels` w `api-gateway/timeout-accounts/config.json` albo `konto-N`) razem z pozostałym limitem z `timeout-accounts.json`.
 """
 
 from __future__ import annotations

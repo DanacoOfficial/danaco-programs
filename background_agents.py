@@ -3,7 +3,7 @@
 Moduł jest wspólny dla trzech użytkowników:
 - serwera MCP `danaco-agents` (`danaco-agents.py`): narzędzia `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`;
 - procesu w tle `python3 background_agents.py runner <katalog agenta>`: uruchamia Code CLI miejsca podagenta na koncie modelu
-  z największym zapasem (`danaco-model-accounts pick --exclude <konto sesji>`), przekazuje wiadomości i zapisuje przebieg;
+  z największym zapasem (brama API rotuje konta; konto sesji zlecającej bywa wykluczone), przekazuje wiadomości i zapisuje przebieg;
 - hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/agent-lista`, `/agent-podglad`, `/agent-napisz`
   i powiadomienie agenta głównego o zakończonej pracy podagenta (`powiadomienia`).
 
@@ -485,21 +485,11 @@ def czas_trwania(dane: dict) -> str:
 # --- konto modelu sesji --------------------------------------------------------------------------------------------------
 
 def konto_modelu_sesji(konfig: dict) -> str | None:
-    """Konto modelu, na którym pracuje sesja zlecająca (wyklucza się je przy wyborze, D4): jawna zmienna uruchamiacza albo
-    dopasowanie tokenu procesu do plików kont (wartość nigdy nie jest wypisywana). Sesja z aplikacji uwierzytelnia się przez
-    host i nie ma tokenu — wtedy brak wykluczenia (jej konta nie da się ustalić)."""
+    """Konto modelu, na którym pracuje sesja zlecająca (wyklucza się je przy wyborze, D4): jawna zmienna uruchamiacza
+    `DANACO_MODEL_ACCOUNT`. Sesje idą przez bramę API, która sama wybiera konto, więc zwykle brak wykluczenia."""
     jawne = os.environ.get("DANACO_MODEL_ACCOUNT", "").strip()
     if jawne:
         return jawne
-    token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "").strip()
-    if token:
-        katalog = konfig.get("katalog_tokenow_kont", KM.KATALOG_TOKENOW)
-        try:
-            for nazwa in sorted(os.listdir(katalog)):
-                if nazwa.startswith("konto-") and KM.token_konta(nazwa, katalog) == token:
-                    return nazwa
-        except OSError:
-            pass
     return None
 
 
@@ -1467,14 +1457,13 @@ def korzen_kont() -> str:
 
 def plik_stanu_kont() -> str:
     """Stan pomiaru limitów kont modelu (tylko ułamki wykorzystania, bez sekretów)."""
-    return os.path.join(serwer_katalog(), "danaco-cache", "system", "model-accounts", "state.json")
+    return "/run/danaco-api-gateway/timeout-accounts.json"
 
 
 def pliki_konfiguracji_kont() -> list[str]:
     """Kolejne źródła `labels` i `max_state_age_s`: jawna zmienna, kopia wdrożona, repozytorium konfiguracji."""
-    jawny = os.environ.get("DANACO_MODEL_ACCOUNTS_CONFIG", "").strip()
-    return [p for p in (jawny, "/etc/danaco/model-accounts/config.json",
-                        os.path.join(KORZEN, "danaco-server-config", "model-accounts", "config.json")) if p]
+    jawny = os.environ.get("DANACO_ACCOUNTS_CONFIG", "").strip()
+    return [p for p in (jawny, os.path.join(KORZEN, "danaco-server-config", "api-gateway", "timeout-accounts", "config.json")) if p]
 
 
 def kontekst_widoku(sesja: str | None) -> dict:
@@ -1712,14 +1701,13 @@ def runner(katalog: str) -> int:
                                else "żadne konto modelu dozwolone w pliku konta (DCC_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED) "
                                     "nie jest dostępne dla miejsca podagenta")
         utworz_katalog(os.path.join(baza(), "profil-cli"))
-        kat_tokenow = konfig["katalog_tokenow_kont"]
         wstrzymane: list[str] = []
         while przebieg.skrzynka_niepusta():
             if budzet_wyczerpany(przebieg):
                 return 0
             wykonano = False
-            # Brama kont modelu najpierw (ten sam wzorzec co KM.uruchom): proces podagenta dostaje adres lokalny bramy i atrapę
-            # tokenu, a wybór konta i prawdziwy token zostają w bramie. Przy bramie wymaganej nie ma przejścia na tokeny kont.
+            # Jedyna droga do modelu to brama API: proces podagenta dostaje adres lokalny bramy i atrapę tokenu, a wybór konta
+            # i prawdziwy token zostają w bramie. Bez bramy podagent nie startuje (nie ma przejścia na tokeny kont).
             proxy = KM.srodowisko_proxy(konfig) if KM.ustawienia_proxy(konfig) else None
             if proxy:
                 wiersz, srodowisko, _ = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
@@ -1753,47 +1741,6 @@ def runner(katalog: str) -> int:
                     wstrzymane.append(f"gateway: {rodzaj or f'kod {kod}'}")
             else:
                 wstrzymane.append("gateway: wyłączona lub nie odpowiada")
-            if not wykonano and KM.proxy_wymagane(konfig):
-                raise RuntimeError("brama kont modelu jest wymagana (DANACO_CODE_CLI_SESSION_API_GATEWAY_REQUIRED), a podagent nie przeszedł przez nią ("
-                                   + "; ".join(wstrzymane) + "); bez przejścia na bezpośrednie tokeny kont")
-            for konto in ([] if wykonano else kolejnosc):
-                token = KM.token_konta(konto, kat_tokenow)
-                if not token:
-                    wstrzymane.append(f"{konto}: brak tokenu")
-                    continue
-                wiersz, srodowisko, _ = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
-                srodowisko.update(zmienne_konta_agenta(dane))  # zasady pliku konta zlecającego dla hooka w procesie agenta
-                wznowienie = bool(dane.get("sesja_zalozona"))
-                wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
-                wiersz = wiersz_zespolu(wiersz, przebieg.dane)
-                if srodowisko.get(ZMIENNA_ORKIESTRACJI) == "1":
-                    srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
-                srodowisko.update(CLAUDE_CODE_OAUTH_TOKEN=token, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
-                                  DANACO_SUBAGENT="1", DANACO_SUBAGENT_NUMBER=str(dane["nr"]), DANACO_PARENT_SESSION=dane["sesja"],
-                                  DANACO_WORK_DEFAULT_LOCKS=dane.get("blokady", ""), DANACO_MODEL_ACCOUNT=konto,
-                                  DANACO_PARENT_STATE=dane.get("stan_zlecajacej") or "")
-                if dane.get("write_scope"):
-                    srodowisko["DANACO_WRITE_SCOPE"] = json.dumps(dane["write_scope"], ensure_ascii=False)
-                przebieg.zapisz(konto_modelu=konto, stan="pracuje")
-                przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
-                kod, bledy = przebieg.uruchom(wiersz, srodowisko)
-                dziennik(przebieg.dane, zdarzenie="przebieg", konto_modelu=konto, wyklucz=dane.get("konto_modelu_sesji"),
-                         wznowienie=wznowienie, pid_procesu=przebieg.dane.get("pid_procesu"), kod=kod,
-                         pid_runnera=os.getpid(), kolejnosc_prob=kolejnosc)
-                if przebieg.zatrzymano:
-                    przebieg.zapisz(stan="zatrzymany", koniec=teraz())
-                    return 0
-                rodzaj = KM.rodzaj_bledu(types.SimpleNamespace(
-                    returncode=kod, stderr=bledy, stdout=json.dumps(przebieg.wynik_tury) if przebieg.wynik_tury else ""))
-                if rodzaj and not przebieg.bylo_wynik:
-                    KM.zapamietaj(konto, rodzaj, konfig)
-                    wstrzymane.append(f"{konto}: {rodzaj}")
-                    continue
-                if kod != 0 and not przebieg.bylo_wynik:
-                    raise RuntimeError(f"proces Code CLI zakończył się kodem {kod}: {skroc(bledy, 300)}")
-                KM.zapamietaj(konto, None, konfig)
-                wykonano = True
-                break
             if not wykonano:
                 raise RuntimeError("żadne konto modelu nie odpowiada (" + "; ".join(wstrzymane) + ")")
             if not przebieg.skrzynka_niepusta():
