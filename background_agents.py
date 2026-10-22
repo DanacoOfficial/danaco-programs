@@ -1754,7 +1754,7 @@ def runner(katalog: str) -> int:
             else:
                 wstrzymane.append("gateway: wyłączona lub nie odpowiada")
             if not wykonano and KM.proxy_wymagane(konfig):
-                raise RuntimeError("brama kont modelu jest wymagana (DANACO_CODE_CLI_GATEWAY_REQUIRED), a podagent nie przeszedł przez nią ("
+                raise RuntimeError("brama kont modelu jest wymagana (DANACO_CODE_CLI_SESSION_API_GATEWAY_REQUIRED), a podagent nie przeszedł przez nią ("
                                    + "; ".join(wstrzymane) + "); bez przejścia na bezpośrednie tokeny kont")
             for konto in ([] if wykonano else kolejnosc):
                 token = KM.token_konta(konto, kat_tokenow)
