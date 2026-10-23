@@ -1718,6 +1718,8 @@ def runner(katalog: str) -> int:
                 if srodowisko.get(ZMIENNA_ORKIESTRACJI) == "1":
                     srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
                 srodowisko = {k: v for k, v in srodowisko.items() if k not in KM.ZMIENNE_AUTORYZACJI}
+                # Podagent używa konta modelu sesji nadrzędnej: brama przypina konto do identyfikatora sesji, a ten nagłówek podaje jej sesję zlecającą.
+                srodowisko["ANTHROPIC_CUSTOM_HEADERS"] = f"X-Danaco-Parent-Session: {dane['sesja']}"
                 srodowisko.update(proxy, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
                                   DANACO_SUBAGENT="1", DANACO_SUBAGENT_NUMBER=str(dane["nr"]), DANACO_PARENT_SESSION=dane["sesja"],
                                   DANACO_WORK_DEFAULT_LOCKS=dane.get("blokady", ""), DANACO_MODEL_ACCOUNT="gateway",
