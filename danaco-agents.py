@@ -22,8 +22,8 @@ OUTPUT_LOCK = threading.Lock()
 TOOL_THREADS: list[threading.Thread] = []
 
 INSTRUCTIONS = (
-    "Narzędzia uruchamiają podagentów jako osobne procesy Code CLI na koncie tej sesji, na koncie modelu z największym zapasem "
-    "(innym niż konto sesji). Podagent nie widzi rozmowy: w zadaniu podaj pełny zakres, zakazy i oczekiwany wynik. Praca idzie w "
+    "Narzędzia uruchamiają podagentów jako osobne procesy Code CLI w tle, "
+    "niezależnie od tej sesji. Podagent nie widzi rozmowy: w zadaniu podaj pełny zakres, zakazy i oczekiwany wynik. Praca idzie w "
     "tle; gdy podagent zakończy turę, zawiedzie albo poprosi o decyzję, bezczynna sesja zostanie wybudzona zdarzeniem systemowym „[danaco-agent] #N … — odbierz agent_wynik N” (w trakcie tury przyjdzie ono przy najbliższym narzędziu); to nie jest wiadomość Danaco Official. Wynik odbierzesz przez agent_wynik, decyzję prześlesz przez agent_wiadomosc. Danaco "
     "Official widzi podagentów poleceniem /agent-lista, ich przebieg poleceniem /agent-podglad i może do nich pisać "
     "(/agent-napisz). Podagent nie uruchamia kolejnych agentów."
@@ -73,8 +73,7 @@ def tool_zatrzymaj(arg: dict) -> str:
 
 TOOLS = {
     "agent_uruchom": (tool_uruchom,
-                      "Uruchamia podagenta jako osobny proces Code CLI w tle (konto systemowe tej sesji, konto modelu z największym zapasem, "
-                      "inne niż konta sesji). Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (czytanie kodu i serwera bez zmian), "
+                      "Uruchamia podagenta jako osobny proces Code CLI w tle (konto systemowe tej sesji). Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (czytanie kodu i serwera bez zmian), "
                       "wykonawca (wykonanie wydzielonej części zadania do końca), planowanie (plan bez zmian), weryfikator (sprawdzenie "
                       "wyniku prawdziwą drogą, bez zmian), orkiestrator (agent-pośrednik, który we własnej sesji prowadzi całą orkiestrację: pomocnicy narzędziem Agent i przepływy pracy Workflow; używaj go, gdy Danaco Official zleca orkiestrację albo workflow). Podagent nie widzi rozmowy — zadanie ma być samowystarczalne. Zwraca numer; "
                       "wynik odbierasz przez agent_wynik, a po zakończeniu dostajesz powiadomienie. Zespół (/zespol): role badacz, "
@@ -106,7 +105,7 @@ TOOLS = {
                             "pelny": {"type": "boolean", "description": "Zwróć cały wynik (domyślnie skrócony, pełny w pliku)"}}, ["nr"])),
     "agent_wiadomosc": (tool_wiadomosc,
                         "Wiadomość do podagenta: do działającego trafia przy jego najbliższym kroku, zakończonego wznawia (--resume tej samej "
-                        "sesji, na koncie modelu z największym zapasem).",
+                        "sesji).",
                         schema({"nr": NR, "tekst": {"type": "string", "description": "Treść wiadomości"}}, ["nr", "tekst"])),
     "agent_zatrzymaj": (tool_zatrzymaj, "Zatrzymuje podagenta (kończy jego proces; sesję można wznowić agent_wiadomosc).",
                         schema({"nr": NR}, ["nr"])),
