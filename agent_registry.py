@@ -4,6 +4,8 @@ Rejestr leży w `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777
   <konto>.<sesja>.<numer>.json   wpis agenta (stan, cel, zużycie); dane publiczne, bez tokenów i bez treści zadania
   preview.json                   drzewo sesji dla aplikacji desktop (odświeżane po zmianie wpisu, najwyżej raz na sekundę)
   .lock                          blokada rezerwacji miejsca w pułapie łącznym
+Zużycie i konto z puli bramy dla sesji dopisuje widok sesji bramy API (`/run/danaco-api-gateway/sessions.json`, 0640, grupa
+`danaco-agents`; konto serwera MCP musi należeć do tej grupy, brak odczytu = podgląd bez sekcji `gateway`).
 Pułap łączny TOTAL_LIMIT dotyczy agentów pracujących (stan `starting` albo `working` i żywy proces) we wszystkich sesjach.
 Stany w rejestrze i w podglądzie są angielskie; stan wewnętrzny `agent.json` tłumaczy STATE_NAMES.
 """
@@ -25,6 +27,7 @@ STATE_NAMES = {"uruchamianie": "starting", "pracuje": "working", "gotowy": "read
 FINAL_KEEP_S = 86400
 PREVIEW_INTERVAL_S = 1.0
 PREVIEW_FILE = "preview.json"
+GATEWAY_SESSIONS = "/run/danaco-api-gateway/sessions.json"
 LOCK_FILE = ".lock"
 
 
@@ -192,8 +195,31 @@ def is_agent_session(cli_session: str) -> bool:
     return bool(cli_session) and any(cli_session in (e.get("cli_session"), e.get("agent_id")) for e in read_entries())
 
 
+def gateway_sessions() -> dict[str, dict]:
+    """Widok sesji bramy API: identyfikator sesji -> wpis (konto z puli, liczniki żądań i tokenów); pusty, gdy brak odczytu."""
+    try:
+        with open(GATEWAY_SESSIONS, encoding="utf-8") as stream:
+            data = json.load(stream)
+    except (OSError, ValueError):
+        return {}
+    sessions = data.get("sessions") if isinstance(data, dict) else None
+    return sessions if isinstance(sessions, dict) else {}
+
+
+def gateway_usage(entry: dict | None) -> dict | None:
+    if not isinstance(entry, dict):
+        return None
+    return {"pool_account": entry.get("account"), "model": entry.get("model"), "requests": int(entry.get("requests") or 0),
+            "errors": int(entry.get("errors") or 0), "input_tokens": int(entry.get("input_tokens") or 0),
+            "output_tokens": int(entry.get("output_tokens") or 0),
+            "cache_read_tokens": int(entry.get("cache_read_input_tokens") or 0),
+            "cache_write_tokens": int(entry.get("cache_creation_input_tokens") or 0),
+            "first_seen": entry.get("first_seen"), "last_seen": entry.get("last_seen"), "last_status": entry.get("last_status")}
+
+
 def build_preview() -> dict:
     """Drzewo sesji dla aplikacji desktop: sesja nadrzędna -> agenci w tle (cel, stan, zużycie)."""
+    gateway = gateway_sessions()
     sessions: dict[tuple, dict] = {}
     totals = {"running": 0, "agents": 0, "cost_usd": 0.0}
     for entry in sorted(read_entries(), key=lambda e: (str(e.get("started_at")), str(e.get("key")))):
@@ -201,12 +227,15 @@ def build_preview() -> dict:
         if state in RUNNING_STATES and not process_alive(entry.get("pid")):
             state = "error"
         node = sessions.setdefault((entry.get("account"), entry.get("parent_session")), {
-            "session": entry.get("parent_session"), "account": entry.get("account"), "role": "main", "agents": []})
+            "session": entry.get("parent_session"), "account": entry.get("account"), "role": "main", "agents": [],
+            "gateway": gateway_usage(gateway.get(str(entry.get("parent_session")))),
+            "profile": (gateway.get(str(entry.get("parent_session"))) or {}).get("profile")})
         node["agents"].append({"number": entry.get("number"), "agent_id": entry.get("agent_id"), "type": entry.get("type"),
                                "team_role": entry.get("team_role"), "model": entry.get("model"), "goal": entry.get("goal"),
                                "state": state, "started_at": entry.get("started_at"), "ended_at": entry.get("ended_at"),
                                "last_step": entry.get("last_step"), "model_account": entry.get("model_account"),
-                               "usage": entry.get("usage") or {}})
+                               "usage": entry.get("usage") or {},
+                               "gateway": gateway_usage(gateway.get(str(entry.get("cli_session"))) or gateway.get(str(entry.get("agent_id"))))})
         totals["agents"] += 1
         totals["running"] += state in RUNNING_STATES
         totals["cost_usd"] = round(totals["cost_usd"] + float((entry.get("usage") or {}).get("cost_usd") or 0), 6)

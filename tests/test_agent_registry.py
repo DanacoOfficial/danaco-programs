@@ -165,6 +165,25 @@ class PreviewTests(Base):
                                                       "cache_read_tokens": 0, "cache_write_tokens": 0})
         self.assertEqual(sessions[("danaco-agent", "second")]["agents"][0]["state"], "error")
 
+    def test_gateway_view_adds_pool_account_and_usage(self) -> None:
+        view = Path(self.tmp.name, "sessions.json")
+        view.write_text(json.dumps({"version": 1, "sessions": {
+            "main": {"parent_session": "", "role": "main", "profile": "danaco-official", "account": "pool-2", "requests": 7,
+                     "input_tokens": 100, "output_tokens": 50},
+            "danaco-official-main-1": {"parent_session": "main", "role": "background", "account": "pool-4", "requests": 3,
+                                       "errors": 1, "input_tokens": 30, "output_tokens": 20, "cache_read_input_tokens": 5,
+                                       "last_seen": "2026-10-25T10:00:00Z", "last_status": 200}}}), encoding="utf-8")
+        self.register(make_agent("danaco-official", "main", 1, id="danaco-official-main-1"))
+        with mock.patch.object(RG, "GATEWAY_SESSIONS", str(view)):
+            preview = RG.build_preview()
+        node = preview["sessions"][0]
+        self.assertEqual((node["gateway"]["pool_account"], node["gateway"]["requests"], node["profile"]), ("pool-2", 7, "danaco-official"))
+        gateway = node["agents"][0]["gateway"]
+        self.assertEqual((gateway["pool_account"], gateway["errors"], gateway["cache_read_tokens"], gateway["last_status"]),
+                         ("pool-4", 1, 5, 200))
+        with mock.patch.object(RG, "GATEWAY_SESSIONS", str(view) + ".missing"):
+            self.assertIsNone(RG.build_preview()["sessions"][0]["agents"][0]["gateway"])
+
     def test_entry_and_preview_file_after_start(self) -> None:
         data = self.start("main")
         preview = json.loads(Path(RG.registry_dir(), "preview.json").read_text(encoding="utf-8"))
