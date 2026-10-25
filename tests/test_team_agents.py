@@ -236,14 +236,16 @@ class RunnerTests(Baza):
         dane = A.uruchom(SESJA, "", "x", role="wykonawca", write_scope=["modul-a"], katalog_roboczy=self.repo, czekaj_s=0)
         katalog = A.katalog_agenta(SESJA, dane["nr"])
         przechwycone: dict = {}
-        zachowane = (KM.polecenie_miejsca, KM.kolejnosc_prob, KM.token_konta, KM.zapamietaj, A.Przebieg.uruchom)
-        self.addCleanup(lambda: [setattr(KM, "polecenie_miejsca", zachowane[0]), setattr(KM, "kolejnosc_prob", zachowane[1]),
-                                 setattr(KM, "token_konta", zachowane[2]), setattr(KM, "zapamietaj", zachowane[3]),
-                                 setattr(A.Przebieg, "uruchom", zachowane[4])])
-        KM.polecenie_miejsca = lambda miejsce, model, program, *a: (["cli", "--model", model], {"PATH": "/usr/bin"}, ["konto-1"])
-        KM.kolejnosc_prob = lambda konta, wyklucz=None: list(konta)
-        KM.token_konta = lambda konto, katalog: "token-testowy"
-        KM.zapamietaj = lambda *a, **k: None
+        zachowane = (KM.profile_command, KM.launcher_environment, A.Przebieg.uruchom)
+        self.addCleanup(lambda: [setattr(KM, "profile_command", zachowane[0]), setattr(KM, "launcher_environment", zachowane[1]),
+                                 setattr(A.Przebieg, "uruchom", zachowane[2])])
+
+        def profile_command(profile, config, model, arguments=(), *, background_environment=None, **_):
+            przechwycone["profil"], przechwycone["tlo"] = profile, dict(background_environment or {})
+            return ["launcher", "--profile", profile, "--", "--model", model, *arguments]
+
+        KM.profile_command = profile_command
+        KM.launcher_environment = lambda: {"PATH": "/usr/bin"}
 
         def mock_run(przebieg, wiersz, srodowisko):
             przechwycone.update(wiersz=wiersz, srodowisko=srodowisko)
@@ -260,7 +262,10 @@ class RunnerTests(Baza):
         self.assertEqual(wiersz[wiersz.index("--effort") + 1], "medium")
         self.assertEqual(wiersz[wiersz.index("--max-turns") + 1], "120")
         self.assertEqual(wiersz[wiersz.index("--max-budget-usd") + 1], "8.00")
-        zakres = json.loads(przechwycone["srodowisko"]["DANACO_WRITE_SCOPE"])
+        self.assertEqual(wiersz[:3], ["launcher", "--profile", przechwycone["profil"]])
+        self.assertEqual(przechwycone["srodowisko"], {"PATH": "/usr/bin"})
+        self.assertEqual(przechwycone["tlo"]["DANACO_SUBAGENT"], "1")
+        zakres = json.loads(przechwycone["tlo"]["DANACO_WRITE_SCOPE"])
         self.assertEqual(zakres, dane["write_scope"])
         # przydzielony katalog repozytorium wskazuje odpowiednik w worktree agenta, nie repozytorium główne
         self.assertIn(os.path.join(dane["worktree"]["path"], "modul-a"), zakres)

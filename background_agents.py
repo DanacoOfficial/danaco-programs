@@ -54,7 +54,7 @@ if KATALOG_MODULU not in sys.path:  # proces w tle startuje z `python3 -I`, któ
 import account_variables as ZK  # noqa: E402  (zmienne Danaco plików kont: odczyt wartości, migawka dla agenta w tle)
 import agent_display as D  # noqa: E402  (układ komunikatów: cel, zadanie, wiadomość, konto z limitem, liczniki)
 import agent_registry as RG  # noqa: E402  (rejestr agentów wszystkich sesji: pułap łączny, dane podglądu dla aplikacji)
-import gateway_runner as KM  # noqa: E402  (konta modelu: pomiar zapasu, tokeny, rotacja po błędzie)
+import gateway_runner as KM  # noqa: E402  (proces w tle przez launcher Danaco Code CLI)
 
 #: Narzędzia serwera `danaco-agents` (wartości zmiennej DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED).
 SERVER_TOOLS = ("agent_run", "agent_result", "agent_message", "agent_stop")
@@ -1714,33 +1714,24 @@ def wiersz_zespolu(wiersz: list[str], dane: dict) -> list[str]:
     return wiersz
 
 
-def kolejnosc_kont_agenta(dane: dict, konta: list[str]) -> list[str]:
-    """Kolejność prób kont modelu: bez konta sesji zlecającej (chyba że plik konta pozwala je współdzielić) i tylko konta dozwolone
-    w pliku konta (`konta_modelu_dozwolone`, migawka z uruchomienia)."""
-    wyklucz = [dane["konto_modelu_sesji"]] if dane.get("konto_modelu_sesji") and not dane.get("konto_sesji_wspolne") else None
-    kolejnosc = KM.kolejnosc_prob(konta, wyklucz=wyklucz)
-    dozwolone = dane.get("konta_modelu_dozwolone") or []
-    return [k for k in kolejnosc if k in dozwolone] if dozwolone else kolejnosc
-
-
 def zmienne_konta_agenta(dane: dict) -> dict[str, str]:
     """Migawka zmiennych pliku konta dla procesu agenta: tylko nazwy z `account_variables.DLA_AGENTA_W_TLE`."""
     zmienne = dane.get("zmienne_konta") if isinstance(dane.get("zmienne_konta"), dict) else {}
     return {k: str(v) for k, v in zmienne.items() if k in ZK.DLA_AGENTA_W_TLE}
 
 
-PLACEHOLDER_SESSION_SUFFIX = "session"
-SESSION_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
-
-
-def background_credential(placeholder: str, parent_session: str) -> str:
-    """Token zastępczy procesu w tle z rolą i sesją nadrzędną (`<przedrostek>background-<sesja nadrzędna>`).
-
-    Brama odczytuje rolę `background` i sesję nadrzędną z poświadczenia (atrybucja i podgląd drzewa sesji); konto modelu
-    wybiera pula bramy, bez dziedziczenia konta sesji zlecającej. Token o innej postaci zostaje bez zmian (rola background)."""
-    if not placeholder.endswith(PLACEHOLDER_SESSION_SUFFIX) or not SESSION_ID_PATTERN.match(parent_session or ""):
-        return placeholder
-    return placeholder[:-len(PLACEHOLDER_SESSION_SUFFIX)] + "background-" + parent_session
+def srodowisko_procesu_w_tle(dane: dict) -> dict[str, str]:
+    """Zmienne procesu w tle przekazywane launcherowi (`--background-env`): migawka zmiennych pliku konta, numer podagenta,
+    blokady domyślne, stan sesji zlecającej, zakres zapisu i (dla orkiestratora) zmienne orkiestracji. Rolę `background`
+    i sesję nadrzędną wyznacza launcher z zakresu procesu wywołującego; konto modelu wybiera pula bramy API."""
+    srodowisko = {**zmienne_konta_agenta(dane), "DANACO_SUBAGENT": "1", "DANACO_SUBAGENT_NUMBER": str(dane["nr"]),
+                  "DANACO_WORK_DEFAULT_LOCKS": dane.get("blokady", ""), "DANACO_MODEL_ACCOUNT": "gateway",
+                  "DANACO_PARENT_STATE": dane.get("stan_zlecajacej") or ""}
+    if dane.get("typ") == "orkiestrator":
+        srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
+    if dane.get("write_scope"):
+        srodowisko["DANACO_WRITE_SCOPE"] = json.dumps(dane["write_scope"], ensure_ascii=False)
+    return {k: str(v) for k, v in srodowisko.items()}
 
 
 def runner(katalog: str) -> int:
@@ -1752,60 +1743,32 @@ def runner(katalog: str) -> int:
     dane["pid_runnera"] = os.getpid()
     przebieg = Przebieg(katalog, dane, konfig)
     przebieg.zapisz(stan="uruchamianie", koniec=None, blad="")
-    program = konfig["polecenie_code_cli"]
     try:
-        _, _, konta = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
-        kolejnosc = kolejnosc_kont_agenta(dane, konta)
-        if not kolejnosc:
-            raise RuntimeError("profil podagenta nie ma kont modelu (konta.json)" if not dane.get("konta_modelu_dozwolone")
-                               else "żadne konto modelu dozwolone w pliku konta (DCC_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED) "
-                                    "nie jest dostępne dla profilu podagenta")
-        utworz_katalog(os.path.join(baza(), "profil-cli"))
-        wstrzymane: list[str] = []
         while przebieg.skrzynka_niepusta():
             if budzet_wyczerpany(przebieg):
                 return 0
-            wykonano = False
-            # Jedyna droga do modelu to brama API: proces podagenta dostaje adres lokalny bramy i token zastępczy, a wybór konta
-            # i prawdziwy token zostają w bramie. Bez bramy podagent nie startuje (nie ma przejścia na tokeny kont).
-            proxy = KM.srodowisko_proxy(konfig) if KM.ustawienia_proxy(konfig) else None
-            if proxy:
-                wiersz, srodowisko, _ = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
-                srodowisko.update(zmienne_konta_agenta(dane))
-                wznowienie = bool(dane.get("sesja_zalozona"))
-                wiersz += ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
-                wiersz = wiersz_zespolu(wiersz, przebieg.dane)
-                if srodowisko.get(ZMIENNA_ORKIESTRACJI) == "1":
-                    srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
-                srodowisko = {k: v for k, v in srodowisko.items() if k not in KM.ZMIENNE_AUTORYZACJI}
-                srodowisko.pop("ANTHROPIC_CUSTOM_HEADERS", None)
-                srodowisko.update(proxy, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
-                                  DANACO_SUBAGENT="1", DANACO_SUBAGENT_NUMBER=str(dane["nr"]), DANACO_PARENT_SESSION=dane["sesja"],
-                                  DANACO_WORK_DEFAULT_LOCKS=dane.get("blokady", ""), DANACO_MODEL_ACCOUNT="gateway",
-                                  DANACO_PARENT_STATE=dane.get("stan_zlecajacej") or "")
-                # Rola background i sesja nadrzędna w poświadczeniu (nie w nagłówkach); konto modelu wybiera pula bramy.
-                srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] = background_credential(proxy["CLAUDE_CODE_OAUTH_TOKEN"], str(dane["sesja"]))
-                if dane.get("write_scope"):
-                    srodowisko["DANACO_WRITE_SCOPE"] = json.dumps(dane["write_scope"], ensure_ascii=False)
-                przebieg.zapisz(konto_modelu="gateway", stan="pracuje")
-                przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
-                kod, bledy = przebieg.uruchom(wiersz, srodowisko)
-                dziennik(przebieg.dane, zdarzenie="przebieg", konto_modelu="gateway", wyklucz=dane.get("konto_modelu_sesji"),
-                         wznowienie=wznowienie, pid_procesu=przebieg.dane.get("pid_procesu"), kod=kod,
-                         pid_runnera=os.getpid(), kolejnosc_prob=["gateway"])
-                if przebieg.zatrzymano:
-                    przebieg.zapisz(stan="zatrzymany", koniec=teraz())
-                    return 0
-                rodzaj = KM.rodzaj_bledu(types.SimpleNamespace(
-                    returncode=kod, stderr=bledy, stdout=json.dumps(przebieg.wynik_tury) if przebieg.wynik_tury else ""))
-                if rodzaj is None and (kod == 0 or przebieg.bylo_wynik):
-                    wykonano = True
-                else:
-                    wstrzymane.append(f"gateway: {rodzaj or f'kod {kod}'}")
-            else:
-                wstrzymane.append("gateway: wyłączona lub nie odpowiada")
-            if not wykonano:
-                raise RuntimeError("żadne konto modelu nie odpowiada (" + "; ".join(wstrzymane) + ")")
+            # Jedyna droga do modelu: launcher Danaco Code CLI (profil podagenta, brama API, rola background z zakresu procesu).
+            wznowienie = bool(dane.get("sesja_zalozona"))
+            argumenty = ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
+            argumenty = wiersz_zespolu(argumenty, przebieg.dane)
+            wiersz = KM.profile_command(dane["miejsce"], konfig, dane["model"], argumenty,
+                                        background_environment=srodowisko_procesu_w_tle(dane))
+            przebieg.zapisz(konto_modelu="gateway", stan="pracuje")
+            przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
+            kod, bledy = przebieg.uruchom(wiersz, KM.launcher_environment())
+            dziennik(przebieg.dane, zdarzenie="przebieg", konto_modelu="gateway", wyklucz=dane.get("konto_modelu_sesji"),
+                     wznowienie=wznowienie, pid_procesu=przebieg.dane.get("pid_procesu"), kod=kod,
+                     pid_runnera=os.getpid(), kolejnosc_prob=["gateway"])
+            if przebieg.zatrzymano:
+                przebieg.zapisz(stan="zatrzymany", koniec=teraz())
+                return 0
+            odmowa = KM.launcher_refusal("" if not przebieg.bylo_wynik and not przebieg.zdarzen else "x", kod, bledy)
+            if odmowa is not None:
+                raise RuntimeError(f"launcher odmówił uruchomienia profilu {dane['miejsce']}: {odmowa}")
+            rodzaj = KM.error_kind(types.SimpleNamespace(
+                returncode=kod, stderr=bledy, stdout=json.dumps(przebieg.wynik_tury) if przebieg.wynik_tury else ""))
+            if rodzaj is not None or not (kod == 0 or przebieg.bylo_wynik):
+                raise RuntimeError(f"brama API nie obsłużyła żądania procesu w tle ({rodzaj or f'kod {kod}'})")
             if not przebieg.skrzynka_niepusta():
                 przebieg.zapisz(koniec=teraz())
                 time.sleep(0.7)  # wiadomość dopisana tuż przed końcem nie ginie: pętla sprawdza skrzynkę jeszcze raz

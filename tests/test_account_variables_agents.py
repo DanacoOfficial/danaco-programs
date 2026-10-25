@@ -218,10 +218,13 @@ class UruchamianieTests(Baza):
                                                  "DCC_BACKGROUND_AGENT_TOOLS_DENIED": "WebFetch"})
         self.assertEqual(A.zmienne_konta_agenta({**dane, "zmienne_konta": {**dane["zmienne_konta"], "PATH": "/zly"}}),
                          dane["zmienne_konta"])
-        with mock.patch.object(A.KM, "kolejnosc_prob", side_effect=lambda konta, wyklucz=None: [k for k in konta if k not in (wyklucz or [])]):
-            konta = ["account-1", "account-2", "account-3", "account-4"]
-            self.assertEqual(A.kolejnosc_kont_agenta({**dane, "konto_modelu_sesji": "account-4"}, konta), ["account-1", "account-4"])
-            self.assertEqual(A.kolejnosc_kont_agenta({"konto_modelu_sesji": "account-4"}, konta), ["account-1", "account-2", "account-3"])
+        # Konto modelu wybiera pula bramy API (plan 4.2 G2–G4): proces w tle dostaje wyłącznie zmienne procesu w tle.
+        tlo = A.srodowisko_procesu_w_tle({**dane, "nr": 7, "typ": "ogolny", "blokady": "sleep", "write_scope": ["/x"]})
+        self.assertEqual((tlo["DANACO_SUBAGENT"], tlo["DANACO_SUBAGENT_NUMBER"], tlo["DANACO_WORK_DEFAULT_LOCKS"], tlo["DANACO_MODEL_ACCOUNT"]),
+                         ("1", "7", "sleep", "gateway"))
+        self.assertEqual(tlo["DCC_BACKGROUND_AGENT_TOOLS_DENIED"], "WebFetch")
+        self.assertNotIn("DCC_MAIN_AGENT_TOOLS_DENIED", tlo)
+        self.assertFalse(hasattr(A, "kolejnosc_kont_agenta"))
 
 
 class ZasadyZPlikowTrybowTests(Baza):
