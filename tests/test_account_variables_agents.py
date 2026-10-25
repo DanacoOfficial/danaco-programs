@@ -1,5 +1,5 @@
-"""Zmienne pliku konta (indeks danaco-users-config/danaco-variables-index.json) w serwerze agentów w tle: agent główny zarządza agentami
-w tle i orkiestratorem (rozbudowa indeksu 19.10.2026).
+"""Zmienne pliku konta (wykaz danaco-code-cli-config/variables/code-cli-variables.json) w serwerze agentów w tle: agent główny zarządza agentami
+w tle i orkiestratorem.
 
 Uruchomienie: python3 tests/test_account_variables_agents.py. Stan agentów leży w katalogu tymczasowym (podmiana `baza`); proces w tle
 i Code CLI nie są uruchamiane. Każdy test ustawia zmienne pliku konta w środowisku procesu (jak sesja zlecająca) i sprawdza skutek;

@@ -2,16 +2,19 @@
 
 Rejestr leży w `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777: każde konto zapisuje wyłącznie własne wpisy):
   <konto>.<sesja>.<numer>.json   wpis agenta (stan, cel, zużycie); dane publiczne, bez tokenów i bez treści zadania
-  preview.json                   drzewo sesji dla aplikacji desktop (odświeżane po zmianie wpisu, najwyżej raz na sekundę)
+  preview.json                   drzewo sesji dla aplikacji desktop (0640); zapisuje je wyłącznie proces publikujący
+                                 (`agent_registry.py publish`, usługa `danaco-agents-preview`), nie serwer MCP sesji
   .lock                          blokada rezerwacji miejsca w pułapie łącznym
 Zużycie i konto z puli bramy dla sesji dopisuje widok sesji bramy API (`/run/danaco-api-gateway/sessions.json`, 0640, grupa
-`danaco-agents`; konto serwera MCP musi należeć do tej grupy, brak odczytu = podgląd bez sekcji `gateway`).
+`danaco-agents-users-access`). Czyta go tylko proces publikujący, którego konto należy do tej grupy; serwery MCP działają pod
+kontem sesji (tożsamość modelu) i grupy nie mają, więc nie widzą danych bramy.
 Pułap łączny TOTAL_LIMIT dotyczy agentów pracujących (stan `starting` albo `working` i żywy proces) we wszystkich sesjach.
 Stany w rejestrze i w podglądzie są angielskie; stan wewnętrzny `agent.json` tłumaczy STATE_NAMES.
 """
 from __future__ import annotations
 
 import fcntl
+import grp
 import json
 import os
 import socket
@@ -25,7 +28,10 @@ RUNNING_STATES = ("starting", "working")
 STATE_NAMES = {"uruchamianie": "starting", "pracuje": "working", "gotowy": "ready", "zakonczony": "finished",
                "blad": "error", "zatrzymany": "stopped"}
 FINAL_KEEP_S = 86400
-PREVIEW_INTERVAL_S = 1.0
+SUBAGENT_PROJECT_DIR = "subagent"
+ORCHESTRATOR_PROJECT_DIR = "orchestrator"
+PUBLISH_INTERVAL_S = 2.0
+PREVIEW_GROUP = "danaco-official"
 PREVIEW_FILE = "preview.json"
 GATEWAY_SESSIONS = "/run/danaco-api-gateway/sessions.json"
 LOCK_FILE = ".lock"
@@ -133,7 +139,8 @@ def entry_from_agent(key: str, agent: dict) -> dict:
     return {"schema_version": SCHEMA_VERSION, "key": key, "account": agent.get("konto_systemowe"),
             "session": agent.get("sesja"), "parent_session": agent.get("sesja"), "role": "background",
             "number": agent.get("nr"), "agent_id": agent.get("id"), "cli_session": agent.get("sesja_cli") or agent.get("id"),
-            "type": agent.get("typ"), "team_role": agent.get("rola_nazwa") or agent.get("rola") or "",
+            "type": agent.get("typ"), "project_dir": ORCHESTRATOR_PROJECT_DIR if agent.get("typ") == "orkiestrator" else SUBAGENT_PROJECT_DIR,
+            "team_role": agent.get("rola_nazwa") or agent.get("rola") or "",
             "model": agent.get("model"), "goal": goal[:120], "state": STATE_NAMES.get(agent.get("stan"), "error"),
             "pid": agent.get("pid_runnera"), "started_at": agent.get("start"), "ended_at": agent.get("koniec"),
             "last_step": str(agent.get("ostatni_krok") or "")[:160], "model_account": agent.get("konto_modelu"),
@@ -156,7 +163,6 @@ def reserve(key: str, agent: dict, limit: int | None = None) -> int:
             raise TotalLimitReached(running, limit)
         write_json_atomic(entry_path(key), entry)
     prune()
-    write_preview()
     return running + 1
 
 
@@ -165,7 +171,6 @@ def sync(key: str, agent: dict) -> None:
     try:
         ensure_dir()
         write_json_atomic(entry_path(key), entry_from_agent(key, agent))
-        write_preview()
     except OSError:
         pass
 
@@ -175,7 +180,6 @@ def release(key: str) -> None:
         os.remove(entry_path(key))
     except OSError:
         pass
-    write_preview(force=True)
 
 
 def prune() -> None:
@@ -231,6 +235,7 @@ def build_preview() -> dict:
             "gateway": gateway_usage(gateway.get(str(entry.get("parent_session")))),
             "profile": (gateway.get(str(entry.get("parent_session"))) or {}).get("profile")})
         node["agents"].append({"number": entry.get("number"), "agent_id": entry.get("agent_id"), "type": entry.get("type"),
+                               "project_dir": entry.get("project_dir"),
                                "team_role": entry.get("team_role"), "model": entry.get("model"), "goal": entry.get("goal"),
                                "state": state, "started_at": entry.get("started_at"), "ended_at": entry.get("ended_at"),
                                "last_step": entry.get("last_step"), "model_account": entry.get("model_account"),
@@ -243,28 +248,37 @@ def build_preview() -> dict:
             "sessions": list(sessions.values())}
 
 
-def write_preview(force: bool = False) -> bool:
-    """Zapisuje `preview.json`; bez `force` pomija zapis, jeśli plik jest młodszy niż PREVIEW_INTERVAL_S."""
+def write_preview() -> bool:
+    """Zapisuje `preview.json` (0640, grupa PREVIEW_GROUP, gdy konto procesu może ją ustawić); tylko proces publikujący."""
     path = os.path.join(registry_dir(), PREVIEW_FILE)
     try:
-        if not force and time.time() - os.stat(path).st_mtime < PREVIEW_INTERVAL_S:
-            return False
-    except OSError:
-        pass
-    try:
-        write_json_atomic(path, build_preview())
+        ensure_dir()
+        write_json_atomic(path, build_preview(), mode=0o640)
+        try:
+            os.chown(path, -1, grp.getgrnam(PREVIEW_GROUP).gr_gid)
+        except (KeyError, OSError):
+            pass
     except OSError:
         return False
     return True
 
 
+def publish(interval_s: float = PUBLISH_INTERVAL_S, once: bool = False) -> None:
+    """Pętla usługi `danaco-agents-preview`: odświeża `preview.json` co `interval_s` sekund (`once`: jeden zapis)."""
+    while True:
+        write_preview()
+        if once:
+            return
+        time.sleep(interval_s)
+
+
 if __name__ == "__main__":
     import sys
 
-    if len(sys.argv) == 2 and sys.argv[1] in ("preview", "write-preview"):
-        if sys.argv[1] == "write-preview":
-            write_preview(force=True)
+    if len(sys.argv) >= 2 and sys.argv[1] == "preview":
         print(json.dumps(build_preview(), ensure_ascii=False, indent=1))
+    elif len(sys.argv) >= 2 and sys.argv[1] == "publish":
+        publish(float(next((a for a in sys.argv[2:] if not a.startswith("--")), PUBLISH_INTERVAL_S)), once="--once" in sys.argv)
     else:
-        print("Użycie: agent_registry.py preview | write-preview", file=sys.stderr)
+        print("Użycie: agent_registry.py preview | publish [sekundy] [--once]", file=sys.stderr)
         sys.exit(2)

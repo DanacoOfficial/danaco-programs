@@ -56,13 +56,13 @@ class SerwerMcpTests(unittest.TestCase):
         for typ, wzorzec in konfig["miejsca"].items():
             for konto in konfig["konta"]:
                 miejsce = wzorzec.format(konto=konfig.get("przyrostki_miejsc", {}).get(konto, konto))
-                katalog = KORZEN / "danaco-code-cli-config" / "danaco-official-config" / miejsce.split("/", 1)[1]
-                self.assertTrue((katalog / "profile.json").is_file(), miejsce)
-                narzedzia = json.loads((katalog / "narzedzia.json").read_text(encoding="utf-8"))
-                self.assertNotIn("Agent", narzedzia["wbudowane"], miejsce)
+                katalog = KORZEN / "danaco-users-config" / konto / miejsce.split("/", 1)[1]
+                self.assertTrue((katalog / "account.json").is_file(), miejsce)
+                narzedzia = json.loads((katalog / "tools.json").read_text(encoding="utf-8"))
+                self.assertNotIn("Agent", narzedzia["builtin"], miejsce)
                 # Podagent ma serwer programów, ale nie ma żadnego narzędzia agentów (agent nie uruchamia agentów).
                 self.assertEqual([n for n in narzedzia["mcp"] if n.startswith("mcp__danaco-agents__")], [], miejsce)
-                self.assertEqual(json.loads((katalog / "profile.json").read_text(encoding="utf-8"))["konto"], konto)
+                self.assertEqual(json.loads((katalog / "account.json").read_text(encoding="utf-8"))["account"], konto)
 
 
 class StanAgentowTests(unittest.TestCase):

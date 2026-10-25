@@ -68,7 +68,7 @@ class BladAgenta(Exception):
     """Błąd zrozumiały dla modelu i Danaco Official (wraca jako treść odpowiedzi narzędzia)."""
 
 
-#: Zmienne Danaco agentów w tle i orkiestracji: wartości z pliku konfiguracji konta sesji (`danaco-users-config/<konto>-config/zmienne.json`,
+#: Zmienne Danaco agentów w tle i orkiestracji: wartości z pliku konfiguracji konta sesji (`danaco-users-config/<account>/environment.json`,
 #: środowisko sesji dziedziczone przez ten serwer MCP), decyzja Danaco Official 19.10.2026. Każdy plik konta jest samodzielny: zmienna, której
 #: w nim nie ma, ma wartość bezpieczną (agenci i orkiestracja wyłączeni, limity i modele z `agenci.json`). Opisy: `docs/session-variables.md`.
 ZMIENNA_URUCHAMIANIA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED"
@@ -130,7 +130,7 @@ def srodowisko_orkiestratora() -> dict[str, str]:
     return wynik
 
 
-# --- zmienne pliku konta: agent główny → agenci w tle (indeks: danaco-users-config/danaco-variables-index.json) ----------------
+# --- zmienne pliku konta: agent główny → agenci w tle (wykaz: danaco-code-cli-config/variables/code-cli-variables.json) ----------------
 # Głowa grupy (pełna nazwa) równa 1 włącza grupę; członkowie (DCC_…) działają tylko przy włączonej głowie. Brak zmiennej w pliku
 # konta = zachowanie sprzed indeksu. Czyta je ten serwer (środowisko sesji zlecającej); to, co działa w procesie w tle, trafia do
 # `agent.json` przy uruchomieniu (proces w tle startuje bez środowiska sesji).

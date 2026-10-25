@@ -186,6 +186,9 @@ class PreviewTests(Base):
 
     def test_entry_and_preview_file_after_start(self) -> None:
         data = self.start("main")
+        self.assertFalse(Path(RG.registry_dir(), "preview.json").exists())
+        self.assertTrue(RG.write_preview())
+        self.assertEqual(os.stat(Path(RG.registry_dir(), "preview.json")).st_mode & 0o777, 0o640)
         preview = json.loads(Path(RG.registry_dir(), "preview.json").read_text(encoding="utf-8"))
         agent = preview["sessions"][0]["agents"][0]
         self.assertEqual((preview["sessions"][0]["session"], agent["number"], agent["state"]), ("main", data["nr"], "starting"))
