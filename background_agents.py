@@ -1683,6 +1683,20 @@ def zmienne_konta_agenta(dane: dict) -> dict[str, str]:
     return {k: str(v) for k, v in zmienne.items() if k in ZK.DLA_AGENTA_W_TLE}
 
 
+PLACEHOLDER_SESSION_SUFFIX = "session"
+SESSION_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+
+
+def background_credential(placeholder: str, parent_session: str) -> str:
+    """Token zastępczy procesu w tle z rolą i sesją nadrzędną (`<przedrostek>background-<sesja nadrzędna>`).
+
+    Brama odczytuje rolę `background` i sesję nadrzędną z poświadczenia (atrybucja i podgląd drzewa sesji); konto modelu
+    wybiera pula bramy, bez dziedziczenia konta sesji zlecającej. Token o innej postaci zostaje bez zmian (rola background)."""
+    if not placeholder.endswith(PLACEHOLDER_SESSION_SUFFIX) or not SESSION_ID_PATTERN.match(parent_session or ""):
+        return placeholder
+    return placeholder[:-len(PLACEHOLDER_SESSION_SUFFIX)] + "background-" + parent_session
+
+
 def runner(katalog: str) -> int:
     konfig = konfiguracja()
     dane = czytaj_json(os.path.join(katalog, "agent.json"))
@@ -1718,12 +1732,13 @@ def runner(katalog: str) -> int:
                 if srodowisko.get(ZMIENNA_ORKIESTRACJI) == "1":
                     srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
                 srodowisko = {k: v for k, v in srodowisko.items() if k not in KM.ZMIENNE_AUTORYZACJI}
-                # Podagent używa konta modelu sesji nadrzędnej: brama przypina konto do identyfikatora sesji, a ten nagłówek podaje jej sesję zlecającą.
-                srodowisko["ANTHROPIC_CUSTOM_HEADERS"] = f"X-Danaco-Parent-Session: {dane['sesja']}"
+                srodowisko.pop("ANTHROPIC_CUSTOM_HEADERS", None)
                 srodowisko.update(proxy, CLAUDE_CONFIG_DIR=os.path.join(baza(), "profil-cli"),
                                   DANACO_SUBAGENT="1", DANACO_SUBAGENT_NUMBER=str(dane["nr"]), DANACO_PARENT_SESSION=dane["sesja"],
                                   DANACO_WORK_DEFAULT_LOCKS=dane.get("blokady", ""), DANACO_MODEL_ACCOUNT="gateway",
                                   DANACO_PARENT_STATE=dane.get("stan_zlecajacej") or "")
+                # Rola background i sesja nadrzędna w poświadczeniu (nie w nagłówkach); konto modelu wybiera pula bramy.
+                srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] = background_credential(proxy["CLAUDE_CODE_OAUTH_TOKEN"], str(dane["sesja"]))
                 if dane.get("write_scope"):
                     srodowisko["DANACO_WRITE_SCOPE"] = json.dumps(dane["write_scope"], ensure_ascii=False)
                 przebieg.zapisz(konto_modelu="gateway", stan="pracuje")
