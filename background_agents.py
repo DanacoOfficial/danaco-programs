@@ -736,18 +736,18 @@ def miejsce_dla(konfig: dict, typ: str) -> str:
         raise BladAgenta(f"Orkiestracja jest wyłączona w konfiguracji konta ({ZMIENNA_ORKIESTRACJI}=1 w pliku konta).")
     konto = konto_systemowe()
     if konto not in konfig["konta"]:
-        raise BladAgenta(f"Konto {konto} nie ma miejsc podagentów (obsługiwane: {', '.join(konfig['konta'])}).")
+        raise BladAgenta(f"Konto {konto} nie ma profili podagentów (obsługiwane: {', '.join(konfig['konta'])}).")
     if typ not in konfig["miejsca"]:
         raise BladAgenta(f"Nieznany typ podagenta {typ!r}; dostępne: {', '.join(sorted(konfig['miejsca']))}.")
-    # Nazwy miejsc mają przyrostek (admin, agent), który nie musi być nazwą konta systemowego (danaco-agent → agent).
-    # P7.3: przyrostek według miejsca sesji zlecającej (znacznik roota /run/danaco-sessions, P6.1) ma pierwszeństwo przed kontem;
+    # Nazwy profili mają przyrostek (admin, agent), który nie musi być nazwą konta systemowego (danaco-agent → agent).
+    # P7.3: przyrostek według profilu sesji zlecającej (znacznik roota /run/danaco-sessions, P6.1) ma pierwszeństwo przed kontem;
     # asystent i terminal diagnostyczny na danaco-agent uruchamiają podagentów -diagnostic (zawsze odblokowane).
     przyrostek = konfig.get("przyrostki_wg_miejsca", {}).get(miejsce_sesji() or "")
     return konfig["miejsca"][typ].format(konto=przyrostek or konfig.get("przyrostki_miejsc", {}).get(konto, konto))
 
 
 def miejsce_sesji() -> str | None:
-    """Miejsce ze znacznika zakresu `danaco-agent-*` procesu (plik roota); None bez zakresu albo bez ważnego znacznika."""
+    """Profil ze znacznika zakresu `danaco-agent-*` procesu (plik roota); None bez zakresu albo bez ważnego znacznika."""
     try:
         with open("/proc/self/cgroup", encoding="utf-8") as strumien:
             zakres = next((m.group(1) for w in strumien

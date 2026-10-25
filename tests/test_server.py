@@ -128,7 +128,7 @@ class ServerTests(unittest.TestCase):
         self.assertLess(len(instructions), 40000)
         for forbidden in ("punkt końcow", "szukaj", "uruchom`", "dawn", "Claude", "dostawc"):
             self.assertNotIn(forbidden, instructions)
-        self.assertIsNone(re.search(r"w(l|ł)a(s|ś)ciciel|owner|miejsc[aeu]", instructions, re.IGNORECASE))
+        self.assertIsNone(re.search(r"w(l|ł)a(s|ś)ciciel|owner|miejsc[aeu]", instructions, re.IGNORECASE))  # nazwy-ok
 
     def test_list_stage_two_limits_line_length(self):
         r = self.session([("list", {"category": "data"}), ("list", {"category": "code"})])

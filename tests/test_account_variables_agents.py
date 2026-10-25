@@ -347,7 +347,7 @@ class OrkiestratorIAgentGlownyTests(Baza):
         wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents.py")], input=wejscie, capture_output=True, text=True,
                                env=env, check=True, timeout=60)
         odpowiedzi = {json.loads(w)["id"]: json.loads(w) for w in wynik.stdout.splitlines()}
-        self.assertEqual(len(odpowiedzi[2]["result"]["tools"]), 4)  # lista pełna (składanie miejsc)
+        self.assertEqual(len(odpowiedzi[2]["result"]["tools"]), 4)  # lista pełna (składanie profili)
         self.assertTrue(odpowiedzi[3]["result"]["isError"])
         self.assertIn("agent_run jest wyłączone dla agenta głównego", odpowiedzi[3]["result"]["content"][0]["text"])
 
