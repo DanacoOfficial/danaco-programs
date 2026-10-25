@@ -1,0 +1,241 @@
+"""Rejestr agentów w tle: wszystkie sesje i konta serwera, pułap łączny oraz dane podglądu dla aplikacji desktop.
+
+Rejestr leży w `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777: każde konto zapisuje wyłącznie własne wpisy):
+  <konto>.<sesja>.<numer>.json   wpis agenta (stan, cel, zużycie); dane publiczne, bez tokenów i bez treści zadania
+  preview.json                   drzewo sesji dla aplikacji desktop (odświeżane po zmianie wpisu, najwyżej raz na sekundę)
+  .lock                          blokada rezerwacji miejsca w pułapie łącznym
+Pułap łączny TOTAL_LIMIT dotyczy agentów pracujących (stan `starting` albo `working` i żywy proces) we wszystkich sesjach.
+Stany w rejestrze i w podglądzie są angielskie; stan wewnętrzny `agent.json` tłumaczy STATE_NAMES.
+"""
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import socket
+import time
+from contextlib import contextmanager
+from datetime import datetime, timezone
+
+SCHEMA_VERSION = 1
+TOTAL_LIMIT = 1000
+RUNNING_STATES = ("starting", "working")
+STATE_NAMES = {"uruchamianie": "starting", "pracuje": "working", "gotowy": "ready", "zakonczony": "finished",
+               "blad": "error", "zatrzymany": "stopped"}
+FINAL_KEEP_S = 86400
+PREVIEW_INTERVAL_S = 1.0
+PREVIEW_FILE = "preview.json"
+LOCK_FILE = ".lock"
+
+
+class TotalLimitReached(Exception):
+    """Liczba pracujących agentów w tle osiągnęła pułap łączny."""
+
+    def __init__(self, running: int, limit: int) -> None:
+        super().__init__(f"{running} agentów w tle pracuje, pułap łączny {limit}")
+        self.running, self.limit = running, limit
+
+
+def registry_dir() -> str:
+    return os.path.join("/" + socket.gethostname().split(".")[0], "danaco-cache", "system", "background-agents")
+
+
+def ensure_dir() -> str:
+    directory = registry_dir()
+    if not os.path.isdir(directory):
+        os.makedirs(directory, mode=0o1777, exist_ok=True)
+        try:
+            os.chmod(directory, 0o1777)
+        except OSError:
+            pass
+    return directory
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def process_alive(pid) -> bool:
+    try:
+        with open(f"/proc/{int(pid)}/stat", encoding="utf-8") as stream:
+            return stream.read().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, TypeError, ValueError, IndexError):
+        return False
+
+
+def is_running(entry: dict) -> bool:
+    return entry.get("state") in RUNNING_STATES and process_alive(entry.get("pid"))
+
+
+@contextmanager
+def global_lock():
+    path = os.path.join(ensure_dir(), LOCK_FILE)
+    try:
+        descriptor = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o666)
+        os.chmod(path, 0o666)
+    except FileExistsError:
+        descriptor = os.open(path, os.O_RDWR)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(descriptor)
+
+
+def read_entries() -> list[dict]:
+    entries = []
+    try:
+        names = [n for n in os.listdir(registry_dir()) if n.endswith(".json") and n != PREVIEW_FILE]
+    except OSError:
+        return []
+    for name in names:
+        try:
+            with open(os.path.join(registry_dir(), name), encoding="utf-8") as stream:
+                data = json.load(stream)
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and data.get("key"):
+            entries.append(data)
+    return entries
+
+
+def running_count() -> int:
+    return sum(1 for entry in read_entries() if is_running(entry))
+
+
+def write_json_atomic(path: str, data: dict, mode: int = 0o644) -> None:
+    temporary = f"{path}.{os.getpid()}.tmp"
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+        json.dump(data, stream, ensure_ascii=False, indent=1)
+    os.chmod(temporary, mode)
+    os.replace(temporary, path)
+
+
+def usage_of(agent: dict) -> dict:
+    raw = agent.get("uzycie") if isinstance(agent.get("uzycie"), dict) else {}
+    try:
+        cost = float(agent.get("koszt_laczny_usd") or agent.get("koszt_usd") or 0)
+    except (TypeError, ValueError):
+        cost = 0.0
+    return {"cost_usd": round(cost, 6), "turns": int(agent.get("tur") or 0),
+            "input_tokens": int(raw.get("input_tokens") or 0), "output_tokens": int(raw.get("output_tokens") or 0),
+            "cache_read_tokens": int(raw.get("cache_read_input_tokens") or 0),
+            "cache_write_tokens": int(raw.get("cache_creation_input_tokens") or 0)}
+
+
+def entry_from_agent(key: str, agent: dict) -> dict:
+    """Wpis rejestru z `agent.json`: cel, stan, zużycie i atrybucja (sesja nadrzędna, rola `background`)."""
+    goal = " ".join(str(agent.get("opis") or agent.get("zadanie") or "").split())
+    return {"schema_version": SCHEMA_VERSION, "key": key, "account": agent.get("konto_systemowe"),
+            "session": agent.get("sesja"), "parent_session": agent.get("sesja"), "role": "background",
+            "number": agent.get("nr"), "agent_id": agent.get("id"), "cli_session": agent.get("sesja_cli") or agent.get("id"),
+            "type": agent.get("typ"), "team_role": agent.get("rola_nazwa") or agent.get("rola") or "",
+            "model": agent.get("model"), "goal": goal[:120], "state": STATE_NAMES.get(agent.get("stan"), "error"),
+            "pid": agent.get("pid_runnera"), "started_at": agent.get("start"), "ended_at": agent.get("koniec"),
+            "last_step": str(agent.get("ostatni_krok") or "")[:160], "model_account": agent.get("konto_modelu"),
+            "usage": usage_of(agent), "updated_at": now_iso()}
+
+
+def entry_path(key: str) -> str:
+    return os.path.join(registry_dir(), f"{key}.json")
+
+
+def reserve(key: str, agent: dict, limit: int | None = None) -> int:
+    """Rezerwuje miejsce w pułapie łącznym i zapisuje wpis; `TotalLimitReached`, gdy pracuje już `limit` agentów."""
+    limit = TOTAL_LIMIT if limit is None else limit
+    entry = entry_from_agent(key, agent)
+    if entry["pid"] is None:
+        entry["pid"] = os.getpid()
+    with global_lock():
+        running = sum(1 for other in read_entries() if other.get("key") != key and is_running(other))
+        if running >= limit:
+            raise TotalLimitReached(running, limit)
+        write_json_atomic(entry_path(key), entry)
+    prune()
+    write_preview()
+    return running + 1
+
+
+def sync(key: str, agent: dict) -> None:
+    """Odświeża wpis agenta po zmianie jego `agent.json` (bez rezerwacji; błąd rejestru nie przerywa pracy agenta)."""
+    try:
+        ensure_dir()
+        write_json_atomic(entry_path(key), entry_from_agent(key, agent))
+        write_preview()
+    except OSError:
+        pass
+
+
+def release(key: str) -> None:
+    try:
+        os.remove(entry_path(key))
+    except OSError:
+        pass
+    write_preview(force=True)
+
+
+def prune() -> None:
+    """Usuwa własne wpisy agentów zakończonych dawniej niż FINAL_KEEP_S."""
+    limit = time.time() - FINAL_KEEP_S
+    for entry in read_entries():
+        if entry.get("state") not in RUNNING_STATES:
+            try:
+                if os.stat(entry_path(entry["key"])).st_mtime < limit:
+                    os.remove(entry_path(entry["key"]))
+            except OSError:
+                pass
+
+
+def is_agent_session(cli_session: str) -> bool:
+    """Czy identyfikator sesji Danaco Code CLI należy do agenta w tle (guard głębokości: agent nie uruchamia agentów)."""
+    return bool(cli_session) and any(cli_session in (e.get("cli_session"), e.get("agent_id")) for e in read_entries())
+
+
+def build_preview() -> dict:
+    """Drzewo sesji dla aplikacji desktop: sesja nadrzędna -> agenci w tle (cel, stan, zużycie)."""
+    sessions: dict[tuple, dict] = {}
+    totals = {"running": 0, "agents": 0, "cost_usd": 0.0}
+    for entry in sorted(read_entries(), key=lambda e: (str(e.get("started_at")), str(e.get("key")))):
+        state = entry.get("state")
+        if state in RUNNING_STATES and not process_alive(entry.get("pid")):
+            state = "error"
+        node = sessions.setdefault((entry.get("account"), entry.get("parent_session")), {
+            "session": entry.get("parent_session"), "account": entry.get("account"), "role": "main", "agents": []})
+        node["agents"].append({"number": entry.get("number"), "agent_id": entry.get("agent_id"), "type": entry.get("type"),
+                               "team_role": entry.get("team_role"), "model": entry.get("model"), "goal": entry.get("goal"),
+                               "state": state, "started_at": entry.get("started_at"), "ended_at": entry.get("ended_at"),
+                               "last_step": entry.get("last_step"), "model_account": entry.get("model_account"),
+                               "usage": entry.get("usage") or {}})
+        totals["agents"] += 1
+        totals["running"] += state in RUNNING_STATES
+        totals["cost_usd"] = round(totals["cost_usd"] + float((entry.get("usage") or {}).get("cost_usd") or 0), 6)
+    return {"schema_version": SCHEMA_VERSION, "generated_at": now_iso(), "total_limit": TOTAL_LIMIT, "totals": totals,
+            "sessions": list(sessions.values())}
+
+
+def write_preview(force: bool = False) -> bool:
+    """Zapisuje `preview.json`; bez `force` pomija zapis, jeśli plik jest młodszy niż PREVIEW_INTERVAL_S."""
+    path = os.path.join(registry_dir(), PREVIEW_FILE)
+    try:
+        if not force and time.time() - os.stat(path).st_mtime < PREVIEW_INTERVAL_S:
+            return False
+    except OSError:
+        pass
+    try:
+        write_json_atomic(path, build_preview())
+    except OSError:
+        return False
+    return True
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) == 2 and sys.argv[1] in ("preview", "write-preview"):
+        if sys.argv[1] == "write-preview":
+            write_preview(force=True)
+        print(json.dumps(build_preview(), ensure_ascii=False, indent=1))
+    else:
+        print("Użycie: agent_registry.py preview | write-preview", file=sys.stderr)
+        sys.exit(2)

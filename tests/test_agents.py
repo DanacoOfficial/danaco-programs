@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
-POWOD_WYCOFANIA = "miejsca pomocnicze danaco-official usunięte 17.10.2026 (decyzja właściciela: jedna konfiguracja na użytkownika); funkcja do przebudowy"
+POWOD_WYCOFANIA = "profile pomocnicze danaco-official usunięte 17.10.2026 (decyzja Danaco Official: jedna konfiguracja na użytkownika); funkcja do przebudowy"
 from pathlib import Path
 
 KORZEN = Path(__file__).resolve().parents[2]
@@ -22,6 +22,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(MCP), str(SKRYPTY)]
 
 import agent_display as D  # noqa: E402
+import agent_registry as RG  # noqa: E402
 import background_agents as A  # noqa: E402
 import commands as P  # noqa: E402
 import event_handler as H  # noqa: E402
@@ -39,7 +40,12 @@ class SerwerMcpTests(unittest.TestCase):
                                env={"PATH": os.environ["PATH"]}, check=True)
         odpowiedzi = {json.loads(w)["id"]: json.loads(w) for w in wynik.stdout.splitlines()}
         nazwy = {t["name"] for t in odpowiedzi[2]["result"]["tools"]}
-        self.assertEqual(nazwy, {"agent_uruchom", "agent_wynik", "agent_wiadomosc", "agent_zatrzymaj"})
+        self.assertEqual(nazwy, {"agent_run", "agent_result", "agent_message", "agent_stop"})
+        polskie = {"typ", "zadanie", "opis", "katalog", "nr", "czekaj_s", "pelny", "tekst", "badacz", "wykonawca", "kontroler", "debuger"}
+        for narzedzie in odpowiedzi[2]["result"]["tools"]:
+            wlasciwosci = narzedzie["inputSchema"]["properties"]
+            self.assertEqual(set(wlasciwosci) & polskie, set(), narzedzie["name"])
+            self.assertEqual(set(wlasciwosci.get("role", {}).get("enum", [])) & polskie, set())
         self.assertEqual(odpowiedzi[1]["result"]["serverInfo"]["name"], "danaco-agents")
 
     @unittest.skip(POWOD_WYCOFANIA)
@@ -63,24 +69,25 @@ class StanAgentowTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.pomiar = tempfile.TemporaryDirectory()
-        self.korzen_kont = os.path.join(self.pomiar.name, "accounts")
-        os.makedirs(self.korzen_kont)
+        self.rejestr = os.path.join(self.pomiar.name, "rejestr")
         self.stara_baza, self.stare_konto = A.baza, A.konto_systemowe
-        self.stare_widoku = (A.korzen_kont, A.plik_stanu_kont, A.pliki_konfiguracji_kont)
+        self.stare_widoku = (RG.registry_dir, A.plik_stanu_kont, A.pliki_konfiguracji_kont)
+        self.stare_srodowisko = {k: os.environ.pop(k) for k in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID") if k in os.environ}
         A.baza = lambda konto=None: self.tmp.name
         A.konto_systemowe = lambda: "admin"
-        A.korzen_kont = lambda: self.korzen_kont
+        RG.registry_dir = lambda: self.rejestr
         A.plik_stanu_kont = lambda: os.path.join(self.pomiar.name, "state.json")
         A.pliki_konfiguracji_kont = lambda: [os.path.join(self.pomiar.name, "config.json")]
 
     def tearDown(self) -> None:
         A.baza, A.konto_systemowe = self.stara_baza, self.stare_konto
-        A.korzen_kont, A.plik_stanu_kont, A.pliki_konfiguracji_kont = self.stare_widoku
+        RG.registry_dir, A.plik_stanu_kont, A.pliki_konfiguracji_kont = self.stare_widoku
+        os.environ.update(self.stare_srodowisko)
         self.tmp.cleanup()
         self.pomiar.cleanup()
 
     def pomiar_kont(self, wpisy: dict, wiek_s: float = 0, etykiety: dict | None = None, max_wiek_s: int = 900) -> None:
-        """Atrapa state.json (ułamki wykorzystania) i config.json (etykiety) kont modelu."""
+        """Mock state.json (ułamki wykorzystania) i config.json (etykiety) kont modelu."""
         czas = int(time.time() - wiek_s)
         stan = {"updated_at": czas, "accounts": {k: dict(v, checked_at=czas) for k, v in wpisy.items()}}
         with open(os.path.join(self.pomiar.name, "state.json"), "w", encoding="utf-8") as plik:
@@ -88,14 +95,12 @@ class StanAgentowTests(unittest.TestCase):
         with open(os.path.join(self.pomiar.name, "config.json"), "w", encoding="utf-8") as plik:
             json.dump({"labels": etykiety or {}, "max_state_age_s": max_wiek_s}, plik)
 
-    def agent_konta(self, konto: str, sesja: str, nr: int, **pola) -> str:
-        """Agent w atrapie katalogu innego konta systemowego (dla licznika M)."""
-        katalog = os.path.join(self.korzen_kont, konto, "agenci-w-tle", sesja, f"{nr:03d}")
-        os.makedirs(katalog)
-        dane = {"nr": nr, "stan": "pracuje", "pid_runnera": os.getpid(), **pola}
-        with open(os.path.join(katalog, "agent.json"), "w", encoding="utf-8") as plik:
-            json.dump(dane, plik)
-        return katalog
+    def agent_konta(self, konto: str, sesja: str, nr: int, **pola) -> None:
+        """Wpis agenta innego konta w rejestrze wszystkich sesji (dla licznika M)."""
+        dane = {"nr": nr, "id": f"{konto}-{nr}", "sesja": sesja, "typ": "ogolny", "model": "m", "opis": "cel", "stan": "pracuje",
+                "start": A.teraz(), "koniec": None, "konto_systemowe": konto, "pid_runnera": os.getpid(), **pola}
+        RG.ensure_dir()
+        RG.write_json_atomic(RG.entry_path(A.registry_key(dane)), RG.entry_from_agent(A.registry_key(dane), dane))
 
     def agent(self, sesja: str, nr: int, **pola) -> str:
         katalog = A.katalog_agenta(sesja, nr)
@@ -140,7 +145,7 @@ class StanAgentowTests(unittest.TestCase):
         dlugi = "Zrobione: zmieniono trzy pliki. " + "Szczegóły drugiego zdania. " * 400 + "\n" + "kolejny wiersz\n" * 100
         self.agent("s3a", 2, stan="gotowy", koniec=A.teraz(), wynik=dlugi)
         tekst = A.powiadomienia("s3a")
-        self.assertEqual(tekst, "Podagent #2 — opis zadania — zakończył: Zrobione: zmieniono trzy pliki.; wynik: agent_wynik nr 2")
+        self.assertEqual(tekst, "Podagent #2 — opis zadania — zakończył: Zrobione: zmieniono trzy pliki.; wynik: agent_result nr 2")
         self.assertEqual(len(tekst.splitlines()), 1)
 
     def test_powiadomienie_pierwsze_zdanie_najwyzej_160_znakow(self) -> None:
@@ -152,7 +157,7 @@ class StanAgentowTests(unittest.TestCase):
     def test_powiadomienie_blad_oznaczony_stanem(self) -> None:
         self.agent("s3c", 1, stan="blad", koniec=A.teraz(), blad="proces padł. Szczegóły dalej.")
         self.assertEqual(A.powiadomienia("s3c"),
-                         "Podagent #1 — opis zadania — zakończył (błąd): proces padł.; wynik: agent_wynik nr 1")
+                         "Podagent #1 — opis zadania — zakończył (błąd): proces padł.; wynik: agent_result nr 1")
 
     def test_wynik_skrocony_i_plik_z_pelnym_wynikiem(self) -> None:
         pelny = "\n".join(f"wiersz {i}" for i in range(300))
@@ -244,27 +249,19 @@ class StanAgentowTests(unittest.TestCase):
         self.agent("s11", 2, konto_modelu=None)
         self.assertIn("konto: wybór konta w toku", A.opis_agenta(A.wczytaj("s11", 2)))
 
-    def test_liczniki_sesji_i_serwera_oraz_odmowa_dostepu(self) -> None:
-        self.agent("s12", 1)
-        self.agent("s12", 2)
+    def test_session_and_server_counters_from_registry(self) -> None:
+        for nr in (1, 2):
+            self.agent("s12", nr)
+            RG.sync(A.registry_key(A.wczytaj("s12", nr)), A.wczytaj("s12", nr))
         self.agent("s12", 3, stan="gotowy", koniec=A.teraz())
-        self.agent_konta("admin", "s12", 1)
+        RG.sync(A.registry_key(A.wczytaj("s12", 3)), A.wczytaj("s12", 3))
         self.agent_konta("danaco-agent", "inna", 1)
         self.agent_konta("danaco-agent", "inna", 2, stan="gotowy")
         self.agent_konta("danaco-hub", "martwy", 1, pid_runnera=2 ** 22 + 5)
         opis = A.opis_agenta(A.wczytaj("s12", 1))
-        self.assertIn("podagent: #1 (w tej sesji pracuje: 2, na serwerze łącznie: 2) | typ:", opis)
-        if os.geteuid() == 0:
-            self.skipTest("root omija prawa dostępu")
-        zamkniete = os.path.join(self.korzen_kont, "danaco-pilot", "agenci-w-tle")
-        os.makedirs(zamkniete)
-        os.chmod(zamkniete, 0)
-        try:
-            opis = A.opis_agenta(A.wczytaj("s12", 1))
-        finally:
-            os.chmod(zamkniete, 0o700)
-        self.assertIn("na serwerze łącznie: 2) (+ sesje niedostępne) | typ:", opis)
-        self.assertEqual(D.count_working(os.path.join(self.korzen_kont, "brak")), (0, False))
+        self.assertIn("podagent: #1 (w tej sesji pracuje: 2, na serwerze łącznie: 3) | typ:", opis)
+        self.assertNotIn("sesje niedostępne", opis)
+        self.assertEqual(RG.running_count(), 3)
 
     def test_wiadomosc_w_odpowiedzi_i_sciezka_pliku(self) -> None:
         katalog = self.agent("s13", 1, zadanie="zadanie")
@@ -417,7 +414,7 @@ class WybudzenieTests(unittest.TestCase):
         self.assertTrue(watek.is_alive(), "czuwanie nie może budzić, gdy agent pracuje")
         chwila = self.koniec_tury("w1", 1)
         watek.join(5)
-        self.assertEqual(wynik["tekst"], "[danaco-agent] #1 opis zadania zakończył — odbierz agent_wynik 1")
+        self.assertEqual(wynik["tekst"], "[danaco-agent] #1 opis zadania zakończył — odbierz agent_result 1")
         self.assertLess(wynik["czas"] - chwila, 1.0)
         self.assertEqual(A.powiadomienia("w1"), "", "zdarzenie dostarczone przez wybudzenie nie wraca przy kroku")
         self.assertEqual(self.wpisy_dziennika[0][1], "agenci-wybudzenie")
@@ -432,9 +429,9 @@ class WybudzenieTests(unittest.TestCase):
             time.sleep(0.05)
         watek.join(5)
         self.assertEqual(wynik["tekst"].splitlines(), [
-            "[danaco-agent] #1 zadanie 1 zakończył — odbierz agent_wynik 1",
-            "[danaco-agent] #2 zadanie 2 zakończył z błędem — odbierz agent_wynik 2",
-            "[danaco-agent] #3 zadanie 3 zakończył — odbierz agent_wynik 3"])
+            "[danaco-agent] #1 zadanie 1 zakończył — odbierz agent_result 1",
+            "[danaco-agent] #2 zadanie 2 zakończył z błędem — odbierz agent_result 2",
+            "[danaco-agent] #3 zadanie 3 zakończył — odbierz agent_result 3"])
 
     def test_odstep_miedzy_wybudzeniami_i_brak_petli(self) -> None:
         self.agent("w3", 1)
@@ -486,11 +483,11 @@ class WybudzenieTests(unittest.TestCase):
         self.assertIn("przekazane", A.zglos("Potrzebuję decyzji: kasować starą tabelę?"))
         tekst = A.czuwaj("w7", **self.SZYBKO)
         self.assertEqual(tekst, "[danaco-agent] #4 migracja bazy potrzebuje: Potrzebuję decyzji: kasować starą tabelę? "
-                                "— odpowiedz agent_wiadomosc 4")
+                                "— odpowiedz agent_message 4")
         self.assertEqual(A.powiadomienia("w7"), "")
         self.assertIn("prośba do agenta głównego", A.opis_agenta(A.wczytaj("w7", 4)))
         A.zglos("druga sprawa")
-        self.assertIn("potrzebuje decyzji: druga sprawa; odpowiedź: agent_wiadomosc nr 4", A.powiadomienia("w7"))
+        self.assertIn("potrzebuje decyzji: druga sprawa; odpowiedź: agent_message nr 4", A.powiadomienia("w7"))
 
     def test_hook_czuwania_kod_2_i_podagent_bez_czuwania(self) -> None:
         import contextlib

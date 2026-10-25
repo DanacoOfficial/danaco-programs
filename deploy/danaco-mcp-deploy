@@ -1,16 +1,16 @@
 #!/bin/bash
-# Rejestruje serwery MCP z servers.tsv w zakresie user kont Claude Code (wpis w ~/.claude.json) i porównuje je z wzorcem.
+# Rejestruje serwery MCP z servers.tsv w zakresie user kont Danaco Code CLI (wpis w ~/.claude.json) i porównuje je z wzorcem.
 #
 #   sudo deploy/danaco-mcp-deploy                   rejestracja różniących się wpisów na bieżącym serwerze
 #   deploy/danaco-mcp-deploy --check                tylko porównanie (kod 1, gdy są różnice)
 # Opcje:
-#   --server NAZWA          danaco-nexus | danaco-server (domyślnie nazwa hosta); wyznacza katalog z programem claude
+#   --server NAZWA          danaco-nexus | danaco-server (domyślnie nazwa hosta); wyznacza katalog z programem Danaco Code CLI
 #   --accounts "K1 K2"      konta, którym zakres user dostaje serwery (domyślnie: danaco-official danaco-agent)
 #   --account-config D      zamiast kont: katalog CLAUDE_CONFIG_DIR konta próbnego (bez roota)
 #
 # Dlaczego zakres user, a nie ustawienia zarządzane: managed-mcp.json przejmuje wyłączną kontrolę nad MCP, a
-# managedMcpServers przyjmuje tylko serwery http/sse (danaco-code-cli-config/docs/zarzadzana/architektura.md, rozdz. 5).
-# Rejestracja idzie przez program claude konta, który sam zapisuje ~/.claude.json bez naruszania pozostałych wpisów.
+# managedMcpServers przyjmuje tylko serwery http/sse (danaco-code-cli-config/docs/managed-settings/architecture.md, rozdz. 5).
+# Rejestracja idzie przez program Danaco Code CLI konta, który sam zapisuje ~/.claude.json bez naruszania pozostałych wpisów.
 set -euo pipefail
 REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 SERVER=$(hostname); CHECK=0; ACCOUNTS_LIST="danaco-official danaco-agent"; ACCOUNT_CONFIG=""
@@ -36,7 +36,7 @@ while IFS=$'\t' read -r name file; do
 	MCP_NAMES+=("$name")
 	MCP_PATTERNS+=("$(python3 -c 'import json,sys; print(json.dumps({"type": "stdio", "command": "/usr/bin/python3", "args": [sys.argv[1]], "alwaysLoad": True}, sort_keys=True))' "$REPO/$file")")
 done <"$REPO/servers.tsv"
-CLAUDE_BIN=$ROOT/danaco-services/danaco-code-cli/bin/danaco-official-engine-production
+CLAUDE_BIN=$ROOT/danaco-services/danaco-code-cli/bin/danaco-code-cli-production
 MCP_ACCOUNTS=()
 if [ -n "$ACCOUNT_CONFIG" ]; then MCP_ACCOUNTS=(":$ACCOUNT_CONFIG"); else for a in $ACCOUNTS_LIST; do MCP_ACCOUNTS+=("$a:"); done; fi
 

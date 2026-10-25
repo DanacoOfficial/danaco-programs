@@ -1,7 +1,7 @@
 """Testy parametrów zespołu w `background_agents.py` (PA §A4.13, faza A8): role, effort, max_turns, budget_usd, write_scope, worktree.
 
 Uruchomienie: python3 tests/test_team_agents.py. Stan agentów, sesji i hooka leży w katalogach tymczasowych; Code CLI nie jest
-uruchamiany: runner zastępuje atrapa (proces, który pisze w swoim worktree i kończy commitem), a wiersz silnika i środowisko
+uruchamiany: runner zastępuje mock (proces, który pisze w swoim worktree i kończy commitem), a wiersz polecenia Danaco Code CLI i środowisko
 procesu sprawdza podmieniony `Przebieg.uruchom`. Dowód „3 agentów równolegle = 0 kolizji”: trzech wykonawców w rozłącznych
 zakresach pracuje naraz, zbiory zapisanych ścieżek są rozłączne, a scalenie trzech gałęzi przechodzi bez konfliktu.
 """
@@ -15,7 +15,7 @@ import sys
 import tempfile
 import time
 import unittest
-POWOD_WYCOFANIA = "miejsca pomocnicze danaco-official usunięte 17.10.2026 (decyzja właściciela: jedna konfiguracja na użytkownika); funkcja do przebudowy"
+POWOD_WYCOFANIA = "profile pomocnicze danaco-official usunięte 17.10.2026 (decyzja Danaco Official: jedna konfiguracja na użytkownika); funkcja do przebudowy"
 raise unittest.SkipTest(POWOD_WYCOFANIA)
 from pathlib import Path
 
@@ -31,9 +31,9 @@ import gateway_runner as KM  # noqa: E402
 _STAN = "DANACO_WORK" "_STATE"
 SESJA = "a8e5c0de-1111-2222-3333-444455556666"
 
-#: Atrapa runnera: czeka na zapis pid przez `uruchom`, zapisuje plik w pierwszym katalogu `write_scope`, robi commit
+#: Mock runnera: czeka na zapis pid przez `uruchom`, zapisuje plik w pierwszym katalogu `write_scope`, robi commit
 #: w worktree, dopisuje ścieżkę do dziennika zapisów i kończy stanem „gotowy” z kosztem.
-ATRAPA = r"""
+MOCK_RUNNER = r"""
 import json, os, subprocess, sys, time
 
 katalog, dziennik = sys.argv[1], sys.argv[2]
@@ -54,7 +54,7 @@ if dane.get("worktree"):
     subprocess.run(["git", "commit", "-qm", f"wykonawca {dane['nr']}"], cwd=dane["worktree"]["path"], check=True, env=env)
 dane.update(stan="gotowy", koniec=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), wynik="gotowe", koszt_usd=0.5,
             koszt_laczny_usd=0.5, tur=1, praca_od=start, praca_do=time.time())
-tmp = os.path.join(katalog, "agent.json.atrapa")
+tmp = os.path.join(katalog, "agent.json.mock")
 json.dump(dane, open(tmp, "w", encoding="utf-8"))
 os.replace(tmp, os.path.join(katalog, "agent.json"))
 """
@@ -89,11 +89,11 @@ class Baza(unittest.TestCase):
         A.katalog_tymczasowy = lambda: os.path.join(self.tmp, "tmpdir")
         os.makedirs(os.path.join(self.tmp, "tmpdir"))
         self.dziennik_zapisow = os.path.join(self.tmp, "zapisy.jsonl")
-        self.atrapa = os.path.join(self.tmp, "atrapa.py")
-        Path(self.atrapa).write_text(ATRAPA, encoding="utf-8")
+        self.mock_script = os.path.join(self.tmp, "mock.py")
+        Path(self.mock_script).write_text(MOCK_RUNNER, encoding="utf-8")
         self.procesy: list[subprocess.Popen] = []
         self.addCleanup(lambda: [p.wait(timeout=30) for p in self.procesy])
-        A.uruchom_runner = self.runner_atrapa
+        A.uruchom_runner = self.mock_runner
         self.repo = os.path.join(self.tmp, "repo")
         os.makedirs(self.repo)
         git("init", "-q", "-b", "main", cwd=self.repo)
@@ -103,8 +103,8 @@ class Baza(unittest.TestCase):
         git("add", "-A", cwd=self.repo)
         git("commit", "-qm", "start", cwd=self.repo)
 
-    def runner_atrapa(self, katalog: str) -> int:
-        proces = subprocess.Popen([sys.executable, "-I", self.atrapa, katalog, self.dziennik_zapisow], start_new_session=True)
+    def mock_runner(self, katalog: str) -> int:
+        proces = subprocess.Popen([sys.executable, "-I", self.mock_script, katalog, self.dziennik_zapisow], start_new_session=True)
         self.procesy.append(proces)
         return proces.pid
 
@@ -149,15 +149,15 @@ class ParametryTests(Baza):
         self.assertEqual((dane["rola"], dane["write_scope"], dane["worktree"], dane["effort"], dane["budget_usd"]), ("", [], None, "", 0.0))
         self.assertEqual(A.wiersz_zespolu(["cli", "--model", "m"], dane), ["cli", "--model", "m"])
 
-    def test_schemat_narzedzia_agent_uruchom(self) -> None:
+    def test_schema_of_agent_run_tool(self) -> None:
         wejscie = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n"
         wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents.py")], input=wejscie, capture_output=True, text=True,
                                env={"PATH": os.environ["PATH"]}, check=True)
-        narzedzie = next(t for t in json.loads(wynik.stdout)["result"]["tools"] if t["name"] == "agent_uruchom")
+        narzedzie = next(t for t in json.loads(wynik.stdout)["result"]["tools"] if t["name"] == "agent_run")
         wlasciwosci = narzedzie["inputSchema"]["properties"]
         for klucz in ("role", "effort", "max_turns", "budget_usd", "write_scope", "worktree"):
             self.assertIn(klucz, wlasciwosci)
-        self.assertEqual(narzedzie["inputSchema"]["required"], ["zadanie"])
+        self.assertEqual(narzedzie["inputSchema"]["required"], ["task"])
         self.assertEqual(wlasciwosci["write_scope"]["type"], "array")
 
 
@@ -213,7 +213,7 @@ class LimityTests(Baza):
             A.uruchom(SESJA, "", "3", role="badacz", czekaj_s=0)
         self.assertIn("/agent-zgoda", str(blad.exception))
 
-    def test_flagi_silnika_i_budzet_po_wznowieniu(self) -> None:
+    def test_cli_flags_and_budget_after_resume(self) -> None:
         dane = {"effort": "low", "max_turns": 40, "budget_usd": 4, "koszt_laczny_usd": 1.25}
         wiersz = A.wiersz_zespolu(["cli", "--effort", "medium", "--print"], dane)
         self.assertEqual(wiersz, ["cli", "--effort", "low", "--print", "--max-turns", "40", "--max-budget-usd", "2.75"])
@@ -245,7 +245,7 @@ class RunnerTests(Baza):
         KM.token_konta = lambda konto, katalog: "token-testowy"
         KM.zapamietaj = lambda *a, **k: None
 
-        def uruchom_atrapa(przebieg, wiersz, srodowisko):
+        def mock_run(przebieg, wiersz, srodowisko):
             przechwycone.update(wiersz=wiersz, srodowisko=srodowisko)
             skrzynka = os.path.join(przebieg.katalog, "skrzynka")
             for nazwa in os.listdir(skrzynka):
@@ -254,7 +254,7 @@ class RunnerTests(Baza):
             przebieg.bylo_wynik = True
             return 0, ""
 
-        A.Przebieg.uruchom = uruchom_atrapa
+        A.Przebieg.uruchom = mock_run
         self.assertEqual(A.runner(katalog), 0)
         wiersz = przechwycone["wiersz"]
         self.assertEqual(wiersz[wiersz.index("--effort") + 1], "medium")

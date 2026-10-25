@@ -1,67 +1,91 @@
-# danaco-mcp-programs-config — serwer MCP programów i maszyn danaco-programs
+# danaco-mcp-programs-config — serwery MCP programów i agentów w tle
 
 ## Cel
-Serwer MCP (stdio) `danaco-programs` dostarcza modelom programy serwera wyłącznie jako narzędzia: `categories`, `list`, `search`, `describe`, `run`, `vms`, `vm`; opis kategorii trafia do instrukcji serwera od startu sesji. Na danaco-nexus czyta katalog `/danaco-nexus/danaco-programs/katalog` i liczy lokalnie, na pozostałych serwerach kopiuje katalog z nexusa i `run` wykonuje zadanie na nexusie przez `ssh danaco-nexus` (`/danaco-nexus/danaco-cloud/to-owner/<konto>/<serwer>/<zadanie>`, podkatalogi `input` i `output`, w poleceniu `$INPUT_DIR` i `$OUTPUT_DIR`). Katalog powstał w etapie 2b planu Code CLI z katalogu `mcp/` dawnego repozytorium `danaco-claude-code-config` (dziś jego treść jest w repozytorium `danaco-config`).
+Serwery MCP (stdio) `danaco-programs` i `danaco-agents`. Programy serwera są udostępniane modelom wyłącznie jako narzędzia serwera MCP `danaco-programs` (nie przez konfigurację zarządzaną). Nazwy narzędzi i parametrów są wyłącznie angielskie; dawne polskie nazwy i aliasy nie istnieją.
 
-### Nazwy narzędzi i parametrów
-| Narzędzie | Dawna nazwa | Parametry (dawne nazwy) |
+### Serwer `danaco-programs`
+| Narzędzie | Parametry |
+|---|---|
+| `categories` | brak |
+| `list` | `category` |
+| `search` | `query`, `category`, `limit` |
+| `describe` | `name`, `full` |
+| `run` | `command`, `files`, `results_dir`, `timeout_s`, `keep` |
+| `vms` | brak |
+| `vm` | `pool`, `full` |
+
+Na danaco-nexus serwer czyta katalog `/danaco-nexus/danaco-programs/catalog` i liczy lokalnie. Na pozostałych serwerach kopiuje katalog z nexusa, a `run` wykonuje zadanie na nexusie przez `ssh danaco-nexus` w katalogu `/danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>` (podkatalogi `input` i `output`; w poleceniu `$INPUT_DIR` i `$OUTPUT_DIR`).
+
+Ujawnianie katalogu w trzech etapach:
+| Etap | Źródło | Limit |
 |---|---|---|
-| `search` | `szukaj` | `query` (`zapytanie`), `category` (`dzial`), `limit` |
-| `describe` | `opis` | `name` (`nazwa`), `full` (`pelny`) |
-| `run` | `uruchom` | `command` (`polecenie`), `files` (`pliki`), `results_dir` (`wyniki_do`), `timeout_s` (`limit_s`), `keep` (`zostaw`) |
-| `categories` | `dzialy` | brak |
-| `list` | `lista` | `category` (`dzial`) |
-| `vms` | `maszyny` | brak |
-| `vm` | `maszyna` | `pool` (`zone`, `strefa`), `full` (`pelny`) |
+| 1 | instrukcja serwera: kategorie z liczbą programów | 500 znaków opisu na kategorię |
+| 2 | `list`: programy kategorii | 250 znaków na program |
+| 3 | `describe`: opis programu i skill | 1500 znaków opisu; skill w całości do granicy wyniku |
 
-Do zamknięcia zmiany nazw serwer wystawia w `tools/list` oba zestawy narzędzi i przyjmuje oba zestawy parametrów (działające sesje mają dawne nazwy w ustawieniach); `run` ustawia oba zestawy zmiennych (`$INPUT_DIR`, `$OUTPUT_DIR` i dawne `$WE`, `$WY`). Serwer czyta też dawny układ katalogu programów (`rejestr/`, `skille/`, `maszyny.json`, `dzialy.json`, `aliasy.json`), jeśli nowego (`registry/`, `skills/`, `vms.json`, `categories.json`, `aliases.json`) jeszcze nie ma, oraz dawne nazwy kategorii (`kod`, `dzwiek`, `bezpieczenstwo` i inne) traktuje jak nowe (`code`, `audio`, `security`).
+Limity: opis serwera (instrukcja i opisy narzędzi) mieści się w 40000 znaków (`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH`); wynik narzędzia nie przekracza 10000 znaków (`MAX_MCP_OUTPUT_TOKENS=4000`), a nadwyżka leży w pliku, którego ścieżkę podaje odpowiedź (`$TMPDIR/danaco-programs-results/`, 0600, usuwane po 2 dobach). `run` zwraca stdout i stderr po najwyżej 4000 znaków; całość leży w `output-stdout.txt` i `output-stderr.txt` w `results_dir`.
+
+Układ katalogu programów: `registry/<kategoria>.json` (klucz `tools`; pola wpisu: `command`, `category`, `purpose`, `when_to_use`, `skill`, `skill_optional`, `aliases`, `short_description`, `detailed_description`, `path`, `version`, `verified`), `skills/<nazwa>/SKILL.md`, `categories.json`, `aliases.json`, `vms.json`. Wykaz maszyn `vms.json`: klucze `command`, `common_skill`, `queue`, `groups`, `vms`; pola pul `system`, `description`, `slots`, `profiles`, `skill`, `wrapper`, `kind`, `resources`, `limits`, `role_limits`, `permissions`, `template`.
+
+Środowisko: serwer uruchamia się ponownie z samymi zmiennymi z listy dozwolonej (`mcp_environment.py`; `CLAUDE_CODE_MCP_ALLOWLIST_ENV=0` zostaje, filtr działa w serwerze), a polecenia `run` dziedziczą wyłącznie zestaw systemowy. Zmienne niosące poświadczenia (`TOKEN`, `SECRET`, `PASSWORD`, `API_KEY`, `AUTH` w nazwie) nie przechodzą nigdy, w tym `CLAUDE_CODE_MESSAGING_TOKEN`.
 
 ### Przydział programów
-Serwer filtruje katalog według przydziału miejsca, które go uruchomiło. Plik przydziału składa `danaco-code-cli` z pola `programy` pliku miejsca i podaje w zmiennej `DANACO_ASSIGNMENT` (ścieżka do `przydzial.json` w katalogu miejsca; dawna nazwa zmiennej `DANACO_ASSIGNMENT` jest nadal przyjmowana):
+Serwer filtruje katalog według przydziału profilu. Plik przydziału składa `danaco-code-cli` z sekcji `programs` pliku `tools.json` profilu i podaje w zmiennej `DANACO_ASSIGNMENT`:
 
 ```json
 {"categories": ["devops", "security"], "programs": ["ffmpeg9"], "all": false}
 ```
 
-| Pole | Dawna nazwa | Znaczenie |
-|---|---|---|
-| `categories` | `dziedziny` | całe kategorie katalogu; wielkość liter i polskie znaki bez znaczenia (`Dźwięk` = `dzwiek` = `audio`) |
-| `programs` | `programy` | pojedyncze polecenia katalogu, dodawane do kategorii |
-| `all` | `wszystkie` | `true`: cały katalog, listy są pomijane |
+| Pole | Znaczenie |
+|---|---|
+| `categories` | całe kategorie katalogu; wielkość liter i znaki diakrytyczne bez znaczenia |
+| `programs` | pojedyncze polecenia katalogu, dodawane do kategorii |
+| `all` | `true`: cały katalog, listy są pomijane |
 
 Zasady:
-- brak zmiennej albo pusta wartość: pełny katalog (sesje bez przydziału działają jak dotąd);
-- zmienna wskazuje plik nieczytelny albo niepoprawny: katalog pusty i ostrzeżenie w instrukcjach serwera (przydział, którego nie da się odczytać, nie otwiera dostępu);
-- `categories`, `list`, `search`, `describe` i instrukcje serwera pokazują wyłącznie programy z przydziału oraz ich skille; skille wspólne (bez programu) zostają widoczne;
-- `run` odmawia polecenia, w którym któreś słowo (po odcięciu ścieżki) jest nazwą programu katalogu spoza przydziału (wrappery z `aliases` — pole pozycji i `aliases.json` — podlegają przydziałowi pozycji głównej); to kontrola komunikatu, a granicę stanowi ścieżka poleceń miejsca;
-- narzędzia `vms` i `vm` nie podlegają przydziałowi programów: wykaz maszyn nie jest wykazem programów (sama praca na maszynie wymaga programu `danaco-vm` w przydziale);
-- narzędzie `vm` przyjmuje też wspólną nazwę stref z pola `grupy` wykazu maszyn (`design-studio` dla stref studia projektowego): zwraca wiersz każdej strefy grupy, wykaz pierwszej z nich i skill grupy; `vms` i instrukcje serwera pokazują strefy wspólnej nazwy w jednym wierszu z profilami każdej strefy.
+- brak zmiennej albo pusta wartość: pełny katalog;
+- zmienna wskazuje plik nieczytelny albo niepoprawny: katalog pusty i ostrzeżenie w instrukcji serwera;
+- `categories`, `list`, `search`, `describe` i instrukcja serwera pokazują wyłącznie programy z przydziału oraz ich skille; skille wspólne (bez programu) zostają widoczne;
+- `run` odmawia polecenia, w którym któreś słowo (po odcięciu ścieżki) jest nazwą programu katalogu spoza przydziału; wrappery z `aliases` podlegają przydziałowi pozycji głównej; to kontrola komunikatu, a granicę stanowi ścieżka poleceń profilu;
+- `vms` i `vm` nie podlegają przydziałowi programów; `vm` przyjmuje też wspólną nazwę pul z pola `groups` (`design-studio`).
 
-Podłączenie na kontach `admin` i `agent`: `deploy/danaco-mcp-deploy` rejestruje każdy serwer z `servers.tsv` w zakresie user kont (`claude mcp add-json -s user`, wpis w `~/.claude.json`, inne wpisy konta zostają; wpis bez przydziału, więc pełny katalog). Miejsca Code CLI dostają serwer ze złożonej konfiguracji (`mcp.json` z `DANACO_ASSIGNMENT`; emiter zmienia W-E). Nazwa serwera daje prefiks narzędzi `mcp__danaco-programs__…`; hook obowiązku opisu rozpoznaje go tak samo jak prefiks dawnego pluginu. Dlaczego nie ustawienia zarządzane: `danaco-code-cli-config/docs/zarzadzana/architektura.md`, rozdz. 5.
+### Serwer `danaco-agents`
+| Narzędzie | Parametry |
+|---|---|
+| `agent_run` | `type`, `task`, `description`, `model`, `directory`, `role`, `effort`, `max_turns`, `budget_usd`, `write_scope`, `worktree` |
+| `agent_result` | `number`, `wait_s`, `full` |
+| `agent_message` | `number`, `text` |
+| `agent_stop` | `number` |
 
-Kolejne serwery MCP (planowane serwery kategorii) dopisuje się wierszem `nazwa<TAB>plik` w `servers.tsv` razem z programem w tym katalogu.
+Agent w tle to osobny proces Danaco Code CLI uruchamiany przez bramę API; konto modelu wybiera brama. Limity:
+- na sesję: `DCC_BACKGROUND_AGENTS_RUNNING_LIMIT` (`limit_jednoczesnych` z `agenci.json`);
+- łącznie na serwerze: 1000 agentów pracujących we wszystkich sesjach i kontach (`agent_registry.py`, `TOTAL_LIMIT`); 1001. agent jest odrzucany także przy wznowieniu zakończonego agenta;
+- głębokość 1: agent w tle nie uruchamia kolejnych agentów w tle (zmienna `DANACO_SUBAGENT=1` albo sesja zapisana w rejestrze jako agent);
+- raport agenta: `agent_result` skraca wynik do 40 wierszy i 4000 znaków, `full=true` zwraca najwyżej 10000 znaków; całość zawsze leży w `wynik.txt` w katalogu agenta.
+
+Rejestr agentów `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777 zakłada wpis tmpfiles): jeden plik `<konto>.<sesja>.<numer>.json` na agenta (stan, cel, zużycie, `parent_session`, rola `background`; bez treści zadania i bez tokenów), `.lock` (rezerwacja miejsca w pułapie łącznym), `preview.json`.
+
+Dane podglądu dla aplikacji desktop: `preview.json` (odświeżany po zmianie wpisu, najwyżej raz na sekundę; odczyt bez uprawnień zapisu) lub `python3 agent_registry.py preview`. Struktura: `schema_version`, `generated_at`, `total_limit`, `totals{running,agents,cost_usd}`, `sessions[]{session,account,role,agents[]{number,agent_id,type,team_role,model,goal,state,started_at,ended_at,last_step,model_account,usage{cost_usd,turns,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens}}}`. Stany: `starting`, `working`, `ready`, `finished`, `error`, `stopped`.
+
+Podłączenie serwerów: `deploy/danaco-mcp-deploy` rejestruje każdy serwer z `servers.tsv` w zakresie user kont `danaco-official` i `danaco-agent`. Nazwa serwera daje prefiks narzędzi `mcp__danaco-programs__…` i `mcp__danaco-agents__…`. Kolejne serwery dopisuje się wierszem `nazwa<TAB>plik` w `servers.tsv`.
 
 ## Kto korzysta
-Claude Code kont `danaco-official` i `danaco-agent` na obu serwerach; miejsca Code CLI (`danaco-code-cli-config`); hook `danaco-programs-hook` (zalicza `describe` i `vm`, dawniej `opis` i `maszyna`); `deploy/danaco-mcp-deploy` (rejestracja i kontrola wpisów); kontrola dryfu konfiguracji `danaco-config-drift-check`.
+Sesje Danaco Code CLI kont `danaco-official` i `danaco-agent` na obu serwerach; profile Danaco Code CLI (`danaco-code-cli-config`, sekcje `mcp_servers` i `programs`); hook `danaco-programs-hook` (zalicza `describe` i `vm`); hook trybów pracy (`danaco-server-config/hooks/work-mode`, importuje `background_agents.py`); aplikacja desktop (odczyt `preview.json`); `deploy/danaco-mcp-deploy`; kontrola dryfu `danaco-config-drift-check`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | danaco-official | tak |
 | `danaco-programs.py` | serwer MCP programów i maszyn | danaco-official | tak |
-| `assignment.py` | wczytanie i ocena przydziału programów oraz normalizacja nazw kategorii (moduł serwera) | danaco-official | tak |
-| `danaco-agents.py` | serwer MCP `danaco-agents` (F2.1): narzędzia `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj` — podagenci jako osobne procesy Code CLI w tle; wpis w `servers.tsv` (`servers.tsv` to dowiązanie do niego): miejsca Code CLI i rejestracja w zakresie user kont `danaco-official` i `danaco-agent` (`danaco-mcp-deploy`) | danaco-official | tak |
-| `background_agents.py` | logika agentów w tle: stan w `danaco-cache/accounts/<konto>/agenci-w-tle/`, proces w tle (`runner`), wybór konta modelu (`pomiar limitów w bramie API (timeout-accounts) pick --exclude`), wiadomości, wznowienie, widoki dla poleceń `/agent-lista`, `/agent-podglad`, `/agent-napisz` i powiadomień hooka | danaco-official | tak |
-| `servers.tsv` | serwery MCP rejestrowane na kontach: nazwa i program w repozytorium | danaco-official | tak |
-| `agent_display.py` | układ komunikatów serwera podagentów w tle: pomocniki widoku (cel, zadanie, wiadomość, konto z limitem, liczniki) dla `background_agents.py`; nie czyta stanu ani tokenów kont | danaco-official | tak |
+| `assignment.py` | wczytanie i ocena przydziału programów, normalizacja nazw kategorii | danaco-official | tak |
+| `mcp_environment.py` | lista dozwolona zmiennych środowiska serwerów MCP i poleceń `run` | danaco-official | tak |
+| `danaco-agents.py` | serwer MCP agentów w tle | danaco-official | tak |
+| `background_agents.py` | logika agentów w tle: stan, proces w tle (`runner`), wiadomości, wznowienie, widoki poleceń `/agent-lista`, `/agent-podglad`, `/agent-napisz` i powiadomień | danaco-official | tak |
+| `agent_registry.py` | rejestr agentów wszystkich sesji: pułap łączny, guard głębokości, dane podglądu | danaco-official | tak |
+| `agent_display.py` | układ komunikatów o agentach (cel, zadanie, wiadomość, konto z limitem, liczniki); nie czyta tokenów kont | danaco-official | tak |
+| `servers.tsv` | serwery MCP rejestrowane na kontach: nazwa i program | danaco-official | tak |
 | `deploy/` | rejestracja serwerów MCP na kontach i jej kontrola | danaco-official | tak |
-| `tests/` | testy serwera (`test_server.py`, JSON-RPC po stdio) i skryptu rejestracji (`test_deploy.sh`) | danaco-official | tak |
-| `__pycache__/` | bajtkod modułów serwera MCP (powstaje przy uruchomieniu serwera i testów). Zawartość zarządzana przez Pythona; poza repozytorium (`.gitignore`). | Python | nie |
-
-## Oszczędność okna kontekstu (limity wyjścia)
-- `run` zwraca stdout i stderr po najwyżej 4000 znaków (początek i koniec); dłuższe wyjście leży w całości w `wyjscie-stdout.txt` i `wyjscie-stderr.txt` w `results_dir`, a odpowiedź podaje ścieżkę.
-- Narzędzia wykazów i opisów (`search`, `describe`, `categories`, `list`, `vms`, `vm` i dawne nazwy) deklarują własny limit wyniku `_meta["anthropic/maxResultSizeChars"]` = 100000 znaków, żeby niski `MAX_MCP_OUTPUT_TOKENS` miejsc sesji głównej (4000) nie ucinał kategorii i skilli; globalny limit klienta dotyczy wtedy `run` i serwera `danaco-agents`.
-- `agent_wynik` zwraca wynik podagenta skrócony do 40 wierszy / 4000 znaków ze ścieżką pliku `wynik.txt` w katalogu agenta (pełny wynik: `pelny: true`); powiadomienie o zakończeniu tury to jeden wiersz `Podagent #N (typ) zakończył: <pierwsze zdanie ≤ 160 znaków>; wynik: agent_wynik nr N`, wysyłany raz. Bezczynną sesję główną budzi czuwanie (hook `Stop` z `asyncRewake`, `danaco-work-hook czuwaj`) wierszem `[danaco-agent] #N <cel> zakończył — odbierz agent_wynik N`; podagent prosi o decyzję poleceniem `danaco-work-hook zglos "<pytanie>"` (`zglos` w `background_agents.py`). Opis: `danaco-server-config/hooks/work-mode/README.md`, „Wybudzanie sesji głównej”.
+| `tests/` | testy serwerów, rejestru i rejestracji | danaco-official | tak |
 
 ## Sprzątanie
-Zadania `run` zostawiają katalogi w `/danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output}` (pamięć systemowa usługi, poza skrzynką `danaco-cloud`; katalog główny 1777 zakłada tmpfiles, katalogi kont 0700; czyszczone po 7 dniach przez tmpfiles, `cloud/nexus/tmpfiles.d/danaco-cloud.conf`). Na danaco-server kopia katalogu programów leży w `~/.cache/danaco-programs` kont i serwer odświeża ją sam. Pamięć podręczna Pythona (`__pycache__/`) jest wyłączona z repozytorium.
+Zadania `run` zostawiają katalogi w `/danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output}` (poza skrzynką `danaco-cloud`; czyszczone po 7 dniach przez tmpfiles). Wpisy rejestru agentów zakończonych starsze niż 24 godziny usuwa rezerwacja kolejnego agenta; katalogi `<sesja>/` agentów starsze niż 14 dni usuwa się przez `rm` (kosz). Na danaco-server kopia katalogu programów leży w `~/.cache/danaco-programs` kont i serwer odświeża ją sam. Pamięć podręczna Pythona (`__pycache__/`) jest wyłączona z repozytorium.

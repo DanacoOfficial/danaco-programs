@@ -1,19 +1,15 @@
-"""Przydział programów miejsca: które programy katalogu widzi i może uruchomić serwer MCP danaco-programs.
+"""Przydział programów profilu: które programy katalogu widzi i może uruchomić serwer MCP danaco-programs.
 
-Plik przydziału (JSON) składa `danaco-code-cli` z pola `programy` pliku miejsca i podaje serwerowi w zmiennej
-DANACO_ASSIGNMENT (ścieżka do pliku):
+Plik przydziału (JSON) składa `danaco-code-cli` z sekcji `programs` pliku `tools.json` profilu i podaje serwerowi
+w zmiennej DANACO_ASSIGNMENT (ścieżka do pliku):
 
     {"categories": ["devops", "security"], "programs": ["ffmpeg9"], "all": false}
 
-- `categories`  nazwy całych kategorii katalogu (wielkość liter i polskie znaki bez znaczenia; dawne polskie nazwy
-                kategorii, np. `bezpieczenstwo`, `kod`, `dzwiek`, są równoważne nowym: `security`, `code`, `audio`);
+- `categories`  nazwy całych kategorii katalogu (wielkość liter i znaki diakrytyczne bez znaczenia);
 - `programs`    nazwy pojedynczych poleceń katalogu, dodawane do kategorii;
 - `all`         true: cały katalog, listy są pomijane.
 
-Do zamknięcia zmiany nazw plik może mieć dawne klucze `dziedziny`, `programy`, `wszystkie`; są one równoważne
-nowym, a jeśli plik ma oba zestawy, listy się sumują.
-
-Brak zmiennej albo pusta wartość oznacza cały katalog (sesje, które nie mają przydziału, działają jak dotąd).
+Brak zmiennej albo pusta wartość oznacza cały katalog (sesje, które nie mają przydziału, działają bez ograniczenia).
 Zmienna ustawiona na plik nieczytelny albo niepoprawny daje katalog pusty z opisem błędu: przydział, którego nie da się
 odczytać, nie może otwierać dostępu.
 """
@@ -28,20 +24,6 @@ from dataclasses import dataclass, field
 ENV_VARIABLES = ("DANACO_ASSIGNMENT",)
 # Znaki rozdzielające słowa polecenia powłoki: odstępy, operatory, nawiasy, przekierowania, cudzysłowy, podstawienia.
 SEPARATORS = re.compile(r"[\s;&|()<>`'\"$]+")
-# Dawne polskie nazwy kategorii katalogu -> nazwy obecne (kategorie 3d, ai, danaco, devops i web nie zmieniły nazw).
-CATEGORY_RENAMES = {
-    "bezpieczenstwo": "security",
-    "dane": "data",
-    "diagnostyka": "diagnostics",
-    "dokumenty": "documents",
-    "dzwiek": "audio",
-    "grafika": "graphics",
-    "kod": "code",
-    "mobilne": "mobile",
-    "obraz": "images",
-    "testy": "tests",
-    "wideo": "video",
-}
 
 
 def fold(text: str) -> str:
@@ -51,9 +33,8 @@ def fold(text: str) -> str:
 
 
 def category_key(name: str) -> str:
-    """Klucz porównania kategorii: forma bez polskich znaków, dawna nazwa zamieniona na obecną."""
-    folded = fold(str(name))
-    return CATEGORY_RENAMES.get(folded, folded)
+    """Klucz porównania kategorii: forma bez znaków diakrytycznych, małe litery."""
+    return fold(str(name))
 
 
 @dataclass(frozen=True)
@@ -96,17 +77,16 @@ def load(path: str | None) -> Assignment:
         return _closed(f"nie da się odczytać pliku przydziału {path}: {error}")
     if not isinstance(data, dict):
         return _closed(f"plik przydziału {path} nie jest obiektem JSON")
-    everything = [data[key] for key in ("all", "wszystkie") if key in data]
-    if not all(isinstance(value, bool) for value in everything):
-        return _closed(f"plik przydziału {path}: pole `all` (dawniej `wszystkie`) musi być prawdą albo fałszem")
-    lists: dict[str, list[str]] = {"categories": [], "programs": []}
-    for target, keys in (("categories", ("categories", "dziedziny")), ("programs", ("programs", "programy"))):
-        for key in keys:
-            value = data.get(key, [])
-            if not isinstance(value, list) or not all(isinstance(e, str) for e in value):
-                return _closed(f"plik przydziału {path}: pole `{key}` musi być listą nazw")
-            lists[target] += value
-    return Assignment(all=any(everything),
+    everything = data.get("all", False)
+    if not isinstance(everything, bool):
+        return _closed(f"plik przydziału {path}: pole `all` musi być prawdą albo fałszem")
+    lists: dict[str, list[str]] = {}
+    for key in ("categories", "programs"):
+        value = data.get(key, [])
+        if not isinstance(value, list) or not all(isinstance(e, str) for e in value):
+            return _closed(f"plik przydziału {path}: pole `{key}` musi być listą nazw")
+        lists[key] = value
+    return Assignment(all=everything,
                       categories=frozenset(category_key(c) for c in lists["categories"]),
                       programs=frozenset(lists["programs"]))
 

@@ -24,6 +24,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(MCP), str(SKRYPTY)]
 
 import account_variables as ZK  # noqa: E402
+import agent_registry as RG  # noqa: E402
 import background_agents as A  # noqa: E402
 import state as S  # noqa: E402
 
@@ -36,7 +37,7 @@ def bez_zmiennych_konta() -> dict:
 
 
 class MagazynProbny:
-    """Atrapa magazynu trybów hooka dla zgody `/agent-zgoda` (bez prawdziwego katalogu stanu)."""
+    """Mock magazynu trybów hooka dla zgody `/agent-zgoda` (bez prawdziwego katalogu stanu)."""
 
     def __init__(self, *argumenty) -> None:
         self.wpisy: list[dict] = []
@@ -70,13 +71,17 @@ class Baza(unittest.TestCase):
         A.katalog_sesji_glownej = lambda sesja: ""
         A.kontekst_widoku = lambda sesja: {"sesja": 0, "serwer": 0, "niepelne": False, "stan_kont": {}, "konfig_kont": {}}
         A.dziennik_hooka = lambda sesja, zdarzenie, opis: None
+        self.stary_rejestr = RG.registry_dir
+        RG.registry_dir = lambda: os.path.join(self.tmp.name, "rejestr")
         self.srodowisko = mock.patch.dict(os.environ, URUCHAMIANIE, clear=False)
         self.srodowisko.start()
-        for nazwa in [k for k in os.environ if k.startswith("DCC_") or (k.startswith("DANACO_CODE_CLI_") and k not in URUCHAMIANIE)]:
+        for nazwa in [k for k in os.environ if k.startswith("DCC_") or (k.startswith("DANACO_CODE_CLI_") and k not in URUCHAMIANIE)
+                      or k in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID")]:
             os.environ.pop(nazwa)
 
     def tearDown(self) -> None:
         self.srodowisko.stop()
+        RG.registry_dir = self.stary_rejestr
         (A.baza, A.konto_systemowe, A.blokady_dla_podagenta, A.czekaj_na_konto, A.uruchom_runner, A.katalog_stanu_zlecajacej,
          A.katalog_sesji_glownej, A.kontekst_widoku, A.dziennik_hooka) = self.stare
         self.tmp.cleanup()
@@ -336,15 +341,15 @@ class OrkiestratorIAgentGlownyTests(Baza):
         wejscie = "\n".join(json.dumps(m) for m in (
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "agent_uruchom", "arguments": {"zadanie": "x"}}})) + "\n"
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "agent_run", "arguments": {"task": "x"}}})) + "\n"
         env = {**bez_zmiennych_konta(), "DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_FILTER_ENABLED": "1",
-               "DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED": "agent_wynik,agent_wiadomosc"}
+               "DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED": "agent_result,agent_message"}
         wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents.py")], input=wejscie, capture_output=True, text=True,
                                env=env, check=True, timeout=60)
         odpowiedzi = {json.loads(w)["id"]: json.loads(w) for w in wynik.stdout.splitlines()}
         self.assertEqual(len(odpowiedzi[2]["result"]["tools"]), 4)  # lista pełna (składanie miejsc)
         self.assertTrue(odpowiedzi[3]["result"]["isError"])
-        self.assertIn("agent_uruchom jest wyłączone dla agenta głównego", odpowiedzi[3]["result"]["content"][0]["text"])
+        self.assertIn("agent_run jest wyłączone dla agenta głównego", odpowiedzi[3]["result"]["content"][0]["text"])
 
 
 if __name__ == "__main__":
