@@ -5,6 +5,7 @@ Uruchomienie: python3 tests/test_agent_registry.py. Rejestr i stan agentów leż
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import subprocess
@@ -198,6 +199,24 @@ class PreviewTests(Base):
         self.assertNotIn("zadanie", entry)
         self.assertLessEqual(len(entry["goal"]), 120)
         self.assertEqual(os.stat(path).st_mode & 0o777, 0o644)
+
+    def test_publish_creates_missing_registry_directory(self) -> None:
+        # Czysta maszyna: katalog rejestru (i jego rodzic) nie istnieje; publish zakłada go z prawami 1777.
+        directory = Path(self.tmp.name, "cache", "system", "background-agents")
+        RG.registry_dir = lambda: str(directory)
+        self.assertTrue(RG.publish(once=True))
+        self.assertEqual(os.stat(directory).st_mode & 0o7777, 0o1777)
+        self.assertEqual(os.stat(directory / "preview.json").st_mode & 0o777, 0o640)
+
+    def test_publish_reports_failed_write_instead_of_staying_silent(self) -> None:
+        # Katalogu nie da się założyć (w ścieżce jest plik): publish zgłasza przyczynę na stderr i zwraca False.
+        blocker = Path(self.tmp.name, "blocker")
+        blocker.write_text("", encoding="utf-8")
+        RG.registry_dir = lambda: str(blocker / "background-agents")
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as stderr:
+            self.assertFalse(RG.publish(once=True))
+        self.assertIn("nie zapisano danych podglądu", stderr.getvalue())
+        self.assertIn(str(blocker / "background-agents" / "preview.json"), stderr.getvalue())
 
     def test_internal_states_have_english_counterparts(self) -> None:
         self.assertEqual(set(RG.STATE_NAMES), {"uruchamianie", "pracuje", "gotowy", "zakonczony", "blad", "zatrzymany"})

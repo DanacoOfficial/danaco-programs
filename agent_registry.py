@@ -1,6 +1,7 @@
 """Rejestr agentów w tle: wszystkie sesje i konta serwera, pułap łączny oraz dane podglądu dla aplikacji desktop.
 
-Rejestr leży w `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777: każde konto zapisuje wyłącznie własne wpisy):
+Rejestr leży w `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777: każde konto zapisuje wyłącznie własne wpisy;
+zakłada go systemd-tmpfiles z `/etc/tmpfiles.d/danaco-config.conf`, a brakujący — pierwszy zapis z prawami 1777):
   <konto>.<sesja>.<numer>.json   wpis agenta (stan, cel, zużycie); dane publiczne, bez tokenów i bez treści zadania
   preview.json                   drzewo sesji dla aplikacji desktop (0640); zapisuje je wyłącznie proces publikujący
                                  (`agent_registry.py publish`, usługa `danaco-agents-preview`), nie serwer MCP sesji
@@ -18,6 +19,7 @@ import grp
 import json
 import os
 import socket
+import sys
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -248,8 +250,14 @@ def build_preview() -> dict:
             "sessions": list(sessions.values())}
 
 
+#: Opis błędu ostatniego nieudanego zapisu `preview.json` (pusty po udanym zapisie); czyta go `publish`.
+last_preview_error = ""
+
+
 def write_preview() -> bool:
-    """Zapisuje `preview.json` (0640, grupa PREVIEW_GROUP, gdy konto procesu może ją ustawić); tylko proces publikujący."""
+    """Zapisuje `preview.json` (0640, grupa PREVIEW_GROUP, gdy konto procesu może ją ustawić); tylko proces publikujący.
+    Brakujący katalog rejestru zakłada z prawami 1777; przyczynę nieudanego zapisu zostawia w `last_preview_error`."""
+    global last_preview_error
     path = os.path.join(registry_dir(), PREVIEW_FILE)
     try:
         ensure_dir()
@@ -258,27 +266,36 @@ def write_preview() -> bool:
             os.chown(path, -1, grp.getgrnam(PREVIEW_GROUP).gr_gid)
         except (KeyError, OSError):
             pass
-    except OSError:
+    except OSError as error:
+        last_preview_error = f"{path}: {error}"
         return False
+    last_preview_error = ""
     return True
 
 
-def publish(interval_s: float = PUBLISH_INTERVAL_S, once: bool = False) -> None:
-    """Pętla usługi `danaco-agents-preview`: odświeża `preview.json` co `interval_s` sekund (`once`: jeden zapis)."""
+def publish(interval_s: float = PUBLISH_INTERVAL_S, once: bool = False) -> bool:
+    """Pętla usługi `danaco-agents-preview`: odświeża `preview.json` co `interval_s` sekund (`once`: jeden zapis).
+    Nieudany zapis i jego ustąpienie trafiają na stderr (dziennik usługi) raz na zmianę stanu; wynik: czy ostatni zapis się powiódł."""
+    reported = ""
     while True:
-        write_preview()
+        error = "" if write_preview() else last_preview_error
+        if error and error != reported:
+            print(f"agent_registry: nie zapisano danych podglądu ({error}); katalog rejestru {registry_dir()} zakłada "
+                  "systemd-tmpfiles z /etc/tmpfiles.d/danaco-config.conf (1777 root root).", file=sys.stderr, flush=True)
+        elif not error and reported:
+            print("agent_registry: zapis danych podglądu przywrócony.", file=sys.stderr, flush=True)
+        reported = error
         if once:
-            return
+            return not error
         time.sleep(interval_s)
 
 
 if __name__ == "__main__":
-    import sys
-
     if len(sys.argv) >= 2 and sys.argv[1] == "preview":
         print(json.dumps(build_preview(), ensure_ascii=False, indent=1))
     elif len(sys.argv) >= 2 and sys.argv[1] == "publish":
-        publish(float(next((a for a in sys.argv[2:] if not a.startswith("--")), PUBLISH_INTERVAL_S)), once="--once" in sys.argv)
+        if not publish(float(next((a for a in sys.argv[2:] if not a.startswith("--")), PUBLISH_INTERVAL_S)), once="--once" in sys.argv):
+            sys.exit(1)
     else:
         print("Użycie: agent_registry.py preview | publish [sekundy] [--once]", file=sys.stderr)
         sys.exit(2)
