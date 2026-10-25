@@ -210,9 +210,9 @@ class StanAgentowTests(unittest.TestCase):
         self.assertEqual(wiersze[3], "ostatni krok: narzędzie Read: plik")
 
     def test_zadanie_bedace_sciezka_pokazuje_sciezke(self) -> None:
-        for nr, zadanie in enumerate(("/danaco-server/robocze/zadanie-12.md", "Przeczytaj i wykonaj zadanie z pliku /danaco-server/robocze/zadanie-12.md."), 1):
+        for nr, zadanie in enumerate(("/danaco-server/work/zadanie-12.md", "Przeczytaj i wykonaj zadanie z pliku /danaco-server/work/zadanie-12.md."), 1):
             self.agent("s9", nr, zadanie=zadanie, opis="Zadanie z pliku")
-            self.assertIn("\nzadanie: /danaco-server/robocze/zadanie-12.md\n", A.opis_agenta(A.wczytaj("s9", nr), False, z_zadaniem=True))
+            self.assertIn("\nzadanie: /danaco-server/work/zadanie-12.md\n", A.opis_agenta(A.wczytaj("s9", nr), False, z_zadaniem=True))
         self.agent("s9", 3, zadanie="Zmień plik /etc/hosts i sprawdź usługę", opis="Zmiana")
         self.assertIn("\nzadanie: Zmień plik /etc/hosts i sprawdź usługę\n", A.opis_agenta(A.wczytaj("s9", 3), False, z_zadaniem=True))
         self.assertIsNone(D.file_reference("dwa wiersze\n/danaco-server/x/y.md"))
@@ -267,23 +267,23 @@ class StanAgentowTests(unittest.TestCase):
         katalog = self.agent("s13", 1, zadanie="zadanie")
         A.dopisz_wiadomosc(katalog, "agent główny", "zadanie")
         A.dopisz_wiadomosc(katalog, "Danaco Official", "Dopisz test układu.")
-        A.dopisz_wiadomosc(katalog, "agent główny", "/danaco-server/robocze/poprawka.md")
+        A.dopisz_wiadomosc(katalog, "agent główny", "/danaco-server/work/poprawka.md")
         dane = A.wczytaj("s13", 1)
         wiadomosci = A.wiadomosci_agenta(dane, 3)
-        self.assertEqual([w["tekst"] for w in wiadomosci], ["Dopisz test układu.", "/danaco-server/robocze/poprawka.md"])
+        self.assertEqual([w["tekst"] for w in wiadomosci], ["Dopisz test układu.", "/danaco-server/work/poprawka.md"])
         odpowiedz = A.opis_agenta(dane, False, wiadomosc="Zrób jeszcze to.")
         self.assertRegex(odpowiedz.splitlines()[1], r"^wiadomość \(od agent główny, \d\d:\d\d UTC\): Zrób jeszcze to\.$")
         self.assertNotIn("\nzadanie:", odpowiedz)
         podglad = A.podglad_tekst("s13", 1)
         self.assertRegex(podglad, r"wiadomość \(od Danaco Official, [\d:]+ UTC\): Dopisz test układu\.")
-        self.assertRegex(podglad, r"wiadomość \(od agent główny, [\d:]+ UTC\): /danaco-server/robocze/poprawka\.md")
+        self.assertRegex(podglad, r"wiadomość \(od agent główny, [\d:]+ UTC\): /danaco-server/work/poprawka\.md")
         self.assertTrue(podglad.startswith("cel: opis zadania\nzadanie: zadanie\n"))
 
     def test_lista_to_bloki_trzech_wierszy_z_licznikami(self) -> None:
         self.pomiar_kont({"account-2": {"util_5h": 0.2, "util_7d": 0.4}}, etykiety={"account-2": "danaco.pl"})
         self.agent("s14", 1, opis="Pierwszy cel", zadanie="Pierwszy cel")
         self.agent("s14", 2, stan="gotowy", koniec=A.teraz(), opis="Drugi cel", zadanie="x" * 300, ostatni_krok="koniec")
-        self.agent("s14", 3, opis="Trzeci cel", zadanie="/danaco-server/robocze/trzeci.md")
+        self.agent("s14", 3, opis="Trzeci cel", zadanie="/danaco-server/work/trzeci.md")
         naglowek, *bloki = A.lista_tekst("s14").split("\n\n")
         self.assertEqual(naglowek, "Podagenci tej sesji: 3 (w tej sesji pracuje: 2, na serwerze łącznie: 0)")
         self.assertEqual(len(bloki), 4)
@@ -292,7 +292,7 @@ class StanAgentowTests(unittest.TestCase):
         pierwszy, drugi, trzeci = (b.splitlines() for b in bloki[:3])
         self.assertEqual(pierwszy[0], "cel: Pierwszy cel")
         self.assertEqual(drugi[0], "cel: Drugi cel | zadanie: " + "x" * 99 + "…")
-        self.assertEqual(trzeci[0], "cel: Trzeci cel | zadanie: /danaco-server/robocze/trzeci.md")
+        self.assertEqual(trzeci[0], "cel: Trzeci cel | zadanie: /danaco-server/work/trzeci.md")
         self.assertRegex(pierwszy[1], r"^podagent: #1 \| typ: rozpoznanie \| stan: pracuje \| konto: @danaco\.pl "
                                        r"\(5 h: pozostało 80 %, tydzień: pozostało 60 %\) \| czas: \d+:\d\d$")
         self.assertEqual(drugi[2], "ostatni krok: koniec")

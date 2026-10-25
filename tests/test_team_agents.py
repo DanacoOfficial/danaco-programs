@@ -83,7 +83,7 @@ class Baza(unittest.TestCase):
             self.addCleanup(lambda z=zmienna, s=stara: os.environ.pop(z, None) if s is None else os.environ.__setitem__(z, s))
         os.makedirs(os.path.join(self.tmp, "stan"))
         self.sesja_kat = os.path.join(self.tmp, "sesje", "admin", f"2026-10-14-{SESJA[:8]}")
-        os.makedirs(os.path.join(self.sesja_kat, "robocze"))
+        os.makedirs(os.path.join(self.sesja_kat, "work"))
         A.baza = lambda konto=None: os.path.join(self.tmp, "agenci")
         A.konto_systemowe = lambda: "admin"
         A.katalog_tymczasowy = lambda: os.path.join(self.tmp, "tmpdir")
@@ -119,7 +119,7 @@ class ParametryTests(Baza):
         self.assertEqual((dane["typ"], dane["rola"], dane["rola_nazwa"]), ("rozpoznanie", "researcher", "badacz"))
         self.assertEqual(dane["model"], A.pelny_model(A.konfiguracja(), "sonnet-5-5"))
         self.assertEqual((dane["effort"], dane["max_turns"], dane["budget_usd"]), ("low", 40, 4.0))
-        self.assertTrue(dane["write_scope"][0].startswith(os.path.join(self.sesja_kat, "robocze", "zespol", "badacz-")))
+        self.assertTrue(dane["write_scope"][0].startswith(os.path.join(self.sesja_kat, "work", "team", "badacz-")))
         self.assertTrue(os.path.isdir(dane["write_scope"][0]))
         self.assertIsNone(dane["worktree"])
 

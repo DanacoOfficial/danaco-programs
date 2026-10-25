@@ -613,10 +613,10 @@ def katalog_sesji_glownej(sesja: str) -> str:
 
 
 def katalog_zespolu(sesja: str) -> str:
-    """`$DANACO_SESSION/robocze/zespol` (role piszą w swoich podkatalogach); bez katalogu sesji — katalog stanu agentów sesji."""
-    podkatalog = str(role_konfiguracja()["team"].get("work_dir") or "robocze/zespol")
+    """`$DANACO_SESSION/work/team` (role piszą w swoich podkatalogach); bez katalogu sesji — katalog stanu agentów sesji."""
+    podkatalog = str(role_konfiguracja()["team"].get("work_dir") or "work/team")
     sesja_kat = katalog_sesji_glownej(sesja)
-    return os.path.join(sesja_kat, podkatalog) if sesja_kat else os.path.join(katalog_sesji(sesja), "zespol")
+    return os.path.join(sesja_kat, podkatalog) if sesja_kat else os.path.join(katalog_sesji(sesja), "team")
 
 
 def katalog_tymczasowy() -> str:
