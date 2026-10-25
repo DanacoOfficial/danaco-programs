@@ -4,15 +4,15 @@ Moduł jest wspólny dla trzech użytkowników:
 - serwera MCP `danaco-agents` (`danaco-agents.py`): narzędzia `agent_run`, `agent_result`, `agent_message`, `agent_stop`;
 - procesu w tle `python3 background_agents.py runner <katalog agenta>`: uruchamia Danaco Code CLI profilu podagenta przez bramę API
   (brama wybiera konto modelu z puli), przekazuje wiadomości i zapisuje przebieg;
-- hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/agent-lista`, `/agent-podglad`, `/agent-napisz`
+- hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`
   i powiadomienie agenta głównego o zakończonej pracy podagenta (`powiadomienia`).
 
 Konto systemowe procesu podagenta to konto sesji, która go zleciła (proces potomny serwera MCP); do F3.1b jest to `admin`
-albo `danaco-agent` (dawniej `agent`; miejsca podagentów zachowują przyrostek `agent` z `przyrostki_miejsc`). Miejsce podagenta wybiera typ i konto z `hooks/work-mode/agenci.json`.
+albo `danaco-agent` (dawniej `agent`; profile podagentów zachowują przyrostek `agent` z `przyrostki_miejsc`). Profil podagenta wybiera typ i konto z `hooks/work-mode/agents.json`.
 
 Stan leży w `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/<sesja>/<nr>/` (0700, jedyny pisarz `agent.json` to proces w tle):
   agent.json     stan, konto modelu, identyfikator sesji Code CLI, ostatni krok, wynik
-  przebieg.jsonl surowy strumień stream-json procesu (źródło `/agent-podglad`)
+  przebieg.jsonl surowy strumień stream-json procesu (źródło `/zespol-agenci-podglad`)
   skrzynka/      wiadomości do agenta (`NNNN.json`; odebrane dostają przyrostek `.odebrane`)
   zatrzymaj      znacznik zatrzymania; powiadomiono — znacznik, że agent główny dostał wiadomość o zakończeniu
   prosby/        prośby podagenta do agenta głównego (`NNNN.json`; dostarczone dostają przyrostek `.dostarczone`)
@@ -41,7 +41,7 @@ from datetime import datetime, timezone
 
 KORZEN = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 SKRYPTY_HOOKA = os.path.join(KORZEN, "danaco-server-config", "hooks", "work-mode", "scripts")
-PLIK_KONFIGURACJI = os.path.join(KORZEN, "danaco-server-config", "hooks", "work-mode", "agenci.json")
+PLIK_KONFIGURACJI = os.path.join(KORZEN, "danaco-server-config", "hooks", "work-mode", "agents.json")
 #: Role zespołu (`/zespol`, PA §A4.13): model, effort, limit tur, budżet i zakres zapisu per rola.
 PLIK_ROL = os.path.join(KORZEN, "danaco-server-config", "hooks", "work-mode", "roles.json")
 sys.dont_write_bytecode = True
@@ -70,7 +70,7 @@ class BladAgenta(Exception):
 
 #: Zmienne Danaco agentów w tle i orkiestracji: wartości z pliku konfiguracji konta sesji (`danaco-users-config/<account>/environment.json`,
 #: środowisko sesji dziedziczone przez ten serwer MCP), decyzja Danaco Official 19.10.2026. Każdy plik konta jest samodzielny: zmienna, której
-#: w nim nie ma, ma wartość bezpieczną (agenci i orkiestracja wyłączeni, limity i modele z `agenci.json`). Opisy: `docs/session-variables.md`.
+#: w nim nie ma, ma wartość bezpieczną (agenci i orkiestracja wyłączeni, limity i modele z `agents.json`). Opisy: `docs/session-variables.md`.
 ZMIENNA_URUCHAMIANIA = "DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED"
 ZMIENNE_LIMITOW = {"limit_jednoczesnych": "DCC_BACKGROUND_AGENTS_RUNNING_LIMIT", "limit_naraz": "DCC_BACKGROUND_AGENTS_START_BURST_LIMIT"}
 ZMIENNA_OKNA_NARAZ = "DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS"
@@ -105,7 +105,7 @@ def konfiguracja() -> dict:
         dane = json.load(plik)
     for klucz, zmienna in ZMIENNE_LIMITOW.items():
         dane[klucz] = zmienna_sesji(zmienna, int(dane.get(klucz, 0) or 0))
-    # Okno startów naraz (agenci.json okno_naraz_s) z pliku konta: DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS (1–3600).
+    # Okno startów naraz (agents.json okno_naraz_s) z pliku konta: DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS (1–3600).
     dane["okno_naraz_s"] = ZK.liczba(ZMIENNA_OKNA_NARAZ, int(dane.get("okno_naraz_s", 60) or 60), 1, 3600)
     dane["uruchamianie_wlaczone"] = zmienna_sesji(ZMIENNA_URUCHAMIANIA, False)
     dane["orkiestracja_wlaczona"] = zmienna_sesji(ZMIENNA_ORKIESTRACJI, False)
@@ -288,7 +288,7 @@ def sprawdz_koszt_sesji(agenci: list[dict]) -> None:
 
 
 def zgoda_wymagana(typ: str) -> bool:
-    """Czy start agenta tego rodzaju wymaga zgody Danaco Official (`/agent-zgoda N`) niezależnie od limitu startów naraz."""
+    """Czy start agenta tego rodzaju wymaga zgody Danaco Official (`/zespol-zgoda-on N`) niezależnie od limitu startów naraz."""
     if not ZK.wlaczona(G_ZGODA):
         return False
     typy = ZK.lista(Z_ZGODA_TYPY, ZK.TYPY_AGENTOW)
@@ -353,7 +353,7 @@ def pelny_wynik_dozwolony() -> bool:
 
 
 def podglad_konta() -> tuple[int | None, int]:
-    """(liczba kroków, znaki kroku) podglądu `/agent-podglad`; None = `podglad_krokow` z agenci.json."""
+    """(liczba kroków, znaki kroku) podglądu `/zespol-agenci-podglad`; None = `podglad_krokow` z agents.json."""
     if not ZK.wlaczona(G_PODGLAD):
         return None, 300
     return ZK.liczba(Z_PODGLAD_KROKI, None, 1, 500), ZK.liczba(Z_PODGLAD_ZNAKI, 300, 50, 5000)
@@ -420,7 +420,7 @@ def total_limit_error(blad: "RG.TotalLimitReached") -> BladAgenta:
 
 
 def reserve_slot(dane: dict) -> None:
-    """Rezerwuje miejsce w pułapie łącznym agentów w tle wszystkich sesji; brak dostępu do rejestru wstrzymuje uruchomienie."""
+    """Rezerwuje pozycję w pułapie łącznym agentów w tle wszystkich sesji; brak dostępu do rejestru wstrzymuje uruchomienie."""
     try:
         RG.reserve(registry_key(dane), dane)
     except RG.TotalLimitReached as blad:
@@ -481,7 +481,7 @@ def proces_zyje(pid) -> bool:
 def wczytaj(sesja: str, nr: int) -> dict:
     dane = czytaj_json(os.path.join(katalog_agenta(sesja, nr), "agent.json"))
     if not dane:
-        raise BladAgenta(f"Podagent #{nr} nie istnieje w tej sesji (lista: /agent-lista).")
+        raise BladAgenta(f"Podagent #{nr} nie istnieje w tej sesji (lista: /zespol-agenci-lista).")
     return odswiez(dane, katalog_agenta(sesja, nr))
 
 
@@ -587,7 +587,7 @@ def rola_id(rola: str, role: dict | None = None) -> str:
 
 
 def pelny_model(konfig: dict, model: str) -> str:
-    """Identyfikator modelu z listy `agenci.json` dla nazwy krótkiej (`opus-5-5`); nieznana nazwa wraca bez zmian."""
+    """Identyfikator modelu z listy `agents.json` dla nazwy krótkiej (`opus-5-5`); nieznana nazwa wraca bez zmian."""
     model = str(model or "").strip()
     if not model or model in konfig["modele"]:
         return model
@@ -716,7 +716,7 @@ def koszt_agenta(dane: dict) -> float:
 
 
 def ustaw_flage(wiersz: list[str], flaga: str, wartosc: str) -> list[str]:
-    """Wiersz polecenia Danaco Code CLI z flagą `flaga wartosc` (zastępuje wartość z miejsca, jeśli flaga już jest)."""
+    """Wiersz polecenia Danaco Code CLI z flagą `flaga wartosc` (zastępuje wartość z profilu, jeśli flaga już jest)."""
     if not flaga:
         return wiersz
     if flaga in wiersz[1:]:
@@ -804,7 +804,7 @@ def dziennik_hooka(sesja: str, zdarzenie: str, opis: str) -> None:
 
 def sprawdz_start_naraz(sesja: str, konfig: dict, typ_zgody: str = "") -> None:
     """Zabezpieczenie przed nagłym uruchomieniem wielu agentów (decyzja Danaco Official): najwyżej `limit_naraz` startów sesji w
-    przesuwnym oknie `okno_naraz_s`; kolejne tylko za zgodą (`/agent-zgoda N`, stan sesji hooka). Wywołanie pod blokadą sesji.
+    przesuwnym oknie `okno_naraz_s`; kolejne tylko za zgodą (`/zespol-zgoda-on N`, stan sesji hooka). Wywołanie pod blokadą sesji.
     `typ_zgody` (plik konta, `DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED`): start tego rodzaju zawsze zużywa zgodę.
 
     Okno liczy starty tej sesji (agenci o dowolnym stanie), więc stopniowe uruchamianie nie jest ograniczane."""
@@ -839,12 +839,12 @@ def sprawdz_start_naraz(sesja: str, konfig: dict, typ_zgody: str = "") -> None:
         raise BladAgenta(
             f"Odmowa: start agenta w tle rodzaju {typ_zgody} wymaga zgody Danaco Official (plik konta, {G_ZGODA}). "
             "Nie ponawiaj i nie szukaj obejścia. Zapytaj Danaco Official (AskUserQuestion albo wiadomość), czy zezwala, "
-            "i poproś go o wpisanie /agent-zgoda <liczba> [minuty].")
+            "i poproś go o wpisanie /zespol-zgoda-on <liczba> [minuty].")
     dziennik_hooka(sesja, "agenci-odmowa", f"{w_oknie} startów w ostatnich {okno:g} s (limit {limit}); potrzebna zgoda Danaco Official")
     raise BladAgenta(
         f"Odmowa: w ostatnich {okno:g} s ta sesja uruchomiła już {w_oknie} agentów w tle (limit {limit} w jednej chwili). "
         f"Nie ponawiaj i nie szukaj obejścia. Zapytaj Danaco Official (AskUserQuestion albo wiadomość), czy zezwala na więcej, "
-        f"i poproś go o wpisanie /agent-zgoda <liczba> [minuty] (np. /agent-zgoda 20). Możesz też poczekać "
+        f"i poproś go o wpisanie /zespol-zgoda-on <liczba> [minuty] (np. /zespol-zgoda-on 20). Możesz też poczekać "
         f"ok. {max(1, int(okno))} s od najstarszego startu i uruchamiać agentów stopniowo.")
 
 
@@ -984,7 +984,7 @@ Stan agentów w tle konta (F2.1): katalog sesji zlecającej, w nim numer podagen
 Tworzy go serwer MCP `danaco-agents` (`danaco-config/danaco-mcp-programs-config/background_agents.py`); tokenów kont modelu tu nie ma.
 
 ## Kto korzysta
-Serwer MCP `danaco-agents`, proces w tle podagenta (`background_agents.py runner`), hook trybów pracy (`/agent-lista`, `/agent-podglad`, `/agent-napisz`).
+Serwer MCP `danaco-agents`, proces w tle podagenta (`background_agents.py runner`), hook trybów pracy (`/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -1087,7 +1087,7 @@ def zatrzymaj(sesja: str, nr: int) -> dict:
 # --- widoki dla Danaco Official (hook) -----------------------------------------------------------------------------------
 
 def lista_tekst(sesja: str) -> str:
-    """`/agent-lista`: nagłówek z licznikami K i M, potem jeden agent = blok 3 wierszy (cel; podagent; ostatni krok), bloki rozdzielone pustym wierszem."""
+    """`/zespol-agenci-lista`: nagłówek z licznikami K i M, potem jeden agent = blok 3 wierszy (cel; podagent; ostatni krok), bloki rozdzielone pustym wierszem."""
     agenci = agenci_sesji(sesja)
     if not agenci:
         return "Podagenci tej sesji: brak. Zleca ich agent główny narzędziem agent_run."
@@ -1107,7 +1107,7 @@ def lista_tekst(sesja: str) -> str:
     naglowek = (f"Podagenci tej sesji: {len(agenci)} (w tej sesji pracuje: {kontekst['sesja']}, "
                 f"na serwerze łącznie: {kontekst['serwer']})" + (" (+ sesje niedostępne)" if kontekst["niepelne"] else ""))
     return (naglowek + "\n\n" + "\n\n".join(bloki)
-            + "\n\nPrzebieg: /agent-podglad <nr>; wiadomość: /agent-napisz <nr> <treść>.")
+            + "\n\nPrzebieg: /zespol-agenci-podglad <nr>; wiadomość: /zespol-agenci-napisz <nr> <treść>.")
 
 
 def opis_zdarzenia(zdarzenie: dict, dlugosc: int = 300) -> str | None:
@@ -1644,7 +1644,7 @@ class Przebieg:
             watek = threading.Thread(target=self.czytaj_strumien, daemon=True)
             watek.start()
             konfig = self.konfig
-            # Czas pracy i zamknięcie po bezczynności: z pliku konta zlecającego (agent.json), bez nich z agenci.json.
+            # Czas pracy i zamknięcie po bezczynności: z pliku konta zlecającego (agent.json), bez nich z agents.json.
             granica = time.time() + int(self.dane.get("czas_pracy_s") or konfig["czas_pracy_s"])
             bezczynnosc = float(self.dane.get("zamkniecie_po_bezczynnosci_s") or konfig["zamkniecie_po_bezczynnosci_s"])
             while self.proces.poll() is None:
@@ -1743,9 +1743,9 @@ def runner(katalog: str) -> int:
         _, _, konta = KM.polecenie_miejsca(dane["miejsce"], dane["model"], program)
         kolejnosc = kolejnosc_kont_agenta(dane, konta)
         if not kolejnosc:
-            raise RuntimeError("miejsce podagenta nie ma kont modelu (konta.json)" if not dane.get("konta_modelu_dozwolone")
+            raise RuntimeError("profil podagenta nie ma kont modelu (konta.json)" if not dane.get("konta_modelu_dozwolone")
                                else "żadne konto modelu dozwolone w pliku konta (DCC_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED) "
-                                    "nie jest dostępne dla miejsca podagenta")
+                                    "nie jest dostępne dla profilu podagenta")
         utworz_katalog(os.path.join(baza(), "profil-cli"))
         wstrzymane: list[str] = []
         while przebieg.skrzynka_niepusta():

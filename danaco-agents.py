@@ -2,7 +2,7 @@
 """Serwer MCP (stdio) `danaco-agents`: agenci w tle jako osobne procesy Danaco Code CLI.
 
 Narzędzia: `agent_run`, `agent_result`, `agent_message`, `agent_stop`. Cała logika jest w `background_agents.py`
-(ten sam moduł obsługuje proces w tle i polecenia `/agent-lista`, `/agent-podglad`, `/agent-napisz` w hooku). Sesję zlecającą
+(ten sam moduł obsługuje proces w tle i polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz` w hooku). Sesję zlecającą
 serwer rozpoznaje po `CLAUDE_CODE_SESSION_ID` (ta sama wartość trafia do hooków jako `session_id`); bez niej używa pid procesu
 nadrzędnego. Odpowiedź na `tools/list` nie wymaga żadnej zmiennej środowiska. Środowisko procesu pochodzi z listy dozwolonej
 (`mcp_environment.py`). Rejestr agentów wszystkich sesji (pułap łączny, dane podglądu dla aplikacji desktop): `agent_registry.py`.
@@ -28,8 +28,8 @@ INSTRUCTIONS = (
     "rozmowy: w zadaniu podaj pełny zakres, zakazy i oczekiwany wynik. Praca idzie w tle; gdy agent zakończy turę, zawiedzie albo "
     "poprosi o decyzję, bezczynna sesja zostanie wybudzona zdarzeniem systemowym „[danaco-agent] #N … — odbierz agent_result N” "
     "(w trakcie tury zdarzenie przyjdzie przy najbliższym narzędziu); nie jest to wiadomość Danaco Official. Wynik odbierzesz "
-    "narzędziem agent_result, decyzję prześlesz narzędziem agent_message. Danaco Official widzi agentów poleceniem /agent-lista, "
-    "ich przebieg poleceniem /agent-podglad i może do nich pisać (/agent-napisz). Agent w tle nie uruchamia kolejnych agentów. "
+    "narzędziem agent_result, decyzję prześlesz narzędziem agent_message. Danaco Official widzi agentów poleceniem /zespol-agenci-lista, "
+    "ich przebieg poleceniem /zespol-agenci-podglad i może do nich pisać (/zespol-agenci-napisz). Agent w tle nie uruchamia kolejnych agentów. "
     "Na serwerze może pracować najwyżej 1000 agentów w tle łącznie."
 )
 
@@ -42,7 +42,7 @@ def schema(properties: dict, required: list | None = None) -> dict:
     return {"type": "object", "properties": properties, "required": required or [], "additionalProperties": False}
 
 
-NUMBER = {"type": "integer", "description": "Numer agenta w tej sesji (z odpowiedzi agent_run albo z /agent-lista)"}
+NUMBER = {"type": "integer", "description": "Numer agenta w tej sesji (z odpowiedzi agent_run albo z /zespol-agenci-lista)"}
 
 
 def tool_run(arg: dict) -> str:

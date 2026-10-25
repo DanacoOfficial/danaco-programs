@@ -56,7 +56,7 @@ class Assignment:
 
         Słowo polecenia liczy się jako program po odcięciu ścieżki (`/…/bin/ffmpeg9` to `ffmpeg9`). Wrapper z `aliases`
         (nazwa wrappera -> pozycja główna) podlega przydziałowi swojej pozycji głównej. To dodatkowa kontrola komunikatu,
-        nie granica bezpieczeństwa: granicę stanowi ścieżka poleceń miejsca.
+        nie granica bezpieczeństwa: granicę stanowi ścieżka poleceń profilu.
         """
         if self.all:
             return []

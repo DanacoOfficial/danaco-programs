@@ -211,7 +211,7 @@ class LimityTests(Baza):
         A.konfiguracja = lambda: dict(stara(), limit_naraz=2)
         with self.assertRaises(A.BladAgenta) as blad:
             A.uruchom(SESJA, "", "3", role="badacz", czekaj_s=0)
-        self.assertIn("/agent-zgoda", str(blad.exception))
+        self.assertIn("/zespol-zgoda-on", str(blad.exception))
 
     def test_cli_flags_and_budget_after_resume(self) -> None:
         dane = {"effort": "low", "max_turns": 40, "budget_usd": 4, "koszt_laczny_usd": 1.25}

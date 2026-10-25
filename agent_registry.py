@@ -4,7 +4,7 @@ Rejestr leży w `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777
   <konto>.<sesja>.<numer>.json   wpis agenta (stan, cel, zużycie); dane publiczne, bez tokenów i bez treści zadania
   preview.json                   drzewo sesji dla aplikacji desktop (0640); zapisuje je wyłącznie proces publikujący
                                  (`agent_registry.py publish`, usługa `danaco-agents-preview`), nie serwer MCP sesji
-  .lock                          blokada rezerwacji miejsca w pułapie łącznym
+  .lock                          blokada rezerwacji pozycji w pułapie łącznym
 Zużycie i konto z puli bramy dla sesji dopisuje widok sesji bramy API (`/run/danaco-api-gateway/sessions.json`, 0640, grupa
 `danaco-agents-users-access`). Czyta go tylko proces publikujący, którego konto należy do tej grupy; serwery MCP działają pod
 kontem sesji (tożsamość modelu) i grupy nie mają, więc nie widzą danych bramy.
@@ -152,7 +152,7 @@ def entry_path(key: str) -> str:
 
 
 def reserve(key: str, agent: dict, limit: int | None = None) -> int:
-    """Rezerwuje miejsce w pułapie łącznym i zapisuje wpis; `TotalLimitReached`, gdy pracuje już `limit` agentów."""
+    """Rezerwuje pozycję w pułapie łącznym i zapisuje wpis; `TotalLimitReached`, gdy pracuje już `limit` agentów."""
     limit = TOTAL_LIMIT if limit is None else limit
     entry = entry_from_agent(key, agent)
     if entry["pid"] is None:

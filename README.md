@@ -58,7 +58,7 @@ Zasady:
 | `agent_stop` | `number` |
 
 Agent w tle to osobny proces Danaco Code CLI uruchamiany przez bramę API; konto modelu wybiera brama. Limity:
-- na sesję: `DCC_BACKGROUND_AGENTS_RUNNING_LIMIT` (`limit_jednoczesnych` z `agenci.json`);
+- na sesję: `DCC_BACKGROUND_AGENTS_RUNNING_LIMIT` (`limit_jednoczesnych` z `agents.json`);
 - łącznie na serwerze: 1000 agentów pracujących we wszystkich sesjach i kontach (`agent_registry.py`, `TOTAL_LIMIT`); 1001. agent jest odrzucany także przy wznowieniu zakończonego agenta;
 - głębokość 1: agent w tle nie uruchamia kolejnych agentów w tle (zmienna `DANACO_SUBAGENT=1` albo sesja zapisana w rejestrze jako agent);
 - raport agenta: `agent_result` skraca wynik do 40 wierszy i 4000 znaków, `full=true` zwraca najwyżej 10000 znaków; całość zawsze leży w `wynik.txt` w katalogu agenta.
@@ -80,7 +80,7 @@ Sesje Danaco Code CLI kont `danaco-official` i `danaco-agent` na obu serwerach; 
 | `assignment.py` | wczytanie i ocena przydziału programów, normalizacja nazw kategorii | danaco-official | tak |
 | `mcp_environment.py` | lista dozwolona zmiennych środowiska serwerów MCP i poleceń `run` | danaco-official | tak |
 | `danaco-agents.py` | serwer MCP agentów w tle | danaco-official | tak |
-| `background_agents.py` | logika agentów w tle: stan, proces w tle (`runner`), wiadomości, wznowienie, widoki poleceń `/agent-lista`, `/agent-podglad`, `/agent-napisz` i powiadomień | danaco-official | tak |
+| `background_agents.py` | logika agentów w tle: stan, proces w tle (`runner`), wiadomości, wznowienie, widoki poleceń `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz` i powiadomień | danaco-official | tak |
 | `agent_registry.py` | rejestr agentów wszystkich sesji: pułap łączny, guard głębokości, dane podglądu (`publish` dla usługi `danaco-agents-preview`) | danaco-official | tak |
 | `agent_display.py` | układ komunikatów o agentach (cel, zadanie, wiadomość, konto z limitem, liczniki); nie czyta tokenów kont | danaco-official | tak |
 | `servers.tsv` | serwery MCP rejestrowane na kontach: nazwa i program | danaco-official | tak |

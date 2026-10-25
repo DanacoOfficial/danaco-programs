@@ -37,7 +37,7 @@ def bez_zmiennych_konta() -> dict:
 
 
 class MagazynProbny:
-    """Mock magazynu trybów hooka dla zgody `/agent-zgoda` (bez prawdziwego katalogu stanu)."""
+    """Mock magazynu trybów hooka dla zgody `/zespol-zgoda-on` (bez prawdziwego katalogu stanu)."""
 
     def __init__(self, *argumenty) -> None:
         self.wpisy: list[dict] = []
@@ -199,7 +199,7 @@ class UruchamianieTests(Baza):
     def test_zgoda_wymagana_dla_rodzaju(self) -> None:
         self.konto(DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED="1", DCC_BACKGROUND_AGENT_CONSENT_TYPES="orkiestrator")
         with mock.patch.object(S, "Magazyn", MagazynProbny), mock.patch.object(S, "zuzyj_zgode", return_value=None):
-            self.odmowa(r"rodzaju orkiestrator wymaga zgody Danaco Official.*/agent-zgoda", typ="orkiestrator")
+            self.odmowa(r"rodzaju orkiestrator wymaga zgody Danaco Official.*/zespol-zgoda-on", typ="orkiestrator")
             self.assertEqual(self.start(typ="ogolny")["typ"], "ogolny")  # rodzaj spoza listy: bez zgody
         with mock.patch.object(S, "Magazyn", MagazynProbny), mock.patch.object(S, "zuzyj_zgode", return_value=0):
             self.assertEqual(self.start(typ="orkiestrator")["typ"], "orkiestrator")
@@ -225,13 +225,13 @@ class UruchamianieTests(Baza):
 
 
 class ZasadyZPlikowTrybowTests(Baza):
-    """Wartości dotąd tylko w agenci.json i limits.json, teraz z pliku konta (decyzja Danaco Official 19.10.2026)."""
+    """Wartości dotąd tylko w agents.json i limits.json, teraz z pliku konta (decyzja Danaco Official 19.10.2026)."""
 
     def test_okno_startow_naraz(self) -> None:
         self.assertEqual(A.konfiguracja()["okno_naraz_s"], 60)
         self.konto(DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="300")
         self.assertEqual(A.konfiguracja()["okno_naraz_s"], 300)
-        self.konto(DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="0")  # spoza zakresu = agenci.json
+        self.konto(DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="0")  # spoza zakresu = agents.json
         self.assertEqual(A.konfiguracja()["okno_naraz_s"], 60)
 
     def test_budzet_zespolu(self) -> None:

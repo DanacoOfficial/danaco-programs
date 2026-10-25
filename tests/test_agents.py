@@ -321,7 +321,7 @@ class StanAgentowTests(unittest.TestCase):
 
     @unittest.skip(POWOD_WYCOFANIA)
     def test_limit_jednoczesnych_i_walidacja(self) -> None:
-        # Limit pochodzi z agenci.json (decyzja Danaco Official: 1000); test podstawia mały limit, żeby nie zakładać 1000 agentów.
+        # Limit pochodzi z agents.json (decyzja Danaco Official: 1000); test podstawia mały limit, żeby nie zakładać 1000 agentów.
         self.assertEqual(A.konfiguracja()["limit_jednoczesnych"], 1000)
         limit = 3
         for nr in range(1, limit + 1):
@@ -525,12 +525,12 @@ class WybudzenieTests(unittest.TestCase):
 
 class PoleceniaIZakazyTests(unittest.TestCase):
     def test_polecenia_agentow_w_tle(self) -> None:
-        pary, reszta = P.rozpoznaj("/agent-napisz 2 popraw plik")
+        pary, reszta = P.rozpoznaj("/zespol-agenci-napisz 2 popraw plik")
         self.assertEqual(pary, [("agent-napisz", "2 popraw plik")])
         self.assertEqual(P.POLECENIA["agent-lista"][0], "agenci-tlo")
         self.assertEqual(P.POLECENIA["agent-podglad"], ("agenci-tlo", "podglad"))
         self.assertNotIn("agent-agent-lista", P.POLECENIA)
-        self.assertEqual(P.rozpoznaj("/agent-lista")[0], [("agent-lista", "")])
+        self.assertEqual(P.rozpoznaj("/zespol-agenci-lista")[0], [("agent-lista", "")])
         self.assertEqual(P.POLECENIA["agent-web-off"][0], "agent-blok")  # tryby agentów bez zmian
 
     def test_zakaz_kolejnych_agentow(self) -> None:
@@ -614,7 +614,7 @@ class StartyNarazTests(unittest.TestCase):
         konfig = A.konfiguracja()
         self.assertEqual((konfig["limit_naraz"], konfig["okno_naraz_s"]), (10, 60))
         self.starty(10)
-        with self.assertRaisesRegex(A.BladAgenta, r"10 agentów.*limit 10.*/agent-zgoda"):
+        with self.assertRaisesRegex(A.BladAgenta, r"10 agentów.*limit 10.*/zespol-zgoda-on"):
             self.start()
         self.assertEqual(len(A.agenci_sesji("sn1")), 10)
         self.assertIn("AskUserQuestion", self.odmowa_tekst())
@@ -656,7 +656,7 @@ class StartyNarazTests(unittest.TestCase):
 
     def test_zgoda_n_pozwala_na_n_wiecej_i_sie_zuzywa(self) -> None:
         self.starty(10)
-        komunikat = self.polecenie("/agent-zgoda 3")
+        komunikat = self.polecenie("/zespol-zgoda-on 3")
         self.assertIn("jeszcze 3 agentów", komunikat[0])
         self.starty(3)
         with self.assertRaises(A.BladAgenta):
@@ -670,7 +670,7 @@ class StartyNarazTests(unittest.TestCase):
         A.konfiguracja = lambda: konfig
         try:
             self.starty(10)
-            self.polecenie("/agent-zgoda 5 1")
+            self.polecenie("/zespol-zgoda-on 5 1")
             self.zegar.t += 59
             self.start()  # zgoda ważna (zostaje 4)
             self.zegar.t += 2  # 61 s od wydania
@@ -681,28 +681,28 @@ class StartyNarazTests(unittest.TestCase):
             A.konfiguracja = stara
 
     def test_domyslny_czas_zgody_to_15_minut(self) -> None:
-        self.polecenie("/agent-zgoda 2")
+        self.polecenie("/zespol-zgoda-on 2")
         zgoda = self.magazyn.wczytaj("sn1")["agenci"]["zgoda"]
         self.assertEqual(zgoda["pozostalo"], 2)
         self.assertEqual(zgoda["do"], self.zegar.t + 15 * 60)
 
     def test_zgoda_off_cofa(self) -> None:
         self.starty(10)
-        self.polecenie("/agent-zgoda 5")
-        self.assertIn("cofnięta", self.polecenie("/agent-zgoda-off")[0])
+        self.polecenie("/zespol-zgoda-on 5")
+        self.assertIn("cofnięta", self.polecenie("/zespol-zgoda-on-off")[0])
         with self.assertRaises(A.BladAgenta):
             self.start()
-        self.assertIn("Nie było zgody", self.polecenie("/agent-zgoda-off")[0])
+        self.assertIn("Nie było zgody", self.polecenie("/zespol-zgoda-on-off")[0])
 
     def test_bledne_uzycie_zgody_nic_nie_zmienia(self) -> None:
-        for zle in ("/agent-zgoda", "/agent-zgoda abc", "/agent-zgoda 0", "/agent-zgoda 5 0", "/agent-zgoda 5 10 3", "/agent-zgoda 5000"):
+        for zle in ("/zespol-zgoda-on", "/zespol-zgoda-on abc", "/zespol-zgoda-on 0", "/zespol-zgoda-on 5 0", "/zespol-zgoda-on 5 10 3", "/zespol-zgoda-on 5000"):
             self.assertIn("Użycie", self.polecenie(zle)[0], zle)
         self.assertNotIn("zgoda", self.magazyn.wczytaj("sn1")["agenci"])
 
     def test_zgoda_jest_tylko_z_polecenia_hooka_a_nie_z_narzedzi_agenta(self) -> None:
         self.starty(10)
         with self.assertRaises(A.BladAgenta):
-            A.uruchom("sn1", "ogolny", "/agent-zgoda 50")
+            A.uruchom("sn1", "ogolny", "/zespol-zgoda-on 50")
         self.assertNotIn("zgoda", self.magazyn.wczytaj("sn1")["agenci"])
         with self.assertRaises(A.BladAgenta):
             self.start()
@@ -711,7 +711,7 @@ class StartyNarazTests(unittest.TestCase):
         self.starty(10)
         with self.assertRaises(A.BladAgenta):
             self.start()
-        self.polecenie("/agent-zgoda 1")
+        self.polecenie("/zespol-zgoda-on 1")
         self.start()
         linie = "\n".join(S.ogon_dziennika(self.magazyn, "sn1", 50))
         self.assertIn("agenci-odmowa", linie)
@@ -719,14 +719,14 @@ class StartyNarazTests(unittest.TestCase):
 
     def test_odblokowanie_haslem_nie_daje_zgody(self) -> None:
         self.starty(10)
-        self.assertTrue(self.odmowa_tekst())  # żadnego śladu zgody w stanie poza poleceniem /agent-zgoda
+        self.assertTrue(self.odmowa_tekst())  # żadnego śladu zgody w stanie poza poleceniem /zespol-zgoda-on
         self.assertEqual(self.magazyn.wczytaj("sn1")["agenci"].get("zgoda"), None)
 
     def test_polecenia_zgody_w_rozpoznaniu_i_bez_wersji_dla_agentow(self) -> None:
-        self.assertEqual(P.rozpoznaj("/agent-zgoda 4 10")[0], [("agent-zgoda", "4 10")])
-        self.assertEqual(P.rozpoznaj("/agent-zgoda-off")[0], [("agent-zgoda-off", "")])
+        self.assertEqual(P.rozpoznaj("/zespol-zgoda-on 4 10")[0], [("agent-zgoda", "4 10")])
+        self.assertEqual(P.rozpoznaj("/zespol-zgoda-on-off")[0], [("agent-zgoda-off", "")])
         self.assertNotIn("agent-agent-zgoda", P.POLECENIA)
-        self.assertEqual(P.dla_agentow("/agent-zgoda 2"), "/agent-zgoda 2")
+        self.assertEqual(P.dla_agentow("/zespol-zgoda-on 2"), "/zespol-zgoda-on 2")
 
 
 if __name__ == "__main__":

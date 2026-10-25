@@ -1,7 +1,7 @@
 """Układ komunikatów serwera agentów w tle: pomocniki widoku (cel, zadanie, wiadomość, konto z limitem, liczniki agentów).
 
 Moduł nie zna stanu agentów ani procesu w tle: dostaje dane i ścieżki jako argumenty, więc `background_agents.py` (odpowiedzi
-`agent_run`, `agent_result`, `agent_message`, `agent_stop`, powiadomienia, `/agent-lista`, `/agent-podglad`) składa z niego
+`agent_run`, `agent_result`, `agent_message`, `agent_stop`, powiadomienia, `/zespol-agenci-lista`, `/zespol-agenci-podglad`) składa z niego
 każdy komunikat tak samo. Pliki tokenów kont modelu nie są tu czytane ani wypisywane: konto jest pokazywane jako etykieta
 (`@domena` z `labels` w `api-gateway/timeout-accounts/config.json` albo `konto-N`) razem z pozostałym limitem z `timeout-accounts.json`.
 """
