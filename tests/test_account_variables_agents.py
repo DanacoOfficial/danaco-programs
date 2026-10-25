@@ -219,7 +219,7 @@ class UruchamianieTests(Baza):
         self.assertEqual(A.zmienne_konta_agenta({**dane, "zmienne_konta": {**dane["zmienne_konta"], "PATH": "/zly"}}),
                          dane["zmienne_konta"])
         # Konto modelu wybiera pula bramy API (plan 4.2 G2–G4): proces w tle dostaje wyłącznie zmienne procesu w tle.
-        tlo = A.srodowisko_procesu_w_tle({**dane, "nr": 7, "typ": "ogolny", "blokady": "sleep", "write_scope": ["/x"]})
+        tlo = A.background_environment({**dane, "nr": 7, "typ": "ogolny", "blokady": "sleep", "write_scope": ["/x"]})
         self.assertEqual((tlo["DANACO_SUBAGENT"], tlo["DANACO_SUBAGENT_NUMBER"], tlo["DANACO_WORK_DEFAULT_LOCKS"], tlo["DANACO_MODEL_ACCOUNT"]),
                          ("1", "7", "sleep", "gateway"))
         self.assertEqual(tlo["DCC_BACKGROUND_AGENT_TOOLS_DENIED"], "WebFetch")

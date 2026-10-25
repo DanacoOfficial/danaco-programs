@@ -1720,7 +1720,7 @@ def zmienne_konta_agenta(dane: dict) -> dict[str, str]:
     return {k: str(v) for k, v in zmienne.items() if k in ZK.DLA_AGENTA_W_TLE}
 
 
-def srodowisko_procesu_w_tle(dane: dict) -> dict[str, str]:
+def background_environment(dane: dict) -> dict[str, str]:
     """Zmienne procesu w tle przekazywane launcherowi (`--background-env`): migawka zmiennych pliku konta, numer podagenta,
     blokady domyślne, stan sesji zlecającej, zakres zapisu i (dla orkiestratora) zmienne orkiestracji. Rolę `background`
     i sesję nadrzędną wyznacza launcher z zakresu procesu wywołującego; konto modelu wybiera pula bramy API."""
@@ -1752,7 +1752,7 @@ def runner(katalog: str) -> int:
             argumenty = ["--resume", dane["sesja_cli"]] if wznowienie else ["--session-id", dane["id"]]
             argumenty = wiersz_zespolu(argumenty, przebieg.dane)
             wiersz = KM.profile_command(dane["miejsce"], konfig, dane["model"], argumenty,
-                                        background_environment=srodowisko_procesu_w_tle(dane))
+                                        background_environment=background_environment(dane))
             przebieg.zapisz(konto_modelu="gateway", stan="pracuje")
             przebieg.bylo_wynik, przebieg.wynik_tury, przebieg.stdin_zamkniete = False, None, False
             kod, bledy = przebieg.uruchom(wiersz, KM.launcher_environment())
