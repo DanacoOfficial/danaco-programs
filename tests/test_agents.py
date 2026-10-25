@@ -105,7 +105,7 @@ class StanAgentowTests(unittest.TestCase):
     def agent(self, sesja: str, nr: int, **pola) -> str:
         katalog = A.katalog_agenta(sesja, nr)
         os.makedirs(os.path.join(katalog, "skrzynka"), exist_ok=True)
-        dane = {"nr": nr, "id": f"id-{nr}", "sesja": sesja, "typ": "rozpoznanie", "miejsce": "danaco-official/podagent-rozpoznanie-admin",
+        dane = {"nr": nr, "id": f"id-{nr}", "sesja": sesja, "typ": "rozpoznanie", "miejsce": "danaco-official/subagent-research-agent",
                 "model": "claude-sonnet-5-5", "opis": "opis zadania", "zadanie": "zadanie", "stan": "pracuje", "start": A.teraz(),
                 "koniec": None, "konto_systemowe": "admin", "uid": os.getuid(), "konto_modelu": "account-2", "konto_modelu_sesji": "account-3",
                 "ostatni_krok": "narzędzie Read: plik", "wynik": "", "blad": "", "tur": 0, "pid_runnera": os.getpid(), "pid_procesu": None}
