@@ -348,8 +348,8 @@ class StanAgentowTests(unittest.TestCase):
     def test_widok_polecenia_agentow_w_hooku(self) -> None:
         self.agent("s7", 1, stan="gotowy", koniec=A.teraz(), wynik="odpowiedź podagenta")
         self.assertIn("#1", H.widok_agentow_tla("s7", "lista", ""))
-        self.assertIn("Użycie", H.widok_agentow_tla("s7", "podglad", ""))
-        self.assertIn("Użycie", H.widok_agentow_tla("s7", "napisz", "1"))
+        self.assertIn("Składnia polecenia: /zespol-agenci-podglad", H.widok_agentow_tla("s7", "podglad", ""))
+        self.assertIn("Składnia polecenia: /zespol-agenci-napisz", H.widok_agentow_tla("s7", "napisz", "1"))
         self.assertIn("nie istnieje", H.widok_agentow_tla("s7", "podglad", "5"))
         stare = H.OCZEKIWANIE_NA_PODAGENTA_S
         H.OCZEKIWANIE_NA_PODAGENTA_S = 0
@@ -398,6 +398,14 @@ class WybudzenieTests(unittest.TestCase):
         watek = threading.Thread(target=praca, daemon=True)
         watek.start()
         return watek, wynik
+
+    def interactive_client_pid(self) -> int:
+        """PID procesu klienta bez `-p` w wierszu poleceń. Proces testu nie jest klientem: jego wiersz poleceń zależy od
+        sposobu uruchomienia testów (np. `pytest -p no:cacheprovider` zawiera `-p`)."""
+        proces = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], stdin=subprocess.DEVNULL)
+        self.addCleanup(proces.wait)
+        self.addCleanup(proces.kill)
+        return proces.pid
 
     def koniec_tury(self, sesja: str, nr: int, **pola) -> float:
         katalog = A.katalog_agenta(sesja, nr)
@@ -495,14 +503,15 @@ class WybudzenieTests(unittest.TestCase):
         self.agent("w8", 1, stan="gotowy", wynik="Gotowe.")
         stare = A.czuwaj
         A.czuwaj = lambda sesja, zyje=None, **_: stare(sesja, zyje=zyje or (lambda: True), **self.SZYBKO)
+        klient = self.interactive_client_pid()
         try:
             bledy = io.StringIO()
             with contextlib.redirect_stderr(bledy):
-                kod = H.obsluz_czuwanie({"session_id": "w8"}, klient=os.getpid())
+                kod = H.obsluz_czuwanie({"session_id": "w8"}, klient=klient)
             self.assertEqual(kod, H.KOD_WYBUDZENIA)
             self.assertIn("[danaco-agent] #1", bledy.getvalue())
             os.environ["DANACO_SUBAGENT"] = "1"
-            self.assertEqual(H.obsluz_czuwanie({"session_id": "w8"}, klient=os.getpid()), 0)
+            self.assertEqual(H.obsluz_czuwanie({"session_id": "w8"}, klient=klient), 0)
         finally:
             A.czuwaj = stare
 
@@ -511,7 +520,7 @@ class WybudzenieTests(unittest.TestCase):
         self.assertFalse(H._klient_zyje(2 ** 22 + 7)())
 
     def test_klient_wsadowy_bez_strumienia_nie_czuwa(self) -> None:
-        self.assertFalse(H.klient_wsadowy(os.getpid()))
+        self.assertFalse(H.klient_wsadowy(self.interactive_client_pid()))
         skrypt = "import sys, time; sys.stdin.read()"
         for argumenty, oczekiwane in ((["-p", "x"], True), (["-p", "--input-format", "stream-json"], False),
                                       (["--print", "--input-format=stream-json"], False), (["--resume", "x"], False)):
@@ -526,12 +535,14 @@ class WybudzenieTests(unittest.TestCase):
 class PoleceniaIZakazyTests(unittest.TestCase):
     def test_polecenia_agentow_w_tle(self) -> None:
         pary, reszta = P.rozpoznaj("/zespol-agenci-napisz 2 popraw plik")
-        self.assertEqual(pary, [("agent-napisz", "2 popraw plik")])
-        self.assertEqual(P.POLECENIA["agent-lista"][0], "agenci-tlo")
-        self.assertEqual(P.POLECENIA["agent-podglad"], ("agenci-tlo", "podglad"))
-        self.assertNotIn("agent-agent-lista", P.POLECENIA)
-        self.assertEqual(P.rozpoznaj("/zespol-agenci-lista")[0], [("agent-lista", "")])
-        self.assertEqual(P.POLECENIA["agent-web-off"][0], "agent-blok")  # tryby agentów bez zmian
+        self.assertEqual(pary, [("zespol-agenci-napisz", "2 popraw plik")])
+        self.assertEqual(P.POLECENIA["zespol-agenci-lista"][0], "agenci-tlo")
+        self.assertEqual(P.POLECENIA["zespol-agenci-podglad"], ("agenci-tlo", "podglad"))
+        self.assertEqual(P.POLECENIA["zespol-agenci-napisz"], ("agenci-tlo", "napisz"))
+        for dawne in ("agent-lista", "agent-podglad", "agent-napisz", "agent-agent-lista"):
+            self.assertNotIn(dawne, P.POLECENIA)
+        self.assertEqual(P.rozpoznaj("/zespol-agenci-lista")[0], [("zespol-agenci-lista", "")])
+        self.assertEqual(P.POLECENIA["blokada-agent-web-off"][0], "agent-blok")  # tryby agentów bez zmian
 
     def test_zakaz_kolejnych_agentow(self) -> None:
         for narzedzie in ("Agent", "mcp__danaco-agents__agent_run", "mcp__danaco-agents__agent_message"):
