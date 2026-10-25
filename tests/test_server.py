@@ -126,7 +126,7 @@ class ServerTests(unittest.TestCase):
             self.assertLessEqual(len(line), 500 + 40, line[:60])
         self.assertTrue(next(w for w in group_lines if w.startswith("- data")).endswith("…"))
         self.assertLess(len(instructions), 40000)
-        for forbidden in ("punkt końcow", "szukaj", "uruchom`", "dawn", "Claude", "dostawc"):
+        for forbidden in ("punkt końcow", "szukaj", "uruchom`", "dawn", "Claude", "dostawc"):  # nazwy-ok
             self.assertNotIn(forbidden, instructions)
         self.assertIsNone(re.search(r"w(l|ł)a(s|ś)ciciel|owner|miejsc[aeu]", instructions, re.IGNORECASE))  # nazwy-ok
 
