@@ -534,13 +534,13 @@ class PoleceniaIZakazyTests(unittest.TestCase):
         self.assertEqual(P.POLECENIA["agent-web-off"][0], "agent-blok")  # tryby agentów bez zmian
 
     def test_zakaz_kolejnych_agentow(self) -> None:
-        for narzedzie in ("Agent", "mcp__danaco-agents__agent_uruchom", "mcp__danaco-agents__agent_wiadomosc"):
+        for narzedzie in ("Agent", "mcp__danaco-agents__agent_run", "mcp__danaco-agents__agent_message"):
             self.assertTrue(R.blokada_drugiego_poziomu(narzedzie, {}, None), narzedzie)
             self.assertTrue(R.blokada_podagentow_narzedzie(narzedzie), narzedzie)
         for polecenie in ("claude -p 'zrób'", "/danaco-server/danaco-services/danaco-code-cli/bin/danaco-official-engine-production --resume x",
                           "danaco-code-cli run danaco-official/podagent-ogolny-admin"):
             self.assertTrue(R.blokada_drugiego_poziomu("Bash", {"command": polecenie}, polecenie), polecenie)
-        self.assertIsNone(R.blokada_podagentow_narzedzie("mcp__danaco-agents__agent_wynik"))
+        self.assertIsNone(R.blokada_podagentow_narzedzie("mcp__danaco-agents__agent_result"))
 
     def test_podagent_rozpoznany_po_zmiennej(self) -> None:
         stara = os.environ.pop("DANACO_SUBAGENT", None)
