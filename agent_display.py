@@ -1,7 +1,7 @@
 """Układ komunikatów serwera agentów w tle: pomocniki widoku (cel, zadanie, wiadomość, konto z limitem, liczniki agentów).
 
 Moduł nie zna stanu agentów ani procesu w tle: dostaje dane i ścieżki jako argumenty, więc `background_agents.py` (odpowiedzi
-`agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`, powiadomienia, `/agent-lista`, `/agent-podglad`) składa z niego
+`agent_run`, `agent_result`, `agent_message`, `agent_stop`, powiadomienia, `/zespol-agenci-lista`, `/zespol-agenci-podglad`) składa z niego
 każdy komunikat tak samo. Pliki tokenów kont modelu nie są tu czytane ani wypisywane: konto jest pokazywane jako etykieta
 (`@domena` z `labels` w `api-gateway/timeout-accounts/config.json` albo `konto-N`) razem z pozostałym limitem z `timeout-accounts.json`.
 """
@@ -14,7 +14,6 @@ import re
 import time
 
 #: Pozycja „zadanie”/„wiadomość” będąca tylko odsyłaczem do pliku pokazuje ścieżkę zamiast treści.
-WORKING_STATES = ("uruchamianie", "pracuje")
 #: Słowa, które mogą towarzyszyć ścieżce w odsyłaczu („Przeczytaj i wykonaj zadanie z pliku /x/y.md”); inne słowa = zwykła treść.
 REFERENCE_WORDS = frozenset(
     "zadanie zadania zadaniu zadaniem treść treści plik pliku pliki plikiem w we z ze zob zobacz patrz opis opisu instrukcja "
@@ -164,56 +163,7 @@ def account_item(account, state: dict | None, config: dict | None, now: float | 
     return f"{account_label(account, config)} ({limits_text(account, state, config, now)})"
 
 
-# --- liczniki agentów: ta sesja i cały serwer ---------------------------------------------------------------------------
-
-def pid_alive(pid) -> bool:
-    """Czy proces istnieje i nie jest zombie (przez /proc: działa też dla procesów innych kont, bez sygnału)."""
-    try:
-        with open(f"/proc/{int(pid)}/stat", encoding="utf-8") as stream:
-            return stream.read().rsplit(")", 1)[1].split()[0] != "Z"
-    except (OSError, TypeError, ValueError, IndexError):
-        return False
-
-
-def count_working(accounts_root: str, alive=pid_alive) -> tuple[int, bool]:
-    """(M, niepełne): agenci w stanie pracy ze wszystkich sesji wszystkich kont (`<root>/*/agenci-w-tle/*/NNN/agent.json`).
-
-    Agent ze stanem „pracuje” bez żywego procesu w tle się nie liczy. Odmowa dostępu do katalogu konta, sesji albo pliku
-    ustawia `niepełne` (wynik obejmuje to, co dało się odczytać)."""
-    total, partial = 0, False
-
-    def listing(path: str) -> list[str]:
-        nonlocal partial
-        try:
-            return os.listdir(path)
-        except PermissionError:
-            partial = True
-        except OSError:
-            pass
-        return []
-
-    for account in listing(accounts_root):
-        base = os.path.join(accounts_root, account, "agenci-w-tle")
-        for session in listing(base):
-            session_dir = os.path.join(base, session)
-            if not os.path.isdir(session_dir):
-                continue
-            for number in listing(session_dir):
-                if not number.isdigit():
-                    continue
-                path = os.path.join(session_dir, number, "agent.json")
-                try:
-                    with open(path, encoding="utf-8") as stream:
-                        data = json.load(stream)
-                except PermissionError:
-                    partial = True
-                    continue
-                except (OSError, ValueError):
-                    continue
-                if isinstance(data, dict) and data.get("stan") in WORKING_STATES and alive(data.get("pid_runnera")):
-                    total += 1
-    return total, partial
-
+# --- liczniki agentów: ta sesja i cały serwer (liczbę z całego serwera daje rejestr `agent_registry.py`) ----------------------
 
 def counters_item(number, session_working: int, server_working: int, partial: bool) -> str:
     """Pozycja `podagent: #N (w tej sesji pracuje: K, na serwerze łącznie: M)`."""
