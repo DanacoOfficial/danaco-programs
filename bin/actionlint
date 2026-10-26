@@ -1,4 +1,4 @@
 #!/bin/sh
 # actionlint 1.7.12: kontrola plikow workflow GitHub Actions (shellcheck w krokach run).
-export PATH="$PATH:/danaco-nexus/danaco-programs/kod/narzedzia/shellcheck"
-exec /danaco-nexus/danaco-programs/kod/actionlint/program/actionlint "$@"
+export PATH="$PATH:/danaco-nexus/danaco-programs/code/narzedzia/shellcheck"
+exec /danaco-nexus/danaco-programs/code/actionlint/program/actionlint "$@"

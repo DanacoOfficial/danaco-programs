@@ -1,5 +1,5 @@
 #!/bin/sh
 # csharp-ls 0.28: serwer LSP C# (Roslyn, stdio).
-export DOTNET_ROOT=/danaco-nexus/danaco-programs/kod/dotnet-maui/program
+export DOTNET_ROOT=/danaco-nexus/danaco-programs/code/dotnet-maui/program
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
-exec /danaco-nexus/danaco-programs/kod/csharp-ls/program/csharp-ls "$@"
+exec /danaco-nexus/danaco-programs/code/csharp-ls/program/csharp-ls "$@"

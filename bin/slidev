@@ -1,11 +1,11 @@
 #!/bin/sh
 # slidev: prezentacje z Markdown z komponentami Vue i animacjami; eksport do PDF/PNG/PPTX i statycznej strony.
 # Instalacja jest tylko do odczytu: gdy obok slajdow brak vite.config.*, nakladka tworzy vite.config.mjs z cacheDir w katalogu projektu.
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
 export CHROME_PATH="${CHROME_PATH:-/danaco-nexus/danaco-programs/bin/chrome}" PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
 D=.
 for a in "$@"; do case "$a" in *.md) D=$(dirname "$a"); break;; esac; done
 if [ -d "$D" ] && ! ls "$D"/vite.config.* >/dev/null 2>&1; then
   printf 'export default { cacheDir: "node_modules/.vite-slidev" }\n' > "$D/vite.config.mjs" 2>/dev/null
 fi
-exec /danaco-nexus/danaco-programs/dokumenty/slidev/program/node_modules/.bin/slidev "$@"
+exec /danaco-nexus/danaco-programs/documents/slidev/program/node_modules/.bin/slidev "$@"

@@ -4,7 +4,7 @@
 # Nexusa montowana read-only): domyślnie w KATALOG_ZADANIA=$COMFYUI_KATALOG albo ./comfyui w katalogu bieżącym.
 # Bez tego serwer pada przy starcie (PermissionError: program/temp) albo zapisuje bazę i pamięć Managera w programie.
 # Audyt zapisu 2026-10-02. Przykład: comfyui --port 8188
-P=/danaco-nexus/danaco-programs/obraz/comfyui/program
+P=/danaco-nexus/danaco-programs/images/comfyui/program
 Z="${COMFYUI_KATALOG:-$PWD/comfyui}"
 mkdir -p "$Z/output" "$Z/temp" "$Z/input" "$Z/user" || exit 1
 cd "$P" || exit 1

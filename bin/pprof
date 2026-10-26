@@ -1,4 +1,4 @@
 #!/bin/sh
 # pprof: analiza profili Go (CPU, pamiec) - top, svg, -http.
-export PATH="$PATH:/danaco-nexus/danaco-programs/kod/go/go/bin"
-exec /danaco-nexus/danaco-programs/kod/go-narzedzia-p2a/program/bin/pprof "$@"
+export PATH="$PATH:/danaco-nexus/danaco-programs/code/go/go/bin"
+exec /danaco-nexus/danaco-programs/code/go-narzedzia-p2a/program/bin/pprof "$@"

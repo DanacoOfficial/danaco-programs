@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco-nexus/danaco-programs tylko do odczytu (2026-10-02)
 # cargo-xwin: kompilacja Rust na Windows MSVC z Linuksa (pobiera SDK MSVC ok. 1 GB).
-export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}"
-export PATH="$PATH:/danaco-nexus/danaco-programs/kod/rust/cargo/bin"
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/code/rust/rustup}"
+export PATH="$PATH:/danaco-nexus/danaco-programs/code/rust/cargo/bin"
 export XWIN_CACHE_DIR="${XWIN_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/cargo-xwin}"
-exec /danaco-nexus/danaco-programs/kod/cargo-narzedzia-p2a/program/bin/cargo-xwin "$@"
+exec /danaco-nexus/danaco-programs/code/cargo-narzedzia-p2a/program/bin/cargo-xwin "$@"

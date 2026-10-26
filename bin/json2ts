@@ -1,4 +1,4 @@
 #!/bin/sh
 # json2ts (json-schema-to-typescript): typy TypeScript z JSON Schema.
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/json-schema-to-typescript/srodowisko/bin/json2ts "$@"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/json-schema-to-typescript/srodowisko/bin/json2ts "$@"

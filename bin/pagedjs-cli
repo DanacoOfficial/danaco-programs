@@ -2,7 +2,7 @@
 # Paged.js: HTML + CSS Paged Media -> PDF. Przegladarka: PUPPETEER_EXECUTABLE_PATH z otoczenia, jesli wskazuje
 # istniejacy plik; inaczej Chromium z Playwright (/danaco-nexus/danaco-programs/web/playwright) - puppeteer 20 z pagedjs-cli
 # nie pobiera wlasnej przegladarki pod Node 26.
-for N in /danaco-nexus/danaco-programs/kod/node /danaco-nexus/danaco-programs/kod/node; do [ -x "$N/bin/node" ] && break; done
+for N in /danaco-nexus/danaco-programs/code/node /danaco-nexus/danaco-programs/code/node; do [ -x "$N/bin/node" ] && break; done
 if [ ! -x "${PUPPETEER_EXECUTABLE_PATH:-/nie}" ]; then
   PUPPETEER_EXECUTABLE_PATH=$(ls -d /danaco-nexus/danaco-programs/web/playwright/chromium-*/chrome-linux64/chrome 2>/dev/null | sort -V | tail -1)
   export PUPPETEER_EXECUTABLE_PATH

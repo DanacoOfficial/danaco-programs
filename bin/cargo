@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco-nexus/danaco-programs tylko do odczytu (2026-10-02)
 # cargo (Rust, rustup): RUSTUP_HOME i CARGO_HOME takze bez /etc/environment (sesje z waskim PATH); 2026-10-01.
-export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}" CARGO_HOME
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/code/rust/rustup}" CARGO_HOME
 # cargo wola rustc po nazwie: proxy rustup musza byc w PATH takze pod sudo (secure_path bez /danaco-nexus/danaco-programs).
-export PATH="/danaco-nexus/danaco-programs/kod/rust/cargo/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/rust/cargo/bin/cargo "$@"
+export PATH="/danaco-nexus/danaco-programs/code/rust/cargo/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/rust/cargo/bin/cargo "$@"

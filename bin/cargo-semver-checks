@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
 # cargo-semver-checks: lamiace zmiany API biblioteki Rust wzgledem wydania (cargo semver-checks).
-export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}"
-export PATH="$PATH:/danaco-nexus/danaco-programs/kod/rust/cargo/bin"
-if [ ! -w "${CARGO_HOME:-/danaco-nexus/danaco-programs/kod/rust/cargo}/registry" ]; then export CARGO_HOME="$DANACO_KONTO/cargo"; mkdir -p "$CARGO_HOME"; fi
-exec /danaco-nexus/danaco-programs/kod/cargo-semver-checks/program/cargo-semver-checks "$@"
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/code/rust/rustup}"
+export PATH="$PATH:/danaco-nexus/danaco-programs/code/rust/cargo/bin"
+if [ ! -w "${CARGO_HOME:-/danaco-nexus/danaco-programs/code/rust/cargo}/registry" ]; then export CARGO_HOME="$DANACO_KONTO/cargo"; mkdir -p "$CARGO_HOME"; fi
+exec /danaco-nexus/danaco-programs/code/cargo-semver-checks/program/cargo-semver-checks "$@"

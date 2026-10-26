@@ -1,4 +1,4 @@
-#!/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python
+#!/danaco-nexus/danaco-programs/audio/glos/srodowisko/bin/python
 # rdfgraphisomorphism: czy pliki RDF opisują ten sam graf (etykiety węzłów pustych pomijane).
 # Zastępuje polecenie z rdflib 7.6, które kończyło się TypeError (unhashable IsomorphicTestableGraph);
 # to samo wywołanie (--format, -s), porównanie rdflib.compare.isomorphic. Kod 0 – grafy takie same, 1 – różne.

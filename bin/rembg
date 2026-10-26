@@ -1,4 +1,4 @@
-#!/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
+#!/danaco-nexus/danaco-programs/images/rembg/srodowisko/bin/python
 # -*- coding: utf-8 -*-
 import sys
 from rembg.cli import main

@@ -1,3 +1,3 @@
 #!/bin/sh
 # docxcompose: laczenie plikow DOCX.
-exec /danaco-nexus/danaco-programs/dokumenty/python-biuro/srodowisko/bin/docxcompose "$@"
+exec /danaco-nexus/danaco-programs/documents/python-biuro/srodowisko/bin/docxcompose "$@"

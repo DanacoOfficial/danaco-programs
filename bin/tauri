@@ -1,4 +1,4 @@
 #!/bin/bash
-# tauri - Tauri CLI 2 (natywna binarka @tauri-apps/cli-linux-x64-gnu z polki /danaco-nexus/danaco-programs/zasoby/web-biblioteki/mobilne).
-# Budowanie aplikacji wymaga Rusta (/danaco-nexus/danaco-programs/kod/rust) i bibliotek webkit2gtk.
-exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/zasoby/web-biblioteki/mobilne/node_modules/@tauri-apps/cli/tauri.js "$@"
+# tauri - Tauri CLI 2 (natywna binarka @tauri-apps/cli-linux-x64-gnu z polki /danaco-nexus/danaco-programs/assets/web-biblioteki/mobilne).
+# Budowanie aplikacji wymaga Rusta (/danaco-nexus/danaco-programs/code/rust) i bibliotek webkit2gtk.
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/assets/web-biblioteki/mobilne/node_modules/@tauri-apps/cli/tauri.js "$@"

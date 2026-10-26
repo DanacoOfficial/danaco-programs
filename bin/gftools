@@ -1,5 +1,5 @@
 #!/bin/sh
 # gftools (Google Fonts): budowa rodziny krojow ze zrodel (builder), poprawki metadanych i tabel (fix-font), nazwy, podzbiory.
 # PATH ze srodowiska programu: builder wywoluje przez ninja fontmake, gftools-fix-font i ttfautohint z tego katalogu (10.10.2026).
-export PATH="/danaco-nexus/danaco-programs/grafika/gftools/srodowisko/bin:$PATH"
-exec /danaco-nexus/danaco-programs/grafika/gftools/srodowisko/bin/gftools "$@"
+export PATH="/danaco-nexus/danaco-programs/graphics/gftools/srodowisko/bin:$PATH"
+exec /danaco-nexus/danaco-programs/graphics/gftools/srodowisko/bin/gftools "$@"

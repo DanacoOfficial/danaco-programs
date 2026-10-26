@@ -1,3 +1,3 @@
 #!/bin/sh
 # photopea: Photopea sterowana skryptem w Chromium bez okna - mockupy PSD (inteligentne obiekty, style warstw), eksport PNG/JPG/PSD/PDF.
-exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/program/photopea.mjs "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/program/photopea.mjs "$@"

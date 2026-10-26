@@ -1,11 +1,11 @@
 #!/bin/sh
 # jscodeshift 17: przeksztalcenia kodu JS/TS (codemody) po drzewie skladni.
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
 # Babel domyslnie zapisuje pamiec podreczna w ~ (zamkniety do zapisu) - przestawiona do pamieci konta.
 if [ -z "${BABEL_CACHE_PATH:-}" ]; then
   BABEL_CACHE_PATH="${XDG_CACHE_HOME:-$DANACO_KONTO/xdg}/babel/jscodeshift.json"
   mkdir -p "$(dirname "$BABEL_CACHE_PATH")" 2>/dev/null || BABEL_CACHE_PATH="${TMPDIR:-/tmp}/babel-jscodeshift.json"
   export BABEL_CACHE_PATH
 fi
-exec /danaco-nexus/danaco-programs/kod/node/bin/jscodeshift "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/jscodeshift "$@"

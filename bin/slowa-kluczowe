@@ -1,4 +1,4 @@
 #!/bin/sh
 # slowa-kluczowe: frazy kluczowe z tekstu PL (KeyBERT + MMLW, stop-slowa spaCy) - SEO, tagi, streszczenie tematu.
-export MMLW_MODEL="${MMLW_MODEL:-/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large}"
-exec /danaco-nexus/danaco-programs/tresci/nlp-pl/srodowisko/bin/python /danaco-nexus/danaco-programs/tresci/nlp-pl/program/slowa_kluczowe.py "$@"
+export MMLW_MODEL="${MMLW_MODEL:-/danaco-nexus/danaco-programs/models/tekst/mmlw-retrieval-roberta-large}"
+exec /danaco-nexus/danaco-programs/content/nlp-pl/srodowisko/bin/python /danaco-nexus/danaco-programs/content/nlp-pl/program/slowa_kluczowe.py "$@"

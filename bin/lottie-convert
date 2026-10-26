@@ -1,3 +1,3 @@
 #!/bin/sh
 # lottie-convert (python-lottie): konwersje Lottie <-> SVG, TGS, dotLottie, GIF, WebP, PNG; SVG znaku -> animacja Lottie.
-exec /danaco-nexus/danaco-programs/wideo/python-lottie/srodowisko/bin/lottie_convert.py "$@"
+exec /danaco-nexus/danaco-programs/video/python-lottie/srodowisko/bin/lottie_convert.py "$@"

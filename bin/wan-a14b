@@ -3,9 +3,9 @@
 #   wan-a14b -p "opis ujecia po angielsku" -o film.webm [-W 512 -H 320] [--video-frames 33] [--fps 16] [--seed 1]
 #   domyslnie 512x320 i 33 klatki (ok. 2 s przy 16 kl./s); boki wielokrotnosc 16, klatki 4n+1; kazda opcja sd-cli podana po poleceniu zastepuje domyslna.
 # Zmienna WAN_WATKI - liczba watkow (domyslnie 16). Model ladowany jest z dysku przy kazdym wywolaniu: jeden klip naraz, ok. 30 GB pamieci.
-V=/danaco-nexus/danaco-programs/modele/wideo
+V=/danaco-nexus/danaco-programs/models/wideo
 M=$V/wan2.2-t2v-a14b
-SD=/danaco-nexus/danaco-programs/obraz/sd-cpp/program/src/build/bin/sd-cli
+SD=/danaco-nexus/danaco-programs/images/sd-cpp/program/src/build/bin/sd-cli
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
   exit 0

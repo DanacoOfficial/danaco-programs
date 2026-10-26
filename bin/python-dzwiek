@@ -2,4 +2,4 @@
 # Uruchamiacz srodowiska python-dzwiek. Wywolanie przez pelna sciezke srodowiska, nie dowiazanie:
 # Python szuka pyvenv.cfg obok pliku wywolanego, wiec dowiazanie z bin/ uruchamialo
 # bazowy interpreter bez pakietow srodowiska.
-exec /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python "$@"

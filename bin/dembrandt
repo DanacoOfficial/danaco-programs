@@ -1,7 +1,7 @@
 #!/bin/sh
 # dembrandt: tokeny projektowe (kolory, typografia, odstepy, cienie) z istniejacej strony WWW.
 # Przegladarka: chromium-headless-shell zgodny z wbudowanym playwright-core, w /danaco-nexus/danaco-programs/web/dembrandt/przegladarki.
-for N in /danaco-nexus/danaco-programs/kod/node /danaco-nexus/danaco-programs/kod/node; do [ -x "$N/bin/node" ] && break; done
+for N in /danaco-nexus/danaco-programs/code/node /danaco-nexus/danaco-programs/code/node; do [ -x "$N/bin/node" ] && break; done
 export PLAYWRIGHT_BROWSERS_PATH="${DEMBRANDT_BROWSERS_PATH:-/danaco-nexus/danaco-programs/web/dembrandt/przegladarki}"
 case "$(basename "$0")" in
   dembrandt-mcp) exec "$N/bin/node" "$N/lib/node_modules/dembrandt/dist/mcp-server.js" "$@" ;;

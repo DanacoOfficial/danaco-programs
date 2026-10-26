@@ -1,4 +1,4 @@
 #!/bin/sh
 # nanoemoji: kolorowy kroj (COLRv1, OT-SVG, CBDT) z plikow SVG - emoji i ikony marki w foncie.
-export PATH="/danaco-nexus/danaco-programs/grafika/kroje-python/srodowisko/bin:$PATH"
-exec /danaco-nexus/danaco-programs/grafika/kroje-python/srodowisko/bin/nanoemoji "$@"
+export PATH="/danaco-nexus/danaco-programs/graphics/kroje-python/srodowisko/bin:$PATH"
+exec /danaco-nexus/danaco-programs/graphics/kroje-python/srodowisko/bin/nanoemoji "$@"

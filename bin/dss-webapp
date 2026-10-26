@@ -1,14 +1,14 @@
 #!/bin/sh
 # Nakladka EU DSS (demo webapp 6.5 na Tomcat 11): dss-webapp <katalog_instancji> run|start|stop [port]
 # Instancja (CATALINA_BASE) powstaje w podanym katalogu; wydanie wzorcowe zostaje nietkniete.
-H=/danaco-nexus/danaco-programs/dokumenty/eu-dss/program/dss-demo-bundle-6.5/apache-tomcat-11.0.25
+H=/danaco-nexus/danaco-programs/documents/eu-dss/program/dss-demo-bundle-6.5/apache-tomcat-11.0.25
 B=${1:?"uzycie: dss-webapp <katalog_instancji> run|start|stop [port]"}; A=${2:-run}; P=${3:-8080}
 if [ ! -d "$B/conf" ]; then
   mkdir -p "$B/logs" "$B/temp" "$B/work" "$B/webapps"
   cp -r "$H/conf" "$B/" && cp "$H/webapps/ROOT.war" "$B/webapps/"
   sed -i "s/<Server port=\"8005\"/<Server port=\"-1\"/; s/<Connector port=\"8080\"/<Connector address=\"127.0.0.1\" port=\"$P\"/" "$B/conf/server.xml"
 fi
-export CATALINA_HOME="$H" CATALINA_BASE="$B" JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21 CATALINA_PID="$B/tomcat.pid"
+export CATALINA_HOME="$H" CATALINA_BASE="$B" JAVA_HOME=/danaco-nexus/danaco-programs/code/java/jdk-21 CATALINA_PID="$B/tomcat.pid"
 case "$A" in
   start) exec sh "$H/bin/catalina.sh" start ;;
   stop) exec sh "$H/bin/catalina.sh" stop 20 -force ;;

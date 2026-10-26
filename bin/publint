@@ -1,4 +1,4 @@
 #!/bin/sh
 # publint (Node, srodowisko w kod/publint/srodowisko).
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/publint/srodowisko/bin/publint "$@"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/publint/srodowisko/bin/publint "$@"

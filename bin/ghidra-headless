@@ -6,6 +6,6 @@
 if [ -z "${XDG_CONFIG_HOME:-}" ]; then
   XDG_CONFIG_HOME="$DANACO_KONTO/ghidra/config"; mkdir -p "$XDG_CONFIG_HOME" 2>/dev/null; export XDG_CONFIG_HOME
 fi
-export JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21
-export PATH=/danaco-nexus/danaco-programs/kod/java/jdk-21/bin:$PATH
-exec /danaco-nexus/danaco-programs/kod/ghidra/program/ghidra_12.1.4_PUBLIC/support/analyzeHeadless "$@"
+export JAVA_HOME=/danaco-nexus/danaco-programs/code/java/jdk-21
+export PATH=/danaco-nexus/danaco-programs/code/java/jdk-21/bin:$PATH
+exec /danaco-nexus/danaco-programs/code/ghidra/program/ghidra_12.1.4_PUBLIC/support/analyzeHeadless "$@"

@@ -6,4 +6,4 @@ P="${PLAYWRIGHT_BROWSERS_PATH:-}"
 if [ -z "$P" ] || ! ls -d "$P"/firefox-* >/dev/null 2>&1; then
   export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
 fi
-exec /danaco-nexus/danaco-programs/kod/node/bin/playwright "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/playwright "$@"

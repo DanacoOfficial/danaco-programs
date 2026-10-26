@@ -1,6 +1,6 @@
 #!/bin/sh
 # Python NLP po polsku: spaCy + pl_core_news_lg, Stanza (modele pl), textstat, KeyBERT, BERTopic, sentence-transformers (CPU).
-export STANZA_RESOURCES_DIR="${STANZA_RESOURCES_DIR:-/danaco-nexus/danaco-programs/modele/tekst/stanza-pl}"
-export MMLW_MODEL="${MMLW_MODEL:-/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large}"
-export PYTHONPATH="/danaco-nexus/danaco-programs/tresci/nlp-pl/program${PYTHONPATH:+:$PYTHONPATH}"
-exec /danaco-nexus/danaco-programs/tresci/nlp-pl/srodowisko/bin/python "$@"
+export STANZA_RESOURCES_DIR="${STANZA_RESOURCES_DIR:-/danaco-nexus/danaco-programs/models/tekst/stanza-pl}"
+export MMLW_MODEL="${MMLW_MODEL:-/danaco-nexus/danaco-programs/models/tekst/mmlw-retrieval-roberta-large}"
+export PYTHONPATH="/danaco-nexus/danaco-programs/content/nlp-pl/program${PYTHONPATH:+:$PYTHONPATH}"
+exec /danaco-nexus/danaco-programs/content/nlp-pl/srodowisko/bin/python "$@"

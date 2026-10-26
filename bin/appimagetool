@@ -16,4 +16,4 @@ shentsize, shnum = struct.unpack_from("<HH", h, 0x3A)
 print(shoff + shentsize * shnum)' "$plik") || { echo "appimagetool -l: to nie jest plik ELF z obrazem AppImage typu 2" >&2; exit 3; }
   exec unsquashfs -o "$off" -l "$plik"
 fi
-exec /danaco-nexus/danaco-programs/kod/appimage/program/appimagetool/AppRun "$@"
+exec /danaco-nexus/danaco-programs/code/appimage/program/appimagetool/AppRun "$@"

@@ -2,11 +2,11 @@
 # av1an: kodowanie AV1 po scenach (podzial na fragmenty, rownolegle procesy SvtAv1EncApp, sklejenie mkvmerge); ffmpeg 9 na poczatku PATH.
 # VSScript z srodowiska python-wideo wymaga pliku vapoursynth.toml (sciezka Pythona); katalog domowy jest zamkniety, wiec plik
 # powstaje w pamieci podrecznej konta i jest odtwarzany, gdy zniknie.
-VS=/danaco-nexus/danaco-programs/wideo/python-wideo/srodowisko
+VS=/danaco-nexus/danaco-programs/video/python-wideo/srodowisko
 K="${XDG_CACHE_HOME:-${TMPDIR:-/tmp}}/av1an-vapoursynth"
 if [ ! -s "$K/vapoursynth/vapoursynth.toml" ]; then
   mkdir -p "$K" && XDG_CONFIG_HOME="$K" "$VS/bin/vapoursynth" config >/dev/null 2>&1
 fi
 export XDG_CONFIG_HOME="$K"
-export PATH="/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin:/danaco-nexus/danaco-programs/bin:$PATH:$VS/bin"
-exec /danaco-nexus/danaco-programs/wideo/av1an/program/av1an "$@"
+export PATH="/danaco-nexus/danaco-programs/video/ffmpeg-9/program/bin:/danaco-nexus/danaco-programs/bin:$PATH:$VS/bin"
+exec /danaco-nexus/danaco-programs/video/av1an/program/av1an "$@"

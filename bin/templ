@@ -1,4 +1,4 @@
 #!/bin/sh
 # templ: szablony HTML w Go (.templ -> .go).
-export PATH=/danaco-nexus/danaco-programs/kod/go/go/bin:$PATH
-exec /danaco-nexus/danaco-programs/kod/templ/program/templ "$@"
+export PATH=/danaco-nexus/danaco-programs/code/go/go/bin:$PATH
+exec /danaco-nexus/danaco-programs/code/templ/program/templ "$@"

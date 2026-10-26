@@ -1,5 +1,5 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco-nexus/danaco-programs tylko do odczytu (2026-10-02)
 # rust-analyzer (Rust, rustup): RUSTUP_HOME i CARGO_HOME takze bez /etc/environment (sesje z waskim PATH); 2026-10-01.
-export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}" CARGO_HOME
-exec /danaco-nexus/danaco-programs/kod/rust/cargo/bin/rust-analyzer "$@"
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/code/rust/rustup}" CARGO_HOME
+exec /danaco-nexus/danaco-programs/code/rust/cargo/bin/rust-analyzer "$@"

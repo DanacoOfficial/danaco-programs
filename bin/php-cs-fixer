@@ -1,3 +1,3 @@
 #!/bin/sh
 # PHP-CS-Fixer 3.95: formatowanie kodu PHP wedlug PSR-12/PER-CS i regul Symfony.
-exec php /danaco-nexus/danaco-programs/kod/php-cs-fixer/program/php-cs-fixer.phar "$@"
+exec php /danaco-nexus/danaco-programs/code/php-cs-fixer/program/php-cs-fixer.phar "$@"

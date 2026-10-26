@@ -1,3 +1,3 @@
 #!/bin/sh
 # wpt: Web Platform Tests (przegladarka): lokalne repozytorium testow i runner dla Chrome.
-exec /danaco-nexus/danaco-programs/testy/wpt/wpt-uruchom.sh "$@"
+exec /danaco-nexus/danaco-programs/tests/wpt/wpt-uruchom.sh "$@"

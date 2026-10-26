@@ -1,3 +1,3 @@
 #!/bin/sh
 # fog-pl: wskaznik mglistosci tekstu polskiego (FOG-PL) - dlugosc zdan i odsetek slow 4+ sylabowych.
-exec /danaco-nexus/danaco-programs/tresci/nlp-pl/srodowisko/bin/python /danaco-nexus/danaco-programs/tresci/nlp-pl/program/fog_pl.py "$@"
+exec /danaco-nexus/danaco-programs/content/nlp-pl/srodowisko/bin/python /danaco-nexus/danaco-programs/content/nlp-pl/program/fog_pl.py "$@"

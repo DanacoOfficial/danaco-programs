@@ -1,9 +1,9 @@
-#!/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/python
+#!/danaco-nexus/danaco-programs/video/manim/srodowisko/bin/python
 # manimce (Manim Community): animacje objasniajace z kodu Pythona. TEXMFHOME wskazuje pakiety LaTeX-a
 # standalone i preview (z CTAN) potrzebne domyslnemu szablonowi MathTex/Tex.
 import os
 import sys
-os.environ["TEXMFHOME"] = "/danaco-nexus/danaco-programs/wideo/manim/texmf"
+os.environ["TEXMFHOME"] = "/danaco-nexus/danaco-programs/video/manim/texmf"
 from manim.__main__ import main
 if __name__ == "__main__":
     sys.exit(main())

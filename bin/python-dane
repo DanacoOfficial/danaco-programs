@@ -1,2 +1,2 @@
 #!/bin/sh
-exec /danaco-nexus/danaco-programs/kod/python/srodowiska/dane/bin/python "$@"
+exec /danaco-nexus/danaco-programs/code/python/srodowiska/dane/bin/python "$@"

@@ -3,12 +3,12 @@
 # Podpolecenie (np. completion) musi być pierwszym argumentem, więc wtedy -ucd nie jest dokładane.
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
 case "${1:-}" in
-  completion) exec /danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit "$@" ;;
+  completion) exec /danaco-nexus/danaco-programs/code/narzedzia/lazygit/lazygit "$@" ;;
 esac
 for a in "$@"; do
   case "$a" in
-    -ucd|--use-config-dir|-ucd=*|--use-config-dir=*) exec /danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit "$@" ;;
+    -ucd|--use-config-dir|-ucd=*|--use-config-dir=*) exec /danaco-nexus/danaco-programs/code/narzedzia/lazygit/lazygit "$@" ;;
   esac
 done
 mkdir -p "$DANACO_KONTO/lazygit" 2> /dev/null
-exec /danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit -ucd "$DANACO_KONTO/lazygit" "$@"
+exec /danaco-nexus/danaco-programs/code/narzedzia/lazygit/lazygit -ucd "$DANACO_KONTO/lazygit" "$@"

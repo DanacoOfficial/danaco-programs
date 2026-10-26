@@ -1,0 +1,3 @@
+#!/bin/sh
+# Wrapper danaco-icon: ikony Iconify offline z /danaco-nexus/danaco-programs/assets/web/ikony.
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/agents/narzedzia-danaco/danaco-ikona.mjs "$@"

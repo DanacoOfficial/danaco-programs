@@ -1,6 +1,6 @@
 #!/bin/sh
 # llama-tts: synteza mowy Qwen3-TTS (10 języków bez polskiego, klon głosu z próbki); model i projektor domyślne, wskazane -m i -mm mają pierwszeństwo.
-M=/danaco-nexus/danaco-programs/modele/lektor/qwen3-tts-12hz-1.7b-gguf
+M=/danaco-nexus/danaco-programs/models/lektor/qwen3-tts-12hz-1.7b-gguf
 export LLAMA_ARG_MODEL="${LLAMA_ARG_MODEL:-$M/Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf}"
 export LLAMA_ARG_MMPROJ="${LLAMA_ARG_MMPROJ:-$M/mmproj-Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf}"
-exec /danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-tts "$@"
+exec /danaco-nexus/danaco-programs/code/llama-cpp/program/src/build/bin/llama-tts "$@"

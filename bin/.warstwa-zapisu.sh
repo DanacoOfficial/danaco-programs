@@ -116,10 +116,10 @@ warstwa_zapisu() {
 # SDK (build-tools, platforms, ndk, platform-tools, cmdline-tools, licenses...) to dowiazania do programu
 # tylko do odczytu. Android CLI odtwarza w nim liste zainstalowanych pakietow z ich package.xml.
 # Instalacja nowego skladnika przez katalog cieniowy konczy sie bledem zapisu w programach - skladniki SDK
-# instaluje root (sudo sdkmanager --sdk_root=/danaco-nexus/danaco-programs/kod/android/sdk ...), przy instalacji programu.
+# instaluje root (sudo sdkmanager --sdk_root=/danaco-nexus/danaco-programs/code/android/sdk ...), przy instalacji programu.
 # Wypisuje sciezke katalogu cieniowego.
 android_sdk_cien() {
-  _as_sdk=${1:-/danaco-nexus/danaco-programs/kod/android/sdk}
+  _as_sdk=${1:-/danaco-nexus/danaco-programs/code/android/sdk}
   _as_cien="$DANACO_KONTO/android-sdk-cien"
   mkdir -p "$_as_cien/.sdk" "$_as_cien/.temp" || return 1
   for _as_wpis in "$_as_sdk"/* "$_as_sdk"/.[!.]*; do

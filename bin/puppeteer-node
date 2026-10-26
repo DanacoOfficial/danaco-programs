@@ -1,5 +1,5 @@
 #!/bin/sh
 # Node z puppeteer-core i Chrome for Testing: skrypty automatyzacji przegladarki (plik.cjs z require; NODE_PATH nie dziala dla import w .mjs).
-export NODE_PATH="/danaco-nexus/danaco-programs/kod/node/lib/node_modules${NODE_PATH:+:$NODE_PATH}"
+export NODE_PATH="/danaco-nexus/danaco-programs/code/node/lib/node_modules${NODE_PATH:+:$NODE_PATH}"
 export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$(readlink -f /danaco-nexus/danaco-programs/bin/chrome)}"
-exec /danaco-nexus/danaco-programs/kod/node/bin/node "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/node "$@"

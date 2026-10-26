@@ -1,4 +1,4 @@
 #!/bin/sh
 # Kraken 7.1: OCR/HTR dokumentow historycznych i rekopisow (segmentacja blla + rozpoznawanie).
-export KRAKEN_MODELE=/danaco-nexus/danaco-programs/modele/dokumenty/kraken/htrmopo
-exec /danaco-nexus/danaco-programs/dokumenty/kraken/srodowisko/bin/kraken "$@"
+export KRAKEN_MODELE=/danaco-nexus/danaco-programs/models/dokumenty/kraken/htrmopo
+exec /danaco-nexus/danaco-programs/documents/kraken/srodowisko/bin/kraken "$@"

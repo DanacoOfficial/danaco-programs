@@ -12,7 +12,7 @@ for ((i = 0; i < ${#args[@]}; i++)); do
     --output=*) wyjscie=${args[i]#--output=} ;;
   esac
 done
-/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/AppRun "$@"
+/danaco-nexus/danaco-programs/audio/lmms/program/app/AppRun "$@"
 kod=$?
 if { [ "$kod" -eq 134 ] || [ "$kod" -eq 139 ]; } && [ -n "$wyjscie" ]; then
   if [ -f "$wyjscie" ] && [ -s "$wyjscie" ] && [ "$wyjscie" -nt "$znacznik" -o ! "$wyjscie" -ot "$znacznik" ]; then

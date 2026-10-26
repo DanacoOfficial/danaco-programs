@@ -1,4 +1,4 @@
 #!/bin/sh
 # scip-typescript 0.4: indeks SCIP projektu TypeScript/JavaScript.
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/node/bin/scip-typescript "$@"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/node/bin/scip-typescript "$@"

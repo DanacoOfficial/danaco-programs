@@ -1,9 +1,9 @@
 #!/bin/sh
-# Mockupy z biblioteki scen (/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/*.py) przez BlenderProc (Cycles CPU).
+# Mockupy z biblioteki scen (/danaco-nexus/danaco-programs/assets/sceny-mockupow/sceny/*.py) przez BlenderProc (Cycles CPU).
 #   mockup                     - lista scen
 #   mockup <scena> --help      - opcje sceny
 #   mockup wizytowka --front front.png --folia maska.png --normal normal.png -o wynik.png
-K=/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny
+K=/danaco-nexus/danaco-programs/assets/sceny-mockupow/sceny
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   echo "Sceny:"; for f in "$K"/*.py; do n=$(basename "$f" .py); printf '  %s - %s\n' "$n" "$(sed -n 2p "$f" | tr -d '"')"; done; exit 0
 fi

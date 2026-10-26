@@ -1,4 +1,4 @@
 #!/bin/sh
 # saxon-query: XQuery 3.1 / XPath (Saxon-HE 12) - saxon-query -s:dane.xml -qs:'sum(//kwota)'.
-export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
-exec "$JAVA_HOME/bin/java" -cp /danaco-nexus/danaco-programs/dokumenty/saxon-he/program/saxon-he-12.10.jar net.sf.saxon.Query "$@"
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/code/java/jdk-21}"
+exec "$JAVA_HOME/bin/java" -cp /danaco-nexus/danaco-programs/documents/saxon-he/program/saxon-he-12.10.jar net.sf.saxon.Query "$@"

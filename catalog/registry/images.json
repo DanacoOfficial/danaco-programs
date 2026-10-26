@@ -1,0 +1,1221 @@
+{
+  "category": "images",
+  "tools": [
+    {
+      "command": "align_image_stack",
+      "id": "danaco-id-0946",
+      "path": "/danaco-nexus/danaco-programs/bin/align_image_stack",
+      "category": "images",
+      "purpose": "align_image_stack (Hugin 2025.0) — wyrównuje serię zdjęć z ręki (bracketing ekspozycji, stos ostrości) przed łączeniem w enfuse lub enblend; wynik jako wyrównane TIFF (-a) albo HDR (-o).",
+      "when_to_use": [
+        "wyrównanie zdjęć z ręki przed HDR",
+        "stos ostrości z przesuniętych kadrów"
+      ],
+      "invocation": "align_image_stack -a wyrownane_ -m zdj1.jpg zdj2.jpg zdj3.jpg",
+      "probe": "align_image_stack --help 2>&1 | grep -q align_image_stack",
+      "skill": "align-image-stack",
+      "status": "working",
+      "verified": "2026-10-10",
+      "short_description": "Wyrównuje serię zdjęć tej samej sceny zrobionych z ręki: sam znajduje punkty kontrolne między klatkami o różnej ekspozycji lub ostrości, dopasowuje obrót, przesunięcie i pole widzenia, zapisuje wyrównane TIFF-y do fuzji, projekt Hugina albo obraz HDR. Wybierz go przed enfuse, gdy bracketing lub stos ostrości robiono bez statywu. Fuzję wykonuje enfuse, panoramę z kadrów nachodzących częściowo hugin_executor, a klatki ze statywu nie wymagają wyrównania.",
+      "detailed_description": "Do czego: align_image_stack z Hugina 2025.0.1 szuka punktów kontrolnych w siatce 5×5 między kolejnymi klatkami, optymalizuje ich położenie względem pierwszej i zapisuje wyrównane klatki TIFF z alfą (-a), scalony obraz HDR (-o) albo projekt .pto (-p); -C przycina do części wspólnej, -c i -g zagęszczają punkty, -m optymalizuje pole widzenia (stos ostrości), -f podaje pole widzenia bez EXIF.\nKiedy używać: bracketing albo stos ostrości z ręki przed enfuse; dublujące się krawędzie po fuzji; „wyrównaj klatki”, „HDR z ręki”.\nKiedy nie używać: panorama z kadrów nachodzących częściowo — hugin_executor i enblend; klatki ze statywu — od razu enfuse; obrazy bez faktury — statyw albo ręczne przesunięcie w magick.\nWywołanie (przykład): align_image_stack -a wyr_ -C -c 30 klatka0ev.jpg klatka-2ev.jpg klatka+2ev.jpg\nTest działania: `align_image_stack -a wyr_ -C k0.jpg k1.jpg k2.jpg` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (seria przesunięta o 13×9 px: rozbieżność krawędzi 0,139 przed i 0,032 po wyrównaniu, wynik 584x389; -c 30 dał 98 punktów kontrolnych wobec 61).\nPułapki:\n- Klatki muszą mieć identyczne wymiary — inaczej „works only with images of the same size” i kod 1.\n- Pierwsza klatka jest wzorcem położenia — podawaj najpierw 0 EV albo najostrzejszą.\n- Obraz bez faktury kończy się „Exiting...” i kodem 1 bez plików wyniku.\n- Bez -C brzegi są przezroczyste i po spłaszczeniu czarne; z -C wymiary maleją.\n- „Unable to read EXIF data” jest nieszkodliwe; przy szerokim obiektywie podaj -f.\n- Dobór punktów jest losowy — wyniki różnią się minimalnie między uruchomieniami; nie ma opcji --version.\nPowiązane programy: enfuse, enblend, hugin_executor, magick, oiiotool.\nPełna instrukcja: skill align-image-stack — /danaco-nexus/danaco-programs/catalog/skills/align-image-stack/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "avifenc",
+      "id": "danaco-id-0947",
+      "path": "/danaco-nexus/danaco-programs/bin/avifenc",
+      "category": "images",
+      "purpose": "libavif 1.3.0 avifenc (koder aom 3.13): PNG, JPEG i Y4M do AVIF — najmniejsze pliki zdjęć na strony, z przezroczystością, głębią 10/12 bit, trybem bezstratnym, animacją i docelowym rozmiarem pliku; avifdec dekoduje.",
+      "when_to_use": [
+        "konwersja do avif zdjęć na stronę",
+        "najmniejszy plik zdjęcia przy dobrej jakości",
+        "AVIF z przezroczystością zamiast PNG"
+      ],
+      "invocation": "avifenc -q 60 -s 6 -j all zdjecie.jpg zdjecie.avif",
+      "probe": "avifenc --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "avifenc",
+      "short_description": "Koduje PNG, JPEG i klatki Y4M do AVIF, czyli najmniejszych zdjęć na strony przy tej samej jakości (około 36% mniej niż WebP), z przezroczystością o osobnej jakości alfy, 10 i 12 bitami, animacjami zamiast GIF, siatkami kafli i docelowym rozmiarem pliku; avifdec dekoduje i pokazuje budowę pliku. Uwaga: domyślnie przenosi do wyniku EXIF z położeniem GPS. Miniatury ze skalowaniem robi vips, najszerszą zgodność dają cwebp i cjpegli, archiwum bezstratne zdjęć cjxl.",
+      "detailed_description": "Do czego: avifenc z libavif 1.3.0 (/usr/bin/avifenc, koder aom 3.13.1, dekodery dav1d i libgav1) koduje AVIF z PNG, JPEG i Y4M: jakość -q i --qalpha, szybkość -s, bezstratnie -l, głębia -d, próbkowanie -y, --target-size, animacje (--fps), siatki (-g), kontrola metadanych; avifdec dekoduje i wypisuje budowę (--info).\nKiedy używać: zdjęcia na strony i do sklepów w najmniejszym pliku; obrazy z alfą zamiast ciężkich PNG; krótkie animacje zamiast GIF; twardy limit rozmiaru; usunięcie EXIF i GPS przy konwersji.\nKiedy nie używać: miniatury ze skalowaniem i obrotem EXIF — vips; najszersza zgodność (e-mail, stare programy) — cwebp, cjpegli; archiwum bezstratne zdjęć — cjxl (bezstratny AVIF bywa większy od PNG); wejście TIFF, WebP, HEIC — najpierw vips do PNG.\nWejście i wyjście: PNG, JPEG, Y4M (także stdin); plik .avif.\nWywołanie (przykład): avifenc -q 60 -s 6 -j 4 --ignore-exif zdjecie.jpg zdjecie.avif\nTest działania: `avifenc --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (1.3.0, aom 3.13.1); 5 przepisów skilla przechodzi: konwersja z ICC 3144 B, GPS przeniesiony domyślnie i usunięty przez --ignore-exif, alfa i animacja 2 klatek, --target-size, komplet AVIF i WebP do picture.\nPułapki:\n- EXIF z położeniem GPS przechodzi domyślnie — do publikacji --ignore-exif --ignore-xmp.\n- Domyślnie 32 wątki — -j 4 na wspólnym serwerze.\n- --target-size może przekroczyć cel o kilka procent (15 000 → 15 215 B).\n- Klatki animacji muszą mieć równe wymiary, inaczej kod 1.\n- --irot i --imir to opis kontenera, różnie stosowany przez programy.\nPowiązane programy: cwebp, cjpegli, cjxl, vips, ssimulacra2, exiftool, ffmpeg, heif-dec.\nPełna instrukcja: skill avifenc — /danaco-nexus/danaco-programs/catalog/skills/avifenc/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "benchmark_xl",
+      "id": "danaco-id-0948",
+      "path": "/danaco-nexus/danaco-programs/bin/benchmark_xl",
+      "category": "images",
+      "purpose": "benchmark_xl (libjxl 0.12.0): porównuje kodeki i ustawienia (np. jxl:d1, jxl:d2, jpeg:q85) na zestawie obrazów — rozmiar, bity na piksel, szybkość kodowania i dekodowania, Butteraugli, SSIMULACRA2, PSNR; tabela, CSV albo raport HTML.",
+      "when_to_use": [
+        "porównanie JPEG XL i JPEG na zdjęciach klienta",
+        "dobór jakości jxl pod wynik SSIMULACRA2",
+        "test szybkości kodowania kodeków obrazu"
+      ],
+      "invocation": "benchmark_xl --input='zdjecia/*.png' --codec=jxl:d1,jxl:d2,jpeg:q85 --num_threads=4",
+      "probe": "benchmark_xl --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "benchmark-xl",
+      "short_description": "Porównuje kodeki obrazu i ich ustawienia na zestawie plików: JPEG XL, JPEG kodowany przez jpegli i sjpeg, WebP oraz PNG. Dla każdego wariantu podaje rozmiar, bity na piksel, szybkość kodowania i dekodowania, maksimum Butteraugli, SSIMULACRA2 i PSNR, w tabeli, CSV albo raporcie HTML z mapami różnic. Służy do wyboru kodera i jakości dla całej biblioteki zdjęć klienta. Pojedynczą parę mierzą ssimulacra2 i butteraugli, a AVIF trzeba sprawdzać przez avifenc.",
+      "detailed_description": "Do czego: benchmark_xl z libjxl 0.12.0 (/danaco-nexus/danaco-programs/graphics/libjxl/program/benchmark_xl) koduje i dekoduje każdy obraz z --input każdym kodekiem z --codec (jxl:d1, jxl:m:d0, jpeg:q85, jpeg:q85:yuv420, jpeg:sjpeg:q85, webp:q80, png) i zestawia wyniki z wierszem Aggregate; --print_details_csv, --markdown, --write_html_report, --save_compressed.\nKiedy używać: wybór formatu i jakości dla biblioteki zdjęć; uzasadnienie wyboru liczbami; test szybkości koderów; wpływ ustawienia na wielu obrazach naraz.\nKiedy nie używać: jedna para wzorzec–wynik — ssimulacra2, butteraugli; AVIF (kodek niewkompilowany) — avifenc z ssimulacra2; samo kodowanie — cjxl, cjpegli.\nWejście i wyjście: wzorzec plików PNG lub PPM; tabela na stdout, CSV, Markdown, raport HTML i pliki wynikowe w --output_dir.\nWywołanie (przykład): benchmark_xl --input='zdjecia/*.png' --codec=jxl:d1,jxl:d2,jpeg:q85 --num_threads=2 --inner_threads=2\nTest działania: `benchmark_xl --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (v0.12.0); 3 przepisy skilla przechodzą: na dwóch zdjęciach jxl:d1 2,23 bpp i SSIMULACRA2 88,6 wobec jpeg:q85 2,72 bpp i 87,2; CSV i raport HTML z mapą różnic.\nPułapki:\n- Wzorzec --input w apostrofach — rozwinięty przez powłokę daje tylko pierwszy plik.\n- --num_threads=1 nadal używa 32 wątków kodeka — dodaj --inner_threads=4.\n- Brak kodeka avif (Unknown image codec: avif).\n- --output_dir musi istnieć przed uruchomieniem.\n- Butteraugli dla każdego wariantu wydłuża pracę na dużych obrazach — zmniejszaj do 1–2 Mpx.\nPowiązane programy: cjxl, cjpegli, ssimulacra2, butteraugli, avifenc, cwebp, djxl.\nPełna instrukcja: skill benchmark-xl — /danaco-nexus/danaco-programs/catalog/skills/benchmark-xl/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "butteraugli",
+      "id": "danaco-id-0949",
+      "path": "/danaco-nexus/danaco-programs/bin/butteraugli",
+      "category": "images",
+      "purpose": "Butteraugli (libjxl 0.12.0): odległość percepcyjna obrazu od wzorca (<1 różnica niewidoczna, >2 widoczna) i 3-norma.",
+      "when_to_use": [
+        "porównanie obrazu z wzorcem",
+        "kontrola kompresji obrazu"
+      ],
+      "invocation": "butteraugli wzor.png test.jpg",
+      "probe": "butteraugli 2>&1 | grep -qi usage",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "butteraugli",
+      "version": "libjxl 0.12.0",
+      "short_description": "Mierzy percepcyjną odległość obrazu od wzorca modelem widzenia z projektu JPEG XL i zwraca maksimum lokalne (poniżej 1 różnica niewidoczna, powyżej 2 widoczna), p-normę całego obrazu oraz mapę różnic jako obraz. Wychwytuje pojedynczy zepsuty fragment, np. pierścienie wokół napisów i logo po kompresji, który metryki uśredniające przeoczą. Jedną liczbę do progu jakości całego zdjęcia daje ssimulacra2, a masowe porównania koderów libjxl prowadzi benchmark_xl.",
+      "detailed_description": "Do czego: Butteraugli z libjxl 0.12.0 (/danaco-nexus/danaco-programs/graphics/libjxl/program/butteraugli) porównuje obraz ze wzorcem w przestrzeni XYB i wypisuje maksimum lokalnej różnicy oraz 3-normę; opcjonalnie zapisuje mapę różnic (--distmap PNG, --rawdistmap PFM) i inną p-normę (--pnorm).\nKiedy używać: kontrola napisów, logo i krawędzi po kompresji; wskazanie miejsca artefaktu na mapie; druga metryka obok ssimulacra2 przy grafice z tekstem; analiza rozkładu błędu w obrazie.\nKiedy nie używać: jedna liczba do progu jakości zdjęcia — ssimulacra2; identyczność pikseli — magick compare -metric AE; estetyka bez wzorca — ocena-estetyki; wideo — ffmpeg9 z libvmaf.\nWejście i wyjście: dwa obrazy tych samych wymiarów; dwa wiersze na stdout (maksimum, N-norm), mapy w plikach; błąd wymiarów to kod 1.\nWywołanie (przykład): butteraugli wzorzec.png wariant.jpg --distmap mapa.png\nTest działania: `butteraugli 2>&1 | grep -qi usage` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (kontrola zerowa 0.0000000000, napis po JPEG Q40: butteraugli 4,71 przy ssimulacra2 89,3, mapa 480x360).\nPułapki:\n- Najpierw wzorzec, potem wariant — po zamianie wynik się zmienia.\n- Wzorzec zdekodowany z JPEG-a tej samej siatki bloków zaniża wynik.\n- Maksimum reaguje na pojedynczy piksel — o całym zdjęciu decyduj 3-normą albo ssimulacra2.\n- Różne wymiary: Width mismatch i kod 1.\n- Około 3 s na 5 Mpx; brak --version.\nPowiązane programy: ssimulacra2, benchmark_xl, cjxl, cjpegli, mozjpeg-cjpeg, avifenc, cwebp, magick.\nPełna instrukcja: skill butteraugli — /danaco-nexus/danaco-programs/catalog/skills/butteraugli/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "c2patool",
+      "id": "danaco-id-0950",
+      "path": "/danaco-nexus/danaco-programs/bin/c2patool",
+      "category": "images",
+      "purpose": "c2patool 0.27.22: osadzanie, odczyt i weryfikacja podpisanych manifestów C2PA (Content Credentials) w obrazach, wideo i dźwięku — oznaczenie treści z AI, łańcuch edycji, stan Valid, Trusted albo Invalid.",
+      "when_to_use": [
+        "oznacz grafikę z AI przed publikacją (C2PA)",
+        "sprawdź Content Credentials w pliku od klienta",
+        "wykryj zmianę pliku po podpisie",
+        "kolejna wersja pliku z zachowaną historią"
+      ],
+      "invocation": "c2patool grafika.png -m manifest.json -o grafika-c2pa.png -f",
+      "probe": "c2patool --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "c2patool",
+      "when_not_to_use": "Zwykłe metadane autora i praw bez podpisu - exiftool albo exiv2.",
+      "short_description": "Osadza, odczytuje i weryfikuje podpisane kryptograficznie manifesty C2PA (Content Credentials) w obrazach, wideo i dźwięku: oznaczenie treści z modelu AI, łańcuch kolejnych edycji, kontrola Valid, Trusted albo Invalid z własną kotwicą zaufania. Pierwszy wybór, gdy materiał z AI idzie do publikacji albo trzeba sprawdzić pochodzenie pliku od klienta. Zwykłe pola autora i praw bez podpisu zapisują exiftool i exiv2 — zawsze przed podpisem, bo każda późniejsza zmiana unieważnia manifest.",
+      "detailed_description": "Do czego: narzędzie referencyjne C2PA (c2patool 0.27.22, silnik c2pa-rs 0.90.22): podpis manifestu z asercją c2pa.actions i typem źródła (trainedAlgorithmicMedia, digitalCapture i inne), łańcuch edycji z rodzicem (-p), manifest aktualizujący (--update), sidecar .c2pa (-s), odczyt JSON, --info, --tree, --certs, weryfikacja z kotwicą (trust --trust_anchors).\nKiedy używać: oznaczenie grafiki, filmu albo głosu z AI przed publikacją; sprawdzenie Content Credentials pliku od klienta; wykrycie zmiany pliku po podpisie; kolejna wersja po kadrze z zachowaną historią.\nKiedy nie używać: autor i prawa bez podpisu — exiftool albo exiv2; widoczne oznaczenie na obrazie — magick; generowanie certyfikatów — openssl.\nWejście i wyjście: JPEG, PNG, WebP, AVIF, MP4 i inne; manifest JSON (-m albo -c), certyfikat PEM leaf + CA i klucz; wynik osadzony albo sidecar.\nWywołanie (przykład): c2patool grafika.jpg -m manifest.json -o grafika-c2pa.jpg -f --settings c2pa.toml\nTest działania: `c2patool grafika-c2pa.jpg trust --trust_anchors ca-cert.pem` — wynik weryfikacji 2026-10-10: działa; podpis i odczyt 0,36 s, stan Trusted; po kadrze vips manifest znika, nowy z -p daje 2 manifesty Trusted; exiftool -Comment na podpisanym JPEG i PNG daje Invalid (dataHash.mismatch); paczka 6/6 przepisów.\nPułapki:\n- Każdy enkoder usuwa manifest, a edycja samych metadanych go unieważnia — podpisuj ostatni plik łańcucha.\n- Certyfikat samopodpisany jest odrzucany; klucz testowy daje u odbiorcy signingCredential.untrusted.\n- Miniatura w manifeście waży ok. 90 KB; na stronę wyłącz ją w --settings.\n- --update z akcjami kończy się invalid claim content; działa tylko z pustą listą asercji.\n- Plik bez manifestu: Error: No claim found — to wynik, nie awaria.\nPowiązane programy: exiftool, exiv2, openssl, magick, vips, jq.\nPełna instrukcja: skill c2patool — /danaco-nexus/danaco-programs/catalog/skills/c2patool/SKILL.md",
+      "version": "0.27.22",
+      "standard": 2
+    },
+    {
+      "command": "caesiumclt",
+      "id": "danaco-id-0951",
+      "path": "/danaco-nexus/danaco-programs/bin/caesiumclt",
+      "category": "images",
+      "purpose": "Wsadowa kompresja JPEG, PNG, WebP i TIFF do zadanej jakości albo docelowego rozmiaru pliku, z EXIF i strukturą katalogów.",
+      "when_to_use": [
+        "paczka zdjęć klienta do strony",
+        "zdjęcia pod limit rozmiaru pliku",
+        "konwersja katalogu do WebP"
+      ],
+      "invocation": "caesiumclt -q 80 --keep-dates -R -o wynik/ zdjecia/",
+      "probe": "caesiumclt --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "caesiumclt",
+      "version": "1.5.0",
+      "short_description": "Kompresuje wsadowo całe katalogi JPEG, PNG, WebP, GIF i TIFF jednym poleceniem: do jakości, do docelowego rozmiaru pliku albo bezstratnie, z jednoczesnym skalowaniem, zmianą formatu na WebP, zachowaniem struktury podkatalogów i raportem JSON, wielowątkowo. Wybierz go do paczki zdjęć klienta na stronę albo pod limit KB w CMS. Pojedynczy plik z pełną kontrolą kodera robią mozjpeg-cjpeg, jpegoptim i pngquant, grafikę PNG z paletą lepiej pngquant, a AVIF i JPEG XL avifenc oraz cjxl.",
+      "detailed_description": "Do czego: caesiumclt 1.5.0 (libcaesium 0.21.2, Rust; wbudowane mozjpeg, libimagequant, oxipng, zopfli) kompresuje wsadowo katalogi JPEG, PNG, WebP, GIF i TIFF: jakość -q, cel rozmiaru --max-size albo --lossless, skalowanie (--long-edge, --width), konwersja --format webp, rekurencja z zachowaniem struktury (-R -S), raport --json.\nKiedy używać: katalog zdjęć klienta na stronę jednym poleceniem; wszystkie pliki pod limit KB; przerobienie paczki na WebP i 1600 px; mieszanka formatów w jednym wsadzie.\nKiedy nie używać: pojedynczy JPEG z kontrolą progu jakości — mozjpeg-cjpeg albo jpegoptim; bezstratne obroty JPEG — mozjpeg-jpegtran; PNG z grafiką płaską — pngquant i oxipng; AVIF i JPEG XL — avifenc, cjxl, vips; obróbka treści — magick, vips.\nWejście i wyjście: pliki lub katalogi; wynik zawsze do -o KATALOG albo --same-folder-as-input (wtedy z --suffix=, inaczej nadpisuje oryginały).\nWywołanie (przykład): caesiumclt -q 80 --format webp --long-edge 1600 --keep-orientation -R -S -o web zdjecia/\nTest działania: `caesiumclt -q 80 --format webp --long-edge 400 -o web zdjecia` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (126,3 KiB → 41,8 KiB, 400x300 WebP; uszkodzony JPEG dał kod 0 i errors=1 w raporcie JSON).\nPułapki:\n- Kod wyjścia 0 także przy błędach plików — w skryptach czytaj summary.errors z --json.\n- Domyślnie usuwa cały EXIF łącznie z orientacją; zdjęcia z telefonu wymagają --keep-orientation, autor i prawa -e.\n- --max-size potrafi powiększyć mały plik; z --min-savings 1% plik jest pomijany i nie trafia do katalogu wyniku.\n- -R bez -S spłaszcza drzewo i nadpisuje pliki o tej samej nazwie.\n- PNG z -q poniżej 100 to kwantyzacja palety (grafika UI z 1942 kolorów zeszła do 10).\n- --dry-run nie liczy kompresji; na wspólnym serwerze ogranicz --threads 8.\nPowiązane programy: mozjpeg-cjpeg, jpegoptim, mozjpeg-jpegtran, pngquant, oxipng, cwebp, avifenc, cjxl, ssimulacra2, exiftool, magick, vips.\nPełna instrukcja: skill caesiumclt — /danaco-nexus/danaco-programs/catalog/skills/caesiumclt/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "cjpegli",
+      "id": "danaco-id-0952",
+      "path": "/danaco-nexus/danaco-programs/bin/cjpegli",
+      "category": "images",
+      "purpose": "jpegli (libjxl 0.12.0): JPEG ok. 30% mniejszy przy tej samej jakości; djpegli dekoduje. Zastępuje jpegoptim przy nowym eksporcie.",
+      "when_to_use": [
+        "nowy JPEG na stronę",
+        "eksport zdjęć dla klienta"
+      ],
+      "invocation": "cjpegli in.png out.jpg -d 1.0",
+      "probe": "cjpegli -h >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "cjpegli",
+      "when_not_to_use": "Optymalizacja już istniejących JPEG — jpegoptim.",
+      "version": "libjxl 0.12.0",
+      "short_description": "Koduje obrazy do zwykłego JPEG koderem jpegli z projektu JPEG XL: przy tej samej jakości percepcyjnej plik mniejszy niż z klasycznego kodera, a wynik otworzy każda przeglądarka i każdy program. Jakość ustawia odległość percepcyjna, skala zgodna z libjpeg albo docelowy rozmiar pliku; domyślnie pełna chrominancja i tryb progresywny. Pierwszy wybór do nowych eksportów JPEG. Istniejące JPEG-i bez straty optymalizują jpegoptim i mozjpeg-jpegtran, archiwum tworzy cjxl.",
+      "detailed_description": "Do czego: koder cjpegli z libjxl 0.12.0 (ta sama kompilacja co cjxl, /danaco-nexus/danaco-programs/graphics/libjxl/program/cjpegli) zapisuje standardowy JPEG z adaptacyjną kwantyzacją jpegli; jakość -d (odległość Butteraugli, domyślnie 1,0), -q (skala libjpeg) albo --target_size (bajty).\nKiedy używać: nowy JPEG na stronę, do sklepu, e-maila albo dla klienta z PNG, TIFF lub źródła 16-bitowego; zmieszczenie zdjęcia w limicie rozmiaru; mniejszy JPEG bez zmiany formatu.\nKiedy nie używać: optymalizacja istniejących JPEG-ów bez ponownego kodowania — jpegoptim, mozjpeg-jpegtran; najmniejszy plik do archiwum — cjxl; publikacja w nowym formacie — avifenc, cwebp; dekodowanie 16-bitowe — djpegli.\nWejście i wyjście: PNG, APNG, PPM, PFM, PAM, PGX, GIF, JPEG, JXL; plik .jpg.\nWywołanie (przykład): cjpegli zdjecie.png zdjecie.jpg -d 1.0\nTest działania: `cjpegli -h >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą: -d 1 dało 40 903 B przy ssimulacra2 88,3 (magick Q85: 38 204 B, 85,7), --target_size=30000 dało 30 016 B, domyślnie 4:4:4, 420 na żądanie, --xyb z profilem XYB_Per.\nPułapki:\n- Ponowne kodowanie istniejącego JPEG-a prawie nie zmniejsza pliku i dokłada strat.\n- --xyb daje złe kolory w programach bez obsługi ICC — nie na strony i do druku.\n- -d, -q i --target_size wykluczają się.\n- Program nie zna --version (Unknown argument).\n- Skale -q różnych koderów nie są porównywalne — porównuj pomiarem ssimulacra2.\nPowiązane programy: djpegli, mozjpeg-cjpeg, jpegoptim, mozjpeg-jpegtran, cjxl, ssimulacra2, butteraugli, benchmark_xl.\nPełna instrukcja: skill cjpegli — /danaco-nexus/danaco-programs/catalog/skills/cjpegli/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "cjxl",
+      "id": "danaco-id-0953",
+      "path": "/danaco-nexus/danaco-programs/bin/cjxl",
+      "category": "images",
+      "purpose": "JPEG XL (libjxl 0.12): koder cjxl, dekoder djxl, jxlinfo; bezstratne przepakowanie JPEG o ok. 20% mniejsze, odwracalne co do bitu.",
+      "when_to_use": [
+        "archiwum zdjęć",
+        "obraz .jxl",
+        "przepakowanie JPEG bez straty"
+      ],
+      "invocation": "cjxl in.jpg out.jxl --lossless_jpeg=1",
+      "probe": "cjxl --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "cjxl",
+      "version": "0.12.0",
+      "short_description": "Koduje obrazy do JPEG XL: bezstratnie przepakowuje istniejące JPEG-i o około 15–20% mniejsze i odwracalne bit w bit, koduje stratnie z jakością sterowaną odległością percepcyjną (1 to wizualnie bezstratnie), zapisuje PNG matematycznie bezstratnie, z kanałem alfa, animacją i 16 bitami. Pierwszy wybór do archiwum zdjęć i wzorców. Dekoduje djxl, parametry pokazuje jxlinfo, zgodny JPEG na stronę daje cjpegli, a publikację w przeglądarkach avifenc i cwebp.",
+      "detailed_description": "Do czego: koder cjxl z libjxl 0.12.0 (/danaco-nexus/danaco-programs/graphics/libjxl/program/cjxl). Trzy tryby: przepakowanie JPEG bez dekodowania pikseli (domyślne dla wejścia JPEG, djxl odtwarza identyczny plik), kodowanie bezstratne (-d 0) i stratne z odległością percepcyjną -d (domyślnie 1) albo jakością -q.\nKiedy używać: archiwum biblioteki zdjęć JPEG bez straty; wzorce i grafiki bezstratnie mniejsze niż PNG; najmniejszy plik przy zadanej jakości do wymiany i archiwum; obrazy z alfą, animacje z GIF, wejście 16-bitowe i HDR.\nKiedy nie używać: publikacja na stronie (Chrome i Firefox nie wyświetlają JXL) — avifenc, cwebp; zgodny JPEG — cjpegli; dekodowanie — djxl; porównanie wielu ustawień — benchmark_xl; skalowanie i miniatury — vips.\nWejście i wyjście: PNG, APNG, GIF, JPEG, PPM, PFM, PAM, PGX, JXL; plik .jxl.\nWywołanie (przykład): cjxl zdjecie.jpg zdjecie.jxl --num_threads=4\nTest działania: `cjxl --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (v0.12.0); 4 przepisy skilla przechodzą: JPEG 63 484 B do 53 596 B i odtworzenie identyczne (cmp), -d 1 32 867 B przy ssimulacra2 89,7 (magick Q85: 38 204 B, 85,7), PNG -d 0 bez różnic.\nPułapki:\n- Wejście JPEG jest domyślnie przepakowane bezstratnie; stratnie tylko z --lossless_jpeg=0.\n- -d i -q wykluczają się: Must not set both --distance and --quality.\n- Domyślnie 32 wątki — na wspólnym serwerze --num_threads=4.\n- magick na serwerze nie zapisuje JPEG XL — używaj cjxl albo vips.\n- JXL to format archiwum i wymiany, nie publikacji WWW.\nPowiązane programy: djxl, jxlinfo, benchmark_xl, cjpegli, ssimulacra2, butteraugli, vips, avifenc, cwebp.\nPełna instrukcja: skill cjxl — /danaco-nexus/danaco-programs/catalog/skills/cjxl/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "comfyui",
+      "id": "danaco-id-0954",
+      "path": "/danaco-nexus/danaco-programs/bin/comfyui",
+      "category": "images",
+      "purpose": "ComfyUI 0.37 (CPU): serwer przepływów generowania i edycji obrazu (graf węzłów w JSON, REST /prompt, wynik z /history, postęp przez websocket) z modelami Z-Image-Turbo, Qwen-Image-Edit i sieciami powiększającymi z modele/; nakładka trzyma output, temp, input, user i bazę poza instalacją.",
+      "when_to_use": [
+        "obraz z maską, łańcuchem kroków albo sterowaniem kompozycją (inpainting, ControlNet, img2img)",
+        "seria zleceń z podmianą pól grafu i kolejką zadań przez REST /prompt",
+        "edycja obrazu poleceniem Qwen-Image-Edit, gdy flux-kontext nie utrzymał reszty kadru"
+      ],
+      "invocation": "python3 scripts/comfy.py start KATALOG --port 20418; python3 scripts/przeplyw.py kolejka plan.jsonl --port 20418 > receptury.jsonl",
+      "probe": "test -x /danaco-nexus/danaco-programs/images/comfyui/program/.venv/bin/python && test -f /danaco-nexus/danaco-programs/images/comfyui/program/main.py",
+      "status": "working",
+      "verified": "2026-10-11",
+      "skill": "comfyui",
+      "when_not_to_use": "pojedynczy obraz jednym poleceniem bez grafu — sd-cpp; edycja zdjęcia gotowym poleceniem — flux-kontext; usunięcie obiektu — iopaint; kadr i retusz — magick",
+      "version": "0.37.0",
+      "short_description": "Serwer przepływów obrazu: ComfyUI 0.37.0 na CPU, graf węzłów w JSON wysyłany przez REST /prompt, wynik z /history, postęp przez websocket, bez okna. Paczka uczy, kiedy ComfyUI, a kiedy sd-cpp i flux-kontext, generowania Z-Image Turbo, edycji Qwen-Image-Edit, inpaintingu z maską, powiększania siecią, serii wariantów z oceną okiem i python-ocena, parametryzacji grafu, kolejki zadań i diagnozy z dziennika. Szkic 576 × 320 trwa 140–230 s. Pojedynczy prosty prompt to sd-cpp.",
+      "write_probe": "timeout 60 comfyui --port 18$((RANDOM%900+100)); test -f comfyui/user/comfyui.db",
+      "install_write": {
+        "zapisuje": false,
+        "uwaga": "nakładka bin/comfyui (P5) kieruje output, temp, input, user i bazę do $COMFYUI_KATALOG albo ./comfyui."
+      },
+      "detailed_description": "Do czego: ComfyUI 0.37.0 działa na CPU jako serwer przepływów: graf węzłów w JSON wysyłasz przez POST /prompt, wynik czytasz z /history, postęp ze zdarzeń websocketu. Model domyślny to Z-Image Turbo (GGUF, 8 kroków); są też Qwen-Image-Edit 2511, SDXL i sieci powiększające.\nKiedy używać: obraz z maską (inpainting z wklejeniem w oryginał), łańcuch kroków, sterowanie kompozycją, seria zleceń z podmianą pól grafu i kolejką, powiększenie siecią HAT jako krok łańcucha, edycja poleceniem Qwen-Image-Edit, gdy flux-kontext zmienił za dużo; koncepty, tła i banery bez wysyłania danych na zewnątrz.\nKiedy nie używać: opis na obraz bez grafu — sd-cpp; zmiana zdjęcia poleceniem — flux-kontext; samo usunięcie tła — rembg; usunięcie obiektu — iopaint; logo — inkscape; napisy w obrazie — magick lub HTML.\nWywołanie (przykład): python3 scripts/comfy.py start KATALOG --port 20418; python3 scripts/przeplyw.py sprawdz GRAF.json --port 20418; python3 scripts/przeplyw.py kolejka plan.jsonl --port 20418 > receptury.jsonl\nTest działania: przeplyw.py sprawdz i kolejka --sucho działają bez serwera; pełny: start, kolejka z grafem powiększania — wynik weryfikacji 2026-10-11: powiększenie 192 × 128 do 384 × 256 w 105 s w kolejce z postępem websocketu przy obciążeniu serwera 200; trzy grafy z assets/ przeszły walidację serwera.\nPułapki:\n- Serwer uruchamiaj nakładką comfyui z COMFYUI_KATALOG jako ścieżką bezwzględną i portem powyżej 20000; zatrzymuj po własnym PID (comfy.py stop, kill z server.pid), nigdy pkill.\n- Listy upscale_models i loras są puste bez --extra-model-paths-config (comfy.py start --modele-dodatkowe z assets/extra-model-paths-wzor.yaml).\n- Edycja Qwen wymaga pliku mmproj o nazwie pasującej do enkodera: z mmproj-F16.gguf obraz wejściowy nie dociera do modelu, a zadanie kończy się success.\n- Status zadania czytaj z status.status_str; pole completed po błędzie nigdy nie jest true. Błąd konfiguracji widać od razu w node_errors.\n- Generowanie obrazu to ciężka próba: jeden serwer, 8 wątków, ok. 11 GB RAM dla Z-Image, kilkadziesiąt GB dla Qwen; zadania w tle.\n- Napisy w obrazie wychodzą z błędami: dokładaj je w magick; słowa o jakości nie poprawiają obrazu.\nPowiązane programy: sd-cpp, flux-kontext, powieksz-spandrel, python-ocena, magick, rembg, iopaint, rimage.\nPełna instrukcja: skill comfyui — /danaco-nexus/danaco-programs/catalog/skills/comfyui/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "cwebp",
+      "id": "danaco-id-0955",
+      "path": "/danaco-nexus/danaco-programs/bin/cwebp",
+      "category": "images",
+      "purpose": "libwebp 1.5.0 cwebp: koduje PNG, JPEG i TIFF do WebP stratnie (-q, presety photo, drawing, icon) albo bezstratnie (-lossless, -near_lossless), z przezroczystością i docelowym rozmiarem; obok dwebp, webpmux, gif2webp, img2webp.",
+      "when_to_use": [
+        "konwersja do webp zdjęć na stronę",
+        "PNG z przezroczystością do lżejszego WebP",
+        "animowany GIF do WebP (gif2webp)"
+      ],
+      "invocation": "cwebp -q 80 -m 6 -sharp_yuv zdjecie.jpg -o zdjecie.webp",
+      "probe": "cwebp -version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "cwebp",
+      "short_description": "Koduje PNG, JPEG i TIFF do WebP stratnie z presetami, docelowym rozmiarem albo docelową jakością, a grafikę i zrzuty ekranu bezstratnie lub prawie bezstratnie, z przezroczystością, przycinaniem i skalowaniem; domyślnie usuwa EXIF z GPS. Obok narzędzia dwebp, webpinfo, webpmux, gif2webp i img2webp do dekodowania i animacji. Bezpieczny format zapasowy obok AVIF na strony WWW. Najmniejsze pliki zdjęć daje avifenc, wsady ze skalowaniem vips, zgodny JPEG cjpegli.",
+      "detailed_description": "Do czego: cwebp z libwebp 1.5.0 (/usr/bin/cwebp, pakiet webp) koduje pojedynczy obraz do WebP: stratnie (-q, -m, -preset, -size, -psnr, -sharp_yuv) albo bezstratnie (-lossless, -z, -near_lossless, -exact), z kontrolą alfy (-alpha_q, -blend_alpha), -crop, -resize i -metadata; dwebp dekoduje, webpinfo i webpmux pokazują budowę, gif2webp i img2webp tworzą animacje.\nKiedy używać: zdjęcia na stronę i do CMS; limit rozmiaru miniatur; logo, zrzuty ekranu i grafika z przezroczystością mniejsze niż PNG; animowany GIF do WebP; zapasowy format obok AVIF w picture.\nKiedy nie używać: najmniejszy plik zdjęcia — avifenc; miniatury i wsady ze skalowaniem — vips; zgodny JPEG — cjpegli; PNG bez zmiany formatu — oxipng, pngquant; wysoka jakość zdjęć (sufit 4:2:0) — avifenc albo cjxl.\nWejście i wyjście: PNG, JPEG, TIFF, PNM, WebP (bez GIF, AVIF, HEIC); plik .webp przez -o.\nWywołanie (przykład): cwebp -q 80 -m 6 -sharp_yuv zdjecie.jpg -o zdjecie.webp\nTest działania: `cwebp -version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (1.5.0); 5 przepisów skilla przechodzi: -size 20000 dało 19 636 B, PNG z alfą bezstratnie bez różnic, GPS usunięty domyślnie, gif2webp 2 klatki, brak -o nic nie zapisuje.\nPułapki:\n- Bez -o nic nie jest zapisywane (No output file specified).\n- Nie czyta GIF — animacje gif2webp, pojedyncza klatka przez magick.\n- 16-bitowy PNG traci precyzję także w -lossless — najpierw -depth 8.\n- -noalpha daje czarne tło; -preset musi być pierwszą opcją.\n- -print_ssim nie działa z -quiet.\nPowiązane programy: avifenc, cjpegli, vips, magick, exiftool, gifski, oxipng, pngquant, ssimulacra2.\nPełna instrukcja: skill cwebp — /danaco-nexus/danaco-programs/catalog/skills/cwebp/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "darktable",
+      "id": "danaco-id-0956",
+      "path": "/danaco-nexus/danaco-programs/bin/darktable",
+      "category": "images",
+      "purpose": "darktable 5.6.1 z oknem na wirtualnym ekranie (xvfb-run): biblioteka zdjęć, import, oceny i znaczniki w XMP, automatyzacja skryptem Lua (luarc), sesja dla darktable-mcp. Eksport bez okna: darktable-cli.",
+      "when_to_use": [
+        "sesja darktable dla darktable-mcp (oceny, tagi, kolekcje)",
+        "biblioteka zdjęć RAW z historią edycji",
+        "wersja darktable do zgłoszenia błędu"
+      ],
+      "invocation": "xvfb-run -a darktable --configdir \"$TMPDIR/dt-konf\" --cachedir \"$TMPDIR/dt-konf/cache\" sesja/",
+      "probe": "darktable --version 2>&1 | grep -q 'darktable 5.6'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "darktable",
+      "when_not_to_use": "Wsadowy eksport RAW do JPEG albo TIFF - darktable-cli.",
+      "short_description": "Uruchamia darktable z oknem, czyli bibliotekę zdjęć i niedestrukcyjne wywoływanie RAW, na wirtualnym ekranie serwera: import katalogu, oceny, znaczniki i notatki zapisywane w XMP, automatyzacja skryptami Lua przy starcie, zrzut okna oraz sesja dla darktable-mcp. Wybierz go, gdy potrzebna jest biblioteka darktable albo API Lua. Sam eksport RAW do JPEG, TIFF i WebP bez okna robi darktable-cli, wsad z profilem tekstowym .pp3 rawtherapee-cli, a same oceny w XMP zapisze exiftool.",
+      "detailed_description": "Do czego: darktable 5.6.1 (AppImage rozpakowany, Lua API 9.7.0) z interfejsem GTK uruchamiany przez xvfb-run na wirtualnym ekranie; biblioteka (library.db), import katalogu, oceny, znaczniki hierarchiczne i notatki zapisywane w sidecarach XMP, skrypt Lua wczytywany przy starcie (luarc w --configdir), opcje --configdir, --cachedir, --library, --luacmd, --conf, -d lua; sesja dla wtyczki darktable-mcp.\nKiedy używać: import sesji do biblioteki i jej spis; oceny i tagi w XMP przez Lua; sesja z wtyczką dla darktable-mcp; zrzut okna do kontroli; wersja do zgłoszenia błędu.\nKiedy nie używać: eksport RAW bez okna — darktable-cli; wsad z profilem .pp3 — rawtherapee-cli; same oceny w XMP bez programu — exiftool; agent z narzędziami MCP — darktable-mcp (wymaga tej sesji).\nWywołanie (przykład): DT_WYNIK=$PWD/spis.txt bash scripts/sesja-lua.sh konf assets/spis-biblioteki.lua spis.txt 120 \"$PWD/sesja\"\nTest działania: `bash scripts/sesja-lua.sh konf assets/spis-biblioteki.lua spis.txt 120 sesja` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (import 2 plików DNG, spis przez Lua w około 10 s; ocena 4 i znacznik klient|wybor trafiły do XMP; zrzut okna 1280x800).\nPułapki:\n- Program nie kończy się sam; dt.control.quit() w luarc przy starcie nie działa — sesję kończy skrypt po zapisaniu pliku wyniku.\n- Błędy Lua widać tylko z -d lua (np. brak metody write_sidecar w tej wersji; XMP zapisuje się samo).\n- Jedna sesja na --configdir; blokada library.db.lock wstrzymuje drugi proces, także darktable-cli.\n- Import zostawia pliki .xmp obok zdjęć — katalog klienta kopiuj przed importem.\n- darktable --version kończy się kodem 1 mimo poprawnego wyniku.\n- Pierwszy start z nowym katalogiem pokazuje kreator „Witaj w darktable” i importuje 534 style.\nPowiązane programy: darktable-cli, darktable-mcp, rawtherapee-cli, exiftool, magick.\nPełna instrukcja: skill darktable — /danaco-nexus/danaco-programs/catalog/skills/darktable/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "darktable-cli",
+      "id": "danaco-id-0957",
+      "path": "/danaco-nexus/danaco-programs/bin/darktable-cli",
+      "category": "images",
+      "purpose": "darktable-cli 5.6.1: wywołuje RAW (NEF, CR2, CR3, ARW, DNG, RAF, ORF) i inne zdjęcia do JPEG, PNG albo TIFF bez okna, z edycją z pliku XMP lub stylem, skalowaniem --width/--height, profilem ICC i jakością przez --core --conf.",
+      "when_to_use": [
+        "wywołaj zdjęcia RAW do JPEG na stronę",
+        "seria RAW z tą samą edycją z pliku XMP",
+        "zdjęcie RAW do TIFF z profilem ICC do druku"
+      ],
+      "invocation": "darktable-cli zdjecie.NEF zdjecie.NEF.xmp wynik.jpg --width 2048 --hq true --core --conf plugins/imageio/format/jpeg/quality=90",
+      "probe": "darktable-cli --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "darktable-cli",
+      "short_description": "Wywołuje zdjęcia RAW i inne obrazy bez okna silnikiem darktable: edycja z pliku XMP albo stylu, wybór potoku tonalnego, skalowanie, zapis do JPEG, PNG, TIFF 16-bit, WebP lub AVIF z profilem sRGB, Adobe RGB albo P3 oraz wsad całego katalogu. Wybierz go do sesji RAW na stronę, pod druk i do jednego wyglądu całej serii. Wsad z tekstowym profilem .pp3 robi rawtherapee-cli, zwykłe JPEG skaluje vips lub magick, a oceny i tagi w żywej bibliotece obsługuje darktable-mcp.",
+      "detailed_description": "Do czego: darktable-cli 5.6.1 odtwarza historię edycji (domyślną, z XMP albo ze stylu --style) i eksportuje RAW (NEF, CR2, CR3, ARW, RAF, ORF, DNG) oraz zwykłe obrazy do JPEG, PNG, TIFF, WebP, AVIF, JXL; --width i --height, --icc-type, --out-ext, wsad katalogu ze wzorcem $(FILE_NAME); opcje silnika po --core (--configdir, --conf plugins/darkroom/workflow=…, jakość, bpp, -d pipe).\nKiedy używać: sesja RAW do JPEG lub WebP na stronę; seria pod druk w Adobe RGB, TIFF 16-bit; jeden styl lub XMP dla całej serii; diagnoza „RAW wyszedł prześwietlony”.\nKiedy nie używać: profil tekstowy .pp3 — rawtherapee-cli; JPEG i PNG bez korekty koloru — vips, magick; oceny, tagi, biblioteka — darktable-mcp z darktable; fuzja klatek — enfuse; kompresja pod budżet bajtów — jpegoptim, cwebp, avifenc.\nWywołanie (przykład): darktable-cli sesja 'web/$(FILE_NAME)-web' --width 1600 --out-ext webp --core --configdir \"$TMPDIR/dt-konf\"\nTest działania: `darktable-cli zdjecie.dng wynik.jpg --core --configdir \"$PWD/konf\"` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (próbny DNG 640x426: jasność 169 w potoku sigmoid, 176 display-referred, 133 none przy źródle 133; styl ekspozycji -1,5 EV: 169 → 101; TIFF Adobe RGB 16 bit).\nPułapki:\n- Zawsze własny --configdir po --core; bez niego baza trafia do ~/.config/darktable.\n- Dwa procesy z tym samym --configdir: „can't acquire database lock, aborting.” i kod 1.\n- Istniejący plik nie jest nadpisywany — powstaje nazwa_01.jpg.\n- Styl tylko pełną nazwą z data.db (_l10n_darktable|…); style aparatów z --style-overwrite.\n- Domyślny potok kompensuje korektę EV z EXIF — zdjęcia z −2 EV wychodzą wyblakłe; wybierz display-referred.\n- Wynik bez EXIF; TIFF i PNG domyślnie 8-bit (bpp=16).\nPowiązane programy: darktable, darktable-mcp, rawtherapee-cli, exiftool, enfuse, vips, magick.\nPełna instrukcja: skill darktable-cli — /danaco-nexus/danaco-programs/catalog/skills/darktable-cli/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "darktable-mcp",
+      "id": "danaco-id-0958",
+      "path": "/danaco-nexus/danaco-programs/bin/darktable-mcp",
+      "category": "images",
+      "purpose": "Serwer MCP darktable-mcp 0.3.0 (stdio, 54 narzędzia): bez okna działają tylko podglądy osadzone w RAW, oceny wsadowo do XMP i eksport przez darktable-cli z edycją z XMP; biblioteka wymaga sesji darktable z wtyczką Lua, ok. 40 narzędzi ciemni wymaga łatanego darktable-agentic (brak).",
+      "when_to_use": [
+        "agent MCP ma wyciągnąć podglądy z serii RAW",
+        "oceny zdjęć zapisane wsadowo do XMP",
+        "eksport wybranych RAW-ów do JPEG przez MCP"
+      ],
+      "invocation": "klient MCP: command /danaco-nexus/danaco-programs/bin/darktable-mcp (stdio, HOME i XDG_* zadania)",
+      "probe": "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},\"clientInfo\":{\"name\":\"t\",\"version\":\"1\"}}}' | timeout 60 darktable-mcp 2>/dev/null | grep -q serverInfo",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "darktable-mcp",
+      "when_not_to_use": "Prosty wsadowy eksport — darktable-cli bezpośrednio.",
+      "dependencies": [
+        "darktable-cli"
+      ],
+      "short_description": "Udostępnia agentowi przez MCP selekcję i dostawę serii zdjęć RAW: wyciąganie osadzonych podglądów JPEG, oceny zapisywane wsadowo do plików XMP i eksport przez darktable-cli z edycją z XMP. Wybierz go, gdy agent ma przez MCP przejrzeć, ocenić i wyeksportować serię. Narzędzia edycji modułami nie działają, bo wymagają łatanego darktable, a biblioteka wymaga żywej sesji. Eksport 16-bitowy i style bez MCP zrobi darktable-cli, obróbkę RAW z profilem rawtherapee-cli.",
+      "detailed_description": "Do czego: darktable-mcp 0.3.0 (serwer MCP po stdio, darktable 5.6.1) — narzędzia klasy A działają bez okna: extract_previews (JPEG osadzony w RAW), apply_ratings_batch (xmp:Rating w sidecarach), export_images (darktable-cli z edycją z XMP), import_from_camera. Klasa B (tagi, notatki, style, arkusz) wymaga sesji darktable z wtyczką Lua; klasa C (moduły ciemni, maski, retusz) nie działa — wymaga łatanego darktable-agentic.\nKiedy używać: agent MCP robi selekcję serii RAW: podglądy, oceny, eksport ocenionych do JPEG; arkusz i tagi w sesji darktable.\nKiedy nie używać: eksport bez MCP, 16 bit, style — darktable-cli; korekta modułami — darktable-cli ze stylem albo rawtherapee-cli z profilem; metadane XMP poza darktable — exiftool; pojedyncze zdjęcie bez RAW — vips, magick.\nWywołanie (przykład): klient MCP: command /danaco-nexus/danaco-programs/bin/darktable-mcp (stdio, HOME i XDG_* zadania)\nTest działania: `printf … initialize … | timeout 60 darktable-mcp | grep -q serverInfo` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (54 narzędzia, oceny 5 i -1 w XMP, eksport DNG do JPEG 400x266, DNG bez podglądu zgłasza LibRawNoThumbnailError, list_styles bez wtyczki zwraca błąd).\nPułapki:\n- Narzędzia ciemni (list_modules, set_params, maski) kończą się Plugin error — nie obiecuj korekt modułami.\n- Bez sesji narzędzia biblioteki czekają 15–120 s i zwracają błąd.\n- isError jest false także przy błędzie — szukaj Error:, errors: [1-9], failed: [1-9].\n- Eksport nie filtruje ocen; edycje tylko z XMP; TIFF i PNG zawsze 8-bit.\n- Każde zadanie z własnym HOME i XDG_* (wtyczka, most, baza).\nPowiązane programy: darktable-cli, darktable, rawtherapee-cli, exiftool, magick.\nPełna instrukcja: skill darktable-mcp — /danaco-nexus/danaco-programs/catalog/skills/darktable-mcp/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "djpegli",
+      "id": "danaco-id-0959",
+      "path": "/danaco-nexus/danaco-programs/bin/djpegli",
+      "category": "images",
+      "purpose": "djpegli (jpegli z libjxl 0.12.0): dekoduje JPEG do PNG, APNG, PPM, PFM, PAM lub JPEG z dokładnością do 16 bit (--bitdepth=16) — precyzyjniejsze wejście do dalszej obróbki niż 8-bitowe dekodery; --num_reps do pomiaru szybkości.",
+      "when_to_use": [
+        "JPEG do 16-bitowego PNG przed retuszem",
+        "dekodowanie JPEG z gradientami bez utraty precyzji",
+        "pomiar szybkości dekodowania JPEG"
+      ],
+      "invocation": "djpegli zdjecie.jpg zdjecie-16bit.png --bitdepth=16",
+      "probe": "djpegli --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "djpegli",
+      "short_description": "Dekoduje JPEG z dokładnością do 16 bitów na kanał albo do liczb zmiennoprzecinkowych PFM, więc łagodne gradienty po kompresji zachowują więcej poziomów niż po zwykłym 8-bitowym dekoderze i mniej pasm wychodzi przy korekcie tonalnej. Zapisuje PNG, APNG, PPM, PAM, PFM i JPEG, mierzy też szybkość dekodowania. Wybieraj go przed retuszem, krzywymi i gradacją koloru JPEG-ów. Zwykłą konwersję 8-bitową i skalowanie robią vips i magick, kodowanie JPEG cjpegli.",
+      "detailed_description": "Do czego: dekoder djpegli z libjxl 0.12.0 (/danaco-nexus/danaco-programs/graphics/libjxl/program/djpegli) zamienia JPEG na obraz w formacie wynikającym z rozszerzenia; --bitdepth=16 zachowuje precyzję współczynników DCT, PFM zapisuje 32 bity zmiennoprzecinkowe; --num_reps i --disable_output służą do pomiaru szybkości.\nKiedy używać: JPEG do 16-bitowego PNG przed retuszem, krzywymi i gradacją koloru; ciemne niebo i gradienty, na których po korekcie wychodzą pasma; wejście PFM do potoku HDR (oiiotool); test szybkości dekodowania.\nKiedy nie używać: zwykła konwersja 8-bitowa, skalowanie, kadrowanie — vips, magick; kodowanie JPEG — cjpegli; JPEG XL — djxl; pliki RAW — rawtherapee-cli, darktable-cli.\nWejście i wyjście: plik JPEG; PNG, APNG, PPM, PNM, PAM, PGX, PFM albo JPEG.\nWywołanie (przykład): djpegli zdjecie.jpg zdjecie-16bit.png --bitdepth=16\nTest działania: `djpegli --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą: gradient po JPEG Q80 ma 25 poziomów w 16 bitach wobec 16 po magick i djpegli 8 bit, PFM 640x480 32 bit, pomiar 5 powtórzeń.\nPułapki:\n- Bez --bitdepth=16 wynik jest 8-bitowy i nie różni się od zwykłego dekodera.\n- Nie zna --version (Unknown argument) — pomoc daje -h.\n- PNG 16-bitowy jest kilkanaście razy większy od JPEG-a — to plik roboczy.\n- 16 bitów łagodzi pasma, ale nie odtwarza danych utraconych przy mocnej kompresji.\nPowiązane programy: cjpegli, magick, vips, oiiotool, djxl.\nPełna instrukcja: skill djpegli — /danaco-nexus/danaco-programs/catalog/skills/djpegli/SKILL.md",
+      "standard": 2,
+      "skill_optional": true
+    },
+    {
+      "command": "djxl",
+      "id": "danaco-id-0960",
+      "path": "/danaco-nexus/danaco-programs/bin/djxl",
+      "category": "images",
+      "purpose": "djxl (libjxl 0.12.0): dekoduje JPEG XL do PNG, APNG, PPM, PFM albo JPEG — plik z cjxl --lossless_jpeg=1 odtwarza oryginalny JPEG bit w bit; wyciąga też metadane EXIF, XMP i JUMBF.",
+      "when_to_use": [
+        "plik .jxl (JPEG XL) do PNG albo JPEG",
+        "odtwórz oryginalny JPEG z archiwum JPEG XL",
+        "wyciągnij EXIF z pliku JPEG XL"
+      ],
+      "invocation": "djxl zdjecie.jxl zdjecie-odtworzone.jpg",
+      "probe": "djxl --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "djxl",
+      "short_description": "Dekoduje pliki JPEG XL do PNG, APNG, PPM, PFM albo JPEG, w 8 lub 16 bitach, ze spłaszczeniem przezroczystości na tło i zapisem profilu ICC. Plik przepakowany wcześniej z JPEG-a odtwarza jako oryginał bit w bit, a opcja wymuszenia rekonstrukcji chroni archiwum przed cichym ponownym kodowaniem. Mierzy też szybkość dekodowania na zadanym pliku. Kodowanie wykonuje cjxl, parametry bez dekodowania pokazuje jxlinfo, a konwersję ze skalowaniem do WebP i AVIF robi vips.",
+      "detailed_description": "Do czego: dekoder djxl z libjxl 0.12.0 (/danaco-nexus/danaco-programs/graphics/libjxl/program/djxl); format wyniku wynika z rozszerzenia. Dla pliku z danymi rekonstrukcji (cjxl na wejściu JPEG) wyjście .jpg jest identyczne z oryginałem; dla pozostałych .jpg koduje od nowa (domyślnie jakość 95).\nKiedy używać: otwarcie albo przekazanie pliku .jxl; odzyskanie oryginalnych JPEG-ów z archiwum (-J); 16-bitowy PNG do retuszu (--bits_per_sample=16); spłaszczenie alfy na tło; wyciągnięcie profilu ICC; pomiar szybkości dekodowania.\nKiedy nie używać: kodowanie — cjxl; parametry pliku — jxlinfo; konwersja ze skalowaniem albo do WebP i AVIF — vips (magick na serwerze nie czyta JXL).\nWejście i wyjście: plik .jxl; PNG, APNG, PPM, PNM, PFM, PAM, PGX albo JPEG.\nWywołanie (przykład): djxl archiwum.jxl odtworzony.jpg -J --num_threads=4\nTest działania: `djxl --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (v0.12.0); 4 przepisy skilla przechodzą: odtworzenie JPEG identyczne (cmp), -J na pliku stratnym kończy się błędem, PNG 16 bit, alfa spłaszczona do srgb, profil ICC 3144 B.\nPułapki:\n- .jpg z pliku bez danych rekonstrukcji to nowe kodowanie stratne — w skryptach archiwum dodawaj -J.\n- --icc_out wymaga obrazu jako wyjścia (djxl we.jxl wy.png --icc_out=p.icc).\n- Domyślnie 32 wątki — --num_threads=4 na wspólnym serwerze.\n- Ostrzeżenie libpng o profilu sRGB jest nieszkodliwe.\n- PFM ma 32 bity zmiennoprzecinkowe na kanał i jest bardzo duży.\nPowiązane programy: cjxl, jxlinfo, vips, benchmark_xl, ssimulacra2.\nPełna instrukcja: skill djxl — /danaco-nexus/danaco-programs/catalog/skills/djxl/SKILL.md",
+      "standard": 2,
+      "skill_optional": true
+    },
+    {
+      "command": "dssim",
+      "id": "danaco-id-0961",
+      "path": "/danaco-nexus/danaco-programs/bin/dssim",
+      "category": "images",
+      "purpose": "Percepcyjna różnica obrazów (SSIM w Lab, wieloskalowo) — wybór najniższej jakości kompresji bez widocznej straty; mapa różnic.",
+      "when_to_use": [
+        "dobór jakości JPEG WebP AVIF",
+        "kontrola po kompresji zdjęć",
+        "mapa miejsc różnic dwóch obrazów"
+      ],
+      "invocation": "dssim oryginal.png q70.jpg q80.jpg",
+      "probe": "dssim 2>&1 | grep -q Usage",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "dssim",
+      "version": "3.4.0",
+      "short_description": "Mierzy percepcyjną różnicę dwóch obrazów (dssim 3.4.0, SSIM w Lab, wieloskalowo): 0 to obrazy identyczne, więcej to gorzej, a opcja -o zapisuje pięć map miejsc różnic. Paczka ma zmierzone progi dla JPEG, WebP i AVIF, skrypt z werdyktem i kodem wyjścia oraz skrypt zestawienia oryginał, wariant, mapa. Obrazy muszą mieć te same wymiary, a WebP i AVIF wymagają dekodowania do PNG. Pierwszy wybór do oceny kompresji zdjęć. Skala 0–100 to ssimulacra2, zrzuty stron z kodem dla CI to odiff.",
+      "detailed_description": "Do czego: dssim 3.4.0 mierzy percepcyjną różnicę dwóch obrazów (SSIM w przestrzeni Lab, wieloskalowo): 0 oznacza identyczne, większa liczba gorszą zgodność; opcja -o zapisuje mapy miejsc różnic.\nKiedy używać: dobór jakości JPEG, WebP i AVIF bez widocznej straty; kontrola po kompresji lub skalowaniu zdjęć; porównanie wielu wariantów z oryginałem naraz; mapa miejsc różnic dwóch obrazów.\nKiedy nie używać: Ocena na skali 0–100 do progów jakości — ssimulacra2; zrzuty stron w testach regresji wizualnej z kodem wyjścia — odiff; katalogi zrzutów z raportem HTML — reg-cli.\nWywołanie (przykład): dssim oryginal.png wariant1.jpg wariant2.png\nTest działania: `bash porownaj-obrazy.sh oryg.png q70.jpg q30.jpg --prog 0.0025` — wynik weryfikacji 2026-10-10: zdjęcie 600 × 750: JPEG q70 dało dssim 0,0023, q30 0,0075, rozmycie 0,0108, przesunięcie o 1 px 0,0130; skrypt oznaczył q70 jako OK, a q30 jako POZA-PROGIEM (kod 1); -o zapisało pięć map w skalach od 600 × 750 do 37 × 46.\nPułapki:\n- Wynik 0 to identyczne, a im więcej, tym gorzej (odwrotnie niż ssimulacra2); pierwszy argument to wzorzec, kolejne dostają po wierszu; kod wyjścia jest 0 także przy bardzo różnych obrazach, więc próg stosuje skrypt.\n- Obrazy muszą mieć identyczne wymiary (inaczej error: Image … has a different size, kod 1); czyta PNG i JPEG, więc WebP i AVIF zamień na PNG (magick).\n- Mapę zapisuje tylko z -o i przy jednym porównaniu: powstaje pięć plików NAZWA-0.png … NAZWA-4.png (skala 0 w pełnym rozmiarze), a nie jeden plik.\n- Małe zmiany lokalne (cena, znak wodny) dają liczbę podobną do szumu kompresji, a przesunięcie o 1 px duże wartości — sprawdzaj mapę, a teksty asercją.\n- Skala zależy od treści obrazu: progi (0,0010 hero, 0,0025 treść, 0,0050 miniatury) potwierdź na próbce serii i okiem przy powiększeniu 100%.\nPowiązane programy: ssimulacra2, butteraugli, odiff, magick, rimage.\nPełna instrukcja: skill dssim — /danaco-nexus/danaco-programs/catalog/skills/dssim/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "ect",
+      "id": "danaco-id-1261",
+      "path": "/danaco-nexus/danaco-programs/bin/ect",
+      "category": "images",
+      "purpose": "ECT 0.9.5: bezstratna kompresja PNG, JPEG (Huffman, progresja), GZIP i ZIP, poziomy -1..-9, -strip, katalogi rekurencyjnie, wielowątkowo.",
+      "when_to_use": [
+        "zmniejsz PNG i JPEG bez utraty jakości przed publikacją",
+        "przygotuj pliki .gz dla serwera WWW",
+        "optymalizacja całego katalogu grafik z zachowaniem dat"
+      ],
+      "invocation": "ect -5 -strip -recurse -keep --mt-file=4 public/img",
+      "probe": "ect 2>&1 | grep -q 'Efficient Compression Tool'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ect",
+      "when_not_to_use": "Szybka optymalizacja samych PNG i APNG — oxipng; stratna paleta — pngquant; nowe formaty zdjęć — cwebp, avifenc, cjxl.",
+      "short_description": "Bezstratnie zmniejsza pliki PNG, JPEG, GZIP i ZIP jednym poleceniem: mocniejszy deflate niż zlib przy PNG, optymalizacja Huffmana i progresja JPEG bez ponownego kodowania, usuwanie metadanych, katalogi rekurencyjnie z zachowaniem dat. Dobry wybór, gdy w jednym wsadzie są PNG i JPEG albo trzeba przygotować pliki .gz dla serwera WWW. Najszybszą optymalizację samych PNG i APNG robi oxipng, stratną paletę pngquant, nowe formaty zdjęć cwebp, avifenc i cjxl.",
+      "detailed_description": "Do czego: Efficient Compression Tool 0.9.5 (zbudowany 10.10.2026 clangiem, /danaco-nexus/danaco-programs/graphics/ect/program/ect) bezstratnie zmniejsza PNG (filtry i deflate silniejszy niż zlib), JPEG (tablice Huffmana, progresja, bez dekodowania obrazu), tworzy pliki .gz i ZIP; poziomy -1 do -9, -strip, -recurse, -keep, wielowątkowość --mt-file i --mt-deflate.\nKiedy używać: katalog grafik strony albo aplikacji z PNG i JPEG przed publikacją; zrzuty i ikony do dokumentacji; pliki .gz dla Caddy (precompressed) albo nginx (gzip_static); JPEG do zmniejszenia bez utraty jakości.\nKiedy nie używać: same PNG lub APNG, gdy liczy się szybkość — oxipng (wyniki ect i oxipng są mieszane, przy ważnych plikach porównaj oba); stratna paleta — pngquant; stratna rekompresja zdjęć i nowe formaty — cjpegli, cwebp, avifenc, cjxl; skalowanie i konwersja — magick, vips.\nWejście i wyjście: pliki PNG, JPEG albo katalogi; wynik zawsze w miejscu (nadpisuje plik); -gzip i -zip tworzą nowy plik obok oryginału.\nWywołanie (przykład): ect -5 -strip -recurse -keep --mt-file=4 public/img\nTest działania: `ect -9 -strip -quiet a.png` — wynik weryfikacji 2026-10-10: działa; PNG 12913 → 10266 B, JPEG z -progressive 331393 → 301444 B, magick compare AE = 0 w obu; -gzip -9 na tekście 19880 B wobec 43771 B z gzip -9; paczka 5/5 przepisów.\nPułapki:\n- Zawsze nadpisuje plik wejściowy; oryginał zachowaj kopią.\n- -strip usuwa profil ICC — w grafice do druku pomiń.\n- Opcje proste mają jeden myślnik: -strip, -recurse, -quiet.\n- -9 na dużych wsadach trwa bardzo długo; używaj -3 do -5 z --mt-file.\n- Brak pasujących plików kończy się kodem 1 (No compatible files found).\nPowiązane programy: oxipng, pngquant, cjpegli, zopfli, magick, vips.\nPełna instrukcja: skill ect — /danaco-nexus/danaco-programs/catalog/skills/ect/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "enblend",
+      "id": "danaco-id-0962",
+      "path": "/danaco-nexus/danaco-programs/bin/enblend",
+      "category": "images",
+      "purpose": "Enblend 4.2 — bezszwowe łączenie nakładających się zdjęć w panoramę (wieloskalowe maski i szwy); do fuzji ekspozycji służy enfuse.",
+      "when_to_use": [
+        "sklejenie zdjęć w panoramę bez widocznych szwów",
+        "łączenie wyrównanych kadrów w jeden obraz"
+      ],
+      "invocation": "enblend -o panorama.tif kadr1.tif kadr2.tif kadr3.tif",
+      "probe": "enblend --version 2>&1 | grep -q 'enblend 4'",
+      "skill": "enblend",
+      "status": "working",
+      "verified": "2026-10-10",
+      "short_description": "Skleja nakładające się, wcześniej rzutowane kadry w jeden obraz bez widocznych szwów: wyznacza linię szwu w części wspólnej i miesza kadry wieloskalowo, więc różnica jasności i drobne przesunięcia nie dają ostrej krawędzi. Wybierz go jako ostatni krok panoramy po nona albo do kafli skanu i mapy z zakładką. Wymaga TIFF-ów z kanałem alfa i położeniem. Całą panoramę od surowych zdjęć prowadzi hugin_executor, a ekspozycje lub ostrość jednego kadru łączy enfuse.",
+      "detailed_description": "Do czego: Enblend 4.2 łączy kadry ułożone na wspólnym płótnie (TIFF z kanałem alfa i położeniem XPOSITION, YPOSITION, np. wynik nona -m TIFF_m): optymalizuje linię szwu w części wspólnej i miesza obrazy w piramidzie; opcje -l (poziomy), --fine-mask, --save-masks i --load-masks (ręczna poprawa szwu), --wrap (panorama 360°), -f (płótno), -d i --compression (zapis).\nKiedy używać: ostatni krok panoramy po rzutowaniu; kafle skanu albo mapy z zakładką; widoczna linia łączenia kadrów o różnej jasności.\nKiedy nie używać: panorama od surowych zdjęć — hugin_executor; kilka ekspozycji lub ostrości jednego kadru — enfuse; klatki przesunięte o kilka pikseli — align_image_stack i enfuse.\nWywołanie (przykład): OMP_NUM_THREADS=4 enblend -o panorama.tif kadr0000.tif kadr0001.tif kadr0002.tif\nTest działania: `enblend -o panorama.tif lewy.tif prawy.tif` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (kadr rozjaśniony o 15%: zwykłe nałożenie ma skok jasności 15 na krawędzi, po enblend 8–9, czyli tyle co sama treść zdjęcia; płótno 640x427 z kadrów 400 px).\nPułapki:\n- Kadr bez alfy: „does not have an alpha channel” — przygotuj TIFF z -alpha set albo weź wynik nona.\n- Kadry bez położenia leżą jeden na drugim: „does not belong to the set” i wynik o wymiarze jednego kadru.\n- Domyślny a.tif nadpisuje poprzedni wynik — zawsze -o.\n- Program nie wyrównuje ani nie rzutuje — kadry muszą już pasować geometrycznie.\n- Wczytana niezmieniona maska nie daje wyniku bajtowo równego (PSNR 42 dB) — porównuj wizualnie.\nPowiązane programy: hugin_executor, enfuse, align_image_stack, magick.\nPełna instrukcja: skill enblend — /danaco-nexus/danaco-programs/catalog/skills/enblend/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "enfuse",
+      "id": "danaco-id-0963",
+      "path": "/danaco-nexus/danaco-programs/bin/enfuse",
+      "category": "images",
+      "purpose": "Enblend/Enfuse 4.2: fuzja ekspozycji (bracketing bez tonemappingu HDR) i stos ostrości (focus stacking) z wagami ekspozycji, nasycenia i kontrastu; serię wyrównuje wcześniej align_image_stack, enblend skleja panoramy.",
+      "when_to_use": [
+        "zdjęcie produktu ostre na całej głębi (focus stacking)",
+        "połącz zdjęcia z różną ekspozycją w jedno",
+        "wnętrze bez przepaleń z serii bracketingu"
+      ],
+      "invocation": "align_image_stack -a wyr_ -m zdj*.jpg && enfuse --exposure-weight=0 --saturation-weight=0 --contrast-weight=1 --hard-mask -o stos.tif wyr_*.tif",
+      "probe": "enfuse --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "enfuse",
+      "short_description": "Łączy serię zdjęć tej samej sceny w jedno, biorąc z każdej klatki piksele najlepiej naświetlone albo najostrzejsze: fuzja ekspozycji z bracketingu bez tonemappingu i pliku HDR, czyli naturalne wnętrze z oknem, oraz stos ostrości dla makro i packshotu. Wybierz go do serii ze statywu albo po wyrównaniu klatek z ręki w align_image_stack. Panoramę skleja enblend po rzutowaniu w hugin_executor, a pojedynczy RAW z zapasem w światłach wywołasz w rawtherapee-cli lub darktable-cli.",
+      "detailed_description": "Do czego: Enfuse 4.2 miesza klatki w piramidzie Laplace'a według wag: ekspozycji (--exposure-weight, --exposure-optimum), nasycenia, kontrastu (--contrast-weight) i entropii; --hard-mask wybiera lokalnie jedną klatkę zamiast uśredniać. Wynik ma zwykły zakres 8 lub 16 bitów i kanał alfa; wejście TIFF, PNG, JPEG o identycznych wymiarach.\nKiedy używać: bracketing −2/0/+2 EV wnętrza z oknem albo krajobrazu pod światło; stos ostrości makro i packshotu (--exposure-weight=0 --saturation-weight=0 --contrast-weight=1 --hard-mask); seria z ręki po align_image_stack -a.\nKiedy nie używać: klatki z ręki bez wyrównania — najpierw align_image_stack; panorama — hugin_executor i enblend; jedno zdjęcie RAW — rawtherapee-cli, darktable-cli; ruch w scenie — jedna klatka i korekta lokalna.\nWywołanie (przykład): OMP_NUM_THREADS=4 enfuse --exposure-optimum=0.6 -o fuzja.tif ev-2.tif ev0.tif ev+2.tif\nTest działania: `enfuse -o fuzja.tif ev-2.tif ev0.tif ev+2.tif` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (klatka +2 EV miała 1,93% wypalonych pikseli, fuzja 0% przy jasności 135 wobec 133 klatki 0 EV; stos ostrości z --hard-mask 48 dB PSNR wobec 32 dB z wagami domyślnymi).\nPułapki:\n- Domyślny plik a.tif nadpisuje poprzedni wynik — zawsze -o.\n- Wynik ma kanał alfa; przed JPEG spłaszcz (magick -alpha off, vips flatten).\n- Domyślne wagi nie nadają się do stosu ostrości; wszystkie wagi na 1 dają mdły obraz.\n- Ruch w scenie daje duchy — sprawdź wycinek 100% przy krawędziach.\n- Klatki o różnych wymiarach kończą się błędem; RAW-y wywołuj jednym profilem do TIFF 16-bit.\n- Wielowątkowy (OpenMP) — ustaw OMP_NUM_THREADS=4 na wspólnym serwerze.\nPowiązane programy: align_image_stack, enblend, hugin_executor, rawtherapee-cli, darktable-cli, magick, vips, ssimulacra2.\nPełna instrukcja: skill enfuse — /danaco-nexus/danaco-programs/catalog/skills/enfuse/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "exiftool",
+      "id": "danaco-id-0964",
+      "path": "/danaco-nexus/danaco-programs/bin/exiftool",
+      "category": "images",
+      "purpose": "ExifTool 13.50: odczyt, zapis i usuwanie metadanych EXIF, IPTC, XMP, GPS i ICC w zdjęciach (także RAW i HEIC), PDF, wideo i dźwięku; zmiana nazw według dat, przesuwanie dat, JSON i CSV.",
+      "when_to_use": [
+        "usuń lokalizację GPS i metadane przed publikacją",
+        "autor i prawa autorskie w serii zdjęć",
+        "przemianuj zdjęcia według daty wykonania",
+        "metadane PDF, MP4 albo HEIC"
+      ],
+      "invocation": "exiftool -q -overwrite_original -r '-gps*=' -Copyright=\"(c) 2026 Danaco\" sesja/",
+      "probe": "exiftool -ver >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "exiftool",
+      "version": "13.50",
+      "short_description": "Odczytuje, zapisuje i usuwa metadane EXIF, IPTC, XMP, GPS i ICC w zdjęciach (także RAW i HEIC), PDF, MP4, MOV i audio; zmienia nazwy plików według daty, przesuwa daty, kopiuje tagi między plikami, daje wynik JSON i CSV. Pierwszy wybór do czyszczenia lokalizacji i metadanych przed publikacją oraz do każdego formatu poza zwykłym JPEG. Przy tysiącach JPEG szybszy jest exiv2, analizę strumieni wideo robi ffprobe, a metadane dokumentów biurowych czyści mat2.",
+      "detailed_description": "Do czego: odczyt, zapis i usuwanie metadanych (ExifTool 13.50, Perl, pakiet systemowy /usr/bin/exiftool) w kilkuset formatach: JPEG, PNG, TIFF, WebP, HEIC, RAW aparatów, PDF, MP4, MOV, WAV, MP3; standardy EXIF, IPTC, XMP, GPS, ICC i dane producenta; zmiana nazw plików według dat, przesuwanie dat, kopia tagów między plikami, sidecar XMP, wyjście JSON, CSV i RDF/XML.\nKiedy używać: usunięcie GPS, numeru seryjnego i miniatury przed publikacją; autor, prawa i opis z polskimi znakami (XMP); porządkowanie sesji według DateTimeOriginal; korekta strefy czasowej całej serii; metadane PDF, wideo i HEIC; audyt pliku od klienta.\nKiedy nie używać: tysiące JPEG z jednym tagiem — exiv2 (100 plików w 0,1 s wobec 1,5 s); kodek i klatki wideo — ffprobe; dokumenty biurowe — mat2; podpisany manifest pochodzenia — c2patool; zmiana pikseli — magick albo vips.\nWejście i wyjście: pliki albo katalogi (-r); domyślnie zapis w miejscu z kopią plik_original, -overwrite_original bez kopii, -o do nowego pliku.\nWywołanie (przykład): exiftool -q -overwrite_original -r '-gps*=' -Copyright=\"(c) 2026 Danaco\" sesja/\nTest działania: `exiftool -q -overwrite_original '-gps*=' foto.jpg` — wynik weryfikacji 2026-10-10: działa; po -gps:all= w pliku został XMP-exif GPSLatitude, po '-gps*=' zero tagów GPS; 100 JPEG jednym wywołaniem 1,5 s, pętlą po pliku 62 s; paczka 6/6 przepisów.\nPułapki:\n- Bez -overwrite_original każdy zapis zostawia kopię plik_original.\n- -gps:all= nie usuwa GPS z XMP; pewnie usuwa '-gps*=' — kontrola exiftool -a -G1 plik | grep -ci gps = 0.\n- -all= usuwa też profil ICC i orientację; zachowaj je przez -tagsfromfile @ -icc_profile -orientation.\n- Pola EXIF są ASCII — polskie znaki zapisuj do XMP-dc.\n- Wsad jednym wywołaniem z -r; pętla po pliku płaci start Perla za każdy plik.\nPowiązane programy: exiv2, c2patool, mat2, ffprobe, jq, magick.\nPełna instrukcja: skill exiftool — /danaco-nexus/danaco-programs/catalog/skills/exiftool/SKILL.md",
+      "when_not_to_use": "Tysiące JPEG z jednym tagiem - exiv2; kodek i klatki wideo - ffprobe; dokumenty biurowe - mat2.",
+      "standard": 2
+    },
+    {
+      "command": "exiv2",
+      "id": "danaco-id-0965",
+      "path": "/danaco-nexus/danaco-programs/bin/exiv2",
+      "category": "images",
+      "purpose": "exiv2 0.28.8: odczyt, zapis i usuwanie metadanych Exif, IPTC i XMP zdjęć (JPEG, PNG, TIFF, WebP, DNG, RAW), podglądy z RAW, przesuwanie dat i zmiana nazw; szybko przy dużych wsadach.",
+      "when_to_use": [
+        "prawa autorskie i autor w serii zdjęć",
+        "usuń GPS ze zdjęć przed publikacją",
+        "wyciągnij podgląd JPEG z plików RAW",
+        "przesuń godzinę wykonania w całej sesji"
+      ],
+      "invocation": "exiv2 -M\"set Exif.Image.Copyright (c) 2026 Danaco\" *.jpg",
+      "probe": "exiv2 -V >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "exiv2",
+      "when_not_to_use": "HEIC, AVIF, PDF, wideo i dźwięk - exiftool.",
+      "version": "0.28.8",
+      "short_description": "Odczytuje, zapisuje i usuwa metadane Exif, IPTC i XMP zdjęć JPEG, PNG, TIFF, WebP, DNG i RAW, wyciąga podglądy JPEG z plików RAW, przesuwa daty i zmienia nazwy według daty wykonania. Pierwszy wybór przy dużych seriach zdjęć, gdy liczy się czas: jeden tag na 100 plikach w 0,1 s, kilkanaście razy szybciej od exiftool. Nie zapisuje HEIC, AVIF, PDF ani wideo i nie ma warunków ani wyjścia JSON — do tego służy wtedy exiftool. Zapisuje w miejscu, bez kopii.",
+      "detailed_description": "Do czego: metadane zdjęć (exiv2 0.28.8, C++, nakładka /danaco-nexus/danaco-programs/bin/exiv2): wydruk (-pa, -pS, -pp), zmiana i usuwanie tagów (-M, -m plik poleceń), usuwanie całych rodzin (rm -d a|e|i|x|t|C), przesuwanie dat (ad -a), zmiana nazw według daty (mv -r), wyciąganie sidecara XMP, miniatury, profilu ICC i podglądów z RAW (ex -e).\nKiedy używać: prawa autorskie i autor na setkach zdjęć; usunięcie GPS przy zachowaniu daty i aparatu; korekta strefy czasowej serii; podgląd JPEG z RAW do selekcji bez wywoływania.\nKiedy nie używać: HEIC, AVIF, PDF, MP4 — exiftool (exiv2: Writing to BMFF images is not supported); warunki, JSON, szablony nazw z wielu tagów — exiftool; manifest pochodzenia — c2patool; dokumenty biurowe — mat2.\nWejście i wyjście: pliki zdjęć; zapis w miejscu bez kopii; wyciągnięte pliki obok albo w katalogu -l.\nWywołanie (przykład): exiv2 -M\"set Exif.Image.Copyright (c) 2026 Danaco\" -M\"set Xmp.dc.rights © 2026 Danaco\" *.jpg\nTest działania: `exiv2 -m usun-gps.txt a.jpg` — wynik weryfikacji 2026-10-10: działa; usunięte klucze Exif.GPSInfo i Xmp.exif.GPSLatitude, exiftool potwierdził 0 tagów GPS, data została; 100 JPEG w 0,1 s; -da zostawia profil ICC; paczka 5/5 przepisów.\nPułapki:\n- Zapis w miejscu bez kopii — pracuj na kopii oryginałów.\n- GPS bywa w XMP; usuń wszystkie klucze z GPS w nazwie (exiv2 -Pk -g GPS) i sprawdź exiftool.\n- -da nie usuwa profilu ICC (to dobrze); profil usuwa -dC.\n- ex do istniejącego pliku bez -f pyta o zgodę i bez terminala kończy się wyjątkiem.\n- Argumenty -M w napisie łamią się na spacjach — długie listy w pliku -m.\nPowiązane programy: exiftool, c2patool, mat2, darktable-cli, rawtherapee-cli.\nPełna instrukcja: skill exiv2 — /danaco-nexus/danaco-programs/catalog/skills/exiv2/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "gifsicle",
+      "id": "danaco-id-0966",
+      "path": "/danaco-nexus/danaco-programs/bin/gifsicle",
+      "category": "images",
+      "purpose": "Gifsicle 1.96: optymalizacja i edycja animowanych GIF (stratna kompresja, redukcja kolorów, przycięcie, zmiana tempa).",
+      "when_to_use": [
+        "mniejszy GIF do maila lub wiadomości",
+        "przycięcie i zmiana tempa GIF"
+      ],
+      "invocation": "gifsicle -O3 --lossy=40 --colors 128 we.gif -o wy.gif",
+      "probe": "gifsicle --version >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "gifsicle",
+      "version": "1.96",
+      "short_description": "Optymalizuje i edytuje istniejące animowane GIF-y bez renderowania od nowa: bezstratne kodowanie samych zmian między klatkami, stratne zmniejszanie --lossy, redukcja palety, skalowanie, kadr, zmiana tempa i pętli, wycinanie oraz łączenie klatek i inspekcja pliku. Wybierz go, gdy GIF jest za ciężki do maila lub komunikatora albo trzeba zmienić jego tempo. Nowy GIF z wideo przygotuj w ffmpeg9 z paletą, a animację na stronę zapisz jako MP4 lub animowany WebP, które są wielokrotnie mniejsze.",
+      "detailed_description": "Do czego: Gifsicle 1.96 (pakiet gifsicle) optymalizuje i edytuje animowane GIF bez ponownego renderowania: -O3 koduje tylko zmiany między klatkami (bezstratnie), --lossy=N i --colors N zmniejszają ze stratą, --resize, --crop, -d (opóźnienie), -l (pętla), wybór i usuwanie klatek ('#N'), łączenie (--merge), inspekcja (-I, --sinfo).\nKiedy używać: istniejący GIF za duży do maila lub komunikatora; przyspieszenie albo spowolnienie animacji; wycięcie, kadr, zmiana wymiarów lub liczby powtórzeń; sprawdzenie struktury i palet pliku.\nKiedy nie używać: nowy GIF z wideo lub sekwencji zdjęć — ffmpeg9 z palettegen/paletteuse, potem gifsicle -O3; animacja na stronę — MP4/WebM z ffmpeg9 albo animowany WebP z cwebp; obraz statyczny — oxipng, pngquant, cwebp; napisy i filtry na klatkach — magick, ffmpeg9.\nWywołanie (przykład): gifsicle -O3 --lossy=40 --resize-width 480 we.gif -o wy.gif\nTest działania: `gifsicle -O3 we.gif -o wy.gif` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (animacja UI na nieruchomym tle 835 047 → 179 896 B, −78%, klatki identyczne; najazd kamery bez zysku).\nPułapki:\n- -O3 pomaga tylko przy nieruchomym tle; przy ruchu kamery zmniejsz liczbę klatek i wymiary albo przejdź na wideo.\n- --lossy mierz metryką: 40 dało ssimulacra2 77 (−22%), 80 tylko 69; dla tekstu i twarzy trzymaj 75 i więcej.\n- --colors na zdjęciach niszczy obraz (64 kolory: ssimulacra2 43); redukcja palety tylko dla grafiki płaskiej.\n- Edycja pojedynczych klatek zoptymalizowanego pliku wymaga -U, inaczej klatka zawiera tylko prostokąt zmian.\n- Ostrzeżenie „too many colors, using local colormaps” po --lossy nie jest błędem.\n- Numeracja klatek od 0; -d podaje się w setnych sekundy.\nPowiązane programy: ffmpeg9, cwebp, magick, oxipng, pngquant, ssimulacra2.\nPełna instrukcja: skill gifsicle — /danaco-nexus/danaco-programs/catalog/skills/gifsicle/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "glebia",
+      "id": "danaco-id-0967",
+      "path": "/danaco-nexus/danaco-programs/bin/glebia",
+      "category": "images",
+      "purpose": "Mapa głębi z jednego zdjęcia (Depth Anything V2 Small, CPU): PNG 8/16 bit, jasne = blisko.",
+      "when_to_use": [
+        "paralaksa zdjęcia",
+        "rozmycie tła wg odległości",
+        "podział na plany"
+      ],
+      "invocation": "glebia zdjecie.jpg --16bit -o glebia.png",
+      "probe": "glebia --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "glebia",
+      "dependencies": [
+        "kod/python/srodowiska/wiedza",
+        "modele/obraz/depth-anything-v2-small"
+      ],
+      "short_description": "Tworzy mapę głębi z jednego zdjęcia modelem Depth Anything V2 Small na CPU: PNG w skali szarości 8 albo 16 bit w rozdzielczości wejścia, jasne oznacza blisko, wiele plików w jednym wywołaniu. Materiał pośredni do paralaksy i ożywiania zdjęć, rozmycia tła według odległości, podziału kadru na plany i reliefu w Blenderze. Wycięcie obiektu z czystą krawędzią robi rembg, maskę wskazanego obiektu sam3, a pomiar odległości w metrach fotogrametria colmap.",
+      "detailed_description": "Do czego: skrypt /danaco-nexus/danaco-programs/images/depth-anything/program/glebia.py ze środowiskiem kod/python/srodowiska/wiedza (transformers 5.17.0, torch 2.14.0+cpu) i modelem modele/obraz/depth-anything-v2-small przewiduje względną głębię kadru i zapisuje ją jako PNG znormalizowany do pełnego zakresu.\nKiedy używać: paralaksa 2.5D i „ożywione” zdjęcie (potem depthflow); sztuczny bokeh przez złożenie z maską w magick; maska pierwszego planu progiem; mapa wysokości do Blendera (--16bit).\nKiedy nie używać: wycięcie osoby lub produktu z czystą krawędzią — rembg; maska obiektu wskazanego punktem — sam3; usunięcie obiektu — iopaint; odległości w metrach i chmura punktów — colmap; płaska grafika, tekst i zrzuty ekranu.\nWejście i wyjście: jedno lub wiele zdjęć; -o plik albo katalog (pliki <nazwa>-glebia.png); stdout: ścieżka, wymiary, czas.\nWywołanie (przykład): glebia zdjecie.jpg --16bit -o glebia.png\nTest działania: `glebia --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (sylwetka 0,89 wobec nieba 0,09, mapy 16 bit, --odwroc zgodne z -negate, bokeh z ostrą twarzą).\nPułapki:\n- Jasne = blisko; narzędzia oczekujące odwrotnie dostają --odwroc (bez polskiej litery).\n- Głębia jest względna i normalizowana osobno dla każdego obrazu — nie porównuj map między plikami.\n- Krawędzie są miękkie; próg daje poszarpany brzeg włosów i liści.\n- Wczytanie modelu to większość czasu — wiele zdjęć podawaj w jednym wywołaniu.\n- Do paralaksy i Blendera używaj --16bit, mapa 8-bitowa daje schodki.\nPowiązane programy: depthflow, magick, vips, rembg, sam3, iopaint, blender.\nPełna instrukcja: skill glebia — /danaco-nexus/danaco-programs/catalog/skills/glebia/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "gmic",
+      "id": "danaco-id-0968",
+      "path": "/danaco-nexus/danaco-programs/bin/gmic",
+      "category": "images",
+      "purpose": "G'MIC 4.0.5 (paczka gmic.eu, nakładka bez okna): kilkaset filtrów obrazu w wierszu poleceń — odszumianie nielokalne, wyostrzanie, winieta, halftone, efekty malarskie, tekst, CLUT-y, własne potoki .gmic; zapis PNG, JPEG z jakością, WebP.",
+      "when_to_use": [
+        "odszumianie zdjęcia bez rozmycia detali",
+        "efekt obrazu olejnego, halftone, komiksu albo winieta",
+        "ten sam potok filtrów na całym katalogu",
+        "własny filtr pikselowy, którego nie ma w magick ani vips"
+      ],
+      "invocation": "OMP_NUM_THREADS=4 gmic -v -1 zdjecie.jpg denoise 10,3 sharpen 15 vignette 15,70,95 cut 0,255 o wynik.jpg,90",
+      "probe": "gmic version 2>&1 | grep -q 'Version 4'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "gmic",
+      "short_description": "Programowalny silnik filtrów obrazu: odszumianie nielokalne zachowujące faktury, wyostrzanie, winieta, halftone, efekty malarskie i komiksowe, znak wodny tekstem, CLUT-y kolorystyczne i własne potoki zapisane w pliku .gmic, z wyjściem PNG, JPEG i WebP. Wybierz go do efektów i filtrów, których nie mają vips ani magick, oraz do jednego potoku na całym katalogu. Skalowanie i konwersje szybciej zrobi vips, RAW darktable-cli, powiększanie AI realesrgan, a usuwanie obiektów iopaint.",
+      "detailed_description": "Do czego: G'MIC 4.0.5 (oficjalna paczka gmic.eu dla Ubuntu 26.04 w /danaco-nexus/danaco-programs/images/gmic, nakładka bez DISPLAY) wczytuje obrazy na listę w pamięci (float32, 0–255), wykonuje kolejne polecenia i zapisuje wynik poleceniem o. Zastąpił pakiet systemowy 2.9.4 (/usr/bin/gmic zostaje, nie używać).\nKiedy używać: odszumianie denoise dobrane pomiarem ssimulacra2; wyostrzenie po zmniejszeniu; efekty fx_painting, halftone, cartoon, sepia, winieta; CLUT; powtarzalny potok marki w pliku .gmic; wsad katalogu w pętli powłoki.\nKiedy nie używać: skalowanie, kadrowanie, miniatury, konwersje z zachowaniem ICC i EXIF — vips, magick; RAW — darktable-cli, rawtherapee-cli; powiększanie z dorysowaniem detalu — realesrgan; usuwanie obiektów — iopaint; tło — rembg.\nWejście i wyjście: PNG, JPEG, TIFF, WebP, EXR → PNG, JPEG (o x.jpg,90), WebP (o x.webp,80).\nWywołanie (przykład): OMP_NUM_THREADS=4 gmic -v -1 zdjecie.jpg denoise 10,3 sharpen 15 vignette 15,70,95 cut 0,255 o wynik.jpg,90\nTest działania: `gmic version 2>&1 | grep -q 'Version 4'` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (potok do JPEG uchar, Lanczos bez cut daje PNG ushort, denoise 10,3 najlepszy według ssimulacra2, potok .gmic do WebP, pomoc offline).\nPułapki:\n- Wartości poza 0–255 zapisują PNG 16-bit — cut 0,255 przed o.\n- Orientacja EXIF jest ignorowana — najpierw vips autorot; profil ICC nie przechodzi.\n- Bez liczby po nazwie JPEG ma jakość 100.\n- Pełne gmic h trwa minutami — pytaj o jedno polecenie; fx_* nie mają pomocy.\n- OpenMP zajmuje wszystkie rdzenie — OMP_NUM_THREADS=4.\n- CLUT-y pobierane przy pierwszym użyciu (wymaga sieci).\nPowiązane programy: vips, magick, ssimulacra2, butteraugli, realesrgan, iopaint, darktable-cli, exiftool.\nPełna instrukcja: skill gmic — /danaco-nexus/danaco-programs/catalog/skills/gmic/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "heif-dec",
+      "id": "danaco-id-0969",
+      "path": "/danaco-nexus/danaco-programs/bin/heif-dec",
+      "category": "images",
+      "purpose": "libheif 1.21.2: dekodowanie zdjęć HEIC/HEIF (iPhone) i obrazów AVIF do JPEG, PNG, TIFF, Y4M; orientacja w pikselach, EXIF przechodzi, alfa w PNG.",
+      "when_to_use": [
+        "zdjęcia HEIC od klienta do PNG/JPG",
+        "zapis HEIC lub AVIF"
+      ],
+      "invocation": "heif-dec IMG_0001.HEIC wynik.png",
+      "probe": "heif-dec --version >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "heif-dec",
+      "version": "libheif 1.21.2",
+      "short_description": "Dekoduje zdjęcia HEIC i HEIF z iPhone'a oraz obrazy AVIF do JPEG, PNG, TIFF albo Y4M: utrwala orientację z telefonu w pikselach, przenosi EXIF, zachowuje kanał alfa w PNG, opcjonalnie zapisuje EXIF i XMP obok, mapę głębi i kafle. Wybierz go, gdy klient przysłał pliki HEIC albo trzeba otworzyć AVIF w programie, który go nie czyta. Dekodowanie razem ze skalowaniem i obróbką zrobi vips lub magick, kompresję na stronę caesiumclt, a nowy AVIF koduje avifenc.",
+      "detailed_description": "Do czego: heif-dec z libheif 1.21.2 (pakiet libheif-examples; dekodery libde265 1.0.16 dla HEIC i aom 3.13.1 dla AVIF) zapisuje obraz główny pliku HEIC, HEIF lub AVIF w formacie z rozszerzenia wyjścia (jpg, png, tif, y4m); -q jakość JPEG, --with-exif i --with-xmp pliki obok, --with-aux mapa głębi, --tiles kafle, -S sekwencja.\nKiedy używać: zdjęcia .HEIC od klienta do JPEG albo PNG; AVIF dla programu bez jego obsługi; wyciągnięcie mapy głębi z trybu portretowego; diagnostyka pliku, który „się nie otwiera”.\nKiedy nie używać: dekodowanie ze skalowaniem i obróbką w jednym kroku — vips albo magick; kompresja na stronę — caesiumclt, mozjpeg-cjpeg; nowy AVIF — avifenc; edycja metadanych — exiftool.\nWejście i wyjście: plik HEIF/AVIF; bez nazwy wyjścia zapisuje wejscie.jpg obok.\nWywołanie (przykład): heif-dec --quiet -q 88 IMG_0001.HEIC IMG_0001.jpg\nTest działania: `heif-dec -q 88 IMG_0001.heic IMG_0001.jpg` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (zdjęcie z Orientation=6 wyszło 853x640 z orientacją normalną i tagiem Artist; AVIF z alfą dał PNG RGBA; dekodowanie około 0,03 s na zdjęcie).\nPułapki:\n- Orientacja jest już w pikselach — nie obracaj zdjęcia drugi raz.\n- EXIF z telefonu przechodzi razem z GPS; przed publikacją usuń lokalizację exiftool '-gps*='.\n- Bez -q pliki JPEG są duże; ustaw 85–90 i kompresuj na końcu potoku.\n- Przezroczystość tylko w PNG i TIFF; JPEG kanału alfa nie ma.\n- Uszkodzony plik: kod 1 i „No 'meta' box”; brak pliku: kod 10 — w pętli sprawdzaj kod.\n- Domyślnie tylko obraz główny; zdjęcia seryjne wymagają -S, liczbę obrazów pokaże heif-info.\nPowiązane programy: vips, magick, caesiumclt, mozjpeg-cjpeg, avifenc, exiftool.\nPełna instrukcja: skill heif-dec — /danaco-nexus/danaco-programs/catalog/skills/heif-dec/SKILL.md",
+      "standard": 2,
+      "skill_optional": true
+    },
+    {
+      "command": "hugin_executor",
+      "id": "danaco-id-0970",
+      "path": "/danaco-nexus/danaco-programs/bin/hugin_executor",
+      "category": "images",
+      "purpose": "Hugin 2025.0.1 bez okna: hugin_executor --stitching wykonuje projekt panoramy .pto (nona i enblend) do TIFF z alfą; łańcuch pto_gen, cpfind, cpclean, autooptimiser, pano_modify, checkpto przygotowuje punkty kontrolne, geometrię, ekspozycję i rzutowanie.",
+      "when_to_use": [
+        "panorama wnętrza albo widoku z kilku zdjęć",
+        "sklejenie skanów dużego formatu",
+        "wyprostowanie horyzontu serii",
+        "kontrola jakości projektu panoramy"
+      ],
+      "invocation": "pto_gen -f 40 -o p.pto k*.jpg && cpfind --ncores=4 --linearmatch -o p.pto p.pto && cpclean -o p.pto p.pto && autooptimiser -a -m -l -s -o p.pto p.pto && pano_modify --projection=1 --canvas=AUTO --crop=AUTO -o p.pto p.pto && hugin_executor -t 4 --stitching --prefix=wynik p.pto",
+      "probe": "hugin_executor --help 2>&1 | grep -q -- '--stitching'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "hugin-executor",
+      "version": "2025.0.1",
+      "dependencies": [
+        "enblend",
+        "enfuse"
+      ],
+      "short_description": "Skleja panoramy z serii nakładających się zdjęć bez okna: łańcuch narzędzi Hugin znajduje punkty kontrolne, wyrównuje geometrię i ekspozycję, ustawia rzutowanie i kadr, sprawdza błąd i połączenia, a hugin_executor rzutuje kadry i miesza szwy do TIFF z przezroczystością. Wybierz go do panoramy wnętrza lub widoku i sklejenia skanów dużego formatu. Serię ze statywu do HDR albo stosu ostrości wyrówna align_image_stack z enfuse, a gotowe warstwy zmiesza enblend.",
+      "detailed_description": "Do czego: hugin_executor (Hugin 2025.0.1, /usr/bin) wykonuje projekt .pto: --stitching rzutuje kadry nona i miesza enblend do PREFIKS.tif (alfa, LZW), -d wypisuje polecenia bez wykonania, -t ogranicza wątki; projekt przygotowują pto_gen (-f kąt), cpfind (--linearmatch, --multirow, --celeste), cpclean, autooptimiser (-a -m -l -s), pano_modify (--projection, --canvas, --crop), checkpto.\nKiedy używać: panorama z obracanego aparatu (wnętrze, krajobraz, 360°); sklejenie skanów dużego formatu; wyprostowanie horyzontu serii; ocena błędu i połączeń projektu przed długim sklejaniem.\nKiedy nie używać: seria ze statywu do HDR lub stosu ostrości — align_image_stack, enfuse; mieszanie gotowych warstw — enblend; skalowanie i JPEG do publikacji — magick, vips; metadane wyniku — exiv2, exiftool.\nWywołanie (przykład): pto_gen -f 40 -o p.pto k*.jpg && cpfind --ncores=4 --linearmatch -o p.pto p.pto && cpclean -o p.pto p.pto && autooptimiser -a -m -l -s -o p.pto p.pto && pano_modify --projection=1 --canvas=AUTO --crop=AUTO -o p.pto p.pto && hugin_executor -t 4 --stitching --prefix=wynik p.pto\nTest działania: `hugin_executor --help 2>&1 | grep -q -- '--stitching'` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (3 kadry: 44 punkty, błąd 2,63 px, wynik 1576x582 bez pustych pól; bez punktów unconnected i kod 1; -d wypisuje nona i enblend; JPEG po spłaszczeniu alfy).\nPułapki:\n- hugin_executor nie szuka punktów — bez cpfind składa kadry błędnie z kodem 0.\n- Bez EXIF obiektywu pto_gen przyjmuje 50° — podaj -f.\n- Jednolita powierzchnia i mała zakładka dają niepołączone kadry.\n- Bez limitów łańcuch zajmuje wszystkie rdzenie — --ncores, -t, OMP_NUM_THREADS.\n- JPEG wymaga spłaszczenia alfy (-flatten).\nPowiązane programy: enblend, enfuse, align_image_stack, magick, vips, exiv2.\nPełna instrukcja: skill hugin-executor — /danaco-nexus/danaco-programs/catalog/skills/hugin-executor/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "imgproxy",
+      "id": "danaco-id-0971",
+      "path": "/danaco-nexus/danaco-programs/bin/imgproxy",
+      "category": "images",
+      "purpose": "Serwer obrazów na żądanie (imgproxy 4.0.15, libvips): skalowanie, inteligentny kadr, AVIF/WebP według Accept, znak wodny, podpisane adresy — uruchamiany dla projektu.",
+      "when_to_use": [
+        "responsywne obrazy sklepu lub serwisu",
+        "CMS klienta bez przetwarzania obrazow",
+        "warianty zdjec bez generowania przy budowaniu"
+      ],
+      "invocation": "IMGPROXY_BIND=127.0.0.1:8093 IMGPROXY_LOCAL_FILESYSTEM_ROOT=/srv/zdjecia imgproxy",
+      "probe": "imgproxy version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "imgproxy",
+      "when_not_to_use": "Jednorazowe przetworzenie plikow - vips, sharp, magick.",
+      "version": "4.0.15",
+      "short_description": "Uruchamia serwer HTTP, który przetwarza obrazy na żądanie według opcji w adresie: skalowanie, inteligentny kadr, AVIF, WebP lub JPEG zależnie od przeglądarki, znak wodny, rozmycie, podpisane adresy HMAC. Wybierz go dla sklepu, CMS albo serwisu klienta, który ma serwować warianty zdjęć pod srcset bez generowania ich przy budowaniu strony. Jednorazowe przetworzenie plików zrobią vips, sharp lub magick bez serwera, a warianty przy budowie strony sharp w procesie budowania.",
+      "detailed_description": "Do czego: imgproxy 4.0.15 (Go, libvips 8.18) to długo działający serwer HTTP: ścieżka /PODPIS/opcje/plain/ZRODLO@FORMAT opisuje przetwarzanie (rs:fit, rs:fill, g:sm, c:, q:, wm:, bl:), źródłem są pliki local:/// spod IMGPROXY_LOCAL_FILESYSTEM_ROOT albo adresy http; konfiguracja wyłącznie zmiennymi IMGPROXY_* (BIND, KEY, SALT, AUTO_AVIF, AUTO_WEBP, WATERMARK_PATH).\nKiedy używać: sklep, CMS lub serwis klienta z wariantami zdjęć pod srcset; AVIF i WebP według nagłówka Accept z powrotem do JPEG; projekt wdrożenia serwera obrazów za caddy albo CDN; sprawdzenie adresów przetwarzania.\nKiedy nie używać: jednorazowy wsad plików — vips, sharp, magick; warianty przy budowaniu strony — sharp; sama kompresja gotowych plików — caesiumclt, mozjpeg-cjpeg, avifenc.\nWywołanie (przykład): IMGPROXY_BIND=127.0.0.1:8193 IMGPROXY_LOCAL_FILESYSTEM_ROOT=$PWD/zdjecia imgproxy & — potem curl 'http://127.0.0.1:8193/insecure/rs:fill:400:300/g:sm/plain/local:///foto.jpg@avif'\nTest działania: `bash scripts/serwer.sh start zdjecia` i żądanie AVIF — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (AVIF 400x300 z inteligentnym kadrem w 138 ms; podpisany adres dał AVIF, WebP albo JPEG według Accept, adres insecure 403).\nPułapki:\n- Serwer nie kończy się sam; bez IMGPROXY_BIND słucha na :8080 — uruchamiaj w tle na 127.0.0.1 i zatrzymuj (scripts/serwer.sh).\n- Błędy to 404 z ogólną treścią „Invalid URL” albo „Source is unreachable”; szczegół error=… jest tylko w logu.\n- Bez IMGPROXY_KEY i IMGPROXY_SALT każdy może zamówić dowolne przetwarzanie — wdrożenie publiczne tylko z podpisami.\n- Bez IMGPROXY_AUTO_AVIF adres bez @format zwraca format źródła mimo Accept.\n- AVIF koduje się kilka razy wolniej niż JPEG — postaw pamięć podręczną (CDN, caddy) przed serwerem.\n- q: nie jest porównywalne między formatami; dobieraj jakość metryką ssimulacra2.\nPowiązane programy: vips, sharp, magick, caesiumclt, avifenc, ssimulacra2.\nPełna instrukcja: skill imgproxy — /danaco-nexus/danaco-programs/catalog/skills/imgproxy/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "iopaint",
+      "id": "danaco-id-0972",
+      "path": "/danaco-nexus/danaco-programs/bin/iopaint",
+      "category": "images",
+      "purpose": "IOPaint 1.6.0: usuwa obiekty, napisy, znaki wodne i rysy ze zdjęć według maski (biel = usuń), domalowując miejsce siecią LaMa albo algorytmem OpenCV cv2 na CPU; wsadowo iopaint run na katalogach obrazów i masek, --concat do podglądu; iopaint start to edytor WWW.",
+      "when_to_use": [
+        "usuń napis, znak wodny albo przewód ze zdjęcia",
+        "usuń przechodnia albo zbędny obiekt z kadru",
+        "zabrudzenia i rysy na skanie"
+      ],
+      "invocation": "iopaint run --model=lama --device=cpu --image=zdjecia/ --mask=maski/ --output=wynik/",
+      "probe": "iopaint list 2>&1 | grep -q '^lama'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "iopaint",
+      "when_not_to_use": "Usunięcie całego tła (obiekt na przezroczystym tle) - rembg albo transparent-background; wtyczka RemoveBG iopaint nie ma tu rembg.",
+      "version": "1.6.0",
+      "dependencies": [
+        "modele/obraz/iopaint"
+      ],
+      "short_description": "Usuwa ze zdjęć obiekty, napisy, znaki wodne, przewody i rysy skanów według maski, domalowując miejsce treścią dopasowaną do otoczenia siecią LaMa albo szybkim algorytmem OpenCV, wsadowo na katalogach obrazów i masek. Wybierz go do retuszu zdjęć klienta i skanów, gdy wiadomo, który fragment kadru trzeba usunąć. Całe tło usunie rembg albo transparent-background, nową treść z opisu wygeneruje sd-cpp lub comfyui, a precyzyjny retusz ręczny z kontrolą każdego piksela zrobi gimp.",
+      "detailed_description": "Do czego: iopaint (IOPaint 1.6.0, modele w /danaco-nexus/danaco-programs/models/obraz/iopaint) wypełnia obszar maski: model lama (realistyczne tekstury i wzory, ok. 1 GB RAM) albo cv2 (klasyczny, do próby położenia maski); maska z katalogu po nazwie albo jedna dla wszystkich obrazów; wynik PNG w katalogu --output; --concat składa oryginał, maskę i wynik.\nKiedy używać: napis, znak wodny, przewód, przechodzień, zbędny obiekt w kadrze; rysy i zabrudzenia skanu; seria zdjęć z tą samą maską; podgląd wyników dla klienta.\nKiedy nie używać: usunięcie całego tła — rembg, transparent-background; nowa treść z opisu — sd-cpp, comfyui; ręczny retusz — gimp, krita; obszar ponad 10–15% kadru albo unikalna treść pod obiektem — inny kadr.\nWywołanie (przykład): iopaint run --model=lama --device=cpu --image=zdjecia/ --mask=maski/ --output=wynik/\nTest działania: `iopaint list 2>&1 | grep -q '^lama'` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (LaMa: biel napisu 14% → 0%, --concat 900x200, --output=wynik.png tworzy katalog, brak maski: ostrzeżenie i kod 0, maska z marginesem 15 px 11,98% → 22,66% kadru).\nPułapki:\n- Maska po konturze zostawia „ducha” — margines 10–20 px.\n- Brak maski dla pliku to tylko ostrzeżenie w dzienniku, kod 0.\n- --output jest zawsze katalogiem; wynik zawsze PNG.\n- cv2 rozmazuje faktury — do materiału klienta lama.\n- Wiele obrazów jednym wywołaniem — model ładuje się raz.\nPowiązane programy: rembg, transparent-background, gimp, sd-cpp, comfyui, realesrgan, magick.\nPełna instrukcja: skill iopaint — /danaco-nexus/danaco-programs/catalog/skills/iopaint/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "jpegoptim",
+      "id": "danaco-id-0973",
+      "path": "/danaco-nexus/danaco-programs/bin/jpegoptim",
+      "category": "images",
+      "purpose": "jpegoptim 1.4.7: optymalizuje istniejące pliki JPEG — bezstratnie (tablice Huffmana) albo do maksymalnej jakości --max lub docelowego rozmiaru --size; usuwa EXIF, ICC i XMP, zapis progresywny. Domyślnie nadpisuje oryginały, -d zapisuje do katalogu.",
+      "when_to_use": [
+        "kompresja jpeg istniejących zdjęć na stronie",
+        "zdjęcia do limitu rozmiaru pliku (np. 200 KB)",
+        "usuń EXIF i GPS z JPEG przed publikacją"
+      ],
+      "invocation": "jpegoptim --max=82 --strip-all --all-progressive -d wynik/ zdjecia/*.jpg",
+      "probe": "jpegoptim --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "jpegoptim",
+      "when_not_to_use": "Nowy eksport JPEG z PNG albo RAW - cjpegli albo mozjpeg-cjpeg.",
+      "short_description": "Optymalizuje gotowe pliki JPEG bez zmiany formatu: bezstratnie przez lepsze tablice Huffmana i zapis progresywny albo ze stratą do maksymalnej jakości lub docelowego rozmiaru w KB, z usuwaniem EXIF, GPS, IPTC i XMP oraz raportem CSV i kontrolą uszkodzonych plików. Wybierz go do zdjęć na stronę i usuwania lokalizacji przed publikacją. Nowy JPEG z PNG koduje mozjpeg-cjpeg lub cjpegli, bezstratne obroty mozjpeg-jpegtran, a wsady wielu formatów z konwersją i skalowaniem caesiumclt.",
+      "detailed_description": "Do czego: jpegoptim 1.4.7 (pakiet jpegoptim, libjpeg-turbo) optymalizuje istniejące JPEG: bezstratnie (Huffman, --all-progressive), stratnie do maksymalnej jakości -m N albo rozmiaru -S N (KB lub %), usuwa metadane (--strip-all, --keep-icc), pracuje w miejscu albo do katalogu -d, raportuje CSV (-b) i wykrywa uszkodzone pliki (--nofix).\nKiedy używać: zdjęcia JPEG na stronę z limitem jakości; twardy limit rozmiaru dla CMS albo załącznika; usunięcie EXIF i GPS przed publikacją; kontrola paczki zdjęć od klienta.\nKiedy nie używać: obrót, kadr, utrwalenie orientacji bez straty — mozjpeg-jpegtran; nowy JPEG z PNG lub renderu — mozjpeg-cjpeg, cjpegli; katalog mieszanych formatów z konwersją i skalowaniem — caesiumclt; najmniejszy plik w dowolnym formacie — avifenc, cjxl, cwebp; edycja EXIF — exiftool.\nWywołanie (przykład): jpegoptim -f -m80 --strip-all --keep-icc -d web/ zdjecia/*.jpg\nTest działania: `jpegoptim -n --nofix -b *.jpg` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla przechodzi (7 zdjęć z -m80 --strip-all: −15,7% przy ssimulacra2 średnio 84,6).\nPułapki:\n- Program nie robi kopii; tryb stratny jest nieodwracalny — pracuj na kopii albo z -d (katalog musi istnieć).\n- Bez -f plik bez zysku jest „skipped”: nie trafia do -d, a --strip-all nie usuwa GPS ani autora.\n- --strip-all usuwa też tag Orientation — najpierw obróć piksele mozjpeg-jpegtran -perfect.\n- Bez --keep-icc zdjęcie Adobe RGB traci nasycenie.\n- Brak pliku daje kod wyjścia 0 („file not found”) — w skryptach kontroluj stderr.\n- Najpierw zmniejsz wymiary, potem jakość; -m dobieraj metryką ssimulacra2.\nPowiązane programy: mozjpeg-cjpeg, mozjpeg-jpegtran, cjpegli, caesiumclt, exiftool, ssimulacra2, avifenc, cjxl.\nPełna instrukcja: skill jpegoptim — /danaco-nexus/danaco-programs/catalog/skills/jpegoptim/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "jxlinfo",
+      "id": "danaco-id-0974",
+      "path": "/danaco-nexus/danaco-programs/bin/jxlinfo",
+      "category": "images",
+      "purpose": "jxlinfo (libjxl 0.12.0): wypisuje parametry pliku JPEG XL bez dekodowania — wymiary, głębię bitową, przestrzeń barw, kanał alfa, animację i czy plik zawiera dane do odtworzenia oryginalnego JPEG; -v pokazuje też kontenery.",
+      "when_to_use": [
+        "sprawdź parametry pliku .jxl (JPEG XL)",
+        "czy archiwum JPEG XL da się odtworzyć do JPEG",
+        "wymiary i głębia bitowa obrazu JPEG XL"
+      ],
+      "invocation": "jxlinfo zdjecie.jxl",
+      "probe": "jxlinfo --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "jxlinfo",
+      "short_description": "Wypisuje parametry pliku JPEG XL bez dekodowania pikseli: wymiary, tryb stratny albo bezstratny, głębię bitową, kanał alfa, przestrzeń barw i profil ICC, klatki animacji, kontener oraz informację, czy plik pozwala odtworzyć oryginalny JPEG bit w bit. Służy do kontroli archiwum JPEG XL przed usunięciem oryginałów i do sprawdzania wyników cjxl w skryptach. Dekodowanie wykonuje djxl, treść metadanych EXIF i XMP czyta exiftool, inne formaty opisuje vipsheader.",
+      "detailed_description": "Do czego: jxlinfo z libjxl 0.12.0 (/danaco-nexus/danaco-programs/graphics/libjxl/program/jxlinfo) czyta nagłówek i pudełka kontenera JPEG XL; -v dodaje listę pudełek (JXL, ftyp, jbrd, Exif). Przyjmuje kilka plików naraz.\nKiedy używać: sprawdzenie pliku .jxl; weryfikacja archiwum przed usunięciem oryginalnych JPEG-ów (wiersz JPEG bitstream reconstruction data available); rozpoznanie alfy, animacji, głębi i profilu ICC; kontrola wyniku cjxl w skrypcie.\nKiedy nie używać: dekodowanie — djxl; treść EXIF i XMP — exiftool; pliki innych formatów — vipsheader albo magick identify.\nWejście i wyjście: jeden lub wiele plików .jxl; opis tekstowy na stdout.\nWywołanie (przykład): jxlinfo archiwum.jxl\nTest działania: `jxlinfo --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (libjxl 0.12.0); 3 przepisy skilla przechodzą: przepakowany JPEG z wierszem rekonstrukcji i profilem ICC 3144 B, plik stratny 480x360 lossy, alfa i animacja rozpoznane, na zwykłym JPEG Decoder error przy kodzie 0.\nPułapki:\n- Przy błędzie odczytu kod wyjścia jest 0 — sprawdzaj tekst wyniku (^JPEG XL), nie kod.\n- Brak wiersza rekonstrukcji oznacza, że djxl nie odtworzy oryginalnego JPEG-a — nie usuwaj oryginału.\n- (possibly) lossless to ocena trybu kodowania, nie gwarancja.\n- Program nie ma --version.\nPowiązane programy: cjxl, djxl, exiftool, vips, magick.\nPełna instrukcja: skill jxlinfo — /danaco-nexus/danaco-programs/catalog/skills/jxlinfo/SKILL.md",
+      "standard": 2,
+      "skill_optional": true
+    },
+    {
+      "command": "koloryzuj",
+      "id": "danaco-id-0975",
+      "path": "/danaco-nexus/danaco-programs/bin/koloryzuj",
+      "category": "images",
+      "purpose": "Koloryzacja czarno-białych zdjęć archiwalnych modelem DDColor na CPU (plik albo katalog, wagi lokalne): jasność i wymiary zostają, barwy zgadywane przez model; --rozmiar steruje rozdzielczością wewnętrzną (256–512 do archiwów), --watki liczbą wątków.",
+      "when_to_use": [
+        "archiwalne zdjęcie do historii firmy",
+        "kronika lub wystawa ze zdjęć czarno-białych",
+        "strona o nas ze starymi zdjęciami"
+      ],
+      "invocation": "koloryzuj skany/ -o kolor/ --rozmiar 256 --watki 4",
+      "probe": "koloryzuj --help 2>&1 | grep -q DDColor",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "koloryzuj",
+      "when_not_to_use": "Skan z ramką lub tłem — najpierw wykadrować.",
+      "version": "2adb63f",
+      "short_description": "Koloryzuje czarno-białe zdjęcia archiwalne modelem DDColor na procesorze, pojedynczy plik albo cały katalog naraz, zachowując jasność i wymiary oryginału. Wybierz go do historii firmy, kroniki albo strony o nas, opisując wynik jako koloryzację cyfrową, bo barwy są zgadywane i bywają błędne. Twarze na starych zdjęciach naprawi python-twarze, rysy i plamy skanu usunie iopaint, mały skan powiększy realesrgan, a kolor jako informację odtworzy ręcznie gimp.",
+      "detailed_description": "Do czego: koloryzuj (DDColor, wersja 2adb63f) nakłada wyuczone barwy na kanał jasności zdjęcia; wejście plik albo katalog (wagi ładowane raz), wynik o wymiarach wejścia; --rozmiar 256–512 wystarcza do archiwów (1024 wolniej, 5 GB RAM, bez poprawy wierności).\nKiedy używać: archiwalne zdjęcia do historii firmy, kroniki, wystawy, strony o nas; seria skanów czarno-białych z jednego archiwum.\nKiedy nie używać: kolor jako informacja (produkt, mundur, flaga, logo, dokumentacja) — ręcznie w gimp lub krita; zdjęcia już kolorowe — model je przemaluje; naprawa twarzy — python-twarze; rysy i plamy — iopaint; powiększenie — realesrgan.\nWywołanie (przykład): koloryzuj skany/ -o kolor/ --rozmiar 256 --watki 4\nTest działania: `koloryzuj --help 2>&1 | grep -q DDColor` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (zdjęcie 400x267 z szarości do sRGB z nasyceniem, katalog 2 plików jednym wywołaniem, gradient kolorowy przemalowany w 100%, różnica jasności względem wejścia ok. 0,1).\nPułapki:\n- Barwy zgadywane: neony, ubrania, przedmioty często błędne; częste przesycenie.\n- Zdjęcie już kolorowe zostaje przemalowane — filtruj katalog nasyceniem.\n- Ramka i podpis skanu zaburzają kolory — najpierw kadrowanie.\n- Wynik zawsze ogląda człowiek; nasycenie potwierdza tylko, że kolor dodano.\n- Katalog jednym wywołaniem — wagi ładują się raz.\nPowiązane programy: python-twarze, iopaint, realesrgan, gimp, magick, python-ocena.\nPełna instrukcja: skill koloryzuj — /danaco-nexus/danaco-programs/catalog/skills/koloryzuj/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "magick",
+      "id": "danaco-id-0976",
+      "path": "/danaco-nexus/danaco-programs/bin/magick",
+      "category": "images",
+      "purpose": "ImageMagick 7.1.2-18 Q16: konwersja formatów (JPEG, PNG, WebP, AVIF, HEIC, TIFF, PDF; JPEG XL przez delegat z paczki), skalowanie, kadrowanie, tekst i znaki wodne, kompozycje, CMYK przez profile ICC, montage, compare, mogrify; skrypty obrazów na stronę, grafik social, mockupów i audytu.",
+      "when_to_use": [
+        "zmień rozmiar i format wielu zdjęć naraz",
+        "przytnij zdjęcie do 16:9, 1:1 albo 4:5 z zachowaniem głównego obiektu",
+        "znak wodny albo napis z polskimi znakami na zdjęciu",
+        "dobierz najmniejszy plik WebP, AVIF lub JPEG XL przy zadanej jakości"
+      ],
+      "invocation": "magick zdjecie.jpg -auto-orient -colorspace RGB -filter Lanczos -resize '1600x1600>' -colorspace sRGB -unsharp 0x0.75+0.6+0.008 -strip zdjecie-web.png",
+      "probe": "magick -size 64x48 gradient: -resize 32x -format '%w' info: | grep -qx 32",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "magick",
+      "short_description": "Przygotowuje obrazy do publikacji i druku: skalowanie w świetle liniowym z wyostrzeniem, kadr z trójpodziałem wokół punktu zainteresowania, napisy z polskimi znakami, znaki wodne i ramki, CMYK przez profile ICC z symulacją wydruku, arkusze porównawcze do oceny okiem, wsady z pomiarem czasu i eksport z jakością dobraną miarą SSIMULACRA2 albo butteraugli przy najmniejszym pliku. JPEG XL tylko z delegatem z paczki. Obrazy ponad 256 MP robi vips, kodowanie końcowe cwebp, avifenc, cjxl, PNG oxipng.",
+      "detailed_description": "Do czego: ImageMagick 7.1.2-18 Q16 jako narzędzie przygotowania obrazów do publikacji i druku: skalowanie w świetle liniowym z filtrem Lanczos i wyostrzeniem po zmniejszeniu, kadr do zadanych proporcji z punktem zainteresowania na przecięciu trójpodziału, napisy z polskimi znakami z gradientem i cieniem, znaki wodne (róg, kafelki), ramki, konwersja do CMYK przez profile ICC z zamiarem renderowania, pomiarem sumy farb i symulacją wydruku, arkusze porównawcze (montage) z wycinkiem 100% i mapą różnic do oceny przez Read, wsady setek plików z pomiarem czasu, eksport do WebP, AVIF, JPEG XL i JPEG z jakością dobraną miarą SSIMULACRA2 albo butteraugli (najmniejszy plik spełniający próg), grafiki social z kontrolą kontrastu, mockup w perspektywie i audyt GPS, orientacji i profilu.\nKiedy używać: zmiana proporcji i rozmiaru zdjęć; napis, logo lub znak wodny; arkusz podglądów i porównanie wariantów; przygotowanie do druku; wybór formatu i jakości eksportu przez pomiar; usunięcie metadanych przed publikacją; kompozycja przed koderem cwebp, avifenc, cjxl lub oxipng.\nKiedy nie używać: obrazy ponad 256 MP i wsady tysięcy zdjęć — vips; obróbka w skrypcie Node — sharp; EXR i HDR z mapowaniem tonów — oiiotool; ostateczny plik o najmniejszym rozmiarze — cwebp, avifenc, cjxl; wektory — inkscape, resvg; ocena estetyki i zgodności z opisem — python-ocena.\nWejście i wyjście: pliki rastrowe, PDF, SVG (z -density); wynik w pliku, info: dla pól tekstowych; .jxl tylko z MAGICK_CONFIGURE_PATH=$SKILL_DIR/assets.\nWywołanie (przykład): magick zdjecie.jpg -auto-orient -colorspace RGB -filter Lanczos -resize '1600x1600>' -colorspace sRGB -unsharp 0x0.75+0.6+0.008 -strip zdjecie-web.png\nTest działania: `magick -size 64x48 gradient: -resize 32x -format '%w' info: | grep -qx 32` — wynik weryfikacji 2026-10-10: działa; paczka 12/12 przepisów (kadr, arkusz, nakładki, wsad, dobór jakości); 60 zdjęć 1920 px do WebP 800 px: 17,2 s w jednym procesie, 2,5 s w ośmiu (vips 2,3 s).\nPułapki:\n- Bez delegatu z paczki zapis .jxl daje po cichu PNG z rozszerzeniem .jxl, a odczyt kończy się no decode delegate.\n- -strip przed -auto-orient zostawia zdjęcie leżące na boku; zawsze -auto-orient -strip.\n- Skalowanie w sRGB ciemni drobne jasne detale (szachownica 1 px: 128 zamiast 188); skaluj z -colorspace RGB i wracaj do sRGB.\n- mogrify bez -path nadpisuje oryginały; w wsadach równoległych ustaw OMP_NUM_THREADS=1.\n- '800x600>' w apostrofach, inaczej powłoka zrobi przekierowanie i powiększy małe obrazy.\n- CMYK tylko przez profile ICC, nie -colorspace CMYK; limity polityki: 256 MP, 1 GiB pamięci.\n- Ranking formatów zależy od zdjęcia (JPEG XL od −40% do sześciokrotnie większego niż AVIF): jakość dobieraj miarą.\nPowiązane programy: vips, sharp, oiiotool, cwebp, avifenc, cjxl, oxipng, ect, ssimulacra2, butteraugli, python-ocena, ffmpeg, sd-cpp, exiftool, resvg.\nPełna instrukcja: skill magick — /danaco-nexus/danaco-programs/catalog/skills/magick/SKILL.md",
+      "version": "7.1.2-18 Q16",
+      "when_not_to_use": "Wsady tysięcy zdjęć i obrazy ponad 256 MP — vips; obróbka w Node — sharp; EXR i HDR z ACES — oiiotool; najmniejszy plik formatu — cwebp, avifenc, cjxl.",
+      "standard": 2
+    },
+    {
+      "command": "maketx",
+      "id": "danaco-id-0977",
+      "path": "/danaco-nexus/danaco-programs/bin/maketx",
+      "category": "images",
+      "purpose": "maketx (OpenImageIO 2.5) — zamienia obraz na kafelkową teksturę z mipmapami (.tx, także EXR) dla rendererów; opcje filtra, formatu i konwersji koloru.",
+      "when_to_use": [
+        "tekstura .tx do renderera",
+        "mipmapy dla dużej tekstury EXR"
+      ],
+      "invocation": "maketx --filter lanczos3 tekstura.exr -o tekstura.tx",
+      "probe": "maketx --help 2>&1 | grep -q OpenImageIO",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "maketx",
+      "short_description": "Zamienia obraz na kafelkową teksturę z piramidą mipmap w TIFF albo EXR dla rendererów czytających tylko potrzebny poziom szczegółów: filtr mipmap, konwersja przestrzeni barw przez OCIO (sRGB do ACEScg), wykrywanie i naprawa NaN, mapy otoczenia z HDRI, odchudzanie tekstur jednobarwnych, skalowanie do potęgi dwójki. Służy do przygotowania bibliotek tekstur scen 3D. Konwersje i podglądy robi oiiotool, tekstury glTF dla przeglądarek gltf-transform, zdjęcia vips.",
+      "detailed_description": "Do czego: maketx z OpenImageIO 2.5.19.1 (/usr/bin/maketx) zapisuje tekstury .tx (TIFF) albo .exr z kaflami 64×64 i pełną piramidą mipmap; opcje --filter, -d, --colorconvert (OCIO ACES 2.0), --resize, --checknan i --fixnan, --envlatl, --monochrome-detect, --constant-color-detect, --opaque-detect, --wrap.\nKiedy używać: tekstury dla Arnolda, RenderMana, Cycles z OSL i Mitsuby; duże tekstury EXR z mipmapami; konwersja tekstur kolorowych do ACEScg; HDRI jako mapa otoczenia lat-long; kontrola NaN przed renderem.\nKiedy nie używać: konwersja, podgląd, statystyki — oiiotool; tekstury dla przeglądarek i glTF (KTX2, WebP) — gltf-transform; zdjęcia na stronę — vips.\nWejście i wyjście: PNG, JPEG, TIFF, EXR, HDR i inne formaty OpenImageIO; .tx albo .exr z mipmapami.\nWywołanie (przykład): maketx --threads 4 --filter lanczos3 tekstura.png -o tekstura.tx\nTest działania: `maketx --help 2>&1 | grep -q OpenImageIO` — wynik weryfikacji 2026-10-10: działa (2.5.19.1); 4 przepisy skilla przechodzą: 1000x600 z 10 poziomami mipmap i kaflami 64x64, ACEScg half EXR, --resize do 1024x1024, --checknan kod 1, --fixnan, stały kolor jako jeden kafel, LatLong Environment.\nPułapki:\n- -d dziedziczy typ wejścia — dla tekstur 8-bit podaj -d uint8, do ACEScg -d half.\n- Mapy normalnych i chropowatości bez --colorconvert.\n- Domyślnie wszystkie rdzenie — --threads 4.\n- --checknan przerywa z kodem 1 i nie zapisuje pliku.\n- Tryb -u pomijał pliki niestabilnie — porównuj czasy plików w skrypcie.\nPowiązane programy: oiiotool, blender, python-mitsuba, gltf-transform, vips, magick.\nPełna instrukcja: skill maketx — /danaco-nexus/danaco-programs/catalog/skills/maketx/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mozjpeg-cjpeg",
+      "id": "danaco-id-0978",
+      "path": "/danaco-nexus/danaco-programs/bin/mozjpeg-cjpeg",
+      "category": "images",
+      "purpose": "Koder JPEG mozjpeg 4.1.1 (trellis, lepsza kwantyzacja): 5–15% mniejsze JPEG przy tej samej jakości; mozjpeg-jpegtran — optymalizacja bez straty.",
+      "when_to_use": [
+        "zdjęcia na stronę w JPEG",
+        "grafiki do mediów społecznościowych",
+        "bezstratna optymalizacja JPEG"
+      ],
+      "invocation": "mozjpeg-cjpeg -quality 82 -optimize -progressive -outfile out.jpg in.png",
+      "probe": "mozjpeg-cjpeg -version 2>&1 | grep -q mozjpeg",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mozjpeg-cjpeg",
+      "when_not_to_use": "Gdy można AVIF lub WebP — avifenc, cwebp.",
+      "version": "4.1.1",
+      "short_description": "Koduje nowe pliki JPEG koderem mozjpeg z trellisem, tablicą kwantyzacji Robidoux i zapisem progresywnym: przy tej samej jakości percepcyjnej pliki są o kilka do kilkunastu procent mniejsze niż z magick, wejście PNG, PPM, BMP, Targa i stdin. Wybierz go, gdy z PNG, renderu lub zrzutu ma powstać JPEG na stronę, do sklepu albo CMS. Istniejący JPEG odchudzaj bez straty mozjpeg-jpegtran lub jpegoptim, a gdy format może być inny, użyj cwebp, avifenc albo cjxl.",
+      "detailed_description": "Do czego: cjpeg z mozjpeg 4.1.1 (polecenie mozjpeg-cjpeg) koduje obraz bezstratny do JPEG z optymalizacjami mozjpeg: trellis quantization, tabela kwantyzacji Robidoux, zapis progresywny i optymalizacja Huffmana domyślnie; wejście PNG, PPM/PGM, BMP, Targa, także stdin; wybór próbkowania chrominancji (-sample), jakości (-quality) i profilu ICC.\nKiedy używać: nowy JPEG na stronę, do sklepu, CMS albo mediów społecznościowych z PNG po obróbce, renderu lub zrzutu; zlecenie „zapisz jako JPG” albo „eksport JPEG” z naciskiem na mały plik.\nKiedy nie używać: istniejący JPEG — mozjpeg-jpegtran (bez straty) albo jpegoptim -m (świadoma strata); katalog wielu formatów — caesiumclt; format dowolny — cwebp, avifenc, cjxl; koder jpegli z lepszą jakością przy wysokich ustawieniach — cjpegli.\nWywołanie (przykład): magick zdjecie.png -resize 1600x ppm:- | mozjpeg-cjpeg -quality 82 -outfile zdjecie.jpg\nTest działania: `mozjpeg-cjpeg -quality 82 -outfile wynik.jpg zdjecie.png` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (przy -quality 82: 31 467 B i ssimulacra2 84,16 wobec 35 031 B i 84,14 z magick, czyli −10%).\nPułapki:\n- Koduj z pliku bezstratnego; JPEG na wejściu jest dekodowany i kompresowany ponownie, każda generacja traci jakość.\n- Skale -quality koderów się różnią — porównuj przy równej wartości ssimulacra2, nie przy równej liczbie.\n- Skaluj przed kodowaniem; potok ppm:- z magick unika pliku pośredniego.\n- Profil ICC z PNG przechodzi, EXIF nie — dopisz go exiftool -tagsFromFile.\n- Bez -outfile i bez przekierowania wypisze dane binarne na terminal.\nPowiązane programy: mozjpeg-jpegtran, jpegoptim, cjpegli, caesiumclt, magick, vips, ssimulacra2, exiftool.\nPełna instrukcja: skill mozjpeg-cjpeg — /danaco-nexus/danaco-programs/catalog/skills/mozjpeg-cjpeg/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mozjpeg-jpegtran",
+      "id": "danaco-id-0979",
+      "path": "/danaco-nexus/danaco-programs/bin/mozjpeg-jpegtran",
+      "category": "images",
+      "purpose": "jpegtran z mozjpeg 4.1.1: bezstratne przepakowanie istniejącego JPEG (optymalizacja Huffmana, zapis progresywny, usunięcie metadanych) oraz obrót, odbicie i kadrowanie bez ponownej kompresji pikseli; wynik -outfile.",
+      "when_to_use": [
+        "obróć zdjęcie JPEG bez utraty jakości",
+        "bezstratna kompresja jpeg i usunięcie metadanych",
+        "wykadruj JPEG bez ponownej kompresji"
+      ],
+      "invocation": "mozjpeg-jpegtran -copy none -optimize -progressive -outfile opt.jpg wej.jpg",
+      "probe": "mozjpeg-jpegtran -version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mozjpeg-jpegtran",
+      "short_description": "Przekształca istniejące pliki JPEG bez ponownej kompresji, więc piksele zostają nietknięte: przepakowanie z lepszym kodowaniem Huffmana i zapisem progresywnym, usuwanie metadanych, obrót, odbicie, transpozycja, kadr, skala szarości i wklejanie fragmentu. Wybierz go, gdy zdjęcie z aparatu lub telefonu trzeba obrócić, przyciąć albo odchudzić bez utraty jakości i utrwalić orientację EXIF. Zmniejszanie ze stratą robią jpegoptim i caesiumclt, nowy JPEG z PNG koduje mozjpeg-cjpeg.",
+      "detailed_description": "Do czego: jpegtran z mozjpeg 4.1.1 (polecenie mozjpeg-jpegtran) wykonuje bezstratne operacje na współczynnikach DCT pliku JPEG: przepakowanie (-optimize, -progressive), kopiowanie metadanych (-copy none, icc, all), obroty i odbicia (-rotate, -flip, -transpose, -transverse), kadr (-crop), skala szarości (-grayscale), wklejanie (-drop), z kontrolą -perfect i -trim.\nKiedy używać: obrót lub kadr zdjęcia bez utraty jakości; utrwalenie orientacji EXIF przed usunięciem metadanych; odchudzenie JPEG z aparatu albo starego eksportu (zysk 5–15%); zamiana na JPEG progresywny.\nKiedy nie używać: zmniejszenie ze stratą — jpegoptim -m, caesiumclt; nowy JPEG z PNG lub renderu — mozjpeg-cjpeg; kadr co do piksela albo skalowanie — magick lub vips z ponownym kodowaniem; edycja znaczników EXIF — exiftool.\nWywołanie (przykład): mozjpeg-jpegtran -copy icc -rotate 90 -perfect -outfile wynik.jpg zdjecie.jpg\nTest działania: `mozjpeg-jpegtran -copy icc -optimize -outfile po.jpg przed.jpg` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (przepakowanie daje magick compare AE = 0, czterokrotny obrót o 90° wraca do AE = 0).\nPułapki:\n- -copy none usuwa też profil ICC — zdjęcie Adobe RGB zblaknie; na stronę używaj -copy icc.\n- Wymiary niebędące wielokrotnością bloku MCU (16 px przy 4:2:0) dają przy obrocie zły pasek krawędzi — -perfect albo -trim.\n- Po -rotate z -copy all tag Orientation zostaje i przeglądarka obróci zdjęcie drugi raz — ustaw go na 1.\n- Kadr wyrównuje się do bloków: -crop 300x200+101+57 dał 305×209.\n- Pliki już zoptymalizowane (Unsplash, Lightroom) zyskują około 0,5%.\nPowiązane programy: mozjpeg-cjpeg, jpegoptim, caesiumclt, exiftool, magick.\nPełna instrukcja: skill mozjpeg-jpegtran — /danaco-nexus/danaco-programs/catalog/skills/mozjpeg-jpegtran/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "ocena-estetyki",
+      "id": "danaco-id-0980",
+      "path": "/danaco-nexus/danaco-programs/bin/ocena-estetyki",
+      "category": "images",
+      "purpose": "Ocena estetyki obrazów ok. 1–10 bez wzorca: Aesthetic Predictor V2.5 na SigLIP (domyślny) albo LAION na CLIP ViT-L/14, oba naraz (--model oba); wagi z dysku, CPU, pliki i katalogi jednym wywołaniem, tabela albo JSON.",
+      "when_to_use": [
+        "wybór najlepszego z wariantów grafiki",
+        "odsiew słabych generacji z AI",
+        "ranking zdjęć i miniatur"
+      ],
+      "invocation": "ocena-estetyki --model v25 --json --watki 4 warianty/ > oceny.json",
+      "probe": "ocena-estetyki --help 2>&1 | grep -q -- '--model'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ocena-estetyki",
+      "version": "v2.5 2024.12.18.1",
+      "dependencies": [
+        "modele/ocena/siglip-so400m-patch14-384",
+        "modele/ocena/clip-vit-l-14"
+      ],
+      "short_description": "Ocenia estetykę obrazów w skali od 1 do 10 bez wzorca modelami Aesthetic Predictor V2.5 i LAION, na procesorze, z wagami z dysku, dla plików i całych katalogów jednym wywołaniem, z wynikiem w tabeli albo JSON. Wybierz go do rankingu wariantów i odsiewu słabych generacji z AI przed pokazaniem klientowi. Różnicę względem wzorca po kompresji zmierzą ssimulacra2 i butteraugli, a zgodność obrazu z opisem, metryki pyiqa i mapę uwagi widza policzy python-ocena.",
+      "detailed_description": "Do czego: ocena-estetyki (własne środowisko Pythona, /danaco-nexus/danaco-programs/images/estetyka) przewiduje atrakcyjność wizualną obrazu: model v25 (Aesthetic Predictor V2.5 na SigLIP so400m, domyślny), laion (LAION aesthetic na CLIP ViT-L/14) albo oba; --json do skryptów, --paczka i --watki do pamięci i CPU; pliki nieobrazowe w katalogu pomija.\nKiedy używać: ranking wariantów tej samej grafiki lub zdjęcia; odsiew słabych generacji z sd-cpp lub comfyui; kontrola miniatur; druga opinia przy wyborze zdjęcia do publikacji.\nKiedy nie używać: jakość po kompresji względem wzorca — ssimulacra2, butteraugli; zgodność z opisem, NIQE, MUSIQ, mapa uwagi — python-ocena; zgodność z briefem i marką — przegląd człowieka.\nWywołanie (przykład): ocena-estetyki --model v25 --json --watki 4 warianty/ > oceny.json\nTest działania: `ocena-estetyki --help 2>&1 | grep -q -- '--model'` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (zdjęcie 5,82 wobec ok. 3 po rozmyciu i szumie, najlepszy wariant z JSON, brak pliku kod 1, plik .txt w katalogu pominięty).\nPułapki:\n- Oceny są względne — porównuj warianty tej samej klasy materiału.\n- Proste grafiki i logo dostają niskie noty z natury modelu.\n- Modele v25 i laion potrafią wskazać różnych zwycięzców — wtedy decyduje człowiek.\n- Ładowanie sieci dominuje czas: cały katalog jednym wywołaniem; --model oba ok. 4 razy dłużej.\n- Wysoka nota nie oznacza zgodności z briefem ani poprawności technicznej.\nPowiązane programy: python-ocena, ssimulacra2, butteraugli, sd-cpp, comfyui.\nPełna instrukcja: skill ocena-estetyki — /danaco-nexus/danaco-programs/catalog/skills/ocena-estetyki/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "oiiotool",
+      "id": "danaco-id-0981",
+      "path": "/danaco-nexus/danaco-programs/bin/oiiotool",
+      "category": "images",
+      "purpose": "OpenImageIO 2.5 oiiotool — przetwarzanie obrazów z wiersza poleceń, zwłaszcza HDR/EXR: konwersje formatów i głębi bitowej, skalowanie, kadrowanie, złożenia, kolor przez OCIO, informacje o pliku (--info).",
+      "when_to_use": [
+        "konwersja EXR lub HDR do PNG/JPEG",
+        "zmiana głębi bitowej albo przestrzeni barw obrazu",
+        "szybkie informacje o pliku obrazu"
+      ],
+      "invocation": "oiiotool render.exr --colorconvert linear sRGB -d uint8 -o render.png",
+      "probe": "oiiotool --version 2>&1 | grep -q '^2'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "oiiotool",
+      "short_description": "Przetwarza obrazy HDR i zwykłe w łańcuchu operacji: statystyki pikseli z wykrywaniem NaN i Inf, konwersje formatów i głębi (EXR, HDR, DPX, TIFF float, PNG), przestrzenie barw i widoki ACES 2.0 z mapowaniem tonów, skalowanie z filtrami, kanały i warstwy EXR, kompozycja, napisy, arkusze podglądów, sekwencje i porównania z progami. Pierwszy wybór do renderów EXR z Blendera i Mitsuby. Tekstury z mipmapami robi maketx, zdjęcia na stronę vips, pliki RAW darktable-cli.",
+      "detailed_description": "Do czego: oiiotool z OpenImageIO 2.5.19.1 (/usr/bin/oiiotool) i OpenColorIO 2.5.1 wykonuje operacje na stosie obrazów od lewej do prawej: --printstats, --colorconvert, --iscolorspace z --ociodisplay (widoki ACES 2.0 z wbudowanej ocio://default albo konfiguracji studyjnej z zasoby/grafika/ocio), --resize, --ch, --over, --text, --mosaic, --frames, --diff.\nKiedy używać: render EXR do PNG lub JPEG dla klienta bez przepaleń; kontrola renderu (NaN, Inf, zakres); konwersja tekstur do ACEScg; arkusz wersji z podpisami; regresja wizualna renderów; sekwencje klatek; klatki z wideo; kompresja EXR.\nKiedy nie używać: tekstury .tx z mipmapami — maketx; zdjęcia na stronę, WebP, AVIF — vips; pliki RAW — darktable-cli, rawtherapee-cli; profile ICC do druku — transicc; grafika z ramkami i cieniami — magick.\nWejście i wyjście: EXR, HDR, DPX, Cineon, TIFF, PNG, JPEG, PSD, wideo i inne; zapis jak wyżej bez PSD i wideo.\nWywołanie (przykład): oiiotool render.exr --iscolorspace lin_rec709 --ociodisplay \"sRGB - Display\" \"ACES 2.0 - SDR 100 nits (Rec.709)\" -d uint8 -o podglad.png\nTest działania: `oiiotool --version 2>&1 | grep -q '^2'` — wynik weryfikacji 2026-10-10: działa (2.5.19.1); 4 przepisy skilla przechodzą: statystyki EXR, prosta konwersja zrobiła 201 600 białych pikseli, widok ACES 2.0 zero, skalowanie, alfa i napis z polskimi znakami, porównanie PASS i FAILURE.\nPułapki:\n- --colorconvert nie mapuje tonów i obcina światła — dla człowieka --ociodisplay.\n- -d uint8 przed -o; --fail i --warn przed --diff, inaczej nie działają.\n- --over wymaga alfy w obu obrazach.\n- Krój w --text podaj ścieżką do pliku .ttf.\n- Mapy normalnych i chropowatości bez konwersji kolorów.\nPowiązane programy: maketx, vips, magick, blender, python-mitsuba, ffmpeg, f3d, transicc.\nPełna instrukcja: skill oiiotool — /danaco-nexus/danaco-programs/catalog/skills/oiiotool/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "optipng",
+      "id": "danaco-id-1269",
+      "path": "/danaco-nexus/danaco-programs/bin/optipng",
+      "category": "images",
+      "purpose": "optipng 7.9.1: bezstratna optymalizacja PNG - dobór filtrów i kompresji DEFLATE, redukcja RGB do palety, głębi bitowej i alfa, naprawa uszkodzonych plików (-fix), zapis na sucho (-simulate), odczyt BMP, GIF, PNM i TIFF.",
+      "when_to_use": [
+        "odchudź PNG bez zmiany ani jednego piksela",
+        "zrzuty ekranu, ikony i grafiki UI do repozytorium lub na stronę",
+        "napraw uszkodzony albo ucięty plik PNG",
+        "sprawdź na sucho, ile PNG da się zmniejszyć"
+      ],
+      "invocation": "optipng -o2 -out wynik.png zrzut.png",
+      "probe": "optipng -v >/dev/null 2>&1",
+      "write_probe": "printf 'P1\\n2 2\\n0 1\\n1 0\\n' > t.pbm && optipng -quiet -out t.png t.pbm && test -s t.png",
+      "install_write": {
+        "zapisuje": false
+      },
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "optipng",
+      "when_not_to_use": "Stratnie i kilka razy mniejszy PNG - pngquant; duży wsad w wielu wątkach - oxipng; zdjęcia - mozjpeg-cjpeg, cwebp, avifenc.",
+      "short_description": "Bezstratnie zmniejsza pliki PNG: dobiera filtry i kompresję DEFLATE, zamienia RGB z niewielką liczbą barw na paletę, usuwa zbędną alfa i nadmiar bitów, naprawia uszkodzone strumienie i odczytuje BMP, GIF, PNM oraz TIFF. Pierwszy wybór, gdy grafika płaska, zrzut ekranu lub ikona ma zostać piksel w piksel, a ważyć mniej. Domyślnie nadpisuje wejście. Stratną paletę robi pngquant, wielowątkowy odpowiednik to oxipng, a zdjęcia zapisuj w JPEG, WebP lub AVIF.",
+      "detailed_description": "Do czego: optipng 7.9.1 (pakiet systemowy, /usr/bin/optipng) przepakowuje PNG bez straty: próbuje filtrów wierszy i ustawień DEFLATE (-o0 do -o7, domyślnie -o2), redukuje RGB do palety, głębię bitową i alfa (wyłączane przez -nx, -nc, -np, -nb), naprawia odzyskiwalne błędy (-fix), pokazuje wynik bez zapisu (-simulate), zapisuje do pliku (-out) lub katalogu (-dir), czyta BMP, GIF, PNM i TIFF.\nKiedy używać: grafika płaska, zrzut ekranu, ikona, logo lub interfejs ma zostać piksel w piksel, a ważyć mniej; ucięty lub uszkodzony PNG; ocena potencjału zysku przed zapisem.\nKiedy nie używać: PNG może stracić kolory - pngquant, potem optipng; duży wsad w wielu wątkach - oxipng; zdjęcia - mozjpeg-cjpeg, cwebp, avifenc; zmiana wymiarów lub koloru - magick.\nWejście i wyjście: plik PNG albo BMP, GIF, PNM, TIFF; wyjście PNG w tym samym pliku (nadpisanie), w pliku -out lub w katalogu -dir.\nWywołanie (przykład): optipng -o2 -out wynik.png zrzut.png\nTest działania: `optipng -v` - wynik weryfikacji 2026-10-10: działa (7.9.1); 7 przepisów skilla przechodzi (grafika RGB z 54 kolorami 6071 -> 2665 B, bez redukcji 4501 B, -o7 bez zysku nad -o2, kod 1 dla ściętego pliku i naprawa -fix, wsad do katalogu).\nPułapki:\n- Domyślnie nadpisuje plik wejściowy bez kopii; użyj -out lub -dir.\n- -out przyjmuje jedno wejście; dla wielu plików -dir (katalog musi istnieć).\n- -fix daje poprawny, ale okrojony obraz (ucięty plik 5000 B dał 353 B z jednym kolorem) - obejrzyj wynik.\n- Wyższe poziomy niż -o2 rzadko coś dają, a wydłużają pracę kilkukrotnie; zmierz z -simulate.\n- Komunikat is already optimized i kod 0 oznaczają brak zysku, nie błąd; błąd pliku daje kod 1.\nPowiązane programy: oxipng, pngquant, magick, cwebp, avifenc, mozjpeg-cjpeg, ssimulacra2.\nPełna instrukcja: skill optipng — /danaco-nexus/danaco-programs/catalog/skills/optipng/SKILL.md",
+      "standard": 2,
+      "version": "7.9.1"
+    },
+    {
+      "command": "oxipng",
+      "id": "danaco-id-0982",
+      "path": "/danaco-nexus/danaco-programs/bin/oxipng",
+      "category": "images",
+      "purpose": "oxipng 10.2.1 (Rust): wielowątkowa bezstratna optymalizacja PNG i APNG — lepsza kompresja DEFLATE albo Zopfli (-z), redukcja palety i głębi, usuwanie metadanych (--strip safe), poziomy -o 0–6 i max, katalogi rekurencyjnie (-r).",
+      "when_to_use": [
+        "zmniejsz png bez straty jakości przed wdrożeniem",
+        "optymalizacja wszystkich PNG w katalogu strony",
+        "zrzuty ekranu i ikony PNG do dokumentacji"
+      ],
+      "invocation": "oxipng -o 4 --strip safe -a -r public/img/",
+      "probe": "oxipng --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "oxipng",
+      "when_not_to_use": "Stratne zmniejszenie przez paletę - pngquant; ostatnie procenty kosztem czasu - zopflipng.",
+      "required_for": [
+        "web"
+      ],
+      "short_description": "Bezstratnie zmniejsza pliki PNG i APNG: wielowątkowo przeszukuje filtry i ustawienia kompresji (DEFLATE albo Zopfli), redukuje paletę bez zmiany pikseli i usuwa zbędne metadane, także w całych katalogach. Pierwszy wybór jako ostatni krok przed wdrożeniem grafiki płaskiej: logo, ikon, zrzutów, diagramów. Nie zmienia kolorów — stratną redukcję palety robi pngquant (przed nim), a zdjęcia lepiej zapisać jako WebP, AVIF albo JPEG XL. Domyślnie nadpisuje plik.",
+      "detailed_description": "Do czego: bezstratna optymalizacja PNG i APNG (oxipng 10.2.1, Rust, wielowątkowy): wiele kombinacji filtrów predykcji i kompresora DEFLATE albo Zopfli (-z), redukcja palety i głębi bitowej bez zmiany pikseli, usuwanie metadanych (-s = --strip safe), wsad katalogów (-r), naprawa błędnych sum CRC (--fix).\nKiedy używać: PNG z grafiką płaską przed wdrożeniem na stronę, w aplikacji albo dokumentacji; ostatni krok łańcucha po magick, vips, resvg, Blenderze albo zrzucie ekranu; favicon i logo z -o max -z; naprawa PNG z uszkodzoną sumą CRC.\nKiedy nie używać: stratna redukcja palety — pngquant (potem oxipng); zdjęcia — cwebp, avifenc, cjxl, bo na szumie zysk PNG to ułamek procenta; skalowanie i konwersja — magick, vips, sharp.\nWejście i wyjście: PNG, APNG albo katalog; domyślnie zapis w miejscu, obok przez --out, --dir albo --stdout.\nWywołanie (przykład): oxipng -o 4 -s --out logo-min.png logo.png\nTest działania: `oxipng -q -o 4 -s --out wynik.png plaski.png` — wynik weryfikacji 2026-10-10: działa; grafika 800×600 -o 2: 26,6% w 0,17 s, -o max -s: 36,7% w 0,33 s, magick compare AE = 0 (bezstratnie); paczka 6/6 przepisów.\nPułapki:\n- Bez --out albo --dir nadpisuje oryginał; program nie robi kopii.\n- --strip all usuwa profil ICC i klatki APNG; w druku i animacjach używaj -s.\n- -r z --dir spłaszcza katalogi: pliki o tych samych nazwach z podkatalogów nadpiszą się.\n- -z (Zopfli) jest o rząd wielkości wolniejszy; tylko małe, często serwowane pliki.\n- Wyższy poziom nie zawsze daje mniejszy plik — porównaj -o 4 i -o max.\nPowiązane programy: pngquant, cwebp, avifenc, cjxl, magick, vips.\nPełna instrukcja: skill oxipng — /danaco-nexus/danaco-programs/catalog/skills/oxipng/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "pngquant",
+      "id": "danaco-id-0983",
+      "path": "/danaco-nexus/danaco-programs/bin/pngquant",
+      "category": "images",
+      "purpose": "pngquant 4.0.3: stratna kompresja PNG przez redukcję do palety do 256 kolorów z przezroczystością i ditheringiem — dużo mniejsze pliki niż bezstratna optymalizacja; --quality min-max, --skip-if-larger; bez obsługi profili ICC.",
+      "when_to_use": [
+        "zmniejsz png z przezroczystością na stronę",
+        "ikony i grafiki PNG do palety 256 kolorów",
+        "kompresja zrzutów ekranu z kontrolą jakości"
+      ],
+      "invocation": "pngquant --quality=65-85 --skip-if-larger --output logo-min.png logo.png",
+      "probe": "pngquant --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "pngquant",
+      "when_not_to_use": "Zdjęcia z gradientami - WebP albo AVIF (cwebp, avifenc); bez żadnej straty - oxipng.",
+      "short_description": "Stratnie zmniejsza pliki PNG przez redukcję do palety najwyżej 256 kolorów z pełną przezroczystością i ditheringiem: pliki kilkukrotnie mniejsze bez widocznej różnicy na grafice płaskiej, kontrola minimalnej jakości, ochrona przed powiększeniem pliku i wsady. Wybierz go do zrzutów ekranu, grafik UI, ikon i logo z przezroczystością, które mają zostać PNG. Łańcuch kończ bezstratnym oxipng; gdy strata jest niedopuszczalna, użyj samego oxipng, a zdjęcia zapisuj jako JPEG, WebP lub AVIF.",
+      "detailed_description": "Do czego: pngquant 4.0.3 (libimagequant 4.4.1) kwantyzuje PNG do palety najwyżej 256 kolorów z pełnym kanałem alfa i ditheringiem Floyda-Steinberga; --quality min-max dobiera liczbę kolorów sama (kod 99 przy niespełnionym minimum), --skip-if-larger chroni przed powiększeniem (kod 98), --ext i --force do wsadów, stdin/stdout do potoków, --nofs, --speed, --strip.\nKiedy używać: PNG ma zostać PNG-iem, a może stracić niewidoczne kolory: zrzuty ekranu, grafiki UI, ikony, ilustracje i logo z przezroczystością na stronę albo do aplikacji; „PNG za ciężki”.\nKiedy nie używać: strata niedopuszczalna — sam oxipng; zdjęcia — mozjpeg-cjpeg, cwebp, avifenc, cjxl; plik już z paletą (drugi raz tylko pogorszy); katalog mieszanych formatów — caesiumclt.\nWywołanie (przykład): pngquant --quality=80-95 --skip-if-larger --output logo-min.png logo.png && oxipng -o 4 logo-min.png\nTest działania: `pngquant --quality=80-95 --output wynik.png ui.png` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla przechodzi (grafika UI 800×500: 34 576 → 6150 B, z oxipng 5742 B, ssimulacra2 92,1).\nPułapki:\n- Kolejność: skalowanie, potem pngquant, na końcu oxipng; skalowanie po kwantyzacji przywraca tysiące kolorów.\n- Jakość mierz ssimulacra2 (uwzględnia alfę); SSIM z ffmpeg na RGBA daje fałszywe wyniki.\n- Podawaj --quality zamiast liczby kolorów — mało kolorów z ditheringiem potrafi dać większy plik.\n- Kody 98 i 99 to nie awaria, tylko pominięcie pliku; obsłuż je w skrypcie.\n- Na grafice płaskiej --nofs daje czyste krawędzie; na gradientach bez ditheringu pojawiają się pasy.\n- Kolorów nie przelicza: obraz Adobe RGB zamień na sRGB przed --strip.\nPowiązane programy: oxipng, caesiumclt, magick, vips, ssimulacra2, cwebp.\nPełna instrukcja: skill pngquant — /danaco-nexus/danaco-programs/catalog/skills/pngquant/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "powieksz-spandrel",
+      "id": "danaco-id-1279",
+      "path": "/danaco-nexus/danaco-programs/bin/powieksz-spandrel",
+      "category": "images",
+      "purpose": "Powiększanie obrazu 4× sieciami HAT, SwinIR, Real-ESRGAN i DAT2 (spandrel, CPU, kafelki): domyślnie Real HAT GAN, ostrzejszy od Real-ESRGAN na obrazach zdegradowanych JPEG.",
+      "when_to_use": [
+        "powiększ miniaturę lub klatkę z wideo 4 razy",
+        "Real-ESRGAN wychodzi rozmyty, potrzebny ostrzejszy model",
+        "seria obrazów z wyborem szybkości albo ostrości"
+      ],
+      "invocation": "powieksz-spandrel -i maly.png -o duzy.png --model hat-real-gan",
+      "probe": "powieksz-spandrel -h >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "powieksz-spandrel",
+      "when_not_to_use": "Zwykła zmiana rozmiaru — magick; wycięcie tła — rembg; usunięcie obiektu — iopaint; powiększenie z opisem — comfyui.",
+      "short_description": "Powiększa obraz 4 razy sieciami HAT, SwinIR, Real-ESRGAN i DAT2 przez spandrel na CPU, kafelkami z zakładką, więc pamięć nie rośnie z rozmiarem. Domyślny Real HAT GAN dał na obrazie zdegradowanym JPEG ostrzejsze krawędzie oraz wyższe PSNR i SSIM niż Real-ESRGAN, w 22 s na 4 wątkach dla 512 × 320; Real-ESRGAN jest 6 razy szybszy do serii, DAT2 psuje wejście z JPEG blokami. Zwykłą zmianę rozmiaru robi magick, tło wycina rembg, powiększenie sterowane opisem comfyui.",
+      "detailed_description": "Do czego: polecenie /danaco-nexus/danaco-programs/bin/powieksz-spandrel ładuje model biblioteką spandrel 0.4.2 (python ComfyUI, torch CPU) i powiększa obraz 4 razy, kafelek 128 px z zakładką 16 px. Wagi w modele/obraz/powiekszanie (HAT, SwinIR, DAT2) i modele/esrgan (Real-ESRGAN).\nKiedy używać: miniatura, klatka z wideo lub obraz z sieci ma trafić na stronę albo do druku większy; Real-ESRGAN wychodzi rozmyty lub malarski; wsad obrazów z wyborem szybkości (realesrgan-x4plus) albo ostrości (hat-real-gan).\nKiedy nie używać: zwykła zmiana rozmiaru — magick; wycięcie tła — rembg; usunięcie obiektu — iopaint; powiększenie z dokładaniem treści sterowane opisem — comfyui (img2img).\nWejście i wyjście: PNG, JPEG, WebP → PNG, 4×; --model hat-real-gan (domyślny), swinir-realsr-gan, realesrgan-x4plus, dat2-nomos2; --kafel, --zakladka, --watki.\nWywołanie (przykład): powieksz-spandrel -i maly.png -o duzy.png --model hat-real-gan\nTest działania: `powieksz-spandrel -h | head -1` — wynik weryfikacji 2026-10-10: działa; obraz 128×80 po JPEG do 512×320 na 4 wątkach: Real-ESRGAN 3,7 s (PSNR 21,6, SSIM 0,641), HAT 22,5 s (22,2 dB, 0,660), SwinIR 12,1 s (21,4, 0,626), DAT2 15,3 s (21,7, 0,572, bloki); bicubic 22,9 dB i 0,654.\nPułapki:\n- DAT2 (4xNomos2) na obrazie z artefaktami JPEG daje bloki: dla czystych wejść; do zdjęć z kompresją HAT lub SwinIR.\n- PSNR nagradza rozmycie (bicubic ma wyższy niż Real-ESRGAN): oceniaj okiem i SSIM, porównaj w 100%.\n- HAT jest ok. 6 razy wolniejszy od Real-ESRGAN: do serii --model realesrgan-x4plus.\n- Pomiar dotyczy jednego obrazu: przy ważnym zleceniu sprawdź 2–3 próbki.\n- Kanał alfa jest pomijany: wytnij go osobno.\nPowiązane programy: realesrgan, magick, rembg, comfyui, iopaint.\nPełna instrukcja: skill powieksz-spandrel — /danaco-nexus/danaco-programs/catalog/skills/powieksz-spandrel/SKILL.md",
+      "standard": 2,
+      "version": "spandrel 0.4.2"
+    },
+    {
+      "command": "pymatting",
+      "id": "danaco-id-0984",
+      "path": "/danaco-nexus/danaco-programs/bin/pymatting",
+      "category": "images",
+      "purpose": "PyMatting 1.1.16 (środowisko rembg): alpha matting z trimapy (tło, obiekt, strefa niepewna) metodami closed-form, KNN, LKM i shared matting — dokładne krawędzie włosów i futra; wynik PNG z przezroczystością.",
+      "when_to_use": [
+        "usuń tło z trimapą przy włosach lub futrze",
+        "popraw krawędź maski z rembg przez trimapę",
+        "wycinek obiektu z przezroczystością z własnej trimapy"
+      ],
+      "invocation": "pymatting zdjecie.png trimapa.png wycinek.png --method cf",
+      "probe": "pymatting --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "pymatting",
+      "when_not_to_use": "Automatyczne usuwanie tła bez trimapy - rembg albo transparent-background.",
+      "short_description": "Wycina obiekt z dokładnymi, półprzezroczystymi krawędziami włosów, futra i rozmycia ruchu metodą alpha matting z trimapy, czyli obrazu z pewnym obiektem, pewnym tłem i pasem niepewnym. Ma metody closed-form, KNN, LKM i shared matting oraz oczyszcza kolor krawędzi ze starego tła; wynik to PNG z przezroczystością. Poprawia maski z rembg i sam3 na trudnych, miękkich krawędziach. Automatyczne usuwanie tła bez trimapy robi rembg albo transparent-background.",
+      "detailed_description": "Do czego: pymatting to skrypt cutout pakietu PyMatting 1.1.16 ze środowiska rembg (/danaco-nexus/danaco-programs/images/rembg/srodowisko/bin/pymatting); z obrazu i trimapy liczy kanał alfa (--method cf, sm, knn, lkm) i kolor pierwszego planu, zapisuje PNG RGBA; --scale, --radius, --epsilon.\nKiedy używać: maska z rembg albo sam3 ma poszarpane krawędzie na włosach i futrze; masz własną trimapę; potrzebne miękkie krawędzie bez obwódki starego tła.\nKiedy nie używać: usuwanie tła bez trimapy — rembg (także -a), transparent-background; maska obiektu wskazanego punktem — sam3; własna logika w Pythonie — python-rembg.\nWejście i wyjście: obraz i trimapa w skali szarości tych samych wymiarów; PNG z alfą.\nWywołanie (przykład): pymatting zdjecie.png trimapa.png wycinek.png --method cf\nTest działania: `pymatting --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (1.1.16); 3 przepisy skilla przechodzą: maska u2netp, trimapa skryptem paczki (3 poziomy), wycinek RGBA 320x480 w 2 s, porównanie cf, sm i lkm, błąd trimapy bez tła, --scale 0.5 zmniejsza wynik.\nPułapki:\n- Trimapa musi mieć biel, czerń i szarość — inaczej Trimap did not contain background values.\n- Wymiary obrazu i trimapy muszą być równe (cannot reshape array).\n- --scale 0.5 zmniejsza również wynik.\n- cf na dużym zdjęciu z szerokim pasem zużywa dużo RAM — węższy pas albo --method sm.\n- Program jest zależnością środowiska rembg i może zniknąć przy jego przebudowie.\nPowiązane programy: rembg, python-rembg, transparent-background, sam3, magick.\nPełna instrukcja: skill pymatting — /danaco-nexus/danaco-programs/catalog/skills/pymatting/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-ocena",
+      "id": "danaco-id-0985",
+      "path": "/danaco-nexus/danaco-programs/bin/python-ocena",
+      "category": "images",
+      "purpose": "Python 3.12 do oceny grafiki na CPU: pyiqa (metryki jakości), ImageReward, HPSv2.1, LAION aesthetic (CLIP), daltonlens (symulacja daltonizmu), colour-science; mapa uwagi widza (saliency) UNISAL przez run.py — obrazy w KATALOG/images, mapy w KATALOG/saliency.",
+      "when_to_use": [
+        "wybór najlepszego wariantu obrazu z generatora i odsiew wad technicznych",
+        "ocena zrzutu strony lub ekranu: kontrast, kolory, hierarchia, przepełnienie na 390 px",
+        "test znaku w 16 i 32 px, odróżnialność palety po symulacji daltonizmu, ΔE koloru marki",
+        "mapa uwagi widza, miejsce na nagłówek w obrazie i regresja wizualna zrzutów"
+      ],
+      "invocation": "python-ocena /danaco-nexus/danaco-programs/images/unisal/program/run.py predictions_from_folder --folder_path baner --is_video False",
+      "probe": "python-ocena -c 'import pyiqa, ImageReward, hpsv2, clip, fire' >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/images/unisal/program/training_runs/pretrained_unisal/weights_best.pth",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-ocena",
+      "when_not_to_use": "Szybka ocena estetyki katalogu obrazów bez kodu - ocena-estetyki; porównanie z wzorcem po kompresji - ssimulacra2, butteraugli, dssim.",
+      "short_description": "Uruchamia Pythona 3.12 z narzędziami do maszynowej oceny wyniku wizualnego na procesorze: jakość zdjęć i obrazów (NIQE, MUSIQ, CLIP-IQA), zgodność z opisem (ImageReward, HPSv2, CLIP), reguły dla zrzutów stron, test znaku w 16 px, daltonizm, ΔE koloru marki, mapa uwagi UNISAL i regresja wizualna. Paczka uczy pętli wariant, pomiar, poprawka ze zmierzonymi progami. Wybierz go, by doprowadzić wynik do progu zamiast zgadywać. Ranking estetyki daje ocena-estetyki, jakość po kompresji ssimulacra2.",
+      "detailed_description": "Do czego: python-ocena (Python 3.12, /danaco-nexus/danaco-programs/images/ocena/srodowisko) zawiera pyiqa 0.1.16, ImageReward, HPSv2.1, CLIP, daltonlens, colour-science, scikit-image, scipy i torch CPU; wagi w /danaco-nexus/danaco-programs/models/ocena, mapa uwagi UNISAL przez run.py. Paczka-trening uczy pętli: wygeneruj warianty, zmierz, popraw jedną wadę, wybierz, z progami zmierzonymi na 60 zdjęciach z 360 pogorszeniami, stronach Nexusa i kontrprzykładach, znanych paletach i znakach.\nKiedy używać: ranking i odsiew serii z sd-cpp lub comfyui; zgodność obrazu z zamówionym opisem; ocena zrzutu strony i ekranu aplikacji (kontrast, kolory akcentu, przyciski, hierarchia pisma, przepełnienie); test znaku w 16 i 32 px; odróżnialność palety po symulacji daltonizmu; ΔE2000 koloru marki; miejsce na napis w banerze; regresja wizualna zrzutów po zmianie CSS.\nKiedy nie używać: ranking estetyki katalogu jednym poleceniem — ocena-estetyki; jakość po kompresji względem wzorca — ssimulacra2, butteraugli; generowanie — sd-cpp, comfyui; edycja — gimp, magick.\nWywołanie (przykład): python-ocena $SKILL_DIR/scripts/ocena-ekranu.py zrzut-1280.png zrzut-390.png; zrzuty robi node $SKILL_DIR/scripts/zrzut-ramki.mjs ADRES WYNIK.png --szer 1280.\nTest działania: `python-ocena -c 'import pyiqa, ImageReward, hpsv2, clip, fire'` i wagi UNISAL — wynik weryfikacji 2026-10-10: działa; przepisy skilla przechodzą (werdykt zdjęcia ostre i rozmyte, zgodność z opisem, strona słaba i z koncepcją, paleta Okabe-Ito, znak w 16 px, regresja, kolor marki, kalibracja progu).\nPułapki:\n- Zawsze device='cpu'; opisy dla CLIP, ImageReward i HPS po angielsku, krótkie (ImageReward czyta 35 tokenów).\n- Jawne ścieżki wag i HF_HUB_OFFLINE=1; HPSv2 wymaga RGB; pyiqa pisze komunikaty na stdout.\n- Progi dla zdjęć do 640 px nie dotyczą obrazów z generatora (ranking w serii); miary zależą od rozmiaru.\n- Modele estetyki nie znają stron ani znaków; mapa uwagi tylko względnie między wariantami tej samej strony.\n- ImageReward, HPS i LAION naraz to ok. 12 GB RAM; UNISAL czyta tylko KATALOG/images (skrypty paczki budują go same).\nPowiązane programy: ocena-estetyki, ssimulacra2, butteraugli, sd-cpp, comfyui, tailwindcss, inkscape, magick.\nPełna instrukcja: skill python-ocena — /danaco-nexus/danaco-programs/catalog/skills/python-ocena/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-rembg",
+      "id": "danaco-id-0986",
+      "path": "/danaco-nexus/danaco-programs/bin/python-rembg",
+      "category": "images",
+      "purpose": "Python 3.13 środowiska rembg: rembg 2.0.84 (remove, new_session) z modelami ONNX z dysku (U2NET_HOME: u2net, isnet-general-use, birefnet i inne), onnxruntime 1.30 na CPU, PyMatting, scikit-image, Gradio 6.",
+      "when_to_use": [
+        "usuń tło w skrypcie Pythona (rembg.remove)",
+        "wsadowe usuwanie tła z własną logiką i maskami",
+        "demo usuwania tła w Gradio"
+      ],
+      "invocation": "python-rembg -c \"from rembg import remove, new_session; s=new_session('isnet-general-use'); open('bez-tla.png','wb').write(remove(open('produkt.jpg','rb').read(), session=s))\"",
+      "probe": "python-rembg -c 'import rembg, onnxruntime, pymatting' >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-rembg",
+      "short_description": "Uruchamia Pythona 3.13 środowiska rembg do usuwania tła we własnych skryptach: funkcje remove i new_session z modelami ONNX z dysku, onnxruntime na CPU, PyMatting, scikit-image, Pillow i Gradio. Służy do pętli po wielu plikach z jedną sesją modelu, masek, alpha mattingu z parametrami i usług z demo. Uwaga: remove bez sesji wczytuje bria-rmbg za każdym razem. Pliki i katalogi bez własnej logiki obsługuje rembg z wiersza poleceń, ręczne trimapy pymatting.",
+      "detailed_description": "Do czego: python-rembg uruchamia /danaco-nexus/danaco-programs/images/rembg/srodowisko/bin/python (Python 3.13.15) z rembg 2.0.84, onnxruntime 1.30.0, pymatting 1.1.16, scikit-image 0.26.0, Pillow 12.3.0 i gradio 6.15.1; modele z U2NET_HOME=/danaco-nexus/danaco-programs/models/rembg.\nKiedy używać: usuwanie tła jako część skryptu albo usługi; pętla po plikach z jedną sesją modelu; maski, kolor tła i alpha matting z parametrami; łączenie z Pillow; demo w Gradio.\nKiedy nie używać: jednorazowy plik lub katalog — rembg; poprawa krawędzi z trimapą — pymatting; włosy i szkło — transparent-background; modele PyTorch — python-twarze.\nWejście i wyjście: skrypt Pythona; obrazy PIL albo bajty, wyniki zapisywane przez skrypt.\nWywołanie (przykład): python-rembg -c \"from rembg import remove, new_session; s=new_session('isnet-general-use'); open('bez-tla.png','wb').write(remove(open('produkt.jpg','rb').read(), session=s))\"\nTest działania: `python-rembg -c 'import rembg, onnxruntime, pymatting' >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą: sesja u2netp i 3 obrazy RGBA 256x384, maska L, wsad katalogu skryptem paczki na białym tle, wersje rembg 2.0.84 i onnxruntime 1.30.0.\nPułapki:\n- remove() bez session= wczytuje bria-rmbg (około 9 GB RAM) przy każdym obrazie — twórz sesję jawnie i raz.\n- Uruchamiaj przez python-rembg, nie przez dowiązanie do python — inaczej pakiety są niewidoczne.\n- Model spoza dysku kończy się PermissionError.\n- Ogranicz wątki (OMP_NUM_THREADS=4) i dodaj nice na wspólnym serwerze.\nPowiązane programy: rembg, pymatting, transparent-background, python-twarze, magick, vips.\nPełna instrukcja: skill python-rembg — /danaco-nexus/danaco-programs/catalog/skills/python-rembg/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-twarze",
+      "id": "danaco-id-0987",
+      "path": "/danaco-nexus/danaco-programs/bin/python-twarze",
+      "category": "images",
+      "purpose": "Python 3.13 środowiska twarzy (ten sam co danaco-faces): GFPGAN, facexlib (wykrywanie, wyrównanie, parsowanie twarzy), basicsr, Real-ESRGAN w Pythonie, Segment Anything i MobileSAM; torch 2.14 na CPU, wagi twarzy w /danaco-nexus/danaco-programs/models/twarze.",
+      "when_to_use": [
+        "popraw rozmytą twarz na zdjęciu skryptem (GFPGAN)",
+        "wykryj i wytnij twarze ze zdjęcia (facexlib)",
+        "własny skrypt Pythona z modelami twarzy na CPU"
+      ],
+      "invocation": "python-twarze -c \"from gfpgan import GFPGANer; import cv2; r=GFPGANer(model_path='/danaco-nexus/danaco-programs/models/twarze/GFPGANv1.4.pth', upscale=2); _,_,w=r.enhance(cv2.imread('twarz.jpg'), paste_back=True); cv2.imwrite('twarz-popr.jpg', w)\"",
+      "probe": "python-twarze -c 'import gfpgan, facexlib, segment_anything' >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-twarze",
+      "short_description": "Uruchamia Pythona 3.13 ze środowiskiem twarzy na CPU: GFPGAN 1.4 poprawia rozmyte twarze, facexlib wykrywa twarze RetinaFace z punktami charakterystycznymi, a do tego torch 2.14, OpenCV 5 bez GUI i Real-ESRGAN. Paczka ma skrypty wykrywania z wycinkami i anonimizacją oraz poprawy z błędem przy braku twarzy. Wagi podawaj ścieżką z katalogu modeli twarzy, bo nazwa bez ścieżki wywołuje pobieranie do katalogu tylko do odczytu. Całe zdjęcie bez twarzy powiększa realesrgan, tło usuwa rembg.",
+      "detailed_description": "Do czego: Python 3.13 środowiska twarzy na CPU: GFPGAN 1.4 (poprawa rozmytych twarzy), facexlib (wykrywanie RetinaFace, wyrównanie, parsowanie), basicsr, Real-ESRGAN, Segment Anything i MobileSAM, torch 2.14 i OpenCV 5; wagi w /danaco-nexus/danaco-programs/models/twarze.\nKiedy używać: poprawa rozmytej twarzy na starym lub małym zdjęciu; wykrycie i wycięcie twarzy; rozmycie twarzy przed publikacją; liczenie osób na zdjęciu; własny skrypt Pythona z modelami twarzy na CPU.\nKiedy nie używać: Gotowa poprawa twarzy z wiersza poleceń — danaco-faces; samo powiększenie zdjęcia — realesrgan; usunięcie tła — rembg; zdjęcia dowodowe i dokumenty (GFPGAN dorysowuje rysy).\nWywołanie (przykład): OMP_NUM_THREADS=4 python-twarze scripts/popraw-twarze.py rozmyte.png poprawione.png\nTest działania: `python-twarze scripts/wykryj-twarze.py astronauta.png --wycinki twarz` — wynik weryfikacji 2026-10-10: w zdjęciu astronauty wykryto 1 twarz (pewność 1,00), rozmycie sigma 25 obniżyło szczegół z 50 do 16, a poprawa twarzy 128 px powiększonej do 512 podniosła wariancję laplasjanu z 43 do 894; zdjęcie bez twarzy kończy skrypt kodem 1.\nPułapki:\n- Wagi podawaj ścieżką z /danaco-nexus/danaco-programs/models/twarze (model_rootpath); nazwa modelu bez ścieżki uruchamia pobieranie do katalogu tylko do odczytu i kończy się PermissionError.\n- OpenCV 5 nie ma CascadeClassifier ani okien (cv2.imshow) — używaj RetinaFace i cv2.imwrite; OMP_NUM_THREADS=4 na wspólnym serwerze, a model ładuj raz na wiele zdjęć.\n- GFPGANer.enhance zwraca pustą listę twarzy bez błędu, gdy żadnej nie wykryje — skrypt paczki to sprawdza; GFPGAN dorysowuje rysy, więc nie stosuj go do dowodów i dokumentów.\n- Przy skryptach z numbą (cache=True) używaj danaco-faces, które kieruje cache numby do $TMPDIR; ostrzeżenia torchvision o weights są niegroźne.\n- Detektor może pominąć twarz z profilu lub zasłoniętą — anonimizację materiałów z danymi osobowymi zawsze ogląda człowiek.\nPowiązane programy: danaco-faces, realesrgan, python-rembg, koloryzuj.\nPełna instrukcja: skill python-twarze — /danaco-nexus/danaco-programs/catalog/skills/python-twarze/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "rawtherapee",
+      "id": "danaco-id-0988",
+      "path": "/danaco-nexus/danaco-programs/bin/rawtherapee",
+      "category": "images",
+      "purpose": "RawTherapee 5.13 w oknie (AppImage, polski interfejs): interaktywne wywoływanie RAW z histogramem i ręczne przygotowanie profilu .pp3; na serwerze tylko na wirtualnym ekranie xvfb-run, pracę widać przez zrzuty. Wsadowo bez okna działa rawtherapee-cli.",
+      "when_to_use": [
+        "podgląd zdjęcia RAW w edytorze i zrzut okna",
+        "ręczne strojenie profilu .pp3 na wirtualnym ekranie",
+        "wersja RawTherapee do zgłoszenia błędu"
+      ],
+      "invocation": "XDG_CONFIG_HOME=$PWD/konf XDG_CACHE_HOME=$PWD/cache xvfb-run -a rawtherapee zdjecie.dng",
+      "probe": "xvfb-run -a rawtherapee -v 2>&1 | grep -q 'RawTherapee, version 5.13'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "rawtherapee",
+      "when_not_to_use": "Wywoływanie serii RAW bez okna - rawtherapee-cli.",
+      "short_description": "Otwiera RawTherapee w oknie na wirtualnym ekranie: edytor zdjęcia RAW z histogramem, nawigatorem i panelami korekt oraz przeglądarkę katalogu, a pracę potwierdza zrzut ekranu. Wybierz go, gdy trzeba obejrzeć RAW w edytorze, pokazać klientowi zrzut okna albo ręcznie dopracować profil .pp3. Serię zdjęć bez okna z tym profilem wywoła rawtherapee-cli, style i edycję z XMP darktable-cli, a skalowanie i konwersję gotowych plików JPEG szybciej zrobi vips albo sharp.",
+      "detailed_description": "Do czego: rawtherapee (AppImage /danaco-nexus/danaco-programs/graphics/rawtherapee/program/app/AppRun, wersja 5.13) uruchamia okno GTK z polskim interfejsem: Edytor z plikiem podanym w poleceniu, Przeglądarka dla katalogu, Kolejka; zapisuje profile .pp3 do użycia w rawtherapee-cli. Wymaga ekranu: xvfb-run -a albo DISPLAY=:99.\nKiedy używać: podgląd RAW i zrzut okna dla klienta; ręczne strojenie ekspozycji, balansu i krzywej z zapisem profilu .pp3; wersja programu do zgłoszenia błędu.\nKiedy nie używać: seria RAW bez okna, TIFF 16 bit, kontrola jasności — rawtherapee-cli; style, edycja z XMP, oceny — darktable-cli, darktable-mcp; skalowanie gotowych JPEG — vips, sharp.\nWywołanie (przykład): XDG_CONFIG_HOME=$PWD/konf XDG_CACHE_HOME=$PWD/cache xvfb-run -a rawtherapee zdjecie.dng\nTest działania: `xvfb-run -a rawtherapee -v 2>&1 | grep -q 'RawTherapee, version 5.13'` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (wersja 5.13, okno „RawTherapee 5.13” z otwartym DNG i zrzut 1280x800, konfiguracja w katalogu zadania, bez ekranu kod 1).\nPułapki:\n- Bez ekranu: cannot open display, kod 1 — tylko xvfb-run albo :99.\n- Bez zrzutów praca w oknie jest ślepa; okno gotowe po 15–20 s.\n- Konfiguracja w XDG_CONFIG_HOME zadania — ~ jest zamknięty do zapisu.\n- Proces okna kończ kill własnego PID albo timeout.\n- Ostrzeżenie Locale not supported jest nieszkodliwe.\nPowiązane programy: rawtherapee-cli, darktable, darktable-cli, darktable-mcp, exiftool, vips.\nPełna instrukcja: skill rawtherapee — /danaco-nexus/danaco-programs/catalog/skills/rawtherapee/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "rawtherapee-cli",
+      "id": "danaco-id-0989",
+      "path": "/danaco-nexus/danaco-programs/bin/rawtherapee-cli",
+      "category": "images",
+      "purpose": "rawtherapee-cli 5.13: wsadowe wywoływanie RAW (NEF, CR2, CR3, ARW, RAF, DNG) i korekta JPEG, TIFF bez okna według tekstowych profili .pp3 — krzywa jak JPEG z aparatu, ekspozycja, balans bieli, odszumianie według ISO, obiektyw, rozmiar, ICC; JPEG, TIFF 16 bit, PNG.",
+      "when_to_use": [
+        "wywołaj serię zdjęć RAW z jednym profilem pp3",
+        "RAW do TIFF 16 bit w AdobeRGB do druku",
+        "RAW na stronę z dłuższym bokiem w pikselach",
+        "zdjęcia z aparatu wyglądają płasko albo ciemno"
+      ],
+      "invocation": "rawtherapee-cli -o wynik -p \"/danaco-nexus/danaco-programs/graphics/rawtherapee/program/app/usr/bin/profiles/Auto-Matched Curve - ISO Low.pp3\" -j90 -Y -c sesja",
+      "probe": "rawtherapee-cli -v 2>&1 | grep -q 'RawTherapee, version 5.13'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "rawtherapee-cli",
+      "short_description": "Wywołuje wsadowo zdjęcia RAW z aparatów i koryguje JPEG oraz TIFF bez okna według tekstowych profili .pp3: krzywa dopasowana do JPEG z aparatu, ekspozycja, balans bieli, odszumianie według ISO, korekcja obiektywu, rozmiar i profil ICC, z wynikiem JPEG, TIFF 16 bit albo PNG. Wybierz go do serii RAW z jednym wyglądem na stronę lub do druku. Style i edycję z XMP prowadzi darktable-cli, okno i podgląd rawtherapee, a skalowanie gotowych JPEG vips albo sharp.",
+      "detailed_description": "Do czego: rawtherapee-cli 5.13 (/danaco-nexus/danaco-programs/graphics/rawtherapee/program/app/usr/bin/rawtherapee-cli) wywołuje pliki i katalogi według profilu .pp3 (profile z wydania w …/usr/bin/profiles, własne profile częściowe nakładane kolejnymi -p, profil obok pliku -s/-S); -O zapisuje pełny profil obok wyniku jako ślad.\nKiedy używać: seria RAW z jednym wyglądem; *Auto-Matched Curve* w wariancie ISO zamiast płaskiego profilu neutralnego; RAW do JPEG na stronę ([Resize] LongEdge); TIFF 16 bit RTv4_Medium (AdobeRGB) do druku; korekta ekspozycji i balansu profilem częściowym.\nKiedy nie używać: style i edycja z XMP — darktable-cli; podgląd w oknie — rawtherapee; fuzja ekspozycji — enfuse; skalowanie gotowych JPEG — vips, sharp; kompresja z pomiarem jakości — avifenc, cwebp.\nWywołanie (przykład): rawtherapee-cli -o wynik -p \"/danaco-nexus/danaco-programs/graphics/rawtherapee/program/app/usr/bin/profiles/Auto-Matched Curve - ISO Low.pp3\" -j90 -Y -c sesja\nTest działania: `rawtherapee-cli -v 2>&1 | grep -q 'RawTherapee, version 5.13'` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (DNG do JPEG 632x418 z profilem obok, -1 EV jasność 131 → 95, dłuższy bok 300, TIFF 16 bit RTv4_Medium jako .tif, pominięcie bez -Y, kody 253 i 254).\nPułapki:\n- Bez -Y istniejący plik jest pomijany z kodem 0.\n- Niezapisywalny katalog konfiguracji: kod 254 — XDG_CONFIG_HOME zadania.\n- -c musi być ostatnie; -o x.tiff zapisuje x.tif.\n- Bez -p wynik neutralny, ciemny i płaski.\n- EXIF z GPS przechodzi do wyniku.\nPowiązane programy: rawtherapee, darktable-cli, darktable-mcp, exiftool, vips, enfuse, avifenc.\nPełna instrukcja: skill rawtherapee-cli — /danaco-nexus/danaco-programs/catalog/skills/rawtherapee-cli/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "realesrgan",
+      "id": "danaco-id-0990",
+      "path": "/danaco-nexus/danaco-programs/bin/realesrgan",
+      "category": "images",
+      "purpose": "Real-ESRGAN ncnn (Vulkan programowy llvmpipe na CPU) przez nakładkę: powiększa zdjęcia, grafiki i klatki 2×, 3× lub 4× z dorysowaniem detalu; domyślnie realesrgan-x4plus do zdjęć, szybki realesr-animevideov3, realesrgan-x4plus-anime; pliki i katalogi, PNG, JPEG, WebP z przezroczystością.",
+      "when_to_use": [
+        "powiększ zdjęcie w za małej rozdzielczości",
+        "upscale grafiki albo klatki bez rozmycia",
+        "wsadowe powiększanie katalogu obrazów"
+      ],
+      "invocation": "LP_NUM_THREADS=4 nice -n 10 realesrgan -i male.jpg -o duze.png",
+      "probe": "magick -size 16x16 xc:gray ${TMPDIR:-/tmp}/re-p.png && realesrgan -i ${TMPDIR:-/tmp}/re-p.png -o ${TMPDIR:-/tmp}/re-p2.png -n realesr-animevideov3 -s 2 >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "realesrgan",
+      "when_not_to_use": "Twarze na starych zdjęciach - danaco-faces (GFPGAN); zwykłe skalowanie bez AI - vips albo magick.",
+      "short_description": "Powiększa zdjęcia, grafiki i klatki wideo dwu-, trzy- lub czterokrotnie siecią Real-ESRGAN na CPU, dorysowując ostre krawędzie zamiast rozmycia; nakładka domyślnie wybiera model do zdjęć i zwraca błąd przy brakującym modelu. Wybierz go do miniatury od klienta, którą trzeba wydrukować, i do powiększania całych katalogów. Twarze na starych zdjęciach naprawi python-twarze, zwykłe skalowanie bez AI zrobi vips, a dokumentów i tablic z tekstem nie powiększaj siecią, bo zmyśla znaki.",
+      "detailed_description": "Do czego: realesrgan (nakładka /danaco-nexus/danaco-programs/images/realesrgan/realesrgan.sh na Real-ESRGAN-ncnn-vulkan) powiększa obrazy modelami realesrgan-x4plus (domyślny w nakładce, zdjęcia), realesr-animevideov3 (szybki, grafiki i klatki, -s 2/3/4) i realesrgan-x4plus-anime; zachowuje kanał alfa; wejście plik albo katalog. Surowy program: alias realesrgan-ncnn-vulkan.\nKiedy używać: za mała fotografia do druku lub strony; grafika i klatki filmu bez rozmycia; katalog obrazów jednym wywołaniem (-i we -o wy).\nKiedy nie używać: twarze na starych zdjęciach — python-twarze; skalowanie do 1,5× i miniatury — vips, sharp; logo z wektora — render SVG w docelowym rozmiarze; dokumenty i materiał dowodowy — bez AI.\nWywołanie (przykład): LP_NUM_THREADS=4 nice -n 10 realesrgan -i male.jpg -o duze.png\nTest działania: `realesrgan -i re-p.png -o re-p2.png -n realesr-animevideov3 -s 2` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (animevideov3 128x96 → 256x192, x4plus 48x36 → 192x144 niepusty, katalog z przezroczystością srgba, nakładka zwraca kod 1 przy brakującym modelu, surowy program 0).\nPułapki:\n- Model anime na zdjęciu daje wygląd rysunku — zostaw domyślny x4plus.\n- x4plus liczy zawsze ×4; -s 2 trwa tyle samo — zmniejsz potem vips.\n- Przy obciążonym serwerze x4plus trwa minuty nawet na małym obrazie — wsad podawaj katalogiem.\n- Nie podawaj -g (brak karty: invalid gpu device); ogranicz LP_NUM_THREADS=4.\n- Tekst, numery i tablice sieć zamienia w błędne znaki.\nPowiązane programy: realesrgan-ncnn-vulkan, python-twarze, vips, sharp, magick, iopaint, koloryzuj.\nAliasy: realesrgan-ncnn-vulkan\nPełna instrukcja: skill realesrgan — /danaco-nexus/danaco-programs/catalog/skills/realesrgan/SKILL.md",
+      "aliases": [
+        "realesrgan-ncnn-vulkan"
+      ],
+      "standard": 2
+    },
+    {
+      "command": "rembg",
+      "id": "danaco-id-0991",
+      "path": "/danaco-nexus/danaco-programs/bin/rembg",
+      "category": "images",
+      "purpose": "rembg 2.0.84: usuwa tło ze zdjęć lokalnymi modelami ONNX na CPU (birefnet-general i -portrait, isnet-general-use, u2net, u2netp, silueta, u2net_human_seg, bria-rmbg); plik, katalog, strumień albo serwer HTTP. Nakładka bez -m używa bria-rmbg (najmniej błędów w porównaniu 09.10.2026).",
+      "when_to_use": [
+        "usuń tło ze zdjęcia produktu",
+        "produkt na przezroczystym tle do sklepu",
+        "wsadowo usuń tło z katalogu zdjęć",
+        "sama maska obiektu do dalszej obróbki (-om)"
+      ],
+      "invocation": "rembg i -m isnet-general-use produkt.jpg produkt-bez-tla.png",
+      "probe": "rembg --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "rembg",
+      "when_not_to_use": "Włosy, szkło, cienkie krawędzie - transparent-background; szybki podgląd - -m isnet-general-use (birefnet-general liczy około minuty i 9,6 GB RAM na obraz).",
+      "short_description": "Usuwa tło ze zdjęć lokalnymi modelami ONNX na CPU, bez usług zewnętrznych: domyślnie bria-rmbg (najmniej błędów w porównaniu), szybki isnet-general-use, portretowy birefnet-portrait i lekkie u2net. Obsługuje plik, cały katalog, strumień i serwer HTTP; zwraca przezroczystość, samą maskę albo kolor tła i dopracowuje krawędzie. Pierwszy wybór do zdjęć produktów i portretów. Skrypty obsługuje python-rembg, ręczną trimapę pymatting, włosy i szkło transparent-background.",
+      "detailed_description": "Do czego: rembg 2.0.84 (nakładka /danaco-nexus/danaco-programs/bin/rembg, środowisko obraz/rembg/srodowisko, onnxruntime 1.30) wycina obiekt pierwszego planu modelami z /danaco-nexus/danaco-programs/models/rembg/models; polecenia i (plik), p (katalog), b (strumień), s (serwer HTTP); opcje -m, -om, -bgc, -a, -vm, -ppm, -dc. Nakładka bez -m jawnie podstawia bria-rmbg (najmniej błędów w porównaniu 09.10.2026).\nKiedy używać: produkt na przezroczystym albo białym tle do sklepu; wycięcie osoby lub obiektu do kompozycji; maska do dalszej obróbki; wsadowe usuwanie tła z katalogu.\nKiedy nie używać: własna logika w skrypcie — python-rembg; ręczna trimapa — pymatting; włosy, szkło, cienkie elementy — transparent-background; obiekt wskazany punktem — sam3; osoba w filmie — rvm; jednolity green screen — magick.\nWejście i wyjście: JPEG, PNG, WebP; PNG z alfą albo maska w skali szarości.\nWywołanie (przykład): rembg i -m isnet-general-use produkt.jpg produkt-bez-tla.png\nTest działania: `rembg --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (2.0.84); 4 przepisy skilla przechodzą: isnet-general-use 320x480 RGBA w 8 s, maska Grayscale, białe tło, wsad katalogu u2netp; domyślny birefnet-general około 60 s i 9,6 GB RAM.\nPułapki:\n- Domyślny model jest wolny i pamięciożerny — do prób -m isnet-general-use.\n- Model domyślny zajmuje około 9,4 GB RAM i wczytuje się raz na wywołanie — wiele plików przetwarzaj jednym rembg p.\n- Model spoza dysku kończy się PermissionError (brak pobierania).\n- Naturalny cień znika razem z tłem — dodaj go w magick.\n- Ostrzeżenie onnxruntime o telemetrii na stderr jest nieszkodliwe.\nPowiązane programy: python-rembg, pymatting, transparent-background, sam3, rvm, iopaint, magick, realesrgan.\nPełna instrukcja: skill rembg — /danaco-nexus/danaco-programs/catalog/skills/rembg/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "rimage",
+      "id": "danaco-id-0992",
+      "path": "/danaco-nexus/danaco-programs/bin/rimage",
+      "category": "images",
+      "purpose": "rimage 0.14.0: wsadowa optymalizacja i skalowanie zdjęć koderami MozJPEG, AVIF, WebP, JPEG XL, OxiPNG jednym poleceniem.",
+      "when_to_use": [
+        "paczka zdjęć klienta na stronę",
+        "zdjęcia w AVIF/WebP z przeskalowaniem"
+      ],
+      "invocation": "rimage mozjpeg -q 80 --resize 1920w -d wynik/ zdjecia/*.jpg",
+      "probe": "rimage --version >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "rimage",
+      "version": "0.14.0",
+      "short_description": "Wsadowo optymalizuje i skaluje zdjęcia jednym poleceniem koderami MozJPEG, WebP, AVIF, JPEG XL i OxiPNG (rimage 0.14.0). Paczka ma skrypt wsadu do kilku szerokości i formatów z raportem rozmiarów oraz skrypt, który dobiera najniższą jakość spełniającą próg dssim; zawiera zmierzone zależności jakości od parametru. Bez -d koder o tym samym rozszerzeniu nadpisuje oryginał, więc używaj -d albo -b. Pełną kontrolę jednego kodera dają avifenc, cwebp i cjpegli.",
+      "detailed_description": "Do czego: rimage 0.14.0 optymalizuje i skaluje zdjęcia wsadowo koderami MozJPEG, WebP, AVIF, JPEG XL i OxiPNG: zmiana rozmiaru, kwantyzacja palety, usuwanie metadanych, katalog wynikowy, przyrostki nazw i kopia @backup oryginału.\nKiedy używać: paczka zdjęć klienta na stronę; zdjęcia w AVIF, WebP i JPEG w kilku szerokościach do picture; dobór jakości do progu dssim; ratowanie sytuacji po nadpisaniu oryginału.\nKiedy nie używać: Pełna kontrola jednego kodera — avifenc, cwebp, cjpegli; wsad do docelowego rozmiaru pliku — caesiumclt; grafika wektorowa — SVG; animacje — ffmpeg lub gifsicle.\nWywołanie (przykład): rimage mozjpeg -q 78 --resize 1600w -d wynik/ --no-progress zdjecia/*.jpg\nTest działania: `bash optymalizuj-zdjecia.sh wej wyj --szerokosci 400,800 --formaty webp,jpg` — wynik weryfikacji 2026-10-10: zdjęcie 1600 px dało foto-400 i foto-800 w WebP i JPEG (razem 75 KB); dobierz-jakosc.sh wskazał MozJPEG q 67 (dssim 0,0029) i AVIF q 73 dla progu 0,003; rimage mozjpeg bez -d nadpisał a.jpg (232 KB do 47 KB), a z -b zachował a@backup.jpg.\nPułapki:\n- Bez -d koder o tym samym rozszerzeniu co wejście zapisuje wynik w miejscu i nadpisuje oryginał; używaj -d katalog albo -b (kopia nazwa@backup.jpg), a przyrostek z minusem podaj jako --suffix=-800.\n- Podkomenda kodera (mozjpeg, webp, avif, jpeg_xl, oxipng) musi być pierwsza; -q ma inną skalę w każdym koderze (AVIF domyślnie 50, MozJPEG 75), więc porównuj formaty po dssim, nie po -q.\n- Lista plików działa tylko pod nazwą file.list; AVIF i WebP są statyczne (animacja staje się jedną klatką); jpeg_xl jest domyślnie bezstratny i prawie nie zmniejsza zdjęć.\n- AVIF jest wielokrotnie wolniejszy (1,2 s na zdjęcie 1200 px przy --speed 6): dla dużych wsadów --speed 8 i najwyżej -t 4 na wspólnym serwerze.\n- Ostrzeżenie failed to read EXIF metadata dla PNG jest nieszkodliwe (RUST_LOG=error je ucisza); MozJPEG domyślnie wybiera podpróbkowanie 4:2:0, co blednie nasyca logo — użyj --subsample 1.\nPowiązane programy: caesiumclt, vips, sharp, avifenc, cjxl, dssim.\nPełna instrukcja: skill rimage — /danaco-nexus/danaco-programs/catalog/skills/rimage/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "sharp",
+      "id": "danaco-id-0993",
+      "path": "/danaco-nexus/danaco-programs/bin/sharp",
+      "category": "images",
+      "purpose": "sharp-cli 6.1.0 (sharp 0.35.4, libvips): szybka konwersja i obróbka obrazów z wiersza poleceń — zmiana rozmiaru, kadrowanie, obrót, wyostrzanie, nakładanie (composite); JPEG, PNG, WebP, AVIF, HEIF, GIF, TIFF; wiele plików naraz albo stdin/stdout.",
+      "when_to_use": [
+        "zmniejsz zdjęcia do strony i zapisz jako WebP albo AVIF",
+        "hurtowe skalowanie obrazów z katalogu",
+        "przytnij albo obróć obraz w potoku powłoki"
+      ],
+      "invocation": "sharp -i 'zdjecia/*.jpg' -o 'web/{name}.webp' -f webp -q 78 rotate -- resize 1600 --withoutEnlargement",
+      "probe": "sharp --version | grep -q '^6\\.'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "sharp",
+      "short_description": "Szybko skaluje, kadruje i konwertuje obrazy silnikiem libvips z wiersza poleceń i w skryptach Node: WebP, AVIF, JPEG, PNG i animacje, obrót według EXIF, kadr najciekawszego obszaru, znak wodny, płótno, usuwanie metadanych z GPS, zestawy srcset i obrazy Open Graph. Wybierz go do obrazów na stronę i obróbki w kodzie Node. Tysiące miniatur bez Node i obrazy ponad 100 Mpx lepiej zrobi vips, najmniejszy AVIF avifenc, tekst i efekty magick, a edycję metadanych exiftool.",
+      "detailed_description": "Do czego: sharp-cli 6.1.0 (biblioteka sharp 0.35.4, libvips 8.18.6, Node 26) zmienia rozmiar (fit cover, contain, inside; position attention, entropy), obraca według EXIF, kadruje, rozszerza płótno, przycina marginesy, nakłada znak wodny, wyostrza i koryguje, zapisuje WebP, AVIF, JPEG (mozjpeg), PNG z paletą, TIFF, GIF; pliki, wzorce, katalogi i potok stdin/stdout.\nKiedy używać: zdjęcia na stronę w WebP lub AVIF; miniatury kwadratowe; usunięcie GPS przed publikacją; znak wodny w rogu; animowany GIF na WebP; srcset, LQIP i Open Graph w skryptach Node; normalizacja plików od użytkowników.\nKiedy nie używać: wsad bez Node, bardzo duże obrazy, kafelki — vips; najmniejszy AVIF z rozmiarem docelowym — avifenc; JPEG XL — cjxl; edycja metadanych — exiftool; tekst, efekty, warstwy — magick; tło i powiększanie AI — rembg, realesrgan.\nWywołanie (przykład): sharp -i 'zdjecia/*.jpg' -o 'web/{name}.webp' -f webp -q 78 rotate -- resize 1600 --withoutEnlargement\nTest działania: `sharp --version | grep -q '^6\\.'` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla przechodzi (Orientation=6: bez rotate 400x533, z rotate 400x300; GPS usunięty, z --withMetadata zachowany; kadr 200x200; trim 91x91; animacja zachowana; wsad 1/2 z listą błędów).\nPułapki:\n- Bez rotate przed resize zdjęcie z telefonu leży na boku.\n- --withMetadata publikuje GPS i autora.\n- Przy wielu wejściach -o musi być katalogiem albo szablonem {name}; glob w apostrofach.\n- Biblioteka w Node wymaga NODE_PATH=/danaco-nexus/danaco-programs/code/node/lib/node_modules/sharp-cli/node_modules.\n- Bez --animated zostaje pierwsza klatka; nakładka composite nie jest skalowana.\nPowiązane programy: vips, avifenc, cwebp, cjxl, magick, exiftool, oxipng, jpegoptim, ssimulacra2, rembg, realesrgan.\nPełna instrukcja: skill sharp — /danaco-nexus/danaco-programs/catalog/skills/sharp/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "ssimulacra2",
+      "id": "danaco-id-0994",
+      "path": "/danaco-nexus/danaco-programs/bin/ssimulacra2",
+      "category": "images",
+      "purpose": "SSIMULACRA 2: percepcyjna ocena jakości obrazu względem wzorca (100 = identyczny, >90 bardzo wysoka, <50 widoczne wady).",
+      "when_to_use": [
+        "dobór jakości eksportu",
+        "kontrola kompresji obrazu"
+      ],
+      "invocation": "ssimulacra2 wzor.png test.jpg",
+      "probe": "ssimulacra2 2>&1 | grep -qi usage",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ssimulacra2",
+      "version": "libjxl 0.12.0",
+      "short_description": "Mierzy percepcyjną jakość obrazu względem wzorca jedną liczbą w skali dopasowanej do ocen ludzi: 100 identyczny, 90 wizualnie bezstratny, 80 nie do odróżnienia obok siebie, 50 średni, wartości ujemne silne zniekształcenie; uwzględnia kanał alfa. Najprostsza kontrola jakości po kompresji, skalowaniu albo zmianie formatu i do doboru najniższej jakości eksportu. Najgorszy lokalny błąd i mapę różnic pokazuje butteraugli, estetykę obrazu bez wzorca ocena-estetyki.",
+      "detailed_description": "Do czego: SSIMULACRA 2 z libjxl 0.12.0 (/danaco-nexus/danaco-programs/graphics/libjxl/program/ssimulacra2) porównuje obraz testowany ze wzorcem w przestrzeni percepcyjnej XYB na wielu skalach i zwraca jedną liczbę: 100 bezstratnie, 90 wizualnie bezstratnie, 80 bardzo wysoka, 70 wysoka, 50 średnia, poniżej 0 silne zniekształcenie.\nKiedy używać: kontrola jakości w skrypcie publikacji; dobór najniższej jakości JPEG, WebP, AVIF albo JPEG XL do progu; porównanie koderów; kontrola PNG po pngquant (alfa jest uwzględniana).\nKiedy nie używać: miejsce i wielkość najgorszego lokalnego błędu — butteraugli; identyczność pikseli — magick compare -metric AE; estetyka bez wzorca — ocena-estetyki; jakość wideo — ffmpeg9 z libvmaf.\nWejście i wyjście: dwa obrazy o tych samych wymiarach (PNG, JPEG, PPM, GIF, JPEG XL); jedna liczba na stdout, błąd to kod 1.\nWywołanie (przykład): ssimulacra2 wzorzec.png wariant.jpg\nTest działania: `ssimulacra2 2>&1 | grep -qi usage` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (kontrola zerowa 100.00000000, krzywa mozjpeg rośnie z jakością, kontrola odrzuca Q50 przy progu 80).\nPułapki:\n- Kolejność: najpierw wzorzec, potem wariant; metryka nie jest symetryczna.\n- Inne wymiary dają Image size mismatch. — porównuj w skali wariantu.\n- Wzorzec zdekodowany z JPEG-a tej samej siatki zawyża wynik (magick Q85: 90,5 zamiast 82,1).\n- Jedna liczba uśrednia mały artefakt na tekście — dołóż butteraugli.\n- Program nie ma --version ani opcji.\nPowiązane programy: butteraugli, mozjpeg-cjpeg, cjpegli, cjxl, avifenc, cwebp, pngquant, magick, ocena-estetyki.\nPełna instrukcja: skill ssimulacra2 — /danaco-nexus/danaco-programs/catalog/skills/ssimulacra2/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "tifffile",
+      "id": "danaco-id-0995",
+      "path": "/danaco-nexus/danaco-programs/bin/tifffile",
+      "category": "images",
+      "purpose": "tifffile 2026.9.15 (środowisko dokumenty): wypisuje strukturę i tagi plików TIFF, BigTIFF i OME-TIFF (strony, serie, kompresja, DPI, metadane) bez okna; obrazów LZW i JPEG nie dekoduje (brak imagecodecs), podglądu brak (brak matplotlib).",
+      "when_to_use": [
+        "sprawdź tagi i strony pliku TIFF ze skanera",
+        "metadane skanu TIFF: DPI, kompresja, głębia",
+        "struktura wielostronicowego TIFF albo OME-TIFF"
+      ],
+      "invocation": "tifffile skan.tif",
+      "probe": "tifffile --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "tifffile",
+      "when_not_to_use": "Konwersja TIFF do innych formatów - magick albo vips; metadane EXIF i XMP - exiftool.",
+      "short_description": "Wypisuje strukturę i znaczniki plików TIFF, BigTIFF i OME-TIFF bez okna: strony, serie, kompresję, głębię bitową, rozdzielczość i opisy; w Pythonie czyta metadane skanu bez dekodowania pikseli. Paczka ma raport stron z progami jakości skanu (dpi, kompresja bezstratna) i kodem wyjścia. Piksele LZW, Deflate, JPEG i CCITT G4 nie są dekodowane (brak imagecodecs), a podgląd wymaga matplotlib. Konwersje robi magick lub vips, a EXIF i XMP exiftool. Pierwszy wybór do kontroli skanów.",
+      "detailed_description": "Do czego: tifffile 2026.9.15 (środowisko python-dokumenty) wypisuje strukturę i znaczniki plików TIFF, BigTIFF i OME-TIFF (strony, serie, kompresja, głębia, rozdzielczość, opisy) bez okna; w Pythonie czyta metadane bez dekodowania pikseli.\nKiedy używać: sprawdzenie tagów i stron pliku TIFF ze skanera; DPI, kompresja i głębia skanu; ocena jakości skanu do archiwum lub OCR; struktura wielostronicowego TIFF albo OME-TIFF.\nKiedy nie używać: Konwersja TIFF do innych formatów — magick albo vips; metadane EXIF i XMP — exiftool; piksele skompresowanych TIFF — Pillow lub magick.\nWywołanie (przykład): tifffile skan.tif 2>&1 | head -40\nTest działania: `scripts/metadane-tiff.py skan150.tif --min-dpi 300` — wynik weryfikacji 2026-10-10: plik 1 bit CCITTFAX4 150 dpi dał raport stron i NARUSZENIE przy progu 300 dpi (kod 1); tifffile na pliku LZW wypisał tagi i błąd requires the 'imagecodecs' package; na końcu wypisu pojawia się nieszkodliwy ImportError matplotlib, kod 0.\nPułapki:\n- Pliki skompresowane LZW, Deflate, JPEG lub CCITT G4 kończą się błędem requires the 'imagecodecs' package — znaczniki są czytelne, piksele nie; piksele czytaj Pillow z tego samego środowiska.\n- Na końcu wypisu stoi ImportError No module named 'matplotlib' (kod 0) — to brak podglądu, nie awaria; podgląd robi magick lub vips.\n- magick -density bez -units PixelsPerInch zapisuje ResolutionUnit NONE, więc dpi jest niejednoznaczne; wielostronicowy plik z magick bez -compress zajmuje kilka razy więcej.\n- Polecenie przyszło jako zależność środowiska python-dokumenty i może zniknąć przy jego przebudowie; interpreter z biblioteką: dokumenty/python-dokumenty/srodowisko/bin/python3.\n- Skany do archiwum: tekst 300 dpi i więcej, kompresja bezstratna (G4 dla 1 bitu), jednostka INCH; dokumenty z pieczątkami nie zostawiaj w 1 bicie.\nPowiązane programy: exiftool, vips, magick, oiiotool.\nPełna instrukcja: skill tifffile — /danaco-nexus/danaco-programs/catalog/skills/tifffile/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "transparent-background",
+      "id": "danaco-id-0996",
+      "path": "/danaco-nexus/danaco-programs/bin/transparent-background",
+      "category": "images",
+      "purpose": "transparent-background 1.3.4 (InSPyReNet, CPU): usuwa tło z bardzo dokładnymi krawędziami (włosy, szkło, prześwity) z obrazów, katalogów i filmów; wynik RGBA, maska, zielone, białe albo rozmyte tło. Tryb base ok. 2,5 min z wczytaniem modelu, fast ok. 20 s.",
+      "when_to_use": [
+        "usuń tło z portretu z włosami",
+        "usuń tło z packshotu z trudnymi krawędziami",
+        "zielone albo białe tło za obiektem w filmie",
+        "maska obiektu (--type map) do kompozycji"
+      ],
+      "invocation": "transparent-background --source zdjecie.jpg --dest wynik/ --type rgba --mode fast",
+      "probe": "transparent-background --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "transparent-background",
+      "when_not_to_use": "Szybkie proste wycięcie wielu zdjęć - rembg.",
+      "version": "1.3.4",
+      "short_description": "Wycina tło ze zdjęć, katalogów i filmów z miękką maską alfa (transparent-background 1.3.4, model InSPyReNet, CPU): włosy, futro i szkło wychodzą czysto, a wynik to RGBA, maska, tło białe, zielone, rozmyte lub w dowolnym kolorze. Paczka uczy wyboru trybu fast lub base, oceny maski liczbami (półprzezroczyste piksele, IoU) i kontroli na purpurze. Ma skrypty oceny, packshotu z API i wideo z dźwiękiem. Proste serie robi rembg, a domalowanie tła w miejscu usuniętego obiektu iopaint.",
+      "detailed_description": "Do czego: transparent-background 1.3.4 (InSPyReNet, CPU) usuwa tło z bardzo dokładnymi krawędziami z obrazów, katalogów i filmów; wynik RGBA, maska, tło białe, zielone, rozmyte lub w dowolnym kolorze; API Pythona (Remover) ładuje model raz na wiele zdjęć.\nKiedy używać: usuń tło z portretu z włosami; packshot na białym tle; usuń tło z całego katalogu zdjęć; zielone lub białe tło za obiektem w filmie; maska obiektu (-t map) do kompozycji; druga opinia, gdy rembg daje mgłę.\nKiedy nie używać: Szybkie proste wycięcie setek zdjęć — rembg (isnet-general-use); najostrzejsza maska pojedynczego zdjęcia — rembg birefnet-general; usunięcie obiektu z domalowaniem — iopaint; ręczna poprawa krawędzi — pymatting.\nWywołanie (przykład): nice -n 10 transparent-background -s zdjecia -d wynik -m base\nTest działania: `transparent-background -s kobieta.jpg -d wynik -m fast` — wynik weryfikacji 2026-10-10: zdjęcie 640 × 800 dało kobieta_rgba.png z 4 kanałami (3,0% pikseli półprzezroczystych w fast, 1,7% w base); dwa zdjęcia z wspólnym modelem w 21–39 s; -th 0.5 dało maskę z dwiema wartościami alfa, a wideo 160 × 200 przeszło w 14 s bez dźwięku.\nPułapki:\n- Wynik trafia do bieżącego katalogu bez -d; nazwy to NAZWA_TYP.rozszerzenie (kobieta_rgba.png), a typy map i white z JPEG-a wychodzą jako JPEG — dla maski podaj -f png (maska ma 3 kanały).\n- Model ładuje się raz na wywołanie: jedno wywołanie na katalog albo Remover w Pythonie; zawsze nice -n 10, OMP_NUM_THREADS=8 i jeden proces naraz.\n- -m base-nightly (brak pliku wag) i -j (--jit, Permission denied w katalogu wag) nie działają; -t rgba nie działa dla wideo, a wideo wychodzi bez dźwięku (scripts/wideo-z-dzwiekiem.sh).\n- Przy mgle (powyżej 5% półprzezroczystych pikseli) i jasnej obwódce użyj -m base i oceń wynik na purpurze lub zieleni, nie na bieli; IoU dwóch trybów poniżej 0,8 oznacza decyzję człowieka.\n- Konfigurację nakładka kieruje do pamięci konta; bez nakładki program próbuje pisać do ~ i kończy się Permission denied.\nPowiązane programy: rembg, pymatting, iopaint, python-rembg, rimage.\nPełna instrukcja: skill transparent-background — /danaco-nexus/danaco-programs/catalog/skills/transparent-background/SKILL.md",
+      "write_probe": "magick -size 128x128 gradient:red-blue o.png && transparent-background --source o.png --dest tb --type rgba --mode fast",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "vips",
+      "id": "danaco-id-0997",
+      "path": "/danaco-nexus/danaco-programs/bin/vips",
+      "category": "images",
+      "purpose": "libvips 8.18 (vips, vipsthumbnail, vipsheader): bardzo szybka obróbka dużych obrazów strumieniowo przy małym zużyciu RAM — miniatury, skalowanie, konwersja (JPEG, PNG, WebP, AVIF i HEIF, JPEG XL, TIFF, PDF przez poppler), kafelki DeepZoom (dzsave).",
+      "when_to_use": [
+        "miniatury z bardzo dużych zdjęć i skanów",
+        "konwersja do webp albo avif wielu zdjęć",
+        "kafelki DeepZoom do podglądu dużego skanu"
+      ],
+      "invocation": "vips thumbnail zdjecie.jpg 'zdjecie-web.webp[Q=80]' 1600",
+      "probe": "vips --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "vips",
+      "short_description": "Obrabia obrazy strumieniowo na kafelkach, więc duże skany i tysiące zdjęć przechodzą szybko przy małym zużyciu pamięci: miniatury z obrotem EXIF i inteligentnym kadrem, konwersja do WebP, AVIF i JPEG XL, usuwanie metadanych, strony PDF i SVG do rastra, CMYK z ICC, znak wodny, kafelki DeepZoom. Pierwszy wybór do wsadów i obrazów powyżej 50 Mpx. Pliki RAW wywołują darktable-cli i rawtherapee-cli, filtry artystyczne robią magick i gmic, powiększanie AI realesrgan.",
+      "detailed_description": "Do czego: libvips 8.18.0 (/usr/bin/vips, vipsthumbnail, vipsheader) przetwarza obraz potokiem operacji na kafelkach, bez wczytywania całości do RAM: miniatury, skalowanie, kadrowanie, konwersja JPEG, PNG, WebP, AVIF, JPEG XL, TIFF i GIF, odczyt PDF i SVG, przestrzenie barw z ICC, znak wodny, stykówki, kafelki DeepZoom i piramidalny TIFF.\nKiedy używać: miniatury i zestawy rozmiarów dla WWW; konwersja wielu zdjęć do webp albo avif; usunięcie EXIF przed publikacją; obrazy powyżej 50 Mpx; strona PDF do PNG; kafelki do podglądu dużego skanu.\nKiedy nie używać: pliki RAW z aparatu — darktable-cli, rawtherapee-cli; filtry artystyczne i złożony tekst — magick, gmic; powiększanie z odtwarzaniem detali — realesrgan; usuwanie tła — rembg; edycja pól EXIF — exiftool; obróbka w kodzie Node — sharp.\nWejście i wyjście: pliki obrazów albo strumień stdin i stdout; opcje formatu w nawiasach przy nazwie pliku.\nWywołanie (przykład): vips thumbnail zdjecie.jpg 'zdjecie-web.webp[Q=80]' 1600\nTest działania: `vips --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (vips-8.18.0); 7 przepisów skilla przechodzi, m.in. miniatura 169x300 w ramce 300x300, kadr attention 300x300, keep=none bez EXIF i ICC, PDF 150 dpi 1240x1754.\nPułapki:\n- Nawiasy opcji zawsze w apostrofach ('wynik.webp[Q=80]'), inaczej powłoka je rozwija.\n- vipsthumbnail -s 400 powiększa małe źródła — dodaj '>' (-s '400x400>').\n- vips copy i resize ignorują EXIF Orientation — vipsthumbnail albo vips autorot przed obróbką.\n- Bez [n=-1] animacja i PDF dają tylko pierwszą klatkę lub stronę.\n- vips avg w locale pl_PL wypisuje przecinek — LC_NUMERIC=C w skryptach.\n- Brak obsługi RAW (zbudowany bez libraw).\nPowiązane programy: sharp, magick, gmic, exiftool, darktable-cli, rawtherapee-cli, realesrgan, oxipng, imgproxy.\nPełna instrukcja: skill vips — /danaco-nexus/danaco-programs/catalog/skills/vips/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "zopflipng",
+      "id": "danaco-id-0998",
+      "path": "/danaco-nexus/danaco-programs/bin/zopflipng",
+      "category": "images",
+      "purpose": "Najmocniejsza bezstratna kompresja PNG (zopflipng) i gzip (zopfli) — wolna; na grafikach płaskich zwykle mniejsze pliki niż oxipng.",
+      "when_to_use": [
+        "ostatnie zmniejszenie PNG przed publikacją",
+        "logo i ikony PNG na stronę",
+        "prekompresja css js svg do .gz"
+      ],
+      "invocation": "zopflipng -m -y wejscie.png wyjscie.png",
+      "probe": "command -v zopflipng zopfli >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "zopflipng",
+      "when_not_to_use": "Duże wsady na czas — oxipng; zmiana palety — najpierw pngquant.",
+      "version": "1.0.3",
+      "aliases": [
+        "zopfli"
+      ],
+      "short_description": "Bezstratnie i bardzo wolno dociska pliki PNG algorytmem Zopfli (zopflipng 1.0.3), a polecenie zopfli tworzy najmniejsze pliki gzip do prekompresji CSS, JS, SVG i JSON. Pomiar na serwerze: oxipng -o max -z daje wynik równy zopflipng -m albo lepszy i jest szybszy, więc oxipng ma pierwszeństwo. Paczka ma skrypt porównujący kompresory i zapisujący najmniejszy wynik oraz skrypt prekompresji .gz. Używaj go jako drugiego kroku po oxipng i zawsze podawaj -y w skryptach.",
+      "detailed_description": "Do czego: zopflipng 1.0.3 dociska bezstratnie PNG algorytmem Zopfli (opcje -m, --iterations, --filters, --lossy_transparent, --keepchunks), a zopfli tworzy najmniejsze pliki gzip, zlib i deflate.\nKiedy używać: ostatnie zmniejszenie kluczowych plików PNG (favicon, logo w nagłówku); opcje --lossy_transparent i --keepchunks w jednym kroku; porównanie z oxipng przed publikacją; prekompresja css, js, svg i json do .gz.\nKiedy nie używać: Duże wsady na czas i pierwszy wybór dla PNG — oxipng -o max -z; zmiana palety — najpierw pngquant; zdjęcia — WebP, AVIF lub JPEG (rimage); animacje APNG — oxipng.\nWywołanie (przykład): zopflipng -y -m wejscie.png wyjscie.png\nTest działania: `bash porownaj-png.sh ikona.png ikona-min.png` — wynik weryfikacji 2026-10-10: na ikonie 512 px (21 554 B) oxipng -o max -z dał 12 883 B (7,5 s), zopflipng -m 13 127 B (9,4 s), a na gradiencie oxipng -z 19 225 B wobec 22 713 B zopflipng; zopfli zapisał JSON jako 407 B wobec 423 B z gzip -9.\nPułapki:\n- Bez -y zopflipng pyta o nadpisanie istniejącego pliku wyjściowego i w skrypcie nic nie zapisuje; z -y nadpisuje także wtedy, gdy nowy wynik jest większy (2996 B zastąpione 2997 B), więc dla każdej próby użyj nowej nazwy.\n- Jest jednowątkowy: -m i --iterations=500 wydłużają pracę wielokrotnie (4–28 s dla pliku poniżej 100 KB) — dla większych plików najpierw zopflipng -d wejscie.png nic.png (próba bez zapisu).\n- Na gradientach i obrazach o wielu filtrach przegrywa z oxipng (o 18% na teście), a na szumie i zdjęciach zysk to ułamek procenta — najpierw sprawdź liczbę kolorów i format.\n- Domyślnie usuwa metadane poza IHDR, PLTE, tRNS, IDAT i IEND; profil ICC zachowaj --keepchunks=iCCP, a --lossy_transparent kasuje kolor pod pikselami o alfa 0.\n- zopfli zapisuje plik.gz obok oryginału (nie usuwa źródła, -c na stdout); pliki .gz odtwarzaj po każdej zmianie źródła.\nPowiązane programy: oxipng, pngquant, rimage, zopfli.\nAliasy i polecenia pakietu (catalog/aliases.json): zopfli.\nPełna instrukcja: skill zopflipng — /danaco-nexus/danaco-programs/catalog/skills/zopflipng/SKILL.md",
+      "standard": 2
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 # sciezki wzgledne (font, skrypt, plik wyjsciowy) nie dzialaly. Ta nakladka ustawia to samo srodowisko
 # (hook GTK + PYTHONHOME/PYTHONPATH) i uruchamia program bez zmiany katalogu roboczego.
 # Zmiana 2026-10-01 (weryfikacja katalogu): wczesniej dowiazanie do app/AppRun.
-H=/danaco-nexus/danaco-programs/grafika/fontforge/program/app
+H=/danaco-nexus/danaco-programs/graphics/fontforge/program/app
 export APPDIR="$H"
 source "$H/apprun-hooks/linuxdeploy-plugin-gtk.sh"
 export PYTHONPATH="$H/usr/lib/python3.10" PYTHONHOME="$H/usr"

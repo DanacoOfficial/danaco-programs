@@ -1,4 +1,4 @@
 #!/bin/sh
 # datamodel-codegen (Python, srodowisko w kod/datamodel-code-generator/srodowisko).
 export PYTHONDONTWRITEBYTECODE=1
-exec /danaco-nexus/danaco-programs/kod/datamodel-code-generator/srodowisko/bin/datamodel-codegen "$@"
+exec /danaco-nexus/danaco-programs/code/datamodel-code-generator/srodowisko/bin/datamodel-codegen "$@"

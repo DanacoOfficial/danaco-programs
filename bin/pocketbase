@@ -1,3 +1,3 @@
 #!/bin/sh
 # Nakladka: pocketbase
-exec /danaco-nexus/danaco-programs/serwery/pocketbase/program/pocketbase "$@"
+exec /danaco-nexus/danaco-programs/servers/pocketbase/program/pocketbase "$@"

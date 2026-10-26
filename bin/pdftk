@@ -2,8 +2,8 @@
 # pdftk-java 3.3.3: PDF - łączenie, dzielenie, obracanie stron, formularze FDF, znaki wodne (JDK 21 z kod/java).
 # fill_form bez replacement_font rysował pola krojem bez polskich liter ("Gdask"): nakładka dopisuje na końcu
 # replacement_font z DejaVu Sans (osadzony, pełne polskie glify). Wyłączenie: PDFTK_BEZ_CZCIONKI=1 albo własny replacement_font.
-P=/danaco-nexus/danaco-programs/dokumenty/pdftk/program
-KROJ=/danaco-nexus/danaco-programs/zasoby/kroje/systemowe/truetype/dejavu/DejaVuSans.ttf
+P=/danaco-nexus/danaco-programs/documents/pdftk/program
+KROJ=/danaco-nexus/danaco-programs/assets/kroje/systemowe/truetype/dejavu/DejaVuSans.ttf
 dopisz=
 if [ -z "${PDFTK_BEZ_CZCIONKI:-}" ] && [ -r "$KROJ" ]; then
   for a in "$@"; do

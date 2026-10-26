@@ -1,3 +1,3 @@
 #!/bin/sh
-# odmiana: odmiana słów i fraz przez przypadki, liczebniki, wołacz (Morfeusz 2) (warsztat copywritera, /danaco-nexus/danaco-programs/tresci/warsztat-copy; skill: copy-slowo).
-exec /danaco-nexus/danaco-programs/tresci/warsztat-copy/srodowisko/bin/python /danaco-nexus/danaco-programs/tresci/warsztat-copy/program/odmiana_cli.py "$@"
+# odmiana: odmiana słów i fraz przez przypadki, liczebniki, wołacz (Morfeusz 2) (warsztat copywritera, /danaco-nexus/danaco-programs/content/warsztat-copy; skill: copy-slowo).
+exec /danaco-nexus/danaco-programs/content/warsztat-copy/srodowisko/bin/python /danaco-nexus/danaco-programs/content/warsztat-copy/program/odmiana_cli.py "$@"

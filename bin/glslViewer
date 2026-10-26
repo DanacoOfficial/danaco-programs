@@ -2,7 +2,7 @@
 # glslViewer bez okna: renderowanie programowe Mesa llvmpipe. Uzywa wspolnego ekranu (DISPLAY, domyslnie :99
 # z uslugi danaco-ekran), a gdy jest niedostepny - wlasnego Xvfb przez xvfb-run -a.
 # Bez terminala (agent, skrypt) dopisuje --noncurses, bo konsola ncurses nie wystartuje.
-PROG=/danaco-nexus/danaco-programs/grafika/glslviewer/program/glslViewer
+PROG=/danaco-nexus/danaco-programs/graphics/glslviewer/program/glslViewer
 export LIBGL_ALWAYS_SOFTWARE=1
 # Po wypisaniu pomocy albo wersji program czeka dalej na polecenia konsoli; limit czasu kończy go kodem 0,
 # żeby --help i --version działały w skryptach i przy kontroli opcji (2026-10-10).

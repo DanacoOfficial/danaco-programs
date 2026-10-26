@@ -9,4 +9,4 @@ if [ -z "$COOKIECUTTER_CONFIG" ]; then
     export COOKIECUTTER_CONFIG="$K/config.yaml"
   fi
 fi
-exec /danaco-nexus/danaco-programs/grafika/vsketch/srodowisko/bin/vsk "$@"
+exec /danaco-nexus/danaco-programs/graphics/vsketch/srodowisko/bin/vsk "$@"

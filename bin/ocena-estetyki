@@ -2,4 +2,4 @@
 # Ocena estetyki obrazow (Aesthetic Predictor V2.5 / LAION CLIP ViT-L/14), wagi z dysku.
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TRANSFORMERS_VERBOSITY=error HF_HUB_DISABLE_PROGRESS_BARS=1
 export PYTHONWARNINGS="${PYTHONWARNINGS:-ignore::FutureWarning}"
-exec /danaco-nexus/danaco-programs/obraz/estetyka/srodowisko/bin/python /danaco-nexus/danaco-programs/obraz/estetyka/program/ocena_estetyki.py "$@"
+exec /danaco-nexus/danaco-programs/images/estetyka/srodowisko/bin/python /danaco-nexus/danaco-programs/images/estetyka/program/ocena_estetyki.py "$@"

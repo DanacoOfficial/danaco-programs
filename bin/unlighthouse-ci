@@ -10,4 +10,4 @@ export CHROME_PATH PUPPETEER_EXECUTABLE_PATH
 HOME="$DANACO_KONTO/unlighthouse"
 [ -d "$HOME" ] || mkdir -p -m 700 "$HOME"
 export HOME
-exec /danaco-nexus/danaco-programs/kod/node/bin/unlighthouse-ci "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/unlighthouse-ci "$@"

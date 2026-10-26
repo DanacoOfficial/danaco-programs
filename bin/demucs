@@ -2,5 +2,5 @@
 # Nakladka Demucs (srodowisko whisperx): modele htdemucs* z dysku przez pamiec HF.
 # Bez HF_HUB_CACHE demucs pobiera wagi z dl.fbaipublicfiles.com do TORCH_HOME
 # (u kont bez prawa zapisu w TORCH_HOME konczy sie PermissionError).
-export HF_HUB_CACHE="${HF_HUB_CACHE:-/danaco-nexus/danaco-programs/modele/muzyka/hf/hub}"
-exec /danaco-nexus/danaco-programs/dzwiek/whisperx/srodowisko/bin/demucs "$@"
+export HF_HUB_CACHE="${HF_HUB_CACHE:-/danaco-nexus/danaco-programs/models/muzyka/hf/hub}"
+exec /danaco-nexus/danaco-programs/audio/whisperx/srodowisko/bin/demucs "$@"

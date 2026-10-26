@@ -1,6 +1,6 @@
 #!/bin/sh
-# pgbadger — pgBadger 13 (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/pgbadger/program (2026-10-01).
-P=/danaco-nexus/danaco-programs/kod/pgbadger/program
+# pgbadger — pgBadger 13 (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/code/pgbadger/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/code/pgbadger/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PERL5LIB="$P/usr/lib/x86_64-linux-gnu/perl5/5.40${PERL5LIB:+:$PERL5LIB}"
 exec "$P/usr/bin/pgbadger" "$@"

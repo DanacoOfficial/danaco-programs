@@ -1,0 +1,1052 @@
+{
+  "category": "security",
+  "tools": [
+    {
+      "command": "age",
+      "id": "danaco-id-0053",
+      "path": "/danaco-nexus/danaco-programs/bin/age",
+      "category": "security",
+      "purpose": "Szyfruje całe pliki kluczem publicznym X25519 lub kluczem SSH (age 1.2.1); age-keygen tworzy pary kluczy.",
+      "when_to_use": [
+        "zaszyfruj plik albo archiwum dla odbiorcy",
+        "zaszyfrowana kopia zrzutu bazy",
+        "klucz age dla SOPS",
+        "odszyfruj plik .age"
+      ],
+      "invocation": "tar -czf - projekt | age -R odbiorcy.txt > projekt.tar.gz.age",
+      "probe": "age --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "age",
+      "version": "1.2.1",
+      "aliases": [
+        "age-keygen"
+      ],
+      "short_description": "Szyfruje i odszyfrowuje całe pliki, archiwa i zrzuty baz kluczem publicznym X25519 albo kluczem SSH odbiorcy, w potoku lub do pliku .age, także w formacie ASCII; age-keygen tworzy pary kluczy. Pierwszy wybór, gdy plik ma trafić do konkretnych osób lub do kopii zapasowej w postaci zaszyfrowanej. Do sekretów w YAML, JSON i ENV z jawnymi kluczami służy sops, do podpisów i weryfikacji autora gpg, do haseł keepassxc-cli. Nie podpisuje plików; szyfrowanie hasłem wymaga terminala.",
+      "detailed_description": "Do czego: szyfrowanie całych plików jako nieprzezroczystych bajtów. Odbiorca to klucz publiczny age1… (X25519) albo klucz publiczny SSH (ssh-ed25519, ssh-rsa); odszyfrowanie kluczem prywatnym AGE-SECRET-KEY-1… lub kluczem SSH. age-keygen tworzy parę kluczy i wylicza klucz publiczny z prywatnego (-y).\nKiedy używać: plik, archiwum tar albo zrzut bazy ma być zaszyfrowany dla jednej lub kilku osób (-r powtarzane, -R plik odbiorców); przekazanie pliku klientowi, który ma tylko klucz SSH; zaszyfrowana kopia zapasowa; przygotowanie klucza dla sops.\nKiedy nie używać: sekrety w plikach YAML/JSON/ENV w repozytorium z czytelnym diffem — sops; podpis i weryfikacja autora — gpg; przechowywanie haseł — keepassxc-cli; ruch sieciowy — TLS lub SSH.\nWejście i wyjście: plik lub standardowe wejście; wynik do -o albo na standardowe wyjście (binarnie lub -a w ASCII).\nWywołanie (przykład): tar -czf - projekt | age -R odbiorcy.txt > projekt.tar.gz.age ; age -d -i klucz.txt projekt.tar.gz.age | tar -xzf -\nTest działania: `age-keygen -o k.txt; age -r \"$(age-keygen -y k.txt)\" plik | age -d -i k.txt` — wynik weryfikacji 2026-10-10: działa; sprawdzone także archiwum dla dwóch odbiorców z pliku, odbiorca z kluczem SSH ed25519 i błąd złego klucza (kod 1).\nPułapki:\n- age -p czyta hasło wyłącznie z terminala; zmiennej AGE_PASSPHRASE program nie obsługuje, w skrypcie kończy się błędem — używaj kluczy.\n- age nie podpisuje: kto zna klucz publiczny, może podrzucić plik; pochodzenie potwierdza gpg albo suma kontrolna z innego kanału.\n- -o nadpisuje bez pytania; age-keygen -o nie nadpisze istniejącego klucza.\n- Klucz prywatny trzymaj w /danaco-nexus/danaco-cache/konta/<konto>/klucze z prawami 600, nigdy w repozytorium ani na ekranie; utrata klucza to utrata danych.\n- Zły klucz: kod 1 i „no identity matched any of the recipients” — porównaj age-keygen -y z kluczem użytym do szyfrowania.\nPowiązane programy: sops, gpg, keepassxc-cli, tar.\nAliasy: age-keygen (polecenie pakietu).\nPełna instrukcja: skill age — /danaco-nexus/danaco-programs/catalog/skills/age/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "bandit",
+      "id": "danaco-id-0054",
+      "path": "/danaco-nexus/danaco-programs/bin/bandit",
+      "category": "security",
+      "purpose": "Błędy bezpieczeństwa w kodzie Pythona przez analizę AST (bandit 1.9.4): shell=True, SQL z napisów, słaba kryptografia, zahardkodowane hasła, niebezpieczny yaml.load; filtr wagi i pewności, wynik tekst lub JSON.",
+      "when_to_use": [
+        "audyt bezpieczeństwa kodu Pythona",
+        "przed wdrożeniem aplikacji FastAPI lub Django",
+        "wykrycie shell=True i słabej kryptografii w kodzie"
+      ],
+      "invocation": "bandit -r src/ -ll",
+      "probe": "bandit --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "bandit",
+      "short_description": "Wyszukuje błędy bezpieczeństwa w kodzie Pythona przez analizę drzewa składni: shell=True w subprocess, SQL sklejany z napisów, słaba kryptografia (MD5, DES), zahardkodowane hasła, niebezpieczny yaml.load, assert w kodzie produkcyjnym i bind na 0.0.0.0 (bandit 1.9.4). Każde trafienie ma wagę i pewność, więc próg zgłoszeń ustawia się dokładnie; wynik tekst, JSON, CSV lub SARIF, z linią bazową i adnotacjami #nosec. Głębszą analizę przepływu danych daje semgrep.",
+      "detailed_description": "Do czego: statyczna analiza bezpieczeństwa kodu Pythona (bandit 1.9.4) — czyta drzewo składni i dopasowuje wzorce typowych błędów: shell=True, SQL z napisów, słaba kryptografia, zahardkodowane hasła, niebezpieczny yaml.load; nie uruchamia kodu.\nKiedy używać: audyt bezpieczeństwa kodu Pythona; przed wdrożeniem aplikacji FastAPI lub Django; szybkie wykrycie shell=True i słabej kryptografii.\nKiedy nie używać: głęboka analiza przepływu danych i reguły własne — semgrep, codeql; podatności zależności (CVE) — pip-audit; podstawowe reguły w linterze szybciej w CI — ruff --select S; sekrety w repozytorium — trufflehog.\nWejście i wyjście: na wejściu pliki lub katalog Pythona; na wyjściu lista trafień z identyfikatorem Bxxx, wagą i pewnością (tekst albo JSON).\nWywołanie (przykład): bandit -r src/ -ll\nTest działania: `bandit zly.py` na kodzie z subprocess.call(..., shell=True) — wynik weryfikacji 2026-10-10: zgłasza B602, kod wyjścia 1.\nPułapki:\n- Testy generują pozorne trafienia (assert, shell=True narzędzi) — wyklucz katalog -x tests albo podnieś próg -ll.\n- Każde trafienie daje kod wyjścia 1 — w CI używaj linii bazowej -b albo #nosec z uzasadnieniem.\n- Nie śledzi przepływu danych między funkcjami — do tego semgrep.\n- „Brak trafień” znaczy brak znanych wzorców, nie dowód bezpieczeństwa.\nPowiązane programy: semgrep, ruff, pip-audit, trufflehog.\nPełna instrukcja: skill bandit — /danaco-nexus/danaco-programs/catalog/skills/bandit/SKILL.md",
+      "version": "1.9.4",
+      "standard": 2
+    },
+    {
+      "command": "capa",
+      "id": "danaco-id-1307",
+      "path": "/danaco-nexus/danaco-programs/bin/capa",
+      "category": "security",
+      "purpose": "capa 9.4.0 (Mandiant): statyczne rozpoznanie możliwości plików wykonywalnych ELF, PE, .NET i shellcode według wbudowanych reguł, bez uruchamiania; tabela z przestrzeniami nazw i mapowaniem na ATT&CK oraz MBC, adresy dopasowań (-v, -vv), JSON (-j), własne reguły (-r).",
+      "when_to_use": [
+        "co robi nieznany plik wykonywalny: zapis plików, sieć, procesy, szyfrowanie",
+        "triage podejrzanej próbki przed głębszą analizą",
+        "mapowanie zachowań programu na ATT&CK i MBC",
+        "reverse engineering: które funkcje realizują dane zachowanie"
+      ],
+      "invocation": "capa -j program > wynik.json",
+      "probe": "capa --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-12",
+      "skill": "capa",
+      "when_not_to_use": "Dopasowanie wzorców YARA w plikach — yr; makra w dokumentach Office — olevba; podatności pakietów i obrazów — trivy, osv-scanner; skrypty i pliki tekstowe — capa ich nie obsługuje.",
+      "version": "9.4.0",
+      "short_description": "Rozpoznaje, co potrafi nieznany plik wykonywalny, bez jego uruchamiania: analizuje statycznie ELF, PE, .NET i shellcode, dopasowuje wbudowane reguły i wypisuje możliwości (zapis plików, sieć, procesy, szyfrowanie) z przestrzenią nazw, mapowaniem na MITRE ATT&CK i MBC oraz adresami. Pierwszy wybór przy triage próbki i pytaniu, co robi dany program; mały plik liczy się w kilka sekund. Wzorce YARA dopasowuje yr, makra Office olevba, a podatności pakietów i obrazów trivy.",
+      "detailed_description": "Do czego: capa 9.4.0 (samodzielna binarka bezpieczenstwo/capa/program/capa, reguły i sygnatury wbudowane) rozbiera plik na funkcje silnikiem vivisect, zbiera cechy (API, ciągi, stałe, importy) i dopasowuje reguły zachowań. Wynik: tabela Capability i Namespace, mapowanie ATT&CK oraz MBC, a z -v i -vv adresy i cechy dopasowań; -j daje JSON, -r własne reguły, -f format wejścia.\nKiedy używać: co robi nieznany ELF, PE albo .NET; triage podejrzanej próbki; mapowanie zachowań na ATT&CK i MBC; wskazanie funkcji realizujących dane zachowanie.\nKiedy nie używać: wzorce YARA w plikach — yr; makra Office — olevba; podatności pakietów i obrazów — trivy, osv-scanner; skrypty, dokumenty i archiwa — capa kończy się błędem.\nWejście i wyjście: plik wykonywalny lub shellcode (-f sc32, sc64); tabela na stdout, JSON z -j, logi na stderr.\nWywołanie (przykład): capa -j program > wynik.json\nTest działania: `capa --version` — wynik weryfikacji 2026-10-12: działa (9.4.0); program w C zapisujący plik skompilowany lokalnie daje write file on Linux i terminate process w ok. 3 s, -vv pokazuje api: fopen i exit, własna reguła w -r działa, skrypt powłoki kończy się kodem 16.\nPułapki:\n- Analiza jest statyczna; spakowany lub zaciemniony plik daje mało dopasowań — najpierw rozpakuj.\n- Duże pliki liczą się minutami; zawęź do funkcji przez --restrict-to-functions.\n- Binarka rozpakowuje się do katalogu _MEI w $TMPDIR, który musi być zapisywalny.\n- Możliwość nie znaczy złośliwość: write file ma każdy edytor; wniosek wymaga kontekstu.\n- Reguły własne w składni capa 9 wymagają bloku scopes (static, dynamic); stary zapis scope kończy się błędem.\nPowiązane programy: yr, olevba, trivy, osv-scanner, strings.\nPełna instrukcja: skill capa — /danaco-nexus/danaco-programs/catalog/skills/capa/SKILL.md",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "cargo-audit",
+      "id": "danaco-id-0055",
+      "path": "/danaco-nexus/danaco-programs/bin/cargo-audit",
+      "category": "security",
+      "purpose": "cargo-audit 0.22.2: sprawdza Cargo.lock projektu Rust z bazą porad RustSec — podatności z wersją naprawczą, ostrzeżenia unmaintained, unsound i yanked; wynik tekst, JSON, SARIF; wyjątki w .cargo/audit.toml; kod 1 przy podatności.",
+      "when_to_use": [
+        "audyt zaleznosci Rust",
+        "przeglad bezpieczenstwa projektu Rust"
+      ],
+      "invocation": "cargo audit -q --json > audit.json",
+      "probe": "cargo-audit --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "cargo-audit",
+      "version": "0.22.2",
+      "short_description": "Porównuje wersje z Cargo.lock projektu Rust z bazą porad RustSec i zgłasza podatności z identyfikatorem RUSTSEC, wagą i wersją naprawczą oraz paczki porzucone, niebezpieczne albo wycofane; raport tekstowy, JSON lub SARIF, wyjątki z uzasadnieniem w pliku konfiguracji, kod 1 jako kontrola w CI. Nie analizuje kodu. Zakazane crate'y, duplikaty wersji i dozwolone źródła sprawdza cargo-deny, wiele ekosystemów naraz osv-scanner, obrazy kontenerów trivy, nieużywane zależności cargo-machete.",
+      "detailed_description": "Do czego: cargo-audit 0.22.2 (cargo audit) czyta Cargo.lock i porównuje go z bazą RustSec (1296 porad, $CARGO_HOME/advisory-db konta). Zgłasza podatności (ID, tytuł, CVSS, Solution) i ostrzeżenia unmaintained, unsound, yanked; --json, --format sarif, -D warnings, --ignore, .cargo/audit.toml, --target-os; podpolecenie bin dla binarek.\nKiedy używać: audyt zależności Rust przed wydaniem; kontrola bezpieczeństwa CI projektu Rust; ocena zgłoszenia RUSTSEC i ustalenie, skąd przychodzi paczka (cargo tree -i).\nKiedy nie używać: bany, duplikaty, źródła — cargo-deny; monorepo wielu języków — osv-scanner; obrazy i pakiety systemowe — trivy; nieużywane zależności — cargo-machete.\nWywołanie (przykład): cargo audit -q --json > audit.json; cargo audit -D warnings\nTest działania: `cargo audit -q` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla zaliczonych: time 0.1.45 dał RUSTSEC-2020-0071 z Solution Upgrade to >=0.2.23 i kod 1, ansi_term 0.12.1 ostrzeżenie RUSTSEC-2021-0139 z kodem 0 (z -D warnings kod 1), wyjątek w .cargo/audit.toml dał kod 0, SARIF 2.1.0 poprawny.\nPułapki:\n- Czyta Cargo.lock, nie Cargo.toml — po zmianie zależności odśwież lockfile (cargo generate-lockfile).\n- Ostrzeżenia unmaintained nie blokują: kod 0 bez -D warnings.\n- Pierwsze uruchomienie na koncie klonuje bazę z GitHub (sieć); potem -n działa offline.\n- Zgłasza wersję, nie użycie funkcji — wyjątek tylko z uzasadnieniem i datą przeglądu.\n- W skryptach z set -e kod 1 przerywa potok — czytaj go przez || kod=$?.\nPowiązane programy: cargo-deny, osv-scanner, trivy, cargo-machete, cargo.\nPełna instrukcja: skill cargo-audit — /danaco-nexus/danaco-programs/catalog/skills/cargo-audit/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "cargo-deny",
+      "id": "danaco-id-0056",
+      "path": "/danaco-nexus/danaco-programs/bin/cargo-deny",
+      "category": "security",
+      "purpose": "cargo-deny 0.20.2: egzekwuje politykę zależności Rust z deny.toml — porady RustSec, zakazane, zdublowane i wieloznaczne crate'y, dozwolone źródła; kod wyjścia to suma bitów nieudanych kontroli (1 porady, 2 zakazy, 8 źródła).",
+      "when_to_use": [
+        "polityka zaleznosci w CI projektu Rust",
+        "zakaz paczki albo zrodla git w projekcie Rust",
+        "duplikaty wersji w grafie zaleznosci Rust"
+      ],
+      "invocation": "cp $SKILL_DIR/assets/deny.toml . && cargo deny check advisories bans sources",
+      "probe": "cargo-deny --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "cargo-deny",
+      "version": "0.20.2",
+      "short_description": "Egzekwuje politykę zależności projektu Rust zapisaną w deny.toml: porady RustSec o podatnościach i porzuconych paczkach, zakazane paczki, zdublowane i wieloznaczne wersje oraz dozwolone rejestry i repozytoria git. Kod wyjścia składa się z bitów nieudanych kontroli, więc kontrola w CI wie, co zawiodło. Uruchamiasz zawsze trzy kontrole jawnie: advisories bans sources. Same podatności szybciej i w formacie SARIF pokaże cargo-audit, nieużywane zależności cargo-machete.",
+      "detailed_description": "Do czego: cargo-deny 0.20.2 czyta Cargo.lock i metadane paczek i przykłada politykę z deny.toml w trzech kontrolach: advisories (porady RustSec: podatności, porzucone i wycofane paczki), bans (deny, multiple-versions, wildcards) i sources (unknown-registry, unknown-git, allow-git, allow-org). Polecenia: check advisories bans sources, fetch; --format json; kod 0 albo suma bitów 1/2/8.\nKiedy używać: kontrola zależności w CI projektu Rust; zakaz paczki (np. openssl) albo obcych źródeł git; ograniczenie duplikatów wersji w grafie; wyjaśnienie błędów banned, duplicate, wildcard, source-not-allowed.\nKiedy nie używać: same podatności z JSON/SARIF — cargo-audit; nieużywane zależności — cargo-machete; monorepo wielu języków — osv-scanner.\nWywołanie (przykład): cp $SKILL_DIR/assets/deny.toml . && cargo deny check advisories bans sources\nTest działania: `cargo deny check advisories bans sources` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla zaliczone: polityka z paczki — trzy kontrole ok, time 0.1.45 z zakazem — error[vulnerability] i error[banned], kod 3, zależność git spoza listy — error[source-not-allowed], kod 8.\nPułapki:\n- cargo deny check bez listy kontroli uruchamia wszystkie — zawsze wymieniaj advisories bans sources.\n- Kod wyjścia to suma bitów, nie 0/1 — dekoduj w CI.\n- Czyta Cargo.lock — po zmianie Cargo.toml odśwież lockfile.\n- Porady wymagają bazy RustSec (pierwsze pobranie z sieci, wspólna z cargo audit).\nPowiązane programy: cargo-audit, cargo-machete, osv-scanner, cargo.\nPełna instrukcja: skill cargo-deny — /danaco-nexus/danaco-programs/catalog/skills/cargo-deny/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "checkdmarc",
+      "id": "danaco-id-0057",
+      "path": "/danaco-nexus/danaco-programs/bin/checkdmarc",
+      "category": "security",
+      "purpose": "Kontrola konfiguracji poczty domeny w DNS (checkdmarc 6.0.3): SPF, DMARC, MX, STARTTLS, DNSSEC, MTA-STS i BIMI, wynik JSON lub CSV.",
+      "when_to_use": [
+        "czy SPF i DMARC domeny są poprawne",
+        "poczta klienta trafia do spamu",
+        "audyt domeny przed kampanią e-mail",
+        "przegląd wielu domen naraz"
+      ],
+      "invocation": "checkdmarc -n https://1.1.1.1/dns-query --output=raport.json domena.pl",
+      "probe": "checkdmarc --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "checkdmarc",
+      "version": "6.0.3",
+      "short_description": "Sprawdza w DNS konfigurację poczty domeny: SPF z liczeniem zapytań, DMARC z polityką i raportowaniem, MX, STARTTLS serwerów, DNSSEC, MTA-STS i BIMI; daje wynik JSON lub CSV, także dla wielu domen naraz i przez DNS-over-HTTPS. Pierwszy wybór przy audycie domeny pocztowej klienta, przed kampanią e-mail i gdy poczta trafia do spamu. Nie sprawdza DKIM bez selektora, reputacji IP ani treści wiadomości; TLS serwera WWW bada testssl.sh, rekordy pojedynczo dig.",
+      "detailed_description": "Do czego: audyt rekordów poczty domeny w DNS: SPF (składnia, limit 10 zapytań, include), DMARC (polityka p, pct, rua, ruf, zgodność), MX z opcjonalnym sprawdzeniem STARTTLS (--check-mx-tls), DNSSEC, MTA-STS, BIMI. Wynik JSON (jedna domena = obiekt, kilka = lista) albo CSV.\nKiedy używać: audyt domeny pocztowej klienta; poczta trafia do spamu albo jest odrzucana; kontrola przed kampanią e-mail; plan wdrożenia SPF, DKIM i DMARC od zera; zestawienie wielu domen.\nKiedy nie używać: DKIM z konkretnym selektorem, pojedyncze rekordy — dig; TLS serwera WWW — testssl.sh; makra i załączniki — olevba, mraptor; reputacja adresu IP i treść wiadomości — inne narzędzia.\nWejście i wyjście: nazwy domen w argumentach; JSON lub CSV na standardowe wyjście albo --output=plik.\nWywołanie (przykład): checkdmarc -n https://1.1.1.1/dns-query --output=raport.json domena.pl\nTest działania: `checkdmarc -n https://1.1.1.1/dns-query google.com` — wynik weryfikacji 2026-10-10: działa; przepisy paczki (wersja, JSON, CSV, wiele domen, ostrzeżenie --skip-tls) przechodzą.\nPułapki:\n- W piaskownicy zwykłe zapytania DNS nie przechodzą; podawaj resolver DoH: -n https://1.1.1.1/dns-query.\n- -o plik domena kończy się błędem brakującego argumentu domain; używaj --output=plik.\n- --skip-tls jest przestarzałe i nic nie robi; STARTTLS sprawdza dopiero --check-mx-tls.\n- Jedna domena daje obiekt JSON, kilka — listę w dowolnej kolejności; parsuj po polu domain.\n- Brak DKIM w wyniku jest normalny: program nie zna selektora.\n- Po zmianie rekordu odczekaj TTL, inaczej resolver zwróci stary stan.\nPowiązane programy: dig, testssl.sh, olevba, mraptor, jq.\nPełna instrukcja: skill checkdmarc — /danaco-nexus/danaco-programs/catalog/skills/checkdmarc/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "checkov",
+      "id": "danaco-id-0058",
+      "path": "/danaco-nexus/danaco-programs/bin/checkov",
+      "category": "security",
+      "purpose": "Błędy konfiguracji infrastruktury jako kodu (checkov 3.3.20): Terraform, CloudFormation, Kubernetes, Helm, Dockerfile, GitHub Actions; setki reguł, wynik tekst, JSON, SARIF, filtr po CKV i ważności.",
+      "when_to_use": [
+        "audyt bezpieczeństwa Terraform i Kubernetes",
+        "kontrola w CI dla konfiguracji infrastruktury",
+        "sprawdzenie Dockerfile pod kątem dobrych praktyk"
+      ],
+      "invocation": "checkov -d infra/ --quiet",
+      "probe": "checkov --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "checkov",
+      "short_description": "Wykrywa błędy konfiguracji w infrastrukturze jako kodzie — Terraform, CloudFormation, Kubernetes, Helm, Dockerfile, GitHub Actions i Serverless — dopasowując setki wbudowanych reguł bezpieczeństwa i zgodności oraz reguły własne (checkov 3.3.20). Zgłasza naruszenia z identyfikatorem CKV, plikiem i linią, wynik tekst, JSON, SARIF lub JUnit, z filtrem po regułach i ważności. Podatności w obrazach i pakietach skanuje trivy, a sam Dockerfile lintuje hadolint.",
+      "detailed_description": "Do czego: statyczna analiza infrastruktury jako kodu (checkov 3.3.20) — czyta pliki Terraform, Kubernetes, Dockerfile, GitHub Actions i inne, dopasowuje wbudowane reguły bezpieczeństwa i zgodności i zgłasza naruszenia z identyfikatorem CKV, plikiem i linią; analizuje pliki, nie stan chmury.\nKiedy używać: audyt bezpieczeństwa Terraform i Kubernetes; kontrola w CI dla konfiguracji infrastruktury; kontrola Dockerfile.\nKiedy nie używać: podatności w obrazach kontenerów i pakietach — trivy; lint składni Dockerfile — hadolint; głęboka analiza workflow GitHub Actions — zizmor.\nWejście i wyjście: na wejściu plik lub katalog konfiguracji; na wyjściu lista reguł FAILED/PASSED z identyfikatorem (tekst, JSON, SARIF).\nWywołanie (przykład): checkov -d infra/ --quiet\nTest działania: `checkov -f Dockerfile --compact` na Dockerfile bez USER — wynik weryfikacji 2026-10-10: FAILED dla CKV_DOCKER_3; checkov 3.3.20.\nPułapki:\n- Setki reguł — pierwszy przebieg zwraca dużo trafień; filtruj --check/--skip-check i ważność.\n- Każde naruszenie daje kod wyjścia 1 — w CI używaj --soft-fail albo #checkov:skip=CKV_...:powód.\n- Analizuje pliki, nie stan działającej chmury — nie zastąpi audytu środowiska.\nPowiązane programy: trivy, hadolint, zizmor.\nPełna instrukcja: skill checkov — /danaco-nexus/danaco-programs/catalog/skills/checkov/SKILL.md",
+      "version": "3.3.20",
+      "standard": 2
+    },
+    {
+      "command": "codeql",
+      "id": "danaco-id-0059",
+      "path": "/danaco-nexus/danaco-programs/bin/codeql",
+      "category": "security",
+      "purpose": "CodeQL 2.27.1: audyt przepływu danych od źródła do ujścia (SQL injection, path traversal, XSS, deserializacja) w Pythonie, JS/TS, Go, Javie i innych; baza z pomiarem czasu, zestawy security-extended, SARIF ze ścieżką, własne zapytania QL z testem, modele frameworka, kontrola i CI.",
+      "when_to_use": [
+        "audyt bezpieczeństwa kodu ze śledzeniem przepływu danych (wstrzyknięcie poleceń, SQL, XSS)",
+        "czy dane od użytkownika docierają do niebezpiecznej funkcji przez wiele funkcji i plików",
+        "raport SARIF podatności dla code scanning"
+      ],
+      "invocation": "codeql database create baza --language=python --source-root=src --threads=4 && codeql database analyze baza codeql/python-queries --threads=4 --format=sarif-latest --output=wyniki.sarif",
+      "probe": "codeql version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-11",
+      "skill": "codeql",
+      "version": "2.27.1",
+      "short_description": "Głęboki audyt bezpieczeństwa przepływem danych od źródła do ujścia w Pythonie, JavaScript, Go, Javie i innych językach: budowa bazy z pomiarem czasu i rozmiaru, zestawy security-extended i code-scanning, SARIF ze ścieżką, ocena trafień prawdziwych i fałszywych, własne zapytania QL z testem, modele własnego frameworka, poprawka z ponowną analizą, kontrola i CI. Na próbce 15 podatności: 15 trafionych, semgrep 12. Szybki skan wzorcami i tryb PR to semgrep, graf kodu joern.",
+      "detailed_description": "Do czego: codeql 2.27.1 (nakładka trzyma pamięć pakietów i planów zapytań w katalogu konta) buduje bazę kodu i wykonuje na niej zestawy zapytań bezpieczeństwa (codeql/python-queries, javascript-queries, go-queries, java-queries) albo własne zapytania QL; pakiety są na dysku. Paczka uczy wyboru między CodeQL a semgrepem z pomiarem, budowy baz, czytania SARIF, oceny trafień, własnych zapytań i modeli oraz potwierdzania poprawek.\nKiedy używać: audyt przed wydaniem, gdy dane od użytkownika mogą płynąć przez wiele funkcji i plików; narzędzia wiersza poleceń (--threat-model=all); własny framework (model źródeł i ujść); raport SARIF z codeFlows; kontrola bezpieczeństwa w CI i potwierdzenie poprawki ponowną analizą.\nKiedy nie używać: szybki skan wzorcami, tryb PR, reguły YAML — semgrep, opengrep; interaktywny graf kodu — joern; zależności — osv-scanner, trivy; sekrety — gitleaks; workflow GitHub Actions — zizmor; działająca aplikacja — zap.\nWejście i wyjście: katalog źródeł (Python, JavaScript bez budowy; Java i C# z --build-mode=none; Go autobuild; C/C++ i Rust z --command); baza w katalogu tymczasowym; SARIF albo CSV; kod 0 także z wynikami, 2 przy błędzie.\nWywołanie (przykład): codeql database create baza --language=python --source-root=src --threads=4 && codeql database analyze baza codeql/python-queries:codeql-suites/python-security-extended.qls --threads=4 --format=sarif-latest --output=wyniki.sarif\nTest działania: próbka Python, JavaScript, Go, Java z 15 podatnościami — wynik weryfikacji 2026-10-11: CodeQL 15 z 15, 4 miejsca szumu jakościowego, precyzja 0,79 (1,00 po wyłączeniu jednego zapytania), semgrep bez strojenia 12 z 15 i 13 fałszywych; baza 5–12 MB, budowa 4–14 s; własny model frameworka 0 wyników → 1; poprawka 4 miejsca → 0; 9 przepisów skilla.\nPułapki:\n- Domyślny model zagrożeń obejmuje tylko źródła zdalne — dla skryptów CLI --threat-model=all.\n- Po zmianie opcji na tej samej bazie dodaj --rerun, inaczej wynik z pamięci.\n- Zero wyników nie oznacza bezpieczeństwa: pusta baza lub własny framework bez modelu.\n- Go w repozytorium git wymaga -buildvcs=false; dziennik log/ bazy rośnie o ok. 90 MB na analizę Javy.\n- Ekstrakcja i ewaluator zajmują wszystkie rdzenie — --threads=4 i nice; powyżej przez ciezka-proba.sh.\nPowiązane programy: semgrep, opengrep, joern, danaco-quality-check, osv-scanner, trivy, gitleaks, zap.\nPełna instrukcja: skill codeql — /danaco-nexus/danaco-programs/catalog/skills/codeql/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "findsecbugs",
+      "id": "danaco-id-0060",
+      "path": "/danaco-nexus/danaco-programs/bin/findsecbugs",
+      "category": "security",
+      "purpose": "Podatności OWASP w kodzie bajtowym Java i Kotlin (SpotBugs z wtyczką Find Security Bugs 1.14.0): SQLi, path traversal, słaba losowość i kryptografia.",
+      "when_to_use": [
+        "audyt bezpieczeństwa aplikacji Java lub Kotlin",
+        "SQL injection w kodzie Java",
+        "podatności w pliku JAR bez źródeł"
+      ],
+      "invocation": "findsecbugs -low -quiet target/classes",
+      "probe": "findsecbugs -version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "findsecbugs",
+      "version": "1.14.0",
+      "short_description": "Wykrywa podatności OWASP w skompilowanym kodzie Javy i Kotlina: wstrzyknięcia SQL, LDAP i XPath, ścieżki plików z parametrów, przewidywalny Random, słabą kryptografię i XSS, a w tym samym raporcie zgłoszenia ogólne SpotBugs. Pierwszy wybór przy audycie bezpieczeństwa aplikacji JVM z katalogiem klas albo JAR, także bez źródeł. Źródła bez kompilacji analizuje semgrep, przepływ danych na bazie kodu codeql, same błędy poprawności spotbugs. Nie działa na nieskompilowanym kodzie.",
+      "detailed_description": "Do czego: analiza kodu bajtowego (.class, katalogi klas, JAR) silnikiem SpotBugs z wtyczką Find Security Bugs 1.14.0. Typy bezpieczeństwa mają przedrostek SEC (SECSQLIJDBC, SECPTI, SECPR) i kategorię S w drugiej kolumnie wiersza zgłoszenia; pierwsza litera to pewność H, M albo L.\nKiedy używać: audyt bezpieczeństwa aplikacji Java lub Kotlin po kompilacji; szukanie SQL injection i path traversal; analiza JAR dostawcy bez źródeł; kontrola bezpieczeństwa w CI na katalogu klas.\nKiedy nie używać: projekt, którego nie da się skompilować — semgrep na źródłach; zapytania przepływu danych — codeql; błędy poprawności bez wtyczki bezpieczeństwa — spotbugs; dobre praktyki na źródłach — pmd.\nWejście i wyjście: katalog klas lub JAR; raport tekstowy na standardowym wyjściu.\nWywołanie (przykład): javac -d klasy Faktury.java && findsecbugs -low -quiet klasy\nTest działania: `findsecbugs -low -quiet klasy | grep -cE '^[HML] S '` na klasie wzorcowej z paczki — wynik weryfikacji 2026-10-10: działa, 18 zgłoszeń, w tym 5 kategorii S (SECSQLIJDBC, SQL, SECPR, dwa SECPTI); Kotlin z -auxclasspath kotlin-stdlib też działa.\nPułapki:\n- Nakładka sama włącza tryb tekstowy; dopisanie -textui kończy się błędem.\n- Analizuje tylko bajtkod: przebuduj projekt przed analizą, stare .class dają nieaktualny wynik.\n- Brak zależności daje komunikat classes needed for analysis were missing — podaj -auxclasspath.\n- JAR Kotlina z -include-runtime daje tysiące zgłoszeń z biblioteki standardowej; kompiluj do katalogu.\n- Łączna liczba zgłoszeń zmienia się z wersją reguł (12 dnia 2026-10-02, 18 dnia 2026-10-10); kontrole opieraj na kategorii S.\n- Wyjątki dla kryptografii testowej zawężaj do klasy w pliku filtrów XML, nie wyłączaj typu w całym projekcie.\nPowiązane programy: spotbugs, semgrep, codeql, pmd, infer, javac, mvn, gradle.\nPełna instrukcja: skill findsecbugs — /danaco-nexus/danaco-programs/catalog/skills/findsecbugs/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "ghidra-headless",
+      "id": "danaco-id-0061",
+      "path": "/danaco-nexus/danaco-programs/bin/ghidra-headless",
+      "category": "security",
+      "purpose": "Ghidra 12.1.4 bez okna (analyzeHeadless, JDK 21): import i analiza binarek bez źródeł (ELF, PE, Mach-O, .so, firmware, wiele architektur), dekompilacja do pseudo-C, nazwy z DWARF, skrypty Java GhidraScript z eksportem wyników do pliku.",
+      "when_to_use": [
+        "awaria w zamkniętej bibliotece .so albo programie bez źródeł",
+        "co robi binarka bez źródeł",
+        "zdekompiluj funkcję albo wypisz funkcje pliku wykonywalnego",
+        "analiza firmware lub pliku bez symboli"
+      ],
+      "invocation": "mkdir -p projekt && ghidra-headless \"$PWD/projekt\" p -import lib.so -max-cpu 4 -postScript Skrypt.java wynik.txt -deleteProject > dziennik.txt 2>&1",
+      "probe": "ghidra-headless -help 2>&1 | grep -qi 'headless'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ghidra-headless",
+      "version": "12.1.4",
+      "short_description": "Analizuje i dekompiluje binarki bez kodu źródłowego Ghidrą uruchamianą bez okna: pliki ELF, PE i Mach-O, biblioteki .so, firmware wielu architektur, z wykrywaniem funkcji, odczytem nazw z DWARF i pseudo-C każdej funkcji, a skrypty Java eksportują wyniki do plików. Wybierz, gdy trzeba ustalić, co robi zamknięta biblioteka albo dlaczego program bez źródeł się wywala. APK, DEX i JAR czytelniej odtworzy jadx, samą listę symboli szybciej dadzą nm i objdump.",
+      "detailed_description": "Do czego: ghidra-headless (Ghidra 12.1.4, analyzeHeadless z JDK 21; nakładka trzyma ustawienia w katalogu konta) importuje plik, rozpoznaje format i parę procesor–kompilator, wykonuje automatyczną analizę i uruchamia skrypty GhidraScript (-postScript) — w paczce skilla eksport dekompilacji, lista funkcji TSV i skrypt analizuj.sh z kontrolą dziennika.\nKiedy używać: co robi zamknięta biblioteka .so albo program bez źródeł; awaria w bibliotece bez kodu; dekompilacja wskazanej funkcji; lista funkcji pliku; firmware lub plik bez symboli; praca iteracyjna -process -noanalysis na zapisanym projekcie.\nKiedy nie używać: APK, DEX, JAR i kod Javy — jadx (zmiany w APK — apktool); same symbole i sekcje — nm, objdump, readelf; debugowanie działającego procesu — gdb; kod źródłowy — semgrep, codeql.\nWejście i wyjście: plik binarny albo katalog; istniejący katalog projektu (ścieżka bez elementów z kropką); wynik skryptów w plikach; kod 1 tylko przy błędzie krytycznym.\nWywołanie (przykład): mkdir -p projekt && ghidra-headless \"$PWD/projekt\" p -import lib.so -max-cpu 4 -postScript Skrypt.java wynik.txt -deleteProject > dziennik.txt 2>&1\nTest działania: gcc -O0 -g z funkcją silnia, biblioteka .so i binarka -O2 -s — wynik weryfikacji 2026-10-10: dekompilacja odtworzyła silnia(n + -1) z nazwami z DWARF, lista funkcji .so zawiera mnoz_i_dodaj i czy_pierwsza, binarka bez symboli ma tylko FUN_*, powtórny import kod 0 z ERROR REPORT w dzienniku; 4 przepisy skilla przechodzą.\nPułapki:\n- Kod 0 także przy nieudanym imporcie — szukaj ERROR REPORT w dzienniku.\n- Katalog projektu musi istnieć i nie może mieć elementów zaczynających się od kropki.\n- -O2 wbudowuje funkcje, brak symboli daje FUN_<adres> — to cecha binarki.\n- Duże pliki liczą się minuty — timeout, -max-cpu 4, -analysisTimeoutPerFile.\nPowiązane programy: jadx, apktool, gdb, objdump, semgrep.\nPełna instrukcja: skill ghidra-headless — /danaco-nexus/danaco-programs/catalog/skills/ghidra-headless/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "gitleaks",
+      "id": "danaco-id-0062",
+      "path": "/danaco-nexus/danaco-programs/bin/gitleaks",
+      "category": "security",
+      "purpose": "Gitleaks 8.30.1: wykrywa sekrety w plikach (gitleaks dir), w całej historii git (gitleaks git, --staged w haku pre-commit) i na stdin regułami nazwanymi i entropią; offline, raport JSON, CSV, JUnit, SARIF, baseline, własne reguły TOML z [extend].",
+      "when_to_use": [
+        "sekrety w repozytorium przed commitem albo publikacją",
+        "czy w historii git wyciekło hasło, token albo klucz API",
+        "skan katalogu bez git pod kątem kluczy i haseł"
+      ],
+      "invocation": "gitleaks git . --redact -v --report-format sarif --report-path gitleaks.sarif",
+      "probe": "gitleaks version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "gitleaks",
+      "required_for": [
+        "code",
+        "web"
+      ],
+      "in_quality_check": true,
+      "short_description": "Wykrywa sekrety — klucze API, tokeny, webhooki, klucze prywatne, hasła — w plikach, w całej historii git i na stdin, regułami nazwanymi i entropią, w pełni offline i w milisekundach. Raport JSON, CSV, JUnit lub SARIF, baseline dla starych repozytoriów, własne reguły TOML. Obowiązkowa kontrola przed commitem i publikacją kodu (hak --staged, CI). Sprawdzenie, czy klucz jest aktywny, i detektory z instrukcją rotacji daje trufflehog; podatności zależności — osv-scanner i trivy.",
+      "detailed_description": "Do czego: gitleaks 8.30.1 (pojedyncza binarka Go, reguły wbudowane, bez sieci) szuka sekretów ponad 150 regułami dostawców (AWS, GitHub, Slack, Stripe, klucze PEM i OpenSSH) oraz regułami ogólnymi z progiem entropii; tryby dir (pliki teraz), git (każdy commit, --staged, --pre-commit) i stdin.\nKiedy używać: kontrola przed commitem, publikacją repozytorium albo przekazaniem kodu klientowi; hak pre-commit i kontrola w CI z raportem SARIF; pytanie, czy w historii git wyciekło hasło, token albo klucz; własne wzorce firmowe w pliku TOML.\nKiedy nie używać: sprawdzenie aktywności klucza u dostawcy i instrukcje rotacji — trufflehog; podatności zależności — osv-scanner, trivy, pip-audit; błędy bezpieczeństwa w kodzie — semgrep, opengrep, bandit.\nWejście i wyjście: katalog, repozytorium git albo strumień; wynik w konsoli (-v) albo raport -f json|csv|junit|sarif -r PLIK; kod 0 bez trafień, 1 z trafieniami (--exit-code zmienia).\nWywołanie (przykład): gitleaks git . --no-banner --redact -f sarif -r gitleaks.sarif\nTest działania: `gitleaks git . --redact` na repozytorium z webhookiem Slacka dodanym i usuniętym w kolejnym commicie — wynik weryfikacji 2026-10-10: gitleaks dir zwraca no leaks found, gitleaks git znajduje slack-webhook-url w conf.py z kodem 1; 5 przepisów skilla przechodzi.\nPułapki:\n- gitleaks dir nie widzi historii — przed publikacją skanuj gitleaks git.\n- -c PLIK.toml bez [extend] useDefault = true zastępuje wszystkie reguły wbudowane.\n- Bez --redact raport JSON, CSV i SARIF zawiera surowy sekret; zapisany w skanowanym katalogu sam staje się trafieniem.\n- Komentarz gitleaks:allow wycisza linię — w audycie cudzego kodu dodaj --ignore-gitleaks-allow.\n- Brak trafień to nie dowód braku sekretów: przykładowe klucze z dokumentacji często nie pasują do reguł.\nPowiązane programy: trufflehog, osv-scanner, trivy, semgrep, sops, git-filter-repo.\nPełna instrukcja: skill gitleaks — /danaco-nexus/danaco-programs/catalog/skills/gitleaks/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "govulncheck",
+      "id": "danaco-id-0063",
+      "path": "/danaco-nexus/danaco-programs/bin/govulncheck",
+      "category": "security",
+      "required_for": [
+        "code"
+      ],
+      "in_quality_check": true,
+      "purpose": "Znane podatności modułów Go z bazy vuln.go.dev z analizą wywołań (govulncheck 1.8.0): zgłasza podatności, których kod naprawdę wywołuje; skan źródeł lub binarki, wynik tekst, JSON, SARIF, OpenVEX. Wymaga sieci.",
+      "when_to_use": [
+        "podatności zależności projektu Go przed wydaniem",
+        "czy podatna funkcja z CVE jest wywoływana w naszym kodzie Go",
+        "skan zbudowanej binarki Go (-mode binary)"
+      ],
+      "invocation": "govulncheck -show verbose ./...",
+      "probe": "govulncheck -version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "govulncheck",
+      "short_description": "Wykrywa znane podatności (CVE z bazy vuln.go.dev) w module Go i analizuje dosięgalność: zgłasza przede wszystkim te luki, których podatny kod program naprawdę wywołuje, więc nie zalewa fałszywymi alarmami o zależnościach, których funkcja nigdy nie jest użyta (zespół Go, govulncheck 1.8.0). Skanuje źródła lub gotową binarkę (-mode binary), wynik tekst, JSON, SARIF albo OpenVEX. Wymaga dostępu do sieci; dla projektów spoza Go i wielu języków naraz służy osv-scanner.",
+      "detailed_description": "Do czego: wykrywa znane podatności modułów Go z bazy vuln.go.dev (govulncheck 1.8.0, zespół Go) i analizuje dosięgalność — buduje graf wywołań i zgłasza przede wszystkim luki, których podatny kod naprawdę wywołuje; skan źródeł albo skompilowanej binarki, wynik tekst, JSON, SARIF, OpenVEX.\nKiedy używać: podatności zależności projektu Go przed wydaniem; sprawdzenie, czy podatna funkcja z CVE jest wywoływana w kodzie; audyt zbudowanej binarki (-mode binary).\nKiedy nie używać: projekty w wielu językach naraz — osv-scanner; pakiety systemowe i obrazy kontenerów — trivy; sekrety w kodzie — trufflehog; analiza statyczna własnego kodu — semgrep.\nWejście i wyjście: na wejściu moduł Go (go.mod) albo binarka; na wyjściu lista trafień ze śladem wywołania i polem „Fixed in”.\nWywołanie (przykład): govulncheck -show verbose ./...\nTest działania: `govulncheck -version` — wynik weryfikacji 2026-10-10: govulncheck@v1.8.0, baza vuln.go.dev aktualna; skan modułu z x/text v0.3.0 zgłasza GO-2021-0113, kod wyjścia 3.\nPułapki:\n- Pobiera bazę z vuln.go.dev — wymaga sieci; bez niej nie zadziała nawet dla projektu bez zależności.\n- Wspólna pamięć /danaco-nexus/danaco-cache/packages/go-mod jest tylko do odczytu — nowe moduły pobierz z własnym GOMODCACHE.\n- Kod wyjścia 3 oznacza wykryte wywoływane podatności (nie błąd) — kontrola w CI ma na nim odpadać.\n- „0 vulnerabilities” to brak znanych CVE dla wywoływanego kodu, nie dowód bezpieczeństwa.\nPowiązane programy: osv-scanner, trivy, trufflehog, semgrep.\nPełna instrukcja: skill govulncheck — /danaco-nexus/danaco-programs/catalog/skills/govulncheck/SKILL.md",
+      "version": "1.8.0",
+      "standard": 2
+    },
+    {
+      "command": "gpg",
+      "id": "danaco-id-0064",
+      "path": "/danaco-nexus/danaco-programs/bin/gpg",
+      "category": "security",
+      "purpose": "GnuPG 2.4.8 (OpenPGP): szyfrowanie plików hasłem (-c) albo kluczem publicznym odbiorcy (-r, -f plik.asc), podpisy odłączone i jawne, weryfikacja gpgv i --status-fd, klucze ed25519/cv25519 bez dialogu; nakładka ustawia GNUPGHOME w /danaco-nexus/danaco-cache/konta/<konto>/gnupg.",
+      "when_to_use": [
+        "zaszyfruj plik hasłem przed wysyłką klientowi",
+        "zaszyfruj plik kluczem publicznym odbiorcy",
+        "sprawdź podpis GPG pobranego pliku albo wydania"
+      ],
+      "invocation": "gpg --batch --yes --pinentry-mode loopback --passphrase-file haslo.txt -c -o umowa.pdf.gpg umowa.pdf",
+      "probe": "gpg --batch --list-keys >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "gpg",
+      "short_description": "Szyfruje pliki hasłem albo kluczem publicznym odbiorcy, podpisuje je i weryfikuje podpisy w standardzie OpenPGP oraz zarządza kluczami: generowanie ed25519 i cv25519 bez dialogu, eksport, przedłużenie, unieważnienie. Wybierz do podpisu wydań i manifestów SHA256SUMS, weryfikacji paczek w skryptach (gpgv) i wymiany plików z osobami używającymi PGP. Prostsze szyfrowanie bez sieci zaufania daje age, sekrety w repozytorium sops, a certyfikaty TLS i X.509 openssl.",
+      "detailed_description": "Do czego: GnuPG 2.4.8 (pakiet systemowy, nakładka ustawia GNUPGHOME w katalogu konta) szyfruje pliki hasłem (AES256) albo kluczem publicznym odbiorcy, tworzy podpisy odłączone i jawne, weryfikuje je (gpg --verify, gpgv, --status-fd) i zarządza kluczami OpenPGP.\nKiedy używać: plik zaszyfrowany hasłem przed wysyłką klientowi; dane tylko dla konkretnej osoby; podpis wydania albo manifestu sum kontrolnych; weryfikacja pobranej paczki w CI; para kluczy do automatyzacji; przedłużenie lub unieważnienie klucza; katalog zaszyfrowany potokiem tar.\nKiedy nie używać: proste szyfrowanie bez sieci zaufania — age; sekrety w plikach repozytorium — sops; certyfikaty TLS, CSR — openssl; sama integralność — sha256sum; odbiorca bez GnuPG — 7z -p.\nWejście i wyjście: plik albo strumień; wynik binarny .gpg albo tekstowy -a (.asc); kody 0 sukces, 1 zły podpis (gpgv), 2 błąd.\nWywołanie (przykład): gpg --batch --yes --pinentry-mode loopback --passphrase-file haslo.txt -c -o umowa.pdf.gpg umowa.pdf\nTest działania: szyfrowanie hasłem, para ed25519/cv25519, podpis SHA256SUMS i gpgv --keyring — wynik weryfikacji 2026-10-10: plik odszyfrowany identyczny, złe hasło kod 2, podpis kod 0, po zmianie manifestu kod 1; 5 przepisów skilla przechodzi.\nPułapki:\n- Bez --batch --pinentry-mode loopback --passphrase-file proces czeka na okno pinentry.\n- gpgv i gpgconf nie mają nakładki — ustaw GNUPGHOME jawnie.\n- Niepoświadczony klucz odbiorcy daje Bezużyteczny klucz publiczny — porównaj odcisk, potem --trust-model always albo -f plik.asc.\n- Podpis kluczem unieważnionym ma kod 0 — skrypt odrzuca REVKEYSIG i KEYREVOKED; sam GOODSIG nie wystarcza, porównuj odcisk z VALIDSIG.\n- Kompresja spowalnia dane nieściśliwe kilkakrotnie — --compress-algo none.\n- Po pracy gpgconf --kill gpg-agent.\nPowiązane programy: age, sops, openssl, sha256sum, 7z.\nPełna instrukcja: skill gpg — /danaco-nexus/danaco-programs/catalog/skills/gpg/SKILL.md",
+      "write_probe": "echo t > h.txt && echo d > u.txt && gpg --batch --pinentry-mode loopback --passphrase-file h.txt -c -o u.gpg u.txt",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "jadx",
+      "id": "danaco-id-0065",
+      "path": "/danaco-nexus/danaco-programs/bin/jadx",
+      "category": "security",
+      "purpose": "jadx 1.5.6 (JDK 21): dekompilacja APK, AAB, DEX, JAR, AAR i .class do czytelnej Javy razem z zasobami, AndroidManifest.xml i R.java; deobfuskacja nazw, pojedyncza klasa, eksport jako projekt Gradle, wynik JSON.",
+      "when_to_use": [
+        "dekompilacja APK albo JAR do kodu Javy",
+        "co robi biblioteka albo aplikacja bez źródeł",
+        "sprawdź w gotowym APK uprawnienia, adresy API i klucze",
+        "diagnoza awarii w zamkniętym JAR"
+      ],
+      "invocation": "jadx -j 4 -d zrodla --deobf aplikacja.apk",
+      "probe": "jadx --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "jadx",
+      "version": "1.5.6",
+      "short_description": "Dekompiluje APK, AAB, DEX, JAR, AAR i pojedyncze pliki class do czytelnego kodu Javy razem z zasobami, AndroidManifest.xml i R.java, z deobfuskacją nazw, eksportem pojedynczej klasy i projektu Gradle. Wybierz, gdy trzeba ustalić, co robi aplikacja albo biblioteka bez źródeł, sprawdzić w gotowym APK uprawnienia, adresy API i zaszyte klucze lub zdiagnozować awarię w zamkniętym JAR. Ponowne złożenie APK robi apktool, binarki natywne .so analizuje ghidra-headless.",
+      "detailed_description": "Do czego: jadx 1.5.6 (nakładka z JDK 21) odtwarza kod Javy z bajtkodu Dalvik i JVM, dekoduje zasoby binarne APK (AndroidManifest.xml, resources.arsc) i generuje R.java; wynik w katalogu sources/ i resources/, opcjonalnie projekt Gradle (-e) albo JSON.\nKiedy używać: dekompilacja APK albo JAR do czytania kodu; co robi aplikacja lub biblioteka bez źródeł; przegląd APK klienta — uprawnienia, komponenty eksportowane, adresy API, klucze; diagnoza awarii w zamkniętym JAR; jedna klasa z dużej aplikacji (--single-class).\nKiedy nie używać: zmiana i ponowne złożenie APK, smali — apktool; biblioteki natywne .so, ELF, PE — ghidra-headless; błędy bezpieczeństwa w odtworzonym kodzie — semgrep; sekrety — gitleaks dir na sources/.\nWejście i wyjście: plik .apk, .aab, .dex, .jar, .aar, .class; katalog -d z sources/ i resources/.\nWywołanie (przykład): jadx -j 4 -d zrodla --deobf aplikacja.apk\nTest działania: JAR skompilowany javac, DEX z d8 i APK z aapt2 — wynik weryfikacji 2026-10-10: odtworzony adres API i warunek suma % 7 == 0, pojedyncza klasa z DEX z return i - i2, manifest APK z android.permission.READ_CONTACTS i klasą Start.java; 3 przepisy skilla przechodzą.\nPułapki:\n- Klasy bez pakietu trafiają do sources/defpackage/.\n- Kod zaciemniony ma nazwy a, b, c — --deobf albo --mappings-path; oryginału bez mapowania nie przywróci.\n- Metody z JADX WARNING nie zdekompilowały się poprawnie — -m simple, --show-bad-code albo smali z apktool.\n- Domyślnie 16 wątków — -j 4 na współdzielonym serwerze.\nPowiązane programy: apktool, ghidra-headless, semgrep, gitleaks.\nPełna instrukcja: skill jadx — /danaco-nexus/danaco-programs/catalog/skills/jadx/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "joern",
+      "id": "danaco-id-0066",
+      "path": "/danaco-nexus/danaco-programs/bin/joern",
+      "category": "security",
+      "purpose": "Joern 4.0.640: konsola Scala (CPGQL) do zapytań o graf własności kodu (CPG) zbudowany przez joern-parse - własne analizy przepływu danych od źródeł do ujść w C/C++, Java, JS/TS, Python, Go, PHP, C#; tryb skryptu (--script) i serwer REST. Gotowe reguły - joern-scan.",
+      "when_to_use": [
+        "własne zapytanie o przepływ danych w kodzie (taint)",
+        "kto wywołuje niebezpieczną funkcję (strcpy, eval, exec)",
+        "skrypt analizy grafu kodu CPG w Scali"
+      ],
+      "invocation": "joern-parse src/ -o cpg.bin && joern --script zapytanie.sc --param cpgFile=cpg.bin",
+      "probe": "joern --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "joern",
+      "version": "4.0.640",
+      "short_description": "Konsola Scala do własnych zapytań CPGQL o graf własności kodu (CPG): metody, wywołania, literały i przede wszystkim przepływ danych od wejścia programu do niebezpiecznego ujścia, z każdym krokiem ścieżki. Obsługuje C/C++, Javę, JS/TS, Pythona, Go, PHP i C#, działa w trybie skryptu .sc i jako serwer REST. Wybierz go, gdy gotowe reguły nie wystarczają. Gotowe reguły na tym samym grafie uruchamia joern-scan, szybki skan wzorcami semgrep, pełne zapytania taint codeql.",
+      "detailed_description": "Do czego: Joern 4.0.640 buduje graf własności kodu (CPG: AST, przepływ sterowania i danych) i pozwala odpytywać go w Scali (CPGQL): cpg.method, cpg.call, reachableByFlows. W paczce gotowe skrypty .sc (metody i wywołania strcpy, przepływ argv→strcpy, operatory, parametr cpgFile) i klient serwera REST.\nKiedy używać: własne zapytanie o przepływ danych (taint) od źródła do ujścia; kto wywołuje niebezpieczną funkcję (strcpy, system, eval, exec); analiza kodu klienta, której gotowe reguły nie obejmują; wiele zapytań do jednego grafu przez serwer REST.\nKiedy nie używać: gotowe reguły bez pisania zapytań — joern-scan; szybki skan wzorcami w wielu językach — semgrep albo opengrep; pełne biblioteki zapytań bezpieczeństwa z SARIF — codeql; sama budowa grafu — joern-parse.\nWywołanie (przykład): joern --script zapytanie.sc --param cpgFile=cpg.bin < /dev/null\nTest działania: `joern --script $SKILL_DIR/scripts/skrypt-dataflow.sc < /dev/null` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla zaliczonych: zapytanie znalazło 1 ścieżkę char **argv -> argv[1] -> char *wejscie -> wejscie do strcpy, serwer REST na 127.0.0.1 zwrócił Int = 2 dla 1+1, drugi przebieg wczytał CPG z workspace.\nPułapki:\n- Bez --script i < /dev/null otwiera konsolę interaktywną i skrypt powłoki wisi.\n- joern nie ma opcji --version (wisi z ostrzeżeniem) — wersję pokazuje joern-scan --help.\n- Zapytanie bez .l i println nic nie wypisuje; cpg.method zwraca też operatory <operator>.*.\n- CPG zapisany w workspace/ nie widzi zmian w kodzie — usuń workspace/ albo zbuduj graf ponownie.\n- Start JVM trwa kilkanaście sekund, duże repozytorium potrzebuje kilku GB RAM; odpowiedź REST zawiera kody kolorów ANSI.\nPowiązane programy: joern-parse, joern-scan, codeql, semgrep, opengrep.\nPełna instrukcja: skill joern — /danaco-nexus/danaco-programs/catalog/skills/joern/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "joern-parse",
+      "id": "danaco-id-0067",
+      "path": "/danaco-nexus/danaco-programs/bin/joern-parse",
+      "category": "security",
+      "purpose": "Buduje z kodu źródłowego graf własności kodu CPG (cpg.bin) dla konsoli joern — osobny, skryptowalny krok (Joern 4.0.640, JDK 21); frontendy wielu języków i binaria przez Ghidrę, --list-languages.",
+      "when_to_use": [
+        "graf kodu CPG przed zapytaniami w joern",
+        "jednorazowa analiza dużego repozytorium, potem wiele zapytań",
+        "wymuszenie frontendu języka (--language pythonsrc)",
+        "budowa grafu w skrypcie lub CI bez interaktywnej powłoki"
+      ],
+      "invocation": "joern-parse src/ --language pythonsrc -o cpg.bin",
+      "probe": "joern-parse --list-languages >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "joern-parse",
+      "short_description": "Buduje z kodu źródłowego graf własności kodu CPG (plik cpg.bin), który potem odpytuje konsola joern — osobny, skryptowalny krok budowy bez interaktywnej powłoki (Joern 4.0.640 na JDK 21). Obsługuje frontendy C/C++, Java, Kotlin, JS/TS, Python, Go, PHP, C#, Ruby, Swift, Rust i LLVM oraz binaria przez Ghidrę, a język źródła można wymusić opcją --language z listy --list-languages. Gotowy skan regułami daje joern-scan, a szybki skan wzorcami semgrep.",
+      "detailed_description": "Do czego: buduje z kodu źródłowego graf własności kodu CPG w pliku cpg.bin (Joern 4.0.640 na JDK 21), który łączy drzewo składniowe, graf przepływu sterowania, zależności danych i wywołań; graf odczytuje konsola joern, joern-scan i serwer REST.\nKiedy używać: graf CPG przed zapytaniami w joern; jednorazowa analiza dużego repozytorium, potem wiele zapytań na jednym grafie; wymuszenie frontendu języka; budowa w skrypcie lub CI bez interaktywnej powłoki.\nKiedy nie używać: szybki skan wzorcami — semgrep; gotowe reguły podatności w jednym kroku — joern-scan; same zapytania o przepływ danych na gotowym grafie — joern.\nWejście i wyjście: na wejściu katalog lub plik ze źródłami; na wyjściu binarny plik cpg.bin (kilkuwierszowy program daje rząd dziesiątek kB).\nWywołanie (przykład): joern-parse src/ --language pythonsrc -o cpg.bin\nTest działania: `joern-parse --list-languages >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa, 18 frontendów.\nPułapki:\n- Graf pusty lub mały: frontend nie rozpoznał plików — wskaż --language z --list-languages.\n- Domyślna nazwa cpg.bin łatwo nadpisuje poprzedni graf — używaj -o cpg-projekt.bin.\n- Proces JVM potrafi czekać na wejście — uruchamiaj z < /dev/null i z timeout.\n- Czas i pamięć rosną szybko z rozmiarem źródeł — podawaj tylko potrzebne katalogi.\nPowiązane programy: joern, joern-scan, semgrep, ghidra-headless.\nPełna instrukcja: skill joern-parse — /danaco-nexus/danaco-programs/catalog/skills/joern-parse/SKILL.md",
+      "version": "4.0.640",
+      "standard": 2
+    },
+    {
+      "command": "joern-scan",
+      "id": "danaco-id-0068",
+      "path": "/danaco-nexus/danaco-programs/bin/joern-scan",
+      "category": "security",
+      "purpose": "Skan podatnosci na grafie kodu (Joern CPG): C/C++, Java, JS, Python, Go, PHP, C#.",
+      "when_to_use": [
+        "podatnosci w kodzie C/C++",
+        "przeplyw danych od wejscia do niebezpiecznej funkcji",
+        "audyt kodu zrodlowego klienta"
+      ],
+      "invocation": "joern-scan src/",
+      "probe": "joern-scan --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "joern-scan",
+      "version": "4.0.640",
+      "short_description": "Skanuje kod gotowymi zapytaniami bezpieczeństwa na grafie własności kodu Joern: niebezpieczne funkcje (strcpy), niesprawdzone malloc i read, wycieki i błędy formatu, najlepiej pokryte dla C/C++. Skan domyślny uruchamia tylko zestaw reguł z tagiem default, więc krytyczne wzorce wybieraj jawnie przez --names. Uzupełnienie, nie zamiennik szerokiego SAST: wiele języków wzorcami skanuje semgrep, taint z SARIF daje codeql, własne zapytania do grafu pisze się w joern.",
+      "detailed_description": "Do czego: joern-scan (Joern 4.0.640) buduje CPG kodu i uruchamia na nim zapytania z biblioteki Joern; wynik to wiersze Result: <waga> : <opis>: <plik>:<linia>:<metoda>. Lista reguł: --list-query-names, wybór: --names, --tags; --language wskazuje język, --overwrite wymusza przebudowę grafu.\nKiedy używać: szybki przegląd kodu C/C++ klienta pod kątem znanych błędów pamięci i niebezpiecznych funkcji; dopełnienie semgrep i codeql drugim silnikiem; kontrola na wybrane reguły (np. call-to-strcpy).\nKiedy nie używać: szeroki SAST wielu języków — semgrep, opengrep albo codeql; Java — spotbugs z findsecbugs (dla Javy skan nie zgłosił nic); własna analiza przepływu — joern; podatności zależności — osv-scanner albo trivy.\nWywołanie (przykład): joern-scan --language c --names call-to-strcpy src/ < /dev/null\nTest działania: `joern-scan --language c --names call-to-strcpy kod_c` — wynik weryfikacji 2026-10-10: działa; 10 przepisów skilla zaliczonych: skan domyślny zgłosił tylko Unchecked read/recv/malloc (waga 3.0), jawna reguła dała Dangerous functions strcpy (waga 4.0), skan Javy bez zgłoszeń, --overwrite przebudował graf po zmianie źródła.\nPułapki:\n- Domyślny skan to tylko tag default — pominął strcpy i podwójne free; krytyczne reguły podawaj przez --names.\n- Graf zapisany w workspace/ nie widzi zmian w kodzie — dodaj --overwrite.\n- Bez < /dev/null polecenie potrafi czekać na wejście; każdy przebieg to start JVM (kilkanaście sekund).\n- Pierwsze uruchomienie może pobierać zapytania z sieci.\nPowiązane programy: joern, joern-parse, semgrep, codeql, findsecbugs.\nPełna instrukcja: skill joern-scan — /danaco-nexus/danaco-programs/catalog/skills/joern-scan/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "keepassxc-cli",
+      "id": "danaco-id-0069",
+      "path": "/danaco-nexus/danaco-programs/bin/keepassxc-cli",
+      "category": "security",
+      "purpose": "Wiersz poleceń KeePassXC 2.7.10: bazy haseł KDBX bez okna — tworzenie, wpisy, generator haseł, import i eksport, scalanie, audyt jakości haseł.",
+      "when_to_use": [
+        "baza haseł KeePass dla klienta",
+        "wygeneruj silne hasła według polityki",
+        "migracja haseł z arkusza CSV do KDBX",
+        "audyt jakości haseł w bazie"
+      ],
+      "invocation": "keepassxc-cli generate -L 24 -l -U -n -s ; keepassxc-cli show -s baza.kdbx \"Serwer WWW\" < haslo.txt",
+      "probe": "keepassxc-cli --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "keepassxc-cli",
+      "version": "2.7.10",
+      "aliases": [
+        "keepassxc"
+      ],
+      "short_description": "Obsługuje bazy haseł KeePass w formacie KDBX bez interfejsu graficznego: tworzy bazy i grupy, dodaje, edytuje i odczytuje wpisy, generuje hasła z polityką znaków, szacuje entropię, importuje XML, eksportuje do CSV i XML, scala bazy i liczy statystyki haseł. Pierwszy wybór, gdy trzeba przygotować bazę haseł dla klienta, przenieść hasła z arkusza albo wygenerować zestaw silnych haseł. Sekrety w plikach konfiguracyjnych szyfruje sops, całe pliki age. Bez schowka na serwerze.",
+      "detailed_description": "Do czego: zarządzanie bazami KDBX (KeePassXC 2.7.10) z wiersza poleceń: db-create, add, edit, show, rm, mkdir, ls, search, generate, estimate, import (XML), export (XML, CSV, HTML), merge, db-info, analyze.\nKiedy używać: baza startowa haseł dla klienta; migracja haseł z arkusza CSV przez import XML; zestaw silnych haseł według polityki; odczyt jednego sekretu do innego polecenia; scalanie spokrewnionych baz; ocena jakości haseł.\nKiedy nie używać: sekrety w YAML/JSON/ENV w repozytorium — sops; szyfrowanie całych plików — age; podpisy — gpg; interaktywna praca z bazą w oknie — KeePassXC na komputerze użytkownika.\nWejście i wyjście: plik .kdbx i hasło główne ze standardowego wejścia (plik 0600); wynik na standardowe wyjście lub do pliku eksportu.\nWywołanie (przykład): keepassxc-cli db-create -p -t 1000 baza.kdbx < haslo-2x.txt\nTest działania: `keepassxc-cli --version` oraz przepisy paczki (baza, grupa, wpis z generatorem, generate -L 24, estimate, import XML) — wynik weryfikacji 2026-10-10: działa.\nPułapki:\n- db-create i import pytają o hasło dwa razy: plik z hasłem musi mieć dwa wiersze.\n- Domyślny KDF bywa za słaby albo za wolny; ustaw czas odblokowania -t (ms) świadomie przy tworzeniu.\n- Pętla add otwiera bazę za każdym razem i trwa minutami; większe zbiory importuj z XML.\n- merge spokrewnionych baz łączy po UUID; obce bazy dają duplikaty — najpierw próbnie.\n- analyze bez lokalnego pliku HIBP (-H) kończy się błędem; statystyki daje db-info.\n- clip nie działa (brak schowka); hasła nie wypisuj na ekran, kieruj do pliku 0600.\nPowiązane programy: sops, age, gpg, openssl.\nAliasy: keepassxc (alias).\nPełna instrukcja: skill keepassxc-cli — /danaco-nexus/danaco-programs/catalog/skills/keepassxc-cli/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "lynis",
+      "id": "danaco-id-1256",
+      "path": "/danaco-nexus/danaco-programs/bin/lynis",
+      "category": "security",
+      "purpose": "Lynis 3.1.6: audyt utwardzenia systemu Linux — jądro, konta, SSH, prawa plików, zapora, usługi, pakiety, dzienniki; indeks utwardzenia 0–100, ostrzeżenia i sugestie z identyfikatorami testów, raport lynis-report.dat; grupy testów (--tests-from-group).",
+      "when_to_use": [
+        "audyt bezpieczeństwa i utwardzenia serwera Linux",
+        "sprawdzenie konfiguracji SSH, jądra i kont względem dobrych praktyk",
+        "raport przed i po poprawkach konfiguracji hosta",
+        "lista sugestii z identyfikatorami do planu utwardzania"
+      ],
+      "invocation": "sudo lynis audit system --quick --no-colors --log-file \"$TMPDIR/lynis.log\" --report-file \"$TMPDIR/lynis-report.dat\"",
+      "probe": "lynis show version 2>/dev/null | grep -q 3.1",
+      "status": "working",
+      "verified": "2026-10-12",
+      "skill": "lynis",
+      "when_not_to_use": "Kod aplikacji — semgrep, bandit; podatności pakietów i obrazów — trivy, osv-scanner; strony i usługi sieciowe — nuclei, zap; konfiguracja TLS — testssl; sekrety w repozytorium — gitleaks.",
+      "version": "3.1.6",
+      "short_description": "Audytuje utwardzenie systemu Linux setkami testów konfiguracji: jądro, konta i uwierzytelnianie, sshd, prawa plików, zapora, usługi, pakiety, dzienniki. Wystawia indeks utwardzenia 0–100 oraz ostrzeżenia i sugestie z identyfikatorami testów w pliku raportu, a pojedyncze grupy testów działają bez roota. Pierwszy wybór przy audycie bezpieczeństwa serwera i planie utwardzania. Kod aplikacji skanują semgrep i bandit, podatności pakietów trivy, a strony i usługi sieciowe nuclei.",
+      "detailed_description": "Do czego: Lynis 3.1.6 (pakiet systemowy /usr/sbin/lynis) wykonuje testy konfiguracji hosta i zapisuje wynik w lynis.log oraz lynis-report.dat: hardening_index, warning[] i suggestion[] z identyfikatorami testów (SSH-7440, KRNL-6000). Pełny audyt wymaga roota; bez niego działa tryb ograniczony (Pentest, non-privileged) i grupy testów z --tests-from-group (lynis show groups).\nKiedy używać: audyt bezpieczeństwa i utwardzenia serwera; kontrola SSH, jądra, kont i usług względem dobrych praktyk; raport przed i po poprawkach; plan utwardzania z listy sugestii.\nKiedy nie używać: kod aplikacji — semgrep, bandit; podatności pakietów i obrazów — trivy, osv-scanner; strony i usługi sieciowe — nuclei, zap; konfiguracja TLS — testssl; sekrety w repozytorium — gitleaks.\nWejście i wyjście: audit system z opcjami --quick --no-colors --log-file --report-file; wyjście tekstowe na stdout oraz pliki logu i raportu.\nWywołanie (przykład): sudo lynis audit system --quick --no-colors --log-file \"$TMPDIR/lynis.log\" --report-file \"$TMPDIR/lynis-report.dat\"\nTest działania: `lynis show version` — wynik weryfikacji 2026-10-12: działa (3.1.6); audyt grupy ssh bez roota trwa ok. 35 s, wykonuje 13 testów i kończy raport polem finish=true; lynis show groups wypisuje 42 grupy testów.\nPułapki:\n- Bez --log-file i --report-file zapis idzie do zamkniętego ~ i kończy się Permission denied; podawaj ścieżki w $TMPDIR, a dla poleceń pomocniczych HOME na katalog roboczy.\n- Bez --quick program czeka na Enter po każdej sekcji; zawsze --quick --no-colors.\n- Pełny audyt z sudo obciąża dysk i procesor przez kilka minut; uzgodnij z właścicielem i nie planuj w oknie kopii 21:50–04:00 UTC.\n- Bez roota indeks jest niski i niemiarodajny, a --tests ID pojedynczego testu wykonuje 0 testów.\n- Lynis niczego nie zmienia w systemie; sugestie pakietów (fail2ban i inne) to decyzja właściciela.\nPowiązane programy: semgrep, bandit, trivy, nuclei, testssl, gitleaks.\nPełna instrukcja: skill lynis — /danaco-nexus/danaco-programs/catalog/skills/lynis/SKILL.md",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "mat2",
+      "id": "danaco-id-0070",
+      "path": "/danaco-nexus/danaco-programs/bin/mat2",
+      "category": "security",
+      "purpose": "Usuwa metadane (autor, GPS, oprogramowanie, komentarze, daty) z ponad 30 formatów: zdjęcia, PDF, dokumenty biurowe, audio, wideo i archiwa (mat2 0.14.0).",
+      "when_to_use": [
+        "usuń metadane przed wysłaniem pliku klientowi",
+        "wyczyść EXIF i GPS ze zdjęć",
+        "sprawdź, czy dokument nie zdradza autora",
+        "cały katalog materiałów do publikacji"
+      ],
+      "invocation": "mat2 --show raport.pdf ; mat2 raport.pdf  (wynik: raport.cleaned.pdf)",
+      "probe": "mat2 --version >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mat2",
+      "version": "0.14.0",
+      "short_description": "Usuwa ukryte metadane, takie jak autor, GPS, oprogramowanie, komentarze i znaczniki czasu, z ponad 30 formatów: zdjęć, PDF, dokumentów biurowych, audio, wideo i archiwów; pokazuje je przed czyszczeniem i domyślnie zostawia oryginał. Pierwszy wybór przed wysyłką pliku klientowi albo publikacją, gdy trzeba usunąć wszystko naraz. Selektywną edycję pojedynczych pól robi exiftool, a zmiany obrazu czy kompresję inne programy. Czyści binarnie, bez zachowania wybranych pól; zaszyfrowanego PDF nie ruszy.",
+      "detailed_description": "Do czego: anonimizacja plików przed publikacją — usuwa metadane EXIF, XMP, IPTC, Info PDF, właściwości dokumentów OOXML i ODF, znaczniki ID3 i Vorbis, metadane kontenerów wideo i składników archiwów. --show wypisuje, co plik zdradza.\nKiedy używać: przed wysłaniem plików klientowi; publikacja zdjęć bez GPS; dokument nie może zdradzać autora ani oprogramowania; przygotowanie katalogu materiałów do publikacji.\nKiedy nie używać: zmiana lub zachowanie wybranych pól — exiftool; kompresja i zmiana obrazu — oxipng, jpegoptim, magick; PDF zaszyfrowany hasłem — najpierw zdjąć hasło (qpdf); formaty spoza listy mat2 -l — inne narzędzie.\nWejście i wyjście: pliki lub katalogi; wynik plik.cleaned.<rozszerzenie> obok oryginału albo --inplace (nadpisuje).\nWywołanie (przykład): mat2 --show zdjecie.jpg ; mat2 zdjecie.jpg ; mat2 --show zdjecie.cleaned.jpg\nTest działania: `mat2 --version` i przepisy paczki (JPEG z GPS i autorem, PDF, DOCX, katalog, --inplace, --lightweight, format nieobsługiwany) — wynik weryfikacji 2026-10-10: działa, 13 przepisów zaliczonych.\nPułapki:\n- --inplace nadpisuje oryginał bez cofnięcia.\n- Tryb pełny re-koduje obraz i plik bywa większy; kompresja to osobny krok, --lightweight zostawia więcej danych.\n- Powtórne uruchomienie na katalogu tworzy plik.cleaned.cleaned; używaj skryptu paczki czysc-katalog.sh.\n- PDF zaszyfrowany kończy się komunikatem something went wrong bez opisu.\n- Flaga --no-sandbox jest wycofana w 0.14.0 (ostrzeżenie).\n- Wynik zawsze sprawdź mat2 --show albo exiftool na pliku po czyszczeniu.\nPowiązane programy: exiftool, exiv2, qpdf, oxipng, jpegoptim.\nPełna instrukcja: skill mat2 — /danaco-nexus/danaco-programs/catalog/skills/mat2/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mdn-http-observatory-scan",
+      "id": "danaco-id-1309",
+      "path": "/danaco-nexus/danaco-programs/bin/mdn-http-observatory-scan",
+      "category": "security",
+      "purpose": "MDN HTTP Observatory 1.7.1: ocena nagłówków bezpieczeństwa strony — CSP, HSTS, przekierowanie na HTTPS, ciasteczka, X-Frame-Options, Referrer-Policy, SRI, CORS, COOP/COEP/CORP; 12 testów, ocena A+ do F, punkty i wynik JSON.",
+      "when_to_use": [
+        "ocena zabezpieczeń strony: nagłówki, CSP i HSTS",
+        "audyt strony przed wdrożeniem lub po zmianie konfiguracji serwera",
+        "porównanie oceny Observatory przed i po poprawkach",
+        "lista niezaliczonych testów z kodami przyczyn"
+      ],
+      "invocation": "mdn-http-observatory-scan danaco-group.pl > wynik.json",
+      "probe": "mdn-http-observatory-scan --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-12",
+      "skill": "mdn-http-observatory-scan",
+      "when_not_to_use": "Szyfry i certyfikat TLS — testssl; luki aplikacji webowej — nuclei, zap; dostępność i wydajność strony — lighthouse, pa11y; sekrety i kod — gitleaks, semgrep.",
+      "version": "1.7.1",
+      "short_description": "Ocenia zabezpieczenia strony po nagłówkach i przekierowaniu: dwanaście testów (Content-Security-Policy, HSTS, przekierowanie na HTTPS, ciasteczka, X-Frame-Options, Referrer-Policy, SRI, CORS i polityki cross-origin), ocena literowa od A+ do F, punkty oraz kody przyczyn niezaliczonych testów w JSON. Pierwszy wybór przy audycie nagłówków własnej strony i porównaniu przed i po poprawkach. Szyfry TLS bada testssl, luki aplikacji nuclei i zap, a wydajność lighthouse.",
+      "detailed_description": "Do czego: mdn-http-observatory-scan (pakiet @mdn/mdn-http-observatory 1.7.1, algorytm 6, Node) wysyła zapytania HTTP i HTTPS do podanego hosta i ocenia 12 zabezpieczeń widocznych w odpowiedziach. Wynik JSON ma sekcje scan (grade, score, testsPassed, testsFailed, testsQuantity, responseHeaders) i tests (dla każdego testu pass, result, scoreModifier). Ocena: 100 i więcej A+, 90 A, 85 A−, 80 B+, 70 B, 65 B−, 60 C+, 50 C, 45 C−, 40 D+, 30 D, 25 D−, niżej F.\nKiedy używać: ocena nagłówków bezpieczeństwa strony; audyt przed wdrożeniem lub po zmianie konfiguracji serwera; porównanie oceny przed i po poprawkach; wskazanie, który nagłówek i jaką wartość ustawić.\nKiedy nie używać: szyfry i certyfikat TLS — testssl; luki aplikacji webowej — nuclei, zap; dostępność i wydajność — pa11y, lighthouse; sekrety w repozytorium — gitleaks.\nWejście i wyjście: sama nazwa hosta (bez schematu), opcjonalnie --headers z obiektem JSON; JSON na stdout.\nWywołanie (przykład): mdn-http-observatory-scan danaco-group.pl > wynik.json\nTest działania: `mdn-http-observatory-scan --help` — wynik weryfikacji 2026-10-12: działa; skan danaco-group.pl zwrócił 12 testów, ocenę B (75 punktów), niezaliczony CSP (tylko Report-Only); host.invalid kończy się komunikatem The site seems to be down i kodem 1.\nPułapki:\n- Argument to nazwa hosta, nie adres URL; schemat i ścieżka powodują błąd.\n- Skanuj tylko hosty własne i klientów po uzgodnieniu; program generuje zapytania do serwera.\n- Nagłówek Content-Security-Policy-Report-Only nie liczy się jako wdrożenie CSP (kara −25).\n- Premie punktowe działają dopiero przy sumie co najmniej 90 punktów.\n- Błąd hosta daje kod 1 i JSON z kluczem error; -V pokazuje wersję interfejsu 1.0.0, nie biblioteki.\nPowiązane programy: testssl, nuclei, zap, lighthouse, pa11y, curl.\nPełna instrukcja: skill mdn-http-observatory-scan — /danaco-nexus/danaco-programs/catalog/skills/mdn-http-observatory-scan/SKILL.md",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "mitmdump",
+      "id": "danaco-id-0071",
+      "path": "/danaco-nexus/danaco-programs/bin/mitmdump",
+      "category": "security",
+      "purpose": "Proxy HTTP(S) bez interfejsu: zapis i odczyt przepływów, filtry, addony w Pythonie, odwrotne proxy i atrapa serwera (mitmproxy 12.2.3).",
+      "when_to_use": [
+        "podgląd, co aplikacja wysyła do API",
+        "nagranie ruchu HTTP do testów",
+        "atrapa API offline z nagrania",
+        "symulacja błędów 5xx i opóźnień"
+      ],
+      "invocation": "mitmdump --listen-host 127.0.0.1 -p 8080 -w ruch.flow",
+      "probe": "mitmdump --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mitmdump",
+      "short_description": "Proxy HTTP(S) bez interfejsu do podglądu, nagrywania i modyfikacji własnego ruchu: zapisuje przepływy do pliku, odczytuje je z filtrem, działa jako odwrotne proxy oraz jako atrapa serwera odtwarzająca nagrane odpowiedzi, podmienia treść i nagłówki bez kodu przez --map-local i --modify-headers, uruchamia addony Pythona do awarii, opóźnień i maskowania sekretów, eksportuje HAR. Interaktywny przegląd daje mitmproxy, panel w przeglądarce mitmweb; wyłącznie własny ruch i cele lokalne.",
+      "detailed_description": "Do czego: proxy HTTP(S) bez interfejsu (mitmproxy 12.2.3), które staje między klientem a serwerem, odszyfrowuje HTTPS własnym CA i pokazuje każde żądanie oraz odpowiedź; zapisuje i odtwarza przepływy, modyfikuje ruch i uruchamia addony Pythona.\nKiedy używać: podgląd, co aplikacja wysyła do API; nagranie ruchu do testów; atrapa API offline z nagrania; symulacja błędów 5xx i opóźnień; HAR dla klienta.\nKiedy nie używać: skan podatności WWW — zap; konfiguracja TLS serwera — testssl.sh; jednorazowe żądanie — curl; stałe produkcyjne proxy — caddy; testy obciążeniowe — k6, locust.\nWejście i wyjście: na wejściu ruch klienta kierowany na proxy; na wyjściu plik .flow, log przepływów albo HAR.\nWywołanie (przykład): mitmdump --listen-host 127.0.0.1 -p 8080 -w ruch.flow\nTest działania: `mitmdump --version` — wynik weryfikacji 2026-10-10: Mitmproxy 12.2.3.\nPułapki:\n- Domyślnie nasłuchuje na wszystkich interfejsach; zawsze podawaj --listen-host 127.0.0.1.\n- HTTPS wymaga zaufania CA mitmproxy po stronie klienta (bez tego curl kod 60), a cel samopodpisany daje 502 bez ssl_verify_upstream_trusted_ca.\n- Nagrania .flow i HAR zawierają tokeny i ciasteczka — maskuj je offline i chroń klucz mitmproxy-ca.pem.\n- Opcje --filter i --view-filter w tej wersji nie działają; filtr podaje się jako ostatni argument pozycyjny.\nPowiązane programy: mitmproxy, mitmweb, zap, testssl.sh, curl.\nAliasy: mitmproxy, mitmweb.\nPełna instrukcja: skill mitmdump — /danaco-nexus/danaco-programs/catalog/skills/mitmdump/SKILL.md",
+      "version": "12.2.3",
+      "standard": 2
+    },
+    {
+      "command": "mitmproxy",
+      "id": "danaco-id-0072",
+      "path": "/danaco-nexus/danaco-programs/bin/mitmproxy",
+      "category": "security",
+      "purpose": "mitmproxy 12.2.3: proxy HTTP(S) z interfejsem tekstowym w terminalu (tmux) - przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r). Certyfikat CA w ~/.config/mitmproxy; skrypty i CI - mitmdump, przeglądarka - mitmweb.",
+      "when_to_use": [
+        "podgląd ruchu HTTP(S) aplikacji w terminalu tmux",
+        "interaktywny przegląd zapisu ruchu .mitm",
+        "zatrzymaj i zmień żądanie do API przed wysłaniem"
+      ],
+      "invocation": "mitmproxy --set confdir=$PWD/konf --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 -w ruch.mitm",
+      "probe": "mitmproxy --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mitmproxy",
+      "version": "12.2.3",
+      "short_description": "Pośredniczy w ruchu HTTP(S) własnych aplikacji i pokazuje go w interfejsie tekstowym terminala: przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA zaufanym tylko w procesie klienta. Interfejs działa w tmux, także sterowany skryptem. Wybierz go do interaktywnego przeglądu ruchu i zapisów .mitm. Zapis i filtrowanie w skryptach robi mitmdump, panel w przeglądarce mitmweb, skan podatności zap.",
+      "detailed_description": "Do czego: mitmproxy 12.2.3 (środowisko kod/mitmproxy) to proxy HTTP(S) z interfejsem tekstowym: lista przepływów, szczegóły żądania i odpowiedzi, filtry (~u, ~m, ~c), zatrzymywanie (intercept), edycja, ponawianie, zapis -w i odczyt -r, tryb --mode reverse:URL, addony -s. Nakładka ustawia confdir w katalogu konfiguracji konta (domyślny ~/.mitmproxy jest niezapisywalny); tam powstaje CA proxy.\nKiedy używać: interaktywny podgląd ruchu własnej aplikacji w tmux; przegląd zapisu .mitm; zatrzymanie i zmiana żądania do API przed wysłaniem; odwrotne proxy przed lokalną aplikacją.\nKiedy nie używać: zapis, filtrowanie i maskowanie w skryptach i CI — mitmdump; pokazanie ruchu człowiekowi w przeglądarce — mitmweb; skan podatności — zap; konfiguracja TLS serwera — testssl.sh; pojedyncze żądanie — curl.\nWywołanie (przykład): mitmproxy --set confdir=$PWD/konf --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 -w ruch.mitm\nTest działania: `mitmproxy --version` — wynik weryfikacji 2026-10-10: działa, 12.2.3; zapis przepływu HTTPS przez proxy, filtr offline, maskowanie sekretów i przegląd zapisu w interfejsie sterowanym przez tmux (szczegóły GET /dane.json) przeszły; danaco-skill-test zgodny (6 przepisów).\nPułapki:\n- Bez --listen-host 127.0.0.1 proxy nasłuchuje na wszystkich interfejsach.\n- mitmproxy -r bez -n otwiera też port 8080 i kończy się „address already in use”, gdy jest zajęty.\n- Interfejs wymaga terminala — w skryptach tmux z własnym serwerem -L albo mitmdump.\n- curl kod 60 to brak zaufania do CA proxy (--cacert); 502 to niezaufany certyfikat celu.\n- mitmproxy --help poza terminalem kończy się kodem 1.\n- Zapis zawiera sekrety — maskuj offline przed przekazaniem.\nPowiązane programy: mitmdump, mitmweb, tmux, curl, zap, testssl.sh.\nPełna instrukcja: skill mitmproxy — /danaco-nexus/danaco-programs/catalog/skills/mitmproxy/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mitmweb",
+      "id": "danaco-id-0073",
+      "path": "/danaco-nexus/danaco-programs/bin/mitmweb",
+      "category": "security",
+      "purpose": "mitmweb (mitmproxy 12.2.3): proxy HTTP(S) z panelem w przeglądarce (127.0.0.1:8081, token) — przepływy, edycja i ponawianie żądań, eksport jako curl, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA.",
+      "when_to_use": [
+        "pokaż człowiekowi w przeglądarce ruch aplikacji do API",
+        "diagnoza zapytań frontendu przez odwrotne proxy",
+        "ponowienie i eksport żądania jako curl"
+      ],
+      "invocation": "mitmweb --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser",
+      "probe": "mitmweb --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mitmweb",
+      "version": "12.2.3",
+      "short_description": "Proxy HTTP i HTTPS z panelem w przeglądarce chronionym tokenem: lista przechwyconych przepływów, podgląd, edycja i ponawianie żądań, eksport żądania jako curl, tryb zwykły i odwrotny przed lokalną aplikacją, odszyfrowanie HTTPS własnym CA. Służy do pokazania człowiekowi, co aplikacja wysyła do API, na czas diagnozy i tylko na 127.0.0.1 z dostępem przez tunel SSH. Praca w skrypcie bez człowieka to mitmdump, a automatyczny skan podatności aplikacji zap.",
+      "detailed_description": "Do czego: mitmweb z mitmproxy 12.2.3 (środowisko /danaco-nexus/danaco-programs/code/mitmproxy) przekazuje ruch klienta do celu i pokazuje przepływy w panelu WWW chronionym tokenem; pozwala edytować i ponawiać żądania oraz eksportować je jako curl. Działa jako zwykłe proxy (-p) albo odwrotne (--mode reverse:URL); nakładka ustawia katalog CA w ~/.config/mitmproxy, bo ~/.mitmproxy jest niezapisywalny.\nKiedy używać: pokazanie człowiekowi ruchu aplikacji do API; diagnoza zapytań frontendu przez odwrotne proxy; ręczne ponowienie żądania.\nKiedy nie używać: praca w skrypcie i CI — mitmdump; skan podatności — zap; konfiguracja TLS serwera — testssl.sh; pojedyncze żądanie — curl.\nWejście i wyjście: ruch klienta na porcie proxy; panel na --web-host i --web-port, adres z tokenem w logu startu.\nWywołanie (przykład): mitmweb --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser\nTest działania: `mitmweb --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (12.2.3); 6 przepisów skilla przechodzi (panel bez tokenu 403, nasłuch tylko na 127.0.0.1, HTTPS przez proxy z --cacert, odwrotne proxy HTTP i HTTPS 200).\nPułapki:\n- Zawsze --listen-host 127.0.0.1 i --web-host 127.0.0.1; z zewnątrz tylko tunel SSH.\n- Adres panelu z tokenem daje wgląd w cały ruch, także hasła i ciasteczka — nie udostępniaj go.\n- Klient musi ufać CA proxy (curl --cacert, inaczej kod 60); cel z certyfikatem samopodpisanym daje 502 bez ssl_verify_upstream_trusted_ca.\n- Tylko własny ruch i cele lokalne, proces zatrzymaj po diagnozie; --help kończy się kodem 1.\nPowiązane programy: mitmdump, zap, curl, testssl.sh.\nPełna instrukcja: skill mitmweb — /danaco-nexus/danaco-programs/catalog/skills/mitmweb/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mraptor",
+      "id": "danaco-id-0074",
+      "path": "/danaco-nexus/danaco-programs/bin/mraptor",
+      "category": "security",
+      "purpose": "mraptor (MacroRaptor, oletools 0.60.2): statyczne sito makr VBA w plikach Office i w samym kodzie VBA — flagi A (autostart), W (zapis), X (uruchamianie); kod wyjścia 20 podejrzany, 2 makro bez oznak, 0 brak makr, 1 nie Office, 10 błąd.",
+      "when_to_use": [
+        "czy makra w załączniku Office są złośliwe",
+        "przesiew wielu dokumentów Office w katalogu",
+        "kontrola w skrypcie: kod 20 oznacza podejrzany plik"
+      ],
+      "invocation": "mraptor -m -r 'zalaczniki/*'",
+      "probe": "mraptor --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mraptor",
+      "short_description": "Statycznie ocenia makra VBA w dokumentach Word, Excel i PowerPoint (OLE2 i OOXML) oraz w samym kodzie VBA: flaguje autostart, zapis na dysk i uruchamianie poleceń, a werdykt zwraca kodem wyjścia (20 podejrzany, 2 makro bez oznak, 0 brak makr), więc nadaje się na kontrolę w skrypcie i przesiew wielu załączników naraz. Pełną treść makr i dekodowanie zaciemnienia daje olevba, ogólny przegląd ryzyka pliku oleid, łącza DDE bez makr msodde, a pliki RTF rtfobj.",
+      "detailed_description": "Do czego: szybka, statyczna ocena makr VBA w dokumentach Office (OLE2 .doc/.xls/.ppt i OOXML .docm/.xlsm/.pptm) oraz w plikach z samym kodem VBA. Heurystyka łączy flagi A (AutoExec), W (Write) i X (Execute); werdykt w tabeli i w kodzie wyjścia: 20 SUSPICIOUS, 2 Macro OK, 0 No Macro, 1 nie dokument Office, 10 błąd analizy. Opcja -m wypisuje dopasowane fragmenty kodu, -r przeszukuje katalogi, -z otwiera archiwum zip z hasłem.\nKiedy używać: czy makra w załączniku od klienta lub nieznanego nadawcy są złośliwe; przesiew dziesiątek dokumentów jednym wywołaniem; kontrola w skrypcie oparta na kodzie wyjścia (skrypt paczki kontrola-makr.sh).\nKiedy nie używać: treść i dekodowanie makr — olevba; ogólne wskaźniki ryzyka (szyfrowanie, XLM, odnośniki) — oleid; łącza DDE — msodde; obiekty osadzone — oleobj; pliki RTF — rtfobj (mraptor kończy się na nich wyjątkiem).\nWywołanie (przykład): mraptor -m -r 'zalaczniki/*'; echo $?\nTest działania: `mraptor -m makro.vba` — wynik weryfikacji 2026-10-10: działa; makro AutoOpen z Open … For Output i Shell dało SUSPICIOUS|AWX i kod 20, dokument OOXML bez makr kod 0, zwykły tekst kod 2; 6 przepisów skilla zaliczonych.\nPułapki:\n- Kod 2 nie znaczy „bezpieczny”, a kod 20 nie dowodzi złośliwości — przy obu przeczytaj kod przez olevba.\n- Zwykły plik tekstowy też dostaje kod 2 (typ TXT:) — format pliku ustal najpierw oleid.\n- Wzorzec przy -r podawaj w apostrofach, inaczej rozwinie go powłoka.\n- Baner pokazuje MacroRaptor 0.56.2 (wersja modułu), pakiet to oletools 0.60.2.\n- Podejrzane pliki analizuj w $TMPDIR, nigdy nie otwieraj ich w aplikacji biurowej.\nPowiązane programy: olevba, oleid, msodde, oleobj, rtfobj.\nPełna instrukcja: skill mraptor — /danaco-nexus/danaco-programs/catalog/skills/mraptor/SKILL.md",
+      "version": "0.60.2",
+      "standard": 2
+    },
+    {
+      "command": "msodde",
+      "id": "danaco-id-0075",
+      "path": "/danaco-nexus/danaco-programs/bin/msodde",
+      "category": "security",
+      "purpose": "Wyszukuje i wyciąga z dokumentów Office łącza DDE/DDEAUTO uruchamiające polecenia bez makr (oletools 0.60.2); Word, Excel, XLSB, CSV, RTF i OpenXML, wynik tekst lub JSON.",
+      "when_to_use": [
+        "sprawdzenie, czy dokument ma łącza DDE uruchamiające polecenia",
+        "podejrzany załącznik Word lub Excel bez makr",
+        "pola DDEAUTO w pliku RTF albo CSV"
+      ],
+      "invocation": "msodde -j faktura.docx",
+      "probe": "msodde --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "msodde",
+      "short_description": "Wyszukuje i wyciąga z dokumentów Office łącza DDE i DDEAUTO, którymi plik uruchamia zewnętrzne polecenia bez użycia makr — mechanizm starszy niż VBA i często pomijany. Czyta Word, Excel (w tym XLSB), CSV, RTF i formaty OpenXML, radzi sobie z plikami zaszyfrowanymi hasłem przez -p i zwraca wynik tekstowy albo JSON przez -j do raportu. Wchodzi w skład pakietu oletools 0.60.2; makra VBA analizują olevba i mraptor, a ogólne wskaźniki pliku OLE pokazuje oleid.",
+      "detailed_description": "Do czego: wyszukuje i wyciąga z dokumentów Office łącza DDE i DDEAUTO (oletools 0.60.2), którymi plik uruchamia polecenia zewnętrzne bez makr — technika starsza od VBA i omijana przez część filtrów; czyta Word, Excel (także XLSB), CSV, RTF i OpenXML i obsługuje pliki zaszyfrowane hasłem.\nKiedy używać: sprawdzenie, czy dokument ma łącza DDE uruchamiające polecenia; podejrzany załącznik Word lub Excel bez makr; pola DDEAUTO w RTF albo CSV; wstrzyknięcie formuł w arkuszu (=cmd).\nKiedy nie używać: makra VBA — olevba; szybka ocena złośliwości makr — mraptor; ogólne wskaźniki pliku OLE — oleid; osadzone obiekty i ładunki — oleobj.\nWejście i wyjście: na wejściu dokument Office; na wyjściu lista znalezionych łączy DDE jako tekst albo JSON (-j), gotowy do dołączenia do raportu.\nWywołanie (przykład): msodde -j faktura.docx\nTest działania: `msodde --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa.\nPułapki:\n- Pliki zaszyfrowane hasłem wymagają -p hasło; bez niego narzędzie nie odczyta treści.\n- Wynik JSON (-j) jest wygodniejszy do raportu i dalszego przetwarzania niż tekst.\n- Znalezione polecenie może pobierać złośliwy ładunek — nie uruchamiaj go i analizuj w izolacji.\n- Narzędzie tylko czyta i analizuje; nie modyfikuje ani nie czyści dokumentu.\nPowiązane programy: olevba, mraptor, oleid, oleobj.\nPełna instrukcja: skill msodde — /danaco-nexus/danaco-programs/catalog/skills/msodde/SKILL.md",
+      "version": "0.60.2",
+      "standard": 2
+    },
+    {
+      "command": "nft",
+      "id": "danaco-id-1208",
+      "path": "/danaco-nexus/danaco-programs/bin/nft",
+      "category": "security",
+      "version": "1.1.6",
+      "purpose": "nftables 1.1.6: odczyt reguł zapory jądra (sudo nft list ruleset, tables, chain; -j JSON, -a uchwyty, liczniki), w tym łańcuchów ufw, dockera i tabeli inet danaco_nexus_runners; alias iptables (iptables-nft 1.8.11). Tylko odczyt.",
+      "when_to_use": [
+        "pokaż wszystkie reguły zapory jądra z licznikami",
+        "jak docker przekierowuje porty (nat, DOCKER, raw)",
+        "co blokuje tabela runnerów CI albo tablica fail2ban",
+        "czy plik reguł .nft ma poprawną składnię"
+      ],
+      "invocation": "sudo nft list tables; sudo nft -a list table inet danaco_nexus_runners; sudo iptables -L INPUT -n -v --line-numbers",
+      "probe": "nft --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "nft",
+      "when_not_to_use": "Nie zmieniaj reguł (nft add, delete, flush, -f na hoście; iptables -A, -D, -F, -P, -Z) — tablice należą do ufw i dockera. Bez roota odczyt kończy się Operation not permitted; składnię pliku .nft sprawdzaj w unshare -rn. Stan zapory w języku ufw (porty, polityki, dziennik) czytelniej daje ufw.",
+      "short_description": "Odczytuje całą zaporę jądra nftables: tablice, łańcuchy bazowe z hakami, priorytetami i politykami, reguły z licznikami i uchwytami oraz zbiory, w tekście albo w JSON; obejmuje łańcuchy ufw, dockera, runnerów CI i tablicę fail2ban. Sprawdza też składnię pliku .nft bez roota w unshare -rn, a alias iptables pokazuje reguły w zapisie iptables-nft. Tylko odczyt: zmiany reguł należą do ufw i dockera. Stan zapory w języku reguł ufw czytelniej pokazuje ufw.",
+      "aliases": [
+        "iptables"
+      ],
+      "detailed_description": "Do czego: nftables 1.1.6 — odczyt całej zapory jądra: tablice, łańcuchy bazowe z hakami, priorytetami i politykami, reguły z licznikami, zbiory; wynik tekstowy, JSON (-j) i z uchwytami (-a). Obejmuje łańcuchy ufw (iptables-nft), dockera (ip filter, ip nat, ip raw), tablicę inet danaco_nexus_runners, a na danaco-server tablicę fail2ban inet f2b-table.\nKiedy używać: pełny obraz reguł z licznikami; przekierowania portów dockera; ograniczenia kont runnerów CI; blokady fail2ban; sprawdzenie składni pliku .nft bez roota (unshare -rn nft -c -f).\nKiedy nie używać: zmiany reguł (nft add/delete/flush, -f na hoście, iptables -A/-D/-F/-P/-Z) — tylko zalecenie dla właściciela; stan zapory w języku reguł ufw — ufw; połączenia i gniazda — ss, conntrack.\nWywołanie (przykład): sudo nft list tables; sudo nft -a list table inet danaco_nexus_runners; sudo nft -j list ruleset | python3 -I $SKILL_DIR/scripts/podsumuj-ruleset.py -\nTest działania: `nft --version` — wynik weryfikacji 2026-10-10: działa (nftables v1.1.6); 13 przepisów skilla zaliczonych: bez sudo list ruleset kończy się Operation not permitted i kodem 1, składnię poprawnego i błędnego pliku .nft rozstrzyga unshare -rn, podsumowanie JSON policzyło tablice, łańcuchy i reguły, iptables v1.8.11 (nf_tables) bez roota kod 4.\nPułapki:\n- Odczyt reguł hosta wymaga roota; nft -c też (netlink) — składnię sprawdzaj w unshare -rn.\n- Tablice ip filter, ip6 filter, ip nat i ip6 nat należą do iptables-nft (ufw, docker) — nie zmieniaj ich poleceniami nft.\n- O kolejności decydują priorytety haków (fail2ban filter - 1 przed ufw na danaco-server).\n- Liczniki zerują się przy przeładowaniu ufw lub dockera.\n- iptables -L bez -n tłumaczy DNS i może wisieć; ostrzeżenie o tablicach iptables-legacy jest niegroźne.\nPowiązane programy: ufw, docker, fail2ban-client (danaco-server), ss, conntrack.\nAliasy: iptables — iptables-nft 1.8.11 (/usr/sbin/iptables): sudo iptables -S, sudo iptables -L INPUT -n -v --line-numbers, sudo iptables -t nat -S DOCKER; bez roota kod 4; iptables-translate działa bez roota.\nPełna instrukcja: skill nft — /danaco-nexus/danaco-programs/catalog/skills/nft/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "nuclei",
+      "id": "danaco-id-0076",
+      "path": "/danaco-nexus/danaco-programs/bin/nuclei",
+      "category": "security",
+      "purpose": "Skanuje własne strony i usługi szablonami YAML: 13 622 szablony społeczności (CVE, ujawnione pliki, panele, błędne konfiguracje) i własne reguły (nuclei 3.11.1).",
+      "when_to_use": [
+        "audyt bezpieczeństwa własnej witryny przed wdrożeniem",
+        "sprawdzenie ujawnionych plików (.env, .git)",
+        "własny szablon na konkretny wyciek",
+        "spis wersji technologii z odpowiedzi"
+      ],
+      "invocation": "nuclei -duc -rl 10 -c 5 -u https://strona-klienta -tags exposure,misconfig -severity medium,high,critical -jsonl -o wynik.jsonl",
+      "probe": "nuclei -version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "nuclei",
+      "when_not_to_use": "Nie skanowac cudzych stron bez pisemnej zgody wlasciciela.",
+      "version": "3.11.1",
+      "short_description": "Skanuje żywe strony i usługi szablonami YAML: wysyła żądania HTTP, DNS, TCP i SSL i dopasowuje odpowiedzi do reguł, korzystając z 13 622 szablonów społeczności (CVE, ujawnione pliki, panele) i z własnych szablonów, z wynikiem JSONL. Pierwszy wybór przy audycie własnej witryny lub aplikacji klienta przed wdrożeniem i do szybkich, powtarzalnych sprawdzeń wielu hostów. Pełny test aplikacji robi zap, TLS testssl.sh, nagłówki mdn-http-observatory-scan, kod semgrep. Tylko cele własne lub za zgodą.",
+      "detailed_description": "Do czego: skaner szablonowy ProjectDiscovery. Szablony społeczności leżą w /danaco-nexus/danaco-cache/packages/nuclei-templates, a nakładka ustawia NUCLEI_TEMPLATES_DIR i NUCLEI_CONFIG_DIR (konfiguracja konta w /danaco-nexus/danaco-cache/konta/<konto>/nuclei), więc -id, -tags i -severity działają bez -t. Własne szablony podaje się -t plik.yaml.\nKiedy używać: audyt własnej witryny lub aplikacji klienta przed wdrożeniem (za pisemną zgodą); wykrycie ujawnionych plików .env, .git, kopii; znane CVE w wystawionych usługach; spis wersji technologii ekstraktorem; kontrola przed wdrożeniem na środowisku staging.\nKiedy nie używać: pełny test aplikacji z pająkiem i skanem aktywnym — zap; audyt TLS — testssl.sh; ocena nagłówków i CSP — mdn-http-observatory-scan; kod źródłowy — semgrep, opengrep; zależności i obrazy — trivy, osv-scanner. Nigdy na cudzych hostach bez zgody.\nWejście i wyjście: adres (-u) lub lista (-l); wynik na konsoli albo -jsonl -o plik (pola template-id, info.severity, matched-at).\nWywołanie (przykład): nuclei -duc -rl 10 -c 5 -timeout 10 -u https://strona -tags exposure,misconfig -severity medium,high,critical -jsonl -o wynik.jsonl\nTest działania: `nuclei -duc -u http://127.0.0.1:PORT -id git-config` na lokalnym celu próbnym paczki — wynik weryfikacji 2026-10-10: działa, trafienie git-config [medium]; 15 przepisów paczki zaliczonych (własne szablony, filtry, JSONL, aplikacja SPA, szablony społeczności).\nPułapki:\n- Zawsze -duc: bez niego program łączy się z siecią i próbuje aktualizować wspólne szablony; aktualizacja tylko przez git -C /danaco-nexus/danaco-cache/packages/nuclei-templates pull.\n- Bez -t, -id i -tags skan obejmuje wszystkie szablony, czyli tysiące żądań — zawężaj zestaw i ustaw -rl.\n- Kod wyjścia 0 niezależnie od trafień; wynik czytaj z -jsonl.\n- Szablon z samym kodem statusu daje fałszywe trafienia na aplikacjach SPA; dopasowuj treść.\n- Zepsuty własny szablon znika po cichu — najpierw -validate.\n- Skanuj wyłącznie własne zasoby albo za pisemną zgodą właściciela.\nPowiązane programy: zap, testssl.sh, mdn-http-observatory-scan, curl, osv-scanner, trivy.\nPełna instrukcja: skill nuclei — /danaco-nexus/danaco-programs/catalog/skills/nuclei/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "oleid",
+      "id": "danaco-id-0077",
+      "path": "/danaco-nexus/danaco-programs/bin/oleid",
+      "category": "security",
+      "purpose": "oleid (oletools 0.60.2): tabela wskaźników ryzyka pliku Office lub RTF — format i kontener, szyfrowanie, makra VBA i XLM, relacje zewnętrzne, ObjectPool, Flash — z oceną ryzyka; pierwszy krok przed mraptor, olevba, oleobj i rtfobj.",
+      "when_to_use": [
+        "oceń ryzyko załącznika Office przed otwarciem",
+        "czy plik ma makra, szyfrowanie albo odnośniki zewnętrzne",
+        "pierwszy przegląd podejrzanego dokumentu"
+      ],
+      "invocation": "oleid zalacznik.docm",
+      "probe": "oleid --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "oleid",
+      "version": "0.60.2",
+      "short_description": "Statycznie, bez otwierania w Office, wypisuje tabelę wskaźników ryzyka dokumentu Word, Excel, PowerPoint lub RTF: rozpoznany format i kontener, szyfrowanie, makra VBA i XLM, relacje zewnętrzne (zdalny szablon dostaje ocenę HIGH), ObjectPool i Flash. Pierwszy krok kontroli podejrzanego załącznika. Werdykt o makrach z kodem wyjścia daje mraptor, treść makr olevba, wyciągnięcie osadzonych plików oleobj, a obiekty w RTF rtfobj; usuwanie metadanych to mat2.",
+      "detailed_description": "Do czego: oleid (oletools 0.60.2, baner modułu 0.60.1) czyta plik i wypisuje tabelę Indicator | Value | Risk | Description: File format, Container format (OLE, OpenXML), Encrypted, VBA Macros, XLM Macros, External Relationships, ObjectPool, Flash oraz metadane (aplikacja, autor, strona kodowa). Jedyna opcja to -h; kod 0 po analizie, 1 gdy pliku brak.\nKiedy używać: pierwszy przegląd załącznika od klienta lub nieznanego nadawcy; czy plik ma makra, szyfrowanie albo relacje do zasobów zewnętrznych; wybór dalszego narzędzia rodziny oletools.\nKiedy nie używać: werdykt o złośliwości makr — mraptor; treść i JSON makr — olevba; wyciągnięcie osadzonych plików — oleobj; RTF — rtfobj; DDE — msodde; metadane do usunięcia — mat2.\nWywołanie (przykład): oleid zalacznik.docm\nTest działania: `oleid probka-z-makrem.ppt` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla zaliczonych: prezentacja testowa oletools dała Container format OLE i VBA Macros Yes (Medium), dokument ze zdalnym szablonem External Relationships 1 (HIGH), czysty DOCX VBA Macros No, brak pliku kod 1.\nPułapki:\n- Przy Unknown file type pole VBA Macros jest odruchowo Yes (pusty plik, strona błędu HTTP zapisana jako .xls) — najpierw format i rozmiar.\n- Zaszyfrowany dokument ukrywa makra — analiza z hasłem w olevba -p.\n- Brak makr nie znaczy bezpiecznie: zdalny szablon, DDE i obiekty OLE sprawdzają oleobj i msodde.\n- Wynik to tylko tabela tekstowa — kontrole automatyczne buduj na kodzie mraptor albo olevba -j.\n- Podejrzane pliki trzymaj w $TMPDIR, nigdy nie otwieraj ich w aplikacji biurowej.\nPowiązane programy: mraptor, olevba, oleobj, rtfobj, msodde, mat2.\nPełna instrukcja: skill oleid — /danaco-nexus/danaco-programs/catalog/skills/oleid/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "oleobj",
+      "id": "danaco-id-0078",
+      "path": "/danaco-nexus/danaco-programs/bin/oleobj",
+      "category": "security",
+      "purpose": "oleobj (oletools 0.60.2): wykrywa i wyciąga obiekty OLE osadzone w dokumentach Office OLE2 i OpenXML (pakiety Package z plikami wykonywalnymi, skryptami, dokumentami) oraz wypisuje relacje zewnętrzne (zdalny szablon, CVE-2021-40444); zapis do katalogu -d, kod 1 gdy coś znalazł.",
+      "when_to_use": [
+        "wyciągnij osadzony plik z dokumentu Word lub Excel",
+        "czy załącznik zawiera ukryty plik wykonywalny",
+        "odnośniki zewnętrzne w dokumencie Office"
+      ],
+      "invocation": "oleobj -d obiekty/ zalacznik.docx",
+      "probe": "oleobj --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-12",
+      "skill": "oleobj",
+      "short_description": "Wyciąga z dokumentów Word, Excel i PowerPoint (DOC, XLS, PPT, DOCX, XLSX, PPTX) osadzone obiekty OLE, zwłaszcza pakiety z plikami wykonywalnymi, skryptami i innymi dokumentami, zapisuje je do wskazanego katalogu i wypisuje relacje do zasobów zewnętrznych, np. zdalny szablon. Kod wyjścia 1 oznacza, że coś znalazł. Drugi krok po oleid, gdy ten pokaże ObjectPool albo relacje zewnętrzne. Obiekty w RTF wyciąga rtfobj, makra ocenia mraptor i pokazuje olevba.",
+      "detailed_description": "Do czego: oleobj (oletools 0.60.2, baner 0.60.1) przegląda strumienie dokumentu Office i zapisuje zawartość obiektów OLE (pakiet Package: nazwa, ścieżka źródłowa i tymczasowa z komputera autora) jako <dokument>_<nazwa>; w OpenXML wypisuje relacje TargetMode=External. Opcje: -d katalog, -z hasło archiwum, -f wzorzec w zip, -v; kody 0 nic, 1 znaleziono, 2 argumenty lub brak pliku, 4 strumień, 8 zapis.\nKiedy używać: czy załącznik ukrywa plik wykonywalny albo skrypt; wyciągnięcie osadzonego pliku do dalszej analizy; adres zdalnego szablonu lub obiektu do raportu; rozwinięcie wskaźników ObjectPool i External Relationships z oleid.\nKiedy nie używać: pliki RTF — rtfobj; makra VBA — mraptor i olevba; łącza DDE — msodde; pierwszy przegląd — oleid.\nWywołanie (przykład): oleobj -d $TMPDIR/obiekty zalacznik.docx; echo $?\nTest działania: `oleobj -d obiekty osadzony-plik.docx` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla zaliczonych: z dokumentu testowego oletools wyciągnięty simple-text-file.txt (kod 1), relacja attachedTemplate z adresem http wykryta (kod 1), czysty DOCX kod 0, brak pliku kod 2, opcja -r po naprawie nakładką przetwarza katalogi i wzorce.\nPułapki:\n- Bez -d wyciągnięte pliki trafiają do bieżącego katalogu — zawsze -d w $TMPDIR.\n- Kod 1 znaczy „znaleziono”, nie błąd — w skryptach z set -e czytaj go jawnie.\n- Opcja -r w 0.60.2 odrzucała katalogi i wzorce; nakładka rozwija je na pliki (-r katalog, -r wzorzec), bez nakładki find … -exec oleobj -d wy {} +.\n- Nazwa wyciągniętego pliku pochodzi z pakietu — typ sprawdź poleceniem file, niczego nie uruchamiaj.\nPowiązane programy: oleid, rtfobj, mraptor, olevba, msodde.\nPełna instrukcja: skill oleobj — /danaco-nexus/danaco-programs/catalog/skills/oleobj/SKILL.md",
+      "version": "0.60.2",
+      "standard": 2
+    },
+    {
+      "command": "olevba",
+      "id": "danaco-id-0079",
+      "path": "/danaco-nexus/danaco-programs/bin/olevba",
+      "category": "security",
+      "purpose": "Wyszukuje i dekoduje makra VBA w dokumentach Office oraz plikach MHT i XML: autostart, Shell i PowerShell, pobieranie z sieci, zaciemnienie; tabela wskaźników IOC, wynik tekst lub JSON (oletools 0.60.2).",
+      "when_to_use": [
+        "czy załącznik ma makra VBA",
+        "podejrzany dokument Word lub Excel",
+        "analiza złośliwego docm albo xlsm"
+      ],
+      "invocation": "olevba --decode -a plik.docm",
+      "probe": "olevba --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "olevba",
+      "short_description": "Wyszukuje i dekoduje makra VBA w dokumentach Office oraz w plikach MHT i XML, pokazując autostart (AutoOpen, Document_Open), wywołania Shell i PowerShell, pobieranie z sieci oraz typowe zaciemnienie przez Chr, Base64 i Hex. Rozkodowuje łańcuchy opcjami --decode i --deobf, wypisuje tabelę wskaźników IOC z adresami i poleceniami, zwraca wynik tekstowy lub JSON. Część oletools 0.60.2; szybką ocenę złośliwości makra daje mraptor, a łącza DDE bez makr wykrywa msodde.",
+      "detailed_description": "Do czego: wyszukuje i dekoduje makra VBA w dokumentach Office oraz plikach MHT i XML (oletools 0.60.2); wskazuje autostart (AutoOpen, Document_Open, Workbook_Open), wywołania Shell i PowerShell, pobieranie z sieci oraz zaciemnienie przez Chr, Base64 i Hex, a wyniki zbiera w tabeli wskaźników IOC.\nKiedy używać: sprawdzenie, czy załącznik ma makra; podejrzany dokument Word lub Excel; analiza złośliwego docm albo xlsm; wyciągnięcie adresów i poleceń z makra do raportu.\nKiedy nie używać: szybka ocena złośliwości makra (tak/nie) — mraptor; łącza DDE bez makr — msodde; ogólne wskaźniki pliku OLE — oleid; osadzone obiekty i ładunki — oleobj.\nWejście i wyjście: na wejściu dokument Office; na wyjściu źródło makr, tabela IOC i wykryte słowa kluczowe jako tekst albo JSON.\nWywołanie (przykład): olevba --decode -a plik.docm\nTest działania: `olevba --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa.\nPułapki:\n- Zaciemnione makra rozkodowuj przez --decode lub --deobf; wynik może zawierać adresy złośliwych serwerów — nie odwiedzaj ich.\n- Kod wyjścia większy od zera oznacza wykryte makra — sprawdzaj kod w skryptach, nie tylko tekst.\n- Analizę prowadź na kopii i w izolacji; narzędzie tylko czyta plik, nie czyści go.\n- Pliki zaszyfrowane hasłem wymagają -p hasło.\nPowiązane programy: mraptor, oleid, msodde, oleobj.\nPełna instrukcja: skill olevba — /danaco-nexus/danaco-programs/catalog/skills/olevba/SKILL.md",
+      "version": "0.60.2",
+      "standard": 2
+    },
+    {
+      "command": "opengrep",
+      "id": "danaco-id-0080",
+      "path": "/danaco-nexus/danaco-programs/bin/opengrep",
+      "category": "security",
+      "purpose": "Opengrep 1.30.0: otwarta kontynuacja Semgrep — skan kodu regułami YAML zgodnymi z Semgrep (wzorce składni, taint, pattern-regex) w wielu językach, testy reguł (opengrep test), --error, --baseline-commit, JSON i SARIF, bez konta i telemetrii.",
+      "when_to_use": [
+        "własna reguła YAML wyszukująca błąd w kodzie",
+        "skan kodu regułami Semgrep bez logowania",
+        "analiza statyczna SAST w CI z wynikiem SARIF"
+      ],
+      "invocation": "opengrep scan --config /danaco-nexus/danaco-programs/security/semgrep/reguly/python/lang/security --config reguly/ -q --error --json -o wynik.json src/",
+      "probe": "opengrep --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "opengrep",
+      "version": "1.30.0",
+      "short_description": "Skanuje kod regułami YAML zgodnymi z Semgrep — wzorce składni, przepływ danych od źródła do ujścia, dopasowanie tekstowe w każdym języku — jako pojedyncza binarka bez konta i telemetrii. Wybierz do pisania i testowania własnych reguł wykrywających wzorzec błędu albo naruszenie konwencji oraz do skanu regułami Semgrep w CI z trybem PR. Pełny audyt z doborem zestawów reguł i scalaniem miejsc prowadzi semgrep, analizę między funkcjami codeql i joern, masową zamianę kodu ast-grep.",
+      "detailed_description": "Do czego: opengrep 1.30.0 (otwarta odmiana silnika Semgrep) dopasowuje reguły YAML do drzewa składni w kilkudziesięciu językach: pattern, patterns, pattern-not, pattern-either, metavariable-regex, tryb taint w obrębie funkcji, pattern-regex dla languages: [generic], autopoprawki fix; podkomendy scan, test, validate.\nKiedy używać: własna reguła dla powtarzającego się błędu lub konwencji projektu, z testami # ruleid:/# ok:; skan regułami z lokalnego lustra Semgrep bez konta; kontrola w CI z --error i trybem PR --baseline-commit; reguła tekstowa dla wielu języków naraz.\nKiedy nie używać: audyt aplikacji z doborem zestawów i scalaniem miejsc — semgrep; przepływ danych między funkcjami i plikami — codeql, joern; przepisywanie kodu — ast-grep; sekrety w historii — gitleaks; zależności — osv-scanner, trivy.\nWejście i wyjście: pliki lub katalog i --config (plik, katalog, wiele naraz); --json -o, --sarif -o; kod 0 mimo trafień, z --error 1.\nWywołanie (przykład): opengrep scan --config /danaco-nexus/danaco-programs/security/semgrep/reguly/python/lang/security --config reguly/ -q --error --json -o wynik.json src/\nTest działania: skan subprocess.call(cmd, shell=True) lokalnym zestawem python/lang/security — wynik weryfikacji 2026-10-10: subprocess-shell-true, kod 1 z --error; opengrep test reguły z pattern-not przeszedł; taint input() → eval() wykryty przez zmienne pośrednie; tryb PR zgłosił tylko nowe trafienie; 5 przepisów skilla przechodzi.\nPułapki:\n- --config auto pobiera reguły z semgrep.dev (sieć) — używaj lokalnego lustra reguł.\n- Bez --error kod wyjścia 0 mimo trafień.\n- pattern-not musi stać wewnątrz patterns, inaczej wyjątek nie działa — testuj oba warianty.\n- Pojedynczy --config moje.yml zastępuje zestaw ogólny; łącz kilka --config.\n- SARIF z dużym zestawem reguł waży megabajty nawet przy jednym trafieniu.\nPowiązane programy: semgrep, codeql, joern, ast-grep, bandit, gitleaks.\nPełna instrukcja: skill opengrep — /danaco-nexus/danaco-programs/catalog/skills/opengrep/SKILL.md",
+      "write_probe": "mkdir src && echo 'print(1)' > src/a.py && opengrep scan --config /danaco-nexus/danaco-programs/security/semgrep/reguly/python --json -o o.json src",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "openssl",
+      "id": "danaco-id-0081",
+      "path": "/danaco-nexus/danaco-programs/bin/openssl",
+      "category": "security",
+      "purpose": "Narzędzia kryptograficzne wiersza poleceń (OpenSSL 3.5.5): certyfikaty X.509, klucze RSA/EC, CSR, konwersje PEM/DER/PKCS#12, skróty, szyfrowanie plików, liczby losowe; s_client pokazuje certyfikat i TLS serwera.",
+      "when_to_use": [
+        "sprawdź certyfikat domeny i datę wygaśnięcia",
+        "wygeneruj klucz i wniosek CSR",
+        "konwersja certyfikatu PEM do PFX (PKCS#12)",
+        "skrót SHA-256 lub szyfrowanie pliku hasłem"
+      ],
+      "invocation": "openssl s_client -connect klient.pl:443 -servername klient.pl </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates",
+      "probe": "openssl version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "openssl",
+      "short_description": "Zestaw narzędzi kryptograficznych wiersza poleceń (OpenSSL 3.5.5): tworzy i sprawdza certyfikaty X.509, klucze RSA i EC oraz wnioski CSR, konwertuje między formatami PEM, DER i PKCS#12, liczy skróty takie jak SHA-256, szyfruje i odszyfrowuje pliki hasłem z -pbkdf2 oraz generuje liczby losowe, a podkomenda s_client pokazuje certyfikat i parametry TLS zdalnego serwera z obsługą SNI. Każda podkomenda ma własną pomoc. Pełny audyt konfiguracji TLS serwera prowadzi testssl.sh.",
+      "detailed_description": "Do czego: zestaw podkomend kryptograficznych (OpenSSL 3.5.5, systemowy) — certyfikaty X.509, klucze RSA i EC, wnioski CSR, konwersje PEM/DER/PKCS#12, skróty, szyfrowanie plików hasłem i liczby losowe; s_client pokazuje certyfikat i TLS zdalnego serwera.\nKiedy używać: sprawdzenie certyfikatu domeny i daty wygaśnięcia; generowanie klucza i CSR; konwersja certyfikatu PEM do PFX; skrót SHA-256 albo szyfrowanie pliku.\nKiedy nie używać: pełny audyt konfiguracji TLS serwera — testssl.sh; szyfrowanie pliku dla odbiorcy kluczem publicznym prościej — age; sekrety w plikach konfiguracyjnych — sops.\nWejście i wyjście: na wejściu klucze, certyfikaty lub pliki; na wyjściu klucze, certyfikaty, skróty, dane zaszyfrowane albo opis certyfikatu serwera.\nWywołanie (przykład): openssl s_client -connect klient.pl:443 -servername klient.pl </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates\nTest działania: `openssl req -x509 -newkey rsa:2048 ... -subj /CN=test.local` + `openssl x509 -noout -subject` — wynik weryfikacji 2026-10-10: podmiot test.local; OpenSSL 3.5.5.\nPułapki:\n- s_client bez -servername pokaże certyfikat domyślny serwera, nie domeny (SNI).\n- Hasła do kluczy podawaj przez -passin file: lub env:, nie w argumentach (widoczne w ps).\n- Do enc zawsze dodawaj -pbkdf2; bez niego OpenSSL używa słabego wyprowadzenia klucza.\n- x509 domyślnie oczekuje PEM — dla DER dodaj -inform der.\nPowiązane programy: testssl.sh, age, sops.\nPełna instrukcja: skill openssl — /danaco-nexus/danaco-programs/catalog/skills/openssl/SKILL.md",
+      "version": "3.5.5",
+      "standard": 2
+    },
+    {
+      "command": "osv-scanner",
+      "id": "danaco-id-0082",
+      "path": "/danaco-nexus/danaco-programs/bin/osv-scanner",
+      "category": "security",
+      "purpose": "osv-scanner 2.6.0 (Google): podatności zależności z bazy OSV z plików blokad i manifestów wielu ekosystemów naraz (npm, PyPI, Go, Maven, Cargo) i SBOM; tabela, JSON, SARIF, Markdown; wyjątki z datą w osv-scanner.toml; baza offline w $XDG_CACHE_HOME/osv-scalibr.",
+      "when_to_use": [
+        "podatności zależności projektu (package-lock, requirements, go.mod, Cargo.lock)",
+        "audyt bibliotek przed wydaniem",
+        "jedna kontrola wielu ekosystemów w monorepo"
+      ],
+      "invocation": "osv-scanner scan source -r . --format sarif --output-file osv.sarif",
+      "probe": "osv-scanner --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "osv-scanner",
+      "required_for": [
+        "code",
+        "web"
+      ],
+      "in_quality_check": true,
+      "short_description": "Sprawdza znane podatności zależności z bazy OSV na podstawie plików blokad i manifestów wielu ekosystemów naraz — npm, PyPI, Go, Maven, Cargo — oraz plików SBOM, jednym przebiegiem po całym monorepo. Raport tabela, JSON, SARIF lub Markdown, wyjątki z powodem i datą ważności, tryb offline z pobraną bazą. Obowiązkowa kontrola po zmianie zależności i przed wydaniem. Obrazy kontenerów i pakiety systemowe sprawdza trivy, wywoływanie podatnej funkcji w Go govulncheck.",
+      "detailed_description": "Do czego: osv-scanner 2.6.0 (binarka Go) czyta dokładne wersje pakietów z plików blokad (package-lock, yarn.lock, pnpm-lock, requirements.txt z rozwiązaniem zależności przechodnich, poetry.lock, go.mod, Cargo.lock, pom.xml) i SBOM, porównuje je z bazą OSV.dev i podaje wersje naprawiające.\nKiedy używać: po zmianie zależności i przed wydaniem; audyt bibliotek projektu albo monorepo z kilkoma ekosystemami; kontrola w CI z SARIF; zadanie nocne wykrywające nowo opublikowane podatności; SBOM od dostawcy.\nKiedy nie używać: obraz kontenera, pakiety apt i apk, IaC — trivy; Go z analizą wywołań — govulncheck; samo środowisko Pythona — pip-audit; polityka zależności Rust — cargo-deny; sekrety — gitleaks.\nWejście i wyjście: katalog (-r) albo pliki (-L); tabela, --format json|sarif|markdown z --output-file; kod 0 brak podatności, 1 są podatności, 128 brak plików zależności.\nWywołanie (przykład): osv-scanner scan source -r . --format sarif --output-file osv.sarif\nTest działania: `osv-scanner scan source -r .` na requirements.txt z django==2.2.0 — wynik weryfikacji 2026-10-10: 43 podatności w 1 pakiecie, kod 1; wyjątek z osv-scanner.toml odfiltrował 1; baza offline PyPI 35 MB działa z --offline; 5 przepisów skilla przechodzi.\nPułapki:\n- Plik wyniku to --output-file, nie -o; przy table i markdown log trafia na stdout.\n- JSON ma więcej identyfikatorów (aliasy GHSA, CVE, PYSEC) niż podatności — licz grupy.\n- Samo --offline bez wcześniejszego --download-offline-databases kończy się błędem.\n- Repozytorium bez plików zależności daje kod 128 — w kontroli --allow-no-lockfiles.\n- osv-scanner fix może uruchamiać skrypty menedżera pakietów — tylko zaufany kod.\nPowiązane programy: trivy, govulncheck, pip-audit, cargo-deny, gitleaks.\nPełna instrukcja: skill osv-scanner — /danaco-nexus/danaco-programs/catalog/skills/osv-scanner/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "pip-audit",
+      "id": "danaco-id-0083",
+      "path": "/danaco-nexus/danaco-programs/bin/pip-audit",
+      "category": "security",
+      "purpose": "Znane podatności (CVE, PYSEC, GHSA z OSV i PyPI) w zależnościach Pythona (pip-audit 2.10.1): requirements, pyproject, środowisko; podaje wersję z poprawką, naprawia --fix, wynik tekst lub JSON. Wymaga sieci.",
+      "when_to_use": [
+        "audyt zależności Pythona przed wdrożeniem",
+        "kontrola w CI blokująca podatne pakiety",
+        "sprawdzenie, czy biblioteki projektu mają znane luki"
+      ],
+      "invocation": "pip-audit -r requirements.txt",
+      "probe": "pip-audit --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "pip-audit",
+      "short_description": "Wyszukuje znane podatności (CVE, PYSEC, GHSA z bazy OSV i PyPI) w zależnościach Pythona — plikach requirements, pyproject oraz zainstalowanym środowisku — i podaje identyfikator podatności wraz z wersją, która ją naprawia (pip-audit 2.10.1, zespół PyPA). Potrafi podnieść podatne pakiety opcją --fix, wynik tekst, JSON, CycloneDX lub Markdown. Wymaga dostępu do sieci do zapytań OSV i PyPI. Zależności innych języków skanują osv-scanner i trivy, a błędy w samym kodzie bandit.",
+      "detailed_description": "Do czego: wyszukuje znane podatności (CVE, PYSEC, GHSA z OSV i PyPI) w zależnościach Pythona (pip-audit 2.10.1) — działa na pliku requirements, projekcie (pyproject) albo zainstalowanym środowisku i podaje wersję z poprawką.\nKiedy używać: audyt zależności Pythona przed wdrożeniem; kontrola w CI blokująca podatne pakiety; sprawdzenie, czy biblioteki mają znane luki.\nKiedy nie używać: zależności innych języków — osv-scanner, trivy; podatności modułów Go z analizą wywołań — govulncheck; błędy bezpieczeństwa w samym kodzie — bandit.\nWejście i wyjście: na wejściu plik requirements/pyproject albo środowisko; na wyjściu lista podatnych pakietów z identyfikatorem i wersją naprawy (tekst albo JSON).\nWywołanie (przykład): pip-audit -r requirements.txt\nTest działania: `pip-audit -r requirements.txt --no-deps` dla jinja2==2.11.2 — wynik weryfikacji 2026-10-10: zgłasza podatności (PYSEC/GHSA), kod wyjścia 1; pip-audit 2.10.1.\nPułapki:\n- Wymaga sieci (PyPI/OSV) — bez niej nie zadziała.\n- Audyt środowiska uruchamiaj z jego interpretera (python -m pip_audit), nie z globalnego.\n- Każda podatność daje kod wyjścia 1 — w CI podnoś wersje (--fix) albo dokumentuj wyjątek.\n- --no-deps audytuje tylko pakiety wymienione wprost; pełny audyt rozwiązuje też zależności.\nPowiązane programy: osv-scanner, trivy, govulncheck, bandit.\nPełna instrukcja: skill pip-audit — /danaco-nexus/danaco-programs/catalog/skills/pip-audit/SKILL.md",
+      "version": "2.10.1",
+      "standard": 2
+    },
+    {
+      "command": "pysemgrep",
+      "id": "danaco-id-0084",
+      "path": "/danaco-nexus/danaco-programs/bin/pysemgrep",
+      "category": "security",
+      "purpose": "pysemgrep (Semgrep 1.177.0, część pythonowa): scan z lokalnymi regułami, ślad błędu Pythona, serwer MCP Semgrep (pysemgrep mcp, stdio lub streamable-http) z narzędziami semgrep_scan i semgrep_scan_with_custom_rule.",
+      "when_to_use": [
+        "serwer MCP Semgrep dla agenta lub aplikacji",
+        "skan plików własną regułą przez MCP",
+        "diagnoza błędu semgrep ze śladem Pythona"
+      ],
+      "invocation": "SEMGREP_MCP_DISABLE_TRACING=true pysemgrep mcp -t stdio",
+      "probe": "pysemgrep --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "pysemgrep",
+      "short_description": "Pythonowa część CLI Semgrep: skanuje kod lokalnymi regułami tak jak semgrep, daje ślad błędu z Pythona do diagnozy, a przede wszystkim uruchamia serwer MCP Semgrep z narzędziami skanu, skanu własną regułą i drzewa składni dla agentów i aplikacji. Serwer MCP wysyła telemetrię, dopóki nie ustawisz zmiennej wyłączającej śledzenie. Zwykły skan, kontrolę PR, testy i walidację reguł robi główne polecenie semgrep, ten sam format reguł w otwartym forku ma opengrep.",
+      "detailed_description": "Do czego: pysemgrep to pythonowa warstwa CLI Semgrep 1.177.0 ze środowiska /danaco-nexus/danaco-programs/security/semgrep; nakładka kieruje dziennik i ustawienia do katalogu konta i wyłącza metryki skanu. Polecenia: scan, ci, mcp, login, publish, install-semgrep-pro. pysemgrep mcp uruchamia serwer MCP (stdio albo streamable-http) z narzędziami semgrep_scan, semgrep_scan_with_custom_rule, get_abstract_syntax_tree, semgrep_rule_schema, get_supported_languages.\nKiedy używać: skan kodu przez protokół MCP z agenta lub aplikacji; skan plików własną regułą bez zapisu reguły do repozytorium; ślad błędu Pythona, gdy semgrep zgłasza niejasny błąd.\nKiedy nie używać: zwykły skan, kontrola, SARIF, tryb PR, semgrep test i validate — semgrep; reguły w otwartym forku — opengrep; analiza międzyproceduralna — codeql.\nWywołanie (przykład): SEMGREP_MCP_DISABLE_TRACING=true pysemgrep mcp -t stdio\nTest działania: `pysemgrep --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (1.177.0); 3 przepisy skilla przechodzą (scan z regułami flask: tainted-sql-string i subprocess-injection, kod 1; serwer MCP wymienił 7 narzędzi; reguła własna przez MCP: b.py:2 system-call ERROR).\nPułapki:\n- pysemgrep mcp wysyła ślady OpenTelemetry i informacje git do Semgrep mimo wyłączonych metryk skanu — zawsze SEMGREP_MCP_DISABLE_TRACING=true.\n- Serwer MCP w trakcie wywołania pyta klienta o roots/list; potok printf wisi — klient ze skilla odpowiada.\n- Brak poleceń test, validate, show i lsp — są w semgrep.\n- Bez --error kod 0 mimo trafień; kod 7 przy złym pliku reguł.\nPowiązane programy: semgrep, opengrep, codeql, bandit.\nPełna instrukcja: skill pysemgrep — /danaco-nexus/danaco-programs/catalog/skills/pysemgrep/SKILL.md",
+      "version": "1.177.0",
+      "standard": 2
+    },
+    {
+      "command": "rtfobj",
+      "id": "danaco-id-0085",
+      "path": "/danaco-nexus/danaco-programs/bin/rtfobj",
+      "category": "security",
+      "purpose": "rtfobj (oletools 0.60.2): wykrywa i wyciąga obiekty OLE osadzone w plikach RTF, także zaciemnionych — pakiety Package (nazwa, ścieżki, MD5, EXECUTABLE FILE), klasy Equation.3 (CVE-2017-11882) i OLE2Link (CVE-2017-0199); zapis obiektów -s all -d katalog.",
+      "when_to_use": [
+        "podejrzany załącznik RTF przed otwarciem",
+        "wyciągnij obiekty osadzone w dokumencie RTF",
+        "czy RTF zawiera exploit Equation Editor"
+      ],
+      "invocation": "rtfobj -s all -d obiekty/ zalacznik.rtf",
+      "probe": "rtfobj --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "rtfobj",
+      "short_description": "Rozbiera pliki RTF tak tolerancyjnie jak Word i wypisuje osadzone obiekty OLE: pakiety z nazwą pliku, ścieżkami i sumą MD5, z ostrzeżeniem o pliku wykonywalnym, oraz klasy znane z exploitów Equation Editor i OLE2Link; radzi sobie z danymi zaciemnionymi odstępami i fałszywymi słowami sterującymi, a wybrane obiekty zapisuje do katalogu. Do podejrzanych załączników .rtf i .doc będących w istocie RTF. Obiekty w DOC i DOCX wyciąga oleobj, przegląd ryzyka daje oleid, makra mraptor.",
+      "detailed_description": "Do czego: rtfobj (oletools 0.60.2, baner 0.60.1) znajduje grupy \\object/\\objdata w RTF i rozkłada obiekty OLE 1.0: format_id, class name, dla pakietu Filename, Source path, Temp path, MD5 i znacznik EXECUTABLE FILE; dla klas Equation.3 i OLE2Link — ostrzeżenie z numerem CVE. Opcje: -s NUMER lub -s all (zapis), -d katalog, -r, -z hasło archiwum. Kod 0 po analizie, 1 gdy pliku brak.\nKiedy używać: podejrzany załącznik RTF przed otwarciem; plik .doc, który jest RTF; czy RTF zawiera exploit Equation Editor albo OLE2Link; wyciągnięcie osadzonego pliku do analizy.\nKiedy nie używać: dokumenty DOC, DOCX, XLSX — oleobj; przegląd ryzyka — oleid; makra VBA — mraptor i olevba (RTF ich nie ma); DDE — msodde.\nWywołanie (przykład): rtfobj -s all -d $TMPDIR/obiekty zalacznik.rtf\nTest działania: `rtfobj zalacznik.rtf` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla zaliczonych na RTF zbudowanych skryptem paczki: pakiet faktura.bat oznaczony EXECUTABLE FILE i zapisany z treścią, klasa Equation.3 oznaczona CVE-2017-11882, OLE2Link CVE-2017-0199, zaciemnione dane pakietu rozpoznane, czysty RTF bez obiektów, brak pliku kod 1.\nPułapki:\n- Kod 0 także przy groźnym obiekcie — werdykt czytaj z tabeli (EXECUTABLE FILE, CVE, Not a well-formed OLE object).\n- Dla DOC i DOCX tabela jest pusta — to nie RTF; RTF przemianowany na .doc rozpoznaj poleceniem file.\n- Bez -d zapisane obiekty trafiają do bieżącego katalogu.\n- Zapisany ładunek może być złośliwy — tylko file i sha256sum, bez uruchamiania.\nPowiązane programy: oleobj, oleid, mraptor, olevba, msodde.\nPełna instrukcja: skill rtfobj — /danaco-nexus/danaco-programs/catalog/skills/rtfobj/SKILL.md",
+      "version": "0.60.2",
+      "standard": 2
+    },
+    {
+      "command": "semgrep",
+      "id": "danaco-id-0086",
+      "path": "/danaco-nexus/danaco-programs/bin/semgrep",
+      "category": "security",
+      "purpose": "Semgrep 1.177.0: analiza bezpieczeństwa kodu (SAST) offline wzorcami składni i przepływem danych w ponad 30 językach; dobór zestawów reguł do języka i ryzyka, własne reguły z testami i autopoprawką, pomiar trafień prawdziwych i fałszywych, tryb diff przed scaleniem, JSON i SARIF.",
+      "when_to_use": [
+        "audyt bezpieczeństwa kodu źródłowego (SAST)",
+        "własna reguła YAML wyszukująca wzorzec błędu w kodzie",
+        "skan kodu Pythona, JS albo Go przed wydaniem",
+        "pomiar fałszywych trafień i tryb diff przed scaleniem"
+      ],
+      "invocation": "semgrep scan --config /danaco-nexus/danaco-programs/security/semgrep/reguly/python/flask --metrics off --no-git-ignore --jobs 4 --error --sarif-output=semgrep.sarif src/",
+      "probe": "semgrep --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "semgrep",
+      "required_for": [
+        "code"
+      ],
+      "short_description": "Analiza bezpieczeństwa kodu przed oddaniem w ponad 30 językach: dobór zestawów reguł do języka i ryzyka (SQL, polecenia, SSRF, XSS, deserializacja, ścieżki, sekrety), własne reguły z testami i autopoprawką, pomiar trafień prawdziwych i fałszywych oraz tryb diff przed scaleniem. Działa offline, zwraca SARIF do CI. Na próbce Python, TypeScript i Go reguły własne podniosły czułość z 0,79 do 1,00. Przepływ między funkcjami daje codeql, sekrety w historii gitleaks, zależności trivy.",
+      "detailed_description": "Do czego: semgrep 1.177.0 (nakładka: dziennik w katalogu konta, bez metryk) dopasowuje wzorce do drzewa składni i śledzi dane w trybie taint w obrębie funkcji; reguły offline w /danaco-nexus/danaco-programs/security/semgrep/reguly/<język>/<zestaw>. Paczka uczy doboru zestawów do języka i ryzyka (OWASP, sekrety, wstrzyknięcia, SSRF, deserializacja), własnych reguł z testami, mierzenia fałszywych trafień na próbce i kontroli przed scaleniem.\nKiedy używać: przed scaleniem lub wdrożeniem kodu własnego, cudzego albo wygenerowanego; audyt bezpieczeństwa aplikacji klienta; kontrola PR tylko na nowych trafieniach; własna reguła zamiast powtarzającego się błędu; SARIF do code scanning.\nKiedy nie używać: masowa zmiana składni — ast-grep; testy, lint i mutanty zmiany — danaco-quality-check; analiza międzyproceduralna — codeql, joern; sekrety w historii git — gitleaks; CVE zależności i obrazów — osv-scanner, trivy; działająca aplikacja — zap; ten sam format reguł w otwartym forku — opengrep.\nWejście i wyjście: katalog kodu; tekst, --json -o, --sarif-output; bez --error kod 0 mimo trafień, z --error 1; scripts/kontrola-sast.sh scala trafienia w miejsca.\nWywołanie (przykład): semgrep scan --config /danaco-nexus/danaco-programs/security/semgrep/reguly/python/flask --metrics off --no-git-ignore --jobs 4 --error --sarif-output=semgrep.sarif src/\nTest działania: pomiar 10.10.2026 na próbce Python (Flask), TypeScript (Express), Go (net/http) z 28 podatnościami i bezpiecznymi sobowtórami: tylko rejestr 22 trafione z 6 fałszywymi, z regułami własnymi 28 z 6 fałszywymi, po wyłączeniu 4 reguł szumu 28 prawdziwych i 0 fałszywych (precyzja 1,00, czułość 1,00); tryb diff zgłosił 1 nowe miejsce zamiast 28 i trwał 16 s zamiast 70 s; semgrep scan --test reguł własnych 10/10; 7 przepisów skilla przechodzi.\nPułapki:\n- Kod nieśledzony przez git wymaga --no-git-ignore, inaczej Nothing to scan.\n- Bez --error kod wyjścia 0 mimo trafień.\n- --config auto offline nie działa — tylko lokalne ścieżki reguł.\n- TypeScript samym typescript/lang daje zero trafień — reguły wstrzyknięć są w javascript/lang i javascript/express.\n- generic/secrets nie łapie hasła zapisanego jako zwykły napis; użyj reguł własnych.\n- nosemgrep działa tylko w linii początku dopasowania; podawaj identyfikator reguły.\n- --exclude-rule wymaga pełnego identyfikatora z prefiksem ścieżki; kontrola-sast.sh ma --wyklucz-reguly po sufiksie.\n- Domyślnie zajmuje wszystkie rdzenie — --jobs 4; --experimental pomija trafienia.\nPowiązane programy: ast-grep, danaco-quality-check, codeql, joern, opengrep, bandit, gitleaks, osv-scanner, trivy, zap.\nAliasy: pysemgrep (to samo środowisko Pythona, ta sama wersja).\nPełna instrukcja: skill semgrep — /danaco-nexus/danaco-programs/catalog/skills/semgrep/SKILL.md",
+      "write_probe": "mkdir src && echo 'print(1)' > src/a.py && semgrep scan --config /danaco-nexus/danaco-programs/security/semgrep/reguly/python --metrics off --json -o s.json src",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "sops",
+      "id": "danaco-id-0087",
+      "path": "/danaco-nexus/danaco-programs/bin/sops",
+      "category": "security",
+      "purpose": "Szyfruje wartości w plikach YAML/JSON/ENV/INI kluczem age, zostawiając nazwy kluczy jawne (SOPS 3.13.3).",
+      "when_to_use": [
+        "sekrety projektu w repozytorium git",
+        "odczyt albo zmiana jednego sekretu bez edytora",
+        "sekrety do procesu przy wdrożeniu (exec-env)",
+        "dodanie lub odebranie dostępu do sekretów"
+      ],
+      "invocation": "sops encrypt --age age1... -i sekrety.yaml && sops decrypt --extract '[\"haslo\"]' sekrety.yaml",
+      "probe": "sops --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "sops",
+      "version": "3.13.3",
+      "short_description": "Szyfruje pojedyncze wartości w plikach YAML, JSON, ENV i INI kluczem age, zostawiając nazwy kluczy i strukturę jawne, więc sekrety mogą leżeć w repozytorium z czytelnym diffem. Odczytuje jedną wartość, zmienia sekret bez edytora, wstrzykuje sekrety do procesu i przeszyfrowuje plik dla nowych odbiorców. Pierwszy wybór dla haseł i tokenów w konfiguracji projektu. Całe pliki binarne i archiwa szyfruje age, wycieki jawnych sekretów wykrywa gitleaks. Nie zastępuje serwera sekretów.",
+      "detailed_description": "Do czego: szyfrowanie wartości wewnątrz plików konfiguracyjnych (YAML, JSON, dotenv, INI, binarnie całość) z jawnymi nazwami kluczy; backend kluczy na tym serwerze to age. Plik dostaje sekcję metadanych sops z zaszyfrowanym kluczem danych dla każdego odbiorcy i sumą MAC.\nKiedy używać: hasła, tokeny i klucze API w repozytorium; odczyt jednej wartości (decrypt --extract); zmiana sekretu bez edytora (set, unset); uruchomienie usługi z sekretami w środowisku (exec-env); dodanie osoby (updatekeys) i odebranie dostępu (updatekeys, rotate); kontrola przed commitem (filestatus).\nKiedy nie używać: całe pliki, archiwa, zrzuty baz — age; wykrywanie jawnych sekretów w historii — gitleaks, trufflehog; hasła osób — keepassxc-cli; dynamiczne poświadczenia z rotacją — serwer sekretów, nie plik.\nWejście i wyjście: plik konfiguracyjny; wynik na standardowe wyjście albo w miejscu (-i).\nWywołanie (przykład): SOPS_AGE_KEY_FILE=/danaco-nexus/danaco-cache/konta/admin/klucze/age.txt sops decrypt --extract '[\"haslo\"]' sekrety.yaml\nTest działania: `sops encrypt --age \"$(age-keygen -y k.txt)\" -i s.yaml && sops decrypt s.yaml` — wynik weryfikacji 2026-10-10: działa; sprawdzone encrypted_regex w .sops.yaml, set/unset, exec-env z pliku ENV, filestatus, updatekeys (obcy klucz kod 128, po dodaniu odczyt) i wykrycie ręcznej edycji (kod 25).\nPułapki:\n- Bez reguły w .sops.yaml i bez --age sops nie wie, czym szyfrować; gdy .sops.yaml istnieje, a reguła nie pasuje do ścieżki, nawet --age kończy się błędem no matching creation rules found.\n- Wartości zmieniaj podpoleceniami set i unset (flagi --unset nie ma); wartość w set to JSON, np. '\"tekst\"'.\n- Ręczna edycja ENC[…] łamie MAC (kod 25) — przywróć plik z historii.\n- sops --version łączy się z siecią; w skryptach --disable-version-check.\n- SOPS_AGE_KEY_FILE ustaw w tym samym wywołaniu; ~/.config/sops nie istnieje, klucz trzymaj w /danaco-nexus/danaco-cache/konta/<konto>/klucze z prawami 600.\n- Odebranie dostępu: updatekeys, rotate i zmiana samych sekretów, bo stare wartości zostają w historii git.\nPowiązane programy: age, gitleaks, trufflehog, keepassxc-cli.\nPełna instrukcja: skill sops — /danaco-nexus/danaco-programs/catalog/skills/sops/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "testssl.sh",
+      "id": "danaco-id-0088",
+      "path": "/danaco-nexus/danaco-programs/bin/testssl.sh",
+      "category": "security",
+      "purpose": "testssl.sh 3.2.2: audyt TLS serwera HTTPS i usług ze STARTTLS — protokoły, szyfry, forward secrecy i KEM postkwantowe, certyfikat i łańcuch, nagłówki HSTS, podatności (Heartbleed, ROBOT, BREACH), ocena końcowa; raport JSON, CSV, HTML.",
+      "when_to_use": [
+        "sprawdź konfigurację HTTPS witryny przed produkcją",
+        "audyt TLS serwera poczty (STARTTLS)",
+        "czy certyfikat i łańcuch zaufania są poprawne"
+      ],
+      "invocation": "testssl.sh --quiet --color 0 --warnings batch --jsonfile wynik.json https://domena.pl",
+      "probe": "testssl.sh --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "testssl-sh",
+      "version": "3.2.2",
+      "aliases": [
+        "testssl"
+      ],
+      "short_description": "Audytuje konfigurację TLS serwera HTTPS oraz usług ze STARTTLS, takich jak SMTP, IMAP czy PostgreSQL: oferowane protokoły, szyfry, forward secrecy i wymianę kluczy postkwantową, certyfikat z łańcuchem zaufania, nagłówki HSTS i znane podatności, z oceną końcową i raportem JSON. Wybierz przed uruchomieniem strony na produkcji i do kontroli własnych domen. Sam certyfikat z datą wygaśnięcia szybciej pokaże openssl s_client, SPF i DMARC checkdmarc, aplikację WWW zap.",
+      "detailed_description": "Do czego: testssl.sh 3.2.2 (skrypt bash z systemowym OpenSSL 3.5.5) negocjuje TLS przez surowe gniazda i sprawdza protokoły SSLv2–TLS 1.3, szyfry (-E, -e), forward secrecy i KEM X25519MLKEM768 (-f), certyfikat, łańcuch, OCSP i CAA (-S), nagłówki HTTP (-h), podatności (-U); usługi ze STARTTLS (-t smtp|imap|postgres…, --mx).\nKiedy używać: strona klienta przed produkcją; audyt TLS serwera WWW albo poczty; cykliczna kontrola własnych domen (ocena, ważność certyfikatu); raport JSON lub CSV do kontroli.\nKiedy nie używać: tylko certyfikat i daty — openssl s_client z x509; SPF, DKIM, DMARC — checkdmarc; podatności aplikacji WWW — zap, nuclei; nagłówki i bezpieczeństwo strony w przeglądarce — lighthouse.\nWejście i wyjście: host, host:port albo URL; ekran oraz --jsonfile, --csvfile, --htmlfile; kod 0 także przy ustaleniach MEDIUM, 246 przy braku połączenia.\nWywołanie (przykład): testssl.sh --quiet --color 0 --warnings batch --jsonfile wynik.json https://domena.pl\nTest działania: lokalny openssl s_server na 127.0.0.1 z certyfikatem samopodpisanym — wynik weryfikacji 2026-10-10: -p pokazał TLS 1.2 i 1.3, bez SSLv3, TLS 1.0 i 1.1; -S -f dał cert_chain_of_trust CRITICAL (self signed), cert_expirationStatus HIGH dla certyfikatu na 20 dni, FS_KEMs X25519MLKEM768; port zamknięty kod 246; 4 przepisy skilla przechodzą.\nPułapki:\n- Kod wyjścia nie jest oceną — kontrola na severity i overall_grade z JSON.\n- --fast jest przestarzałe; wybieraj -p, -S, -f, -U zamiast pełnego skanu.\n- -h pomija nagłówki, gdy cel nie odpowiada HTTP.\n- --severity filtruje tylko pliki raportu i wycina ocenę oraz daty certyfikatu.\n- Pełny skan trwa minutę i dłużej — przy wielu celach --connect-timeout i --mode parallel.\nPowiązane programy: openssl, checkdmarc, zap, nuclei, lighthouse.\nAliasy: testssl (to samo polecenie).\nPełna instrukcja: skill testssl-sh — /danaco-nexus/danaco-programs/catalog/skills/testssl-sh/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "trivy",
+      "id": "danaco-id-0089",
+      "path": "/danaco-nexus/danaco-programs/bin/trivy",
+      "category": "security",
+      "purpose": "Trivy 0.74.0 (Aqua): CVE pakietów systemowych i bibliotek w obrazach kontenerów, katalogach, repozytoriach i SBOM, błędne konfiguracje (Dockerfile, Kubernetes, Terraform), sekrety, SBOM CycloneDX/SPDX; baza CVE w pamięci konta, aktualizacja raz na dobę.",
+      "when_to_use": [
+        "podatności obrazu Docker przed wdrożeniem",
+        "podatności zależności i błędy konfiguracji w katalogu projektu",
+        "skan pliku SBOM albo Dockerfile"
+      ],
+      "invocation": "trivy fs -q --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 -f sarif --output trivy.sarif .",
+      "probe": "trivy --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "trivy",
+      "short_description": "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych i bibliotek, błędnych konfiguracji Dockerfile, Kubernetes i Terraform, oraz sekretów, a także tworzy SBOM. Pierwszy wybór przed wdrożeniem obrazu i w kontroli CI, z wyjątkami z terminem i planem aktualizacji. Same zależności wielu ekosystemów z zależnościami przechodnimi sprawdzi osv-scanner, wywoływanie podatnej funkcji w Go govulncheck, historię git gitleaks.",
+      "detailed_description": "Do czego: trivy 0.74.0 porównuje wersje pakietów (apt, apk, rpm, pip, npm, Go, Maven) z bazą podatności i sprawdza konfiguracje regułami Rego; cele image, fs, repository, sbom, config; skanery vuln, misconfig, secret; formaty JSON, SARIF, tabela, CycloneDX, SPDX.\nKiedy używać: obraz Docker przed wdrożeniem; kontrola w CI „brak naprawialnych HIGH i CRITICAL”; przegląd Dockerfile i manifestów Kubernetes; SBOM dla klienta albo skan SBOM dostawcy; plan aktualizacji pakietów z raportu.\nKiedy nie używać: zależności z rozwiązaniem przechodnich z requirements.txt i wiele ekosystemów — osv-scanner; dosięgalność w Go — govulncheck; historia git — gitleaks; styl Dockerfile — hadolint; błędy w kodzie — semgrep; działająca aplikacja — zap.\nWejście i wyjście: obraz, katalog, plik SBOM; raport -f json|sarif|table z --output; kod zawsze 0, z --exit-code 1 kod 1 przy trafieniach.\nWywołanie (przykład): trivy fs -q --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 -f sarif --output trivy.sarif .\nTest działania: `trivy fs -q --scanners vuln` na requirements.txt z django==2.2.0 — wynik weryfikacji 2026-10-10: 6 CRITICAL, plan naprawy django 2.2.0 -> 4.2.26, kontrola kod 1, Dockerfile z USER root daje DS-0002 i DS-0029; 5 przepisów skilla przechodzi, baza z 10.10.2026.\nPułapki:\n- Domyślny kod wyjścia 0 nawet przy CRITICAL — kontrola tylko z --exit-code 1.\n- .trivyignore czytany z bieżącego katalogu, nie z celu skanu — --ignorefile.\n- config nie zna --skip-db-update, ma --skip-check-update; misconfig nie jest domyślny w fs.\n- Wspólna kopia bazy w /danaco-nexus/danaco-cache/packages/trivy jest nieaktualna i tylko do odczytu — przy image dodaj --cache-backend memory.\n- Obraz Debiana ma setki CVE bez poprawki — kontrola z --ignore-unfixed, pełna lista do raportu ryzyka.\nPowiązane programy: osv-scanner, govulncheck, gitleaks, hadolint, checkov, semgrep.\nPełna instrukcja: skill trivy — /danaco-nexus/danaco-programs/catalog/skills/trivy/SKILL.md",
+      "write_probe": "echo 'requests==2.0.0' > requirements.txt && trivy fs --scanners vuln --format json -o v.json .",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "trufflehog",
+      "id": "danaco-id-0090",
+      "path": "/danaco-nexus/danaco-programs/bin/trufflehog",
+      "category": "security",
+      "purpose": "Wycieki sekretów (klucze API, hasła, tokeny, webhooki, klucze prywatne) w repozytorium, historii git, katalogach i strumieniu (TruffleHog 3.97.9); detektory wg dostawców z instrukcją rotacji, opcjonalna weryfikacja aktywności klucza.",
+      "when_to_use": [
+        "audyt repozytorium przed publikacją lub przekazaniem klientowi",
+        "przeszukanie całej historii git pod kątem sekretów",
+        "sprawdzenie, czy wyciekły klucz jest aktywny",
+        "krok w haku lub CI (--fail, kod 183)"
+      ],
+      "invocation": "trufflehog git file://. --no-verification --no-update",
+      "probe": "trufflehog --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "trufflehog",
+      "short_description": "Wyszukuje wycieki sekretów — klucze API, tokeny, webhooki, klucze prywatne i hasła w adresach baz — w historii git, katalogach, strumieniu i źródłach zdalnych; detektory nazwane według dostawców, każdy z instrukcją rotacji, oraz opcjonalna weryfikacja aktywności klucza u dostawcy (TruffleHog 3.97.9). Dekoduje base64, obiekty git i archiwa. Do haka przed commitem bez sieci wygodniejszy jest gitleaks; trufflehog prowadzi audyt i pełną historię w CI.",
+      "detailed_description": "Do czego: wyszukuje wycieki sekretów (TruffleHog 3.97.9) w historii git, katalogach, strumieniu i źródłach zdalnych; detektory rozpoznają konkretne typy (GitHub, Slack, klucz PEM, PostgreSQL, AWS) i podają instrukcję rotacji; dekoduje base64, obiekty .git i archiwa; opcjonalnie weryfikuje, czy klucz jest aktywny.\nKiedy używać: audyt repozytorium przed publikacją lub przekazaniem klientowi; przeszukanie całej historii git; świadome sprawdzenie, czy klucz jest aktywny; krok w haku i CI.\nKiedy nie używać: szybki hak przed commitem bez sieci — gitleaks; podatności zależności — pip-audit, govulncheck; błędy bezpieczeństwa w kodzie — bandit, semgrep.\nWejście i wyjście: na wejściu repozytorium, katalog albo strumień; na wyjściu lista trafień z typem detektora, miejscem i statusem weryfikacji (tekst, JSON, SARIF).\nWywołanie (przykład): trufflehog git file://. --no-verification --no-update\nTest działania: `trufflehog filesystem . --no-verification --no-update --fail` na katalogu z webhookiem Slacka — wynik weryfikacji 2026-10-10: wykrywa SlackWebhook, kod wyjścia 183.\nPułapki:\n- Bez --no-verification sekret jest wysyłany do dostawcy w celu weryfikacji — domyślnie używaj --no-verification --no-update.\n- Sekret usunięty z pliku zostaje w historii — jedyna naprawa to rotacja klucza u dostawcy.\n- Wynik i --json zawierają surowy sekret — raporty trzymaj w $TMPDIR z umask 077, do CI wysyłaj SARIF lub adnotacje GitHub Actions.\n- Zła ścieżka skanuje się „pomyślnie” kodem 0 — w kontroli dodaj --fail-on-scan-errors.\nPowiązane programy: gitleaks, bandit, semgrep, pip-audit.\nPełna instrukcja: skill trufflehog — /danaco-nexus/danaco-programs/catalog/skills/trufflehog/SKILL.md",
+      "version": "3.97.9",
+      "standard": 2
+    },
+    {
+      "command": "ufw",
+      "id": "danaco-id-1207",
+      "path": "/danaco-nexus/danaco-programs/bin/ufw",
+      "category": "security",
+      "version": "0.36.2",
+      "purpose": "ufw 0.36.2: odczyt stanu zapory Ubuntu (sudo ufw status verbose, status numbered, show added, show listening) i blokad z /var/log/ufw.log. Bez roota „Skrypt wymaga uprawnień administracyjnych”. Zmiany reguł tylko jako zalecenie z oceną ryzyka odcięcia SSH.",
+      "when_to_use": [
+        "czy port jest otwarty w zaporze i dla kogo",
+        "jakie reguły i polityki ma zapora serwera",
+        "kto i na jakie porty próbuje się łączyć (blokady)",
+        "czy planowana zmiana zapory nie odetnie SSH"
+      ],
+      "invocation": "sudo ufw status verbose; sudo ufw show added",
+      "probe": "ufw --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ufw",
+      "when_not_to_use": "Nie wykonuj allow, deny, reject, limit, delete, insert, enable, disable, reload, reset, default ani logging — tylko opis w raporcie. Pełny zestaw reguł jądra, liczniki i łańcuchy dockera pokazuje nft (sudo); porty kontenerów omijają reguły ufw. Zablokowane adresy SSH na danaco-server: fail2ban-client.",
+      "short_description": "Pokazuje stan zapory Ubuntu w języku reguł ufw: czy jest aktywna, domyślne polityki, poziom logowania, reguły numerowane i dodane, porty nasłuchujące oraz surowe łańcuchy z licznikami; z dziennika ufw.log policzy blokady według adresów i portów i oceni ryzyko odcięcia SSH przed planowaną zmianą. Tylko odczyt, wszelkie zmiany wyłącznie jako zalecenie. Pełne reguły jądra i łańcuchy dockera pokazuje nft, a zablokowane adresy SSH na danaco-server fail2ban-client.",
+      "detailed_description": "Do czego: ufw 0.36.2 — odczyt stanu zapory Ubuntu na danaco-nexus i danaco-server: stan, polityki, poziom logowania, reguły (status verbose, status numbered, show added), porty nasłuchujące (show listening), surowe łańcuchy z licznikami (show raw) i blokady z /var/log/ufw.log lub journalctl -k.\nKiedy używać: czy port jest otwarty w zaporze i dla kogo; jakie reguły ma serwer; kto i na jakie porty się dobija; ocena ryzyka odcięcia SSH przed zmianą zapory; porównanie zapór obu serwerów.\nKiedy nie używać: zmiany (allow, deny, delete, enable, disable, reset, default, logging) — tylko zalecenie z oceną ryzyka; łańcuchy dockera i pełne reguły jądra — nft; blokady SSH fail2ban — fail2ban-client na danaco-server.\nWywołanie (przykład): sudo ufw status verbose; sudo ufw status numbered; sudo ufw show added\nTest działania: `ufw --version` — wynik weryfikacji 2026-10-10: działa (ufw 0.36.2); 12 przepisów skilla zaliczonych: bez sudo ufw status kończy się komunikatem „Skrypt wymaga uprawnień administracyjnych” i kodem 1, skrypty paczki policzyły blokady z próbki dziennika według adresów i portów oraz wykryły brak reguły dopuszczającej SSH.\nPułapki:\n- Każde polecenie poza --version i --help wymaga roota; --dry-run też.\n- Docker publikuje porty z pominięciem reguł ufw (łańcuchy DOCKER w nat i FORWARD).\n- Reguły IPv4 i IPv6 (v6) są osobne; reguła „on INTERFEJS” obejmuje tylko ten interfejs.\n- Dziennik na poziomie low jest próbką (limit wpisów na minutę) — liczbę odrzuconych pakietów daje licznik polityki w show raw.\n- Wynik status jest tłumaczony (pl_PL) — do porównań LANG=C albo show added; numery reguł zmieniają się po każdej zmianie.\n- Zmiana zapory przez SSH grozi odcięciem dostępu.\nPowiązane programy: nft, iptables, docker, journalctl, fail2ban-client (danaco-server), ss.\nPełna instrukcja: skill ufw — /danaco-nexus/danaco-programs/catalog/skills/ufw/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "yr",
+      "id": "danaco-id-1308",
+      "path": "/danaco-nexus/danaco-programs/bin/yr",
+      "category": "security",
+      "purpose": "yr (YARA-X 1.21.0): skan plików i katalogów regułami YARA — ciągi, bajty, wyrażenia regularne, moduły elf, pe, dotnet, macho, math, hash; wynik tekstem lub JSON z offsetami (-s, -o json), check, compile, fmt, fix, dump.",
+      "when_to_use": [
+        "skan plików pod kątem wzorca: ciągu, bajtów, nagłówka formatu",
+        "wykrywanie malware i sekretów po sygnaturach YARA",
+        "sprawdzenie, czy reguła YARA kompiluje się i jak się zachowuje",
+        "podgląd pól modułu formatu w pliku (yr dump)"
+      ],
+      "invocation": "yr scan -r -s -m reguly.yar katalog",
+      "probe": "yr --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-12",
+      "skill": "yr",
+      "when_not_to_use": "Możliwości nieznanego programu — capa; makra Office — olevba; sekrety w repozytorium i historii gita — gitleaks; zwykłe wyszukiwanie tekstu — rg, grep.",
+      "version": "1.21.0",
+      "short_description": "Skanuje pliki i katalogi regułami YARA w implementacji YARA-X: dopasowuje teksty, bajty, wyrażenia regularne i cechy formatów ELF, PE, .NET, Mach-O, pokazuje ciągi z offsetami, meta i tagi, zapisuje wynik w JSON, kompiluje reguły do pliku i sprawdza ich składnię. Pierwszy wybór do polowania na pliki ze znanym wzorcem i testowania reguł; klasycznego polecenia yara nie ma. Możliwości programu bada capa, makra Office olevba, a sekrety w repozytorium gitleaks.",
+      "detailed_description": "Do czego: yr to klient YARA-X 1.21.0 (bezpieczenstwo/yara-x/program/yr). Podpolecenia: scan (reguły na plikach i katalogach, -r rekurencja, -s ciągi z offsetami, -m meta, -g tagi, -c liczba, -n odwrócenie, -o json|ndjson), check (składnia i typy), compile (-o plik.yarc, potem scan -C), dump (-m moduł: pola widziane w pliku), fmt, fix, deps. Moduły w regułach: elf, pe, dotnet, macho, lnk, crx, dex, math, hash, string, time, console.\nKiedy używać: skan plików pod kątem ciągu, bajtów lub cechy nagłówka; wykrywanie malware i sekretów po sygnaturach; sprawdzenie reguły przed wdrożeniem; podgląd pól modułu przez yr dump.\nKiedy nie używać: możliwości nieznanego programu — capa; makra Office — olevba; sekrety w repozytorium i historii gita — gitleaks; zwykłe wyszukiwanie tekstu — rg, grep.\nWejście i wyjście: plik .yar albo katalog reguł, plik lub katalog celu; wynik na stdout: nazwa reguły i plik, z -s dodatkowo przesunięcie:długość:ciąg, z -o json obiekt matches.\nWywołanie (przykład): yr scan -r -s -m reguly.yar katalog\nTest działania: `yr --version` — wynik weryfikacji 2026-10-12: działa (YARA-X 1.21.0); reguła z tekstem i bajtami trafia w plik, skan rekurencyjny, JSON z offsetem 8, błąd E025 w yr check, kompilacja i scan -C, moduł elf na skompilowanym programie przeszły.\nPułapki:\n- Ciąg zadeklarowany i nieużyty w warunku to błąd E022; użyty i niezadeklarowany to E025.\n- Wyrażenia regularne mają ścisłą składnię (klamra bez zamknięcia to E014); yr scan --relaxed-re-syntax łagodzi to przy skanie.\n- Moduły olecf i vba działają tylko w yr dump; magic nie istnieje.\n- Pole elf.number_of_sections jest przestarzałe: elf.sections.len().\n- Pliki .yarc z yr compile wymagają scan -C i nie są zgodne z klasyczną YARA.\nPowiązane programy: capa, olevba, gitleaks, rg, grep.\nPełna instrukcja: skill yr — /danaco-nexus/danaco-programs/catalog/skills/yr/SKILL.md",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "zap",
+      "id": "danaco-id-0091",
+      "path": "/danaco-nexus/danaco-programs/bin/zap",
+      "category": "security",
+      "purpose": "ZAP 2.17.0 (JDK 21): dynamiczny skan bezpieczeństwa stron i API (DAST) — pająk klasyczny i AJAX, skan pasywny i aktywny z polityką, skan za logowaniem, OpenAPI i GraphQL, plan Automation Framework z raportami HTML, JSON, SARIF i kodem wyjścia, tryb demona z REST API.",
+      "when_to_use": [
+        "skan bezpieczeństwa strony przed wdrożeniem",
+        "brakujące nagłówki bezpieczeństwa (CSP, HSTS, X-Content-Type-Options)",
+        "test API na podatności z opisu OpenAPI"
+      ],
+      "invocation": "zap -cmd -port 18991 -autorun \"$PWD/plan-pasywny.yaml\"",
+      "probe": "unzip -tq /danaco-nexus/danaco-programs/security/zap/program/zap-2.17.0.jar >/dev/null && /danaco-nexus/danaco-programs/code/java/jdk-21/bin/java -version >/dev/null 2>&1 && test -x /danaco-nexus/danaco-programs/bin/zap",
+      "status": "working",
+      "verified": "2026-10-11",
+      "skill": "zap",
+      "version": "2.17.0",
+      "short_description": "Skanuje działające strony i API pod kątem bezpieczeństwa: dobiera skan pasywny albo aktywny z polityką reguł, prowadzi pająka za logowaniem formularzem lub tokenem, importuje opis OpenAPI i GraphQL, składa plan YAML z raportami i kodem wyjścia do CI, czyta alerty, odsiewa fałszywe i wskazuje poprawkę (nagłówki, CSP, ciasteczka, XSS, SQL injection) ze skanem potwierdzającym. Skan aktywny tylko lokalnie lub za zgodą. Kod źródłowy sprawdzi semgrep, znane podatności nuclei, TLS testssl.sh.",
+      "detailed_description": "Do czego: zap (ZAP 2.17.0 z JDK 21; nakładka dodaje katalog roboczy -dir w katalogu konta z zainstalowanymi dodatkami) wysyła żądania do działającej aplikacji: pająk i skan pasywny bez ataków, skan aktywny z ładunkami testowymi; tryby -cmd -autorun plan.yaml, -cmd -quickurl, -daemon z REST API. Paczka uczy pętli skan, poprawka, skan potwierdzający, planów dla logowania i API oraz czytania alertów.\nKiedy używać: strona albo API przed wdrożeniem; brakujące nagłówki, CSP i flagi ciasteczek; XSS i SQL injection na środowisku testowym; aplikacja z panelem (uwierzytelnianie formularzem lub nagłówkiem); API z opisem OpenAPI lub GraphQL; kontrola w CI z kodem wyjścia exitStatus; integracja przez REST API demona.\nKiedy nie używać: kod źródłowy — semgrep, opengrep, codeql; podatne biblioteki i obrazy — trivy, osv-scanner; TLS — testssl.sh; znane podatności z szablonów — nuclei; podgląd ruchu — mitmdump; skan aktywny produkcji lub cudzych serwisów bez zgody.\nWejście i wyjście: adres działającej aplikacji, opcjonalnie opis OpenAPI lub schemat GraphQL; raporty HTML, JSON, SARIF, Markdown; kod planu 0 czysto, 2 powyżej warnLevel, 1 powyżej errorLevel albo błąd planu.\nWywołanie (przykład): zap -cmd -port 18991 -autorun \"$PWD/plan-pasywny.yaml\"\nTest działania: `timeout 180 zap -cmd -version` — wynik weryfikacji 2026-10-11: na aplikacji próbnej 127.0.0.1 plan pasywny dał CSP, nosniff i wersję serwera (kod 2), wersja poprawiona 0 alertów (kod 0); skan aktywny znalazł XSS, import OpenAPI i logowanie ujawniły SQL injection niewidoczny dla samego pająka; demon REST zwrócił pluginy 10020, 10021, 10036, 10038; 6 przepisów paczki przechodzi.\nPułapki:\n- zap --version i --help uruchamiają GUI, które bez ekranu wisi — tylko -cmd lub -daemon, zawsze timeout.\n- Ścieżki w -autorun, -quickout i reportDir muszą być bezwzględne; maxDuration planu liczone w sekundach.\n- Raport SARIF pod tą samą reportFile nadpisuje raport JSON — nadaj osobne nazwy; w skryptach czytaj riskcode, nie riskdesc.\n- Pająk bez logowania i bez opisu API nie widzi paneli ani endpointów — udowodnij pokrycie.\n- Skan aktywny zmienia dane — tylko cel lokalny albo zgoda; procesy zatrzymuj po PID, nie pkill.\nPowiązane programy: nuclei, semgrep, codeql, testssl.sh, caddy, danaco-quality-check, playwright, trivy, mitmdump.\nPełna instrukcja: skill zap — /danaco-nexus/danaco-programs/catalog/skills/zap/SKILL.md",
+      "write_probe": "timeout 180 zap -cmd -version",
+      "install_write": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
+      "command": "zizmor",
+      "id": "danaco-id-0092",
+      "path": "/danaco-nexus/danaco-programs/bin/zizmor",
+      "category": "security",
+      "purpose": "zizmor 1.30.1: audyt bezpieczeństwa workflow i akcji GitHub Actions oraz dependabot.yml — template-injection, dangerous-triggers, unpinned-uses, artipacked, excessive-permissions; persony regular/pedantic/auditor, --fix, JSON, SARIF, adnotacje github; --offline bez sieci.",
+      "when_to_use": [
+        "przegląd .github/workflows przed scaleniem zmian w CI",
+        "audyt GitHub Actions repozytorium klienta",
+        "czy CI jest bezpieczne (wstrzyknięcia, uprawnienia, wyzwalacze)"
+      ],
+      "invocation": "zizmor --offline --format sarif . > zizmor.sarif",
+      "probe": "zizmor --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "zizmor",
+      "version": "1.30.1",
+      "short_description": "Wykrywa luki bezpieczeństwa w workflow i akcjach GitHub Actions oraz konfiguracji Dependabot: wstrzyknięcie kodu przez szablon w run:, niebezpieczne wyzwalacze pull_request_target, nadmiarowe uprawnienia, akcje nieprzypięte do hasha, poświadczenia zostawione przez checkout. Część usterek poprawia sam, wynik daje w JSON, SARIF albo jako adnotacje PR. Działa offline. Poprawność składni workflow sprawdza actionlint, sekrety w historii git gitleaks, błędy w kodzie aplikacji semgrep.",
+      "detailed_description": "Do czego: zizmor 1.30.1 (natywna binarka) czyta .github/workflows/*.yml, action.yml, dependabot.yml i konfiguracje pre-commit i zgłasza wzorce prowadzące do przejęcia CI: template-injection, dangerous-triggers, unpinned-uses, artipacked, excessive-permissions, cache-poisoning, secrets-inherit.\nKiedy używać: przegląd katalogu .github/workflows; zmiana w CI przed scaleniem; audyt repozytorium klienta (--persona auditor); kontrola w CI z SARIF albo adnotacjami github; automatyczna poprawka wstrzyknięć i persist-credentials (--fix).\nKiedy nie używać: składnia i typy wyrażeń workflow — actionlint; sekrety w historii — gitleaks, trufflehog; kod aplikacji — semgrep, opengrep; Dockerfile i IaC — hadolint, trivy config, checkov.\nWejście i wyjście: plik, katalog repozytorium albo właściciel/repo@ref (sieć, token); --format plain|json|sarif|github; kod 0 bez ustaleń, niezerowy (próba: 14) z ustaleniami, 3 gdy nic nie zebrano.\nWywołanie (przykład): zizmor --offline --format sarif . > zizmor.sarif\nTest działania: `zizmor --offline` na workflow z pull_request_target, write-all i tytułem PR w run: — wynik weryfikacji 2026-10-10: template-injection, dangerous-triggers, unpinned-uses (High) i artipacked, kod 14; --fix=all przeniósł tytuł do env: i dodał persist-credentials: false; poprawny workflow bez ustaleń; 4 przepisy skilla przechodzą.\nPułapki:\n- Bez --offline część audytów pyta api.github.com i wymaga tokenu.\n- Błąd YAML to tylko ostrzeżenie, wynik no inputs collected z kodem 3 — w kontroli --strict-collection.\n- Kod wyjścia koduje wagi, nie liczbę — liczby z --format json.\n- --fix nadpisuje pliki w miejscu — tylko w repozytorium git z przeglądem diff.\n- Persona regular ukrywa ustalenia niskiej pewności — przy audycie --persona auditor.\nPowiązane programy: actionlint, gitleaks, semgrep, checkov, trivy.\nPełna instrukcja: skill zizmor — /danaco-nexus/danaco-programs/catalog/skills/zizmor/SKILL.md",
+      "standard": 2
+    }
+  ]
+}

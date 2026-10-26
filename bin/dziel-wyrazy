@@ -1,3 +1,3 @@
 #!/bin/sh
 # dziel-wyrazy: miekkie dzielenie wyrazow po polsku (U+00AD) w tekscie i HTML - wyjustowane akapity bez dziur.
-exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/program/dziel-wyrazy.mjs "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/program/dziel-wyrazy.mjs "$@"

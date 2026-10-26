@@ -4,8 +4,8 @@
 # Bez --system-path indeksy i dziennik szly do losowego /tmp/idea-system* (gubione przy kazdym starcie) - domyslnie
 # /danaco-nexus/danaco-cache/accounts/<konto>/kotlin-lsp/<skrot katalogu biezacego> - osobno dla kazdego projektu (etap2, 2026-10-01).
 case " $* " in
-  *" --system-path"*) exec /danaco-nexus/danaco-programs/kod/kotlin-lsp/program/bin/intellij-server "$@" ;;
+  *" --system-path"*) exec /danaco-nexus/danaco-programs/code/kotlin-lsp/program/bin/intellij-server "$@" ;;
 esac
 S="${KOTLIN_LSP_SYSTEM_PATH:-$DANACO_KONTO/kotlin-lsp/$(pwd | md5sum | cut -c1-12)}"
 mkdir -p "$S" 2>/dev/null
-exec /danaco-nexus/danaco-programs/kod/kotlin-lsp/program/bin/intellij-server --system-path="$S" "$@"
+exec /danaco-nexus/danaco-programs/code/kotlin-lsp/program/bin/intellij-server --system-path="$S" "$@"

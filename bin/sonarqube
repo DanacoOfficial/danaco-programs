@@ -4,7 +4,7 @@
 # Wbudowana baza H2 dostaje wolny port (stale 9092 blokuje druga instancje naraz); wlasny: SONAR_H2_PORT.
 set -e
 V=26.9.0.129388
-D=/danaco-nexus/danaco-programs/serwery/sonarqube/program/sonarqube-$V
+D=/danaco-nexus/danaco-programs/servers/sonarqube/program/sonarqube-$V
 [ -n "$1" ] || { echo "Uzycie: sonarqube KATALOG_INSTANCJI [PORT_WWW]" >&2; exit 2; }
 I=$(realpath -m "$1"); PORT=${2:-9000}
 if [ ! -d "$I/sq" ]; then
@@ -26,7 +26,7 @@ if [ ! -d "$I/sq" ]; then
   mkdir -p "$I/data" "$I/logs" "$I/temp" "$I/sq/extensions/downloads"
 fi
 H2_PORT=${SONAR_H2_PORT:-$(python3 -I -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')}
-export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/code/java/jdk-21}"
 cd "$I"
 exec "$JAVA_HOME/bin/java" -Dsonar.path.data="$I/data" -Dsonar.path.logs="$I/logs" -Dsonar.path.temp="$I/temp" \
   -Dsonar.web.host="${SONAR_WEB_HOST:-127.0.0.1}" -Dsonar.web.port="$PORT" -Dsonar.search.port="$((PORT+1))" \

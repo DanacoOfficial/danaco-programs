@@ -1,3 +1,3 @@
 #!/bin/sh
 # MADLAD-400 3B (CTranslate2 int8): tlumaczenie 400+ jezykow na CPU; --na pl|en|de...
-exec /danaco-nexus/danaco-programs/tresci/madlad/srodowisko/bin/python /danaco-nexus/danaco-programs/tresci/madlad/program/madlad.py "$@"
+exec /danaco-nexus/danaco-programs/content/madlad/srodowisko/bin/python /danaco-nexus/danaco-programs/content/madlad/program/madlad.py "$@"

@@ -1,3 +1,3 @@
 #!/bin/sh
 # yr (YARA-X): skanowanie plikow regulami YARA, kompilacja i kontrola regul.
-exec /danaco-nexus/danaco-programs/bezpieczenstwo/yara-x/program/yr "$@"
+exec /danaco-nexus/danaco-programs/security/yara-x/program/yr "$@"

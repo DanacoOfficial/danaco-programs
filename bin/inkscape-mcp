@@ -3,4 +3,4 @@
 export PATH="/danaco-nexus/danaco-programs/bin:$PATH"
 # Danaco 02.10.2026: z odziedziczonym DISPLAY (wspolny :99) wywolania Inkscape konczyly sie timeoutem 30 s; Inkscape CLI nie potrzebuje ekranu.
 unset DISPLAY
-exec /danaco-nexus/danaco-programs/grafika/inkscape-mcp/srodowisko/bin/inkscape-mcp "$@"
+exec /danaco-nexus/danaco-programs/graphics/inkscape-mcp/srodowisko/bin/inkscape-mcp "$@"

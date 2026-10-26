@@ -1,4 +1,4 @@
 #!/bin/sh
 # achecker: IBM Equal Access Accessibility Checker - audyt WCAG 2.2 plikow HTML i adresow (konfiguracja .achecker.yml).
 export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$(readlink -f /danaco-nexus/danaco-programs/bin/chrome)}"
-exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/kontrola-stron/program/node_modules/.bin/achecker "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/web/kontrola-stron/program/node_modules/.bin/achecker "$@"

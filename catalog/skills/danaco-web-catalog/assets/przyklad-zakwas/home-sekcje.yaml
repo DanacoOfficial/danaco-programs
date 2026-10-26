@@ -1,0 +1,71 @@
+# skill: danaco-web-catalog
+# danaco-id: danaco-id-0099
+# program: danaco-web-catalog
+# plik: assets/przyklad-zakwas/home-sekcje.yaml
+  replace: true
+  sections:
+  - use: hero/typographic
+    props:
+      variant: editorial
+      headingLevel: 1
+      eyebrow: Piekarnia rzemieślnicza · Lublin
+      title: Mąka, woda, sól i dwadzieścia cztery godziny
+      emphasis: dwadzieścia cztery godziny
+      lead: Jeden piec opalany drewnem, jeden zakwas prowadzony od 2014 roku i osiem rodzajów chleba. Pieczemy od wtorku do soboty, tyle, ile zdążymy sprzedać.
+      meta:
+      - wtorek–sobota, od 7:00 do wyprzedania
+      - ul. Rynek 12, Lublin
+      metaLabel: Informacje o piekarni
+      link:
+        label: Zamów chleb na piątek
+        href: /rezerwacja
+      secondaryLink:
+        label: Zobacz, co dziś w piecu
+        href: /karta-dnia
+  - use: features/numbered-list
+    props:
+      variant: grid
+      headerAlign: start
+      eyebrow: Zasady pracy
+      title: Trzy rzeczy, których nie skracamy
+      lead: Dobry chleb nie lubi pośpiechu, dlatego ciasto dostaje tyle czasu, ile potrzebuje.
+      items:
+      - title: Zakwas żywy, nie drożdże
+        description: Ten sam zakwas karmimy codziennie o szóstej rano. Chleb rośnie powoli i dłużej zostaje świeży.
+      - title: Mąka z młyna pod Lublinem
+        description: Kupujemy ją od jednego młynarza, pełnoziarnistą i razową, bez ulepszaczy.
+      - title: Piec opalany drewnem
+        description: Wypiek w temperaturze od 260 do 220 stopni, aż skórka zbrązowieje do koloru miodu.
+  - use: features/steps
+    props:
+      variant: horizontal
+      headerAlign: center
+      eyebrow: Doba chleba
+      title: Od wieczornego zadziałania do porannego bochenka
+      steps:
+      - icon: wheat
+        title: Wieczorem mieszamy
+        description: Mąka, woda i zakwas. Ciasto odpoczywa w chłodzie przez całą noc.
+        duration: 14 godzin
+      - icon: flame
+        title: Rano wkładamy do pieca
+        description: Bochenki trafiają na rozgrzaną płytę, pierwsze wychodzą przed siódmą.
+        duration: 40 minut
+      - icon: package
+        title: Sprzedajemy ciepłe
+        description: Chleb stygnie na kratach w oknie, a ostatni bochenek schodzi przed południem.
+        duration: do wyprzedania
+  - use: cta/two-buttons
+    props:
+      variant: centered
+      eyebrow: Zamówienia na weekend
+      title: Zamów bochenek, a odłożymy go na piątek
+      lead: Zamówienia przyjmujemy do środy do 18:00. Odbiór w piątek od 7:00 albo w sobotę do 12:00.
+      primaryCta:
+        label: Zamów chleb
+        href: /rezerwacja
+      secondaryCta:
+        label: Poznaj piekarnię
+        href: /o-nas
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `danaco-web-catalog` · danaco-id-0099 · plik `assets/przyklad-zakwas/home-sekcje.yaml`

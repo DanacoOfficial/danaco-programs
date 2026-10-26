@@ -10,4 +10,4 @@ if ! { [ -w "$HOME/.sympy-history" ] || { [ ! -e "$HOME/.sympy-history" ] && [ -
   mkdir -p "$H" 2>/dev/null
   export HOME="$H"
 fi
-exec /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/isympy "$@"
+exec /danaco-nexus/danaco-programs/code/python/srodowiska/wiedza/bin/isympy "$@"

@@ -2,4 +2,4 @@
 # Uruchamiacz srodowiska python-rembg. Wywolanie przez pelna sciezke srodowiska, nie dowiazanie:
 # Python szuka pyvenv.cfg obok pliku wywolanego, wiec dowiazanie z bin/ uruchamialo
 # bazowy interpreter bez pakietow srodowiska.
-exec /danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/images/rembg/srodowisko/bin/python "$@"

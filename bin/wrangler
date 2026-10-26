@@ -1,4 +1,4 @@
 #!/bin/sh
 # Wrangler: Cloudflare Workers, Pages, D1, R2 - lokalny podglad (workerd) i wdrozenie (token).
 export WRANGLER_SEND_METRICS=false
-exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/kod/node/lib/node_modules/wrangler/bin/wrangler.js "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/code/node/lib/node_modules/wrangler/bin/wrangler.js "$@"

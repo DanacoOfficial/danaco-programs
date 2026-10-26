@@ -2,4 +2,4 @@
 # Lighthouse 13: audyt strony w Chrome bez okna. Bez CHROME_PATH (sesje bez /etc/environment)
 # chrome-launcher nie znajduje przegladarki - wskazuje serwerowy Chrome for Testing.
 export CHROME_PATH="${CHROME_PATH:-/danaco-nexus/danaco-programs/bin/chrome}"
-exec /danaco-nexus/danaco-programs/kod/node/bin/lighthouse "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/lighthouse "$@"

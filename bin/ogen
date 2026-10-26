@@ -1,5 +1,5 @@
 #!/bin/sh
 # ogen: klient i serwer Go z OpenAPI 3 (typowany, bez refleksji).
-export PATH=/danaco-nexus/danaco-programs/kod/go/go/bin:$PATH
+export PATH=/danaco-nexus/danaco-programs/code/go/go/bin:$PATH
 export GOTOOLCHAIN=${GOTOOLCHAIN:-local}
-exec /danaco-nexus/danaco-programs/kod/ogen/program/ogen "$@"
+exec /danaco-nexus/danaco-programs/code/ogen/program/ogen "$@"

@@ -1,4 +1,4 @@
 #!/bin/sh
 # diff-pdf: wizualne porownanie dwoch PDF, wynik jako PDF z roznicami (bez okna przez ekran :99).
 if [ -z "$DISPLAY" ]; then export DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth; fi
-exec /danaco-nexus/danaco-programs/dokumenty/diff-pdf/program/bin/diff-pdf "$@"
+exec /danaco-nexus/danaco-programs/documents/diff-pdf/program/bin/diff-pdf "$@"

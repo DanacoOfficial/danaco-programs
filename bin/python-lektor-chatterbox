@@ -4,4 +4,4 @@
 # bazowy interpreter bez pakietow srodowiska.
 # spacy_pkuseg zaklada dane w ~/.pkuseg (katalog domowy zamkniety do zapisu) – dane sa we wspolnym /danaco-nexus/danaco-cache/models/pkuseg.
 export PKUSEG_HOME="${PKUSEG_HOME:-/danaco-nexus/danaco-cache/models/pkuseg}"
-exec /danaco-nexus/danaco-programs/dzwiek/lektor/chatterbox/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/audio/lektor/chatterbox/srodowisko/bin/python "$@"

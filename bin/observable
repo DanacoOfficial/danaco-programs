@@ -1,4 +1,4 @@
 #!/bin/sh
 # observable: Observable Framework - statyczne raporty i pulpity danych (observable build).
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
 exec /danaco-nexus/danaco-programs/web/observable-framework/srodowisko/bin/observable "$@"

@@ -2,8 +2,8 @@
 # PLLuM 12B chat 2512 (GGUF i1-Q4_K_M) przez llama.cpp na CPU: jedno polecenie -> odpowiedz na stdout.
 #   pllum "Napisz formalny akapit oferty dla spolki z o.o." [dodatkowe opcje llama-completion, np. --temp 0.8 -n 600]
 # Zmienne: PLLUM_SYSTEM (prompt systemowy), PLLUM_WATKI (16), PLLUM_TOKENY (400), PLLUM_LOG=1 (dziennik na stderr).
-M=/danaco-nexus/danaco-programs/modele/tekst/pllum-12b-chat-2512-gguf/PLLuM-12B-chat-2512.i1-Q4_K_M.gguf
-L=/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion
+M=/danaco-nexus/danaco-programs/models/tekst/pllum-12b-chat-2512-gguf/PLLuM-12B-chat-2512.i1-Q4_K_M.gguf
+L=/danaco-nexus/danaco-programs/code/llama-cpp/program/src/build/bin/llama-completion
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
   exit 0

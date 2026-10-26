@@ -5,11 +5,11 @@
 # Rozszerzenia standardowe (excel, encodings, httpfs, sqlite_scanner) leza we wspolnym katalogu programu
 # i sa dokopiowywane do katalogu konta, zeby LOAD dzialal bez sieci na kazdym koncie.
 E="${XDG_CACHE_HOME:-$HOME/.cache}/duckdb/extensions"
-W=/danaco-nexus/danaco-programs/kod/duckdb/rozszerzenia
+W=/danaco-nexus/danaco-programs/code/duckdb/rozszerzenia
 for z in "$W"/*/*/*.duckdb_extension*; do
   [ -f "$z" ] || continue
   c="$E/${z#"$W"/}"
   [ -e "$c" ] && continue
   mkdir -p "$(dirname "$c")" 2>/dev/null && cp "$z" "$c" 2>/dev/null
 done
-exec /danaco-nexus/danaco-programs/kod/duckdb/program/duckdb -cmd "SET extension_directory='$E'" "$@"
+exec /danaco-nexus/danaco-programs/code/duckdb/program/duckdb -cmd "SET extension_directory='$E'" "$@"

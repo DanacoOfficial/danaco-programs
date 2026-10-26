@@ -1,9 +1,9 @@
 #!/bin/bash
-# afl-fuzz — AFL++ 4.33c (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/aflplusplus/program (2026-10-01).
-P=/danaco-nexus/danaco-programs/kod/aflplusplus/program
+# afl-fuzz — AFL++ 4.33c (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/code/aflplusplus/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/code/aflplusplus/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export AFL_PATH="${AFL_PATH:-$P/usr/lib/afl}"
-export AFL_CC="${AFL_CC:-/danaco-nexus/danaco-programs/kod/clang-llvm/program/usr/lib/llvm-21/bin/clang}" AFL_CXX="${AFL_CXX:-/danaco-nexus/danaco-programs/kod/clang-llvm/program/usr/lib/llvm-21/bin/clang++}"
+export AFL_CC="${AFL_CC:-/danaco-nexus/danaco-programs/code/clang-llvm/program/usr/lib/llvm-21/bin/clang}" AFL_CXX="${AFL_CXX:-/danaco-nexus/danaco-programs/code/clang-llvm/program/usr/lib/llvm-21/bin/clang++}"
 # core_pattern serwera to potok do apport: AFL odmawia startu bez AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES, a zrzut przez apport
 # trwa dłużej niż domyślny limit 1000 ms, więc awaria byłaby widziana jako zawieszenie (hangs/). Nakładka ustawia
 # AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES i AFL_SKIP_CPUFREQ oraz, gdy nie podano -t, dopisuje -t 2000 przed "--" (12.10.2026).

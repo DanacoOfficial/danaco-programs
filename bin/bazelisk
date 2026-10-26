@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Bazelisk: uruchamia wersje Bazel zapisana w projekcie (.bazelversion).
-export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"; export PATH="$JAVA_HOME/bin:$PATH"
+export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/code/java/jdk-21}"; export PATH="$JAVA_HOME/bin:$PATH"
 # Wspolna pamiec pobranych wersji Bazela (w piaskownicy run_program tylko do odczytu, bez sieci).
 export BAZELISK_HOME="${BAZELISK_HOME:-/danaco-nexus/danaco-cache/build/bazelisk}"
-exec /danaco-nexus/danaco-programs/kod/bazelisk/program/bazelisk "$@"
+exec /danaco-nexus/danaco-programs/code/bazelisk/program/bazelisk "$@"

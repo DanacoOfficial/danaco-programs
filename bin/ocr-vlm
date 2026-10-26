@@ -7,10 +7,10 @@
 # tabele: tabele i wydruki, odtwarza przyciete znaki; slabszy na pismie odrecznym.
 # dokladny: najdokladniejszy na wycinkach, ~10 min na cala strone; na zabrudzonych stronach
 #   potrafi sie zapetlic - uzywaj do wycinkow (daty, podpisy, dopiski), nie do calych stron.
-# Modele i ich zrodla: /danaco-nexus/danaco-programs/modele/dokumenty/ocr-{szybki,tabele,dokladny}-gguf.
+# Modele i ich zrodla: /danaco-nexus/danaco-programs/models/dokumenty/ocr-{szybki,tabele,dokladny}-gguf.
 set -euo pipefail
-M=/danaco-nexus/danaco-programs/modele/dokumenty
-B=/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-mtmd-cli
+M=/danaco-nexus/danaco-programs/models/dokumenty
+B=/danaco-nexus/danaco-programs/code/llama-cpp/program/src/build/bin/llama-mtmd-cli
 model=szybki polecenie="" ramki=0 watki="${OCR_VLM_WATKI:-16}" tokeny=4096 obrazy=()
 while [ $# -gt 0 ]; do
   case "$1" in

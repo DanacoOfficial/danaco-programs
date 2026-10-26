@@ -1,5 +1,5 @@
 #!/bin/sh
-# exiv2 — exiv2 (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/grafika/exiv2/program (2026-10-01).
-P=/danaco-nexus/danaco-programs/grafika/exiv2/program
+# exiv2 — exiv2 (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/graphics/exiv2/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/graphics/exiv2/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$P/usr/bin/exiv2" "$@"

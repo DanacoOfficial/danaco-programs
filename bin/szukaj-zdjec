@@ -1,3 +1,3 @@
 #!/bin/sh
 # szukaj-zdjec: zdjecia na wolnych licencjach (Openverse, Wikimedia Commons, Pexels, Unsplash) z danymi licencji.
-exec /danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco-nexus/danaco-programs/grafika/zrodla-zdjec/program/szukaj_zdjec.py "$@"
+exec /danaco-nexus/danaco-programs/code/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco-nexus/danaco-programs/graphics/zrodla-zdjec/program/szukaj_zdjec.py "$@"

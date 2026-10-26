@@ -1,3 +1,3 @@
 #!/bin/sh
 # Metabase: BI i pulpity (java -jar).
-exec /danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java ${MB_JAVA_OPTS:--Xmx2g} -jar /danaco-nexus/danaco-programs/serwery/metabase/program/metabase.jar "$@"
+exec /danaco-nexus/danaco-programs/code/java/jdk-21/bin/java ${MB_JAVA_OPTS:--Xmx2g} -jar /danaco-nexus/danaco-programs/servers/metabase/program/metabase.jar "$@"

@@ -2,5 +2,5 @@
 # Python ze srodowiskiem tekst-pl: Morfeusz 2 (SGJP) i wn ze Slowosiecia 4.2 (baza w dane/wn).
 # Baza Slowosieci 4.2 to dane programu, nie pamiec podreczna: zawsze ta z dane/wn. WN_DATA_DIR ze srodowiska
 # (/etc/profile.d) wskazuje katalog konta z pusta baza - inna baze wskazuje tylko TEKST_PL_WN_DATA_DIR.
-export WN_DATA_DIR="${TEKST_PL_WN_DATA_DIR:-/danaco-nexus/danaco-programs/tresci/tekst-pl/dane/wn}"
-exec /danaco-nexus/danaco-programs/tresci/tekst-pl/srodowisko/bin/python "$@"
+export WN_DATA_DIR="${TEKST_PL_WN_DATA_DIR:-/danaco-nexus/danaco-programs/content/tekst-pl/dane/wn}"
+exec /danaco-nexus/danaco-programs/content/tekst-pl/srodowisko/bin/python "$@"

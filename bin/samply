@@ -1,3 +1,3 @@
 #!/bin/sh
 # samply: profiler probkujacy (perf) z widokiem Firefox Profiler; wymaga kernel.perf_event_paranoid<=1.
-exec /danaco-nexus/danaco-programs/kod/cargo-narzedzia-p2a/program/bin/samply "$@"
+exec /danaco-nexus/danaco-programs/code/cargo-narzedzia-p2a/program/bin/samply "$@"

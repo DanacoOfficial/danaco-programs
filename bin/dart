@@ -1,6 +1,6 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# Nakładka: dart (Flutter SDK 3.47 w /danaco-nexus/danaco-programs/kod/flutter).
+# Nakładka: dart (Flutter SDK 3.47 w /danaco-nexus/danaco-programs/code/flutter).
 # Flutter i Dart zapisują w katalogu domowym ~/.dart-tool (ustawienia narzędzi), ~/.flutter, ~/.config/flutter
 # i ~/.pub-cache. Katalog domowy konta jest zamknięty do zapisu (root:<konto> 0750), więc gdy ~/.dart-tool nie istnieje
 # i nie da się go założyć, HOME wskazuje /danaco-nexus/danaco-cache/accounts/<konto>/flutter-dom – tam trafia też pamięć pakietów
@@ -9,4 +9,4 @@ if [ ! -d "$HOME/.dart-tool" ] && ! mkdir -p "$HOME/.dart-tool" 2>/dev/null; the
   D="$DANACO_KONTO/flutter-dom"
   mkdir -p "$D" 2>/dev/null && HOME="$D" && export HOME
 fi
-exec /danaco-nexus/danaco-programs/kod/flutter/bin/dart "$@"
+exec /danaco-nexus/danaco-programs/code/flutter/bin/dart "$@"

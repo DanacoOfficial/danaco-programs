@@ -1,3 +1,3 @@
 #!/bin/sh
 # Nakladka: zoekt-webserver
-exec /danaco-nexus/danaco-programs/kod/zoekt/program/zoekt-webserver "$@"
+exec /danaco-nexus/danaco-programs/code/zoekt/program/zoekt-webserver "$@"

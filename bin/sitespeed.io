@@ -4,4 +4,4 @@
 CH="$(readlink -f /danaco-nexus/danaco-programs/bin/chrome)"; DR=/danaco-nexus/danaco-programs/web/axe-core/program/chromedriver
 case " $* " in *chrome.binaryPath*) CH="";; esac
 set -- ${CH:+--browsertime.chrome.binaryPath "$CH" --browsertime.chrome.chromedriverPath "$DR"} --browsertime.headless true "$@"
-exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/sitespeed/program/node_modules/sitespeed.io/bin/sitespeed.js "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/web/sitespeed/program/node_modules/sitespeed.io/bin/sitespeed.js "$@"

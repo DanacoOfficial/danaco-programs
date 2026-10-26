@@ -1,5 +1,5 @@
 #!/bin/sh
 # Transkrypcja mowy Parakeet-TDT-0.6B-v3 INT8 (sherpa-onnx, CPU) w srodowisku python-lektor-lekkie.
-# Program: /danaco-nexus/danaco-programs/dzwiek/parakeet/program/parakeet.py; pomoc: parakeet --help.
-exec /danaco-nexus/danaco-programs/dzwiek/lektor/lekkie/srodowisko/bin/python \
-  /danaco-nexus/danaco-programs/dzwiek/parakeet/program/parakeet.py "$@"
+# Program: /danaco-nexus/danaco-programs/audio/parakeet/program/parakeet.py; pomoc: parakeet --help.
+exec /danaco-nexus/danaco-programs/audio/lektor/lekkie/srodowisko/bin/python \
+  /danaco-nexus/danaco-programs/audio/parakeet/program/parakeet.py "$@"

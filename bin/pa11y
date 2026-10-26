@@ -2,4 +2,4 @@
 # pa11y 10: audyt WCAG jednej strony w Chrome for Testing (puppeteer). Bez PUPPETEER_EXECUTABLE_PATH
 # (sesje bez /etc/environment) puppeteer szuka Chrome w ~/.cache/puppeteer i konczy sie bledem - wskazuje serwerowy.
 export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$(readlink -f /danaco-nexus/danaco-programs/bin/chrome)}"
-exec /danaco-nexus/danaco-programs/kod/node/bin/pa11y "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/pa11y "$@"

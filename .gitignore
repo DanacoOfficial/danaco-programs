@@ -3,21 +3,21 @@
 /*
 !/.gitignore
 !/README.md
-!/katalog/
+!/catalog/
 !/bin/
 !/.gitleaksignore
 
-# Pliki generowane przez katalog/zbuduj_indeks.py
-/katalog/INDEKS.md
-/katalog/sciezki.sh
-/katalog/maszyny.json
+# Pliki generowane przez catalog/build_index.py
+/catalog/INDEX.md
+/catalog/paths.sh
+/catalog/vms.json
 
-# Wyniki usługi danaco-zapis-kontrola i blokada rejestru
-/katalog/proby-zapisu.tsv
-/katalog/kontrola-zapisu.md
-/katalog/.blokada-rejestru
+# Wyniki usługi danaco-write-check i blokada rejestru
+/catalog/write-probes.tsv
+/catalog/write-check.md
+/catalog/.blokada-rejestru
 
 __pycache__/
 
 # Blokada równoległych commitów agentów orkiestracji
-/katalog/.blokada-git
+/catalog/.blokada-git

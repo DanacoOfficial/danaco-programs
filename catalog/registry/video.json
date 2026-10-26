@@ -1,0 +1,1193 @@
+{
+  "category": "video",
+  "tools": [
+    {
+      "command": "MP4Box",
+      "id": "danaco-id-1122",
+      "path": "/danaco-nexus/danaco-programs/bin/MP4Box",
+      "category": "video",
+      "purpose": "MP4Box (GPAC 26.07, kompilacja bez koderów) pakuje i przepakowuje kontener MP4: raport ścieżek i ciąg codecs RFC 6381, napisy SRT jako ścieżka tx3g z językiem, rozdziały, jedna ścieżka z pliku, przeplot albo zapis płaski, fragmentacja, DASH, zmiana brandu.",
+      "when_to_use": [
+        "napisy do MP4 jako ścieżka, nie wypalone",
+        "rozdziały w pliku MP4",
+        "DASH z pliku MP4 na stronę",
+        "raport budowy pliku MP4 i ciąg codecs"
+      ],
+      "invocation": "MP4Box -add film.mp4 -add napisy.srt:lang=pol -new film-z-napisami.mp4",
+      "probe": "MP4Box -version 2>&1 | grep -q 'GPAC version 26'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mp4box",
+      "when_not_to_use": "Kodowanie i filtry obrazu - ffmpeg; kontener MKV - mkvmerge.",
+      "version": "26.07",
+      "short_description": "Pakuje i przepakowuje kontener MP4 bez kodowania obrazu i dźwięku: raport ścieżek z ciągiem codecs, napisy SRT jako ścieżka z językiem, rozdziały z pliku tekstowego, wyodrębnienie jednej ścieżki, fragmentacja fMP4, DASH z manifestem i zmiana brandu. Wybierz go do napisów włączanych w odtwarzaczu, rozdziałów i DASH z gotowego pliku. Kodowanie i wypalanie napisów robi ffmpeg, kontener MKV mkvmerge, HLS i analizę strumieni gpac, szyfrowanie shaka-packager.",
+      "detailed_description": "Do czego: MP4Box z GPAC 26.07 (kompilacja MINI: bez koderów i dekoderów) operuje na kontenerach ISOBMFF (MP4, M4A, 3GP): -info, -add z :lang=, -chap, -single, -inter/-flat, -frag, -dash z -rap, -brand. Nigdy nie koduje strumieni.\nKiedy używać: napisy SRT jako ścieżka mov_text z językiem (kilka języków naraz); rozdziały w MP4; plik z jedną ścieżką dla platformy; fMP4 i DASH z segmentami cięte na klatkach kluczowych; ciąg RFC 6381 do atrybutu codecs w HTML; zmiana brandu dla wybrednych odtwarzaczy.\nKiedy nie używać: kodowanie, cięcie, filtry, wypalanie napisów — ffmpeg; MKV — mkvmerge, mkvextract; HLS z potoku filtrów i inspect — gpac; szyfrowanie i wiele jakości — shaka-packager; szybki odczyt parametrów — ffprobe.\nWejście i wyjście: pliki MP4 i ścieżki (H.264, AAC, SRT); wynik w pliku -out albo przepisany w miejscu, DASH jako manifest .mpd z segmentami .m4s.\nWywołanie (przykład): MP4Box -add film.mp4 -add napisy.srt:lang=pol -new film-z-napisami.mp4\nTest działania: `MP4Box -version 2>&1 | grep -q 'GPAC version 26'` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (raport: Media Samples: 50 i avc1.64000D, napisy jako mov_text z językiem pol, rozdział „Środek” od 1,0 s i plik z samym obrazem, fMP4 i DASH z manifest.mpd i segment_init.mp4, brand mp42 z listą zgodności).\nPułapki:\n- Bez -out MP4Box przepisuje plik wejściowy w miejscu (In-place rewrite) — na oryginałach zawsze -out.\n- Kompilacja MINI nie koduje; operacje wymagające kodowania najpierw w ffmpeg.\n- MKV nie jest obsługiwany.\n- Segment DASH krótszy niż odstęp klatek kluczowych daje nierówne segmenty.\n- -flat utrudnia odtwarzanie w trakcie pobierania; domyślny przeplot jest lepszy do sieci.\nPowiązane programy: gpac, ffmpeg, ffprobe, shaka-packager, mkvmerge, srt, whisperx.\nPełna instrukcja: skill mp4box — /danaco-nexus/danaco-programs/catalog/skills/mp4box/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "NatronRenderer",
+      "id": "danaco-id-1123",
+      "path": "/danaco-nexus/danaco-programs/bin/NatronRenderer",
+      "category": "video",
+      "purpose": "Natron 2.5.0 bez okna: kompozycja węzłowa OpenFX (maski, keying zielonego tła PIK, CImg, korekcja koloru) renderowana ze skryptu Pythona z createInstance albo z projektu .ntp do sekwencji PNG, EXR i wideo MP4.",
+      "when_to_use": [
+        "keying zielonego tła i maska z oceną jakości",
+        "kompozycja warstw z efektami OpenFX",
+        "powtarzalna seria klatek ze skryptu grafu"
+      ],
+      "invocation": "NatronRenderer -w Write1 1-150 projekt.ntp",
+      "probe": "NatronRenderer --version 2>&1 | grep -q 'Natron version 2.5'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "natronrenderer",
+      "version": "Natron 2.5.0",
+      "short_description": "Składa obraz z grafu węzłów OpenFX bez okna: keying zielonego tła węzłem PIK, maski, rozmycie i korekcja koloru, render ze skryptu Pythona lub projektu .ntp do sekwencji PNG, EXR albo MP4. Kod wyjścia 0 nie dowodzi sukcesu, bo błąd renderu stoi w dzienniku, a węzeł Write nie zapisuje pliku; paczka ma skrypt renderu z kontrolą dziennika, wzorce grafów i pomiar jakości maski keyingu. Jedną operację na obrazie wykona magick, a montaż osi czasu melt albo kdenlive.",
+      "detailed_description": "Do czego: Natron 2.5.0 (NatronRenderer) renderuje bez okna graf węzłów OpenFX zbudowany skryptem Pythona z createInstance albo wczytany z projektu .ntp: keying PIK, maski, CImg (rozmycie, korekcje), Merge, odczyt i zapis obrazów oraz wideo; wynik to sekwencja PNG, EXR albo MP4.\nKiedy używać: keying zielonego tła z oceną maski; kompozycja warstw 2D z efektami; seria klatek z parametrycznego grafu; wtopienie postaci w nowe tło.\nKiedy nie używać: jedna operacja na jednym obrazie — magick, vips; montaż osi czasu — melt, kdenlive, ffmpeg; matting bez zielonego ekranu — rvm, transparent-background; render 3D — python-bpy, pbrt.\nWejście i wyjście: skrypt .py lub .ntp, obrazy albo sekwencja k_####.png; wynik PNG, EXR lub MP4 pod ścieżką z węzła zapisu.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/render-skryptu.sh graf_obraz.py Write1 1-8:2` (to samo: NatronRenderer -w Write1 graf_obraz.py 1-8:2 z HOME w katalogu roboczym)\nTest działania: `NatronRenderer --version 2>&1 | grep -q 'Natron version 2.5'` — wynik weryfikacji 2026-10-10: działa; 8 klatek 256x256 w 2,1 s, MP4 H.264 512x512 w 1,2 s, keying kadru 1080p w 2,6 s.\nPułapki:\n- Błąd renderu kończy się kodem 0; sprawdzaj dziennik (Error while rendering, Persistent message) — robi to render-skryptu.sh.\n- fr.inria.built-in.Write nie zapisuje pliku: używaj WriteOIIO albo WriteFFmpeg (format mp4, kodek libx264, ścieżka bezwzględna).\n- Odczyt tylko ReadMisc: ReadFFmpeg daje czarny obraz, ReadPNG ściemnia (RMSE 63).\n- Rozdzielczość to app.outputFormat; zakres klatek po skrypcie (1-8:2); bez -w renderują się wszystkie writery.\nPowiązane programy: ffmpeg, ffprobe, magick, melt, rvm, python-dane.\nPełna instrukcja: skill natronrenderer — /danaco-nexus/danaco-programs/catalog/skills/natronrenderer/SKILL.md",
+      "when_not_to_use": "Jedna operacja na obrazie — magick albo vips; montaż osi czasu — melt, kdenlive albo ffmpeg; matting bez zielonego ekranu — rvm albo transparent-background.",
+      "standard": 2
+    },
+    {
+      "command": "SvtAv1EncApp",
+      "id": "danaco-id-1124",
+      "path": "/danaco-nexus/danaco-programs/bin/SvtAv1EncApp",
+      "category": "video",
+      "purpose": "SVT-AV1 2.3 — samodzielny koder AV1 z surowego wideo Y4M/YUV (plik lub stdin) do strumienia IVF; presety 0–13, CRF, capped CRF, VBR/CBR dwuprzebiegowo, raport PSNR/SSIM. Film z dźwiękiem prościej koduje ffmpeg z libsvtav1.",
+      "when_to_use": [
+        "test ustawień kodowania AV1 na surowym wideo",
+        "strumień AV1 do własnego kontenera"
+      ],
+      "invocation": "SvtAv1EncApp -i zrodlo.y4m -b wynik.ivf --preset 8 --crf 35 --tune 0 --lp 4 --progress 0",
+      "probe": "SvtAv1EncApp --version 2>&1 | grep -q SVT-AV1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "svtav1encapp",
+      "short_description": "Koduje surowe wideo Y4M lub YUV, z pliku albo potoku, do gołego strumienia AV1 w pliku IVF samodzielnym koderem SVT-AV1 2.3: presety 0–13, CRF, capped CRF, VBR i CBR dwuprzebiegowo, stały GOP, 10 bitów, ziarno filmowe i wbudowany raport PSNR i SSIM. Wybierz do prób parametrów kodera i potoków z surowym obrazem. Film z dźwiękiem do MP4 lub MKV koduje ffmpeg z nowszą biblioteką libsvtav1, CRF do progu VMAF dobiera ab-av1, długi film po scenach koduje av1an.",
+      "detailed_description": "Do czego: SvtAv1EncApp (SVT-AV1 v2.3.0, pakiet svt-av1) koduje surowe wideo Y4M albo YUV (plik, stdin) do strumienia AV1 w kontenerze IVF: presety 0–13, CRF, capped CRF (--mbr), VBR i CBR z dwoma przebiegami (--passes 2 --stats), stały GOP (--keyint), 10 bitów, synteza ziarna filmowego i raport PSNR/SSIM (--enable-stat-report 1).\nKiedy używać: próby presetów i parametrów kodera AV1 bez FFmpeg; potok z surowym obrazem (ffmpeg … -f yuv4mpegpipe - | SvtAv1EncApp -i stdin); kodowanie dwuprzebiegowe z docelowym bitrate; szybki odczyt PSNR i SSIM przy kodowaniu.\nKiedy nie używać: film z dźwiękiem do MP4, MKV lub WebM — ffmpeg -c:v libsvtav1 (biblioteka 4.2); najmniejszy CRF spełniający próg VMAF — ab-av1; długi film kodowany po scenach równolegle — av1an; złożenie strumienia z dźwiękiem — mkvmerge albo ffmpeg -c copy.\nWejście i wyjście: Y4M lub YUV (z -w, -h, --fps) albo stdin; wynik IVF z samym obrazem albo stdout.\nWywołanie (przykład): SvtAv1EncApp -i zrodlo.y4m -b wynik.ivf --preset 8 --crf 35 --tune 0 --lp 4 --progress 0\nTest działania: `SvtAv1EncApp -i z.y4m -b w.ivf --preset 10 --crf 40 --lp 4 --progress 0` — wynik weryfikacji 2026-10-10: działa; 2 s 320×240 zakodowane w 0,8 s, ffprobe pokazał av1 320×240, 50 klatek; potok 10-bitowy dał yuv420p10le z klatkami kluczowymi co 1 s; raport: Y-PSNR 43,8 dB, Y-SSIM 0,991; 5 przepisów skilla przechodzi.\nPułapki:\n- Czyta tylko Y4M i YUV — MP4 najpierw zdekoduj potokiem yuv4mpegpipe (10 bitów wymaga -strict -1).\n- Domyślne --tune 1 optymalizuje PSNR; materiał do oglądania koduj z --tune 0.\n- Domyślne --lp 0 zajmuje wszystkie rdzenie — na współdzielonym serwerze --lp 4 i nice.\n- Wersja 2.3 jest starsza niż biblioteka 4.2 w ffmpeg; ten sam CRF nie daje tego samego pliku.\n- IVF nie gra w przeglądarce; złóż go w MKV lub MP4 bez przekodowania.\n- Dziennik biblioteki wycisza SVT_LOG=1.\nPowiązane programy: ffmpeg, ffprobe, ab-av1, av1an, mkvmerge.\nPełna instrukcja: skill svtav1encapp — /danaco-nexus/danaco-programs/catalog/skills/svtav1encapp/SKILL.md",
+      "version": "SVT-AV1 v2.3.0",
+      "standard": 2
+    },
+    {
+      "command": "ab-av1",
+      "id": "danaco-id-1125",
+      "path": "/danaco-nexus/danaco-programs/bin/ab-av1",
+      "category": "video",
+      "purpose": "Kodowanie AV1 (SVT-AV1 4.2 przez FFmpeg 9) z automatycznym doborem CRF do progu VMAF lub XPSNR na próbkach; pełny pomiar VMAF dwóch plików, wynik JSON.",
+      "when_to_use": [
+        "film promo lub tlo wideo na strone w AV1",
+        "najmniejszy plik przy VMAF 95"
+      ],
+      "invocation": "ab-av1 auto-encode -i promo.mov -o promo-av1.mp4 --min-vmaf 95 --preset 8 --svt lp=4 --vmaf n_threads=4",
+      "probe": "ab-av1 --version >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ab-av1",
+      "version": "0.11.7",
+      "short_description": "Koduje wideo do AV1 przez SVT-AV1 4.2 z FFmpeg 9, samodzielnie dobierając CRF: koduje krótkie próbki, mierzy VMAF lub XPSNR i wybiera najmniejszy plik, który trzyma zadany próg jakości i limit rozmiaru. Ma też pełny pomiar VMAF dwóch plików i wynik JSON. Wybierz, gdy pytanie brzmi „jaki CRF” albo „najmniejszy plik bez widocznej straty”. Znany CRF wystarczy podać ffmpeg, długi film po scenach koduje av1an, najgorsze klatki VMAF pokazuje ffmpeg-quality-metrics.",
+      "detailed_description": "Do czego: ab-av1 0.11.7 koduje próbki filmu przy kilku wartościach CRF, mierzy ich VMAF (albo XPSNR) i interpolacją znajduje najwyższy CRF spełniający --min-vmaf (domyślnie 95) i --max-encoded-percent (domyślnie 80). Podpolecenia: crf-search, auto-encode (szukanie i kodowanie), encode --crf, sample-encode, vmaf, xpsnr; --stdout-format json. Nakładka podpina FFmpeg 9 z libsvtav1 4.2 i libvmaf; --encoder pozwala użyć też libx264, libx265, libvpx-vp9.\nKiedy używać: film promo lub tło wideo na stronę w AV1 przy gwarantowanej jakości; wybór CRF dla serii podobnych materiałów; pełny pomiar VMAF dwóch gotowych plików; CRF do progu jakości dla x264 lub x265.\nKiedy nie używać: CRF znany z góry — ffmpeg -c:v libsvtav1 -crf N; długi film kodowany po scenach na wielu rdzeniach — av1an; percentyle i najgorsze klatki VMAF — ffmpeg-quality-metrics; surowy Y4M do IVF — SvtAv1EncApp.\nWywołanie (przykład): ab-av1 auto-encode -i promo.mov -o promo-av1.mp4 --min-vmaf 95 --preset 8 --svt lp=4 --vmaf n_threads=4\nTest działania: `ab-av1 crf-search -i wzorzec.mkv --preset 10 --min-vmaf 93 --samples 1 --sample-duration 2s --svt lp=4 --vmaf n_threads=4` — wynik weryfikacji 2026-10-10: działa; 3 s 320×240 FFV1: CRF 26,75 przy VMAF 93,33 (46% rozmiaru) w 5 s; auto-encode dał AV1 z kopią FLAC, a ab-av1 vmaf zmierzył 93,16; 5 przepisów skilla przechodzi.\nPułapki:\n- Domyślne --max-encoded-percent 80 kończy się „Failed to find a suitable crf” przy wejściu już mocno skompresowanym (np. H.264 CRF 18) — podnieś limit albo daj wzorzec bezstratny.\n- VMAF domyślnie używa wszystkich wątków serwera — zawsze --vmaf n_threads=4 i --svt lp=4.\n- --min-vmaf dotyczy średniej z próbek; ciemne sceny i gradienty mogą wypaść gorzej — dla dostawy próg 96–97 i kontrola całości.\n- Próbki zapisuje w bieżącym katalogu — uruchamiaj w $TMPDIR albo z --temp-dir.\n- Flagi różnią się między podpoleceniami (vmaf: --reference, --distorted).\nPowiązane programy: ffmpeg, ffprobe, SvtAv1EncApp, av1an, ffmpeg-quality-metrics.\nPełna instrukcja: skill ab-av1 — /danaco-nexus/danaco-programs/catalog/skills/ab-av1/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "anim-klatki",
+      "id": "danaco-id-1126",
+      "path": "/danaco-nexus/danaco-programs/bin/anim-klatki",
+      "category": "video",
+      "purpose": "Klatki PNG (RGBA albo na tle) z animacji Lottie, dotLottie i Rive przez oficjalne runtime'y web (WASM) w Chromium bez okna; metadane: czas Lottie, nazwy animacji Rive.",
+      "when_to_use": [
+        "podglad animacji Rive lub Lottie",
+        "klatki animacji do montazu"
+      ],
+      "invocation": "env -u DISPLAY anim-klatki logo.json -o klatki -r 512x512 -t 0,0.5,1",
+      "probe": "anim-klatki --help >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "anim-klatki",
+      "version": "rive 2.43, dotlottie-web 0.80",
+      "short_description": "Renderuje klatki PNG z przezroczystością albo na kolorze tła z animacji Lottie JSON, paczek dotLottie i plików Rive przez oficjalne runtime'y web w Chromium bez okna, podając metadane: liczbę klatek i czas Lottie, nazwy animacji Rive. Wybierz do miniatur, kadrów podglądu i sekwencji PNG składanych potem w wideo z dźwiękiem. Gotowy GIF, WebP lub MP4 wprost z Lottie robi lottie-convert, edycję animacji glaxnimate, paczkę z wielu plików lottie-pakuj.",
+      "detailed_description": "Do czego: anim-klatki (skrypt Danaco na Node; lottie-web, dotlottie-web 0.80, Rive 2.43) otwiera animację w Chromium bez okna i zapisuje klatki dla czasów z -t (sekundy) jako klatka_NNNN.png w rozdzielczości -r (domyślnie 1080×1080), przezroczyste albo na tle --tlo; dla Rive wybiera animację -a; na stdout wypisuje metadane JSON.\nKiedy używać: miniatura albo kadr podglądu animacji Lottie lub Rive; sekwencja PNG do złożenia w wideo z dźwiękiem; sprawdzenie, jak animacja wygląda w przeglądarce; lista animacji w pliku .riv.\nKiedy nie używać: GIF, WebP lub MP4 wprost z Lottie — lottie-convert; edycja i eksport animacji — glaxnimate; paczka .lottie z wielu animacji — lottie-pakuj; GIF wysokiej jakości z sekwencji — gifski.\nWejście i wyjście: .json, .lottie albo .riv; katalog z klatka_0000.png… (RGBA) i metadane JSON na stdout.\nWywołanie (przykład): env -u DISPLAY anim-klatki logo.json -o klatki -r 512x512 -t 0,0.5,1\nTest działania: `env -u DISPLAY anim-klatki 0.json -o klatki -r 256x256 -t 0,0.5,1.5` — wynik weryfikacji 2026-10-10: działa; metadane {\"klatek\":180,\"czas_s\":3}, 3 klatki 256×256 RGBA w ok. 4 s; czasy 3 s i 5 s dały identyczne klatki; Rive rifle.riv wypisał animacje simple_shoot, idle, reload, triggerer; 30 klatek złożonych w MP4 na białym tle; 4 przepisy skilla przechodzą.\nPułapki:\n- Bez env -u DISPLAY odziedziczony ekran :99 potrafi zawiesić Chromium.\n- Czas poza animacją i błędna nazwa -a nie dają błędu, tylko powtórzoną klatkę albo domyślną animację.\n- -r o innych proporcjach niż animacja daje puste pasy.\n- Przezroczystość w H.264 zamienia się w czarne tło — --tlo albo nakładka w ffmpeg.\n- Start Chromium to ok. 4 s — wszystkie czasy w jednym -t.\nPowiązane programy: lottie-convert, lottie-pakuj, glaxnimate, gifski, ffmpeg.\nPełna instrukcja: skill anim-klatki — /danaco-nexus/danaco-programs/catalog/skills/anim-klatki/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "auto-editor",
+      "id": "danaco-id-1127",
+      "path": "/danaco-nexus/danaco-programs/bin/auto-editor",
+      "category": "video",
+      "purpose": "auto-editor 31.6.0 (natywny) wycina ciszę albo bezruch z nagrań (--edit audio/motion), renderuje MP4 albo zapisuje oś czasu z cięciami do Kdenlive, Shotcut, Resolve (FCPXML) i Premiere; ciche fragmenty może przyspieszać zamiast wycinać.",
+      "when_to_use": [
+        "wytnij ciszę i pauzy z nagrania",
+        "skróć webinar, wykład albo wywiad wideo",
+        "oś czasu z cięciami do Kdenlive, Shotcut albo Resolve",
+        "przyspiesz przerwy w prezentacji"
+      ],
+      "invocation": "auto-editor nagranie.mp4 --margin 0.2s --progress none -o nagranie-ciete.mp4",
+      "probe": "auto-editor --version 2>&1 | grep -q '^31\\.'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "auto-editor",
+      "when_not_to_use": "Cięcie w dokładnie wskazanych miejscach — ffmpeg -ss/-to albo melt. Przy --export (kdenlive, resolve, premiere) program sam zmienia rozszerzenie pliku z -o.",
+      "short_description": "Automatycznie wycina ciszę albo bezruch z nagrań mowy i filmów: renderuje gotowy MP4 albo zapisuje oś czasu z cięciami do Kdenlive, Shotcut, DaVinci Resolve i Premiere, umie przyspieszać przerwy zamiast je wycinać i pokazać statystyki cięć bez renderu. Wybierz go do skracania webinarów, wykładów, wywiadów i nagrań lektora. Cięcie w znanych miejscach robi ffmpeg albo melt, montaż z efektami kdenlive i melt, a cięcie po treści wypowiedzi wymaga czasów słów z whisperx.",
+      "detailed_description": "Do czego: auto-editor 31.6.0 (natywny program w wideo/auto-editor) mierzy głośność albo ruch klatka po klatce, oznacza fragmenty nieaktywne i wycina je (-w:0 cut), przyspiesza (speed:N) albo zapisuje cięcia jako oś czasu (--export kdenlive, shotcut, resolve, premiere, v3). Analiza jest natychmiastowa, render trwa tyle, co kodowanie wyniku.\nKiedy używać: wycięcie pauz z webinaru, wykładu, lektora; zgrubny montaż do poprawki w Kdenlive, Shotcut lub Resolve; przyspieszenie przerw w rozmowie; ręczne wycięcie zakresów (--edit none --cut-out) z czasami z transkrypcji; podgląd skutków --stats przed renderem.\nKiedy nie używać: cięcie w znanych miejscach — ffmpeg -ss/-to, melt, mkvmerge --split; efekty, przejścia, napisy — kdenlive, melt, ffmpeg; cięcie po treści — whisperx i --cut-out; wyrównanie głośności — ffmpeg-normalize.\nWejście i wyjście: plik wideo lub audio; wynik MP4 (-o) albo plik osi czasu z rozszerzeniem narzuconym przez tryb eksportu.\nWywołanie (przykład): auto-editor nagranie.mp4 --margin 0.2s --progress none -o nagranie-ciete.mp4\nTest działania: `auto-editor --version 2>&1 | grep -q '^31\\.'` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla przechodzi (12 s nagrania z przerwami → --stats i render 9,4 s, prog.py proponuje próg 0,047, próg 0,001 nie wycina nic, eksport os.mlt zapisany jako os.kdenlive, resolve jako .fcpxml, shotcut jako .mlt, --cut-out 0,2sec daje 10,0 s, levels 360 wartości).\nPułapki:\n- Przy --export rozszerzenie z -o jest ignorowane: kdenlive → .kdenlive, resolve → .fcpxml, premiere → .xml, v3 → .v3.\n- Próg działa względem szczytu pliku; poniżej poziomu szumu tła nic nie zostanie wycięte — dobierz go skryptem prog.py.\n- Margines poniżej 0,2 s zjada ciche spółgłoski końcowe i oddechy.\n- Podkomendy (levels, info, subdump) stoją przed nazwą pliku.\n- Oś czasu wskazuje źródło ścieżką bezwzględną — nie przenoś nagrania po eksporcie.\nPowiązane programy: melt, kdenlive, shotcut, ffmpeg, ffprobe, ffmpeg-normalize, whisperx.\nPełna instrukcja: skill auto-editor — /danaco-nexus/danaco-programs/catalog/skills/auto-editor/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "av1an",
+      "id": "danaco-id-1243",
+      "path": "/danaco-nexus/danaco-programs/bin/av1an",
+      "category": "video",
+      "purpose": "Av1an 0.5.2 (master): kodowanie AV1 po scenach — podział na fragmenty, równoległe procesy SvtAv1EncApp, sklejenie mkvmerge, docelowa jakość VMAF dla każdej sceny, wznawianie.",
+      "when_to_use": [
+        "długi film do AV1 szybciej niż jednym procesem",
+        "stała jakość VMAF w scenach o różnej trudności",
+        "wsadowe kodowanie archiwum z wznawianiem"
+      ],
+      "invocation": "nice -n 10 av1an -i film.mov -o film-av1.mkv -e svt-av1 -v \"--preset 8 --crf 30 --lp 2\" -w 2 -a=\"-c:a libopus -b:a 128k\" -l av1an.log",
+      "probe": "av1an --version 2>&1 | grep -q 'av1an 0.5'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "av1an",
+      "short_description": "Koduje długi film do AV1 po scenach: wykrywa cięcia, dzieli materiał na fragmenty, koduje je równolegle kilkoma procesami SvtAv1EncApp i skleja wynik z dźwiękiem przez mkvmerge, opcjonalnie z docelowym przedziałem VMAF dobieranym osobno dla każdej sceny. Wybierz do filmów dłuższych niż kilka minut, archiwów i materiału o zmiennej trudności, gdy jeden proces kodera trwa za długo. Krótki klip prościej koduje ffmpeg z libsvtav1, jeden CRF dla całego filmu dobiera ab-av1.",
+      "detailed_description": "Do czego: av1an 0.5.2-unstable (rev 6487fa5, gałąź master zgodna z FFmpeg 9) wykrywa sceny, dzieli film na fragmenty, koduje je równolegle (-w procesów) koderem SvtAv1EncApp i skleja przez mkvmerge z dźwiękiem i napisami; --target-quality dobiera CRF każdej sceny do przedziału VMAF, SSIMULACRA2 albo XPSNR; -r wznawia przerwane kodowanie, --sc-only zapisuje sam podział na sceny.\nKiedy używać: film dłuższy niż kilka minut do AV1 w krótszym czasie niż jednym procesem; stała jakość percepcyjna w scenach o różnej trudności; wsadowe kodowanie archiwum z możliwością wznowienia.\nKiedy nie używać: krótki klip albo kodowanie z filtrami — ffmpeg -c:v libsvtav1; jeden CRF dla całego filmu dobrany na próbkach — ab-av1; próby parametrów kodera na surowym Y4M — SvtAv1EncApp.\nWejście i wyjście: dowolny film czytany przez FFmpeg; wynik MKV (AV1 10 bitów, dźwięk kopiowany albo -a), dziennik -l, fragmenty w --temp.\nWywołanie (przykład): nice -n 10 av1an -i film.mov -o film-av1.mkv -e svt-av1 -v \"--preset 8 --crf 30 --lp 2\" -w 2 -a=\"-c:a libopus -b:a 128k\" -l av1an.log\nTest działania: `av1an -i film.mp4 -o film-av1.mkv -e svt-av1 -v \"--preset 10 --crf 35 --lp 2\" -w 2 -y` — wynik weryfikacji 2026-10-10: działa; 8 s 320×240 z dwoma ujęciami: 2 sceny, 2 procesy, 0,9 s, wynik av1 8,0 s; --target-quality 90-94 z --vmaf-res 320x240 dało CRF 33 i VMAF 93,09 w 6 s; 4 przepisy skilla przechodzą.\nPułapki:\n- Liczba rdzeni to -w razy --lp; domyślnie zajmuje cały serwer — -w 2, --lp 2, nice.\n- -v zastępuje domyślne parametry kodera — podaj preset, CRF i --lp razem.\n- Domyślne --vmaf-res 1920x1080 przy małym obrazie zaniża VMAF i spowalnia --target-quality.\n- Bez -l i --temp zostawia logs/ i katalog .<hash> w bieżącym katalogu.\n- Opcja -a wymaga zapisu ze znakiem = (-a=\"-c:a libopus -b:a 128k\").\nPowiązane programy: SvtAv1EncApp, ffmpeg, ab-av1, mkvmerge, ffmpeg-quality-metrics.\nPełna instrukcja: skill av1an — /danaco-nexus/danaco-programs/catalog/skills/av1an/SKILL.md",
+      "version": "0.5.2-unstable (rev 6487fa5)",
+      "standard": 2
+    },
+    {
+      "command": "depthflow",
+      "id": "danaco-id-1128",
+      "path": "/danaco-nexus/danaco-programs/bin/depthflow",
+      "category": "video",
+      "purpose": "DepthFlow: paralaksa 2.5D ze zdjecia i mapy glebi -> wideo (ruch kamery), OpenGL przez Mesa llvmpipe bez okna.",
+      "when_to_use": [
+        "ozywienie zdjecia do wideo promo",
+        "tlo wideo na strone"
+      ],
+      "invocation": "bash /danaco-nexus/danaco-programs/catalog/skills/depthflow/scripts/paralaksa.sh foto.jpg okrag 0.3 ruch.mp4 6 1920 1080 30",
+      "probe": "depthflow --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "depthflow",
+      "when_not_to_use": "bez mapy glebi z polecenia glebia (-d)",
+      "version": "1.0.1",
+      "dependencies": [
+        "glebia",
+        "ffmpeg"
+      ],
+      "short_description": "Robi wideo z ruchem kamery 2.5D (paralaksa) ze zdjęcia i mapy głębi, renderując OpenGL na CPU (DepthFlow 1.0.1). Samo polecenie renderuje obraz nieruchomy; ruchy (okrąg, poziomo, dolly, najazd) i kontrolę pętli dają skrypty skilla. Wybierz do krótkiego ożywienia zdjęcia produktu, tła pętli pod tekst i ujęć z jednego zdjęcia z wyraźnymi planami. Mapę głębi robi glebia (16 bit), ruch postaci fastwan, prawdziwe 3D blender, animację tekstu hyperframes.",
+      "detailed_description": "Do czego: DepthFlow 1.0.1 buduje z zdjęcia i mapy głębi siatkę 3D, przesuwa kamerę i renderuje klatki w OpenGL przez Mesa llvmpipe, bez okna i bez GPU; koduje H.264, H.265 albo AV1.\nKiedy używać: ożywienie zdjęcia produktu, portretu lub wnętrza; animowane tło marki i pętla do strony; ujęcie otwierające z jednego zdjęcia.\nKiedy nie używać: ruch postaci i mimika — fastwan, python-awatar-liveportrait; model 3D — blender; animacja tekstu i danych — hyperframes; abstrakcyjne tło z kodu — scena-wideo; płaska grafika i zrzuty ekranu.\nWejście i wyjście: zdjęcie i mapa głębi PNG (glebia --16bit); wynik MP4 bez dźwięku, rozmiar -w i -h, czas -t.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/catalog/skills/depthflow/scripts/paralaksa.sh foto.jpg okrag 0.3 ruch.mp4 6 1920 1080 30\nTest działania: `depthflow --version` — wynik weryfikacji 2026-10-10: 1.0.1; 4 przepisy skilla, w tym porównanie filmu nieruchomego z filmem z ruchem (pomiar ruchu 0,06 wobec ok. 20).\nPułapki:\n- Samo depthflow nie rusza kamerą (pusta metoda update); ruch daje scripts/ruch-paralaksy.py, a kontrola scripts/kontrola-ruchu.py wykrywa film nieruchomy.\n- Mapa z glebia obowiązkowa (-d); bez niej DepthFlow próbuje pobrać model z sieci.\n- Podawaj oba -w i -h; --ratio z jednym wymiarem wymusza render 1920×1080.\n- Zakresy state są sprawdzane: --vignette.intensity 0–1, --blur.intensity 0–2, --color.saturation 0–200 (100 bez zmiany).\n- Inne proporcje zdjęcia niż wyniku dają smugi po bokach kadru; przytnij zdjęcie wcześniej.\n- Siła ruchu 0,2–0,4; wyżej krawędzie pierwszego planu się rozmazują.\nPowiązane programy: glebia, ffmpeg, fastwan, scena-wideo, hyperframes, blender.\nPełna instrukcja: skill depthflow — /danaco-nexus/danaco-programs/catalog/skills/depthflow/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "fastwan",
+      "id": "danaco-id-1129",
+      "path": "/danaco-nexus/danaco-programs/bin/fastwan",
+      "category": "video",
+      "purpose": "FastWan 2.2 TI2V 5B (destylacja DMD: 3 kroki, CFG 1; GGUF Q6_K) przez sd-cli vid_gen na CPU: krótkie wideo z opisu po angielsku albo ze zdjęcia startowego (-i).",
+      "when_to_use": [
+        "krótkie ujęcie wideo z opisu po angielsku",
+        "ożywienie zdjęcia startowego w kilka sekund wideo"
+      ],
+      "invocation": "bash /danaco-nexus/danaco-programs/catalog/skills/fastwan/scripts/ujecie.sh \"the girl smiles and turns her head slightly\" ruch.webm zdjecie.png 384 384 5",
+      "probe": "fastwan -h >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "fastwan",
+      "short_description": "Generuje krótkie ujęcie wideo (do ok. 1–2 s, WebM 16 kl./s, bez dźwięku) z opisu po angielsku albo ze zdjęcia startowego modelem FastWan 2.2 TI2V 5B na CPU: 3 kroki, CFG 1. Uczy pętli: karta ujęcia, trzy warianty 5 klatek 352×640, miary ruchu i ostrości, wybór ziarna, dopiero 17 klatek. Pomiar: 5 klatek 352×640 w 91 s, 384×384 ze zdjęcia w 78 s. Mówiąca głowa to python-awatar-*, paralaksa depthflow, obraz nieruchomy sd-cpp, film dłuższy hyperframes z ffmpeg.",
+      "detailed_description": "Do czego: FastWan 2.2 TI2V 5B (destylacja DMD, 3 kroki, CFG 1, GGUF Q6_K) przez sd-cli w trybie vid_gen na CPU: krótkie wideo z opisu po angielsku albo ze zdjęcia startowego (-i).\nKiedy używać: krótkie ujęcie z jednym ruchem kamery lub postaci; ożywienie zdjęcia, obrazu albo ilustracji; klip do intro lub tła.\nKiedy nie używać: mówiąca głowa i usta pod lektor — python-awatar-musetalk, -latentsync, -ditto; ruch kamery ze zdjęcia z mapą głębi — depthflow; obraz nieruchomy — sd-cpp; film dłuższy niż kilka sekund — hyperframes i ffmpeg.\nPętla pracy: karta ujęcia (jedno zdarzenie w sekundzie) → opis po angielsku → scripts/warianty.sh: trzy ziarna po 5 klatek 352×640, miary ruchu, ostrości i opcjonalnie estetyki (ocena-estetyki) oraz siatka porównawcza do obejrzenia → wybór ziarna → to samo ziarno w 17 klatkach → ffmpeg (napis, płynność, MP4), hyperframes (film).\nWejście i wyjście: opis po angielsku, opcjonalnie zdjęcie; wynik WebM VP8, 16 kl./s, bez dźwięku.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/catalog/skills/fastwan/scripts/ujecie.sh \"the girl smiles and turns her head slightly\" ruch.webm zdjecie.png 384 384 5\nTest działania: `fastwan -h` — wynik weryfikacji 2026-10-10: działa; ujęcie 352×640 5 klatek 91 s (VAE 66 s), zdjęcie 384×384 78 s, 17 klatek 185 s i 23,5 GB RAM.\nPułapki:\n- Boki wielokrotnością 32, klatki 4n+1; poniżej 320 px postać jest zniekształcona.\n- Opis tylko po angielsku, z nazwanym ruchem; „subtle motion” bez czasownika daje klatki jak zdjęcie.\n- Twarz ze zdjęcia z czasem odpływa; portret zostaw na 17 klatkach, dłuższą scenę sklej z krótkich ujęć.\n- Czas rośnie z klatkami i pikselami (dekodowanie VAE), próbę rób na 5 klatkach.\n- Jeden proces naraz (ok. 23,5 GB RAM); FASTWAN_WATKI ustawia wątki (domyślnie 16).\nPowiązane programy: sd-cpp, depthflow, ffmpeg, hyperframes, python-wideo.\nPełna instrukcja: skill fastwan — /danaco-nexus/danaco-programs/catalog/skills/fastwan/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "ffmpeg",
+      "id": "danaco-id-1130",
+      "path": "/danaco-nexus/danaco-programs/bin/ffmpeg",
+      "category": "video",
+      "purpose": "FFmpeg 9.0.2 (build BtbN): montaż i wykończenie filmu — cięcie z rekompresją i bez, łączenie i przejścia xfade, napisy wypalone i miękkie, głośność EBU R128, kolor i LUT, kodowanie H.264/H.265/AV1 z doborem CRF przez VMAF i SSIM, formaty 9:16, 1:1, 4:5, arkusze klatek.",
+      "when_to_use": [
+        "montaż filmu: cięcie, sklejanie klipów, przejścia xfade, napisy z polskimi znakami",
+        "kompresja do sieci z doborem CRF pod próg VMAF (najmniejszy plik przy zadanej jakości)",
+        "wersje pod Reels, TikTok i feed (9:16, 1:1, 4:5), miniatury i arkusz klatek",
+        "głośność EBU R128 dwuprzebiegowo, korekta koloru i LUT"
+      ],
+      "invocation": "ffmpeg -nostdin -i wejscie.mov -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 -movflags +faststart wynik.mp4",
+      "probe": "ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libsvtav1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ffmpeg",
+      "when_not_to_use": "Sam odczyt parametrów — ffprobe; CRF do progu VMAF — ab-av1; długi film AV1 po scenach — av1an; ścieżki i flagi MKV — mkvmerge, mkvpropedit; HLS/DASH z szyfrowaniem — shaka-packager; transkrypcja — whisperx.",
+      "short_description": "Montuje i wykańcza film z wiersza poleceń (FFmpeg 9.0.2): tnie z rekompresją i bez, skleja klipy z przejściami xfade, wypala i dodaje napisy z polskimi znakami, normalizuje głośność EBU R128, koryguje kolor i LUT, koduje H.264, H.265 i AV1 z doborem CRF przez pomiar VMAF i SSIM oraz robi wersje 9:16, 1:1 i 4:5 i arkusze klatek. Paczka uczy pętli: próbka, pomiar, oględziny. Parametry pliku czyta ffprobe, ruchomą grafikę i tytuły renderuje hyperframes, a HLS i DASH pakuje shaka-packager.",
+      "detailed_description": "Do czego: FFmpeg 9.0.2 (build BtbN) dekoduje prawie każdy format, przepuszcza obraz i dźwięk przez graf filtrów i koduje wynik: libx264, libx265, libsvtav1 (SVT-AV1 4.2), libaom-av1, librav1e, libvpx-vp9, libvvenc, aac, libopus; filtry libvmaf, ssim, xfade, subtitles, drawtext, loudnorm, lut3d, waveform. Paczka uczy całego montażu: kolejność etapów z jednym kodowaniem stratnym, cięcie, przejścia, napisy, głośność, kolor i kodowanie do sieci.\nKiedy używać: montaż i wykończenie filmu; cięcie dokładne albo -c copy; sklejanie klipów z przejściami xfade i acrossfade; napisy wypalone i miękkie z polskimi znakami; głośność EBU R128 dwuprzebiegowo; korekta koloru i LUT; kodowanie H.264, H.265 i AV1 z CRF dobranym pomiarem VMAF i SSIM; wersje 9:16, 1:1 i 4:5; miniatury i arkusz klatek do oceny wzrokiem.\nKiedy nie używać: sam odczyt parametrów — ffprobe; CRF AV1 na całym filmie — ab-av1; długi film AV1 po scenach — av1an; VMAF klatka po klatce — ffmpeg-quality-metrics; ścieżki i flagi MKV — mkvmerge; HLS i DASH z szyfrowaniem — shaka-packager; tytuły i ruch z kodu — hyperframes; transkrypcja — whisperx (filtr whisper wyłączony).\nWywołanie (przykład): ffmpeg -nostdin -i wejscie.mov -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 -movflags +faststart wynik.mp4. Dobór CRF: scripts/dobierz-crf.sh film.mp4 x264|x265|av1 CEL_VMAF.\nTest działania: `ffmpeg -hide_banner -encoders | grep libsvtav1` — wynik weryfikacji 2026-10-10: działa; 12 przepisów paczki zaliczonych. Pomiar na próbce 6 s 720p przy VMAF ok. 95: obraz spokojny — x264 CRF 28 271 kb/s, x265 CRF 31 116 kb/s, SVT-AV1 CRF 52 64 kb/s; obraz z szumem — x264 CRF 18 9758 kb/s, SVT-AV1 CRF 27 10722 kb/s (AV1 bez przewagi).\nPułapki:\n- W skryptach zawsze -nostdin, inaczej ffmpeg zjada wejście pętli while read.\n- Film na stronę: -pix_fmt yuv420p i -movflags +faststart; opcja -vsync nie istnieje w FFmpeg 9 (-fps_mode).\n- Napisy libass bez PlayResX i PlayResY liczą FontSize w 288 liniach wirtualnych — w pionie wychodzą kilka razy za duże; krój podawaj z /danaco-nexus/danaco-programs/assets/kroje.\n- xfade wymaga tych samych wymiarów, kl./s i SAR obu strumieni (inaczej błąd -22), a offset liczy się w czasie wyniku poprzedniego etapu.\n- Cięcie z -c copy zaczyna się na klatce kluczowej; dokładny początek wymaga ponownego kodowania.\n- Przewaga AV1 zależy od treści: przy ziarnie i szumie plik wychodzi większy niż H.264 — mierz na próbce.\nPowiązane programy: ffprobe, ab-av1, av1an, ffmpeg-quality-metrics, ffmpeg-normalize, mkvmerge, MP4Box, shaka-packager, hyperframes, fastwan, depthflow, python-ocena, whisperx.\nAliasy: ffmpeg9 (ta sama binarka).\nPełna instrukcja: skill ffmpeg — /danaco-nexus/danaco-programs/catalog/skills/ffmpeg/SKILL.md",
+      "aliases": [
+        "ffmpeg9"
+      ],
+      "standard": 2,
+      "version": "n9.0.2"
+    },
+    {
+      "command": "ffmpeg-quality-metrics",
+      "id": "danaco-id-1131",
+      "path": "/danaco-nexus/danaco-programs/bin/ffmpeg-quality-metrics",
+      "category": "video",
+      "purpose": "ffmpeg-quality-metrics 3.12.2 (Python na FFmpeg 9 z libvmaf) mierzy jakość nagrania względem wzorca: VMAF, PSNR, SSIM, VIF i MSAD klatka po klatce i zbiorczo, wynik JSON albo CSV, VMAF z próbkowaniem klatek.",
+      "when_to_use": [
+        "dobierz CRF filmu bez widocznej utraty jakości",
+        "porównaj kodery liczbowo (x264, x265, AV1)",
+        "znajdź najgorsze klatki zakodowanego filmu",
+        "kontrola jakości VMAF przed publikacją"
+      ],
+      "invocation": "ffmpeg-quality-metrics zakodowany.mp4 wzorzec.mkv -m vmaf psnr ssim -t 4 -of json -o wynik.json",
+      "probe": "ffmpeg-quality-metrics --help >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ffmpeg-quality-metrics",
+      "version": "3.12.2",
+      "dependencies": [
+        "ffmpeg9"
+      ],
+      "short_description": "Mierzy obiektywną jakość nagrania wideo względem wzorca: VMAF, PSNR, SSIM, VIF i MSAD klatka po klatce i zbiorczo, wynik JSON albo CSV, szybki VMAF z próbkowaniem klatek. Wybierz go do doboru CRF i przepływności, liczbowego porównania koderów i kontroli jakości przed publikacją, patrząc na najgorsze klatki, nie tylko na średnią. Kodowanie robi ffmpeg, automatyczne szukanie CRF do progu VMAF ab-av1, ocenę obrazu bez wzorca programy dziedziny obraz (np. pyiqa).",
+      "detailed_description": "Do czego: ffmpeg-quality-metrics 3.12.2 uruchamia ffmpeg z filtrami libvmaf, psnr, ssim, vif i msad i zapisuje wyniki każdej klatki oraz statystyki global (average, median, stdev, min, max). Wynik VMAF to global.vmaf.vmaf.average.\nKiedy używać: wybór najniższego CRF albo przepływności spełniającego próg VMAF; porównanie x264, x265 i AV1 na tym samym materiale; lista najgorszych klatek do obejrzenia; CSV do analizy rozkładu jakości; formalna kontrola jakości (p5 VMAF ≥ 93 dla klienta, ≥ 90 dla sieci).\nKiedy nie używać: automatyczne szukanie CRF — ab-av1; jedno VMAF w potoku — ffmpeg -lavfi libvmaf; kodowanie — ffmpeg, SvtAv1EncApp; ocena obrazu bez wzorca — programy dziedziny obraz (np. pyiqa).\nWejście i wyjście: plik zniekształcony i wzorzec (w tej kolejności), ta sama rozdzielczość; wynik JSON albo CSV w pliku -o.\nWywołanie (przykład): ffmpeg-quality-metrics zakodowany.mp4 wzorzec.mkv -m vmaf psnr ssim -t 4 -of json -o wynik.json\nTest działania: `ffmpeg-quality-metrics --help >/dev/null` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (CRF 30 ma wyższe VMAF niż CRF 40, lista 3 najgorszych klatek z 50, CSV z nagłówkiem i mse=0 dla plików identycznych, --vmaf-subsample 5 ocenia 10 klatek).\nPułapki:\n- -m vif msad w jednym wywołaniu kończy się KeyError: 'scale_0' — licz je osobno.\n- -n (podgląd) nie działa: ffmpeg output is empty!.\n- Dla plików identycznych psnr_avg wynosi 0 zamiast nieskończoności — sprawdzaj mse_avg.\n- Kolejność argumentów: najpierw badany plik, potem wzorzec.\n- PSNR i SSIM są mało czułe; decyzję o kompresji opieraj na VMAF i najgorszych klatkach.\nPowiązane programy: ffmpeg, ab-av1, SvtAv1EncApp, ffprobe, jq, duckdb.\nPełna instrukcja: skill ffmpeg-quality-metrics — /danaco-nexus/danaco-programs/catalog/skills/ffmpeg-quality-metrics/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "ffprobe",
+      "id": "danaco-id-1133",
+      "path": "/danaco-nexus/danaco-programs/bin/ffprobe",
+      "category": "video",
+      "purpose": "FFprobe 9.0.2 (ten sam program co ffprobe9, para domyślnego ffmpeg): odczyt parametrów pliku audio, wideo i obrazu — kodeki, czas, rozdzielczość, fps, przepływność, ścieżki z językami, znaczniki, klatki kluczowe, pakiety — jako JSON, CSV albo pojedyncze wartości.",
+      "when_to_use": [
+        "sprawdź kodek, długość, rozdzielczość i fps filmu",
+        "parametry pliku jako JSON do skryptu",
+        "ile ścieżek audio i napisów ma plik",
+        "odstęp klatek kluczowych albo kontrola wyniku kodowania"
+      ],
+      "invocation": "ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate -of json film.mp4",
+      "probe": "ffprobe -version 2>&1 | grep -q 'ffprobe version n9'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ffprobe",
+      "short_description": "Odczytuje parametry plików audio, wideo i obrazów bez ich zmieniania: kodeki, czas trwania, rozdzielczość, fps, przepływność, ścieżki dźwięku i napisów z językami, znaczniki, klatki kluczowe i pakiety, jako JSON, CSV albo pojedyncza wartość do skryptu; kodem wyjścia wykrywa pliki nieczytelne. Pierwszy wybór do kontroli pliku przed obróbką i po kodowaniu. Kodowanie robi ffmpeg, identyfikatory ścieżek MKV mkvmerge -J, strukturę MP4 MP4Box, EXIF zdjęć exiftool.",
+      "detailed_description": "Do czego: ffprobe n9.0.2 (wideo/ffmpeg-9, alias ffprobe9) czyta wszystko, co dekoduje FFmpeg 9, także AV1, VVC i JPEG XL. -show_entries wybiera pola formatu, ścieżek, klatek i pakietów, -select_streams zawęża ścieżki, -of json, csv, default, compact ustala format wyniku.\nKiedy używać: kodek, długość, rozdzielczość, fps i przepływność filmu; liczba ścieżek dźwięku i napisów oraz ich języki; tytuł i znaczniki; odstęp klatek kluczowych (-skip_frame nokey); dokładna liczba klatek (-count_frames); kontrola, czy plik się otwiera.\nKiedy nie używać: kodowanie, cięcie, filtry — ffmpeg; identyfikatory ścieżek MKV do mkvextract — mkvmerge -J, mkvinfo; atomy MP4 i DASH — MP4Box; głośność LUFS — ffmpeg -af ebur128, python-dzwiek; jakość VMAF — ffmpeg-quality-metrics; EXIF — exiftool.\nWejście i wyjście: plik audio, wideo, obraz albo strumień; wynik na stdout, błędy na stderr, kod 1 dla pliku nieczytelnego.\nWywołanie (przykład): ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate -of json film.mp4\nTest działania: `ffprobe -version 2>&1 | grep -q 'ffprobe version n9'` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (JSON z h264 320 i aac 44100 Hz, długość 2,000000 s, wymiary 640x360 i 60 klatek z -count_frames, ścieżka audio z językiem pol i tytuł „Próba”, klatki kluczowe co 1 s, plik uszkodzony z kodem 1, obraz jpegxl).\nPułapki:\n- Bez -v error wynik zawiera baner i nagłówki.\n- nb_frames bywa puste w MKV i WebM — -count_frames dekoduje cały plik i trwa.\n- r_frame_rate jest ułamkiem (30000/1001).\n- Plik ucięty w środku zwykle się otwiera; pełna kontrola to ffmpeg -v error -i plik -f null -.\n- -show_frames na długim filmie trwa — zawężaj -read_intervals i -skip_frame nokey.\nPowiązane programy: ffmpeg, mkvmerge, mkvinfo, MP4Box, ffmpeg-quality-metrics, exiftool, jq.\nAliasy: ffprobe9 (ten sam program FFmpeg 9).\nPełna instrukcja: skill ffprobe — /danaco-nexus/danaco-programs/catalog/skills/ffprobe/SKILL.md",
+      "aliases": [
+        "ffprobe9"
+      ],
+      "standard": 2
+    },
+    {
+      "command": "gifski",
+      "id": "danaco-id-1135",
+      "path": "/danaco-nexus/danaco-programs/bin/gifski",
+      "category": "video",
+      "purpose": "gifski 1.34.0: koder animowanych GIF najwyższej jakości (osobna paleta każdej klatki, dithering) z PNG albo Y4M, także z potoku ffmpeg; -Q, --motion-quality, fps, szerokość, pętla, --bounce, --matte.",
+      "when_to_use": [
+        "gif z filmu w wysokiej jakości",
+        "animowany gif z klatek png",
+        "mniejszy gif do dokumentacji albo maila"
+      ],
+      "invocation": "ffmpeg -i film.mp4 -vf \"fps=15,scale=640:-2:flags=lanczos\" -f yuv4mpegpipe - | gifski -q --fps 15 -Q 85 -o animacja.gif -",
+      "probe": "gifski --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "gifski",
+      "short_description": "Koduje animowane GIF najwyższej jakości z klatek PNG albo surowego wideo Y4M, także z potoku ffmpeg: osobna paleta dla każdej klatki, dithering między klatkami, suwaki jakości i ruchu, fps, szerokość, pętla w przód i w tył, kolor tła dla półprzezroczystości. Przy tej samej jakości plik ok. 40% mniejszy niż palettegen w ffmpeg. Wybierz, gdy odbiorca wymaga GIF. Na stronę i do komunikatorów wielokrotnie mniejsze są MP4, WebP i AVIF z ffmpeg, gotowy GIF edytuje gifsicle.",
+      "detailed_description": "Do czego: gifski 1.34.0 (grafika/gifski/program/gifski) koduje GIF z PNG albo Y4M (plik lub stdin z ffmpeg -f yuv4mpegpipe): osobna paleta i dithering dla każdej klatki, kodowanie tylko zmienionych fragmentów, -Q, --motion-quality, --lossy-quality, --fps, -W, --repeat, --bounce, --matte, --fixed-color, --fast-forward; sortuje klatki naturalnie (f1, f2, …, f10).\nKiedy używać: GIF z filmu do README, dokumentacji, maila albo komunikatora; animacja z klatek PNG (rendery, zrzuty ekranu); demo interfejsu; zmniejszenie GIF przez dobór jakości, fps i szerokości.\nKiedy nie używać: odbiorca przyjmie wideo — MP4 z ffmpeg (na próbie 0,16 MB wobec 5,26 MB GIF); animowany WebP — ffmpeg -c:v libwebp_anim; animowany AVIF — avifenc; edycja gotowego GIF — gifsicle; GIF z Lottie — lottie-convert.\nWejście i wyjście: PNG albo Y4M (bez MP4); wynik GIF w pliku albo na stdout.\nWywołanie (przykład): ffmpeg -i film.mp4 -vf \"fps=15,scale=640:-2:flags=lanczos\" -f yuv4mpegpipe - | gifski -q --fps 15 -Q 85 -o animacja.gif -\nTest działania: `ffmpeg … -f yuv4mpegpipe - | gifski -q --fps 15 -Q 85 -o anim.gif -` — wynik weryfikacji 2026-10-10: działa; 2 s 640×360 przeskalowane do 480×270 dały 30 klatek; sortowanie naturalne dało f2 jako drugą klatkę; --bounce z 12 klatek zrobił 22; --matte ffffff zmieszał krycie 50% z bielą; 5 przepisów skilla przechodzi.\nPułapki:\n- Nie czyta MP4 — tylko PNG albo Y4M, wideo podawaj potokiem z ffmpeg.\n- Bez -W i -H zmniejsza duże klatki do ok. 800×600.\n- --no-sort z globem powłoki daje kolejność f1, f10, f2.\n- GIF ma tylko przezroczystość 0/1 — półprzezroczystość bez --matte daje twarde krawędzie.\n- gifsicle -O3 na wyniku gifski powiększa plik.\n- Zajmuje wiele rdzeni bez opcji ograniczenia — nice -n 10.\nPowiązane programy: ffmpeg, avifenc, gifsicle, lottie-convert, anim-klatki.\nPełna instrukcja: skill gifski — /danaco-nexus/danaco-programs/catalog/skills/gifski/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "glaxnimate",
+      "id": "danaco-id-1136",
+      "path": "/danaco-nexus/danaco-programs/bin/glaxnimate",
+      "category": "video",
+      "purpose": "Glaxnimate 0.6.0 bez okna konwertuje animację wektorową 2D: SVG z animacją SMIL na Lottie, Lottie na TGS, Rive, statyczny SVG i Android Vector Drawable, render do MP4 H.264, sekwencji PNG z alfą i arkusza duszków. Eksport GIF, WebP i dotLottie pada (kod 139).",
+      "when_to_use": [
+        "animowany SVG (SMIL) zamieniony na Lottie",
+        "Lottie do Rive albo AnimatedVectorDrawable",
+        "Lottie do MP4 albo klatek PNG z alfą",
+        "arkusz duszków do gry"
+      ],
+      "invocation": "glaxnimate anim.svg --export anim.json --export-format lottie",
+      "probe": "glaxnimate --version 2>&1 | grep -q 'glaxnimate 0.6'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "glaxnimate",
+      "when_not_to_use": "Eksport GIF, WebP i dotLottie (.lottie) daje pusty plik — MP4, tvg-lottie2gif albo lottie-pakuj.",
+      "version": "0.6.0-git",
+      "short_description": "Konwertuje i renderuje animację wektorową 2D bez okna: SVG z animacją SMIL na Lottie, Lottie na naklejkę TGS, Rive, statyczny SVG i Android Vector Drawable, a także render do MP4 H.264, sekwencji PNG z alfą i arkusza duszków dla gier. Wybierz go, gdy trzeba przenieść gotową animację między formatami. GIF, WebP i dotLottie tu padają: GIF zrób gifski z klatek, dotLottie lottie-pakuj; animację kodem i wideo z alfą daje python-lottie, audyt wagi lottie-convert.",
+      "detailed_description": "Do czego: tryb wiersza poleceń edytora Glaxnimate 0.6.0-git (AppImage, Qt offscreen, komunikaty po polsku): PLIK --export WYJŚCIE [--export-format F] zapisuje lottie, tgs, rive, svg, avd, video i spritesheet; --render k.png --frame all|N renderuje klatki (png, jpg, svg, avif, jxl, webp, bmp). Import SVG zamienia SMIL na klucze Lottie (60 fps) i tekst na krzywe.\nKiedy używać: animowany SVG od projektanta na Lottie dla strony i aplikacji; Lottie do Rive albo AVD dla Androida; szybkie MP4 do publikacji; sekwencja PNG z przezroczystością do montażu albo GIF; spritesheet do silnika gry.\nKiedy nie używać: GIF, WebP, PNG klatki i audyt wagi z Lottie — lottie-convert; dotLottie — lottie-pakuj; animacja logo kodem, WebM i ProRes z alfą, naklejka z kontrolą wymagań — python-lottie; wektoryzacja zdjęcia — potrace.\nWejście i wyjście: SVG, Lottie, TGS, Rive, .glaxnimate na wejściu; pliki animacji, MP4, PNG albo arkusz duszków na wyjściu.\nWywołanie (przykład): glaxnimate anim.svg --export anim.json --export-format lottie\nTest działania: `glaxnimate --version 2>&1 | grep -q 'glaxnimate 0.6'` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla przechodzi (SMIL na Lottie z 4 kluczami, MP4 h264 120 klatek, 120 PNG RGBA i GIF 2,00 s z gifski, TGS, Rive, AVD, SVG, arkusz 5632×5632, kod 139 dla GIF, WebP i dotLottie).\nPułapki:\n- Eksport GIF, WebP i .lottie kończy się błędem ochrony pamięci i plikiem 0 B.\n- Plik wejściowy stoi przed --export; --render do .mp4 daje kod 0 bez filmu — oceniaj plik, nie kod.\n- MP4 ma czarne tło zamiast przezroczystości.\n- TGS o złym rozmiarze kadru wypisuje Error na stderr, ale zapisuje plik z kodem 0.\n- Własnego pliku Rive program nie odczytuje poprawnie — sprawdzaj go w odtwarzaczu Rive.\nPowiązane programy: lottie-convert, python-lottie, lottie-pakuj, gifski, anim-klatki, ffmpeg.\nPełna instrukcja: skill glaxnimate — /danaco-nexus/danaco-programs/catalog/skills/glaxnimate/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "gpac",
+      "id": "danaco-id-1137",
+      "path": "/danaco-nexus/danaco-programs/bin/gpac",
+      "category": "video",
+      "purpose": "GPAC 26.07 (kompilacja bez koderów) przetwarza multimedia potokiem filtrów: HLS i DASH z pliku MP4 (segmenty fMP4, playlisty, manifest), przepakowanie strumieni, analiza strumieni i pakietów filtrem inspect; nakładka omija zamknięty katalog domowy, -p=0 pomija profil.",
+      "when_to_use": [
+        "hls albo dash z pliku mp4 (potok filtrów)",
+        "analiza strumieni pliku mp4 (inspect)",
+        "przepakowanie strumieni bez ponownego kodowania"
+      ],
+      "invocation": "gpac -p=0 -i film.mp4 -o hls/index.m3u8:segdur=4",
+      "probe": "gpac -p=0 -h >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "gpac",
+      "short_description": "HLS i DASH z gotowego pliku MP4 buduje potokiem filtrów GPAC bez kodowania: segmenty fMP4, playlisty i manifest; przepakowuje strumienie między kontenerami i analizuje strumienie oraz pakiety filtrem inspect. Wybierz go do HLS na stronę, analizy znaczników czasu i budowy własnych potoków. Napisy, rozdziały i DASH jednym poleceniem robi MP4Box, szyfrowanie i wiele jakości shaka-packager, kodowanie i filtry obrazu ffmpeg, odczyt parametrów ffprobe.",
+      "detailed_description": "Do czego: gpac 26.07 (kompilacja MINI) łączy filtry: wejście -i, wyjście -o z opcjami po dwukropku (index.m3u8:segdur=4, manifest.mpd:segdur=4), filtry pośrednie (inspect, inspect:deep, inspect:log=plik). Format wyniku wynika z rozszerzenia.\nKiedy używać: HLS z pliku MP4 (playlista główna, playlisty ścieżek, segmenty .m4s); DASH tym samym potokiem; raport strumieni z kodekiem RFC 6381, fps, liczbą klatek i przepływnością; przepakowanie bez kodowania.\nKiedy nie używać: napisy, rozdziały, jedna ścieżka MP4 — MP4Box; szyfrowanie, DRM, wiele jakości — shaka-packager; kodowanie i skalowanie — ffmpeg; parametry pliku do skryptu — ffprobe.\nWejście i wyjście: pliki MP4 i inne kontenery czytane przez GPAC; wynik HLS albo DASH w katalogu manifestu, raport inspect na stdout albo do pliku.\nWywołanie (przykład): gpac -p=0 -i film.mp4 -o hls/index.m3u8:segdur=4\nTest działania: `gpac -p=0 -h >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (HLS z 6 s filmu: 6 segmentów i 3 playlisty, DASH z manifestem MPD i 2 segmentami, inspect z codec avc1.64000D i mp4a.40.2).\nPułapki:\n- Bez -p=0 gpac próbuje zapisać GPAC.cfg w katalogu domowym; komunikat o .gpac jest nieszkodliwy przy kodzie 0.\n- segdur musi pasować do odstępu klatek kluczowych — inaczej gpac wydłuża segmenty z ostrzeżeniem.\n- Segmenty lądują obok manifestu — podawaj osobny katalog w -o.\n- Kompilacja MINI nie koduje; kodowanie w ffmpeg.\nPowiązane programy: MP4Box, shaka-packager, ffmpeg, ffprobe.\nPełna instrukcja: skill gpac — /danaco-nexus/danaco-programs/catalog/skills/gpac/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "gyroflow",
+      "id": "danaco-id-1138",
+      "path": "/danaco-nexus/danaco-programs/bin/gyroflow",
+      "category": "video",
+      "purpose": "Gyroflow 1.6.3 bez okna: stabilizacja nagrań na podstawie danych żyroskopu z kamery (GoPro, DJI, Sony, Insta360 albo plik .gcsv) na CPU; bez danych żyroskopu nic nie zrobi. Domyślnie zapisuje obok *_stabilized.mp4, katalog, nazwę i kodek ustawia -p.",
+      "when_to_use": [
+        "stabilizacja nagrania z GoPro, DJI albo Sony",
+        "stabilizuj film z drona albo kamery sportowej",
+        "eksport danych żyroskopu z nagrania"
+      ],
+      "invocation": "gyroflow GX010123.MP4 -f -p \"{'output_folder': '/danaco-nexus/danaco-projects/film/wynik/', 'output_filename': 'stabilny.mp4'}\"",
+      "probe": "gyroflow --version 2>&1 | grep -q 'Gyroflow v1.6'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "gyroflow",
+      "when_not_to_use": "Nagranie bez metadanych żyroskopu (telefon, zwykła kamera) — ffmpeg z filtrami vidstabdetect i vidstabtransform.",
+      "short_description": "Stabilizuje nagrania na podstawie danych żyroskopu i akcelerometru zapisanych przez kamerę (GoPro, DJI, Sony, Insta360) albo dostarczonych w pliku GCSV, bez okna i na CPU: wygładzenie trajektorii, korekta rolling shutter, dynamiczne kadrowanie bez czarnych rogów, eksport telemetrii do JSON i projektu do GUI. Działa przy rozmyciu, nocy i ruchomych obiektach. Bez telemetrii nic nie stabilizuje — wtedy ffmpeg z filtrami vidstab; interpolację klatek robi rife.",
+      "detailed_description": "Do czego: Gyroflow 1.6.3 (12409 profili obiektywów) czyta telemetrię IMU z pliku wideo albo z GCSV (-g), wygładza trajektorię kamery, koryguje rolling shutter i kadruje dynamicznie, renderuje H.264 lub H.265 (-p), eksportuje telemetrię (--export-metadata), projekt .gyroflow (--export-project) i mapy STmap; parametry stabilizacji przez --preset.\nKiedy używać: nagranie z ręki, drona albo kamery sportowej z telemetrią IMU; galaretowanie od wibracji; kontrola, czy plik ma dane żyroskopu; przygotowanie projektu do ręcznej korekty w GUI na stacji roboczej.\nKiedy nie używać: nagranie bez telemetrii (telefon, zwykła kamera) — ffmpeg vidstabdetect i vidstabtransform (deshake nie koryguje obrotu); interpolacja klatek — rife; montaż — kdenlive, melt.\nWejście i wyjście: wideo z telemetrią albo wideo i GCSV; wynik MP4 w katalogu z -p, JSON telemetrii, plik .gyroflow.\nWywołanie (przykład): gyroflow GX010123.MP4 -f -p \"{'output_folder': '/danaco-nexus/danaco-projects/film/wynik/', 'output_filename': 'stabilny.mp4'}\"\nTest działania: `gyroflow klip.mp4 -g klip.gcsv -f -p \"{'output_folder': '$PWD/', 'output_filename': 'stabilny.mp4'}\"` — wynik weryfikacji 2026-10-10: działa; klip 2 s 1280×720 z kołysaniem 2,9° i zgodnym GCSV: obrót RMS między klatkami 0,926° → 0,216° w 3,7 s, bez czarnych rogów; eksport metadanych 401 próbek z GCSV, 0 bez telemetrii; odwrócona oś pogorszyła drgania; 4 przepisy skilla przechodzą.\nPułapki:\n- Bez telemetrii kończy się kodem 0 i zapisuje kopię — najpierw --export-metadata.\n- output_folder w -p i ścieżki eksportu muszą być bezwzględne; względne dają sukces w logu bez pliku.\n- Opcja -d to akcja po zakończeniu (wyłączenie, restart) — nigdy na serwerze.\n- Zła orientacja osi w GCSV nie daje błędu, tylko silniejsze drgania — porównaj warianty pomiarem.\n- fov powyżej 1,0 odsłania czarne rogi.\n- Komunikaty o CUDA, VDPAU i wgpu na stderr są nieszkodliwe.\nPowiązane programy: ffmpeg, ffprobe, rife, kdenlive, melt.\nPełna instrukcja: skill gyroflow — /danaco-nexus/danaco-programs/catalog/skills/gyroflow/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "hyperframes",
+      "id": "danaco-id-1139",
+      "path": "/danaco-nexus/danaco-programs/bin/hyperframes",
+      "category": "video",
+      "purpose": "HyperFrames 0.8.72: wideo z kompozycji HTML, CSS i GSAP renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS albo klatek PNG; plansze, napisy, grafika ruchoma, warianty z danych (--variables, --batch).",
+      "when_to_use": [
+        "film z grafiką ruchomą z HTML i GSAP",
+        "plansza tytułowa albo napisy animowane do mp4",
+        "seria filmów z danych (warianty)",
+        "animacja z przezroczystym tłem (webm, mov)"
+      ],
+      "invocation": "hyperframes render projekt -o renders/promo.mp4 -q delivery --quiet",
+      "probe": "hyperframes --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "hyperframes",
+      "when_not_to_use": "Projekt już napisany w React — remotion; montaż gotowego materiału — kdenlive, melt, ffmpeg; animacja 3D — blender.",
+      "short_description": "Renderuje wideo z kompozycji HTML, CSS i GSAP w Chrome bez okna: zwiastun kinowy, plansze tytułowe, napisy animowane, grafikę ruchomą i serie z danych (--batch) do MP4, WebM i MOV z alfą, GIF, HLS, klatek PNG. Paczka uczy pętli: koncepcja, warianty 2–3 s, ocena klatek wzrokiem i pomiarem rytmu, render pełny; ma szablon zwiastuna 30 s i receptury GSAP. Na serwerze skrypty i czcionki leżą w projekcie. Lektor i muzykę dają programy katalogu, ruch zdjęć depthflow.",
+      "detailed_description": "Do czego: HyperFrames 0.8.72 przewija kompozycję HTML (czas w atrybutach data-*, jedna zatrzymana oś GSAP) klatka po klatce w Chrome bez okna i koduje FFmpegiem MP4, WebM i MOV z alfą, GIF, HLS albo klatki PNG; warianty z danych daje --variables i --batch.\nKiedy używać: plansza tytułowa; napisy animowane słowo po słowie; grafika ruchoma z HTML i GSAP; seria filmów z jednego szablonu; animacja z przezroczystym tłem do nałożenia w montażu.\nKiedy nie używać: projekt już w React — remotion; montaż gotowego materiału — kdenlive, melt, ffmpeg; tekst na istniejącym filmie bez Chrome — ffmpeg drawtext; animacja 3D — blender.\nWejście i wyjście: katalog projektu z index.html i lokalnym gsap.min.js; wynik w renders/ albo pod ścieżką z -o.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/render.sh projekt renders/film.mp4 -q delivery` (to samo: hyperframes render projekt -o renders/film.mp4 -q delivery -w 2 --quiet)\nPętla pracy (paczka-trening): koncepcja ruchu przed kodem (rdzeń, złoża znaczeń, trzy idee, rytm w sekundach), kilka wariantów kluczowego momentu po 2–3 s (scripts/warianty.sh), ocena klatek (arkusz oglądany narzędziem Read, scripts/ocena-ruchu.py: rytm, martwe odcinki, kontrast, plus python-ocena na klatce kluczowej), wybór kierunku przez przekaz, render pełny. Gotowe: assets/zwiastun-30s.html (zwiastun kinowy 30 s ze zmiennymi), assets/ruch-tytulu.js (trzy kierunki tytułu), receptury GSAP i język zwiastunu z liczbami.\nTest działania: `hyperframes --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; plansza 1920x1080, 4 s, 120 klatek, h264 yuv420p w 2,5 s (draft, -w 2); WebM z alfą (ALPHA_MODE=1) i MOV ProRes 4444 ok. 15 s; próbka tytułu 3 s w draft 2–3 s, zwiastun 30 s w draft ok. 2,5 min przy obciążeniu powyżej 80.\nPułapki:\n- Skrypt lub czcionka z CDN działa u konta z siecią, a pada bez sieci (sub_timeline_script_failure); lint tego nie zgłasza — użyj scripts/kontrola-projektu.sh.\n- `<audio>` bez id daje film bez dźwięku przy kodzie 0; --resolution musi mieć proporcje płótna.\n- Nie używaj npm run render z package.json projektu — pobiera pakiet z sieci; wołaj hyperframes render, -w 2 i nice.\n- Brak whisper-cpp, tts i muzyki lokalnej; JSON z whisperx wymaga konwersji (scripts/napisy-z-whisperx.py).\nPowiązane programy: remotion, scena-wideo, ffmpeg, ffprobe, chrome, whisperx, piper, python-ocena, python-lektor-voxcpm, acestep-ace-synth, depthflow, fastwan.\nPełna instrukcja: skill hyperframes — /danaco-nexus/danaco-programs/catalog/skills/hyperframes/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "kdenlive",
+      "id": "danaco-id-1140",
+      "path": "/danaco-nexus/danaco-programs/bin/kdenlive",
+      "category": "video",
+      "purpose": "Kdenlive 26.08 (AppImage): okienkowy edytor montażu wideo na silniku MLT; projekt .kdenlive dla człowieka, render bez okna wykonuje melt z pliku projektu.",
+      "when_to_use": [
+        "projekt montażu do ręcznej poprawki",
+        "otwarcie projektu .kdenlive w oknie"
+      ],
+      "invocation": "QT_QPA_PLATFORM=offscreen kdenlive --render --render-preset \"MP4-H264/AAC\" projekt.kdenlive /danaco-nexus/danaco-projects/film/film.mp4",
+      "probe": "QT_QPA_PLATFORM=offscreen timeout 10 kdenlive --version 2>&1 | grep -q kdenlive",
+      "when_not_to_use": "Render albo montaż bez okna: melt (projekt MLT) albo ffmpeg9.",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "kdenlive",
+      "short_description": "Edytor montażu Kdenlive na silniku MLT: ręczny montaż w oknie na ekranie :99 i render projektu .kdenlive bez okna poleceniem kdenlive --render z nastawami edytora (MP4 H.264, WebM VP9 lub AV1, H.265, FFV1, GIF, WAV, FLAC). Wybierz, gdy wynik ma odpowiadać temu, co dałby edytor, także profilowi zapisanemu w projekcie klienta. Szybszy render MLT i montaż programowy robi melt, oś z wyciętą ciszą dla Kdenlive daje auto-editor, edytor Shotcut to shotcut.",
+      "detailed_description": "Do czego: Kdenlive 26.08.1 (AppImage, KDE, MLT) to edytor montażu z osią czasu; tryb wsadowy --render PROJEKT WYNIK z --render-preset renderuje projekt bez okna (QT_QPA_PLATFORM=offscreen) i kończy pracę; profil wyniku pochodzi z ustawień projektu Kdenlive. W paczce własny melt-7 i kdenlive_render.\nKiedy używać: render projektu .kdenlive klienta nastawą edytora; projekt do ręcznej poprawki w oknie; otwarcie projektu dla właściciela na ekranie :99; kontrola, czy projekt otwiera się i renderuje.\nKiedy nie używać: montaż programowy i szybki render MLT — melt; wycinanie ciszy — auto-editor --export kdenlive; edytor Shotcut — shotcut; jeden plik — ffmpeg.\nWywołanie (przykład): QT_QPA_PLATFORM=offscreen kdenlive --render --render-preset \"MP4-H264/AAC\" projekt.kdenlive /danaco-nexus/danaco-projects/film/film.mp4\nTest działania: `QT_QPA_PLATFORM=offscreen kdenlive --render projekt.kdenlive \"$PWD/film.mp4\"` — wynik weryfikacji 2026-10-10: działa; projekt z dwoma cięciami (3,6 s) wyrenderowany bez okna w ok. 14 s do H.264 1280×720 z AAC (profil projektu atsc_720p_25), nastawa WebM-VP9/Opus dała vp9 i opus; melt na tym samym projekcie dał 640×360; 4 przepisy skilla przechodzą.\nPułapki:\n- Każde wywołanie bez ekranu wymaga QT_QPA_PLATFORM=offscreen.\n- Ścieżkę wyniku podawaj bezwzględnie.\n- melt bierze profil z nagłówka MLT, Kdenlive z ustawień projektu — wymiary mogą się różnić.\n- Brakujące pliki projektu dają czarne klatki bez błędu.\n- Ustawienia i pamięć podręczna idą do XDG_CONFIG_HOME, XDG_DATA_HOME i XDG_CACHE_HOME — bez nich do katalogu domowego.\n- Nastawy NVENC, VAAPI i Quick Sync wymagają GPU, którego serwer nie ma.\nPowiązane programy: melt, shotcut, auto-editor, ffmpeg, ffprobe.\nPełna instrukcja: skill kdenlive — /danaco-nexus/danaco-programs/catalog/skills/kdenlive/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "lottie-convert",
+      "id": "danaco-id-1141",
+      "path": "/danaco-nexus/danaco-programs/bin/lottie-convert",
+      "category": "video",
+      "purpose": "Konwerter z biblioteki python-lottie 0.7.2: Lottie JSON na GIF, WebP, PNG klatki, statyczny SVG, PDF, dotLottie i TGS oraz SVG, dotLottie, Synfig, Krita i projekty After Effects na Lottie; optymalizacja struktury, zmiana rozmiaru i fps renderu.",
+      "when_to_use": [
+        "podgląd Lottie jako GIF, WebP albo klatka PNG",
+        "SVG znaku zamieniony na Lottie",
+        "JSON spakowany do dotLottie",
+        "audyt wagi i zgodności pliku Lottie przed oddaniem"
+      ],
+      "invocation": "lottie-convert anim.json podglad.gif --gif-skip-frames 2",
+      "probe": "lottie-convert --version 2>&1 | grep -q 'python-lottie 0.7.2'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "lottie-convert",
+      "when_not_to_use": "duze animacje (1080p) - tvg-lottie2gif albo anim-klatki (szybciej)",
+      "version": "python-lottie 0.7.2",
+      "short_description": "Konwertuje animacje Lottie bez okna: JSON na GIF, WebP, PNG pojedynczej klatki, statyczny SVG, PDF, dotLottie i TGS, a SVG znaku, Synfig, Kritę i projekty After Effects na Lottie JSON; zmienia rozmiar renderu i fps, a skryptami paczki mierzy wagę, zgodność i pętlę. Wybierz go do podglądu i prostych konwersji. Animację kodem, wideo H.264 i naklejki Telegram robi python-lottie, animowany SVG glaxnimate, odbiór w odtwarzaczu webowym anim-klatki, pakiet animacji lottie-pakuj.",
+      "detailed_description": "Do czego: lottie-convert (python-lottie 0.7.2, render cairo na CPU, klatka po klatce) zgaduje format z rozszerzenia albo z -if i -of. Wejście: lottie, tgs, svg, dotlottie, sif, tnz, aep, aepx, kra, obrazy, py. Wyjście: lottie, tgs, html, svg, sif, png, pdf, ps, gif, webp, tiff, dotlottie, video. Opcje: --frame, --width, --height, --fps, --optimize, --gif-skip-frames, --webp-quality, --dotlottie-author.\nKiedy używać: podgląd pliku Lottie jako GIF lub WebP; jedna klatka do PNG albo SVG; SVG logo na Lottie z zachowaniem nazw grup; JSON do dotLottie; audyt wagi z zaokrągleniem liczb (scripts/kontrola-lottie.py); test pętli i porównanie formatów (scripts/podglad-lottie.sh).\nKiedy nie używać: wideo dla przeglądarki i montażu, animacja kodem, naklejka wyśrodkowana — python-lottie; animowany SVG i edycja krzywych — glaxnimate; render w prawdziwym odtwarzaczu — anim-klatki; duża animacja do GIF szybko — tvg-lottie2gif.\nWywołanie (przykład): lottie-convert anim.json podglad.gif --gif-skip-frames 2\nTest działania: `lottie-convert --version 2>&1 | grep -q 'python-lottie 0.7.2'` — wynik weryfikacji 2026-10-10: działa; 6 przepisów skilla przechodzi (PNG 406x104 i SVG klatki, GIF i dotLottie, SVG na Lottie z grupą sygnet, audyt zgodności OK i odrzucone zaokrąglenie do 1 miejsca (RMSE ponad 1%), pasek klatek, błędy Unknown exporter i --svg-animated).\nPułapki:\n- Wyjście .mp4 ma kodek mpeg4 niegrany przez przeglądarki i klatkę za dużo — wideo przez python-lottie.\n- --svg-animated kończy się NameError: glaxnimate (brak modułu).\n- TGS ma płótno 512×512, ale treść przy górnej krawędzi bez marginesu.\n- Warstwy tekstowe nie renderują się do PNG (AttributeError TextDocument).\n- --optimize 2 z --pretty daje większy plik.\nPowiązane programy: python-lottie, glaxnimate, anim-klatki, lottie-pakuj, tvg-lottie2gif, ffmpeg.\nPełna instrukcja: skill lottie-convert — /danaco-nexus/danaco-programs/catalog/skills/lottie-convert/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "lottie-pakuj",
+      "id": "danaco-id-1142",
+      "path": "/danaco-nexus/danaco-programs/bin/lottie-pakuj",
+      "category": "video",
+      "purpose": "Pliki Lottie JSON do paczki .lottie (dotLottie, ZIP z manifestem) — kilka animacji w jednym pliku; identyfikator animacji = nazwa pliku.",
+      "when_to_use": [
+        "mniejsza animacja na strone",
+        "kilka animacji w jednej paczce"
+      ],
+      "invocation": "lottie-pakuj sukces.json blad.json ladowanie.json -o stany.lottie",
+      "probe": "lottie-pakuj -h >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "lottie-pakuj",
+      "version": "dotlottie-js 1.8",
+      "short_description": "Pakuje jeden albo kilka plików animacji Lottie JSON do paczki dotLottie (.lottie: ZIP z manifestem), w której identyfikator animacji to nazwa pliku; dwie animacje 484 KB dały 64 KB. Wybierz, gdy kilka animacji trafia do aplikacji albo na serwer bez kompresji jako jeden plik dla odtwarzacza dotlottie. Pojedynczej animacji z gzip na WWW nie pakuj, bo paczka bywa większa. Klatki z paczki renderuje anim-klatki, GIF i wideo z Lottie robi lottie-convert.",
+      "detailed_description": "Do czego: lottie-pakuj (skrypt Danaco na Node z @dotlottie/dotlottie-js 1.8.0) wczytuje pliki Lottie JSON i zapisuje paczkę .lottie: ZIP z manifest.json (wersja 2, lista animacji) i a/<nazwa>.json; wypisuje liczbę animacji i rozmiar przed i po.\nKiedy używać: kilka animacji stanów interfejsu, ikon albo ilustracji w jednym pliku dla aplikacji mobilnej, desktopowej lub CDN bez kompresji; paczka dla odtwarzacza dotlottie-web albo dotlottie-player; Lottie z obrazami rastrowymi.\nKiedy nie używać: pojedyncza animacja serwowana z gzip lub brotli — zostaw JSON; klatki PNG z animacji — anim-klatki; GIF, WebP, MP4 z Lottie — lottie-convert; edycja animacji — glaxnimate.\nWejście i wyjście: pliki Lottie JSON; jeden plik .lottie.\nWywołanie (przykład): lottie-pakuj sukces.json blad.json ladowanie.json -o stany.lottie\nTest działania: `lottie-pakuj sukces.json blad.json -o stany.lottie` — wynik weryfikacji 2026-10-10: działa; „2 animacji, 63909 B (JSON razem 483644 B)”, manifest z identyfikatorami sukces i blad; rozpakowany JSON identyczny ze źródłem; animacja kilkuset bajtów dała paczkę większą niż źródło; anim-klatki wyrenderował klatkę z paczki; 4 przepisy skilla przechodzą.\nPułapki:\n- Identyfikator animacji w paczce to nazwa pliku wejściowego bez rozszerzenia.\n- Mała animacja w paczce jest większa niż JSON (narzut ZIP).\n- Samo lottie-web nie czyta .lottie — potrzebny odtwarzacz dotLottie.\n- Przyjmuje tylko Lottie JSON; glaxnimate zapisuje .lottie jako pusty plik.\n- Bez -o kończy się kodem 2 i wypisaniem składni.\nPowiązane programy: anim-klatki, lottie-convert, glaxnimate, python-lottie.\nPełna instrukcja: skill lottie-pakuj — /danaco-nexus/danaco-programs/catalog/skills/lottie-pakuj/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "ltx-video",
+      "id": "danaco-id-1271",
+      "path": "/danaco-nexus/danaco-programs/bin/ltx-video",
+      "category": "video",
+      "purpose": "LTX-Video 2B distilled przez ComfyUI na CPU: krótkie wideo MP4 (2–4 s, bez dźwięku) z opisu po angielsku albo ze zdjęcia startowego; klip 2 s w 512 × 320 w ok. 2,5 minuty.",
+      "when_to_use": [
+        "krótki klip z opisu do tła sekcji strony",
+        "pętla pod nagłówkiem i szkice ujęć",
+        "wstawka wideo do prezentacji"
+      ],
+      "invocation": "ltx-video -p \"A red fox walks slowly through a snowy birch forest at dawn, camera tracks sideways\" -o lis.mp4 --seed 1",
+      "probe": "ltx-video -h >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "ltx-video",
+      "when_not_to_use": "Pion i ruch ze zdjęcia — fastwan; ruch 2.5D — depthflow; animowany tekst — hyperframes; montaż — ffmpeg.",
+      "short_description": "Generuje krótkie wideo (MP4 bez dźwięku, 25 kl./s) z opisu po angielsku albo ze zdjęcia startowego modelem LTX-Video 2B distilled przez ComfyUI na CPU: klip 2 s w 512 × 320 w 2,5–25 min zależnie od obciążenia serwera, 3,9 s w 768 × 512 w ok. 14 min, ok. 18,5 GB RAM. Do tła sekcji strony, pętli pod nagłówkiem i szkiców ujęć, z paczką od idei ujęcia, przez opis ruchu kamery, do kontroli klipu. Pion albo ruch ze zdjęcia to fastwan, ruch 2.5D depthflow, animowany tekst hyperframes, montaż ffmpeg.",
+      "detailed_description": "Do czego: polecenie /danaco-nexus/danaco-programs/bin/ltx-video uruchamia własny serwer ComfyUI 0.37 na wolnym porcie, wysyła graf LTX-Video 2B 0.9.8 distilled (8 kroków, CFG 1, enkoder T5-XXL Q8_0), zbiera klatki, koduje MP4 H.264 (ffmpeg) i zatrzymuje serwer. Wagi w modele/wideo/ltx-video, graf w wideo/ltx-video/grafy.\nKiedy używać: tło sekcji strony, pętla pod nagłówkiem, wstawka do prezentacji, szkic ujęcia, poziomy klip 2–4 s z jedną czynnością i ruchem kamery.\nKiedy nie używać: ujęcie pionowe albo ruch ze zdjęcia z mówiącą osobą — fastwan, python-awatar-*; ruch kamery 2.5D ze zdjęcia — depthflow; animowany tekst i grafika — hyperframes; scena z kodu — scena-wideo, blender; montaż i kodowanie — ffmpeg.\nWejście i wyjście: opis po angielsku (-p) albo zdjęcie startowe (-i) → MP4 (-o); boki wielokrotność 32, klatki 8n+1.\nWywołanie (przykład): ltx-video -p \"A red fox walks slowly through a snowy birch forest at dawn, camera tracks sideways\" -o lis.mp4 --seed 1\nTest działania: `ltx-video -h | head -1` — wynik weryfikacji 2026-10-10: działa; 512 × 320, 49 klatek (2 s) w 142 s na 16 wątkach przy umiarkowanym obciążeniu i w 1455 s poleceniem ltx-video przy obciążeniu 100–300, ok. 18,5 GB; 768 × 512, 97 klatek w 831 s; ciągły ruch i spójna scena na planszy klatek.\nPułapki:\n- Opis z samych przymiotników daje poruszone zdjęcie: pierwsze zdanie ma opisać czynność, potem kamera i światło.\n- Jeden klip naraz, ok. 18,5 GB RAM i 16 wątków: na współdzielonym serwerze pod blokadą ciężkich prób.\n- Rozmiar rośnie szybciej niż liniowo (4,5 razy więcej tokenów, 9–12 razy dłuższy krok): szkic 512 × 320 przed finałem.\n- Napis w scenie jest nieczytelny: napis dokładaj w ffmpeg.\n- Tryb -i (obraz na wideo) ma graf, ale pełny przebieg nie był zmierzony.\nPowiązane programy: fastwan, depthflow, hyperframes, ffmpeg, comfyui, sd-cpp.\nPełna instrukcja: skill ltx-video — /danaco-nexus/danaco-programs/catalog/skills/ltx-video/SKILL.md",
+      "standard": 2,
+      "version": "LTX-Video 2B 0.9.8 distilled"
+    },
+    {
+      "command": "manim",
+      "id": "danaco-id-1143",
+      "path": "/danaco-nexus/danaco-programs/bin/manim",
+      "category": "video",
+      "purpose": "Manim Community 0.21.0: animacje objaśniające z kodu Pythona — tekst z polskimi znakami, wykresy, kształty, wzory LaTeX MathTex i Tex (pakiety standalone i preview w wideo/manim/texmf), sceny 3D — render do MP4, GIF, PNG albo MOV z alfą (-t).",
+      "when_to_use": [
+        "animacja objaśniająca do wideo",
+        "wykres animowany z kodu Pythona",
+        "animowany tekst z przezroczystym tłem do montażu"
+      ],
+      "invocation": "manim render -qh --silent --media_dir media scena.py Wykres",
+      "probe": "manim --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "manim",
+      "when_not_to_use": "Montaż nagrań — ffmpeg, melt; wideo z HTML — hyperframes; z React — remotion; animacja Lottie — python-lottie.",
+      "short_description": "Renderuje animacje objaśniające z kodu Pythona (Manim Community): tekst z polskimi znakami, kształty, wykresy funkcji sterowane parametrem, przekształcenia, wzory LaTeX MathTex i Tex, sceny 3D, do MP4, GIF, PNG i MOV z przezroczystym tłem. Wybierz, gdy widz ma zobaczyć przejście: zmianę wykresu, działanie algorytmu, przekształcenie wzoru. Montaż nagrań robi ffmpeg albo melt, wideo z HTML i GSAP hyperframes, z komponentów React remotion, serie wariantów w Pythonie python-animacja.",
+      "detailed_description": "Do czego: Manim Community v0.21.0 (środowisko wideo/manim/srodowisko, render Cairo i FFmpeg na CPU) buduje film z klasy Scene: Text przez Pango z polskimi znakami, MathTex i Tex przez systemowy TeX Live z pakietami standalone i preview z CTAN w wideo/manim/texmf (TEXMFHOME ustawia nakładka), Axes i wykresy, ValueTracker, Transform, ThreeDScene; wyjście MP4, GIF, PNG, WebM albo MOV z alfą (-t).\nKiedy używać: animacja objaśniająca do wideo lub prezentacji; animowany wykres albo wzór; wizualizacja algorytmu lub procesu; napis z alfą do montażu; seria wariantów tej samej sceny z danych.\nKiedy nie używać: montaż gotowych nagrań — ffmpeg, melt; plansza z HTML, CSS i GSAP — hyperframes; wideo z komponentów React — remotion; animacja Lottie do strony — python-lottie, glaxnimate; fotorealistyczne 3D — blender; statyczny slajd — typst.\nWywołanie (przykład): manim render -qh --silent --media_dir media scena.py Wykres\nTest działania: `manim render -ql --silent --media_dir media sceny.py Kwadrat` — wynik weryfikacji 2026-10-10: działa; MP4 854×480 15 kl./s z polskim tekstem; MathTex i Tex renderują się dzięki pakietom z texmf (naprawa z 10.10.2026, wcześniej błąd standalone.cls); Tex z polskimi literami działa z szablonem T1 i lmodern; -t daje MOV qtrle argb; 7 przepisów skilla przechodzi.\nPułapki:\n- Bez nazwy sceny (albo -a) Manim pyta interaktywnie i zadanie wsadowe wisi.\n- Wywołanie skryptu środowiska wprost omija nakładkę i TEXMFHOME — wzory znowu nie działają.\n- Tex z polskimi literami przy domyślnym szablonie OT1 kończy się błędem \\k — szablon T1 i lmodern.\n- Bez --media_dir zapisuje katalog media/ w bieżącym katalogu.\n- echo n | manim checkhealth, inaczej czeka na klawiaturę; --silent pomija sprawdzanie PyPI.\nPowiązane programy: python-animacja, ffmpeg, ffprobe, typst, hyperframes, remotion, gifski.\nAliasy: manimce (ta sama nakładka).\nPełna instrukcja: skill manim — /danaco-nexus/danaco-programs/catalog/skills/manim/SKILL.md",
+      "aliases": [
+        "manimce"
+      ],
+      "standard": 2
+    },
+    {
+      "command": "melt",
+      "id": "danaco-id-1145",
+      "path": "/danaco-nexus/danaco-programs/bin/melt",
+      "category": "video",
+      "purpose": "melt 7.41 (silnik MLT z paczki Shotcut) bez okna: render projektów Kdenlive i Shotcut (MLT XML) oraz osi czasu budowanej w wierszu poleceń — klipy, przejścia, filtry, tekst; eksport przez avformat do MP4 i innych formatów w dowolnym kodeku.",
+      "when_to_use": [
+        "render projektu kdenlive albo shotcut bez okna",
+        "montaż programowy z pliku mlt",
+        "sklej klipy z przejściem w wierszu poleceń"
+      ],
+      "invocation": "melt -profile atsc_1080p_25 projekt.mlt -consumer avformat:film.mp4 vcodec=libx264 crf=20 preset=veryfast threads=2 acodec=aac",
+      "probe": "cd ${TMPDIR:-/tmp} && melt color:red out=4 -consumer avformat:melt-proba.mp4 -quiet && test -s melt-proba.mp4",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "melt",
+      "short_description": "Renderuje bez okna projekty Kdenlive i Shotcut (MLT XML) i osie czasu składane w wierszu poleceń: cięcia i sklejanie klipów, przenikania, napisy i kod czasowy, logo, wejścia z czerni i wyciszenia, lektor na drugiej ścieżce, SRT, przyspieszenie z zachowaniem wysokości dźwięku, pion 9:16, eksport MP4, WAV i klatek. Pierwszy wybór do montażu programowego i pokazów slajdów. Jeden plik szybciej obrobi ffmpeg, ciszę wytnie auto-editor, ręczny montaż w oknie to shotcut i kdenlive.",
+      "detailed_description": "Do czego: melt 7.41.0 (MLT z paczki Shotcut 26.8.1; nakładka ustawia platformę Qt offscreen i LC_NUMERIC=C) renderuje projekty .mlt i .kdenlive oraz osie czasu z argumentów: in/out w klatkach, -mix z przejściem luma, filtry -attach-clip (dynamictext, subtitle, watermark, brightness, volume, crop), ścieżki -audio-track z przejściem mix, timewarp, profile i własne pliki profili, konsument avformat (dowolny kodek FFmpeg, presety YouTube, PNG, WAV) i xml.\nKiedy używać: render projektu Kdenlive lub Shotcut bez okna; montaż programowy z kilku klipów; pokaz slajdów; napis, logo albo SRT na osi czasu; wersja pionowa; kontrola projektu z innego komputera pod kątem brakujących plików.\nKiedy nie używać: jeden plik (konwersja, cięcie, skalowanie, drawtext) — ffmpeg; wycinanie ciszy — auto-editor; animacje z kodu — manim, remotion; pion ze śledzeniem osoby — verthor; napisy słowo po słowie — pycaps; ręczny montaż — shotcut, kdenlive.\nWywołanie (przykład): melt -profile atsc_1080p_25 projekt.mlt -consumer avformat:film.mp4 vcodec=libx264 crf=20 preset=veryfast threads=2 acodec=aac\nTest działania: `melt -quiet -profile atsc_720p_25 a.mp4 in=25 out=74 b.mp4 in=0 out=49 -mix 25 -mixer luma -consumer avformat:przenikanie.mp4` — wynik weryfikacji 2026-10-10: działa; 75 klatek 1280×720; napis z jawnym kolorem widoczny (YAVG 19,8 wobec 16); pion z własnego profilu 1080×1920 SAR 1:1 progresywny; projekt z usuniętym plikiem renderuje się z kodem 0 (skrypt paczki wykrywa BRAK); 6 przepisów skilla przechodzi.\nPułapki:\n- Bez -consumer avformat:PLIK otwiera podgląd SDL, zwraca 0 i nic nie zapisuje.\n- Domyślny fgcolour tekstu jest czarny — napis bez jawnego koloru jest niewidoczny.\n- Brakujący plik albo obcy root projektu dają czarne klatki i ciszę z kodem 0.\n- Bez -profile i z planszą na początku render idzie w PAL 720×576 z przeplotem.\n- Kolejne -attach zagnieżdżają się — każdy filtr przez -attach-clip.\n- Koder bez threads=2 zajmuje kilka rdzeni i ok. 1,3 GB RAM przy 1080p.\nPowiązane programy: shotcut, kdenlive, auto-editor, ffmpeg, ffprobe, lottie-convert.\nPełna instrukcja: skill melt — /danaco-nexus/danaco-programs/catalog/skills/melt/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mkvextract",
+      "id": "danaco-id-1146",
+      "path": "/danaco-nexus/danaco-programs/bin/mkvextract",
+      "category": "video",
+      "purpose": "MKVToolNix 102.0: wyciąga z pliku MKV/WebM pojedyncze ścieżki (wideo, audio, napisy), załączniki (np. czcionki), rozdziały, tagi, cue sheet i znaczniki czasu — bez ponownego kodowania; ID ścieżek pokazuje mkvinfo albo mkvmerge -J.",
+      "when_to_use": [
+        "wyciągnij napisy z pliku mkv",
+        "wyciągnij ścieżkę audio z mkv bez konwersji",
+        "rozdziały albo czcionki z pliku mkv"
+      ],
+      "invocation": "mkvextract film.mkv tracks 2:napisy.srt 1:audio.aac",
+      "probe": "mkvextract --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mkvextract",
+      "short_description": "Wyciąga z pliku MKV, WebM lub MKA pojedyncze ścieżki wideo, audio i napisów do surowych plików, a także załączniki (czcionki, okładki), rozdziały jako XML albo prosty tekst, tagi, cue sheet i znaczniki czasu klatek, zawsze bez ponownego kodowania. Wybierz, gdy trzeba wyjąć napisy z filmu, zapisać ścieżkę dźwiękową bez konwersji albo odzyskać czcionki i rozdziały. ID ścieżek podaje mkvmerge -J, ścieżki z MP4 wyjmuje ffmpeg -c copy, konwersję napisów robi ffmpeg.",
+      "detailed_description": "Do czego: mkvextract (MKVToolNix 102.0) zapisuje elementy pliku Matroska do osobnych plików bez kodowania; tryby tracks, attachments, chapters (XML albo --simple), tags, cuesheet, timestamps_v2, cues. Napisy tekstowe zapisuje w UTF-8 z BOM, --no-bom go wyłącza.\nKiedy używać: napisy SRT lub ASS z filmu do poprawy albo tłumaczenia; ścieżka dźwiękowa bez konwersji; czcionki i okładka z załączników; rozdziały do przeniesienia do innego pliku; znaczniki czasu do diagnozy zmiennej liczby klatek.\nKiedy nie używać: ścieżki z MP4 — ffmpeg -map … -c copy albo MP4Box -raw; zmiana formatu napisów lub dźwięku — ffmpeg; sam skład pliku — mkvmerge -J albo mkvinfo.\nWejście i wyjście: plik MKV, WebM lub MKA; surowe strumienie w formacie kodeka (H.264, AAC ADTS, Opus w Ogg, SRT), pliki załączników, rozdziały XML lub tekst.\nWywołanie (przykład): mkvextract film.mkv tracks 2:napisy.srt 1:dzwiek.aac\nTest działania: `mkvextract film.mkv tracks 2:napisy.srt 1:dzwiek.aac` — wynik weryfikacji 2026-10-10: działa; napisy z polskimi znakami i BOM EF BB BF (bez BOM z --no-bom), AAC rozpoznany przez ffprobe, rozdziały --simple i załącznik odzyskane bez zmian, timestamps_v2 z 50 klatkami; 4 przepisy skilla przechodzą.\nPułapki:\n- ID ścieżki to numeracja z mkvmerge -J (od 0), nie „Track number” z mkvinfo (od 1).\n- BOM w SRT psuje parsery czytające pierwszy wiersz — --no-bom albo utf-8-sig.\n- Format wyniku wynika z kodeka, nie z rozszerzenia — nadaj zgodne rozszerzenie.\n- Komunikaty po polsku; w skryptach --ui-language en_US i kod wyjścia.\nPowiązane programy: mkvmerge, mkvinfo, mkvpropedit, ffmpeg, MP4Box.\nPełna instrukcja: skill mkvextract — /danaco-nexus/danaco-programs/catalog/skills/mkvextract/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mkvinfo",
+      "id": "danaco-id-1147",
+      "path": "/danaco-nexus/danaco-programs/bin/mkvinfo",
+      "category": "video",
+      "purpose": "MKVToolNix 102.0: pokazuje budowę pliku Matroska (MKV, WebM, MKA) — ścieżki z ID dla mkvextract, kodeki, języki, rozdziały, załączniki; -s streszcza klatki, -t podaje statystyki ścieżek. Zwięzły opis w JSON daje mkvmerge -J.",
+      "when_to_use": [
+        "jakie ścieżki i napisy ma plik mkv",
+        "id ścieżek do mkvextract",
+        "diagnoza uszkodzonego pliku mkv"
+      ],
+      "invocation": "mkvinfo film.mkv",
+      "probe": "mkvinfo --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mkvinfo",
+      "short_description": "Pokazuje budowę pliku MKV, WebM lub MKA jako drzewo elementów: nagłówek, segment, ścieżki z identyfikatorami dla mkvmerge i mkvextract, kodeki, języki, flagi, rozdziały, tagi i załączniki, a w trybach podsumowania listę klatek z typem I, P, B oraz statystyki bloków i bitrate każdej ścieżki. Wybierz do diagnozy podejrzanego lub uciętego pliku i do ustalenia numeru ścieżki. Zwięzły JSON do skryptu daje mkvmerge -J, pliki MP4 bada ffprobe albo MP4Box -info.",
+      "detailed_description": "Do czego: mkvinfo (MKVToolNix 102.0) wypisuje drzewo elementów EBML pliku Matroska: informacje segmentu (aplikacja zapisująca, czas, UID), ścieżki z „Track number” i ID dla mkvmerge i mkvextract, kodeki, języki, flagi, tagi; -a pokazuje wszystkie elementy, -s klatki, -t statystyki ścieżek, -c sumy kontrolne, -p i -z pozycje i rozmiary.\nKiedy używać: diagnoza podejrzanego, uciętego albo źle odtwarzanego MKV; elementy niewidoczne w ffprobe; liczba klatek kluczowych przed cięciem mkvmerge; bitrate i liczba bloków każdej ścieżki; numer ścieżki do mkvpropedit i mkvextract.\nKiedy nie używać: opis pliku do skryptu — mkvmerge -J (JSON); MP4 i inne kontenery — ffprobe albo MP4Box -info; zmiana nagłówków — mkvpropedit.\nWywołanie (przykład): mkvinfo --ui-language en_US -t film.mkv\nTest działania: `mkvinfo --ui-language en_US film.mkv` — wynik weryfikacji 2026-10-10: działa; pokazał „Track number: 2 (track ID for mkvmerge & mkvextract: 1)” i Codec ID A_AAC; -t: 50 bloków ścieżki wideo dla 2 s 25 kl./s; -s policzył 4 klatki I przy GOP 25; ucięty plik czytelny do 2,4 s; 4 przepisy skilla przechodzą.\nPułapki:\n- Wyjście jest po polsku — grep po angielskich etykietach wymaga --ui-language en_US.\n- Domyślnie zatrzymuje się na pierwszym klastrze — pełne drzewo z cue i rozdziałami daje -a.\n- „Track number” liczy od 1, ID dla mkvextract od 0.\n- -s na długim filmie to linia na każdą klatkę — filtruj wynik.\nPowiązane programy: mkvmerge, mkvextract, mkvpropedit, ffprobe, MP4Box.\nPełna instrukcja: skill mkvinfo — /danaco-nexus/danaco-programs/catalog/skills/mkvinfo/SKILL.md",
+      "standard": 2,
+      "skill_optional": true
+    },
+    {
+      "command": "mkvmerge",
+      "id": "danaco-id-1148",
+      "path": "/danaco-nexus/danaco-programs/bin/mkvmerge",
+      "category": "video",
+      "purpose": "MKVToolNix 102.0: składa plik MKV/WebM ze ścieżek wideo, audio i napisów (SRT, ASS) z językami, rozdziałami, okładką i załącznikami, dzieli i skleja pliki — bez ponownego kodowania; -J wypisuje budowę pliku w JSON. Do MP4 — MP4Box.",
+      "when_to_use": [
+        "napisy do filmu jako ścieżka w mkv",
+        "połącz wideo, audio i napisy w jeden plik mkv",
+        "podziel albo sklej pliki mkv bez kodowania",
+        "rozdziały w pliku mkv"
+      ],
+      "invocation": "mkvmerge -o film-napisy.mkv film.mp4 --language 0:pol --track-name 0:Polski napisy.srt",
+      "probe": "mkvmerge --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mkvmerge",
+      "short_description": "Składa plik MKV, WebM lub MKA ze ścieżek wideo, audio i napisów z wielu plików bez ponownego kodowania: języki, nazwy i flagi ścieżek, przesunięcie synchronizacji, napisy SRT z Windows przekodowane do UTF-8, rozdziały, okładka i czcionki jako załączniki, bezstratne cięcie na klatkach kluczowych i sklejanie części, opis pliku w JSON. Pierwszy wybór do napisów i wersji językowych jako ścieżek. Flagi gotowego pliku zmienia mkvpropedit, ścieżki wyjmuje mkvextract, wynik MP4 daje ffmpeg.",
+      "detailed_description": "Do czego: mkvmerge (MKVToolNix 102.0, rozpakowany AppImage) przepakowuje ścieżki z plików MP4, MKV, AVI, SRT, ASS, Opus i innych do kontenera Matroska bez kodowania: języki BCP 47, nazwy, flagi (domyślna, wymuszona, oryginalna, dla niesłyszących), --sync, --sub-charset, rozdziały, załączniki, --split (czas, rozmiar, fragmenty, rozdziały), sklejanie „+”, identyfikacja -J w JSON.\nKiedy używać: napisy lub druga wersja językowa jako ścieżka; złożenie gotowego obrazu, lektora i napisów w jeden plik; podział albo sklejenie nagrania bez utraty jakości; okładka i rozdziały; sprawdzenie składu ścieżek w skrypcie.\nKiedy nie używać: zmiana tytułu, języka lub flag gotowego MKV w miejscu — mkvpropedit; wyciąganie ścieżek — mkvextract; drzewo EBML i klatki — mkvinfo; kodowanie, filtry, cięcie co do klatki, wynik MP4 — ffmpeg; MP4 z kontrolą ISOBMFF — MP4Box.\nWywołanie (przykład): mkvmerge -o film.mkv --language 0:pl --language 1:pl film.mp4 --sub-charset 0:cp1250 --language 0:pl --default-track-flag 0:no napisy.srt\nTest działania: `mkvmerge -J film.mkv` — wynik weryfikacji 2026-10-10: działa; SRT w CP1250 z --sub-charset dał poprawne „Zażółć gęślą jaźń”, bez niego kod 1 i ostrzeżenie o 8-bitowych znakach; --split duration:00:00:02 dał 3 części, sklejenie „+” 6,0 s; ścieżka EN z --sync 0:500 zaczyna się od 0,5 s; 5 przepisów skilla przechodzi.\nPułapki:\n- Opcje ścieżek dotyczą pliku podanego po nich, a numer to ID w tym pliku.\n- Kod wyjścia 1 to ostrzeżenie — plik powstał, ale np. napisy mają krzaki.\n- Pierwsza ścieżka każdego typu, także napisy, dostaje default=yes automatycznie.\n- --split tnie tylko na klatkach kluczowych; fragment zaczyna się od następnej klatki kluczowej.\n- Komunikaty są po polsku — w skryptach --ui-language en_US.\nPowiązane programy: mkvpropedit, mkvextract, mkvinfo, mkvtoolnix-gui, ffmpeg, MP4Box.\nPełna instrukcja: skill mkvmerge — /danaco-nexus/danaco-programs/catalog/skills/mkvmerge/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mkvpropedit",
+      "id": "danaco-id-1149",
+      "path": "/danaco-nexus/danaco-programs/bin/mkvpropedit",
+      "category": "video",
+      "purpose": "MKVToolNix 102.0: zmienia w miejscu właściwości istniejącego pliku MKV bez przepisywania całości — tytuł, język i nazwę ścieżki, ścieżkę domyślną lub wymuszoną, tagi, rozdziały, załączniki (np. okładkę), statystyki ścieżek.",
+      "when_to_use": [
+        "zmień język ścieżki albo napisów w mkv",
+        "ustaw domyślną ścieżkę audio lub napisów",
+        "dodaj okładkę albo tytuł do pliku mkv"
+      ],
+      "invocation": "mkvpropedit film.mkv --edit info --set title='Film promocyjny' --edit track:a1 --set language=pol --set flag-default=1",
+      "probe": "mkvpropedit --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mkvpropedit",
+      "short_description": "Zmienia w miejscu właściwości gotowego pliku MKV, WebM lub MKA bez przepisywania całości i niezależnie od jego rozmiaru: tytuł, język i nazwę ścieżki, flagi domyślna, wymuszona, oryginalna i dla niesłyszących, rozdziały, tagi i tagi statystyk, dodawanie, podmianę i usuwanie załączników, np. okładki. Pierwszy wybór do poprawki metadanych dużego filmu. Dodanie lub usunięcie ścieżek wymaga mkvmerge, metadane MP4 zmienia ffmpeg -c copy albo MP4Box, podgląd daje mkvmerge -J.",
+      "detailed_description": "Do czego: mkvpropedit (MKVToolNix 102.0) edytuje nagłówki pliku Matroska na miejscu: --edit info (title), --edit track:N, track:a1, track:s1 z --set i --delete (language, name, flag-default, flag-forced, flag-original, flag-hearing-impaired, flag-commentary), --chapters, --tags, --add-track-statistics-tags, --add-attachment, --replace-attachment, --delete-attachment.\nKiedy używać: zły język lub flaga ścieżki w gotowym filmie; ustawienie domyślnej wersji językowej; tytuł i okładka; podmiana albo usunięcie rozdziałów; usunięcie tagów; przeliczenie tagów statystyk po zmianach.\nKiedy nie używać: dodanie lub usunięcie ścieżek, cięcie — mkvmerge; plik MP4 — ffmpeg -c copy -metadata albo MP4Box; wyciągnięcie załącznika — mkvextract.\nWywołanie (przykład): mkvpropedit film.mkv --edit info --set \"title=Film promocyjny\" --edit track:a1 --set language=pl --set flag-default=1 --edit track:s1 --set flag-default=0\nTest działania: `mkvpropedit film.mkv --edit info --set \"title=Film próbny\" --edit track:a1 --set language=en` — wynik weryfikacji 2026-10-10: działa; mkvmerge -J pokazał nowy tytuł, język en i flagę forced napisów; okładka dodana i podmieniona (cmp zgodny), rozdziały dodane i usunięte, tagi statystyk przeliczone (50 klatek); 4 przepisy skilla przechodzą.\nPułapki:\n- Zmienia plik w miejscu, bez kopii — przy jedynym egzemplarzu materiału zrób kopię.\n- track:2 to druga ścieżka w ogóle (od 1); typ ścieżki wskazuj selektorem track:a1, track:s1.\n- --attachment-mime-type i --attachment-name podaje się przed --add-attachment.\n- Działa tylko na plikach Matroska.\nPowiązane programy: mkvmerge, mkvinfo, mkvextract, mkvtoolnix-gui.\nPełna instrukcja: skill mkvpropedit — /danaco-nexus/danaco-programs/catalog/skills/mkvpropedit/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "mkvtoolnix-gui",
+      "id": "danaco-id-1150",
+      "path": "/danaco-nexus/danaco-programs/bin/mkvtoolnix-gui",
+      "category": "video",
+      "purpose": "MKVToolNix GUI 102.0 (AppImage, Qt; ta sama wersja co polecenia CLI): okienkowy mkvmerge, podgląd i edycja nagłówków oraz rozdziałów MKV; wymaga ekranu :99 i odczytu /etc/danaco/xvfb/xvfb.xauth. W skryptach i dla agenta — mkvmerge, mkvpropedit, mkvextract.",
+      "when_to_use": [
+        "ręczna edycja pliku mkv w oknie",
+        "edytor rozdziałów mkv w interfejsie graficznym"
+      ],
+      "invocation": "mkvtoolnix-gui film.mkv",
+      "probe": "QT_QPA_PLATFORM=offscreen mkvtoolnix-gui --version 2>/dev/null | grep -q '^mkvtoolnix-gui v'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "mkvtoolnix-gui",
+      "short_description": "Okienkowy MKVToolNix GUI 102.0 łączy w jednym oknie multipleksowanie ścieżek do MKV, narzędzie informacyjne, edytor nagłówków i edytor rozdziałów z kolejką zadań i zapisanymi ustawieniami. Przeznaczony dla właściciela pracującego ręcznie na ekranie :99; konto agent nie ma dostępu do ekranu. W skryptach i pracy agenta zawsze polecenia wiersza poleceń: mkvmerge do składania, mkvpropedit do nagłówków i rozdziałów, mkvextract do wyciągania, mkvinfo do budowy pliku.",
+      "detailed_description": "Do czego: mkvtoolnix-gui (MKVToolNix 102.0, Qt, rozpakowany AppImage) to graficzny interfejs do mkvmerge, mkvinfo i mkvpropedit: multipleksowanie z podglądem ścieżek, narzędzie informacyjne, edytor nagłówków, edytor rozdziałów, kolejka zadań, pliki ustawień .mtxcfg; tryby otwarcia --multiplex, --info, --edit-headers, --edit-chapters.\nKiedy używać: właściciel chce ręcznie złożyć MKV, przejrzeć budowę pliku albo poprawić rozdziały i nagłówki w oknie na ekranie :99; przygotowanie pliku do takiej pracy (otwarcie w odpowiednim trybie).\nKiedy nie używać: każda praca agenta i skrypty — mkvmerge (składanie), mkvpropedit (nagłówki, rozdziały), mkvextract (wyciąganie), mkvinfo i mkvmerge -J (budowa pliku).\nWywołanie (przykład): DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth mkvtoolnix-gui --edit-chapters film.mkv\nTest działania: `QT_QPA_PLATFORM=offscreen mkvtoolnix-gui --version` — wynik weryfikacji 2026-10-10: działa, mkvtoolnix-gui v102.0; offscreen z --edit-headers film.mkv program działał do limitu timeout (kod 124) i zapisał ustawienia w XDG_CONFIG_HOME; 3 przepisy skilla przechodzą, otwarcie okna na :99 opisane bez uruchomienia.\nPułapki:\n- Konto agent nie łączy się z :99 (Qt abort „could not connect to display”) — tylko polecenia CLI.\n- W skrypcie GUI czeka na człowieka i wisi — automatyzacja wyłącznie przez mkvmerge i mkvpropedit.\n- Ustawienia zapisuje w ~/.config — przy zamkniętym katalogu domowym ustaw XDG_CONFIG_HOME.\n- Przy starcie sprawdza nową wersję przez sieć; aktualizuje administrator.\nPowiązane programy: mkvmerge, mkvpropedit, mkvextract, mkvinfo.\nPełna instrukcja: skill mkvtoolnix-gui — /danaco-nexus/danaco-programs/catalog/skills/mkvtoolnix-gui/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "pencil2d",
+      "id": "danaco-id-1151",
+      "path": "/danaco-nexus/danaco-programs/bin/pencil2d",
+      "category": "video",
+      "purpose": "Eksport projektow animacji poklatkowej Pencil2D (.pclx) do PNG, GIF i MP4 bez okna (QT_QPA_PLATFORM=offscreen).",
+      "when_to_use": [
+        "projekt pclx od ilustratora do wideo",
+        "animacja poklatkowa do GIF",
+        "eksport klatek projektu Pencil2D"
+      ],
+      "invocation": "QT_QPA_PLATFORM=offscreen pencil2d projekt.pclx -o anim.mp4 --width 1280 --height 720",
+      "probe": "QT_QPA_PLATFORM=offscreen pencil2d --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-12",
+      "skill": "pencil2d",
+      "version": "0.7.0",
+      "short_description": "Eksportuje projekty animacji poklatkowej Pencil2D (.pclx) do MP4, GIF, APNG, AVI i serii PNG bez okna, a skill składa projekt z klatek PNG z płynnym ruchem kamery (najazd, obrót). Ręcznie rysowana animacja z kodu: klatki, projekt i film w 2 s. Wybierz do projektu od ilustratora i do klatek zamienianych w wideo; animację wektorową z interpolacją robi synfig, sklejenie PNG w film ffmpeg. Eksport webm działa przez nakładkę, a skill daje też wariant z alfą przez ffmpeg.",
+      "detailed_description": "Do czego: Pencil2D 0.7.0 wczytuje projekt .pclx (archiwum ZIP z main.xml i klatkami PNG), renderuje go przez warstwę kamery i zapisuje film, GIF albo serię klatek; QT_QPA_PLATFORM=offscreen, bez okna.\nKiedy używać: projekt .pclx od ilustratora do wideo lub GIF; klatki narysowane programem (Python, Inkscape, Blender) zamienione w animację z ruchem kamery; nakładka webm z alfą.\nKiedy nie używać: animacja wektorowa z interpolacją i sceny .sif — synfig; sklejenie gotowych klatek PNG w film bez projektu — ffmpeg; animacje Lottie — glaxnimate; ruch ze zdjęcia — depthflow.\nWejście i wyjście: projekt .pclx albo katalog klatek PNG (zbuduj-pclx.py); wynik mp4, gif, apng, avi lub seria png, jpg, webp, bmp, tiff.\nWywołanie (przykład): QT_QPA_PLATFORM=offscreen pencil2d projekt.pclx -o anim.mp4 --width 1280 --height 720\nTest działania: `pencil2d --help` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla; 16 klatek 480×270 do MP4 w 2 s; kamera interpoluje skalę, przesunięcie i obrót.\nPułapki:\n- Bez -o program otwiera interfejs i wisi; bez QT_QPA_PLATFORM=offscreen szuka ekranu X.\n- mov zapisuje serię PNG; webm działa przez nakładkę (wcześniej plik 0 bajtów), alfa przez scripts/eksport.sh.\n- Wymiary parzyste; nieparzyste dają uszkodzony MP4.\n- Domyślne PNG ma białe tło, alfa tylko z --transparency.\n- Kamera nie widzi poza obrazem: przy ruchu klatki większe od kadru (--widok).\nPowiązane programy: synfig, ffmpeg, glaxnimate, gifski, depthflow.\nPełna instrukcja: skill pencil2d — /danaco-nexus/danaco-programs/catalog/skills/pencil2d/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "pyav",
+      "id": "danaco-id-1152",
+      "path": "/danaco-nexus/danaco-programs/bin/pyav",
+      "category": "video",
+      "purpose": "PyAV 18.1 (biblioteka av z własnymi bibliotekami FFmpeg, libavcodec 62) i polecenie pyav do wersji, listy kodeków (--codecs) i urządzeń sprzętowych; sama biblioteka dekoduje klatki i próbki, koduje, robi remux i filtruje w skrypcie Pythona (python-animacja, python-mowa).",
+      "when_to_use": [
+        "czy PyAV obsługuje dany kodek (pyav --codecs)",
+        "klatki filmu w numpy i miniatury w skrypcie bez wywołania ffmpeg",
+        "dźwięk z pliku do 16 kHz mono dla modeli mowy",
+        "wideo z klatek numpy i remux bez kodowania"
+      ],
+      "invocation": "pyav --codecs | grep -i av1",
+      "probe": "pyav --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "pyav",
+      "when_not_to_use": "Konwersja, cięcie i filtry plików — ffmpeg; parametry pliku z wiersza poleceń — ffprobe; polecenie pyav nie przetwarza plików.",
+      "short_description": "Polecenie pyav diagnozuje bibliotekę PyAV 18.1: wypisuje wersję, 567 wierszy kodeków i wkompilowane urządzenia sprzętowe, których serwer bez GPU nie użyje. Pracę na plikach robi biblioteka av w skrypcie Pythona (python-animacja, python-mowa): klatki do numpy, seek, miniatury, dźwięk 16 kHz dla modeli mowy, kodowanie z tablic i remux. Ma własne biblioteki FFmpeg, więc nie odzwierciedla ffmpeg serwera; konwersje i filtry plików wykona polecenie ffmpeg.",
+      "detailed_description": "Do czego: PyAV 18.1.0 to dowiązania Pythona do bibliotek FFmpeg (libavcodec 62, libavfilter 11) dołączonych do pakietu. Polecenie pyav wypisuje wersję, kodeki (--codecs) i urządzenia sprzętowe (--hwdevices, --hwconfigs); biblioteka av w python-animacja i python-mowa czyta klatki i próbki, koduje, przepisuje strumienie (remux) i buduje grafy filtrów.\nKiedy używać: sprawdzenie kodeka w PyAV; klatki do numpy, miniatury przez seek; dźwięk z pliku do 16 kHz mono; wideo z tablic; remux bez kodowania; generowanie klatek w pętli Pythona.\nKiedy nie używać: konwersja, cięcie, filtry i napisy wypalane — ffmpeg; parametry pliku z wiersza poleceń — ffprobe; montaż sterowany kodem z MoviePy — python-wideo; sceny Manim — python-animacja.\nWejście i wyjście: pliki audio i wideo albo tablice numpy; klatki, próbki, MP4, MKV, WAV, PNG.\nWywołanie (przykład): `python-animacja $SKILL_DIR/scripts/info-pliku.py film.mp4` (diagnostyka: pyav --codecs | grep -i svtav1)\nTest działania: `pyav --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; wideo z dźwiękiem zapisane i odczytane, 3 miniatury przez seek, remux MP4 do MKV, WAV 16 kHz z 6 s dźwięku.\nPułapki:\n- Polecenie pyav nie otwiera plików; lista kodeków dotyczy bibliotek PyAV, nie ffmpeg (brak libaom-av1 i filtra drawtext).\n- Koder i resampler trzeba opróżnić, inaczej końcówka przepada; wymiary parzyste dla yuv420p.\n- Seek ląduje na klatce kluczowej przed czasem; remux z cięciem zaczyna się od klatki kluczowej.\n- Modele mowy wymagają 16 kHz mono; inna częstotliwość daje gorszy tekst bez błędu.\nPowiązane programy: python-animacja, python-mowa, python-wideo, ffmpeg, ffprobe.\nPełna instrukcja: skill pyav — /danaco-nexus/danaco-programs/catalog/skills/pyav/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "pycaps",
+      "id": "danaco-id-1153",
+      "path": "/danaco-nexus/danaco-programs/bin/pycaps",
+      "category": "video",
+      "purpose": "pycaps 0.2.1: animowane napisy CSS słowo po słowie wypalane na filmie z transkrypcji Whisper turbo albo z własnych czasów słów; 12 szablonów, własny szablon marki, układ i nadpisanie stylu.",
+      "when_to_use": [
+        "napisy do rolki lub reklamy z lektorem po polsku",
+        "napisy w stylu marki (własny szablon CSS)",
+        "warianty stylu napisów z jednej transkrypcji"
+      ],
+      "invocation": "pycaps render --input film.mp4 --output napisy.mp4 --template minimalist --lang pl",
+      "probe": "pycaps --help >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "pycaps",
+      "when_not_to_use": "Napisy statyczne SRT bez animacji — ffmpeg (filtr subtitles) albo srt; sama transkrypcja — whisperx; napisy jako część kompozycji ruchu — hyperframes.",
+      "version": "0.2.1",
+      "short_description": "Wypala na filmie animowane napisy CSS słowo po słowie z transkrypcji Whisper turbo albo z własnych czasów słów: rolki, reklamy, wideo z lektorem, własny szablon marki, układ na dole kadru. Szablon hype nie ma polskich znaków w kroju, a word-focus ma; zmiana rozmiaru czcionki wymaga ponownego układu z --transcript. Pierwszy render z Whisperem trwa ok. 80 s, kolejne z gotowymi słowami 8–10 s. Napisy statyczne SRT wypali ffmpeg, a transkrypcję wykona whisperx.",
+      "detailed_description": "Do czego: pycaps 0.2.1 transkrybuje mowę Whisperem turbo (albo przyjmuje gotowe czasy słów: whisper_json, SRT, VTT) i rysuje przeglądarką bezokienkową animowane napisy CSS słowo po słowie według szablonu; wynik ma rozdzielczość wejścia. Dwanaście szablonów, własny szablon przez pycaps template create.\nKiedy używać: napisy do rolek i reklam z lektorem po polsku; napisy w stylu marki; kilka wariantów stylu z jednej transkrypcji; poprawa treści napisów przed renderem.\nKiedy nie używać: napisy statyczne SRT bez animacji — ffmpeg (filtr subtitles), srt; sama transkrypcja i diaryzacja — whisperx; napisy w kompozycji ruchu HTML — hyperframes.\nWejście i wyjście: film MP4 plus opcjonalnie plik słów; wynik MP4 z napisami i plik <wynik>.json z transkrypcją.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/napisy.sh film.mp4 wynik.mp4 word-focus --transcript slowa.json --transcript-format whisper_json --layout-align bottom`\nTest działania: `pycaps template list` — wynik weryfikacji 2026-10-10: działa; klip 6,9 s z Whisperem w 79 s (ładowanie modelu), z gotowymi słowami w 7–10 s; ocena klatek 9:16 dla hype, word-focus, classic i minimalist.\nPułapki:\n- Szablon hype nie ma polskich znaków w kroju (ń, ł); word-focus ma, ale leży na środku — ustaw --layout-align bottom.\n- Po zmianie font-size lub kroju stary --subtitle-data daje napis poza kadrem; podaj --transcript.\n- Zawsze --lang pl; --whisper-prompt poprawia nazwy własne; modele inne niż turbo nie są pobrane.\n- --preview-time wstawia tekst zastępczy; preview-styles wymaga okna i zawodzi.\nPowiązane programy: whisperx, ffmpeg, hyperframes, srt, piper, auto-editor.\nPełna instrukcja: skill pycaps — /danaco-nexus/danaco-programs/catalog/skills/pycaps/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-animacja",
+      "id": "danaco-id-1154",
+      "path": "/danaco-nexus/danaco-programs/bin/python-animacja",
+      "category": "video",
+      "purpose": "Python 3.13 środowiska animacja (to samo co manim): manim 0.21 jako biblioteka, PyAV, numpy, Pillow, moderngl, pycairo, pydub, srt, skia-pathops — własne skrypty animacji, wariantów scen i obróbki klatek zamiast CLI manim.",
+      "when_to_use": [
+        "własny skrypt Pythona z biblioteką manim, warianty sceny z danych",
+        "wideo klatka po klatce z tablic numpy przez PyAV",
+        "render OpenGL bez ekranu do PNG, geometria ścieżek SVG",
+        "napisy .srt budowane z danych"
+      ],
+      "invocation": "python-animacja -c \"import av; c=av.open('film.mp4'); print(c.duration/1e6, c.streams.video[0].average_rate)\"",
+      "probe": "python-animacja -c 'import manim, av, pydub' >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-animacja",
+      "short_description": "Uruchamia Pythona 3.13 ze środowiska manim do własnych skryptów animacji: warianty sceny z danych w jednym procesie, GIF i kadr z przezroczystym tłem, wideo kodowane klatka po klatce z numpy przez PyAV, render OpenGL bez ekranu, geometria ścieżek SVG i napisy z danych. Wzory MathTex i Tex działają z domyślnym szablonem dzięki pakietom w texmf programu. Pojedynczą scenę z wiersza poleceń renderuje manim, a montaż wideo, RIFE i matting tła robi python-wideo.",
+      "detailed_description": "Do czego: python-animacja uruchamia interpreter Pythona 3.13 środowiska manim (33 pakiety): manim 0.21.0, PyAV 18.1.0, numpy, Pillow, moderngl 5.12.0, pycairo, pydub, srt, skia-pathops, svgelements. Służy do własnych skryptów, gdy potrzeba więcej kontroli niż manim render plik.py Klasa.\nKiedy używać: warianty tej samej sceny Manim z danych w jednym procesie; GIF i kadr z przezroczystym tłem; wideo z klatek numpy kodowane PyAV; render OpenGL bez ekranu do PNG; geometria ścieżek SVG; napisy .srt z danych.\nKiedy nie używać: pojedyncza scena z wiersza poleceń — manim; montaż, RIFE, RVM — python-wideo; konwersje plików — ffmpeg; szersze użycie PyAV — pyav; obróbka gotowych napisów — srt; wykresy — python-dane.\nWejście i wyjście: skrypt .py; wynik MP4, GIF, PNG, SRT w katalogu mediów ustawionym w skrypcie.\nWywołanie (przykład): `python-animacja $SKILL_DIR/scripts/warianty-sceny.py \"$TMPDIR/anim\" 12500 98000`\nTest działania: `python-animacja -c 'import manim, av, pydub'` — wynik weryfikacji 2026-10-10: działa; scena 480p w 2,9 s, warianty z GIF-em i kadrem przezroczystym, 50 klatek numpy przez PyAV, OpenGL llvmpipe 4.5.\nPułapki:\n- Wzory MathTex działają dzięki TEXMFHOME z nakładki; skrypt uruchomiony wprost z katalogu środowiska traci pakiety standalone i preview (szablon article w scripts/scena-tytul.py).\n- Manim zapisuje do ./media; ustaw media_dir w $TMPDIR. moderngl wymaga backend=\"egl\".\n- PyAV: parzyste wymiary dla yuv420p i opróżnienie kodera; import skia-pathops to pathops.\n- Brak pip, matplotlib, pandas, requests; wołaj przez python-animacja, nie dowiązanie do interpretera.\nPowiązane programy: manim, python-wideo, pyav, ffmpeg, srt, python-dane.\nPełna instrukcja: skill python-animacja — /danaco-nexus/danaco-programs/catalog/skills/python-animacja/SKILL.md",
+      "when_not_to_use": "Gotowa scena manim z wiersza poleceń — manim; montaż, RIFE i RVM — python-wideo; konwersje plików — ffmpeg; PyAV jako taki — pyav; obróbka gotowych napisów — srt.",
+      "standard": 2
+    },
+    {
+      "command": "python-awatar-ditto",
+      "id": "danaco-id-1155",
+      "path": "/danaco-nexus/danaco-programs/bin/python-awatar-ditto",
+      "category": "video",
+      "purpose": "Ditto (Ant Group; ONNX Runtime, CPU): zdjęcie albo film twarzy + nagranie głosu → mówiąca głowa. Tylko za zgodą osoby z wizerunku.",
+      "when_to_use": [
+        "mówiąca głowa ze zdjęcia z nagraniem lektora (za zgodą)",
+        "awatar prezentera z dźwięku"
+      ],
+      "invocation": "python-awatar-ditto /danaco-nexus/danaco-programs/video/awatary/ditto/program/inference.py --data_root /danaco-nexus/danaco-programs/models/wideo/ditto-onnx --cfg_pkl /danaco-nexus/danaco-programs/models/wideo/ditto-onnx/ditto_cfg/v0.4_hubert_cfg_onnx_cpu.pkl --audio_path lektor.wav --source_path portret.png --output_path \"$PWD/wynik.mp4\"",
+      "probe": "python-awatar-ditto -c \"import onnxruntime, librosa\" >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "short_description": "Robi mówiącą głowę ze zdjęcia albo filmu twarzy i nagrania głosu: ruch ust, mimika i drobne ruchy głowy wynikają z dźwięku, wynik to MP4 z dźwiękiem w rozdzielczości zdjęcia. Działa na CPU (ONNX Runtime), około 45 s na sekundę nagrania. Wynik ma długość nagrania. Wybierz go do awatara prezentera i ożywionego portretu za zgodą osoby z wizerunku; nowy lektor na gotowym filmie to python-awatar-musetalk, szybsza głowa w małej skali to python-awatar-sadtalker.",
+      "detailed_description": "Do czego: Ditto na ONNX Runtime (CPU, środowisko FasterLivePortrait): ze zdjęcia albo filmu twarzy i nagrania głosu tworzy mówiącą głowę — ruch ust, mimika i ruch głowy z dźwięku; wynik MP4 H.264 25 kl/s z dźwiękiem, w rozdzielczości zdjęcia.\nKiedy używać: awatar prezentera ze zdjęcia i lektora, ożywiony portret mówiący scenariusz, wideo szkoleniowe lub wizytówka — wyłącznie za zgodą osoby z wizerunku.\nKiedy nie używać: nowy lektor na istniejącym filmie — python-awatar-musetalk (szybki), python-awatar-latentsync (dokładny), python-awatar-wav2lip; ruch z nagrania wzorcowego bez dźwięku — python-awatar-liveportrait, python-awatar-fasterlp; szybka wersja robocza — python-awatar-sadtalker.\nWejście i wyjście: zdjęcie PNG/JPG lub film + nagranie (WAV mono 16–24 kHz najlepiej) → MP4 pod ścieżką bezwzględną.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/ditto.sh portret.png lektor.wav wynik.mp4` (skrypt z paczki; bezpośrednio: `python-awatar-ditto …/ditto/program/inference.py --data_root … --cfg_pkl … --audio_path … --source_path … --output_path \"$PWD/wynik.mp4\"`)\nTest działania: `python-awatar-ditto -c \"import onnxruntime, librosa\"` — wynik weryfikacji 2026-10-10: działa; przykład 0,6 s dźwięku → MP4 1432×1432 z dźwiękiem w 32 s, 1,5 s w 77 s.\nPułapki:\n- `--output_path` bez katalogu kończy się FileNotFoundError; podawaj ścieżkę bezwzględną. Obok wyniku zostaje `*.tmp.mp4` do usunięcia.\n- ONNX Runtime ignoruje OMP_NUM_THREADS i taskset i zajmuje wszystkie rdzenie (11 minut CPU w 32 s): jeden przebieg naraz, `nice -n 10`, próby na 1–2 s dźwięku.\n- Tylko za zgodą osoby z wizerunku; zapisz ją w notatce zlecenia.\n- Zdjęcie en face, usta zamknięte, równe światło; wynik ma rozmiar zdjęcia, więc zdjęcia ponad 1500 px zmniejsz.\nPowiązane programy: python-awatar-sadtalker, python-awatar-musetalk, python-awatar-latentsync, python-awatar-liveportrait, piper, ffmpeg.\nPełna instrukcja: skill python-awatar-ditto — /danaco-nexus/danaco-programs/catalog/skills/python-awatar-ditto/SKILL.md",
+      "skill": "python-awatar-ditto",
+      "standard": 2
+    },
+    {
+      "command": "python-awatar-facefusion",
+      "id": "danaco-id-1156",
+      "path": "/danaco-nexus/danaco-programs/bin/python-awatar-facefusion",
+      "category": "video",
+      "purpose": "FaceFusion 3.9.0 (ONNX Runtime 1.29, CPU): procesory twarzy przez facefusion.py headless-run — poprawa twarzy gfpgan_1.4, synchronizacja ust wav2lip_gan_96, usuwanie tła modnet, zamiana twarzy hyperswap_1a_256, diagnostyka face_debugger. Tylko za zgodą osoby z wizerunku.",
+      "when_to_use": [
+        "poprawa jakości twarzy na zdjęciu albo starym nagraniu",
+        "usta krótkiego ujęcia dopasowane do nowego nagrania (za zgodą)",
+        "portret bez tła do PNG z przezroczystością",
+        "sprawdzenie, czy program wykrywa twarz w materiale"
+      ],
+      "invocation": "cd /danaco-nexus/danaco-programs/video/awatary/facefusion/program && python-awatar-facefusion facefusion.py headless-run --jobs-path \"$PWD/zadania\" --temp-path \"$PWD/zadania\" -s /praca/glos.wav -t /praca/film.mp4 -o /praca/usta.mp4 --processors lip_syncer --execution-providers cpu --execution-thread-count 4",
+      "probe": "cd /danaco-nexus/danaco-programs/video/awatary/facefusion/program && python-awatar-facefusion facefusion.py --version >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/models/wideo/facefusion/wav2lip_gan_96.onnx",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-awatar-facefusion",
+      "when_not_to_use": "Bez potwierdzonej zgody osoby z wizerunku. Dubbing dłuższego nagrania — python-awatar-musetalk; najdokładniejsze usta — python-awatar-latentsync; ruch z nagrania na zdjęcie — python-awatar-fasterlp; obiekt wskazany punktem — sam3.",
+      "short_description": "Przetwarza twarze na zdjęciu i filmie modelami ONNX na CPU: poprawia twarz (GFPGAN 1.4), dopasowuje usta do nowego nagrania (Wav2Lip GAN), wycina portret z tła do PNG z przezroczystością, zamienia twarz (hyperswap) i rysuje wykrytą twarz do kontroli. Pierwszy wybór do szybkiej poprawy twarzy i krótkich ujęć wideo, wyłącznie za zgodą osoby z wizerunku. Dłuższy dubbing lepiej zrobi python-awatar-musetalk, najdokładniejsze usta python-awatar-latentsync.",
+      "detailed_description": "Do czego: FaceFusion 3.9.0 na ONNX Runtime 1.29 (CPU), sterowany skryptem facefusion.py headless-run; procesory działają kolejno na tych samych klatkach. Na dysku modele: gfpgan_1.4 (face_enhancer), wav2lip_gan_96 (lip_syncer), modnet (background_remover), hyperswap_1a_256 (face_swapper) oraz detektory twarzy; trzy pierwsze dociągnięto 10.10.2026 z wydań facefusion-assets.\nKiedy używać: poprawa twarzy na zdjęciu lub starym nagraniu; usta krótkiego ujęcia pod nowe nagranie; portret bez tła do PNG RGBA; zamiana twarzy w materiale reklamowym; kontrola wykrycia twarzy przed dłuższym przebiegiem. Procesory zmieniające tożsamość lub wypowiedź tylko za pisemną zgodą osoby z wizerunku, wynik oznaczony jako zmodyfikowany przez AI.\nKiedy nie używać: brak zgody osoby; dubbing dłuższego nagrania — python-awatar-musetalk; najdokładniejsze usta w zbliżeniu — python-awatar-latentsync; mówiąca głowa z samego zdjęcia — python-awatar-ditto; ruch z nagrania wzorcowego — python-awatar-fasterlp; obiekt wskazany punktem — sam3; hurtowa poprawa zdjęć — danaco-faces.\nWejście i wyjście: -s twarz albo nagranie WAV (lip_syncer), -t obraz lub film, -o wynik z tym samym rozszerzeniem co cel.\nWywołanie (przykład): cd /danaco-nexus/danaco-programs/video/awatary/facefusion/program && python-awatar-facefusion facefusion.py headless-run --jobs-path \"$PWD/zadania\" --temp-path \"$PWD/zadania\" -s /praca/glos.wav -t /praca/film.mp4 -o /praca/usta.mp4 --processors lip_syncer --execution-providers cpu --execution-thread-count 4\nTest działania: `python-awatar-facefusion facefusion.py headless-run … --processors face_enhancer|lip_syncer|background_remover|face_swapper` — wynik weryfikacji 2026-10-10: działa; przy obciążeniu 230–260 portret 288×384: face_enhancer 25 s, background_remover 12 s (PNG RGBA), face_swapper 40 s, lip_syncer 10 klatek w 84 s (5,1 GB RAM); model spoza dysku kończy się w 3,2 s kodem 1.\nPułapki:\n- Uruchamiaj z katalogu programu i zawsze z --jobs-path oraz --temp-path poza nim, inaczej PermissionError w .jobs/.\n- Wynik musi mieć rozszerzenie celu; przezroczyste tło tylko przy celu PNG.\n- Domyślny inswapper_128 nie jest na dysku — podawaj --face-swapper-model hyperswap_1a_256; inny brakujący model daje „validating hash … failed” (poprawka download.py z 10.10.2026, wcześniej proces wisiał).\n- lip_syncer liczy usta w 96 px — w zbliżeniach usta są miękkie.\nPowiązane programy: python-awatar-musetalk, python-awatar-latentsync, python-awatar-ditto, python-awatar-fasterlp, danaco-faces, rembg, sam3, ffmpeg.\nPełna instrukcja: skill python-awatar-facefusion — /danaco-nexus/danaco-programs/catalog/skills/python-awatar-facefusion/SKILL.md",
+      "version": "3.9.0",
+      "standard": 2
+    },
+    {
+      "command": "python-awatar-fasterlp",
+      "id": "danaco-id-1157",
+      "path": "/danaco-nexus/danaco-programs/bin/python-awatar-fasterlp",
+      "category": "video",
+      "purpose": "Python 3.10 środowiska FasterLivePortrait (ONNX, CPU): przenosi mimikę i ruch głowy z nagrania wzorcowego na zdjęcie – ożywienie portretu, awatar; JoyVASA (ruch z dźwięku) tylko przez api.py. Środowisko ma colorama; run.py wymusza jeszcze CUDA i wymaga obejść ze skilla.",
+      "when_to_use": [
+        "ożyw zdjęcie mimiką z nagrania",
+        "awatar ze zdjęcia poruszający się jak aktor",
+        "mówiąca głowa ze zdjęcia sterowana nagraniem wzorcowym",
+        "synchronizacja ust z samego dźwięku — JoyVASA (tylko api.py, nietestowane)"
+      ],
+      "invocation": "F=/danaco-nexus/danaco-programs/video/awatary/fasterliveportrait/program; ln -sfn $F/checkpoints $F/configs . && python-awatar-fasterlp $F/run.py --src_image portret.jpg --dri_video mimika.mp4 --cfg configs/onnx_infer.yaml --paste_back",
+      "probe": "python-awatar-fasterlp -c 'import colorama, onnxruntime' >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-awatar-fasterlp",
+      "when_not_to_use": "Synchronizacja ust z nowym dźwiękiem (dubbing) — python-awatar-musetalk albo python-awatar-latentsync.",
+      "short_description": "Przenosi mimikę i ruch głowy z nagrania wzorcowego na zdjęcie (FasterLivePortrait, ONNX Runtime, CPU): ożywiony portret, postać poruszająca się jak aktor, seria zdjęć z jednym szablonem ruchu .pkl. Run.py wymaga obejść CPU (CUDA, sounddevice), które załatwia skrypt fasterlp.sh z paczki. Ok. 2 s na klatkę wzorca (jeden przebieg naraz), za zgodą osoby z wizerunku. Usta pod nowy głos to python-awatar-musetalk lub -latentsync, wersja PyTorch to python-awatar-liveportrait.",
+      "detailed_description": "Do czego: Python 3.10 środowiska FasterLivePortrait (ONNX Runtime 1.23.2, CPU): mimika i ruch głowy z nagrania wzorcowego przenoszone na zdjęcie; wynik w pełnym kadrze (`-org.mp4`), widok porównawczy (`-crop.mp4`) i szablon ruchu `.pkl`.\nKiedy używać: ożywienie portretu ruchem aktora, seria zdjęć z jednym szablonem ruchu — wyłącznie za zgodą osoby z wizerunku.\nKiedy nie używać: usta pod nowy głos — python-awatar-musetalk, python-awatar-latentsync; ten sam efekt na PyTorch — python-awatar-liveportrait; głos steruje twarzą — python-awatar-ditto, python-awatar-sadtalker.\nWejście i wyjście: zdjęcie + nagranie wzorcowe (MP4 lub .pkl) → pliki w katalogu wyników.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/fasterlp.sh portret.jpg wzorzec.mp4 wyniki`\nTest działania: `python-awatar-fasterlp -c 'import colorama, onnxruntime'` — wynik weryfikacji 2026-10-10: działa; zdjęcie + 1 s wzorca → wyniki w 67 s (2,5 s na klatkę), 0,6 s w 24 s.\nPułapki:\n- `run.py` bezpośrednio kończy się błędem CUDA lub PortAudio; zawsze przez `uruchom-cpu.py` (skrypt `fasterlp.sh`).\n- W katalogu roboczym potrzebne dowiązania `checkpoints`, `configs`, `assets`; brak `assets` daje mylący komunikat „no face in …! exit!”.\n- Tylko `configs/onnx_infer.yaml`; `onnx_mp_infer.yaml` pada na MediaPipe, `trt_*.yaml` wymagają GPU.\n- ONNX Runtime zajmuje wszystkie rdzenie niezależnie od OMP_NUM_THREADS: jeden przebieg naraz.\nPowiązane programy: python-awatar-liveportrait, python-awatar-musetalk, python-awatar-latentsync, python-awatar-ditto, ffmpeg.\nPełna instrukcja: skill python-awatar-fasterlp — /danaco-nexus/danaco-programs/catalog/skills/python-awatar-fasterlp/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-awatar-latentsync",
+      "id": "danaco-id-1158",
+      "path": "/danaco-nexus/danaco-programs/bin/python-awatar-latentsync",
+      "category": "video",
+      "purpose": "Python 3.10 środowiska LatentSync 1.6: najdokładniejsza na serwerze synchronizacja ust z nowym nagraniem głosu (dyfuzja na CPU) — ok. 6–7 min na 1 s filmu przy 5 krokach (dodaj --enable_deepcache), więc tylko krótkie ujęcia. Uruchamiaj w pustym katalogu roboczym.",
+      "when_to_use": [
+        "synchronizacja ust z lektorem — najwyższa jakość",
+        "dubbing krótkiego ujęcia z twarzą",
+        "mówiąca głowa: poprawka ust pod nowy dźwięk",
+        "awatar z dokładnym ruchem ust (krótki klip)"
+      ],
+      "invocation": "cp -rs /danaco-nexus/danaco-programs/video/awatary/latentsync/program/. . && python-awatar-latentsync -m scripts.inference --unet_config_path configs/unet/stage2_512.yaml --inference_ckpt_path checkpoints/latentsync_unet.pt --inference_steps 5 --video_path f.mp4 --audio_path g.wav --video_out_path w.mp4",
+      "probe": "python-awatar-latentsync -c 'import torch, diffusers' >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/video/awatary/latentsync/program/checkpoints/latentsync_unet.pt",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-awatar-latentsync",
+      "when_not_to_use": "Ujęcia dłuższe niż kilka sekund — python-awatar-musetalk. Nie uruchamiaj z katalogu programu (tylko do odczytu, PermissionError na temp/); cp -rs tworzy w bieżącym katalogu dowiązania do programu.",
+      "short_description": "Synchronizuje ruch ust na filmie z nowym nagraniem głosu metodą dyfuzji (LatentSync 1.6, CPU): usta ostrzejsze niż w MuseTalku, ale ok. 4 minuty na sekundę filmu przy 5 krokach i szczyt 22 GB RAM. Wynik ma rozdzielczość wejścia. Wybierz go do krótkich ujęć (1–5 s), w których liczy się zbliżenie: dubbing, nowy lektor, poprawka zgrania, za zgodą osoby z wizerunku. Dłuższy materiał i wsad to python-awatar-musetalk, mówiąca głowa ze zdjęcia to python-awatar-ditto.",
+      "detailed_description": "Do czego: LatentSync 1.6 (Python 3.10, torch 2.5.1 CPU, diffusers 0.32.2): model dyfuzyjny przerysowuje okolice ust na filmie tak, by ruch odpowiadał nowemu nagraniu głosu; wynik MP4 w rozdzielczości wejścia.\nKiedy używać: dubbing krótkiego ujęcia z twarzą na zbliżeniu, nowy lektor pod gotowe nagranie, poprawka źle zgranego dźwięku, najwyższa jakość ust na serwerze.\nKiedy nie używać: ujęcia dłuższe niż kilka sekund i wsad wielu zadań — python-awatar-musetalk; usta ze zdjęcia — python-awatar-ditto, python-awatar-sadtalker; szybka synchronizacja bez zbliżenia — python-awatar-wav2lip.\nWejście i wyjście: film z ciągłą twarzą (bez cięć) i WAV mono 16 kHz o tej samej długości → MP4 z dźwiękiem.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/latentsync.sh film.mp4 glos.wav wynik.mp4` (KROKI=5, LIMIT_S=3600)\nTest działania: `python-awatar-latentsync -c 'import torch, diffusers'` — wynik weryfikacji 2026-10-10: działa; 0,8 s filmu 1080×1920 przy 2 krokach z deepcache → 236 s, wynik 0,88 s z dźwiękiem; wcześniej 2 s przy 5 krokach → 565 s.\nPułapki:\n- Czas ≈ klatki × kroki × 3 s; 1 s filmu to 3–9 minut. Przycinaj film do długości nagrania i licz budżet przed startem.\n- Katalog programu jest tylko do odczytu: `PermissionError` przy zapisie temp; pracuj w katalogu z dowiązaniami (`cp -rs`), co robi skrypt paczki.\n- Szczyt 22 GB RAM i wszystkie rdzenie: jeden przebieg naraz, `nice -n 10`, `timeout` w dziesiątkach minut.\n- Film musi mieć widoczną twarz w każdej klatce; `--guidance_scale` powyżej 1,0 podwaja czas.\n- Zgoda osoby z wizerunku obowiązuje także na zmianę treści jej wypowiedzi.\nPowiązane programy: python-awatar-musetalk, python-awatar-wav2lip, python-awatar-ditto, piper, ffmpeg, ffprobe.\nPełna instrukcja: skill python-awatar-latentsync — /danaco-nexus/danaco-programs/catalog/skills/python-awatar-latentsync/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-awatar-liveportrait",
+      "id": "danaco-id-1159",
+      "path": "/danaco-nexus/danaco-programs/bin/python-awatar-liveportrait",
+      "category": "video",
+      "purpose": "LivePortrait (PyTorch, CPU): przenosi mimikę i ruch głowy z nagrania wzorcowego na zdjęcie — ożywienie portretu, awatar. Środowisko FasterLivePortrait. Tylko za zgodą osoby z wizerunku.",
+      "when_to_use": [
+        "ożywienie portretu ruchem z nagrania wzorcowego",
+        "awatar z mimiką przeniesioną z filmu"
+      ],
+      "invocation": "python-awatar-liveportrait /danaco-nexus/danaco-programs/video/awatary/liveportrait/program/inference.py -s portret.jpg -d wzorzec.mp4 -o wyniki --flag-force-cpu --no-flag-use-half-precision",
+      "probe": "python-awatar-liveportrait -c \"import onnxruntime, torch\" >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-awatar-liveportrait",
+      "short_description": "Przenosi mimikę, mruganie i ruch głowy z krótkiego nagrania wzorcowego na zdjęcie portretu albo film z twarzą (LivePortrait, PyTorch, CPU): ożywiony portret, postać marki poruszająca się jak aktor, ta sama animacja na serii zdjęć przez szablon .pkl. Wynik bez lektora, ok. 2 s na klatkę wzorca. Wynik zapisuje się w katalogu wskazanym opcją -o. Wybierz go za zgodą osoby z wizerunku; mówiąca głowa sterowana głosem to python-awatar-ditto, szybsza wersja ONNX to python-awatar-fasterlp.",
+      "detailed_description": "Do czego: LivePortrait na PyTorch (CPU, środowisko FasterLivePortrait): mimika, mruganie i ruch głowy z nagrania wzorcowego przenoszone na zdjęcie albo film z twarzą; wynik ma długość wzorca, a obok powstaje widok porównawczy `_concat.mp4`.\nKiedy używać: ożywienie portretu, postać marki poruszająca się jak aktor, seria zdjęć z jednym szablonem ruchu `.pkl` — wyłącznie za zgodą osoby z wizerunku.\nKiedy nie używać: głos steruje twarzą — python-awatar-ditto, python-awatar-sadtalker; ten sam efekt szybciej na ONNX — python-awatar-fasterlp; usta pod nowy lektor — python-awatar-musetalk, python-awatar-latentsync.\nWejście i wyjście: zdjęcie lub film + nagranie wzorcowe (MP4 albo szablon .pkl) → MP4 `<zdjęcie>--<wzorzec>.mp4` i `_concat.mp4`.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/liveportrait.sh portret.jpg wzorzec.mp4 wyniki`\nTest działania: `python-awatar-liveportrait -c \"import onnxruntime, torch\"` — wynik weryfikacji 2026-10-10: działa; zdjęcie 1432×1432 + 0,6 s wzorca → MP4 1280×1280 w 34 s, 7,3 s wzorca w 7 min 15 s.\nPułapki:\n- Bez `--flag-force-cpu --no-flag-use-half-precision` program zakłada GPU; skrypt paczki podaje oba przełączniki.\n- Szablon `<wzorzec>.pkl` powstaje obok nagrania wzorcowego; wzorzec trzymaj we własnym zapisywalnym katalogu.\n- ONNX Runtime zajmuje wszystkie rdzenie niezależnie od OMP_NUM_THREADS: jeden przebieg naraz, wzorzec do 5 s.\n- Wynik nie ma głosu lektora; usta pod własny głos dopasuj programem python-awatar-musetalk.\nPowiązane programy: python-awatar-fasterlp, python-awatar-ditto, python-awatar-sadtalker, python-awatar-musetalk, ffmpeg.\nPełna instrukcja: skill python-awatar-liveportrait — /danaco-nexus/danaco-programs/catalog/skills/python-awatar-liveportrait/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-awatar-musetalk",
+      "id": "danaco-id-1160",
+      "path": "/danaco-nexus/danaco-programs/bin/python-awatar-musetalk",
+      "category": "video",
+      "purpose": "Python 3.10 środowiska MuseTalk 1.5 (CPU): synchronizacja ust z nagraniem lektora na filmie albo zdjęciu twarzy — dubbing prezentera, mówiąca głowa ze zdjęcia; ok. 2 min na 2 s nagrania. Zadanie w YAML (video_path, audio_path, ścieżki bezwzględne), start z katalogu programu.",
+      "when_to_use": [
+        "synchronizacja ust z lektorem (dubbing)",
+        "mówiąca głowa ze zdjęcia czytająca tekst lektora",
+        "awatar prezentera mówiący nowym nagraniem",
+        "dubbing nagrania prezentera na inny język"
+      ],
+      "invocation": "cd /danaco-nexus/danaco-programs/video/awatary/musetalk/program && python-awatar-musetalk -m scripts.inference --inference_config /praca/zadanie.yaml --result_dir /praca/wyniki --unet_config models/musetalkV15/musetalk.json --version v15",
+      "probe": "python-awatar-musetalk -c 'from mmpose.apis import init_model' >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-awatar-musetalk",
+      "when_not_to_use": "Najwyższa jakość ust w krótkim ujęciu — python-awatar-latentsync. --result_dir musi być poza katalogiem programu (tylko do odczytu); plik .pkl z kadrami trafia katalog wyżej.",
+      "short_description": "Synchronizuje usta na filmie albo zdjęciu twarzy z nowym nagraniem lektora (MuseTalk 1.5, CPU): dubbing prezentera, poprawka tekstu bez ponownego nagrania, mówiąca głowa ze zdjęcia, wsad wielu zadań w jednym przebiegu. Film 2 s ok. 100 s, zdjęcie z 3 s mowy ok. 70 s; błąd zadania nie zmienia kodu wyjścia, więc skrypty paczki sprawdzają plik wyniku. Za zgodą osoby z wizerunku; najostrzejsze usta to python-awatar-latentsync, najszybsze to python-awatar-wav2lip.",
+      "detailed_description": "Do czego: MuseTalk 1.5 (Python 3.10, torch 2.2 CPU): usta filmu lub zdjęcia przerysowane pod nowe nagranie; zadania w pliku YAML ze ścieżkami bezwzględnymi, uruchamianie z katalogu programu.\nKiedy używać: dubbing prezentera, poprawka tekstu bez ponownego nagrania, mówiące zdjęcie z lektorem, seria ujęć jednym przebiegiem — wyłącznie za zgodą osoby z wizerunku.\nKiedy nie używać: najostrzejsze usta w krótkim ujęciu — python-awatar-latentsync; najszybsza wersja robocza — python-awatar-wav2lip; głowa mówiąca z ruchem z głosu — python-awatar-ditto.\nWejście i wyjście: film, zdjęcie lub katalog klatek + nagranie → MP4 `wyniki/v15/<nazwa>.mp4` w rozdzielczości wejścia.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/musetalk.sh film.mp4 lektor.wav wynik.mp4` (wiele zadań: `wsad.sh lista.tsv katalog`)\nTest działania: `python-awatar-musetalk -c \"import torch, mmpose\"` — wynik weryfikacji 2026-10-10: działa; zdjęcie + 0,6 s nagrania → MP4 w 35 s, dwa zadania w jednym przebiegu 63 s.\nPułapki:\n- Błąd zadania (zła ścieżka) kończy program kodem 0; sprawdzaj plik wyniku i `Error occurred` w dzienniku — robią to skrypty paczki.\n- `result_name` jednego zadania przechodzi na następne i nadpisuje wynik; podawaj nazwę w każdym zadaniu.\n- `--result_dir` poza katalogiem programu (tylko do odczytu); plik `<film>.pkl` trafia katalog wyżej.\n- W v15 `bbox_shift` jest ignorowany; ścieżki ze spacją rozbijają polecenia ffmpeg w programie.\nPowiązane programy: python-awatar-latentsync, python-awatar-wav2lip, python-awatar-ditto, piper, whisperx, ffmpeg.\nPełna instrukcja: skill python-awatar-musetalk — /danaco-nexus/danaco-programs/catalog/skills/python-awatar-musetalk/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-awatar-sadtalker",
+      "id": "danaco-id-1161",
+      "path": "/danaco-nexus/danaco-programs/bin/python-awatar-sadtalker",
+      "category": "video",
+      "purpose": "SadTalker (Tencent; PyTorch, CPU): zdjęcie twarzy + nagranie głosu → mówiąca głowa z ruchem głowy i mimiką. Środowisko MuseTalk. Tylko za zgodą osoby z wizerunku.",
+      "when_to_use": [
+        "mówiąca głowa ze zdjęcia z naturalnym ruchem głowy",
+        "awatar lektora ze zdjęcia i nagrania"
+      ],
+      "invocation": "W=$(pwd); for d in checkpoints src gfpgan; do ln -sfn /danaco-nexus/danaco-programs/video/awatary/sadtalker/program/$d $d; done; python-awatar-sadtalker /danaco-nexus/danaco-programs/video/awatary/sadtalker/program/inference.py --cpu --driven_audio \"$W/lektor.wav\" --source_image \"$W/portret.png\" --result_dir \"$W/wyniki\" --size 256 --preprocess crop",
+      "probe": "python-awatar-sadtalker -c \"import torch, cv2\" >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "short_description": "Robi ze zdjęcia twarzy i nagrania głosu mówiącą głowę z naturalnym ruchem głowy, mruganiem i mimiką (SadTalker, PyTorch, CPU), w 256 lub 512 px, ok. minuty na sekundę nagrania. Wybierz go do szybkiego awatara roboczego, prototypu i miniatur, za zgodą osoby z wizerunku; styl ruchu regulujesz opcjami pose_style i expression_scale. Najlepsza jakość to python-awatar-ditto, usta na filmie to python-awatar-musetalk, ruch z nagrania to python-awatar-liveportrait.",
+      "detailed_description": "Do czego: SadTalker na PyTorch (CPU, środowisko MuseTalk): zdjęcie twarzy i nagranie głosu → mówiąca głowa z ruchem głowy i mimiką, MP4 256×256 lub 512 z dźwiękiem.\nKiedy używać: szybki awatar prezentera, wersja robocza do akceptacji, miniatury i małe kadry — wyłącznie za zgodą osoby z wizerunku.\nKiedy nie używać: najlepsza jakość mówiącej głowy — python-awatar-ditto; usta na istniejącym filmie — python-awatar-musetalk, python-awatar-wav2lip, python-awatar-latentsync; ruch z nagrania wzorcowego — python-awatar-liveportrait.\nWejście i wyjście: zdjęcie en face + nagranie WAV → MP4 pod wskazaną nazwą.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/sadtalker.sh portret.png lektor.wav wynik.mp4 --pose_style 3` (ROZMIAR=256, LIMIT_S=1800)\nTest działania: `python-awatar-sadtalker -c \"import torch, cv2\"` — wynik weryfikacji 2026-10-10: działa; 0,6 s nagrania w 256 px → MP4 z dźwiękiem w 36 s.\nPułapki:\n- Program czyta wagi ścieżkami względnymi i pisze do bieżącego katalogu; skrypt paczki pracuje w katalogu roboczym z dowiązaniami `checkpoints`, `src`, `gfpgan`.\n- `--size 256` jest wielokrotnie szybszy niż 512; `--enhancer gfpgan` mocno wydłuża pracę.\n- Zdjęcie z otwartymi ustami lub w profilu daje zniekształcenia; en face, usta zamknięte.\n- Ostrzeżenia o przestarzałych funkcjach i `macro_block_size` są nieszkodliwe; liczy się plik wyniku.\nPowiązane programy: python-awatar-ditto, python-awatar-musetalk, python-awatar-liveportrait, python-awatar-wav2lip, piper.\nPełna instrukcja: skill python-awatar-sadtalker — /danaco-nexus/danaco-programs/catalog/skills/python-awatar-sadtalker/SKILL.md",
+      "skill": "python-awatar-sadtalker",
+      "standard": 2
+    },
+    {
+      "command": "python-awatar-wav2lip",
+      "id": "danaco-id-1162",
+      "path": "/danaco-nexus/danaco-programs/bin/python-awatar-wav2lip",
+      "category": "video",
+      "purpose": "Wav2Lip (CPU): synchronizacja ust filmu albo zdjęcia twarzy z nagraniem głosu. Środowisko MuseTalk. Tylko za zgodą osoby z wizerunku.",
+      "when_to_use": [
+        "dopasowanie ust prezentera do nowego lektora",
+        "mówiąca głowa ze zdjęcia przez synchronizację ust"
+      ],
+      "invocation": "mkdir -p temp && python-awatar-wav2lip /danaco-nexus/danaco-programs/video/awatary/wav2lip/program/inference.py --checkpoint_path /danaco-nexus/danaco-programs/models/wideo/wav2lip/wav2lip_gan.pth --face film.mp4 --audio lektor.wav --outfile wynik.mp4 --nosmooth",
+      "probe": "python-awatar-wav2lip -c \"import torch, librosa\" >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "short_description": "Synchronizuje usta na filmie albo zdjęciu twarzy z nagraniem głosu (Wav2Lip, PyTorch, CPU) najszybciej z programów awatarów: zdjęcie i 0,6 s nagrania w ok. 6 s. Usta są miększe niż w MuseTalku, więc wybierz go do dubbingu roboczego, sprawdzenia zgrania tekstu z ujęciem i mówiącego zdjęcia bez ruchu głowy, za zgodą osoby z wizerunku. Wynik ma rozdzielczość wejścia. Ostrzejsze usta to python-awatar-musetalk lub -latentsync, ruch głowy z głosu to python-awatar-ditto.",
+      "detailed_description": "Do czego: Wav2Lip (środowisko MuseTalk, torch 2.2 CPU, librosa 0.9.2): usta filmu lub zdjęcia dopasowane do nagrania głosu; wagi `wav2lip_gan.pth` (ostrzejsze) i `wav2lip.pth` (stabilniejsze).\nKiedy używać: dubbing roboczy, sprawdzenie zgrania tekstu z ujęciem, mówiące zdjęcie bez ruchu głowy — wyłącznie za zgodą osoby z wizerunku.\nKiedy nie używać: ostrzejsze usta, wsad wielu zadań — python-awatar-musetalk; najwyższa jakość krótkiego ujęcia — python-awatar-latentsync; ruch głowy z głosu — python-awatar-ditto, python-awatar-sadtalker.\nWejście i wyjście: film lub zdjęcie z wyraźną twarzą + nagranie WAV → MP4 z dźwiękiem w rozdzielczości wejścia.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/wav2lip.sh film.mp4 lektor.wav wynik.mp4`\nTest działania: `python-awatar-wav2lip -c \"import torch, librosa\"` — wynik weryfikacji 2026-10-10: działa; zdjęcie 1432×1432 + 0,6 s nagrania → MP4 z dźwiękiem w 6 s.\nPułapki:\n- Program pisze pliki pośrednie do `./temp`; skrypt paczki tworzy katalog roboczy z `temp` i sprząta.\n- `Face not detected` oznacza klatkę bez wyraźnej twarzy: przytnij film, dodaj `--pads` albo `--box`.\n- Wynik jest miękki (rozdzielczość robocza 96 px); zbliżenia wymagają programu ostrzejszego.\n- Biblioteka librosa 0.9.2 pochodzi z katalogu bibliotek programu; nie instaluj innej wersji.\nPowiązane programy: python-awatar-musetalk, python-awatar-latentsync, python-awatar-ditto, python-awatar-sadtalker, piper.\nPełna instrukcja: skill python-awatar-wav2lip — /danaco-nexus/danaco-programs/catalog/skills/python-awatar-wav2lip/SKILL.md",
+      "skill": "python-awatar-wav2lip",
+      "standard": 2
+    },
+    {
+      "command": "python-lottie",
+      "id": "danaco-id-1163",
+      "path": "/danaco-nexus/danaco-programs/bin/python-lottie",
+      "category": "video",
+      "purpose": "Python 3.12 z biblioteką lottie 0.7.2: animacje Lottie budowane i przerabiane kodem (kształty, grupy z SVG, klatki kluczowe, Trim Path, render cairo) oraz skrypty paczki do animacji logo, wideo H.264 i z alfą, naklejek TGS i testu pętli.",
+      "when_to_use": [
+        "animowane logo z SVG na stronę albo do wideo",
+        "animacja Lottie generowana kodem, seria ikon z szablonu",
+        "Lottie do MP4 H.264, WebM z alfą albo ProRes 4444",
+        "naklejka Telegram z logo"
+      ],
+      "invocation": "python-lottie animuj-logo.py logo-krzywe.svg logo.json --styl wejscie --grupy sygnet,logotyp",
+      "probe": "python-lottie -c 'import lottie; print(lottie.__version__)' | grep -q '0.7.2'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-lottie",
+      "version": "0.7.2",
+      "short_description": "Uruchamia Pythona z biblioteką lottie do tworzenia i przerabiania animacji Lottie kodem: kształty, grupy z SVG, klatki kluczowe z wyhamowaniem, Trim Path i render klatek. Paczka daje gotowe animacje logo z SVG (wejście, rysowanie, puls, kołysanie), eksport do MP4 H.264, WebM z alfą i ProRes, naklejki Telegram i test pętli. Prostą konwersję formatów i audyt wagi pliku robi lottie-convert, ręczną edycję krzywych ruchu glaxnimate, a odbiór w odtwarzaczu webowym anim-klatki.",
+      "detailed_description": "Do czego: interpreter /danaco-nexus/danaco-programs/video/python-lottie/srodowisko/bin/python (Python 3.12.14, lottie 0.7.2, Pillow, cairosvg). Moduły: lottie.objects (Animation, ShapeLayer, Group, Ellipse, Fill, Trim), lottie.objects.easing, lottie.parsers.svg.importer, lottie.importers.core, lottie.exporters.core i cairo. Skrypty: animuj-logo.py, petla.py, lottie-do-wideo.py, naklejka-tgs.py.\nKiedy używać: animowane logo w nagłówku strony albo logo reveal do filmu; loader z sygnetem w pętli; seria animacji ikon z jednego szablonu; animacja Lottie jako wideo dla social i montażu; naklejka Telegram 512×512.\nKiedy nie używać: konwersja gotowego pliku do GIF, PNG, dotLottie i audyt wagi — lottie-convert; ręczna edycja krzywych i animowany SVG — glaxnimate; animacja HTML lub React do wideo — hyperframes albo remotion; wiele animacji w jednym .lottie — lottie-pakuj.\nWywołanie (przykład): python-lottie animuj-logo.py logo-krzywe.svg logo.json --styl wejscie --grupy sygnet,logotyp\nTest działania: `python-lottie -c 'import lottie; print(lottie.__version__)' | grep -q '0.7.2'` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (animacja kodem, logo 96 klatek z grupami sygnet i logotyp, pętla puls 0,00%, MP4 h264 yuv420p 96 klatek i ProRes, naklejka TGS 512×512).\nPułapki:\n- Animowany SVG przez export_svg wymaga modułu glaxnimate, którego nie ma — użyj programu glaxnimate.\n- bounding_box() grupy jest w układzie rodzica, anchor w lokalnym — inaczej element przesuwa się po dodaniu skali.\n- Trim Path działa tylko na ścieżki w tej samej grupie; okrągłe zakończenia rysują kropki przy długości 0.\n- Barwy w zakresie 0–1; op jest wyłączne, klatki to range(ip, op).\nPowiązane programy: lottie-convert, glaxnimate, anim-klatki, lottie-pakuj, inkscape, ffmpeg.\nPełna instrukcja: skill python-lottie — /danaco-nexus/danaco-programs/catalog/skills/python-lottie/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "python-wideo",
+      "id": "danaco-id-1164",
+      "path": "/danaco-nexus/danaco-programs/bin/python-wideo",
+      "category": "video",
+      "purpose": "Python 3.12 środowiska wideo: MoviePy 2.1, PySceneDetect, OpenTimelineIO, VapourSynth, stable-ts i ffsubsync; tym interpreterem działają też RIFE (interpolacja klatek) i RVM (usuwanie tła z filmu z osobą), wszystko na CPU.",
+      "when_to_use": [
+        "montaż i analiza wideo sterowane skryptem, wsad katalogu filmów",
+        "interpolacja klatek do 50 kl./s albo zwolnione tempo (RIFE)",
+        "usunięcie tła z filmu z osobą bez green screenu (RVM)",
+        "wykrycie scen, napisy z czasami słów, synchronizacja napisów"
+      ],
+      "invocation": "python-wideo /danaco-nexus/danaco-programs/video/rife/program/inference_video.py --video film.mp4 --output film-50fps.mp4 --multi 2",
+      "probe": "python-wideo -c 'import moviepy, scenedetect, torch' >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/video/rife/program/train_log/flownet.pkl && test -s /danaco-nexus/danaco-programs/models/wideo/rvm/rvm_mobilenetv3.pth",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "python-wideo",
+      "when_not_to_use": "Jedna prosta operacja na jednym pliku — ffmpeg; montaż wielościeżkowy — melt albo kdenlive; wycinanie ciszy — auto-editor; tło ze zdjęcia — rembg; keying zielonego ekranu — NatronRenderer.",
+      "short_description": "Uruchamia Pythona 3.12 z MoviePy 2.1, PySceneDetect, OpenTimelineIO, stable-ts i ffsubsync do wideo sterowanego kodem: cięcia scen, plan montażu, wsad katalogu, napisy z czasami słów. Tym samym interpreterem działają RIFE (50 klatek, zwolnione tempo) i RVM (osoba bez tła, bez zielonego ekranu), na CPU, więc każdy ciężki krok zaczyna się od krótkiego wycinka i kontroli obrazu. Pojedynczą operację na jednym pliku wykona ffmpeg, a montaż wielościeżkowy melt albo kdenlive.",
+      "detailed_description": "Do czego: python-wideo uruchamia interpreter Pythona 3.12 środowiska wideo: MoviePy 2.1.2 (cięcie, skalowanie, sklejanie, dźwięk), PySceneDetect 0.7.1, OpenTimelineIO 0.18.1, VapourSynth R80, stable-ts i ffsubsync (napisy). Tym interpreterem działają też RIFE 4.25 (interpolacja klatek) i RVM mobilenetv3 (matting tła), na CPU (torch 2.14).\nKiedy używać: montaż zależny od treści lub danych; wsad katalogu filmów; wykrycie i podział scen; wygładzenie ruchu do 50 kl./s i zwolnione tempo; osoba bez tła z filmu bez zielonego ekranu; czasy słów z lokalnym Whisperem; dopasowanie napisów do mowy.\nKiedy nie używać: jedna prosta operacja na jednym pliku — ffmpeg; montaż wielościeżkowy z przejściami — melt, kdenlive; wycinanie ciszy — auto-editor; tło ze zdjęcia — rembg; keying zielonego ekranu — NatronRenderer; napisy animowane — pycaps.\nWejście i wyjście: pliki wideo i dźwięku, skrypt Pythona; wynik MP4, PNG, SRT, OTIO.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/rife.sh film.mp4 wynik.mp4 2` (to samo: python-wideo .../rife/program/inference_video.py --video=… --multi=2 --model=…/v4.25/train_log)\nTest działania: `python-wideo -c 'import moviepy, scenedetect, torch'` — wynik weryfikacji 2026-10-10: działa; 1 s 320x180 przez RIFE (25 do 49 klatek), RVM 25 klatek w ok. 20 s, stable-ts 6,9 s mowy w ok. 60 s, ffsubsync 0,6 s.\nPułapki:\n- MoviePy 2.x: subclipped, resized, with_audio; stare nazwy subclip i resize dają AttributeError.\n- RIFE: --model wskazuje katalog z flownet.pkl (v4.25/train_log); RVM składa MP4 na zielonym tle — przezroczystość daje maska alfa.\n- Poprawne wywołanie: python-wideo -m ffsubsync.ffsubsync; python-wideo -m ffsubsync i -m auto_editor zawodzą.\n- stable-ts bez dowiązania modelu w $XDG_CACHE_HOME/whisper próbuje pobierać z sieci (robi to slowa-stable-ts.sh).\nPowiązane programy: ffmpeg, ffprobe, auto-editor, pycaps, whisperx, melt, NatronRenderer, piper.\nPełna instrukcja: skill python-wideo — /danaco-nexus/danaco-programs/catalog/skills/python-wideo/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "qt-faststart",
+      "id": "danaco-id-1165",
+      "path": "/danaco-nexus/danaco-programs/bin/qt-faststart",
+      "category": "video",
+      "purpose": "qt-faststart (nakładka na ffmpeg 9: -map 0 -c copy -movflags +faststart): przenosi indeks moov na początek pliku MP4 lub MOV bez ponownego kodowania, żeby film w przeglądarce startował przed pobraniem całości (fast start).",
+      "when_to_use": [
+        "fast start dla istniejącego pliku mp4 na stronę lub do poczty",
+        "film mp4 długo startuje w przeglądarce",
+        "sprawdzenie, czy plik ma moov przed mdat"
+      ],
+      "invocation": "qt-faststart film.mp4 film-web.mp4",
+      "probe": "qt-faststart 2>&1 | grep -q uzycie",
+      "status": "working",
+      "verified": "2026-10-10",
+      "when_not_to_use": "Przy nowym kodowaniu dodaj od razu -movflags +faststart do ffmpeg; fragmentacja, DASH i HLS — MP4Box.",
+      "skill": "qt-faststart",
+      "short_description": "Przenosi indeks moov na początek pliku MP4 lub MOV bez ponownego kodowania, więc film startuje w przeglądarce i na telefonie przed pobraniem całości, a jakość się nie zmienia. Wymaga dokładnie dwóch argumentów i różnych plików wejścia i wyjścia, wyjście nadpisuje bez pytania; błąd ffmpeg widać w komunikacie, nie w kodzie 0. Przy nowym kodowaniu dodaj -movflags +faststart do polecenia ffmpeg, a fragmentację, DASH, HLS i ścieżki napisów w MP4 wykona MP4Box.",
+      "detailed_description": "Do czego: qt-faststart WEJŚCIE WYJŚCIE to nakładka (bin/qt-faststart) na ffmpeg 9.0.2: ffmpeg -hide_banner -loglevel error -y -i WEJŚCIE -map 0 -c copy -movflags +faststart WYJŚCIE. Przepisuje kontener z indeksem moov przed danymi mdat, bez ponownego kodowania i bez straty jakości, w ułamku sekundy.\nKiedy używać: gotowy MP4 lub MOV na stronę, do poczty albo do streamingu progresywnego startuje dopiero po pobraniu całości; trzeba przygotować istniejący plik; trzeba sprawdzić kolejność atomów (scripts/kolejnosc-atomow.py w paczce).\nKiedy nie używać: nowe kodowanie — ffmpeg z -movflags +faststart w tym samym poleceniu; fragmentacja, DASH, HLS, ścieżki napisów w MP4 — MP4Box; parametry pliku — ffprobe.\nWejście i wyjście: plik MP4 lub MOV; plik MP4 lub MOV z moov na początku (ftyp moov free mdat).\nWywołanie (przykład): qt-faststart film.mp4 film-web.mp4\nTest działania: `qt-faststart 2>&1 | grep -q uzycie` — wynik weryfikacji 2026-10-10: działa; kolejność atomów przed: ftyp free mdat moov, po: ftyp moov free mdat; ten sam plik jako wejście i wyjście daje kod 234.\nPułapki:\n- Dokładnie dwa argumenty, inaczej komunikat uzycie i kod 2.\n- Wejście i wyjście muszą być różnymi plikami (inaczej „same as Input”, kod 234); wyjście jest nadpisywane bez pytania.\n- Błąd ffmpeg (brak pliku, kod 254) stoi w komunikacie; sukces rozpoznaj po pliku i kolejności atomów.\n- Kopiuje wszystkie strumienie bez zmian (-map 0): nie konwertuje kodeków; plik z już obecnym fast startem wychodzi identyczny.\nPowiązane programy: ffmpeg, ffprobe, MP4Box.\nPełna instrukcja: skill qt-faststart — /danaco-nexus/danaco-programs/catalog/skills/qt-faststart/SKILL.md",
+      "skill_optional": true,
+      "standard": 2
+    },
+    {
+      "command": "remotion",
+      "id": "danaco-id-1166",
+      "path": "/danaco-nexus/danaco-programs/bin/remotion",
+      "category": "video",
+      "purpose": "Remotion 4.0 (@remotion/cli na Node): wideo z komponentów React renderowane w Chrome bez okna do MP4, WebM, GIF, ProRes z alfą i klatek PNG; warianty z danych (--props, skrypt wsadowy). Projekt zakłada skrypt paczki skilla (kod wzorcowy, node_modules jako kopia szablonu na koncie).",
+      "when_to_use": [
+        "wideo z kodu React (Remotion)",
+        "seria filmów z danych w jednym szablonie React",
+        "miniatura albo kadr z kompozycji Remotion",
+        "animacja z napisami, Lottie albo three.js do mp4"
+      ],
+      "invocation": "remotion render src/index.jsx Karta wynik.mp4 --concurrency=2 --color-space=bt709 --props='{\"nazwa\":\"Sofa Łódź\",\"cena\":\"3 450 zł\"}'",
+      "probe": "remotion --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "remotion",
+      "when_not_to_use": "Plansza HTML i GSAP — hyperframes. Nigdy nie renderuj w katalogu szablonu ani przez dowiązanie do niego; pierwszy render w nowej kopii pobiera Chrome Headless Shell (~92 MB, sieć).",
+      "short_description": "Renderuje wideo z komponentów React w Chrome bez okna do MP4, WebM, GIF, ProRes z alfą, sekwencji PNG i pojedynczych klatek: animacje interpolate i spring, napisy, karty produktowe, Lottie, three.js, warianty z danych przez props albo skrypt wsadowy. Wybierz do serii klipów generowanych z jednego szablonu kodu i danych, także w formacie pionowym. Montaż nagrań robi ffmpeg albo melt, animację matematyczną manim, a planszę HTML z animacją GSAP przygotuje hyperframes.",
+      "detailed_description": "Do czego: Remotion (@remotion/cli 4.0.532 na Node v26.8.2, pakiety szablonu 4.0.524) bundluje kompozycje React i renderuje je w Chrome Headless Shell: compositions, still, render (h264, vp9, prores z alfą, gif, --sequence), --props z danymi, --frames, --concurrency, --color-space=bt709; API @remotion/renderer do wsadu. Szablon wideo/remotion/szablon zawiera node_modules bez kodu; skrypt paczki zakłada projekt z kodem wzorcowym i bezpiecznym node_modules.\nKiedy używać: wideo z kodu React; seria filmów z danych w jednym szablonie; karta produktu, animowany napis, zestawienie liczb; miniatura albo kadr z kompozycji; animacja z Lottie lub three.js do MP4.\nKiedy nie używać: montaż nagrań — ffmpeg, melt; animacja matematyczna — manim; plansza HTML i GSAP — hyperframes; animacja Lottie do aplikacji — python-lottie, glaxnimate.\nWywołanie (przykład): remotion render src/index.jsx Karta wynik.mp4 --concurrency=2 --color-space=bt709 --props='{\"nazwa\":\"Sofa Łódź\",\"cena\":\"3 450 zł\"}'\nTest działania: `remotion render src/index.jsx Karta karta.mp4 --frames=0-29 --concurrency=2 --color-space=bt709` — wynik weryfikacji 2026-10-10: działa; projekt ze skryptu paczki: compositions pokazało Karta 1920×1080 150 klatek, still z krojem lokalnym dał poprawne polskie znaki, 30 klatek H.264 yuv420p bt709 w ok. 20 s; skrypt wsadowy wyrenderował 2 warianty; 3 przepisy skilla przechodzą.\nPułapki:\n- Render w katalogu szablonu albo przez dowiązanie do niego zapisuje w katalogu programów — projekt zakładaj skryptem paczki.\n- Pierwsze uruchomienie w nowym node_modules pobiera Chrome Headless Shell (ok. 220 MB, sieć).\n- @remotion/google-fonts bez sieci psuje render całego projektu — kroje z public/.\n- Domyślny wynik ma yuvj420p i BT.601 — do publikacji --color-space=bt709.\n- --concurrency powyżej 4 nie przyspiesza, a obciąża serwer.\nPowiązane programy: hyperframes, manim, ffmpeg, ffprobe, gifski.\nAliasy: remotionb (to samo CLI przez Bun).\nPełna instrukcja: skill remotion — /danaco-nexus/danaco-programs/catalog/skills/remotion/SKILL.md",
+      "aliases": [
+        "remotionb"
+      ],
+      "version": "4.0.532",
+      "standard": 2
+    },
+    {
+      "command": "sam3",
+      "id": "danaco-id-1167",
+      "path": "/danaco-nexus/danaco-programs/bin/sam3",
+      "category": "video",
+      "purpose": "sam3.cpp (EdgeTAM i SAM 2.1 Tiny) na CPU: maska jednego obiektu na zdjęciu i śledzenie go przez film od punktu, kilku punktów, punktu ujemnego albo ramki na klatce 0; maski PNG 0/255, podgląd PNG lub MP4, ocena iou.",
+      "when_to_use": [
+        "maska obiektu na filmie do montażu albo efektu",
+        "śledzenie obiektu od punktu na pierwszej klatce",
+        "wycięcie obiektu ze zdjęcia maską (segmentacja)",
+        "rozmyte tło za wskazanym obiektem albo obiekt z alfą"
+      ],
+      "invocation": "sam3 --model /danaco-nexus/danaco-programs/models/wideo/sam3/edgetam_f16.ggml --video film.mp4 --out maski/ --point 320,180 --overlay podglad.mp4",
+      "probe": "sam3 --model /danaco-nexus/danaco-programs/models/wideo/sam3/edgetam_f16.ggml --image /danaco-nexus/danaco-programs/video/sam3/program/src/tests/cat.jpg --out \"${TMPDIR:-/tmp}/sam3-proba\" --point 600,600 >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "sam3",
+      "short_description": "Wyznacza maskę jednego wskazanego obiektu na zdjęciu i śledzi go przez film od punktu lub ramki na klatce 0, na CPU i bez sieci: maski PNG, podgląd MP4, ocena iou. Dwa modele: EdgeTAM szybszy, SAM 2.1 Tiny dokładniejszy na krawędziach. Klatka filmu kosztuje 1,3–9 s zależnie od obciążenia, więc zaczynaj od 5 klatek; punkt ujemny na obiekcie niszczy maskę. Osobę bez tła na filmie, bez wskazywania punktu, wytnie RVM w python-wideo, tło ze zdjęcia rembg.",
+      "detailed_description": "Do czego: sam3 (sam3.cpp, C++/GGML) liczy na CPU maskę jednego obiektu wskazanego punktami dodatnimi i ujemnymi albo ramką; na filmie śledzi go od klatki 0 i zapisuje maskę każdej klatki. Modele: EdgeTAM f16 (29 MB) i SAM 2.1 Hiera Tiny f16 (79 MB) w /danaco-nexus/danaco-programs/models/wideo/sam3/.\nKiedy używać: maska obiektu do efektu lub montażu; rotoskopia i śledzenie obiektu; wycięcie obiektu ze zdjęcia; rozmyte tło za wskazanym obiektem; obiekt z kanałem alfa w WebM.\nKiedy nie używać: osoba bez tła na filmie, bez wskazywania — python-wideo (RVM); tło ze zdjęcia automatycznie — rembg, transparent-background; keying zielonego ekranu — NatronRenderer; wiele obiektów z opisu tekstowego — modelu SAM 3 nie ma na serwerze.\nWejście i wyjście: zdjęcie JPG lub PNG albo film; mask.png lub 00000.png… (0/255, rozmiar źródła), opcjonalnie podgląd; stdout z iou i area.\nWywołanie (przykład): `sam3 --model /danaco-nexus/danaco-programs/models/wideo/sam3/edgetam_f16.ggml --image zdjecie.jpg --out wyn --point 600,600 --overlay wyn/podglad.png -t 4` (film: scripts/sledz.sh)\nTest działania: `sam3 --model /danaco-nexus/danaco-programs/models/wideo/sam3/edgetam_f16.ggml --image /danaco-nexus/danaco-programs/video/sam3/program/src/tests/cat.jpg --out \"${TMPDIR:-/tmp}/sam3-proba\" --point 600,600` — wynik weryfikacji 2026-10-10: działa; iou=0.784 (jeden punkt) i 0.973 (dwa punkty); film 20 klatek 320x240 w 75 s przy obciążonym serwerze.\nPułapki:\n- Punkt ujemny na obiekcie niszczy maskę (iou=0.079); ramka przecinająca obiekt daje fragment.\n- Współrzędne w pikselach oryginału; punkt poza kadrem daje maskę i kod 0, kod 2 to brak maski.\n- Domyślnie wszystkie rdzenie: -t 4 i nice -n 10; zaczynaj od FRAMES=5 w scripts/sledz.sh.\n- Maski filmu składaj w ffmpeg z klatkażem źródła, inaczej rozjadą się w czasie.\nPowiązane programy: python-wideo, rembg, ffmpeg, NatronRenderer, python-dane.\nPełna instrukcja: skill sam3 — /danaco-nexus/danaco-programs/catalog/skills/sam3/SKILL.md",
+      "when_not_to_use": "Usunięcie tła za osobą na filmie bez wskazywania — python-wideo (RVM); tło ze zdjęć automatycznie — rembg; keying zielonego ekranu — NatronRenderer; wiele obiektów z opisu tekstowego — brak modelu SAM 3.",
+      "standard": 2
+    },
+    {
+      "command": "scena-wideo",
+      "id": "danaco-id-1168",
+      "path": "/danaco-nexus/danaco-programs/bin/scena-wideo",
+      "category": "video",
+      "purpose": "Scena three.js + postprocessing (bloom, LUT, winieta) w Chrome bez okna -> MP4 H.264 przez mediabunny (WebCodecs), bez klatek PNG.",
+      "when_to_use": [
+        "animowane tlo marki",
+        "petla logo 3D",
+        "intro wideo promo"
+      ],
+      "invocation": "scena-wideo scena.html -o wynik/ -p '{\"sekundy\": 6}'",
+      "probe": "scena-wideo --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "scena-wideo",
+      "version": "postprocessing 6.39.5, mediabunny 1.60.0",
+      "dependencies": [
+        "chrome"
+      ],
+      "short_description": "Renderuje scenę three.js z poświatą, winietą i aberracją w Chrome bez okna wprost do MP4 H.264 (WebCodecs, bez klatek PNG). Skill dostarcza trzy gotowe sceny z pętlą bez szwu (węzeł, rój cząstek, falująca siatka) z parametrami rozmiaru, czasu i barw oraz kontrolę zapętlenia. Czas: HD 4 s w ok. 30 s na CPU. Wybierz do tła marki, pętli na stronę i intro z kodu; animację tekstu robi hyperframes, ruch ze zdjęcia depthflow, model z materiałami blender.",
+      "detailed_description": "Do czego: scena-wideo otwiera stronę z three.js i postprocessingiem w Chrome (WebGL przez Mesa llvmpipe), woła window.uruchom(parametry) i zapisuje scena.mp4 oraz kadr.png; kodowanie H.264 robi mediabunny przez WebCodecs.\nKiedy używać: animowane tło marki; pętla do odtwarzania w kółko na stronie; abstrakcyjne intro; tło pod napisy.\nKiedy nie używać: animacja tekstu i grafiki z HTML i GSAP — hyperframes; kompozycja z komponentów React — remotion; ruch kamery ze zdjęcia — depthflow; model z materiałami fotorealistycznymi — blender.\nWejście i wyjście: strona HTML ze sceną (gotowe: torus, czastki, fale) i parametry -p JSON; wynik scena.mp4 i kadr.png w katalogu -o, bez dźwięku.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/catalog/skills/scena-wideo/scripts/scena.sh czastki wynik '{\"sekundy\":6,\"szerokosc\":1920,\"wysokosc\":1080}'\nTest działania: `scena-wideo --help` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla, 1920×1080 4 s w 31 s, 3840×2160 1 s w 18 s (4 rdzenie).\nPułapki:\n- Strona musi ustawić window.gotowe = true i zdefiniować async window.uruchom; bez tego program czeka do --limit.\n- Uruchamiaj z env -u DISPLAY; z ekranem Chrome nie tworzy kontekstu WebGL.\n- Nazwy wyniku stałe (scena.mp4, kadr.png): każdy render do osobnego katalogu -o.\n- Szablon serwera ma rozmiar w canvas i obrót bez pętli; sceny skilla mają rozmiar w parametrach i pętlę bez szwu.\n- Pętla wymaga całkowitej liczby okresów ruchu w czasie filmu; kontrola: scripts/kontrola-petli.sh.\nPowiązane programy: hyperframes, remotion, depthflow, ffmpeg, chrome, blender.\nPełna instrukcja: skill scena-wideo — /danaco-nexus/danaco-programs/catalog/skills/scena-wideo/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "shaka-mpd-generator",
+      "id": "danaco-id-1169",
+      "path": "/danaco-nexus/danaco-programs/bin/shaka-mpd-generator",
+      "category": "video",
+      "purpose": "Shaka Packager v3.9.3 — mpd_generator: składa manifest DASH (MPD, VOD) z plików .media_info zapisanych przez shaka-packager z --output_media_info; najwyżej po jednej ścieżce wideo, audio i napisów. Zwykle wystarczy sam shaka-packager z --mpd_output.",
+      "when_to_use": [
+        "manifest mpd z osobno spakowanych ścieżek",
+        "ponowne złożenie manifestu DASH bez pakowania od nowa"
+      ],
+      "invocation": "bash /danaco-nexus/danaco-programs/catalog/skills/shaka-mpd-generator/scripts/zloz-mpd.sh wyj film.mpd v720.mp4:video v360.mp4:video lektor.mp4:audio:pl",
+      "probe": "shaka-mpd-generator --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "shaka-mpd-generator",
+      "short_description": "Składa manifest DASH (MPD, profil on-demand) z plików .media_info zapisanych przez shaka-packager, więc warianty jakości, języki audio i napisy pakuje się osobno i łączy na końcu. Skill ma skrypt pakujący źródła i budujący manifest oraz kontrolę zakresów bajtów, ftyp i sidx. Wybierz do dokładania wariantu lub języka bez pakowania reszty od nowa, także gdy pakują różne maszyny; zwykłe pakowanie z segmentami i HLS robi shaka-packager, DASH z jednego pliku MP4Box.",
+      "detailed_description": "Do czego: mpd_generator z Shaka Packager v3.9.3 czyta opisy .media_info (bandwidth, kodek, zakresy init i sidx, media_file_name) i pisze statyczny manifest MPD z SegmentBase; nie dotyka mediów.\nKiedy używać: manifest z osobno spakowanych ścieżek; dołożenie wariantu lub języka do istniejącego manifestu; odtworzenie manifestu bez ponownego pakowania.\nKiedy nie używać: pakowanie w segmenty, HLS, szyfrowanie i manifest od razu — shaka-packager z --mpd_output; DASH z jednego pliku — MP4Box -dash; transmisja na żywo i SegmentTemplate.\nWejście i wyjście: pliki .media_info (shaka-packager --output_media_info, tylko pakowanie on-demand z output=plik.mp4); wynik plik .mpd.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/catalog/skills/shaka-mpd-generator/scripts/zloz-mpd.sh wyj film.mpd v720.mp4:video v360.mp4:video lektor.mp4:audio:pl\nTest działania: `shaka-mpd-generator --version` — wynik weryfikacji 2026-10-10: v3.9.3; 4 przepisy skilla: manifest z dwiema jakościami, audio i napisami (3 zestawy, 4 reprezentacje, mpd-ok).\nPułapki:\n- .media_info powstaje tylko przy pakowaniu on-demand; z segment_template shaka-packager odmawia.\n- Brakujący .media_info tylko ostrzega, kod 0, manifest bez ścieżki; kontroluj liczbę Representation.\n- BaseURL to media_file_name: pakuj w katalogu wyjścia z output=nazwa.mp4, inaczej ukośnik jest zakodowany (%2F).\n- --base_urls koduje adres (%3A, %2F); popraw sed albo serwuj manifest obok plików.\n- Wersje jakości z równym GOP, inaczej odtwarzacz przeskakuje.\nPowiązane programy: shaka-packager, MP4Box, ffmpeg, ffprobe.\nPełna instrukcja: skill shaka-mpd-generator — /danaco-nexus/danaco-programs/catalog/skills/shaka-mpd-generator/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "shaka-packager",
+      "id": "danaco-id-1170",
+      "path": "/danaco-nexus/danaco-programs/bin/shaka-packager",
+      "category": "video",
+      "purpose": "Shaka Packager v3.9.3: pakowanie gotowych MP4 do DASH i HLS (segmenty fMP4/CMAF, manifesty MPD i M3U8, grupy audio, języki, trick play) i szyfrowanie CENC/CBCS kluczem podanym wprost, bez kodowania.",
+      "when_to_use": [
+        "wideo na strone jako HLS/DASH",
+        "manifest MPD albo M3U8 z plikow MP4"
+      ],
+      "invocation": "shaka-packager in=f.mp4,stream=video,output=v.mp4 --mpd_output f.mpd",
+      "probe": "shaka-packager --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "shaka-packager",
+      "version": "v3.9.3",
+      "short_description": "Pakuje gotowe pliki MP4 do strumieniowania adaptacyjnego DASH i HLS: segmenty fMP4 lub CMAF, manifesty MPD i M3U8, drabinka jakości w jednym manifeście, grupy audio i języki, trick play oraz szyfrowanie CENC lub CBCS kluczem podanym wprost albo pod DRM, bez ponownego kodowania. Pierwszy wybór do filmu na stronę jako HLS lub DASH. Warianty jakości z równym GOP koduje wcześniej ffmpeg, prosty DASH z jednego pliku i operacje na pudełkach MP4 wykonuje MP4Box.",
+      "detailed_description": "Do czego: Shaka Packager v3.9.3 (nakładka na wideo/shaka-packager/program/packager) przepakowuje strumienie H.264, H.265, AV1, AAC i Opus z gotowych MP4 do segmentów DASH i HLS i pisze manifesty MPD i M3U8: deskryptory in=…,stream=…,init_segment=…,segment_template=…, language, bandwidth, playlist_name, hls_group_id, trick_play_factor; szyfrowanie --enable_raw_key_encryption z --protection_scheme cenc lub cbcs, odszyfrowanie, --output_media_info dla shaka-mpd-generator.\nKiedy używać: film na stronę lub do odtwarzacza jako HLS albo DASH; drabinka jakości w jednym manifeście; kilka wersji językowych audio; szyfrowanie materiału do kontrolowanej dystrybucji; manifest budowany osobno z opisów media_info.\nKiedy nie używać: kodowanie wariantów jakości — ffmpeg (stały GOP przed pakowaniem); prosty DASH z jednego pliku, napisy jako ścieżka w MP4, edycja pudełek ISOBMFF — MP4Box; kontener MKV — mkvmerge.\nWywołanie (przykład): shaka-packager in=v720.mp4,stream=video,output=o/v720.mp4,playlist_name=v720.m3u8 in=a.mp4,stream=audio,output=o/a.mp4,playlist_name=a.m3u8,hls_group_id=audio --hls_master_playlist_output o/master.m3u8 --mpd_output o/film.mpd --segment_duration 4\nTest działania: `shaka-packager in=film.mp4,stream=video,init_segment=v/init.mp4,segment_template='v/$Number$.m4s' --mpd_output film.mpd --generate_static_live_mpd --segment_duration 2` — wynik weryfikacji 2026-10-10: działa; 6 s z GOP 2 s dało 3 równe segmenty, MPD type=\"static\", lang=\"pl\"; HLS z grupą audio Polski i 3 segmentami EXTINF 2,000; szyfrowanie cbcs z losowym kluczem i odszyfrowanie dały strumień identyczny z oryginałem (MD5); 4 przepisy skilla przechodzą.\nPułapki:\n- Domyślny MPD jest dynamic (na żywo) — dla gotowego filmu --generate_static_live_mpd.\n- Segmenty są równe tylko przy stałym GOP źródła, tym samym w każdej jakości (-g, -keyint_min, -sc_threshold 0).\n- Szablon $Number$ ujmuj w apostrofy; flagi globalne podawaj osobno z --.\n- Klucze zawsze losowe (openssl rand -hex 16), poza logami i repozytorium.\n- BANDWIDTH w master.m3u8 to suma wideo i audio wariantu.\nPowiązane programy: shaka-mpd-generator, ffmpeg, ffprobe, MP4Box, mkvmerge, SvtAv1EncApp.\nPełna instrukcja: skill shaka-packager — /danaco-nexus/danaco-programs/catalog/skills/shaka-packager/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "shotcut",
+      "id": "danaco-id-1171",
+      "path": "/danaco-nexus/danaco-programs/bin/shotcut",
+      "category": "video",
+      "purpose": "Shotcut 26.8.1 — okienkowy edytor montażu na MLT (AppImage, Qt); wymaga ekranu :99 i odczytu /etc/danaco/xvfb/xvfb.xauth. Bez okna projekty Shotcut renderuje melt, montaż programowy robią python-wideo i auto-editor.",
+      "when_to_use": [
+        "ręczny montaż w oknie na ekranie :99",
+        "otwarcie projektu Shotcut .mlt w edytorze"
+      ],
+      "invocation": "DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth shotcut --noupgrade --appdata /danaco-nexus/danaco-cache/konta/$USER/shotcut \"$PWD/projekt.mlt\"",
+      "probe": "QT_QPA_PLATFORM=offscreen shotcut --version 2>/dev/null | grep -q '^Shotcut'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "shotcut",
+      "when_not_to_use": "Render gotowego projektu i praca agenta — melt projekt.mlt -consumer avformat:film.mp4.",
+      "short_description": "Okienkowy edytor montażu na silniku MLT z polskim interfejsem: ręczny montaż na osi czasu z podglądem, filtry, napisy, klatki kluczowe i eksport do wielu formatów. Przeznaczony dla właściciela na ekranie :99; agent przygotowuje dla niego projekty .mlt otwierające się na osi czasu i sprawdza je zrzutem okna pod Xvfb. Nie ma trybu wsadowego — render projektu i montaż programowy robi melt, oś z wyciętą ciszą do Shotcut eksportuje auto-editor, edytor Kdenlive to kdenlive.",
+      "detailed_description": "Do czego: Shotcut 26.8.1 (AppImage, Qt, MLT 7.41) to edytor montażu dla człowieka: oś czasu, podgląd, filtry, napisy, eksport; otwiera projekty .mlt. Z --appdata trzyma ustawienia, bazę miniatur i dziennik w jednym katalogu; bez ekranu działa pod xvfb-run, a --version z QT_QPA_PLATFORM=offscreen.\nKiedy używać: właściciel chce dokończyć montaż w oknie na ekranie :99; przygotowanie projektu, który otworzy się na osi czasu (znaczniki shotcut=1, shotcut:video, shotcut:name); kontrola projektu zrzutem okna bez ekranu.\nKiedy nie używać: render bez okna i montaż programowy — melt; wycinanie ciszy z eksportem osi — auto-editor --export shotcut; projekty .kdenlive i ich render wsadowy — kdenlive; jeden plik — ffmpeg.\nWywołanie (przykład): DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth shotcut --noupgrade --appdata /danaco-nexus/danaco-cache/konta/$USER/shotcut \"$PWD/projekt.mlt\"\nTest działania: `QT_QPA_PLATFORM=offscreen shotcut --version` — wynik weryfikacji 2026-10-10: działa, Shotcut 26.8.1; projekt z melt z dopisanymi znacznikami otworzył się pod xvfb-run na osi czasu (ścieżka V1, 00:00:04, zrzut okna 1280×800 obejrzany), dziennik --appdata potwierdził otwarcie; 3 przepisy skilla przechodzą, otwarcie na :99 opisane bez uruchomienia.\nPułapki:\n- Bez ekranu i bez offscreen kończy się abortem (kod 134); konto bez grupy ekran nie połączy się z :99.\n- Projekt podawaj ścieżką bezwzględną — skrypt startowy zmienia katalog bieżący.\n- XML z melt bez znaczników Shotcut otwiera się jako „Klip źródłowy”, a zapisany poza katalogiem root zgłasza brakujące pliki.\n- Przejścia -mix Shotcut liczy inaczej niż melt — oddawaj same cięcia.\n- Bez --appdata zapisuje ustawienia w katalogu domowym.\nPowiązane programy: melt, kdenlive, auto-editor, ffmpeg, xvfb-run.\nPełna instrukcja: skill shotcut — /danaco-nexus/danaco-programs/catalog/skills/shotcut/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "srt",
+      "id": "danaco-id-1172",
+      "path": "/danaco-nexus/danaco-programs/bin/srt",
+      "category": "video",
+      "purpose": "srt to rozdzielacz pakietu Pythona srt 3.5.3: obróbka napisów SubRip poleceniami fixed-timeshift, linear-timeshift, deduplicate, lines-matching, mux, normalise, process i play; czyta stdin, pisze stdout, składa się w potoki.",
+      "when_to_use": [
+        "przesuń napisy o stałą wartość albo popraw dryf",
+        "usuń powtórzone plansze z transkrypcji",
+        "napisy dwujęzyczne z dwóch plików",
+        "sprawdź napisy względem norm czytelności"
+      ],
+      "invocation": "srt linear-timeshift -i we.srt -o wy.srt --f1 00:00:10,000 --t1 00:00:10,500 --f2 00:01:40,000 --t2 00:01:42,000",
+      "probe": "srt --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "srt",
+      "short_description": "Obrabia gotowe pliki napisów SubRip poleceniami biblioteki srt przez jeden rozdzielacz: przesunięcie o stałą wartość, liniowa korekta dryfu, usuwanie duplikatów, filtr linii wzorcem, napisy dwujęzyczne, naprawa formatu i przekształcenie treści funkcją Pythona; skrypty paczki sprawdzają normy czytelności i poprawiają czasy plansz. Napisy z nagrania tworzą parakeet i whisperx, wypala je w obraz ffmpeg, ścieżkę w MP4 dodaje MP4Box, a w kontenerze MKV mkvmerge.",
+      "detailed_description": "Do czego: srt (bin/srt, środowisko wideo/manim/srodowisko, pakiet srt 3.5.3) uruchamia polecenia srt-<operacja>, które są też w bin/ jako polecenia pakietu. Operacje są tekstowe i natychmiastowe; wspólne opcje -i, -o, -p (w miejscu), -e (kodowanie), --no-strict.\nKiedy używać: przesunięcie wszystkich napisów (fixed-timeshift); korekta dryfu z dwóch punktów (linear-timeshift); usunięcie powtórzeń z rozpoznawania mowy (deduplicate -t 500); usunięcie tagów i inne zmiany treści (process); napisy dwujęzyczne (mux -t); naprawa źle sformatowanego pliku (normalise); kontrola norm skryptem kontrola_srt.py.\nKiedy nie używać: napisy z dźwięku — parakeet, whisperx; synchronizacja do dźwięku bez znanych punktów — ffsubsync w python-wideo; wypalenie w obraz — ffmpeg; ścieżka napisów w MP4 — MP4Box, w MKV — mkvmerge; VTT i ASS — najpierw ffmpeg do SRT.\nWejście i wyjście: plik .srt albo stdin; wynik .srt albo stdout; kontrola_srt.py zwraca kod 1 przy uwagach.\nWywołanie (przykład): srt linear-timeshift -i we.srt -o wy.srt --f1 00:00:10,000 --t1 00:00:10,500 --f2 00:01:40,000 --t2 00:01:42,000\nTest działania: `srt --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla przechodzi (przesunięcie +5 s i −2 s z usunięciem planszy sprzed zera, korekta dryfu 10,0→10,5 s i 100→102 s, deduplikacja do 2 plansz, usunięcie tagu <i>, mux z {\\an8}, kontrola norm z kodem 1 i naprawa czasu planszy).\nPułapki:\n- Ujemne --seconds usuwa plansze, które zaczęłyby się przed zerem, zamiast je przyciąć.\n- Domyślne okno deduplicate 5000 ms scala różne plansze o tej samej treści — podawaj -t 500–1000.\n- mux -t dodaje znacznik SSA {\\an8}; odtwarzacze bez SSA pokażą go jako tekst.\n- srt play czeka w czasie rzeczywistym — nie używaj w skryptach.\n- Biblioteka czyta tylko SRT.\nPowiązane programy: whisperx, parakeet, ffmpeg, MP4Box, mkvmerge, python-wideo, pycaps.\nAliasy: srt-deduplicate, srt-fixed-timeshift, srt-linear-timeshift, srt-lines-matching, srt-mux, srt-normalise, srt-play, srt-process (polecenia pakietu srt).\nPełna instrukcja: skill srt — /danaco-nexus/danaco-programs/catalog/skills/srt/SKILL.md",
+      "aliases": [
+        "srt-deduplicate",
+        "srt-fixed-timeshift",
+        "srt-linear-timeshift",
+        "srt-lines-matching",
+        "srt-mux",
+        "srt-normalise",
+        "srt-play",
+        "srt-process"
+      ],
+      "standard": 2
+    },
+    {
+      "command": "synfig",
+      "id": "danaco-id-1173",
+      "path": "/danaco-nexus/danaco-programs/bin/synfig",
+      "category": "video",
+      "purpose": "Render animacji wektorowej 2D ze scen .sif/.sifz (Synfig): warstwy, gradienty, klatki kluczowe -> PNG, GIF, wideo.",
+      "when_to_use": [
+        "animowany znak lub ikona 2D z interpolacja",
+        "render sceny z Synfig Studio od grafika",
+        "prosta animacja objasniajaca 2D"
+      ],
+      "invocation": "bash /danaco-nexus/danaco-programs/catalog/skills/synfig/scripts/render.sh scena.sif wynik.mp4",
+      "probe": "synfig --version 2>&1 | grep -q 'synfig 1'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "synfig",
+      "when_not_to_use": "Animacja w HTML/React - hyperframes albo remotion; Lottie - biblioteki lottie.",
+      "version": "1.5.3",
+      "short_description": "Renderuje animacje wektorowe 2D ze scen Synfig (.sif, .sifz) do MP4 H.264, WebM z alfą, GIF-a i serii PNG bez okna; skill generuje sceny z kodu: animowany wykres słupkowy z liczb, znak wchodzący, pętla ładowania, wszystko na CPU w kilka sekund. Ma obejście błędu 1.5.3, który psuje napisy przy powtórzonej czcionce. Wybierz do znaku, ikony i prostej animacji objaśniającej z płynną interpolacją ruchu; ręcznie rysowaną animację robi pencil2d, animację tekstu hyperframes.",
+      "detailed_description": "Do czego: Synfig 1.5.3 wczytuje scenę XML (warstwy, grupy, punkty zwrotne z interpolacją) i renderuje klatki PNG; scripts/render.sh składa z nich film H.264 yuv420p, WebM VP9, GIF albo zostawia serię.\nKiedy używać: animowany znak lub ikona 2D; animacja objaśniająca i wykres z danych; pętla ładowania; scena z Synfig Studio od grafika do wideo.\nKiedy nie używać: animacja rysowana klatka po klatce — pencil2d; animacja tekstu i danych w HTML — hyperframes, remotion; Lottie — glaxnimate; ruch ze zdjęcia — depthflow.\nWejście i wyjście: plik .sif lub .sifz albo dane do generatora; wynik mp4, webm, gif lub seria png.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/catalog/skills/synfig/scripts/render.sh scena.sif wynik.mp4\nTest działania: `synfig --version` — wynik weryfikacji 2026-10-10: 1.5.3; 5 przepisów skilla, w tym wykres z polskimi napisami i pętla bez zacięcia.\nPułapki:\n- Druga warstwa text z tą samą czcionką renderuje nieczytelne znaki; napisy rób jako PNG z ffmpeg i warstwą import.\n- Domyślna gamma 2.2 rozjaśnia kolory; ustaw gamma 1.0 i podawaj ułamki sRGB.\n- Interpolacje: halt, linear, constant, clamped, auto; ease jest błędne.\n- Czas końcowy włączny (2 s przy 24 kl./s to 49 klatek); pętla wymaga pominięcia ostatniej klatki (PETLA=1).\n- Zawsze -T 4 i nice; domyślnie program bierze wszystkie rdzenie.\nPowiązane programy: pencil2d, ffmpeg, glaxnimate, hyperframes, remotion.\nPełna instrukcja: skill synfig — /danaco-nexus/danaco-programs/catalog/skills/synfig/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "uvq",
+      "id": "danaco-id-1262",
+      "path": "/danaco-nexus/danaco-programs/bin/uvq",
+      "category": "video",
+      "purpose": "Google UVQ 1.5 i 1.0: ocena jakości wideo bez wzorca (MOS 1–5), oceny cząstkowe, próbki klatek, wsad do CSV, CPU.",
+      "when_to_use": [
+        "oceń jakość filmu bez oryginału",
+        "porównaj warianty kodowania tej samej treści",
+        "znajdź słabe fragmenty nagrania"
+      ],
+      "invocation": "OMP_NUM_THREADS=8 uvq film.mp4 --output_all_stats",
+      "probe": "OMP_NUM_THREADS=4 uvq --help 2>&1 | grep -q model_version",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "uvq",
+      "when_not_to_use": "Wierność kopii względem oryginału — ffmpeg-quality-metrics (VMAF); dobór parametrów AV1 — ab-av1.",
+      "short_description": "Ocenia jakość wideo bez pliku wzorcowego modelem Google UVQ na CPU: jedna liczba 1–5 jak średnia ocena widzów, wersja 1.0 z ocenami cząstkowymi kompresji, treści i zniekształceń, oceny próbek klatek i wsad listy plików do CSV. Pierwszy wybór do materiału bez oryginału (nagranie od klienta, z telefonu) i do porównania wariantów kodowania tej samej treści. Wierność kopii względem oryginału mierzy ffmpeg-quality-metrics (VMAF), dobór parametrów AV1 ab-av1.",
+      "detailed_description": "Do czego: nakładka na uvq_inference.py z repozytorium Google UVQ (/danaco-nexus/danaco-programs/video/uvq/program, interpreter środowiska python-wideo, torch CPU); przewiduje średnią ocenę widzów (MOS 1–5) z samego filmu. UVQ 1.5 (domyślny) daje ocenę i próbki klatek (--fps, domyślnie 1/s), UVQ 1.0 oceny cząstkowe compression, content, distortion; lista .txt z --output daje CSV.\nKiedy używać: ocena nagrania od klienta albo z sieci bez oryginału; wybór CRF lub przepływności przez porównanie wariantów; kontrola wsadu kodowania; wskazanie słabych fragmentów filmu; wykrycie szumu i nieostrości (1.0, distortion).\nKiedy nie używać: wierność kopii względem oryginału — ffmpeg-quality-metrics, ffmpeg z libvmaf; automatyczny dobór parametrów AV1 pod VMAF — ab-av1, av1an; parametry pliku — ffprobe.\nWejście i wyjście: plik wideo albo lista .txt ze ścieżkami; ocena na stdout (ostatni wiersz), JSON z --output_all_stats, CSV nazwa,ocena z --output; postęp na stderr.\nWywołanie (przykład): OMP_NUM_THREADS=8 uvq film.mp4 --output_all_stats\nTest działania: `uvq dobry.mp4` — wynik weryfikacji 2026-10-10: działa; klip 5 s 720p 3,13, ten sam zdegradowany 1,89, CRF 20/35/51 — 3,09/2,74/2,18, 12–28 s na klip; paczka 5/5 przepisów.\nPułapki:\n- Bez OMP_NUM_THREADS torch zajmuje wszystkie rdzenie współdzielonego serwera.\n- Ocena zależy od treści — porównuj tylko warianty tej samej treści.\n- UVQ 1.5 słabo karze szum (3,33 przy silnym szumie); użyj 1.0 i pola distortion (1,43).\n- Lista .txt bez --output kończy się komunikatem błędu, ale kodem 0.\n- Materiał pionowy oceniaj z --transpose.\nPowiązane programy: ffmpeg-quality-metrics, ab-av1, av1an, ffmpeg, ffprobe, python-wideo.\nPełna instrukcja: skill uvq — /danaco-nexus/danaco-programs/catalog/skills/uvq/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "verthor",
+      "id": "danaco-id-1174",
+      "path": "/danaco-nexus/danaco-programs/bin/verthor",
+      "category": "video",
+      "purpose": "verthor 0.1 (Auto Vertical Reframe): film poziomy na pionowy 9:16 (Reels, TikTok, Shorts) z automatycznym kadrowaniem — śledzi osobę lub obiekt (YOLO11-seg, ByteTrack, MediaPipe), dzieli na sceny, tryb dwóch osób; presety talking_head, sports, pets, cars; CPU.",
+      "when_to_use": [
+        "film poziomy na pionowy 9:16",
+        "rolka na Reels, TikTok albo Shorts z nagrania 16:9",
+        "kadrowanie na mówiącą osobę w pionie"
+      ],
+      "invocation": "bash /danaco-nexus/danaco-programs/catalog/skills/verthor/scripts/rolka.sh wywiad.mp4 wywiad-9x16.mp4 --preset talking_head --crf 20",
+      "probe": "verthor --help >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "verthor",
+      "short_description": "Przerabia film poziomy na pionowy 9:16, 4:5 lub 1:1, automatycznie kadrując na śledzoną osobę lub obiekt (YOLO11, ByteTrack, sceny, kadr dla dwóch osób) na CPU. Skill ocenia jakość śledzenia, kontroluje rolkę i daje drogi bez śledzenia: rozmyte tło i dzielony ekran. Wybierz do rolek i Shorts z wywiadów, webinarów, sportu; stały kadr to ffmpeg crop, napisy whisperx. Zmierzone: 1,5 s materiału w 18 s, domyślny próg wykrycia 0,30 warto obniżyć do 0,2.",
+      "detailed_description": "Do czego: verthor 0.1 dzieli film na sceny, wykrywa i śledzi obiekty, wylicza okno kadru o zadanych proporcjach, wygładza ruch i koduje wynik H.264 z oryginalnym dźwiękiem; presety talking_head, sports, pets, cars.\nKiedy używać: rolka 9:16 z nagrania 16:9; wersja 4:5 lub 1:1 do posta; kadr śledzący mówcę, zwierzę, pojazd.\nKiedy nie używać: statyczna kamera i bohater w jednym miejscu — ffmpeg crop=ih*9/16:ih; slajdy i tekst na całą szerokość — rozmyte-tlo.sh ze skilla; maska obiektu — sam3; napisy — whisperx i ffmpeg.\nWejście i wyjście: film poziomy; wynik MP4 H.264 z dźwiękiem, domyślnie 1080×1920; opcjonalnie film diagnostyczny.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/catalog/skills/verthor/scripts/rolka.sh wywiad.mp4 wywiad-9x16.mp4 --preset talking_head --crf 20\nTest działania: `verthor --help` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla, klip 2 s w 480×270: 50 z 50 klatek z obiektem, rolka-ok; dzielony ekran, stały kadr i rozmyte tło.\nPułapki:\n- Domyślne --conf 0.30 gubi osoby w szerokich ujęciach; rolka.sh dokłada 0.2.\n- Oceniaj podsumowanie: frames_with_subject bliskie frames_processed; inaczej kadr idzie za mapą uwagi.\n- Domyślnie zawsze 1080×1920; do prób --output-width i --output-height.\n- Przetwarzany jest cały film: długi materiał tnij wcześniej, godzina to godziny CPU.\n- Slajdy i tekst śledzenie ucina; użyj rozmytego tła.\nPowiązane programy: ffmpeg, whisperx, sam3, auto-editor, pycaps, hyperframes.\nPełna instrukcja: skill verthor — /danaco-nexus/danaco-programs/catalog/skills/verthor/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "wan-a14b",
+      "id": "danaco-id-1304",
+      "path": "/danaco-nexus/danaco-programs/bin/wan-a14b",
+      "category": "video",
+      "purpose": "Wan 2.2 T2V A14B (GGUF Q4_K_M, lightx2v 4 kroki) przez sd-cpp na CPU: wideo z opisu po angielsku, WebM 16 kl./s; zainstalowany bez pomiaru, czas klipu to prognoza 1–1,5 h przy 30–40 GB RAM.",
+      "when_to_use": [
+        "wideo z opisu, gdy liczy się jakość ruchu i jest godzina na klip",
+        "kilka ujęć w tle z różnymi ziarnami"
+      ],
+      "invocation": "WAN_WATKI=16 nohup nice -n 10 timeout 28800 wan-a14b -p \"A red fox walks slowly through a snowy birch forest at dawn\" -o lis.webm --seed 1 -v",
+      "probe": "wan-a14b --help >/dev/null && test -s /danaco-nexus/danaco-programs/models/wideo/wan2.2-t2v-a14b/Wan2.2-T2V-A14B-LowNoise-Q4_K_M.gguf",
+      "status": "working",
+      "verified": "2026-10-11",
+      "skill": "wan-a14b",
+      "when_not_to_use": "szybka próba, pion i zdjęcie startowe (fastwan); klip poziomy w minutach (ltx-video); mówiąca głowa; zdjęcie nieruchome (sd-cpp)",
+      "version": "Wan 2.2 T2V A14B Q4_K_M",
+      "short_description": "Generuje wideo z opisu po angielsku modelem Wan 2.2 T2V A14B na CPU, bez GPU i bez sieci: dwaj eksperci GGUF Q4_K_M, 4-krokowa destylacja lightx2v, CFG 1, sd-cpp w trybie vid_gen, WebM 16 kl./s. Zainstalowany bez pomiaru generowania (decyzja właściciela 11.10.2026): czas klipu to prognoza z audytu, 1–1,5 h i 30–40 GB RAM. Używaj, gdy liczy się jakość ruchu ponad czas; szybkie ujęcia i zdjęcie startowe daje fastwan, klipy poziome w minutach ltx-video.",
+      "detailed_description": "Do czego: nakładka wan-a14b uruchamia sd-cli w trybie vid_gen z modelem Wan 2.2 T2V A14B: dwa modele GGUF Q4_K_M po 9,6 GB (wysoki i niski szum), VAE Wan 2.1, enkoder umt5-xxl Q8_0 i dwie LoRA lightx2v rank 64 (4 kroki na eksperta, CFG 1). Domyślnie 512 × 320, 33 klatki, 16 kl./s; opcje: -p, -o, -W, -H, --video-frames, --fps, --seed i każda opcja sd-cli; zmienna WAN_WATKI.\nKiedy używać: wideo z opisu po angielsku, gdy liczy się jakość ruchu i szczegółu, a na klip jest godzina; kilka ujęć w tle z różnymi ziarnami.\nKiedy nie używać: szybka próba, pion i ujęcie ze zdjęcia startowego — fastwan; klip poziomy w minutach — ltx-video; mówiąca głowa — python-awatar-musetalk; zdjęcie nieruchome — sd-cpp.\nWejście i wyjście: opis ujęcia po angielsku (-p); plik WebM VP8 pod -o; kod 2 przy braku -p.\nWywołanie (przykład): WAN_WATKI=16 nohup nice -n 10 timeout 28800 wan-a14b -p \"A red fox walks slowly through a snowy birch forest at dawn\" -o lis.webm --seed 1 -v\nTest działania: `wan-a14b --help >/dev/null && test -s /danaco-nexus/danaco-programs/models/wideo/wan2.2-t2v-a14b/Wan2.2-T2V-A14B-LowNoise-Q4_K_M.gguf` — wynik weryfikacji 2026-10-11: działa statycznie (pomoc, komplet plików, kod 2 bez -p); generowania nie mierzono, czas i pamięć to prognoza z audytu (1–1,5 h, 30–40 GB RAM).\nPułapki:\n- Czas i pamięć niezmierzone: przy pierwszym klipie zapisz je w references/prognoza-i-porownanie.md.\n- Opis tylko po angielsku; z CFG 1 ujemny opis nic nie zmienia.\n- Model ładuje się przy każdym wywołaniu; jeden klip naraz, free -g przed startem.\n- Boki wielokrotność 16, klatki w postaci 4n+1.\nPowiązane programy: fastwan, ltx-video, sd-cpp, ffmpeg, ffprobe.\nPełna instrukcja: skill wan-a14b — /danaco-nexus/danaco-programs/catalog/skills/wan-a14b/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "yt-dlp",
+      "id": "danaco-id-1175",
+      "path": "/danaco-nexus/danaco-programs/bin/yt-dlp",
+      "category": "video",
+      "purpose": "yt-dlp 2026.08.19: pobiera wideo i audio z serwisów (Vimeo, Wikimedia Commons i setki innych), wybór formatu i jakości, sam dźwięk do MP3 (-x), metadane bez pobierania. YouTube wymaga ciasteczek zalogowanej sesji (--cookies), inaczej blokada „Sign in to confirm”.",
+      "when_to_use": [
+        "pobierz film klienta z Vimeo albo YouTube",
+        "wyciągnij dźwięk z filmu online do mp3",
+        "lista formatów nagrania online (-F)"
+      ],
+      "invocation": "yt-dlp -f 'bv*[height<=1080]+ba/b' --merge-output-format mp4 -o '%(title)s.%(ext)s' 'https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_Trailer_400p.ogv'",
+      "probe": "yt-dlp --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "yt-dlp",
+      "when_not_to_use": "Materiały bez prawa do użycia — tylko własne kanały i materiały klienta.",
+      "short_description": "Pobiera wideo i dźwięk z ponad 1700 serwisów (Wikimedia Commons, archive.org, Vimeo, YouTube) i z manifestów HLS lub DASH: wybór formatu i jakości, sam dźwięk do MP3 albo WAV 16 kHz do transkrypcji, napisy SRT, metadane bez pobierania, wycinki czasu, archiwum do cyklicznego dociągania. YouTube i Vimeo wymagają ciasteczek zalogowanej sesji. Plik pod bezpośrednim adresem pobiera curl, obróbkę pobranego pliku robi ffmpeg, ścieżki do MKV dokłada mkvmerge.",
+      "detailed_description": "Do czego: yt-dlp 2026.08.19 (binarka PyInstaller, FFmpeg 9 z PATH do łączenia ścieżek) rozpoznaje stronę z materiałem, wypisuje formaty (-F), pobiera wybrany wariant (-f, -S), łączy obraz i dźwięk, wyciąga dźwięk (-x), pobiera i osadza napisy, zapisuje metadane (--print, -j, --write-info-json), tnie fragmenty (--download-sections) i prowadzi archiwum pobranych (--download-archive).\nKiedy używać: materiał z serwisu do montażu, transkrypcji lub analizy; sam dźwięk; sprawdzenie czasu i formatów przed pobraniem; napisy z serwisu; fragment długiego nagrania; cykliczne dociąganie nowych pozycji listy; manifest HLS lub DASH do jednego pliku MP4.\nKiedy nie używać: plik pod bezpośrednim adresem — curl -fLO; plik już na dysku — ffmpeg albo mkvmerge; materiał bez prawa do użycia.\nWywołanie (przykład): yt-dlp -f 'bv*[height<=1080]+ba/b' --merge-output-format mp4 -o '%(title)s.%(ext)s' 'https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_Trailer_400p.ogv'\nTest działania: `yt-dlp --print '%(title)s|%(duration)s' URL` — wynik weryfikacji 2026-10-10: działa; dla Wikimedia Commons „Big Buck Bunny Trailer 400p|32.996875”; wycinek 0:05–0:10 z --force-keyframes-at-cuts dał 5,007 s; archiwum pominęło ponowne pobranie; plik lokalny file:// dał WAV 16 kHz mono; 5 przepisów skilla przechodzi.\nPułapki:\n- YouTube („Sign in to confirm you’re not a bot”) i Vimeo wymagają ciasteczek zalogowanej sesji (--cookies, plik 0600).\n- --merge-output-format działa tylko przy łączeniu; gwarantowane MP4 daje --recode-video mp4.\n- Remux theora/vorbis do MP4 kończy się „Conversion failed!” i pustym plikiem — -t mkv.\n- -P jest ignorowane, gdy -o ma ścieżkę bezwzględną.\n- Kod 101 (--max-downloads, --break-on-existing) to nie awaria; kod z potoku czytaj z ${PIPESTATUS[0]}.\nPowiązane programy: ffmpeg, ffprobe, whisperx, mkvmerge, curl.\nPełna instrukcja: skill yt-dlp — /danaco-nexus/danaco-programs/catalog/skills/yt-dlp/SKILL.md",
+      "standard": 2
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 #!/bin/sh
 # mockgen: atrapy interfejsow Go dla testow (go.uber.org/mock).
-export PATH=/danaco-nexus/danaco-programs/kod/go/go/bin:$PATH
+export PATH=/danaco-nexus/danaco-programs/code/go/go/bin:$PATH
 export GOTOOLCHAIN=${GOTOOLCHAIN:-local}
-exec /danaco-nexus/danaco-programs/kod/mockgen/program/mockgen "$@"
+exec /danaco-nexus/danaco-programs/code/mockgen/program/mockgen "$@"

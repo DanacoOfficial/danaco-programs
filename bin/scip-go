@@ -1,4 +1,4 @@
 #!/bin/sh
 # scip-go 0.2.7: indeks SCIP projektu Go (uruchamiac w katalogu z go.mod).
-export PATH="/danaco-nexus/danaco-programs/kod/go/go/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/scip/program/scip-go "$@"
+export PATH="/danaco-nexus/danaco-programs/code/go/go/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/scip/program/scip-go "$@"

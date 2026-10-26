@@ -1,5 +1,5 @@
 #!/bin/sh
-# gdb-add-index — GDB/Valgrind/ltrace (pakiety Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/debug-c/program (2026-10-01).
-P=/danaco-nexus/danaco-programs/kod/debug-c/program
+# gdb-add-index — GDB/Valgrind/ltrace (pakiety Ubuntu 26.04) z /danaco-nexus/danaco-programs/code/debug-c/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/code/debug-c/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$P/usr/bin/gdb-add-index" "$@"

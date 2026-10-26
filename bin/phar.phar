@@ -1,3 +1,3 @@
 #!/bin/sh
 # phar.phar — PHP 8.5 (kod/php, 2026-10-01). phar.readonly=0: bez tego pack, add i delete odmawiają zapisu archiwum.
-exec /danaco-nexus/danaco-programs/bin/php -d phar.readonly=0 /danaco-nexus/danaco-programs/kod/php/program/usr/bin/phar.phar8.5 "$@"
+exec /danaco-nexus/danaco-programs/bin/php -d phar.readonly=0 /danaco-nexus/danaco-programs/code/php/program/usr/bin/phar.phar8.5 "$@"

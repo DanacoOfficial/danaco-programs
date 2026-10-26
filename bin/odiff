@@ -1,5 +1,5 @@
 #!/bin/sh
 # odiff: szybkie porownanie dwoch obrazow piksel po pikselu (regresja wizualna), obraz roznic i kod wyjscia.
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
 export CHROME_PATH="${CHROME_PATH:-/danaco-nexus/danaco-programs/bin/chrome}" PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
 exec /danaco-nexus/danaco-programs/web/odiff/program/node_modules/.bin/odiff "$@"

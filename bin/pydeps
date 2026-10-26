@@ -1,4 +1,4 @@
 #!/bin/sh
 # pydeps: graf importow modulow Pythona (SVG przez Graphviz dot).
 export PATH="$PATH:/usr/bin"
-exec /danaco-nexus/danaco-programs/kod/python-jakosc/srodowisko/bin/pydeps "$@"
+exec /danaco-nexus/danaco-programs/code/python-jakosc/srodowisko/bin/pydeps "$@"

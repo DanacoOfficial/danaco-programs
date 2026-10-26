@@ -6,4 +6,4 @@
 export IPYTHONDIR="${IPYTHONDIR:-$DANACO_KONTO/ipython}"
 # Konfiguracja Jupytera (~/.jupyter) - gdy jej nie ma w domu, w katalogu konta (jak nakladki jupyter i papermill).
 [ -d "$HOME/.jupyter" ] || export JUPYTER_CONFIG_DIR="${JUPYTER_CONFIG_DIR:-$DANACO_KONTO/jupyter-config}"
-exec /danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/code/python-notatniki/srodowisko/bin/python "$@"

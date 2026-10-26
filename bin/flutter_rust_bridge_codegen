@@ -2,7 +2,7 @@
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # flutter_rust_bridge_codegen: most Flutter <-> Rust.
 # generate wola `cargo expand`, a gdy go brak - `cargo install cargo-expand` do $CARGO_HOME. Wspolny CARGO_HOME
-# (/danaco-nexus/danaco-programs/kod/rust/cargo) jest tylko do odczytu, wiec dla tego procesu CARGO_HOME wskazuje katalog
+# (/danaco-nexus/danaco-programs/code/rust/cargo) jest tylko do odczytu, wiec dla tego procesu CARGO_HOME wskazuje katalog
 # konta; jego bin/ idzie na poczatek PATH, a rustc/cargo dalej z RUSTUP_HOME (2026-10-01).
 C="${CARGO_HOME:-$HOME/.cargo}"
 if [ ! -w "$C" ]; then
@@ -12,4 +12,4 @@ if [ ! -w "$C" ]; then
 fi
 # build-web: wasm-pack (cargo install) laduje sie do cargo/bin konta - zawsze w PATH; toolchain nightly jest we wspolnym rustup (2026-10-12).
 [ -d "$DANACO_KONTO/cargo/bin" ] && case ":$PATH:" in *":$DANACO_KONTO/cargo/bin:"*) ;; *) PATH="$DANACO_KONTO/cargo/bin:$PATH"; export PATH ;; esac
-exec /danaco-nexus/danaco-programs/kod/flutter-rust-bridge/program/bin/flutter_rust_bridge_codegen "$@"
+exec /danaco-nexus/danaco-programs/code/flutter-rust-bridge/program/bin/flutter_rust_bridge_codegen "$@"

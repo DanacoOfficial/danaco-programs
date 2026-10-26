@@ -1,3 +1,3 @@
 #!/bin/sh
 # lizard: zlozonosc cyklomatyczna i dlugosc funkcji (wiele jezykow).
-exec /danaco-nexus/danaco-programs/kod/python-jakosc/srodowisko/bin/lizard "$@"
+exec /danaco-nexus/danaco-programs/code/python-jakosc/srodowisko/bin/lizard "$@"

@@ -5,12 +5,12 @@
 #   domyslnie 352x640 (pion), 17 klatek = ok. 1 s przy 16 kl./s; boki wielokrotnoscia 32, klatki 4n+1.
 #   kazda opcja sd-cpp podana po poleceniu zastepuje domyslna (skill sd-cpp).
 # Zmienna FASTWAN_WATKI - liczba watkow (domyslnie 16).
-V=/danaco-nexus/danaco-programs/modele/wideo
+V=/danaco-nexus/danaco-programs/models/wideo
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
-exec /danaco-nexus/danaco-programs/obraz/sd-cpp/program/src/build/bin/sd-cli -M vid_gen \
+exec /danaco-nexus/danaco-programs/images/sd-cpp/program/src/build/bin/sd-cli -M vid_gen \
   --diffusion-model $V/fastwan2.2-ti2v-5b/FastWan2.2-TI2V-5B-q6_k.gguf \
   --vae $V/wan2.2-ti2v-5b/VAE/Wan2.2_VAE.safetensors --t5xxl $V/enkodery/umt5-xxl-encoder-Q8_0.gguf \
   --cfg-scale 1.0 --sampling-method euler --sigmas "1.0,0.757,0.522,0.0" --diffusion-fa \

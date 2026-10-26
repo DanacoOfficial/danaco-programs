@@ -1,9 +1,9 @@
 #!/bin/sh
 # ffmpeg-normalize: normalizacja glosnosci (EBU R128 / LUFS) nagran i sciezek wideo.
 # ffmpeg: pierwszy istniejacy z listy (katalog programu ffmpeg zmienial miejsce przy przeprowadzce).
-for f in /danaco-nexus/danaco-programs/bin/ffmpeg /danaco-nexus/danaco-programs/wideo/ffmpeg/program/ffmpeg /danaco-nexus/danaco-programs/ffmpeg/ffmpeg; do
+for f in /danaco-nexus/danaco-programs/bin/ffmpeg /danaco-nexus/danaco-programs/video/ffmpeg/program/ffmpeg /danaco-nexus/danaco-programs/ffmpeg/ffmpeg; do
   [ -x "$f" ] && { FFMPEG_BIN="$f"; break; }
 done
 FFMPEG_BIN="${FFMPEG_BIN:-$(command -v ffmpeg)}"
 export FFMPEG_PATH="${FFMPEG_PATH:-$FFMPEG_BIN}"
-exec /danaco-nexus/danaco-programs/wideo/ffmpeg-normalize/srodowisko/bin/ffmpeg-normalize "$@"
+exec /danaco-nexus/danaco-programs/video/ffmpeg-normalize/srodowisko/bin/ffmpeg-normalize "$@"

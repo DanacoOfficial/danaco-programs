@@ -1,6 +1,6 @@
 #!/bin/sh
 # joern: graf wlasnosci kodu (CPG) - interaktywne zapytania o przeplywy danych.
-export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/code/java/jdk-21}"
 export PATH="$JAVA_HOME/bin:$PATH"
-J=/danaco-nexus/danaco-programs/bezpieczenstwo/joern/program/joern-cli
+J=/danaco-nexus/danaco-programs/security/joern/program/joern-cli
 exec "$J/joern" "$@"

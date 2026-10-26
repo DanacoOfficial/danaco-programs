@@ -1,3 +1,3 @@
 #!/bin/sh
 # GlitchTip 6.2.6: manage.py (migrate, runworker, createsuperuser) ze srodowiskiem wzorcowym; uruchamiac w kopii backendu w katalogu projektu.
-exec /danaco-nexus/danaco-programs/aplikacje/glitchtip/srodowisko/bin/python "${GLITCHTIP_DIR:-.}/manage.py" "$@"
+exec /danaco-nexus/danaco-programs/applications/glitchtip/srodowisko/bin/python "${GLITCHTIP_DIR:-.}/manage.py" "$@"

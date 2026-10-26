@@ -1,13 +1,13 @@
 #!/bin/sh
 # Appium 3: automatyzacja aplikacji Android (sterownik UiAutomator2) przez WebDriver.
 # Appium wymaga zapisu w APPIUM_HOME: przy pierwszym uruchomieniu kopia wzorcowa ze sterownikiem trafia do pamieci podrecznej uzytkownika.
-W=/danaco-nexus/danaco-programs/kod/appium/srodowisko
+W=/danaco-nexus/danaco-programs/code/appium/srodowisko
 if [ -z "$APPIUM_HOME" ]; then
   APPIUM_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/appium"
   [ -f "$APPIUM_HOME/package.json" ] || { mkdir -p "$APPIUM_HOME" && cp -a "$W/." "$APPIUM_HOME/"; }
 fi
 export APPIUM_HOME
-export ANDROID_HOME="${ANDROID_HOME:-/danaco-nexus/danaco-programs/kod/android/sdk}"; export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$ANDROID_HOME/platform-tools:$JAVA_HOME/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/kod/node/lib/node_modules/appium/index.js "$@"
+export ANDROID_HOME="${ANDROID_HOME:-/danaco-nexus/danaco-programs/code/android/sdk}"; export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/code/java/jdk-21}"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$ANDROID_HOME/platform-tools:$JAVA_HOME/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/code/node/lib/node_modules/appium/index.js "$@"

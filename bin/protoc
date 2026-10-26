@@ -1,3 +1,3 @@
 #!/bin/sh
 # protoc 36.2: kompilator protobuf.
-exec /danaco-nexus/danaco-programs/kod/protoc/program/bin/protoc "$@"
+exec /danaco-nexus/danaco-programs/code/protoc/program/bin/protoc "$@"

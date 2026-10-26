@@ -1,4 +1,4 @@
 #!/bin/sh
 # ab-av1: automatyczny dobor jakosci AV1 (SVT-AV1) do progu VMAF - najmniejszy plik promo przy zadanej jakosci; uzywa ffmpeg 9.
-export PATH="/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin:$PATH"
-exec /danaco-nexus/danaco-programs/wideo/ab-av1/program/ab-av1 "$@"
+export PATH="/danaco-nexus/danaco-programs/video/ffmpeg-9/program/bin:$PATH"
+exec /danaco-nexus/danaco-programs/video/ab-av1/program/ab-av1 "$@"

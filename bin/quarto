@@ -1,5 +1,5 @@
 #!/bin/sh
 # quarto: publikacje z Markdown/Jupyter (.qmd) do HTML, PDF (Typst), DOCX, prezentacji Reveal.js - raporty i case study.
 # Bloki ```{python} wykonuje Jupyter ze srodowiska python-notatniki (bez tego: "Jupyter is not available").
-export QUARTO_PYTHON="${QUARTO_PYTHON:-/danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko/bin/python}"
-exec /danaco-nexus/danaco-programs/dokumenty/quarto/program/bin/quarto "$@"
+export QUARTO_PYTHON="${QUARTO_PYTHON:-/danaco-nexus/danaco-programs/code/python-notatniki/srodowisko/bin/python}"
+exec /danaco-nexus/danaco-programs/documents/quarto/program/bin/quarto "$@"

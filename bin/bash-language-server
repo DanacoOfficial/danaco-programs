@@ -1,4 +1,4 @@
 #!/bin/sh
 # Serwer jezyka Bash (LSP): diagnostyka shellcheck, definicje, uzupelnianie.
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/node/bin/bash-language-server "$@"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/node/bin/bash-language-server "$@"

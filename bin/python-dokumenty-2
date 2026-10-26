@@ -1,3 +1,3 @@
 #!/bin/sh
 # Python srodowiska dokumenty-2: pyHanko, pypdf, pdfplumber, MarkItDown, docxtpl.
-exec /danaco-nexus/danaco-programs/dokumenty/python-dokumenty-2/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/documents/python-dokumenty-2/srodowisko/bin/python "$@"

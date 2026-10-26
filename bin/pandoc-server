@@ -19,7 +19,7 @@ import sys
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-PANDOC = "/danaco-nexus/danaco-programs/dokumenty/pandoc/program/bin/pandoc"
+PANDOC = "/danaco-nexus/danaco-programs/documents/pandoc/program/bin/pandoc"
 BINARNE = {"docx", "odt", "epub", "epub2", "epub3", "pptx", "pdf", "xlsx"}
 LOGICZNE = {
     "standalone": "--standalone", "citeproc": "--citeproc", "toc": "--toc", "table-of-contents": "--toc",

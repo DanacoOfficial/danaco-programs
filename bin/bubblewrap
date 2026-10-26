@@ -5,7 +5,7 @@
 # HOME tylko dla tego procesu wskazuje katalog konta w /danaco-nexus/danaco-cache (etap2).
 X=/danaco-nexus/danaco-programs/web/bubblewrap-cli/program
 export JAVA_HOME="$X/jdk-17" ANDROID_HOME="$X/android-sdk" ANDROID_SDK_ROOT="$X/android-sdk"
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
 K="$DANACO_KONTO"
 export GRADLE_USER_HOME="${GRADLE_USER_HOME:-/danaco-nexus/danaco-cache/packages/gradle}"
 export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$K/android}"

@@ -1,0 +1,449 @@
+{
+  "category": "mobile",
+  "tools": [
+    {
+      "command": "adb",
+      "id": "danaco-id-0930",
+      "path": "/danaco-nexus/danaco-programs/bin/adb",
+      "category": "mobile",
+      "purpose": "Android Debug Bridge 1.0.41 (platform-tools 37.0.1) z narzędziami SDK: instalacja APK, logcat, zrzuty ekranu, shell i porty na telefonie lub emulatorze; bez urządzenia metadane APK (aapt2), wyrównanie (zipalign), podpis (apksigner), stan SDK (sdkmanager).",
+      "when_to_use": [
+        "zainstaluj APK na telefonie albo emulatorze",
+        "logcat aplikacji Android",
+        "podpisz albo sprawdź podpis APK",
+        "kontrola APK przed wydaniem w Google Play"
+      ],
+      "invocation": "adb install -r app-release.apk",
+      "probe": "adb version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "adb",
+      "aliases": [
+        "aapt2",
+        "apksigner",
+        "avdmanager",
+        "sdkmanager",
+        "zipalign"
+      ],
+      "short_description": "Łączy się z telefonem lub emulatorem Android: instalacja APK, logcat, zrzut ekranu, powłoka i przekierowanie portów. Ta sama instalacja SDK daje polecenia działające bez urządzenia: metadane APK (aapt2), wyrównanie do stron 16 KB (zipalign), podpis i weryfikację podpisu (apksigner), stan SDK (sdkmanager). Podgląd i nagrywanie ekranu telefonu robi scrcpy, pliki AAB obsługuje bundletool, rozbiór cudzego APK apktool, a uruchomienie emulatora android-emulator.",
+      "detailed_description": "Do czego: adb 1.0.41 (platform-tools 37.0.1, /danaco-nexus/danaco-programs/code/android/sdk) instaluje APK, czyta logcat, robi zrzuty ekranu i przekierowuje porty na telefonie albo emulatorze. Aliasy z tej samej instalacji pracują na plikach: aapt2 (metadane, uprawnienia), zipalign (wyrównanie 4 B i 16 KB), apksigner (podpis v2/v3, certyfikat), sdkmanager i avdmanager (składniki SDK, emulatory).\nKiedy używać: instalacja i aktualizacja APK na urządzeniu; logi i ślad awarii aplikacji; podpis wydania i weryfikacja certyfikatu; kontrola APK przed wysyłką do Google Play (skrypt kontrola-apk.sh paczki); sprawdzenie wersji SDK.\nKiedy nie używać: podgląd i nagrywanie ekranu — scrcpy; AAB i zestawy APK — bundletool; dekompilacja cudzego APK — apktool; emulator — android-emulator; testy UI — maestro; podpis aplikacji Apple — rcodesign.\nWywołanie (przykład): adb install -r app-release.apk\nTest działania: `adb version` — wynik weryfikacji 2026-10-10: 1.0.41 (37.0.1); adb devices uruchomił demona i zwrócił pustą listę (brak telefonu); minimalny APK z aapt2 link przeszedł zipalign -P 16 i apksigner (v2 i v3, CN=Danaco); sdkmanager --list_installed pokazał NDK 28.2 i android-36; urządzenia nie sprawdzono, bo serwer go nie ma.\nPułapki:\n- Pusta lista adb devices to brak urządzenia, nie błąd; nakładka zatrzymuje demona (port 5037) uruchomionego przez dane wywołanie, a po connect, forward i reverse zostaje on w tle — wtedy adb kill-server.\n- Najpierw zipalign, potem apksigner — zmiana po podpisie daje DOES NOT VERIFY.\n- Hasło magazynu przez env: albo file:, nie pass: (widać je w ps).\n- Telefon autoryzuje się osobno dla każdego konta serwera (klucze w katalogu konta).\n- sdkmanager pracuje w katalogu cieniowym konta; instalację składników SDK robi root.\nPowiązane programy: scrcpy, android-emulator, bundletool, apktool, keytool, fastlane, capacitor, flutter.\nAliasy: aapt2, apksigner, avdmanager, sdkmanager, zipalign.\nPełna instrukcja: skill adb — /danaco-nexus/danaco-programs/catalog/skills/adb/SKILL.md",
+      "install_write": {
+        "zapisuje": false,
+        "sciezki": [
+          "/danaco-nexus/danaco-programs/code/android/sdk/.sdk"
+        ],
+        "mechanizm": "katalog-cieniowy",
+        "uwaga": "sdkmanager (alias): Android CLI otwiera do zapisu <sdk>/.sdk/lock i odświeża indeks .sdk. Nakładka bin/sdkmanager: --sdk_root=$DANACO_KONTO/android-sdk-cien (własne .sdk, reszta to dowiązania do SDK). Składniki SDK instaluje root."
+      },
+      "write_probe": "sdkmanager --list_installed 2>&1 | grep -q 'ndk/28.2.13676358'",
+      "when_not_to_use": "Podgląd ekranu telefonu - scrcpy; AAB - bundletool; rozbiór cudzego APK - apktool; testy UI - maestro.",
+      "standard": 2
+    },
+    {
+      "command": "android-emulator",
+      "id": "danaco-id-0931",
+      "path": "/danaco-nexus/danaco-programs/bin/android-emulator",
+      "category": "mobile",
+      "purpose": "Android 15 strefy środowisk (emulator bez okna, Google APIs, bez Sklepu Play): jednorazowa sesja z czystego wzorca, 2 urządzenia i kolejka z priorytetami; instalacja APK/AAB, uruchomienie, zrzuty, dotyk, UIAutomator, logcat.",
+      "when_to_use": [
+        "przetestuj APK albo AAB bez telefonu",
+        "zrzut ekranu aplikacji Android (telefon albo tablet)",
+        "test interfejsu i logcat aplikacji Android"
+      ],
+      "invocation": "android-emulator start; android-emulator przeslij ./apk; android-emulator instaluj app-release.apk; android-emulator uruchom pl.firma.app; android-emulator ekran ekran.png; android-emulator stop",
+      "probe": "android-emulator -version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "android-emulator",
+      "when_not_to_use": "nie zakładaj własnych AVD ani emulatorów obok strefy (duplikaty na dysku); Sklep Play i usługi wymagające konta Google — brak; tekst z polskimi znakami przez input text nie przejdzie (tylko ASCII).",
+      "version": "37.1.11",
+      "short_description": "Daje jednorazowe urządzenie Android 15 (telefon albo tablet, Google APIs, bez Sklepu Play) ze strefy środowisk serwera do instalacji i testów aplikacji: instaluje APK i AAB, uruchamia aplikację, robi zrzuty ekranu, czyta drzewo interfejsu ze współrzędnymi, steruje dotykiem i czyta logcat, a powłoka urządzenia działa jako root. Sesja znika po poleceniu stop razem z danymi. Podgląd ekranu na żywo daje scrcpy, testy UI z plików YAML maestro, a budowę APK flutter i gradle.",
+      "detailed_description": "Do czego: android-emulator (emulator 37.1.11, obraz android-35 google_apis x86_64) to nakładka na danaco-vm android: urządzenie startuje zimno z czystego wzorca (pl-PL, animacje wyłączone) w jednym z dwóch gniazd z kolejką priorytetów, z adb root; polecenia start, przeslij, instaluj (APK, AAB przez bundletool), uruchom, ekran, ui, dotknij, pisz, logcat, shell, pobierz, stop.\nKiedy używać: test APK lub AAB bez telefonu; zrzut ekranu aplikacji w profilu telefon 1080×2400 albo tablet 1600×2560; drzewo interfejsu i klikanie po współrzędnych; logcat i bufor awarii; testy instrumentacyjne przez shell am instrument.\nKiedy nie używać: własne AVD i emulatory obok strefy — zabronione (duplikaty na dysku); Sklep Play i usługi z kontem Google — brak; podgląd na żywo — scrcpy; testy UI w YAML — maestro; budowa APK — flutter, gradle; tekst z polskimi znakami przez pisz — tylko ASCII.\nWywołanie (przykład): android-emulator start; android-emulator przeslij ./apk; android-emulator instaluj app-release.apk; android-emulator ekran ekran.png; android-emulator stop\nTest działania: `android-emulator start` — wynik weryfikacji 2026-10-10: sesja telefonu w 42 s (obciążony serwer), root: true; instalacja APK próbnego — pakiet pl.danaco.probny, uruchomienie, zrzut PNG 1080×2400, ui z polami srodek, shell jako uid=0, pobranie pliku z /sdcard, stop bez śladów; pisz z „żółw” odrzucone (tylko ASCII); -version 37.1.11, KVM dostępny.\nPułapki:\n- Sesja jednorazowa: po stop albo bezczynności urządzenie i dane znikają — pobierz wyniki wcześniej.\n- Dwa gniazda i kolejka: produkcja Nexusa ma pierwszeństwo, agent zajmuje najwyżej jedno.\n- AAB instaluje się przez bundletool z kluczem debug — wynik tylko do testów.\n- 10.0.2.2 to kontener, nie serwer — usługi z 127.0.0.1 serwera są dla aplikacji niedostępne.\nPowiązane programy: danaco-vm, adb, bundletool, scrcpy, maestro, appium, flutter.\nPełna instrukcja: skill android-emulator — /danaco-nexus/danaco-programs/catalog/skills/android-emulator/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "apktool",
+      "id": "danaco-id-0932",
+      "path": "/danaco-nexus/danaco-programs/bin/apktool",
+      "category": "mobile",
+      "purpose": "Apktool 3.0.3: rozpakowuje APK do czytelnego AndroidManifest.xml, zasobów res/ i smali, a po zmianach składa go z powrotem (wynik niepodpisany); framework Androida i aapt2 wbudowane, pracuje offline.",
+      "when_to_use": [
+        "pokaż manifest i uprawnienia gotowego APK",
+        "podmień tekst, ikonę albo zasób w APK",
+        "złóż APK po zmianie smali lub zasobów",
+        "tłumaczenie aplikacji bez źródeł"
+      ],
+      "invocation": "apktool d -p ./ramki -o rozp app.apk",
+      "probe": "apktool --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "apktool",
+      "version": "3.0.3",
+      "short_description": "Rozpakowuje gotowy APK do czytelnego manifestu, zasobów XML i kodu smali, a po zmianach składa nowy APK; framework Androida i aapt2 ma wbudowane, więc pracuje bez sieci. Pierwszy wybór do podmiany tekstów, ikon i zasobów, tłumaczenia aplikacji bez źródeł oraz przeglądu manifestu cudzej aplikacji. Czytelny kod Java z bajtkodu daje jadx, same metadane i uprawnienia bez rozpakowania aapt2 (skill adb), pliki AAB obsługuje bundletool, podpis po złożeniu robi apksigner.",
+      "detailed_description": "Do czego: Apktool 3.0.3 (JDK 21, /danaco-nexus/danaco-programs/code/apktool/program) dekoduje binarny AndroidManifest.xml i resources.arsc do plików XML w res/, kod DEX do smali (baksmali 3.0.9) i składa z tego katalogu nowy APK poleceniem b. Framework Androida i aapt2 są w pliku JAR, więc działa offline.\nKiedy używać: przegląd manifestu, uprawnień i komponentów cudzego APK; podmiana tekstu, ikony albo zasobu; tłumaczenie aplikacji bez źródeł; drobna poprawka w smali i ponowne złożenie.\nKiedy nie używać: zrozumienie logiki w Javie — jadx; pakiet, wersja i uprawnienia bez rozpakowania — aapt2 dump badging (skill adb); AAB i zestawy APK — bundletool; biblioteki natywne .so — ghidra-headless.\nWejście i wyjście: plik .apk; katalog z AndroidManifest.xml, res/, smali/, apktool.yml; po b niepodpisany .apk.\nWywołanie (przykład): apktool d -p ./ramki -o rozp app.apk\nTest działania: `apktool --version` — wynik weryfikacji 2026-10-10: 3.0.3; testowy APK z classes.dex rozpakowany (etykieta @string/nazwa_aplikacji, metoda zwiekszLicznik w smali), zasób zmieniony i złożony — aapt2 pokazał application-label 'Sklep Danaco'; istniejący katalog bez -f dał kod 1.\nPułapki:\n- Zawsze -p <katalog> dla frameworka — w piaskownicy katalog domyślny jest tylko do odczytu, a JVM ignoruje HOME.\n- Złożony APK jest niepodpisany: zipalign, potem apksigner; inny klucz blokuje aktualizację zainstalowanej aplikacji.\n- Istniejący katalog wyjściowy bez -f kończy się kodem 1.\n- --only-manifest nie rozwiązuje własnych zasobów aplikacji (surowe wartości szesnastkowe).\n- Dla dużych APK -j 4 i -s albo -r, gdy potrzebna jedna część.\nPowiązane programy: jadx, adb (aapt2, zipalign, apksigner), bundletool, keytool, ghidra-headless.\nPełna instrukcja: skill apktool — /danaco-nexus/danaco-programs/catalog/skills/apktool/SKILL.md",
+      "when_not_to_use": "Czytelny kod Java - jadx; same metadane APK - aapt2 dump badging; AAB - bundletool.",
+      "standard": 2
+    },
+    {
+      "command": "bubblewrap",
+      "id": "danaco-id-0933",
+      "path": "/danaco-nexus/danaco-programs/bin/bubblewrap",
+      "category": "mobile",
+      "purpose": "PWA do aplikacji Android (Trusted Web Activity): podpisany APK i AAB do Google Play.",
+      "when_to_use": [
+        "opublikuj PWA w Google Play",
+        "zrob aplikacje Android ze strony",
+        "APK z manifestu PWA"
+      ],
+      "invocation": "bubblewrap build --skipPwaValidation",
+      "probe": "bubblewrap --version </dev/null >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "bubblewrap",
+      "version": "1.25.0",
+      "short_description": "Pakuje PWA jako aplikację Android w Trusted Web Activity i buduje podpisany APK oraz pakiet AAB dla Google Play, bez kreatora. Paczka ma skrypt tworzący twa-manifest.json z manifestu strony i kontrolę APK z odciskiem certyfikatu do assetlinks.json. Wybierz go, gdy strona klienta ma trafić do sklepu bez pisania kodu natywnego. Budowa trwa kilkanaście sekund przy ciepłym Gradle. Aplikacje z kodem natywnym to flutter, a sama PWA bez sklepu nie potrzebuje opakowania.",
+      "detailed_description": "Do czego: Bubblewrap CLI 1.25 pakuje PWA jako aplikację Android w Trusted Web Activity: projekt Gradle z twa-manifest.json, podpisany APK i pakiet AAB do Google Play oraz plik Digital Asset Links (assetlinks.json).\nKiedy używać: opublikowanie PWA w Google Play; aplikacja Android ze strony bez paska adresu; APK i AAB z manifestu PWA; nowa wersja takiej aplikacji; plik assetlinks.json; paski adresu widoczne w aplikacji TWA.\nKiedy nie używać: Aplikacja z natywnym kodem — flutter; sama PWA bez sklepu — pwabuilder lub zwykły manifest; analiza lub podział gotowego AAB — bundletool.\nWywołanie (przykład): bubblewrap update --skipVersionUpgrade < /dev/null && bubblewrap build --skipPwaValidation < /dev/null\nTest działania: `bubblewrap doctor < /dev/null` — wynik weryfikacji 2026-10-10: doctor potwierdził poprawny JDK i SDK; z manifestu PWA serwowanego lokalnie update (0,7 s) i build (20 s) dały app-release-signed.apk (0,9 MB) oraz app-release-bundle.aab (1,0 MB), a apksigner potwierdził podpis.\nPułapki:\n- bubblewrap init jest interaktywne i zawiesza zadanie: twa-manifest.json twórz skryptem paczki, wywołuj z </dev/null, a hasła podawaj zmiennymi BUBBLEWRAP_KEYSTORE_PASSWORD i BUBBLEWRAP_KEY_PASSWORD.\n- Podkomendy z --help (doctor, update, build) wykonują operację zamiast pokazać pomoc; pomoc daje samo bubblewrap --help.\n- Pasek adresu znika tylko z assetlinks.json zgodnym z kluczem podpisu: przy Play App Signing wpisz odciski obu kluczy (przesyłania i Play).\n- Nazwa wersji to pole appVersion w twa-manifest.json; appVersionName jest ignorowane i APK dostaje pustą nazwę.\n- update pobiera ikony z iconUrl przy każdym uruchomieniu, więc strona musi odpowiadać; nie nadpisuj JAVA_HOME (Gradle odrzuci JDK 21).\nPowiązane programy: bundletool, keytool, adb, flutter.\nPełna instrukcja: skill bubblewrap — /danaco-nexus/danaco-programs/catalog/skills/bubblewrap/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "bundletool",
+      "id": "danaco-id-0934",
+      "path": "/danaco-nexus/danaco-programs/bin/bundletool",
+      "category": "mobile",
+      "purpose": "bundletool 1.18 (Google, JDK 21): AAB do zestawu APK (.apks) albo uniwersalnego APK z podpisem, walidacja i podgląd zawartości AAB, rozmiar pobrania; install-apks i get-device-spec przez adb.",
+      "when_to_use": [
+        "test AAB przed wyslaniem do Google Play",
+        "uniwersalny APK z pakietu AAB",
+        "walidacja pakietu AAB",
+        "rozmiar pobrania aplikacji z Google Play"
+      ],
+      "invocation": "bundletool build-apks --bundle=app.aab --output=app.apks --mode=universal --overwrite --ks=klucz.keystore --ks-key-alias=klucz --ks-pass=file:haslo.txt --key-pass=file:haslo.txt",
+      "probe": "bundletool version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "bundletool",
+      "version": "1.18.3",
+      "short_description": "Pracuje z pakietami Android App Bundle (bundletool 1.18.3): waliduje AAB, pokazuje manifest, buduje zestaw APK lub podpisany uniwersalny APK do instalacji, liczy rozmiar pobrania i składa AAB z modułów. Paczka ma skrypt AAB na APK z kontrolą podpisu oraz próbny AAB bez Gradle. Użyj go przed wysłaniem do Google Play lub przy przekazaniu klientowi APK. Uważaj na zestaw bez podpisu i hasło bez prefiksu pass: lub file:. Pojedynczy APK rozpakuje apktool.",
+      "detailed_description": "Do czego: bundletool 1.18.3 (Google, JDK 21) waliduje pakiety Android App Bundle, pokazuje ich manifest, buduje zestaw APK (.apks) albo podpisany uniwersalny APK, liczy rozmiar pobrania i składa AAB z modułów; install-apks i get-device-spec działają przez adb.\nKiedy używać: test AAB przed wysłaniem do Google Play; uniwersalny APK z pakietu AAB; walidacja i odczyt manifestu AAB; rozmiar pobrania aplikacji; AAB zbudowany z modułów aapt2 bez Gradle.\nKiedy nie używać: Rozpakowanie i modyfikacja pojedynczego APK — apktool; dekompilacja kodu — jadx; budowa aplikacji PWA do AAB — bubblewrap; budowa projektu MAUI — dotnet-maui.\nWywołanie (przykład): bundletool build-apks --bundle=app.aab --output=app.apks --mode=universal --overwrite --ks=klucz.keystore --ks-key-alias=klucz --ks-pass=file:haslo.txt --key-pass=file:haslo.txt\nTest działania: `bundletool version` — wynik weryfikacji 2026-10-10: 1.18.3; próbny AAB (879 B) przeszedł validate, a build-apks z kluczem dał uniwersalny APK 8,4 KB z poprawnym podpisem apksigner i rozmiarem pobrania 1018 B; bez --ks pojawiło się ostrzeżenie o braku podpisu.\nPułapki:\n- Bez --ks zestaw APK powstaje z samym ostrzeżeniem (kod 0) i nie da się go zainstalować; podpisuj kluczem i sprawdzaj wyjście pod kątem słowa WARNING.\n- Hasło do --ks-pass i --key-pass musi mieć prefiks pass: lub file: (zapis env: kończy się błędem Passwords must be prefixed); plik z hasłem trzymaj z prawami 0600.\n- Istniejący plik .apks wymaga --overwrite; --mode=universal daje jeden plik universal.apk, tryb domyślny kilka plików splits/.\n- install-apks, get-device-spec i --connected-device wymagają adb i podłączonego urządzenia, a emulator potrzebuje KVM, którego serwer nie ma.\n- Błędy raportuje komunikat [BT:1.18.3] Error: ze śladem stosu Javy — czytaj pierwszy wiersz; moduł do build-bundle potrzebuje manifest/AndroidManifest.xml w formacie proto.\nPowiązane programy: adb, apktool, keytool, bubblewrap, dotnet-maui.\nPełna instrukcja: skill bundletool — /danaco-nexus/danaco-programs/catalog/skills/bundletool/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "capacitor",
+      "id": "danaco-id-1248",
+      "path": "/danaco-nexus/danaco-programs/bin/capacitor",
+      "category": "mobile",
+      "purpose": "Capacitor CLI 8.5.3 (cap): pakuje zbudowaną aplikację web jako natywną aplikację Android — capacitor.config.json, projekt android/, sync plików strony i wtyczek, budowa APK i AAB z podpisem.",
+      "when_to_use": [
+        "zrób z aplikacji web lub PWA aplikację Android",
+        "dodaj platformę android do projektu Ionic albo Capacitor",
+        "zsynchronizuj zmiany strony z aplikacją",
+        "zbuduj APK lub AAB z projektu Capacitor"
+      ],
+      "when_not_to_use": "PWA na publicznym HTTPS jako TWA w Google Play - bubblewrap; nowa aplikacja React Native lub iOS - expo-nowy i eas; interfejs natywny - flutter.",
+      "invocation": "capacitor init \"Sklep\" pl.firma.sklep --web-dir dist && capacitor add android && capacitor sync android",
+      "probe": "capacitor --version >/dev/null 2>&1",
+      "status": "working",
+      "version": "8.5.3",
+      "short_description": "Prowadzi istniejącą aplikację web (Vite, React, Vue, statyczną PWA) do aplikacji Android w Capacitor 8: decyzja Capacitor, expo-nowy, flutter czy bubblewrap, szkielet z wtyczkami i minimum uprawnień, ikony i splash z jednego znaku, obszary bezpieczne i tryb ciemny, podgląd w szerokości telefonu z oceną, budowa APK i AAB z podpisem, kontrola aapt2 i apkanalyzer. PWA z HTTPS jako TWA robi bubblewrap, React Native i iOS — expo-nowy i eas, interfejs natywny — flutter.",
+      "detailed_description": "Do czego: Capacitor CLI 8.5.3 (/danaco-nexus/danaco-programs/code/capacitor/program) opakowuje zbudowaną stronę w natywną powłokę Android (WebView): init tworzy capacitor.config.json, add android generuje projekt Gradle 8.14.3 (minSdk 24, targetSdk 36), sync kopiuje webDir do assets i aktualizuje wtyczki oficjalne (aparat, pliki, powiadomienia lokalne, ekran startowy, przycisk wstecz; paski systemowe w rdzeniu). Paczka uczy pętli z pomiarem: decyzja, koncepcja, szkielet, podgląd w szerokości telefonu obejrzany, uprawnienia czytane z pakietu, budowa z liczbami.\nKiedy używać: aplikacja web albo PWA ma trafić na Androida z plikami w pakiecie, dostępem do API urządzenia i trybem offline; APK debug do testu, AAB release z podpisem; ikony i splash z jednego znaku; kontrola uprawnień, SDK i rozmiaru pakietu.\nKiedy nie używać: PWA na publicznym HTTPS jako Trusted Web Activity — bubblewrap; nowa aplikacja React Native albo budowa iOS w chmurze — expo-nowy i eas; interfejs natywny bez WebView lub ciężkie animacje — flutter; budowa samej strony — vite.\nWejście i wyjście: zbudowana strona (dist/ lub www/) i package.json; wynik: android/, APK i AAB, arkusz PNG z podglądu telefonu.\nWywołanie (przykład): skills/capacitor/scripts/szkielet-aplikacji.sh KATALOG pl.firma.sklep \"Sklep\", potem scripts/buduj.sh KATALOG wszystko\nTest działania: `capacitor --version` — wynik weryfikacji 2026-10-11: 8.5.3; szkielet, doctor, sync, podgląd 6 widoków bez usterek i budowa przeszły; projekt wzorcowy zbudowany: APK debug 194 s i 8,4 MB, AAB release 274 s i 5,8 MB, APK release 104 s i 6,6 MB (serwer obciążony).\nPułapki:\n- @capacitor/core i @capacitor/android muszą mieć wersję CLI (8.5.3), wtyczki wersję główną 8; instaluj z --save-exact.\n- Capacitor nie buduje strony: build strony, potem capacitor sync android, inaczej aplikacja pokazuje starą wersję bez błędu.\n- Android 15 i 16 rysuje pod paskami systemowymi: viewport-fit=cover wymaga env(safe-area-inset-*), inaczej tekst jest pod paskiem stanu.\n- Wtyczka powiadomień dokłada SCHEDULE_EXACT_ALARM; usuń tools:node=\"remove\" i czytaj uprawnienia z gotowego pakietu.\n- capacitor-assets kończy z kodem 0 także bez plików wejściowych; własne ./gradlew bez ANDROID_HOME i JAVA_HOME pada, więc używaj scripts/buduj.sh (--no-daemon, klucz próbny tylko w $TMPDIR).\n- iOS niedostępny (macOS); telefonu i emulatora serwer nie ma — wygląd sprawdza podgląd Playwright.\nPowiązane programy: capacitor-assets, bubblewrap, adb, android-emulator, eas, expo-nowy, flutter, bundletool, vite, playwright.\nPełna instrukcja: skill capacitor — /danaco-nexus/danaco-programs/catalog/skills/capacitor/SKILL.md",
+      "skill": "capacitor",
+      "standard": 2,
+      "verified": "2026-10-11"
+    },
+    {
+      "command": "capacitor-assets",
+      "id": "danaco-id-0935",
+      "path": "/danaco-nexus/danaco-programs/bin/capacitor-assets",
+      "category": "mobile",
+      "purpose": "@capacitor/assets 3.0.5: ikony i ekrany startowe Android (gęstości, ikony adaptacyjne, warianty nocne), iOS i PWA (WebP 48–512 px wpisane do manifestu) z jednego logo 1024 px.",
+      "when_to_use": [
+        "ikony aplikacji Capacitor lub Ionic z logo",
+        "komplet ikon PWA wpisany do manifest.json",
+        "ekrany startowe jasny i ciemny",
+        "zmiana ikony aplikacji Android"
+      ],
+      "invocation": "capacitor-assets generate --android --pwa --iconBackgroundColor '#12112a' --splashBackgroundColor '#12112a'",
+      "probe": "capacitor-assets --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "capacitor-assets",
+      "when_not_to_use": "Favicon i ikony zwykłej strony WWW - favicons; aplikacja Flutter - flutter_launcher_icons; projekt Expo - ikony w app.json.",
+      "version": "3.0.5",
+      "short_description": "Tworzy z jednego logo 1024 px komplet ikon i ekranów startowych: Android we wszystkich gęstościach z ikonami adaptacyjnymi i wariantami nocnymi, iOS w Assets.xcassets oraz ikony PWA w WebP od razu wpisane do manifest.json. Pierwszy wybór dla projektów Capacitor i Ionic oraz dla PWA. Favicon i ikony zwykłej strony WWW robi favicons, pakowanie strony w aplikację Android capacitor, ikony aplikacji Flutter flutter_launcher_icons, a w projekcie Expo ikony wskazuje app.json.",
+      "detailed_description": "Do czego: @capacitor/assets 3.0.5 (/danaco-nexus/danaco-programs/graphics/ikony-eksport/program) czyta logo z assets/ (logo.png, opcjonalnie logo-dark.png, icon-foreground.png, splash.png) i zapisuje gotowe pliki do android/app/src/main/res, ios/App/App/Assets.xcassets oraz icons/ z wpisami w www/manifest.json.\nKiedy używać: ikony i splash aplikacji Capacitor lub Ionic; komplet ikon PWA w manifeście; ekrany startowe jasny i ciemny; podmiana ikony aplikacji Android przed wydaniem.\nKiedy nie używać: favicon zwykłej strony — favicons; pakowanie strony jako aplikacji — capacitor; Flutter — flutter_launcher_icons; Expo — ikony w app.json i expo prebuild.\nWejście i wyjście: logo PNG lub SVG min. 1024 px; pliki PNG i XML w res/, WebP w icons/, uzupełniony manifest.\nWywołanie (przykład): capacitor-assets generate --android --pwa --iconBackgroundColor '#12112a' --splashBackgroundColor '#12112a'\nTest działania: `capacitor-assets --version` — wynik weryfikacji 2026-10-10: 3.0.5; z logo 1024 px powstało 74 plików Android (ic_launcher.xml adaptacyjny, splash nocny xxxhdpi) i 7 ikon PWA wpisanych do manifestu; bez logo komunikat Asset directory not found i kod 0.\nPułapki:\n- Kod wyjścia 0 także przy błędzie — sprawdzaj wiersz Totals albo liczbę plików.\n- Bez katalogu android/app/src/main/res, ios/App lub manifestu platforma jest pomijana (No platforms found).\n- iOS wymaga Assets.xcassets z Contents.json z projektu cap add ios (macOS); serwer nie ma @capacitor/ios.\n- Manifest dostaje type image/png przy plikach WebP — popraw przy ścisłej walidacji.\n- Logo bez marginesu ok. 20% zostaje przycięte maską ikony adaptacyjnej.\n- --help nie wymienia opcji generate; listę podaje skill.\nPowiązane programy: capacitor, favicons, bubblewrap, magick, flutter, expo-nowy.\nPełna instrukcja: skill capacitor-assets — /danaco-nexus/danaco-programs/catalog/skills/capacitor-assets/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "dart",
+      "id": "danaco-id-0936",
+      "path": "/danaco-nexus/danaco-programs/bin/dart",
+      "category": "mobile",
+      "purpose": "Dart 3.13.4 SDK (z Fluttera): dart run, format, analyze z kodem wyjścia dla CI, test, compile exe (Linux x86_64) i js, dart create, pub z pamięci serwera (--offline); stan narzędzi w katalogu konta.",
+      "when_to_use": [
+        "uruchom albo napisz skrypt Dart",
+        "skompiluj program Dart do pliku wykonywalnego",
+        "kontrola formatowania i analizy kodu Dart",
+        "testy pakietu Dart"
+      ],
+      "invocation": "dart compile exe bin/main.dart -o narzedzie",
+      "probe": "dart --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "dart",
+      "short_description": "Uruchamia, formatuje, analizuje, testuje i kompiluje programy w Dart: skrypty, narzędzia wiersza poleceń, pakiety logiki wspólnej dla aplikacji Flutter, pojedynczy plik wykonywalny Linux bez środowiska, wersja JavaScript, projekty z szablonów i pakiety pub z pamięci serwera bez sieci. Daje kontrolę formatowania i analizy z kodem wyjścia dla CI. Aplikacje z interfejsem i polecenia projektów Flutter obsługuje flutter, wywołania kodu Rust z Dart flutter_rust_bridge_codegen.",
+      "detailed_description": "Do czego: Dart 3.13.4 (/danaco-nexus/danaco-programs/code/flutter/bin/dart) uruchamia programy (dart run), formatuje (dart format), analizuje (dart analyze, dart fix), testuje (dart test), kompiluje do pliku wykonywalnego Linux x86_64 (compile exe) i do JavaScript (compile js), zakłada projekty (dart create -t console, cli, package, server-shelf, web) i rozwiązuje pakiety pub (--offline z /danaco-nexus/danaco-cache/packages/pub).\nKiedy używać: skrypt lub narzędzie CLI w Dart; pojedynczy plik wykonywalny bez środowiska; pakiet logiki dla aplikacji Flutter; kontrola formatowania i analizy w CI.\nKiedy nie używać: aplikacje z interfejsem oraz pub, test, analyze w projekcie Flutter — flutter; kod Rust wołany z Dart — flutter_rust_bridge_codegen; jednorazowy skrypt systemowy — python3.\nWywołanie (przykład): dart compile exe bin/main.dart -o narzedzie\nTest działania: `dart --version` — wynik weryfikacji 2026-10-10: 3.13.4 stable linux_x64; dart run i compile exe wypisały 9,99 zł i 0,05 zł (plik 6 MB), analyze dało kod 2 przy ostrzeżeniach i 3 przy błędzie, projekt console bez sieci przeszedł dart test (All tests passed).\nPułapki:\n- dart analyze: kod 3 błędy, 2 ostrzeżenia, info tylko z --fatal-infos; potok | head gubi kod wyjścia.\n- compile exe tylko dla Linux x86_64, bez kompilacji skrośnej.\n- W projekcie Flutter dart pub get zgłasza brak SDK — używaj flutter pub.\n- --offline działa tylko dla wersji w pamięci pub serwera.\n- Nakładka przenosi HOME do katalogu konta; nie ustawiaj PUB_CACHE w domu.\nPowiązane programy: flutter, flutter_rust_bridge_codegen, python3.\nPełna instrukcja: skill dart — /danaco-nexus/danaco-programs/catalog/skills/dart/SKILL.md",
+      "when_not_to_use": "Aplikacje z interfejsem i projekty Flutter (pub, test, analyze) - flutter; jednorazowe skrypty systemowe - python3.",
+      "standard": 2
+    },
+    {
+      "command": "dotnet-maui",
+      "id": "danaco-id-0937",
+      "path": "/danaco-nexus/danaco-programs/bin/dotnet-maui",
+      "category": "mobile",
+      "purpose": ".NET SDK 10 z obciążeniem MAUI Android: aplikacje mobilne .NET na Androida.",
+      "when_to_use": [
+        "aplikacja .NET MAUI na Androida",
+        "APK z projektu MAUI"
+      ],
+      "invocation": "dotnet-maui build App -f net10.0-android -c Release",
+      "probe": "dotnet-maui --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "dotnet-maui",
+      "when_not_to_use": "Zwykłe projekty .NET - systemowe dotnet (apt).",
+      "version": "10.0.401",
+      "short_description": "Buduje aplikacje mobilne .NET MAUI na Androida: SDK .NET 10 z obciążeniem maui-android zakłada projekt XAML i C#, a build Release daje podpisany APK lub AAB z własnym kluczem, pakietem i numerem wersji. Paczka ma skrypt budowy z raportem pakietu (aapt2, apksigner) i poradnik podpisu. Cele iOS, macOS i Windows nie zbudują się na tym serwerze (NETSDK1178). Pierwsza budowa trwa ok. półtorej minuty i wymaga sieci do NuGet. Zwykłe projekty .NET buduje polecenie dotnet.",
+      "detailed_description": "Do czego: .NET SDK 10.0.401 z obciążeniem maui-android: zakłada projekt .NET MAUI i buduje go do podpisanego APK lub AAB na Androida, z własnym kluczem, identyfikatorem pakietu i numerem wersji.\nKiedy używać: aplikacja mobilna w .NET MAUI na Androida; APK lub AAB z projektu MAUI; nadanie pakietu, wersji i podpisu; diagnoza błędu budowy MAUI (NETSDK1178, NU1101, XA…).\nKiedy nie używać: Zwykłe projekty .NET (konsola, ASP.NET, testy) — dotnet; aplikacje iOS, macOS i Windows — inny system; Flutter — flutter; PWA w sklepie — bubblewrap.\nWywołanie (przykład): dotnet-maui build App -f net10.0-android -c Release\nTest działania: `dotnet-maui --version` — wynik weryfikacji 2026-10-10: 10.0.401; workload list pokazał maui-android 10.0.20; szablon maui, build Release (85 s) i build z własnym kluczem (75 s) dały podpisany APK 29 MB z pakietem pl.danaco.maui, wersją 1.2.3 (kod 7) i poprawnym podpisem.\nPułapki:\n- Zainstalowane jest tylko obciążenie maui-android: cele iOS, macOS i Windows kończą się błędem NETSDK1178; szablon na Linuksie ma w TargetFrameworks wyłącznie net10.0-android, a -f net10.0-android zabezpiecza przed celami dopisanymi do csproj.\n- Pakiety NuGet trafiają do /danaco-nexus/danaco-cache/konta/<konto>/nuget; pierwszy restore wymaga sieci, pierwsza budowa Release trwa ok. 85 s i zajmuje procesor — używaj nice -n 10 i jednej budowy naraz.\n- Bez właściwości AndroidKeyStore pakiet z przyrostkiem -Signed jest podpisany kluczem debug i sklep go nie przyjmie; hasło podawaj jako -p:AndroidSigningKeyPass=env:HASLO.\n- ApplicationId, ApplicationDisplayVersion i ApplicationVersion ustawiasz w csproj lub przez -p:; ApplicationVersion musi być rosnącą liczbą całkowitą.\n- Parsując wynik, ustaw DOTNET_CLI_UI_LANGUAGE=en, bo komunikaty SDK są po polsku.\nPowiązane programy: dotnet, adb, bundletool, keytool, bubblewrap.\nPełna instrukcja: skill dotnet-maui — /danaco-nexus/danaco-programs/catalog/skills/dotnet-maui/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "eas",
+      "id": "danaco-id-1249",
+      "path": "/danaco-nexus/danaco-programs/bin/eas",
+      "category": "mobile",
+      "purpose": "EAS CLI 24.12.1: budowa aplikacji Expo i React Native na serwerach Expo (Android i iOS), profile eas.json, poświadczenia, wysyłka do Google Play i App Store, aktualizacje OTA; wymaga konta Expo (EXPO_TOKEN).",
+      "when_to_use": [
+        "zbuduj aplikację iOS z Linuksa",
+        "wyślij aplikację do App Store, TestFlight albo Google Play",
+        "budowa APK lub AAB w chmurze Expo",
+        "aktualizacja OTA aplikacji Expo"
+      ],
+      "when_not_to_use": "Założenie projektu i eksport web - expo-nowy; aplikacja web w WebView - capacitor; wysyłka projektów spoza Expo - fastlane.",
+      "invocation": "EXPO_TOKEN=... eas build -p android --profile podglad --non-interactive",
+      "probe": "eas --version >/dev/null 2>&1",
+      "status": "working",
+      "version": "24.12.1",
+      "short_description": "Buduje aplikacje Expo i React Native na serwerach Expo dla Androida i iOS, zarządza poświadczeniami podpisu, wysyła pliki do Google Play i App Store oraz publikuje aktualizacje OTA. Jedyna droga do aplikacji iOS z tego serwera; wymaga konta Expo i tokenu EXPO_TOKEN. Projekt zakłada i lokalnie eksportuje expo-nowy, aplikację web w WebView buduje lokalnie capacitor, wysyłkę projektów natywnych i Flutter do sklepów prowadzi fastlane, podpis Apple bez Expo robi rcodesign.",
+      "detailed_description": "Do czego: eas-cli 24.12.1 (/danaco-nexus/danaco-programs/code/expo/eas) jest klientem Expo Application Services: eas build wysyła projekt na serwery budowy (Android, iOS na macOS), eas submit przekazuje AAB lub IPA do Google Play i App Store, eas update publikuje aktualizacje OTA, eas credentials zarządza kluczami podpisu, eas diagnostics opisuje środowisko projektu.\nKiedy używać: aplikacja Expo lub React Native ma powstać na iOS; budowa APK albo AAB bez lokalnego SDK; wysyłka do sklepów i TestFlight; poprawka JavaScript bez nowej wersji w sklepie.\nKiedy nie używać: założenie projektu, eksport web i lokalny prebuild — expo-nowy; aplikacja web opakowana w WebView — capacitor; projekty natywne i Flutter w sklepach — fastlane; podpis Apple bez Expo — rcodesign.\nWywołanie (przykład): EXPO_TOKEN=... eas build -p android --profile podglad --non-interactive\nTest działania: `eas --version` — wynik weryfikacji 2026-10-10: eas-cli/24.12.1 linux-x64 node-v26.8.2; eas whoami bez konta daje Not logged in (kod 1), eas diagnostics w projekcie expo-nowy rozpoznał expo 57.0.27 i workflow managed; budowa i wysyłka niesprawdzone, bo serwer nie ma tokenu Expo.\nPułapki:\n- Bez EXPO_TOKEN polecenia chmurowe (build, config, submit, update, fingerprint) kończą się: An Expo user account is required.\n- Projekt musi być repozytorium git — diagnostics i build pakują pliki według gita.\n- Dom konta jest tylko do odczytu: nakładka przestawia HOME na katalog konta; npx expo w projekcie potrzebuje __UNSAFE_EXPO_HOME_DIRECTORY.\n- Pierwsza budowa iOS w trybie --non-interactive wymaga gotowych poświadczeń Apple.\n- eas update nie zmienia kodu natywnego — nowa wtyczka wymaga nowej budowy.\nPowiązane programy: expo-nowy, capacitor, fastlane, rcodesign, adb, android-emulator.\nPełna instrukcja: skill eas — /danaco-nexus/danaco-programs/catalog/skills/eas/SKILL.md",
+      "skill": "eas",
+      "standard": 2,
+      "verified": "2026-10-10"
+    },
+    {
+      "command": "expo-nowy",
+      "id": "danaco-id-1250",
+      "path": "/danaco-nexus/danaco-programs/bin/expo-nowy",
+      "category": "mobile",
+      "purpose": "Nowa aplikacja Expo SDK 57 (React Native 0.86, TypeScript, web przez react-native-web) z gotowego szablonu z zależnościami, bez sieci; dalej expo export web, prebuild Android i lokalna budowa APK.",
+      "when_to_use": [
+        "nowa aplikacja mobilna w React Native",
+        "aplikacja Android, iOS i web z jednego kodu TypeScript",
+        "wersja web aplikacji Expo",
+        "lokalne APK z projektu Expo"
+      ],
+      "when_not_to_use": "Budowa iOS i sklepy - eas; strona web w WebView - capacitor; interfejs w Dart - flutter.",
+      "invocation": "expo-nowy sklep && cd sklep && ./node_modules/.bin/expo export --platform web",
+      "probe": "expo-nowy --version >/dev/null 2>&1",
+      "status": "working",
+      "version": "Expo SDK 57.0.27",
+      "short_description": "Zakłada nową aplikację Expo SDK 57 w React Native i TypeScript i prowadzi ją do zmierzonego APK: szkielet z expo-router, motywem jasnym i ciemnym z tokenów, formularzem z walidacją i stanami ładowania, pustym oraz błędu, testy jest z kodem wyjścia, podgląd web ze zrzutami playwright w 390 px, prebuild Android i lokalna budowa APK z czasem i rozmiarem. Budowę iOS i sklepy prowadzi eas, interfejs w Dart flutter, a gotową stronę w aplikacji capacitor.",
+      "detailed_description": "Do czego: expo-nowy kopiuje szablon /danaco-nexus/danaco-programs/code/expo/szablon (expo 57.0.27, react-native 0.86.3, react 19.2.3, react-native-web, TypeScript) do nowego katalogu, a paczka dokłada szkielet aplikacji: expo-router (trasy, zakładki, stos), motyw jasny i ciemny z tokenów z liczonym kontrastem, formularz z walidacją, cztery stany ekranu (ładowanie, dane, pusty, błąd), role i etykiety dostępności, 16 testów jest z @testing-library/react-native, zrzuty wersji web w 390 px z pomiarem przepełnień, celów dotyku i kontrastu, prebuild Android i budowę APK z pomiarem czasu i rozmiaru.\nKiedy używać: nowa aplikacja natywna w React Native i TypeScript; wspólny kod Android, iOS i web; ekran, formularz lub ciemny motyw w aplikacji Expo; testy aplikacji; błąd wersji pakietu; lokalne APK.\nKiedy nie używać: budowa iOS, AAB do sklepu, wysyłka i OTA — eas; istniejąca strona w WebView — capacitor; interfejs rysowany w Dart — flutter; PWA jako TWA — bubblewrap; strona treściowa z SEO — hugo, zola, vite.\nWywołanie (przykład): expo-nowy sklep && cd sklep && ./node_modules/.bin/expo export --platform web\nTest działania: `expo-nowy --version` — wynik weryfikacji 2026-10-11: szablon expo 57.0.27; szkielet z paczki 14 s, tsc i 16 testów jest kod 0, eksport web 9 s, zrzuty 6 PNG bez usterek, assembleRelease arm64-v8a 158 s przy ciepłej pamięci Gradle, app-release.apk 39,0 MB podpisany kluczem debug.\nPułapki:\n- expo zapisuje ~/.expo, a dom konta jest tylko do odczytu — ustaw __UNSAFE_EXPO_HOME_DIRECTORY na katalog zapisywalny.\n- Pakiety dokładaj przez expo install (sieć npm); react-test-renderer musi mieć wersję reacta (19.2.3), inaczej ERESOLVE; expo install --check zwraca kod 1 przy niezgodności.\n- RN 0.86 chce NDK 27.1, na serwerze jest 28.2 — ndkVersion w android/gradle.properties robi expo-apk.sh.\n- Budowa APK to ciężka próba: w tle, jedna architektura, bez demona Gradle, procesy zatrzymuj po PID.\n- APK z szablonu jest podpisany kluczem debug — do sklepu eas build albo własny keystore; android.package ustal przed pierwszą budową.\n- Zrzut nieobejrzany (Read) nie jest dowodem wyglądu.\nPowiązane programy: flutter, capacitor, eas, playwright, lighthouse, danaco-quality-check, adb, android-emulator, bubblewrap.\nPełna instrukcja: skill expo-nowy — /danaco-nexus/danaco-programs/catalog/skills/expo-nowy/SKILL.md",
+      "skill": "expo-nowy",
+      "standard": 2,
+      "verified": "2026-10-11"
+    },
+    {
+      "command": "fastboot",
+      "id": "danaco-id-0938",
+      "path": "/danaco-nexus/danaco-programs/bin/fastboot",
+      "category": "mobile",
+      "purpose": "fastboot (Android SDK platform-tools 37.0.1): obsługa telefonu w trybie bootloadera przez USB lub sieć — lista urządzeń, zmienne, wgrywanie obrazów partycji, odblokowanie bootloadera, restart. Wymaga urządzenia przy serwerze; flash i erase kasują dane.",
+      "when_to_use": [
+        "telefon Android w trybie bootloader (fastboot devices)",
+        "wgraj obraz systemu albo partycji na urządzenie",
+        "odblokuj bootloader urządzenia testowego"
+      ],
+      "invocation": "fastboot devices -l",
+      "probe": "fastboot --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "when_not_to_use": "Instalacja APK, logcat i diagnostyka działającego systemu - adb.",
+      "skill": "fastboot",
+      "short_description": "Obsługuje telefon Android w trybie bootloadera (fastboot z platform-tools 37.0.1): lista urządzeń, odczyt zmiennych getvar, sloty A/B, wgrywanie obrazów partycji, odblokowanie bootloadera, restart. Paczka rozdziela polecenia na bezpieczne odczyty i niszczące zmiany oraz ma skrypt odczytu z limitem czasu, bo bez telefonu fastboot czeka bez końca. Wymaga urządzenia przy serwerze. Używaj go tylko na polecenie właściciela urządzenia. Instalację APK i logcat robi adb.",
+      "detailed_description": "Do czego: fastboot (Android SDK platform-tools 37.0.1) obsługuje telefon w trybie bootloadera przez USB lub sieć: lista urządzeń, zmienne, wgrywanie obrazów partycji, sloty A/B, odblokowanie bootloadera i restart.\nKiedy używać: telefon Android w trybie bootloader (fastboot devices); odczyt zmiennych urządzenia; wgranie obrazu systemu lub partycji na urządzenie testowe; odblokowanie bootloadera urządzenia testowego; polecenie wiszące na waiting for any device.\nKiedy nie używać: Instalacja APK, logcat i diagnostyka działającego systemu — adb; podgląd ekranu — scrcpy; budowa aplikacji — flutter lub gradle.\nWywołanie (przykład): timeout 10 fastboot devices -l\nTest działania: `fastboot --version` — wynik weryfikacji 2026-10-10: fastboot version 37.0.1-15733141; devices -l bez telefonu zwraca pusty wynik (kod 0), a getvar bez urządzenia wypisuje waiting for any device i wisi (kod 124 przy timeout 5); operacji na telefonie nie wykonano.\nPułapki:\n- flash, erase, format, -w i flashing unlock kasują dane lub zmieniają system — wykonuj tylko na wyraźne polecenie właściciela urządzenia, po potwierdzeniu telefonu, partycji i obrazu.\n- Bez urządzenia w trybie fastboot polecenia czekają bez końca (< waiting for any device >): zawsze timeout i -s SERIAL przy kilku telefonach; wynik getvar idzie na stderr.\n- Telefon trzeba przełączyć do bootloadera (adb reboot bootloader); partycje logiczne wymagają fastbootd (reboot fastboot).\n- Konto potrzebuje reguł udev do urządzenia USB — komunikat no permissions to problem systemu, nie programu.\n- Obraz musi pasować do getvar product i slotu (--slot); --force omija kontrole zgodności.\nPowiązane programy: adb, scrcpy, bundletool.\nPełna instrukcja: skill fastboot — /danaco-nexus/danaco-programs/catalog/skills/fastboot/SKILL.md",
+      "standard": 2,
+      "version": "37.0.1"
+    },
+    {
+      "command": "fastlane",
+      "id": "danaco-id-0939",
+      "path": "/danaco-nexus/danaco-programs/bin/fastlane",
+      "category": "mobile",
+      "purpose": "fastlane 2.240.1 (Ruby 3.4.11): potok wydań aplikacji Android z pliku Fastfile — lane'y z parametrami, wersja z gita, .env, akcje gradle, adb, git, wysyłka do Google Play (supply), haki error, raport JUnit.",
+      "when_to_use": [
+        "powtarzalne wydanie aplikacji Android do Google Play",
+        "numer wersji z historii gita",
+        "potok wydań mobilnych w CI",
+        "zrzuty ekranu do sklepu (screengrab z urządzeniem)"
+      ],
+      "invocation": "fastlane wydanie --env klient-a",
+      "probe": "fastlane --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "fastlane",
+      "when_not_to_use": "Budowa iOS - eas (macOS niedostępny); jednorazowa budowa - gradle lub flutter build; aplikacje Expo - eas.",
+      "version": "2.240.1",
+      "short_description": "Automatyzuje wydania aplikacji Android plikiem Fastfile: lane'y z parametrami, numer wersji z historii gita, konfiguracje środowisk w .env, budowa przez gradle, wysyłka do Google Play, haki obsługi błędów i raport JUnit dla CI. Wybierz, gdy wydanie ma wiele kroków i ma być powtarzalne jednym poleceniem. Jednorazową budowę zrobi gradle albo flutter build, aplikacje Expo i całą budowę iOS prowadzi eas, testy interfejsu maestro lub appium wywoływane z lane'a.",
+      "detailed_description": "Do czego: fastlane 2.240.1 (Ruby 3.4.11, /danaco-nexus/danaco-programs/code/fastlane/program) wykonuje lane'y z fastlane/Fastfile: parametry klucz:wartość, pliki .env i --env, 273 akcje (gradle, adb, supply do Google Play, screengrab, akcje gita, sh), haki before_all i error, raport report.xml w formacie JUnit; fastlane run i fastlane action do pojedynczych akcji.\nKiedy używać: powtarzalny potok wersja, budowa AAB, testy, Google Play; numer wersji z liczby commitów; jedno polecenie wydania dla zespołu i CI; zrzuty do sklepu z urządzeniem.\nKiedy nie używać: iOS (gym, match, pilot wymagają macOS) — eas; jednorazowa budowa — gradle, flutter build; aplikacje Expo — eas; same testy UI — maestro, appium.\nWywołanie (przykład): fastlane wydanie --env klient-a\nTest działania: `fastlane --version` — wynik weryfikacji 2026-10-10: 2.240.1; lane z parametrem i .env.testy wypisał wersję 1.2.3, versionCode 2 z gita i katalog fastlane; UI.user_error! dał kod 1 z obsługą w haku error; fastlane run number_of_commits i report.xml działają. Wysyłki do Google Play nie sprawdzono (wymaga klucza konta usługi).\nPułapki:\n- Lane działa w katalogu fastlane/ — pliki projektu przez ../, project_dir akcji gradle bezwzględny.\n- Akcje adb potrzebują adb_path do nakładki /danaco-nexus/danaco-programs/bin/adb (dom konta zamknięty).\n- supply ma domyślnie track production — zawsze internal i release_status draft.\n- fastlane env dołącza pełną treść Fastfile i Appfile — czyść przed udostępnieniem.\n- Bez katalogu fastlane/ program pyta o konfigurację i w trybie bez terminala pada.\nPowiązane programy: gradle, adb, bundletool, flutter, eas, maestro, keytool.\nPełna instrukcja: skill fastlane — /danaco-nexus/danaco-programs/catalog/skills/fastlane/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "flutter",
+      "id": "danaco-id-0940",
+      "path": "/danaco-nexus/danaco-programs/bin/flutter",
+      "category": "mobile",
+      "purpose": "Flutter 3.47.5 (Dart 3.13.4): aplikacje Android i web z jednego kodu Dart — create bez sieci, analyze, testy widżetów i pokrycie, build web (JS, Wasm), APK i AAB; SDK tylko do odczytu z warstwą zapisu konta w nakładce.",
+      "when_to_use": [
+        "aplikacja mobilna Android i web w Flutterze",
+        "zaprojektuj ekran, motyw i tryb ciemny aplikacji Flutter",
+        "złote zrzuty i testy widżetów, dostępność ekranu",
+        "APK lub AAB z pomiarem rozmiaru i podpisem"
+      ],
+      "invocation": "flutter create --offline --platforms=web,android --org pl.firma aplikacja && cd aplikacja && flutter build web --base-href /aplikacja/",
+      "probe": "flutter --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "flutter",
+      "short_description": "Prowadzi aplikację Flutter na Androida i web od koncepcji ekranu do podpisanego APK i AAB: szkielet z motywem Material 3, tokenami i trybem ciemnym, cztery stany ekranu, dostępność, testy widżetów i złote zrzuty z prawdziwym krojem do oglądania, kontrola kodu interfejsu, budowa z pomiarem rozmiaru --analyze-size. Wybierz dla aplikacji z własnym interfejsem na telefon i przeglądarkę. Sam Dart obsługuje dart, React Native expo-nowy, stronę w aplikacji capacitor, treść z SEO hugo lub zola.",
+      "detailed_description": "Do czego: Flutter 3.47.5 z Dart 3.13.4 (/danaco-nexus/danaco-programs/code/flutter) tworzy projekty (create --offline --empty), sprawdza kod (analyze, dart format, dart fix), uruchamia testy widżetów i złote zrzuty, buduje web (JS lub --wasm, --base-href) oraz APK i AAB przez Gradle z Android SDK i JDK 21. Paczka uczy pętli: koncepcja ekranu, tokeny i motyw, komponenty w czterech stanach, złote zrzuty z załadowanym krojem obejrzane narzędziem Read, testy dostępności meetsGuideline, budowa z pomiarem rozmiaru i podpisem.\nKiedy używać: jedna aplikacja z własnym interfejsem na Androida i web; ekran, motyw, tryb ciemny; testy i zrzuty wyglądu; wydanie APK lub AAB z liczbami rozmiaru.\nKiedy nie używać: Dart bez interfejsu — dart; React Native i iOS w chmurze — expo-nowy, eas; strona web w WebView — capacitor; PWA — bubblewrap; strona treściowa z SEO — hugo, zola; kontrola gotowego APK — adb, AAB — bundletool.\nWywołanie (przykład): flutter create --offline --empty --platforms=android,web --org pl.firma aplikacja && cd aplikacja && flutter build apk --release --split-per-abi\nTest działania: `flutter --version` — wynik weryfikacji 2026-10-10: 3.47.5 stable; szkielet ekranu analyze No issues found, 14 testów (11 złotych zrzutów) w 4 s, APK arm64 15,6 MB (111 s), trzy APK po architekturze 12,8–17,0 MB, AAB 44,7 MB (76 s); przepisy skilla przechodzą.\nPułapki:\n- flutter test rysuje krój prostokątami: bez FontLoader w test/flutter_test_config.dart zrzuty i pomiar przepełnień nic nie dowodzą.\n- Identyfikatory Dart bez polskich liter (Illegal character); polskie znaki tylko w tekstach.\n- flutter analyze kończy się kodem 1 także przy uwagach info — kontrola z --no-fatal-infos.\n- --analyze-size wymaga --target-platform; bez --base-href web w podkatalogu to biała strona.\n- Wołaj flutter z bin (nakładka z warstwą zapisu); wydanie podpisuj kluczem przesyłania według references/android-wydanie.md.\nPowiązane programy: dart, adb, android-emulator, bundletool, fastlane, bubblewrap, python-ocena, wzorce-przegladaj, danaco-icon, open-screenshot-generator.\nPełna instrukcja: skill flutter — /danaco-nexus/danaco-programs/catalog/skills/flutter/SKILL.md",
+      "write_probe": "flutter --no-version-check create --platforms android --project-name proba app >/dev/null && cd app && timeout 1500 flutter --no-version-check build apk --release && timeout 1500 flutter --no-version-check build appbundle --release",
+      "install_write": {
+        "zapisuje": false,
+        "sciezki": [
+          "/danaco-nexus/danaco-programs/code/flutter/bin/cache/lockfile",
+          "/danaco-nexus/danaco-programs/code/flutter/packages/flutter_tools/gradle"
+        ],
+        "mechanizm": "warstwa",
+        "uwaga": "SDK tylko do odczytu. Nakładka bin/flutter: podpięty bin/cache/lockfile i overlay packages/flutter_tools/gradle (.gradle, build, .kotlin) w $DANACO_KONTO/warstwy/flutter; demony Gradle i Kotlina osobne na warstwę. W piaskownicy punkty podpina Nexus."
+      },
+      "when_not_to_use": "Sam Dart bez interfejsu - dart; React Native - expo-nowy; strona web w WebView - capacitor; PWA - bubblewrap.",
+      "standard": 2
+    },
+    {
+      "command": "flutter_rust_bridge_codegen",
+      "id": "danaco-id-0941",
+      "path": "/danaco-nexus/danaco-programs/bin/flutter_rust_bridge_codegen",
+      "category": "mobile",
+      "purpose": "flutter_rust_bridge 2.13: generuje wiązania Dart ↔ Rust (generate) dla aplikacji Flutter z rdzeniem w Rust, zakłada projekt (create) i buduje wersję WASM (build-web); cargo-expand doinstalowuje do /danaco-nexus/danaco-cache/konta/<konto>/cargo.",
+      "when_to_use": [
+        "wydajny rdzeń Rust w aplikacji Flutter",
+        "wywołanie funkcji Rust z Darta",
+        "wygeneruj wiązania Dart do crate Rust"
+      ],
+      "invocation": "flutter_rust_bridge_codegen generate --rust-input crate::api --rust-root rust --dart-output lib/src/rust",
+      "probe": "flutter_rust_bridge_codegen --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-12",
+      "skill": "flutter-rust-bridge-codegen",
+      "version": "2.13.0",
+      "short_description": "Generuje wiązania Dart i Rust dla aplikacji Flutter z rdzeniem w Rust (flutter_rust_bridge 2.13.0): generate buduje most z funkcji pub fn, create zakłada projekt Flutter z Rustem, integrate dodaje Rust do istniejącej aplikacji. Paczka ma skrypty szkieletu i kontroli pustego mostu, który kończy się kodem 0. Wybierz go, gdy Dart ma wołać wydajny kod Rust. Budowa WASM (build-web) działa w projekcie z create. Sam kod Rust to cargo, a aplikację Flutter buduje flutter.",
+      "detailed_description": "Do czego: flutter_rust_bridge_codegen 2.13.0 generuje wiązania Dart i Rust: generate tworzy kod mostu z funkcji pub fn modułu api, create zakłada projekt Flutter z rdzeniem Rust, integrate dodaje Rust do istniejącej aplikacji.\nKiedy używać: wywołanie funkcji Rust z Darta; wydajny rdzeń Rust w aplikacji Flutter; wygenerowanie wiązań do crate; strumienie zdarzeń i obiekty opaque po stronie Rust; diagnoza pustego mostu, MissingDep freezed i błędu auto_upgrade.\nKiedy nie używać: Projekt Flutter bez kodu Rust — flutter; sam kod Rust bez Fluttera — cargo; klient API z OpenAPI — kiota.\nWywołanie (przykład): flutter_rust_bridge_codegen generate --rust-input crate::api --rust-root . --dart-output dart/lib/src/rust --no-build-runner --no-dart-format\nTest działania: `flutter_rust_bridge_codegen generate --rust-input crate::api --rust-root . --dart-output dart/lib/src/rust --no-build-runner --no-dart-format` — wynik weryfikacji 2026-10-10: mały crate dał frb_generated.rs z funkcjami powitaj i dodaj w 4 s, cargo build --release zbudował libmost.so w 21 s, a create aplikacja --template app trwało 15 s i dało projekt z flutter_rust_bridge.yaml.\nPułapki:\n- generate kończy się kodem 0 przy pustym moście, gdy funkcje leżą w lib.rs albo --rust-input wskazuje zły moduł: umieść pub fn w module api i sprawdź scripts/sprawdz-most.sh.\n- Wersja flutter_rust_bridge w Cargo.toml musi równać się wersji generatora (=2.13.0); dopisuj ją przez cargo add, bo ręczne dopisanie [dependencies] do pliku z pustą sekcją daje duplikat.\n- Enum z danymi i struktury niemutowalne wymagają freezed w pakiecie Dart (MissingDep: Please add freezed); Fail to auto_upgrade i Has .fvmrc but no fvm są informacyjne, a zależności dopisz ręcznie.\n- --dart-output musi leżeć w pakiecie z pubspec.yaml; pierwsze create i cargo build pobierają zależności z sieci, cargo-expand jest już na serwerze.\n- build-web działa w projekcie z create (nightly i wasm-pack są na serwerze, wynik w web/pkg); w samym szkielecie bez pakietu Fluttera kończy się błędem o flutter_rust_bridge; budowa na Androida i iOS wymaga celów, których serwer nie ma.\nPowiązane programy: flutter, dart, cargo, rustc, kiota.\nPełna instrukcja: skill flutter-rust-bridge-codegen — /danaco-nexus/danaco-programs/catalog/skills/flutter-rust-bridge-codegen/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "idevice_id",
+      "id": "danaco-id-0942",
+      "path": "/danaco-nexus/danaco-programs/bin/idevice_id",
+      "category": "mobile",
+      "purpose": "idevice_id (libimobiledevice 1.4): lista UDID iPhone'ów i iPadów podłączonych przez USB (-l) lub w sieci (-n) i nazwa urządzenia po UDID; wymaga urządzenia przy serwerze i usbmuxd. Pokrewne: ideviceinfo, idevicesyslog, idevicebackup2, ifuse.",
+      "when_to_use": [
+        "lista iPhone podłączonych przez USB",
+        "UDID urządzenia iOS",
+        "informacje i logi z iPhone podlaczonego USB"
+      ],
+      "invocation": "idevice_id -l",
+      "probe": "idevice_id --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "idevice-id",
+      "version": "1.4.0 (apt libimobiledevice-utils, ifuse)",
+      "short_description": "Wypisuje UDID iPhone'ów i iPadów podłączonych przez USB lub sieć (libimobiledevice 1.4.0); rodzina ideviceinfo, idevicepair, idevicebackup2, idevicesyslog, idevicecrashreport i ifuse czyta dane urządzenia, robi kopię, zbiera dziennik i pliki aplikacji. Wymaga fizycznego urządzenia i działającego usbmuxd, których na serwerze brak. Paczka ma skrypt, który odróżnia brak demona od braku urządzenia, oraz tabelę kodów wyjścia (255, 1, 139). Android obsługuje adb.",
+      "detailed_description": "Do czego: libimobiledevice 1.4.0: idevice_id wypisuje UDID iPhone'ów i iPadów podłączonych przez USB (-l) lub sieć (-n); rodzina narzędzi czyta informacje, robi kopię zapasową, zbiera dziennik i raporty awarii oraz montuje pliki aplikacji.\nKiedy używać: lista iPhone'ów przy serwerze; UDID urządzenia iOS; informacje, dziennik, raporty awarii lub kopia zapasowa z podłączonego iPhone'a; rozpoznanie, czemu lista jest pusta (brak usbmuxd, brak zaufania).\nKiedy nie używać: Podpis aplikacji iOS i macOS — rcodesign; urządzenia Android — adb; testy interfejsu aplikacji mobilnej — appium lub maestro.\nWywołanie (przykład): idevice_id -l\nTest działania: `idevice_id --version` — wynik weryfikacji 2026-10-10: idevice_id 1.4.0; idevice_id -l bez urządzenia dał ERROR: Unable to retrieve device list!, kod 255 (brak usbmuxd i urządzenia); idevicepair systembuid i idevicediagnostics diagnostics kończą się kodem 139; operacji na sprzęcie nie wykonano.\nPułapki:\n- Rodzina rozmawia z urządzeniem przez usbmuxd; na serwerze demon nie działa (samo gniazdo /var/run/usbmuxd nie wystarcza), więc idevice_id -l kończy się Unable to retrieve device list, kod 255.\n- Kody wyjścia są niespójne: 255, 1, 0 (idevicepair list) i 139 (SIGSEGV dla idevicepair systembuid i idevicediagnostics diagnostics) — nie używaj jednego warunku dla całej rodziny; gotowość sprawdzaj idevice_id -l z niepustym wynikiem.\n- Urządzenie musi zaufać komputerowi (okno na ekranie iPhone'a); bez parowania ideviceinfo i idevicebackup2 odmówią.\n- idevicecrashreport i idevicebackup2 wymagają istniejącego katalogu wyjściowego; ifuse po pracy odmontuj fusermount -u; idevicesyslog czeka bez końca na urządzenie, więc używaj timeout.\n- Operacje niszczące (idevicebackup2 restore, idevicediagnostics shutdown i restart, idevicecrashreport bez -k) wykonuj tylko na polecenie właściciela urządzenia.\nPowiązane programy: rcodesign, adb, ideviceinfo, idevicebackup2.\nPełna instrukcja: skill idevice-id — /danaco-nexus/danaco-programs/catalog/skills/idevice-id/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "open-screenshot-generator",
+      "id": "danaco-id-0943",
+      "path": "/danaco-nexus/danaco-programs/bin/open-screenshot-generator",
+      "category": "mobile",
+      "purpose": "Edytor web zrzutów do App Store i Google Play (ramki urządzeń, napisy, tłumaczenia, eksport PNG i MP4) serwowany lokalnie dla człowieka; paczka ma też skrypt zrzut-sklepowy.sh dla agenta (szablon HTML w Chrome, dokładne rozmiary sklepów).",
+      "when_to_use": [
+        "grafik przygotowuje zrzuty do sklepu w przeglądarce",
+        "agent ma sam zrobić zrzuty sklepowe w wymaganym rozmiarze",
+        "materiały promocyjne aplikacji klienta",
+        "warianty językowe napisów na zrzutach"
+      ],
+      "invocation": "open-screenshot-generator 9002  (http://127.0.0.1:9002/, Ctrl+C kończy)",
+      "probe": "test -f /danaco-nexus/danaco-programs/web/open-screenshot-generator/program/strona/index.html >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "open-screenshot-generator",
+      "when_not_to_use": "Zrzut dowolnej strony WWW - shot-scraper lub playwright; animowane materiały - hyperframes; zrzut z urządzenia - adb.",
+      "version": "0.1.33",
+      "short_description": "Serwuje lokalnie edytor zrzutów do App Store i Google Play, w którym człowiek osadza ekrany w ramkach urządzeń, dodaje napisy i tłumaczenia oraz eksportuje PNG i MP4. Paczka daje też agentowi skrypt składający zrzut sklepowy bez człowieka: ekran aplikacji w ramce telefonu z napisem, w dokładnym rozmiarze sklepu. Zrzut dowolnej strony WWW zrobi shot-scraper albo playwright, animowane materiały hyperframes, a zrzut ekranu z telefonu lub emulatora adb.",
+      "detailed_description": "Do czego: open-screenshot-generator 0.1.33 (/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/strona) to edytor web uruchamiany na porcie 127.0.0.1 (domyślnie 9002) dla człowieka: ramki urządzeń, napisy, tłumaczenia, eksport PNG i MP4, projekt w localStorage przeglądarki. Skrypt zrzut-sklepowy.sh paczki składa kadr z szablonu HTML w Chrome bez okna — dla agenta, bez edytora.\nKiedy używać: grafik lub klient przygotowuje zrzuty sklepowe w przeglądarce (przez tunel SSH); agent ma sam wykonać zrzuty 1080x1920 dla Google Play albo 1290x2796 dla App Store; warianty językowe napisów.\nKiedy nie używać: zrzut dowolnej strony WWW — shot-scraper, playwright; animacje i wideo promocyjne — hyperframes; zrzut z urządzenia lub emulatora — adb; serwowanie plików na stałe — caddy.\nWywołanie (przykład): open-screenshot-generator 9002  (http://127.0.0.1:9002/, Ctrl+C kończy)\nTest działania: `test -f /danaco-nexus/danaco-programs/web/open-screenshot-generator/program/strona/index.html` — wynik weryfikacji 2026-10-10: serwer zwrócił 200 i tytuł Open Screenshot Generator, podgląd w Chrome 1280x800; zrzut-sklepowy.sh dał kadry 1080x1920 i 1290x2796 z napisem Zamów kawę w 10 sekund; 7 przepisów skilla przechodzi.\nPułapki:\n- Edytor nie tworzy plików bez pracy człowieka w interfejsie — do automatu skrypt zrzut-sklepowy.sh.\n- Nasłuch tylko na 127.0.0.1; człowiek z zewnątrz potrzebuje tunelu SSH.\n- Projekt w localStorage jest przypisany do adresu: inny port albo localhost zamiast 127.0.0.1 to pusty edytor.\n- Serwer w tle trzeba zatrzymać, inaczej blokuje port 9002.\n- Rozmiary sklepów zmieniają się — sprawdzaj w App Store Connect i Konsoli Play.\nPowiązane programy: chrome, shot-scraper, playwright, hyperframes, adb, caddy, magick.\nPełna instrukcja: skill open-screenshot-generator — /danaco-nexus/danaco-programs/catalog/skills/open-screenshot-generator/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "rcodesign",
+      "id": "danaco-id-0944",
+      "path": "/danaco-nexus/danaco-programs/bin/rcodesign",
+      "category": "mobile",
+      "purpose": "Podpisuje i notaryzuje aplikacje macOS/iOS z Linuksa.",
+      "when_to_use": [
+        "podpisz aplikację macOS certyfikatem klienta",
+        "notaryzacja DMG bez Maca"
+      ],
+      "invocation": "rcodesign sign --p12-file c.p12 App.app",
+      "probe": "rcodesign --version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "rcodesign",
+      "version": "0.29.0",
+      "short_description": "Podpisuje i notaryzuje aplikacje oraz pakiety macOS i iOS z Linuksa, bez komputera Apple (rcodesign 0.29.0): binarki Mach-O, pakiety .app, .dmg i .pkg, binarki uniwersalne, certyfikaty testowe, CSR, kontrola i porównanie podpisów. Paczka ma skrypt kontroli pakietu, który widzi zmianę Info.plist, a rcodesign verify jej nie widzi, oraz skrypt budujący próbny Mach-O. Notaryzacja wymaga certyfikatu Developer ID i klucza klienta. Android podpisuje apksigner.",
+      "detailed_description": "Do czego: rcodesign 0.29.0 (apple-codesign) podpisuje i notaryzuje aplikacje macOS i iOS z Linuksa: binarki Mach-O, pakiety .app, .dmg, .pkg, binarki uniwersalne, certyfikaty testowe i CSR, kontrola i porównanie podpisów, wysyłka do notaryzacji i zszycie biletu.\nKiedy używać: podpis aplikacji macOS certyfikatem klienta; przygotowanie CSR dla Apple Developer; kontrola lub audyt podpisu cudzej aplikacji; binarka uniwersalna arm64 i x86_64; notaryzacja DMG bez Maca (z kluczem klienta).\nKiedy nie używać: Lista podłączonych iPhone'ów — idevice_id; podpis APK — apksigner (bundletool lub bubblewrap); podpis dokumentów PDF — osobne narzędzia podpisu.\nWywołanie (przykład): rcodesign sign --pem-source cert.crt --pem-source cert.key --code-signature-flags runtime Aplikacja.app\nTest działania: `rcodesign --version` — wynik weryfikacji 2026-10-10: apple-codesign 0.29.0; próbny Mach-O z clang i ld64.lld podpisany certyfikatem testowym (0,25 s) przeszedł verify i miał flagę RUNTIME, pakiet .app podpisany w 0,23 s, a skrypt kontroli wykrył zmianę Info.plist (kod 1); --for-notarization odrzucił certyfikat samopodpisany.\nPułapki:\n- rcodesign verify jest uproszczony (program sam ostrzega), przyjmuje tylko Mach-O i nie widzi zmiany Info.plist — pakiety kontroluj skryptem sprawdz-bundle.sh, a brak OK traktuj jako pewny sygnał błędu.\n- Do dystrybucji poza App Store potrzebny jest certyfikat Developer ID wydany przez Apple, runtime, znacznik czasu Apple (sieć) i notaryzacja; certyfikat samopodpisany służy tylko do prób.\n- Notaryzacja wymaga klucza App Store Connect API klienta (encode-app-store-connect-api-key) i sieci; hasła podawaj plikiem (--p12-password-file), nigdy w wierszu poleceń.\n- Podpis zastępuje istniejący w miejscu, więc pracuj na kopii; .ipa i .zip najpierw rozpakuj, bo rcodesign nie rozpoznaje ich jako pakietów.\n- Binarki arm64 bez podpisu nie uruchomią się na Macu — co najmniej ad-hoc (rcodesign sign plik); polecenia keychain-* działają tylko na macOS.\nPowiązane programy: idevice_id, bundletool, bubblewrap, openssl, clang.\nPełna instrukcja: skill rcodesign — /danaco-nexus/danaco-programs/catalog/skills/rcodesign/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "scrcpy",
+      "id": "danaco-id-0945",
+      "path": "/danaco-nexus/danaco-programs/bin/scrcpy",
+      "category": "mobile",
+      "purpose": "scrcpy 3.3: podgląd, sterowanie i nagrywanie ekranu i dźwięku telefonu Android przez adb, także bez okna do MP4/MKV (--no-window --record).",
+      "when_to_use": [
+        "nagranie testu aplikacji na telefonie",
+        "nagraj ekran telefonu Android do MP4",
+        "podgląd ekranu urządzenia Android"
+      ],
+      "invocation": "scrcpy --no-window --record ekran.mp4 --time-limit 60",
+      "probe": "scrcpy --version >/dev/null 2>&1 && adb version >/dev/null 2>&1",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "scrcpy",
+      "version": "3.3.4",
+      "short_description": "Pokazuje, steruje i nagrywa ekran oraz dźwięk telefonu Android przez adb (scrcpy 3.3.4), także bez okna do MP4 lub MKV (--no-window --record plik.mp4 --time-limit N), przez USB albo sieć. Paczka ma skrypt nagrania z kontrolą urządzenia i pliku, a także opis diagnozy połączenia USB i sieciowego. Pierwszy wybór do testów na prawdziwym urządzeniu. Bez telefonu w adb devices kończy się błędem Could not find any ADB device. Pojedynczy zrzut ekranu robi adb, a testy interfejsu maestro lub appium.",
+      "detailed_description": "Do czego: scrcpy 3.3.4: podgląd, sterowanie i nagrywanie ekranu i dźwięku telefonu Android przez adb, także bez okna do MP4 lub MKV (--no-window --record), przez USB albo sieć (--tcpip).\nKiedy używać: nagranie testu aplikacji na telefonie; nagranie ekranu Android do MP4; podgląd lub zdalna obsługa urządzenia klienta; diagnoza błędu Could not find any ADB device.\nKiedy nie używać: Pojedynczy zrzut ekranu — adb exec-out screencap -p; testy interfejsu — maestro lub appium; zarządzanie urządzeniem i instalacja APK — adb.\nWywołanie (przykład): scrcpy --no-window --record ekran.mp4 --time-limit 60 --no-audio\nTest działania: `scrcpy --version` — wynik weryfikacji 2026-10-10: scrcpy 3.3.4; bez urządzenia scrcpy --no-window --record kończy się błędem Could not find any ADB device (kod 1) i uruchamia w tle demon adb; samego nagrania nie wykonano, bo serwer nie ma telefonu.\nPułapki:\n- Na serwerze używaj wyłącznie --no-window z --record; tryb z oknem wymaga DISPLAY, którego brak.\n- Bez --time-limit nagranie trwa do przerwania; zatrzymuj je SIGINT (numer procesu, który uruchomiłeś), żeby plik MP4 został domknięty, albo nagrywaj do MKV.\n- Potrzebuje urządzenia o stanie device w adb devices; stan unauthorized oznacza niezaakceptowany klucz na telefonie, a przy kilku urządzeniach podaj -s SERIAL.\n- Pierwsze uruchomienie startuje w tle demon adb na tcp:5037; adb kill-server zatrzyma go, gdy nikt inny z niego nie korzysta.\n- Dźwięk urządzenia wymaga Androida 11 lub nowszego; na starszym użyj --no-audio. Wysoka przepływność obciąża łącze, więc ogranicz -m, -b i --max-fps.\nPowiązane programy: adb, android-emulator, ffmpeg, maestro, appium.\nPełna instrukcja: skill scrcpy — /danaco-nexus/danaco-programs/catalog/skills/scrcpy/SKILL.md",
+      "standard": 2
+    }
+  ]
+}

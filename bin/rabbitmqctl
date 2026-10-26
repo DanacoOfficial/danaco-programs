@@ -7,4 +7,4 @@ if [ ! -f "$HOME/.erlang.cookie" ] && [ ! -w "$HOME" ]; then
   D="$DANACO_KONTO/rabbitmq-dom"; mkdir -p -m 700 "$D" 2>/dev/null && export HOME="$D"
 fi
 case "${LC_ALL:-${LANG:-}}" in *UTF-8*|*utf8*) ;; *) export LC_ALL=C.UTF-8 ;; esac  # Elixir wymaga UTF-8
-exec /danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/rabbitmqctl "$@"
+exec /danaco-nexus/danaco-programs/servers/rabbitmq/program/sbin/rabbitmqctl "$@"

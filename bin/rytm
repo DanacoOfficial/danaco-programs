@@ -1,3 +1,3 @@
 #!/bin/sh
-# rytm: sylaby, akcenty, metrum, aliteracje i rymy sloganu; ocena zapamiętywalności (warsztat copywritera, /danaco-nexus/danaco-programs/tresci/warsztat-copy; skill: copy-slogany-naglowki).
-exec /danaco-nexus/danaco-programs/tresci/warsztat-copy/srodowisko/bin/python /danaco-nexus/danaco-programs/tresci/warsztat-copy/program/rytm.py "$@"
+# rytm: sylaby, akcenty, metrum, aliteracje i rymy sloganu; ocena zapamiętywalności (warsztat copywritera, /danaco-nexus/danaco-programs/content/warsztat-copy; skill: copy-slogany-naglowki).
+exec /danaco-nexus/danaco-programs/content/warsztat-copy/srodowisko/bin/python /danaco-nexus/danaco-programs/content/warsztat-copy/program/rytm.py "$@"

@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# wineconsole — Wine 11.0 (WineHQ, wine-stable dla Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/wine/program (2026-10-01).
-P=/danaco-nexus/danaco-programs/kod/wine/program
+# wineconsole — Wine 11.0 (WineHQ, wine-stable dla Ubuntu 26.04) z /danaco-nexus/danaco-programs/code/wine/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/code/wine/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export WINEDEBUG="${WINEDEBUG:-fixme-all}"
 # prefiks Wine poza zamknietym domem (~/.wine: "is not owned by you, refusing to create")

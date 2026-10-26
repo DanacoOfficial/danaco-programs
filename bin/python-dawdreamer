@@ -2,4 +2,4 @@
 # Python ze srodowiskiem dawdreamer: render dzwieku bez okna - wtyczki VST3 (Surge XT, LSP), Faust, MIDI, automatyka.
 # Wtyczki JUCE (Surge XT) przy ustawionym DISPLAY lacza sie z serwerem X i na swiezym Xvfb padaja na BadAtom; render nie potrzebuje ekranu.
 unset DISPLAY
-exec /danaco-nexus/danaco-programs/dzwiek/dawdreamer/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/audio/dawdreamer/srodowisko/bin/python "$@"

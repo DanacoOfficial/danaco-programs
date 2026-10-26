@@ -1,5 +1,5 @@
 #!/bin/sh
 # python-copy: Python warsztatu copywritera (morfeusz2, wordfreq, pronouncing, pyphen, textstat, trafilatura, fonttools, scipy)
 # z biblioteką copylib (fonetyka, odmiana, wspólne) w PYTHONPATH; skill: copy-slowo.
-export PYTHONPATH="/danaco-nexus/danaco-programs/tresci/warsztat-copy/program${PYTHONPATH:+:$PYTHONPATH}"
-exec /danaco-nexus/danaco-programs/tresci/warsztat-copy/srodowisko/bin/python "$@"
+export PYTHONPATH="/danaco-nexus/danaco-programs/content/warsztat-copy/program${PYTHONPATH:+:$PYTHONPATH}"
+exec /danaco-nexus/danaco-programs/content/warsztat-copy/srodowisko/bin/python "$@"

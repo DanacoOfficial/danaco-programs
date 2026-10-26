@@ -5,5 +5,5 @@
 # (smokehouse, smokehouse-output, smokehouse-failures, chromium-web-tests). Pakiet jest tylko do odczytu (root),
 # więc .tmp dostaje warstwę zapisu konta ($DANACO_KONTO/warstwy/lighthouse) – overlay na czas uruchomienia.
 export CHROME_PATH="${CHROME_PATH:-/danaco-nexus/danaco-programs/bin/chrome}"
-L=/danaco-nexus/danaco-programs/kod/node/lib/node_modules/lighthouse
-warstwa_zapisu lighthouse "$L/.tmp" -- /danaco-nexus/danaco-programs/kod/node/bin/smokehouse "$@"
+L=/danaco-nexus/danaco-programs/code/node/lib/node_modules/lighthouse
+warstwa_zapisu lighthouse "$L/.tmp" -- /danaco-nexus/danaco-programs/code/node/bin/smokehouse "$@"

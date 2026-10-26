@@ -9,7 +9,7 @@
 K="$DANACO_KONTO"
 D="${ANDROID_USER_HOME:-$K/android}/adb-dom"
 mkdir -p "$D" 2>/dev/null || D="${TMPDIR:-/tmp}/adb-dom-$(id -u)" && mkdir -p "$D"
-ADB=/danaco-nexus/danaco-programs/kod/android/sdk/platform-tools/adb
+ADB=/danaco-nexus/danaco-programs/code/android/sdk/platform-tools/adb
 port="${ANDROID_ADB_SERVER_PORT:-5037}"
 dzialal() { (exec 3<> "/dev/tcp/127.0.0.1/$port") 2> /dev/null; }
 trwaly="${ADB_ZOSTAW_DEMONA:-}"

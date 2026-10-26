@@ -9,4 +9,4 @@ if [ -z "${CODEQL_CONFIG_FILE:-}" ]; then
   [ -f "$_cq/config" ] || printf -- '--common-caches %s\n' "$_cq/pamiec" > "$_cq/config" 2>/dev/null
   CODEQL_CONFIG_FILE="$_cq/config"; export CODEQL_CONFIG_FILE
 fi
-exec /danaco-nexus/danaco-programs/bezpieczenstwo/codeql/program/codeql/codeql "$@"
+exec /danaco-nexus/danaco-programs/security/codeql/program/codeql/codeql "$@"

@@ -22,4 +22,4 @@ for a in "$@"; do
 	esac
 done
 # shellcheck disable=SC2086
-exec /danaco-nexus/danaco-programs/kod/node/bin/playwright mcp --headless --isolated --output-dir "$WYNIKI" $PRZEGLADARKA "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/playwright mcp --headless --isolated --output-dir "$WYNIKI" $PRZEGLADARKA "$@"

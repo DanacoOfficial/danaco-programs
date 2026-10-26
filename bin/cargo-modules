@@ -1,5 +1,5 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco-nexus/danaco-programs tylko do odczytu (2026-10-02)
 # cargo-modules: drzewo i graf modulow crate Rust (struktura, zaleznosci, cykle).
-export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}"; export PATH="$PATH:/danaco-nexus/danaco-programs/kod/rust/cargo/bin"
-exec /danaco-nexus/danaco-programs/kod/cargo-modules/program/bin/cargo-modules "$@"
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/code/rust/rustup}"; export PATH="$PATH:/danaco-nexus/danaco-programs/code/rust/cargo/bin"
+exec /danaco-nexus/danaco-programs/code/cargo-modules/program/bin/cargo-modules "$@"

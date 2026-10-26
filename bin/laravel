@@ -1,4 +1,4 @@
 #!/bin/sh
 # Laravel installer: nowe projekty Laravel (laravel new nazwa).
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
 exec php /danaco-nexus/danaco-programs/web/laravel-installer/srodowisko/vendor/laravel/installer/bin/laravel "$@"

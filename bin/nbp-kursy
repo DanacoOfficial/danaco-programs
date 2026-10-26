@@ -1,3 +1,3 @@
 #!/bin/sh
 # nbp-kursy: kursy walut NBP (tabele A/B/C), kurs do faktury z dnia roboczego przed data, cena zlota.
-exec /danaco-nexus/danaco-programs/dokumenty/api-pl/srodowisko/bin/python /danaco-nexus/danaco-programs/dokumenty/api-pl/program/nbp_kursy.py "$@"
+exec /danaco-nexus/danaco-programs/documents/api-pl/srodowisko/bin/python /danaco-nexus/danaco-programs/documents/api-pl/program/nbp_kursy.py "$@"

@@ -1,0 +1,7913 @@
+{
+  "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez catalog/indexes.py.",
+  "nastepny": 1312,
+  "indeksy": {
+    "danaco-id-0001": {
+      "typ": "program",
+      "nazwa": "DensifyPointCloud",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0002": {
+      "typ": "program",
+      "nazwa": "InterfaceCOLMAP",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0003": {
+      "typ": "program",
+      "nazwa": "ReconstructMesh",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0004": {
+      "typ": "program",
+      "nazwa": "RefineMesh",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0005": {
+      "typ": "program",
+      "nazwa": "TextureMesh",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0006": {
+      "typ": "program",
+      "nazwa": "blender",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0007": {
+      "typ": "program",
+      "nazwa": "blender-launcher",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0008": {
+      "typ": "program",
+      "nazwa": "blender-produkt",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0009": {
+      "typ": "program",
+      "nazwa": "blender-system-info.sh",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0010": {
+      "typ": "program",
+      "nazwa": "blender-thumbnailer",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0011": {
+      "typ": "program",
+      "nazwa": "blenderproc",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0012": {
+      "typ": "program",
+      "nazwa": "colmap",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0013": {
+      "typ": "program",
+      "nazwa": "deepbump",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0014": {
+      "typ": "program",
+      "nazwa": "f3d",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0015": {
+      "typ": "program",
+      "nazwa": "freecad",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0016": {
+      "typ": "program",
+      "nazwa": "freecadcmd",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0017": {
+      "typ": "program",
+      "nazwa": "gltf-transform",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0018": {
+      "typ": "program",
+      "nazwa": "gltf-waliduj",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0019": {
+      "typ": "program",
+      "nazwa": "gltfpack",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0020": {
+      "typ": "program",
+      "nazwa": "godot",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0021": {
+      "typ": "program",
+      "nazwa": "logo3d",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0022": {
+      "typ": "program",
+      "nazwa": "mockup",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0023": {
+      "typ": "program",
+      "nazwa": "model-viewer-kadr",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0024": {
+      "typ": "program",
+      "nazwa": "openscad",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0025": {
+      "typ": "program",
+      "nazwa": "pbrt",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0026": {
+      "typ": "program",
+      "nazwa": "pbrt-imgtool",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0027": {
+      "typ": "program",
+      "nazwa": "python-3d",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0028": {
+      "typ": "program",
+      "nazwa": "python-bpy",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0029": {
+      "typ": "program",
+      "nazwa": "python-mitsuba",
+      "category": "3d",
+      "stan": "aktywny"
+    },
+    "danaco-id-0030": {
+      "typ": "program",
+      "nazwa": "accelerate",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0031": {
+      "typ": "program",
+      "nazwa": "bielik",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0032": {
+      "typ": "program",
+      "nazwa": "bielik-minitron",
+      "category": "ai",
+      "stan": "wycofany"
+    },
+    "danaco-id-0033": {
+      "typ": "program",
+      "nazwa": "comfyui-mcp",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0034": {
+      "typ": "program",
+      "nazwa": "florence2",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0035": {
+      "typ": "program",
+      "nazwa": "flux-kontext",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0036": {
+      "typ": "program",
+      "nazwa": "gradio",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0037": {
+      "typ": "program",
+      "nazwa": "hf",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0038": {
+      "typ": "program",
+      "nazwa": "llama-cli",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0039": {
+      "typ": "program",
+      "nazwa": "llama-mtmd-cli",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0040": {
+      "typ": "program",
+      "nazwa": "llama-server",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0041": {
+      "typ": "program",
+      "nazwa": "mcp",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0042": {
+      "typ": "program",
+      "nazwa": "moondream",
+      "category": "ai",
+      "stan": "wycofany"
+    },
+    "danaco-id-0043": {
+      "typ": "program",
+      "nazwa": "osadzenia-pl",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0044": {
+      "typ": "program",
+      "nazwa": "pllum",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0045": {
+      "typ": "program",
+      "nazwa": "python-obrazy",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0046": {
+      "typ": "program",
+      "nazwa": "python-wiedza",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0047": {
+      "typ": "program",
+      "nazwa": "sd-cpp",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0048": {
+      "typ": "program",
+      "nazwa": "sd-cpp-serwer",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0049": {
+      "typ": "program",
+      "nazwa": "tiny-agents",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0050": {
+      "typ": "program",
+      "nazwa": "torchfrtrace",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0051": {
+      "typ": "program",
+      "nazwa": "transformers",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0052": {
+      "typ": "program",
+      "nazwa": "vectorizer-ai",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-0053": {
+      "typ": "program",
+      "nazwa": "age",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0054": {
+      "typ": "program",
+      "nazwa": "bandit",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0055": {
+      "typ": "program",
+      "nazwa": "cargo-audit",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0056": {
+      "typ": "program",
+      "nazwa": "cargo-deny",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0057": {
+      "typ": "program",
+      "nazwa": "checkdmarc",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0058": {
+      "typ": "program",
+      "nazwa": "checkov",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0059": {
+      "typ": "program",
+      "nazwa": "codeql",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0060": {
+      "typ": "program",
+      "nazwa": "findsecbugs",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0061": {
+      "typ": "program",
+      "nazwa": "ghidra-headless",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0062": {
+      "typ": "program",
+      "nazwa": "gitleaks",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0063": {
+      "typ": "program",
+      "nazwa": "govulncheck",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0064": {
+      "typ": "program",
+      "nazwa": "gpg",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0065": {
+      "typ": "program",
+      "nazwa": "jadx",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0066": {
+      "typ": "program",
+      "nazwa": "joern",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0067": {
+      "typ": "program",
+      "nazwa": "joern-parse",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0068": {
+      "typ": "program",
+      "nazwa": "joern-scan",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0069": {
+      "typ": "program",
+      "nazwa": "keepassxc-cli",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0070": {
+      "typ": "program",
+      "nazwa": "mat2",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0071": {
+      "typ": "program",
+      "nazwa": "mitmdump",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0072": {
+      "typ": "program",
+      "nazwa": "mitmproxy",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0073": {
+      "typ": "program",
+      "nazwa": "mitmweb",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0074": {
+      "typ": "program",
+      "nazwa": "mraptor",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0075": {
+      "typ": "program",
+      "nazwa": "msodde",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0076": {
+      "typ": "program",
+      "nazwa": "nuclei",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0077": {
+      "typ": "program",
+      "nazwa": "oleid",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0078": {
+      "typ": "program",
+      "nazwa": "oleobj",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0079": {
+      "typ": "program",
+      "nazwa": "olevba",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0080": {
+      "typ": "program",
+      "nazwa": "opengrep",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0081": {
+      "typ": "program",
+      "nazwa": "openssl",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0082": {
+      "typ": "program",
+      "nazwa": "osv-scanner",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0083": {
+      "typ": "program",
+      "nazwa": "pip-audit",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0084": {
+      "typ": "program",
+      "nazwa": "pysemgrep",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0085": {
+      "typ": "program",
+      "nazwa": "rtfobj",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0086": {
+      "typ": "program",
+      "nazwa": "semgrep",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0087": {
+      "typ": "program",
+      "nazwa": "sops",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0088": {
+      "typ": "program",
+      "nazwa": "testssl.sh",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0089": {
+      "typ": "program",
+      "nazwa": "trivy",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0090": {
+      "typ": "program",
+      "nazwa": "trufflehog",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0091": {
+      "typ": "program",
+      "nazwa": "zap",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0092": {
+      "typ": "program",
+      "nazwa": "zizmor",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-0093": {
+      "typ": "program",
+      "nazwa": "api-pl",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0094": {
+      "typ": "program",
+      "nazwa": "biala-lista-vat",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0095": {
+      "typ": "program",
+      "nazwa": "danaco-icon",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0096": {
+      "typ": "program",
+      "nazwa": "danaco-trash-fuse",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0097": {
+      "typ": "program",
+      "nazwa": "danaco-vm",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0098": {
+      "typ": "program",
+      "nazwa": "danaco-faces",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0099": {
+      "typ": "program",
+      "nazwa": "danaco-web-catalog",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0100": {
+      "typ": "program",
+      "nazwa": "danaco-assets",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0101": {
+      "typ": "program",
+      "nazwa": "gus-regon",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0102": {
+      "typ": "program",
+      "nazwa": "ksef",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0103": {
+      "typ": "program",
+      "nazwa": "ksef-narzedzia",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0104": {
+      "typ": "program",
+      "nazwa": "nbp-kursy",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0105": {
+      "typ": "program",
+      "nazwa": "python-api-pl",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-0106": {
+      "typ": "program",
+      "nazwa": "Rscript",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0107": {
+      "typ": "program",
+      "nazwa": "awk",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0108": {
+      "typ": "program",
+      "nazwa": "base64",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0109": {
+      "typ": "program",
+      "nazwa": "cat",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0110": {
+      "typ": "program",
+      "nazwa": "cbor2",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0111": {
+      "typ": "program",
+      "nazwa": "chardetect",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0112": {
+      "typ": "program",
+      "nazwa": "clusterdb",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0113": {
+      "typ": "program",
+      "nazwa": "comm",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0114": {
+      "typ": "program",
+      "nazwa": "createdb",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0115": {
+      "typ": "program",
+      "nazwa": "createuser",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0116": {
+      "typ": "program",
+      "nazwa": "crwl",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0117": {
+      "typ": "program",
+      "nazwa": "csplit",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0118": {
+      "typ": "program",
+      "nazwa": "csv2rdf",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0119": {
+      "typ": "program",
+      "nazwa": "csvw2datasette",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0120": {
+      "typ": "program",
+      "nazwa": "csvw2json",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0121": {
+      "typ": "program",
+      "nazwa": "csvw2markdown",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0122": {
+      "typ": "program",
+      "nazwa": "csvw2sqlite",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0123": {
+      "typ": "program",
+      "nazwa": "csvwdescribe",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0124": {
+      "typ": "program",
+      "nazwa": "csvwvalidate",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0125": {
+      "typ": "program",
+      "nazwa": "cut",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0126": {
+      "typ": "program",
+      "nazwa": "datasette",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0127": {
+      "typ": "program",
+      "nazwa": "dbmate",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0128": {
+      "typ": "program",
+      "nazwa": "dropdb",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0129": {
+      "typ": "program",
+      "nazwa": "dropuser",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0130": {
+      "typ": "program",
+      "nazwa": "duckdb",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0131": {
+      "typ": "program",
+      "nazwa": "evidence-nowy",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0132": {
+      "typ": "program",
+      "nazwa": "expand",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0133": {
+      "typ": "program",
+      "nazwa": "faker",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0134": {
+      "typ": "program",
+      "nazwa": "filetype",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0135": {
+      "typ": "program",
+      "nazwa": "frictionless",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0136": {
+      "typ": "program",
+      "nazwa": "gdalwarp",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0137": {
+      "typ": "program",
+      "nazwa": "glom",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0138": {
+      "typ": "program",
+      "nazwa": "graphhopper",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0139": {
+      "typ": "program",
+      "nazwa": "grep",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0140": {
+      "typ": "program",
+      "nazwa": "gron",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0141": {
+      "typ": "program",
+      "nazwa": "head",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0142": {
+      "typ": "program",
+      "nazwa": "hledger",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0143": {
+      "typ": "program",
+      "nazwa": "initdb",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0144": {
+      "typ": "program",
+      "nazwa": "isympy",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0145": {
+      "typ": "program",
+      "nazwa": "join",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0146": {
+      "typ": "program",
+      "nazwa": "jq",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0147": {
+      "typ": "program",
+      "nazwa": "jupyter",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0148": {
+      "typ": "program",
+      "nazwa": "mariadb",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0149": {
+      "typ": "program",
+      "nazwa": "marimo",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0150": {
+      "typ": "program",
+      "nazwa": "meilisearch",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0151": {
+      "typ": "program",
+      "nazwa": "metabase",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0152": {
+      "typ": "program",
+      "nazwa": "mlr",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0153": {
+      "typ": "program",
+      "nazwa": "nl",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0154": {
+      "typ": "program",
+      "nazwa": "normalizer",
+      "category": "data",
+      "stan": "wycofany"
+    },
+    "danaco-id-0155": {
+      "typ": "program",
+      "nazwa": "numfmt",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0156": {
+      "typ": "program",
+      "nazwa": "observable",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0157": {
+      "typ": "program",
+      "nazwa": "ogr2ogr",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0158": {
+      "typ": "program",
+      "nazwa": "oid2name",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0159": {
+      "typ": "program",
+      "nazwa": "osmium",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0160": {
+      "typ": "program",
+      "nazwa": "papermill",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0161": {
+      "typ": "program",
+      "nazwa": "petl",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0162": {
+      "typ": "program",
+      "nazwa": "pg_amcheck",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0163": {
+      "typ": "program",
+      "nazwa": "pg_archivecleanup",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0164": {
+      "typ": "program",
+      "nazwa": "pg_basebackup",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0165": {
+      "typ": "program",
+      "nazwa": "pg_checksums",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0166": {
+      "typ": "program",
+      "nazwa": "pg_combinebackup",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0167": {
+      "typ": "program",
+      "nazwa": "pg_config",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0168": {
+      "typ": "program",
+      "nazwa": "pg_controldata",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0169": {
+      "typ": "program",
+      "nazwa": "pg_createsubscriber",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0170": {
+      "typ": "program",
+      "nazwa": "pg_ctl",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0171": {
+      "typ": "program",
+      "nazwa": "pg_dump",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0172": {
+      "typ": "program",
+      "nazwa": "pg_dumpall",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0173": {
+      "typ": "program",
+      "nazwa": "pg_isready",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0174": {
+      "typ": "program",
+      "nazwa": "pg_receivewal",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0175": {
+      "typ": "program",
+      "nazwa": "pg_recvlogical",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0176": {
+      "typ": "program",
+      "nazwa": "pg_resetwal",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0177": {
+      "typ": "program",
+      "nazwa": "pg_restore",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0178": {
+      "typ": "program",
+      "nazwa": "pg_rewind",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0179": {
+      "typ": "program",
+      "nazwa": "pg_test_fsync",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0180": {
+      "typ": "program",
+      "nazwa": "pg_test_timing",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0181": {
+      "typ": "program",
+      "nazwa": "pg_upgrade",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0182": {
+      "typ": "program",
+      "nazwa": "pg_verifybackup",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0183": {
+      "typ": "program",
+      "nazwa": "pg_waldump",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0184": {
+      "typ": "program",
+      "nazwa": "pg_walsummary",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0185": {
+      "typ": "program",
+      "nazwa": "pgbadger",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0186": {
+      "typ": "program",
+      "nazwa": "pgbench",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0187": {
+      "typ": "program",
+      "nazwa": "pgcli",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0188": {
+      "typ": "program",
+      "nazwa": "photon",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0189": {
+      "typ": "program",
+      "nazwa": "planetiler",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0190": {
+      "typ": "program",
+      "nazwa": "pmtiles",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0191": {
+      "typ": "program",
+      "nazwa": "postgres",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0192": {
+      "typ": "program",
+      "nazwa": "postgrest",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0193": {
+      "typ": "program",
+      "nazwa": "printf",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0194": {
+      "typ": "program",
+      "nazwa": "psql",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0195": {
+      "typ": "program",
+      "nazwa": "pwiz",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0196": {
+      "typ": "program",
+      "nazwa": "pwmigrate",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0197": {
+      "typ": "program",
+      "nazwa": "python-analiza",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0198": {
+      "typ": "program",
+      "nazwa": "python-dane",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0199": {
+      "typ": "program",
+      "nazwa": "python-geo",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0200": {
+      "typ": "program",
+      "nazwa": "python-notatniki",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0201": {
+      "typ": "program",
+      "nazwa": "python-przegladarka",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0202": {
+      "typ": "program",
+      "nazwa": "qdrant",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0203": {
+      "typ": "program",
+      "nazwa": "qgis_process",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0204": {
+      "typ": "program",
+      "nazwa": "qsv",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0205": {
+      "typ": "program",
+      "nazwa": "rdf2dot",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0206": {
+      "typ": "program",
+      "nazwa": "rdfgraphisomorphism",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0207": {
+      "typ": "program",
+      "nazwa": "rdfpipe",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0208": {
+      "typ": "program",
+      "nazwa": "rdfs2dot",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0209": {
+      "typ": "program",
+      "nazwa": "reindexdb",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0210": {
+      "typ": "program",
+      "nazwa": "rev",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0211": {
+      "typ": "program",
+      "nazwa": "scrapy",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0212": {
+      "typ": "program",
+      "nazwa": "sed",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0213": {
+      "typ": "program",
+      "nazwa": "seq",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0214": {
+      "typ": "program",
+      "nazwa": "shuf",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0215": {
+      "typ": "program",
+      "nazwa": "sort",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0216": {
+      "typ": "program",
+      "nazwa": "sparqlquery",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0217": {
+      "typ": "program",
+      "nazwa": "split",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0218": {
+      "typ": "program",
+      "nazwa": "sqlite-utils",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0219": {
+      "typ": "program",
+      "nazwa": "sqlite3",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0220": {
+      "typ": "program",
+      "nazwa": "streamlit",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0221": {
+      "typ": "program",
+      "nazwa": "tabulate",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0222": {
+      "typ": "program",
+      "nazwa": "tac",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0223": {
+      "typ": "program",
+      "nazwa": "tail",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0224": {
+      "typ": "program",
+      "nazwa": "tee",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0225": {
+      "typ": "program",
+      "nazwa": "tippecanoe",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0226": {
+      "typ": "program",
+      "nazwa": "tr",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0227": {
+      "typ": "program",
+      "nazwa": "trafilatura",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0228": {
+      "typ": "program",
+      "nazwa": "typesense-server",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0229": {
+      "typ": "program",
+      "nazwa": "unexpand",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0230": {
+      "typ": "program",
+      "nazwa": "uniq",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0231": {
+      "typ": "program",
+      "nazwa": "usql",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0232": {
+      "typ": "program",
+      "nazwa": "vacuumdb",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0233": {
+      "typ": "program",
+      "nazwa": "vacuumlo",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0234": {
+      "typ": "program",
+      "nazwa": "valkey-benchmark",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0235": {
+      "typ": "program",
+      "nazwa": "valkey-cli",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0236": {
+      "typ": "program",
+      "nazwa": "valkey-server",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0237": {
+      "typ": "program",
+      "nazwa": "wc",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0238": {
+      "typ": "program",
+      "nazwa": "yq",
+      "category": "data",
+      "stan": "aktywny"
+    },
+    "danaco-id-0239": {
+      "typ": "program",
+      "nazwa": "7z",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0240": {
+      "typ": "program",
+      "nazwa": "ansible",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0241": {
+      "typ": "program",
+      "nazwa": "ansible-config",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0242": {
+      "typ": "program",
+      "nazwa": "ansible-doc",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0243": {
+      "typ": "program",
+      "nazwa": "ansible-galaxy",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0244": {
+      "typ": "program",
+      "nazwa": "ansible-inventory",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0245": {
+      "typ": "program",
+      "nazwa": "ansible-playbook",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0246": {
+      "typ": "program",
+      "nazwa": "ansible-vault",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0247": {
+      "typ": "program",
+      "nazwa": "aria2c",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0248": {
+      "typ": "program",
+      "nazwa": "autossh",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0249": {
+      "typ": "program",
+      "nazwa": "b3sum",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0250": {
+      "typ": "program",
+      "nazwa": "basename",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0251": {
+      "typ": "program",
+      "nazwa": "bash",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0252": {
+      "typ": "program",
+      "nazwa": "bpftrace",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0253": {
+      "typ": "program",
+      "nazwa": "buildah",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0254": {
+      "typ": "program",
+      "nazwa": "caddy",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0255": {
+      "typ": "program",
+      "nazwa": "celery",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0256": {
+      "typ": "program",
+      "nazwa": "cf-wrangler",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0257": {
+      "typ": "program",
+      "nazwa": "chmod",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0258": {
+      "typ": "program",
+      "nazwa": "cosign",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0259": {
+      "typ": "program",
+      "nazwa": "cp",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0260": {
+      "typ": "program",
+      "nazwa": "croc",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0261": {
+      "typ": "program",
+      "nazwa": "curl",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0262": {
+      "typ": "program",
+      "nazwa": "czkawka_cli",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0263": {
+      "typ": "program",
+      "nazwa": "date",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0264": {
+      "typ": "program",
+      "nazwa": "df",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0265": {
+      "typ": "program",
+      "nazwa": "dig",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0266": {
+      "typ": "program",
+      "nazwa": "dirname",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0267": {
+      "typ": "program",
+      "nazwa": "dnscontrol",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0268": {
+      "typ": "program",
+      "nazwa": "du",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0269": {
+      "typ": "program",
+      "nazwa": "find",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0270": {
+      "typ": "program",
+      "nazwa": "free",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0271": {
+      "typ": "program",
+      "nazwa": "glitchtip-manage",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0272": {
+      "typ": "program",
+      "nazwa": "grafana",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0273": {
+      "typ": "program",
+      "nazwa": "granian",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0274": {
+      "typ": "program",
+      "nazwa": "gunicorn",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0275": {
+      "typ": "program",
+      "nazwa": "gunzip",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0276": {
+      "typ": "program",
+      "nazwa": "gzip",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0277": {
+      "typ": "program",
+      "nazwa": "headscale",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0278": {
+      "typ": "program",
+      "nazwa": "helm",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0279": {
+      "typ": "program",
+      "nazwa": "himalaya",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0280": {
+      "typ": "program",
+      "nazwa": "hostname",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0281": {
+      "typ": "program",
+      "nazwa": "htop",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0282": {
+      "typ": "program",
+      "nazwa": "httpx",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0283": {
+      "typ": "program",
+      "nazwa": "id",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0284": {
+      "typ": "program",
+      "nazwa": "idna",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0285": {
+      "typ": "program",
+      "nazwa": "imapsync",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0286": {
+      "typ": "program",
+      "nazwa": "install",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0287": {
+      "typ": "program",
+      "nazwa": "jaeger",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0288": {
+      "typ": "program",
+      "nazwa": "khal",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0289": {
+      "typ": "program",
+      "nazwa": "khard",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0290": {
+      "typ": "program",
+      "nazwa": "kill",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0291": {
+      "typ": "program",
+      "nazwa": "kind",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0292": {
+      "typ": "program",
+      "nazwa": "kubectl",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0293": {
+      "typ": "program",
+      "nazwa": "lftp",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0294": {
+      "typ": "program",
+      "nazwa": "listmonk",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0295": {
+      "typ": "program",
+      "nazwa": "ln",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0296": {
+      "typ": "program",
+      "nazwa": "lnav",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0297": {
+      "typ": "program",
+      "nazwa": "logrotate",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0298": {
+      "typ": "program",
+      "nazwa": "ls",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0299": {
+      "typ": "program",
+      "nazwa": "lsblk",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0300": {
+      "typ": "program",
+      "nazwa": "lsof",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0301": {
+      "typ": "program",
+      "nazwa": "mailpit",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0302": {
+      "typ": "program",
+      "nazwa": "mbsync",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0303": {
+      "typ": "program",
+      "nazwa": "md5sum",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0304": {
+      "typ": "program",
+      "nazwa": "meshcentral",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0305": {
+      "typ": "program",
+      "nazwa": "mkdir",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0306": {
+      "typ": "program",
+      "nazwa": "mktemp",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0307": {
+      "typ": "program",
+      "nazwa": "mount",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0308": {
+      "typ": "program",
+      "nazwa": "msmtp",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0309": {
+      "typ": "program",
+      "nazwa": "mtr",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0310": {
+      "typ": "program",
+      "nazwa": "mv",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0311": {
+      "typ": "program",
+      "nazwa": "nats-server",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0312": {
+      "typ": "program",
+      "nazwa": "netlify",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0313": {
+      "typ": "program",
+      "nazwa": "notmuch",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0314": {
+      "typ": "program",
+      "nazwa": "opentelemetry-bootstrap",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0315": {
+      "typ": "program",
+      "nazwa": "opentelemetry-instrument",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0316": {
+      "typ": "program",
+      "nazwa": "parallel",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0317": {
+      "typ": "program",
+      "nazwa": "php-fpm8.5",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0318": {
+      "typ": "program",
+      "nazwa": "podman",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0319": {
+      "typ": "program",
+      "nazwa": "ps",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0320": {
+      "typ": "program",
+      "nazwa": "pv",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0321": {
+      "typ": "program",
+      "nazwa": "pwsh",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0322": {
+      "typ": "program",
+      "nazwa": "python-komunikacja",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0323": {
+      "typ": "program",
+      "nazwa": "rabbitmq-diagnostics",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0324": {
+      "typ": "program",
+      "nazwa": "rabbitmq-plugins",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0325": {
+      "typ": "program",
+      "nazwa": "rabbitmq-queues",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0326": {
+      "typ": "program",
+      "nazwa": "rabbitmq-server",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0327": {
+      "typ": "program",
+      "nazwa": "rabbitmq-streams",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0328": {
+      "typ": "program",
+      "nazwa": "rabbitmq-upgrade",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0329": {
+      "typ": "program",
+      "nazwa": "rabbitmqctl",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0330": {
+      "typ": "program",
+      "nazwa": "radicale",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0331": {
+      "typ": "program",
+      "nazwa": "radicale-haslo",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0332": {
+      "typ": "program",
+      "nazwa": "rclone",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0333": {
+      "typ": "program",
+      "nazwa": "readlink",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0334": {
+      "typ": "program",
+      "nazwa": "readpst",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0335": {
+      "typ": "program",
+      "nazwa": "realpath",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0336": {
+      "typ": "program",
+      "nazwa": "rm",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0337": {
+      "typ": "program",
+      "nazwa": "rsync",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0338": {
+      "typ": "program",
+      "nazwa": "sha256sum",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0339": {
+      "typ": "program",
+      "nazwa": "sleep",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0340": {
+      "typ": "program",
+      "nazwa": "ss",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0341": {
+      "typ": "program",
+      "nazwa": "ssh",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0342": {
+      "typ": "program",
+      "nazwa": "stat",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0343": {
+      "typ": "program",
+      "nazwa": "syft",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0344": {
+      "typ": "program",
+      "nazwa": "sync",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0345": {
+      "typ": "program",
+      "nazwa": "syncthing",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0346": {
+      "typ": "program",
+      "nazwa": "systemctl",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0347": {
+      "typ": "program",
+      "nazwa": "tailscale",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0348": {
+      "typ": "program",
+      "nazwa": "tailscaled",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0349": {
+      "typ": "program",
+      "nazwa": "tar",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0350": {
+      "typ": "program",
+      "nazwa": "tmux",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0351": {
+      "typ": "program",
+      "nazwa": "tofu",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0352": {
+      "typ": "program",
+      "nazwa": "top",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0353": {
+      "typ": "program",
+      "nazwa": "touch",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0354": {
+      "typ": "program",
+      "nazwa": "truncate",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0355": {
+      "typ": "program",
+      "nazwa": "uname",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0356": {
+      "typ": "program",
+      "nazwa": "unar",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0357": {
+      "typ": "program",
+      "nazwa": "unzip",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0358": {
+      "typ": "program",
+      "nazwa": "uptime",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0359": {
+      "typ": "program",
+      "nazwa": "uvicorn",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0360": {
+      "typ": "program",
+      "nazwa": "vdirsyncer",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0361": {
+      "typ": "program",
+      "nazwa": "vercel",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0362": {
+      "typ": "program",
+      "nazwa": "vncdo",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0363": {
+      "typ": "program",
+      "nazwa": "websockify",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0364": {
+      "typ": "program",
+      "nazwa": "wget",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0365": {
+      "typ": "program",
+      "nazwa": "which",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0366": {
+      "typ": "program",
+      "nazwa": "wmctrl",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0367": {
+      "typ": "program",
+      "nazwa": "wrangler",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0368": {
+      "typ": "program",
+      "nazwa": "x11vnc",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0369": {
+      "typ": "program",
+      "nazwa": "xargs",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0370": {
+      "typ": "program",
+      "nazwa": "xdotool",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0371": {
+      "typ": "program",
+      "nazwa": "xfreerdp3",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-0372": {
+      "typ": "program",
+      "nazwa": "ace",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0373": {
+      "typ": "program",
+      "nazwa": "airscan-discover",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0374": {
+      "typ": "program",
+      "nazwa": "argos-translate",
+      "category": "documents",
+      "stan": "wycofany"
+    },
+    "danaco-id-0375": {
+      "typ": "program",
+      "nazwa": "aspell",
+      "category": "documents",
+      "stan": "wycofany"
+    },
+    "danaco-id-0376": {
+      "typ": "program",
+      "nazwa": "camelot",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0377": {
+      "typ": "program",
+      "nazwa": "carbone-render",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0378": {
+      "typ": "program",
+      "nazwa": "copy-ab",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0379": {
+      "typ": "program",
+      "nazwa": "copy-analiza",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0380": {
+      "typ": "program",
+      "nazwa": "copy-claimy",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0381": {
+      "typ": "program",
+      "nazwa": "copy-limity",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0382": {
+      "typ": "program",
+      "nazwa": "copy-naglowki",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0383": {
+      "typ": "program",
+      "nazwa": "copy-sprawdz",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0384": {
+      "typ": "program",
+      "nazwa": "copy-styl",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0385": {
+      "typ": "program",
+      "nazwa": "copy-szablon",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0386": {
+      "typ": "program",
+      "nazwa": "copy-ton",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0387": {
+      "typ": "program",
+      "nazwa": "cspell",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0388": {
+      "typ": "program",
+      "nazwa": "czytelnosc",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0389": {
+      "typ": "program",
+      "nazwa": "danaco-preflight",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0390": {
+      "typ": "program",
+      "nazwa": "diff-pdf",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0391": {
+      "typ": "program",
+      "nazwa": "doclang",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0392": {
+      "typ": "program",
+      "nazwa": "docling",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0393": {
+      "typ": "program",
+      "nazwa": "docling-serialize",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0394": {
+      "typ": "program",
+      "nazwa": "docxcompose",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0395": {
+      "typ": "program",
+      "nazwa": "dss-webapp",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0396": {
+      "typ": "program",
+      "nazwa": "dziel-wyrazy",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0397": {
+      "typ": "program",
+      "nazwa": "ebook-convert",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0398": {
+      "typ": "program",
+      "nazwa": "ebook-meta",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0399": {
+      "typ": "program",
+      "nazwa": "epubcheck",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0400": {
+      "typ": "program",
+      "nazwa": "eurollm",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0401": {
+      "typ": "program",
+      "nazwa": "extract_msg",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0402": {
+      "typ": "program",
+      "nazwa": "fog-pl",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0403": {
+      "typ": "program",
+      "nazwa": "gs",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0404": {
+      "typ": "program",
+      "nazwa": "harper-cli",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0405": {
+      "typ": "program",
+      "nazwa": "hunspell",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0406": {
+      "typ": "program",
+      "nazwa": "ipptool",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0407": {
+      "typ": "program",
+      "nazwa": "ketos",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0408": {
+      "typ": "program",
+      "nazwa": "kolokacje",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0409": {
+      "typ": "program",
+      "nazwa": "kraken",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0410": {
+      "typ": "program",
+      "nazwa": "languagetool",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0411": {
+      "typ": "program",
+      "nazwa": "latex2mathml",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0412": {
+      "typ": "program",
+      "nazwa": "latex2text",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0413": {
+      "typ": "program",
+      "nazwa": "libreoffice",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0414": {
+      "typ": "program",
+      "nazwa": "lp",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0415": {
+      "typ": "program",
+      "nazwa": "madlad",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0416": {
+      "typ": "program",
+      "nazwa": "markdown-it",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0417": {
+      "typ": "program",
+      "nazwa": "markitdown",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0418": {
+      "typ": "program",
+      "nazwa": "marko",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0419": {
+      "typ": "program",
+      "nazwa": "marp",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0420": {
+      "typ": "program",
+      "nazwa": "mutool",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0421": {
+      "typ": "program",
+      "nazwa": "num2words",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0422": {
+      "typ": "program",
+      "nazwa": "ocr-vlm",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0423": {
+      "typ": "program",
+      "nazwa": "ocrmypdf",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0424": {
+      "typ": "program",
+      "nazwa": "odmiana",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0425": {
+      "typ": "program",
+      "nazwa": "paddleocr",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0426": {
+      "typ": "program",
+      "nazwa": "pagedjs-cli",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0427": {
+      "typ": "program",
+      "nazwa": "pandoc",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0428": {
+      "typ": "program",
+      "nazwa": "pandoc-crossref",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0429": {
+      "typ": "program",
+      "nazwa": "pdfcpu",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0430": {
+      "typ": "program",
+      "nazwa": "pdfimpose",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0431": {
+      "typ": "program",
+      "nazwa": "pdftk",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0432": {
+      "typ": "program",
+      "nazwa": "pdftotext",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0433": {
+      "typ": "program",
+      "nazwa": "ps2pdf",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0434": {
+      "typ": "program",
+      "nazwa": "pyhanko",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0435": {
+      "typ": "program",
+      "nazwa": "pypdfium2",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0436": {
+      "typ": "program",
+      "nazwa": "python-biuro",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0437": {
+      "typ": "program",
+      "nazwa": "python-copy",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0438": {
+      "typ": "program",
+      "nazwa": "python-dokumenty-2",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0439": {
+      "typ": "program",
+      "nazwa": "python-formaty",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0440": {
+      "typ": "program",
+      "nazwa": "python-nlp-pl",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0441": {
+      "typ": "program",
+      "nazwa": "python-paddleocr",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0442": {
+      "typ": "program",
+      "nazwa": "python-tekst-pl",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0443": {
+      "typ": "program",
+      "nazwa": "python-tlumacz",
+      "category": "documents",
+      "stan": "wycofany"
+    },
+    "danaco-id-0444": {
+      "typ": "program",
+      "nazwa": "qpdf",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0445": {
+      "typ": "program",
+      "nazwa": "quarto",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0446": {
+      "typ": "program",
+      "nazwa": "rapidocr",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0447": {
+      "typ": "program",
+      "nazwa": "rymy",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0448": {
+      "typ": "program",
+      "nazwa": "rytm",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0449": {
+      "typ": "program",
+      "nazwa": "saxon",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0450": {
+      "typ": "program",
+      "nazwa": "saxon-query",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0451": {
+      "typ": "program",
+      "nazwa": "scanimage",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0452": {
+      "typ": "program",
+      "nazwa": "segments",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0453": {
+      "typ": "program",
+      "nazwa": "slidev",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0454": {
+      "typ": "program",
+      "nazwa": "spacy",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0455": {
+      "typ": "program",
+      "nazwa": "synonimy",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0456": {
+      "typ": "program",
+      "nazwa": "tectonic",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0457": {
+      "typ": "program",
+      "nazwa": "tesseract",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0458": {
+      "typ": "program",
+      "nazwa": "tezaurus",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0459": {
+      "typ": "program",
+      "nazwa": "tika",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0460": {
+      "typ": "program",
+      "nazwa": "translate-toolkit",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0461": {
+      "typ": "program",
+      "nazwa": "translateLocally",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0462": {
+      "typ": "program",
+      "nazwa": "typograf",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0463": {
+      "typ": "program",
+      "nazwa": "typografia-pl",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0464": {
+      "typ": "program",
+      "nazwa": "typst",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0465": {
+      "typ": "program",
+      "nazwa": "typst-offline",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0466": {
+      "typ": "program",
+      "nazwa": "unoconvert",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0467": {
+      "typ": "program",
+      "nazwa": "unoserver",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0468": {
+      "typ": "program",
+      "nazwa": "vale",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0469": {
+      "typ": "program",
+      "nazwa": "verapdf",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0470": {
+      "typ": "program",
+      "nazwa": "vivliostyle",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0471": {
+      "typ": "program",
+      "nazwa": "weasyprint",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0472": {
+      "typ": "program",
+      "nazwa": "xmllint",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0473": {
+      "typ": "program",
+      "nazwa": "xmlstarlet",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0474": {
+      "typ": "program",
+      "nazwa": "zbarimg",
+      "category": "documents",
+      "stan": "aktywny"
+    },
+    "danaco-id-0475": {
+      "typ": "program",
+      "nazwa": "acestep-ace-lm",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0476": {
+      "typ": "program",
+      "nazwa": "acestep-ace-server",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0477": {
+      "typ": "program",
+      "nazwa": "acestep-ace-synth",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0478": {
+      "typ": "program",
+      "nazwa": "acestep-ace-understand",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0479": {
+      "typ": "program",
+      "nazwa": "acestep-mp3-codec",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0480": {
+      "typ": "program",
+      "nazwa": "acestep-neural-codec",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0481": {
+      "typ": "program",
+      "nazwa": "airwindows",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0482": {
+      "typ": "program",
+      "nazwa": "aubio",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0483": {
+      "typ": "program",
+      "nazwa": "audacity",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0484": {
+      "typ": "program",
+      "nazwa": "audiocpp-audiocpp_cli",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0485": {
+      "typ": "program",
+      "nazwa": "audiocpp-audiocpp_gguf",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0486": {
+      "typ": "program",
+      "nazwa": "audiocpp-audiocpp_server",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0487": {
+      "typ": "program",
+      "nazwa": "audiowaveform",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0488": {
+      "typ": "program",
+      "nazwa": "beet",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0489": {
+      "typ": "program",
+      "nazwa": "carla",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0490": {
+      "typ": "program",
+      "nazwa": "carla-single",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0491": {
+      "typ": "program",
+      "nazwa": "csound",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0492": {
+      "typ": "program",
+      "nazwa": "deep-filter",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0493": {
+      "typ": "program",
+      "nazwa": "demucs",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0494": {
+      "typ": "program",
+      "nazwa": "espeak-ng",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0495": {
+      "typ": "program",
+      "nazwa": "faust",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0496": {
+      "typ": "program",
+      "nazwa": "ffmpeg-normalize",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0497": {
+      "typ": "program",
+      "nazwa": "flac",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0498": {
+      "typ": "program",
+      "nazwa": "fluidsynth",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0499": {
+      "typ": "program",
+      "nazwa": "fpcalc",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0500": {
+      "typ": "program",
+      "nazwa": "freesound",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0501": {
+      "typ": "program",
+      "nazwa": "jalv",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0502": {
+      "typ": "program",
+      "nazwa": "kokoro",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0503": {
+      "typ": "program",
+      "nazwa": "lame",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0504": {
+      "typ": "program",
+      "nazwa": "lektor-audio8",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0505": {
+      "typ": "program",
+      "nazwa": "lektor-moss-nano",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0506": {
+      "typ": "program",
+      "nazwa": "lektor-omnivoice",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0507": {
+      "typ": "program",
+      "nazwa": "lilypond",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0508": {
+      "typ": "program",
+      "nazwa": "lmms",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0509": {
+      "typ": "program",
+      "nazwa": "lv2apply",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0510": {
+      "typ": "program",
+      "nazwa": "lv2info",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0511": {
+      "typ": "program",
+      "nazwa": "lv2ls",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0512": {
+      "typ": "program",
+      "nazwa": "metaflac",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0513": {
+      "typ": "program",
+      "nazwa": "musescore",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0514": {
+      "typ": "program",
+      "nazwa": "oggenc",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0515": {
+      "typ": "program",
+      "nazwa": "opusdec",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0516": {
+      "typ": "program",
+      "nazwa": "opusenc",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0517": {
+      "typ": "program",
+      "nazwa": "phonemize",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0518": {
+      "typ": "program",
+      "nazwa": "piper",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0519": {
+      "typ": "program",
+      "nazwa": "python-dawdreamer",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0520": {
+      "typ": "program",
+      "nazwa": "python-dzwiek",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0521": {
+      "typ": "program",
+      "nazwa": "python-glos-konwersja",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0522": {
+      "typ": "program",
+      "nazwa": "python-lektor-chatterbox",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0523": {
+      "typ": "program",
+      "nazwa": "python-lektor-f5",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0524": {
+      "typ": "program",
+      "nazwa": "python-lektor-lekkie",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0525": {
+      "typ": "program",
+      "nazwa": "python-lektor-openvoice",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0526": {
+      "typ": "program",
+      "nazwa": "python-lektor-voxcpm",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0527": {
+      "typ": "program",
+      "nazwa": "python-mowa",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0528": {
+      "typ": "program",
+      "nazwa": "python-stable-audio",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0529": {
+      "typ": "program",
+      "nazwa": "rubberband",
+      "category": "audio",
+      "stan": "wycofany"
+    },
+    "danaco-id-0530": {
+      "typ": "program",
+      "nazwa": "rubberband-r3",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0531": {
+      "typ": "program",
+      "nazwa": "scsynth",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0532": {
+      "typ": "program",
+      "nazwa": "sfizz_render",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0533": {
+      "typ": "program",
+      "nazwa": "sox",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0534": {
+      "typ": "program",
+      "nazwa": "tone-render",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0535": {
+      "typ": "program",
+      "nazwa": "whisperx",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0536": {
+      "typ": "program",
+      "nazwa": "zynaddsubfx",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-0537": {
+      "typ": "program",
+      "nazwa": "apca-kontrast",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0538": {
+      "typ": "program",
+      "nazwa": "autotrace",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0539": {
+      "typ": "program",
+      "nazwa": "awatar",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0540": {
+      "typ": "program",
+      "nazwa": "birdfont-export",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0541": {
+      "typ": "program",
+      "nazwa": "collink",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0542": {
+      "typ": "program",
+      "nazwa": "colormind",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0543": {
+      "typ": "program",
+      "nazwa": "d2",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0544": {
+      "typ": "program",
+      "nazwa": "didder",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0545": {
+      "typ": "program",
+      "nazwa": "diffenator2",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0546": {
+      "typ": "program",
+      "nazwa": "dot",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0547": {
+      "typ": "program",
+      "nazwa": "drawio",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0548": {
+      "typ": "program",
+      "nazwa": "eglinfo",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0549": {
+      "typ": "program",
+      "nazwa": "europeana",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0550": {
+      "typ": "program",
+      "nazwa": "excalidraw-canvas",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0551": {
+      "typ": "program",
+      "nazwa": "excalidraw-eksport",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0552": {
+      "typ": "program",
+      "nazwa": "excalidraw-mcp",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0553": {
+      "typ": "program",
+      "nazwa": "fantasticon",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0554": {
+      "typ": "program",
+      "nazwa": "favicons",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0555": {
+      "typ": "program",
+      "nazwa": "figma-mcp",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0556": {
+      "typ": "program",
+      "nazwa": "fontc",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0557": {
+      "typ": "program",
+      "nazwa": "fontforge",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0558": {
+      "typ": "program",
+      "nazwa": "fontparts",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0559": {
+      "typ": "program",
+      "nazwa": "fontra",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0560": {
+      "typ": "program",
+      "nazwa": "fontra-workflow",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0561": {
+      "typ": "program",
+      "nazwa": "fontspector",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0562": {
+      "typ": "program",
+      "nazwa": "fonttools",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0563": {
+      "typ": "program",
+      "nazwa": "gftools",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0564": {
+      "typ": "program",
+      "nazwa": "gimp",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0565": {
+      "typ": "program",
+      "nazwa": "glslViewer",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0566": {
+      "typ": "program",
+      "nazwa": "glyphhanger",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0567": {
+      "typ": "program",
+      "nazwa": "hb-shape",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0568": {
+      "typ": "program",
+      "nazwa": "hb-subset",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0569": {
+      "typ": "program",
+      "nazwa": "hb-view",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0570": {
+      "typ": "program",
+      "nazwa": "ia",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0571": {
+      "typ": "program",
+      "nazwa": "iconify-api",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0572": {
+      "typ": "program",
+      "nazwa": "inkscape",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0573": {
+      "typ": "program",
+      "nazwa": "inkscape-mcp",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0574": {
+      "typ": "program",
+      "nazwa": "jpgicc",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0575": {
+      "typ": "program",
+      "nazwa": "krita",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0576": {
+      "typ": "program",
+      "nazwa": "krita-mcp",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0577": {
+      "typ": "program",
+      "nazwa": "krita-mcp-krita",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0578": {
+      "typ": "program",
+      "nazwa": "kroje-szukaj",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0579": {
+      "typ": "program",
+      "nazwa": "linkicc",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0580": {
+      "typ": "program",
+      "nazwa": "logo-marki",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0581": {
+      "typ": "program",
+      "nazwa": "lutgen",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0582": {
+      "typ": "program",
+      "nazwa": "mmdc",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0583": {
+      "typ": "program",
+      "nazwa": "muzea-cc0",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0584": {
+      "typ": "program",
+      "nazwa": "nanoemoji",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0585": {
+      "typ": "program",
+      "nazwa": "ociocheck",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0586": {
+      "typ": "program",
+      "nazwa": "okolors",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0587": {
+      "typ": "program",
+      "nazwa": "oslllo-svg-fixer",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0588": {
+      "typ": "program",
+      "nazwa": "pastel",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0589": {
+      "typ": "program",
+      "nazwa": "penpot-mcp",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0590": {
+      "typ": "program",
+      "nazwa": "photopea",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0591": {
+      "typ": "program",
+      "nazwa": "pixabay",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0592": {
+      "typ": "program",
+      "nazwa": "plantuml",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0593": {
+      "typ": "program",
+      "nazwa": "potrace",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0594": {
+      "typ": "program",
+      "nazwa": "processing-java",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0595": {
+      "typ": "program",
+      "nazwa": "psicc",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0596": {
+      "typ": "program",
+      "nazwa": "pwa-asset-generator",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0597": {
+      "typ": "program",
+      "nazwa": "pyftfeatfreeze",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0598": {
+      "typ": "program",
+      "nazwa": "pyftsubset",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0599": {
+      "typ": "program",
+      "nazwa": "python-brand-yml",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0600": {
+      "typ": "program",
+      "nazwa": "python-druk",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0601": {
+      "typ": "program",
+      "nazwa": "python-kolor",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0602": {
+      "typ": "program",
+      "nazwa": "qr-marka",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0603": {
+      "typ": "program",
+      "nazwa": "qrencode",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0604": {
+      "typ": "program",
+      "nazwa": "resvg",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0605": {
+      "typ": "program",
+      "nazwa": "rozpoznaj-kroj",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0606": {
+      "typ": "program",
+      "nazwa": "rsvg-convert",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0607": {
+      "typ": "program",
+      "nazwa": "scribus",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0608": {
+      "typ": "program",
+      "nazwa": "segno",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0609": {
+      "typ": "program",
+      "nazwa": "stock-szukaj",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0610": {
+      "typ": "program",
+      "nazwa": "style-dictionary",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0611": {
+      "typ": "program",
+      "nazwa": "svg-sprite",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0612": {
+      "typ": "program",
+      "nazwa": "svglint",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0613": {
+      "typ": "program",
+      "nazwa": "svgo",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0614": {
+      "typ": "program",
+      "nazwa": "szukaj-zdjec",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0615": {
+      "typ": "program",
+      "nazwa": "terrazzo",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0616": {
+      "typ": "program",
+      "nazwa": "tificc",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0617": {
+      "typ": "program",
+      "nazwa": "tlo-svg",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0618": {
+      "typ": "program",
+      "nazwa": "transicc",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0619": {
+      "typ": "program",
+      "nazwa": "ttfautohint",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0620": {
+      "typ": "program",
+      "nazwa": "ttx",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0621": {
+      "typ": "program",
+      "nazwa": "tvg-lottie2gif",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0622": {
+      "typ": "program",
+      "nazwa": "tvg-svg2png",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0623": {
+      "typ": "program",
+      "nazwa": "vpype-vsketch",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0624": {
+      "typ": "program",
+      "nazwa": "vsk",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0625": {
+      "typ": "program",
+      "nazwa": "zdjecia-szukaj",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0626": {
+      "typ": "program",
+      "nazwa": "zint",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0627": {
+      "typ": "program",
+      "nazwa": "0x",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0628": {
+      "typ": "program",
+      "nazwa": "actionlint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0629": {
+      "typ": "program",
+      "nazwa": "appimagetool",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0630": {
+      "typ": "program",
+      "nazwa": "asprof",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0631": {
+      "typ": "program",
+      "nazwa": "ast-grep",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0632": {
+      "typ": "program",
+      "nazwa": "austin",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0633": {
+      "typ": "program",
+      "nazwa": "avalonia-nowy",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0634": {
+      "typ": "program",
+      "nazwa": "basedpyright",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0635": {
+      "typ": "program",
+      "nazwa": "basedpyright-langserver",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0636": {
+      "typ": "program",
+      "nazwa": "bash-language-server",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0637": {
+      "typ": "program",
+      "nazwa": "bat",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0638": {
+      "typ": "program",
+      "nazwa": "bazel",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0639": {
+      "typ": "program",
+      "nazwa": "bazelisk",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0640": {
+      "typ": "program",
+      "nazwa": "bear",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0641": {
+      "typ": "program",
+      "nazwa": "benchstat",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0642": {
+      "typ": "program",
+      "nazwa": "biome",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0643": {
+      "typ": "program",
+      "nazwa": "danaco-quality-check",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0644": {
+      "typ": "program",
+      "nazwa": "briefcase",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0645": {
+      "typ": "program",
+      "nazwa": "buf",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0646": {
+      "typ": "program",
+      "nazwa": "bun",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0647": {
+      "typ": "program",
+      "nazwa": "bundle",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0648": {
+      "typ": "program",
+      "nazwa": "bunx",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0649": {
+      "typ": "program",
+      "nazwa": "cargo",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0650": {
+      "typ": "program",
+      "nazwa": "cargo-binstall",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0651": {
+      "typ": "program",
+      "nazwa": "cargo-clippy",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0652": {
+      "typ": "program",
+      "nazwa": "cargo-deb",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0653": {
+      "typ": "program",
+      "nazwa": "cargo-expand",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0654": {
+      "typ": "program",
+      "nazwa": "cargo-flamegraph",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0655": {
+      "typ": "program",
+      "nazwa": "cargo-fmt",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0656": {
+      "typ": "program",
+      "nazwa": "cargo-machete",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0657": {
+      "typ": "program",
+      "nazwa": "cargo-modules",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0658": {
+      "typ": "program",
+      "nazwa": "cargo-packager",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0659": {
+      "typ": "program",
+      "nazwa": "cargo-xwin",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0660": {
+      "typ": "program",
+      "nazwa": "cargo-zigbuild",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0661": {
+      "typ": "program",
+      "nazwa": "ccache",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0662": {
+      "typ": "program",
+      "nazwa": "cffi-gen-src",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0663": {
+      "typ": "program",
+      "nazwa": "checkstyle",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0664": {
+      "typ": "program",
+      "nazwa": "chromium-drzewo",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0665": {
+      "typ": "program",
+      "nazwa": "clang",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0666": {
+      "typ": "program",
+      "nazwa": "clang-format",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0667": {
+      "typ": "program",
+      "nazwa": "clang-tidy",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0668": {
+      "typ": "program",
+      "nazwa": "clangd",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0669": {
+      "typ": "program",
+      "nazwa": "clippy-driver",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0670": {
+      "typ": "program",
+      "nazwa": "cmake",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0671": {
+      "typ": "program",
+      "nazwa": "code-maat",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0672": {
+      "typ": "program",
+      "nazwa": "codespell",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0673": {
+      "typ": "program",
+      "nazwa": "comby",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0674": {
+      "typ": "program",
+      "nazwa": "commitlint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0675": {
+      "typ": "program",
+      "nazwa": "composer",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0676": {
+      "typ": "program",
+      "nazwa": "cppcheck",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0677": {
+      "typ": "program",
+      "nazwa": "csharp-ls",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0678": {
+      "typ": "program",
+      "nazwa": "css-language-server",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0679": {
+      "typ": "program",
+      "nazwa": "danaco-release-check",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0680": {
+      "typ": "program",
+      "nazwa": "danaco-platforms",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0681": {
+      "typ": "program",
+      "nazwa": "deadcode",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0682": {
+      "typ": "program",
+      "nazwa": "delta",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0683": {
+      "typ": "program",
+      "nazwa": "deno",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0684": {
+      "typ": "program",
+      "nazwa": "depcruise",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0685": {
+      "typ": "program",
+      "nazwa": "depcruise-baseline",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0686": {
+      "typ": "program",
+      "nazwa": "depcruise-fmt",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0687": {
+      "typ": "program",
+      "nazwa": "deptry",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0688": {
+      "typ": "program",
+      "nazwa": "detekt",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0689": {
+      "typ": "program",
+      "nazwa": "diff",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0690": {
+      "typ": "program",
+      "nazwa": "difft",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0691": {
+      "typ": "program",
+      "nazwa": "direnv",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0692": {
+      "typ": "program",
+      "nazwa": "dlv",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0693": {
+      "typ": "program",
+      "nazwa": "dmypy",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0694": {
+      "typ": "program",
+      "nazwa": "dotenv",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0695": {
+      "typ": "program",
+      "nazwa": "dotnet",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0696": {
+      "typ": "program",
+      "nazwa": "doxygen",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0697": {
+      "typ": "program",
+      "nazwa": "dx",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0698": {
+      "typ": "program",
+      "nazwa": "electron",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0699": {
+      "typ": "program",
+      "nazwa": "elixir",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0700": {
+      "typ": "program",
+      "nazwa": "emcc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0701": {
+      "typ": "program",
+      "nazwa": "eslint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0702": {
+      "typ": "program",
+      "nazwa": "expert",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0703": {
+      "typ": "program",
+      "nazwa": "fd",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0704": {
+      "typ": "program",
+      "nazwa": "flamegraph",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0705": {
+      "typ": "program",
+      "nazwa": "flatpak-builder",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0706": {
+      "typ": "program",
+      "nazwa": "fyne",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0707": {
+      "typ": "program",
+      "nazwa": "fzf",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0708": {
+      "typ": "program",
+      "nazwa": "gdb",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0709": {
+      "typ": "program",
+      "nazwa": "gdbserver",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0710": {
+      "typ": "program",
+      "nazwa": "gem",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0711": {
+      "typ": "program",
+      "nazwa": "gh",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0712": {
+      "typ": "program",
+      "nazwa": "git",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0713": {
+      "typ": "program",
+      "nazwa": "git-cliff",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0714": {
+      "typ": "program",
+      "nazwa": "git-filter-repo",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0715": {
+      "typ": "program",
+      "nazwa": "git-lfs",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0716": {
+      "typ": "program",
+      "nazwa": "git-sizer",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0717": {
+      "typ": "program",
+      "nazwa": "global",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0718": {
+      "typ": "program",
+      "nazwa": "go",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0719": {
+      "typ": "program",
+      "nazwa": "go-callvis",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0720": {
+      "typ": "program",
+      "nazwa": "goda",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0721": {
+      "typ": "program",
+      "nazwa": "gofmt",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0722": {
+      "typ": "program",
+      "nazwa": "goimports",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0723": {
+      "typ": "program",
+      "nazwa": "golangci-lint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0724": {
+      "typ": "program",
+      "nazwa": "gopls",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0725": {
+      "typ": "program",
+      "nazwa": "goreleaser",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0726": {
+      "typ": "program",
+      "nazwa": "gradle",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0727": {
+      "typ": "program",
+      "nazwa": "grpcurl",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0728": {
+      "typ": "program",
+      "nazwa": "hadolint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0729": {
+      "typ": "program",
+      "nazwa": "heaptrack",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0730": {
+      "typ": "program",
+      "nazwa": "i18next-cli",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0731": {
+      "typ": "program",
+      "nazwa": "include-what-you-use",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0732": {
+      "typ": "program",
+      "nazwa": "infer",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0733": {
+      "typ": "program",
+      "nazwa": "irb",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0734": {
+      "typ": "program",
+      "nazwa": "jar",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0735": {
+      "typ": "program",
+      "nazwa": "jarsigner",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0736": {
+      "typ": "program",
+      "nazwa": "java",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0737": {
+      "typ": "program",
+      "nazwa": "javac",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0738": {
+      "typ": "program",
+      "nazwa": "javadoc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0739": {
+      "typ": "program",
+      "nazwa": "javap",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0740": {
+      "typ": "program",
+      "nazwa": "jcmd",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0741": {
+      "typ": "program",
+      "nazwa": "jconsole",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0742": {
+      "typ": "program",
+      "nazwa": "jdb",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0743": {
+      "typ": "program",
+      "nazwa": "jdeprscan",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0744": {
+      "typ": "program",
+      "nazwa": "jdeps",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0745": {
+      "typ": "program",
+      "nazwa": "jdtls",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0746": {
+      "typ": "program",
+      "nazwa": "jfr",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0747": {
+      "typ": "program",
+      "nazwa": "jhsdb",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0748": {
+      "typ": "program",
+      "nazwa": "jimage",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0749": {
+      "typ": "program",
+      "nazwa": "jinfo",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0750": {
+      "typ": "program",
+      "nazwa": "jlink",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0751": {
+      "typ": "program",
+      "nazwa": "jmap",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0752": {
+      "typ": "program",
+      "nazwa": "jmod",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0753": {
+      "typ": "program",
+      "nazwa": "jpackage",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0754": {
+      "typ": "program",
+      "nazwa": "jps",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0755": {
+      "typ": "program",
+      "nazwa": "jscodeshift",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0756": {
+      "typ": "program",
+      "nazwa": "jscpd",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0757": {
+      "typ": "program",
+      "nazwa": "jshell",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0758": {
+      "typ": "program",
+      "nazwa": "jsonschema",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0759": {
+      "typ": "program",
+      "nazwa": "jstack",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0760": {
+      "typ": "program",
+      "nazwa": "jstat",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0761": {
+      "typ": "program",
+      "nazwa": "jstatd",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0762": {
+      "typ": "program",
+      "nazwa": "just",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0763": {
+      "typ": "program",
+      "nazwa": "keytool",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0764": {
+      "typ": "program",
+      "nazwa": "kiota",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0765": {
+      "typ": "program",
+      "nazwa": "knip",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0766": {
+      "typ": "program",
+      "nazwa": "kotlin",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0767": {
+      "typ": "program",
+      "nazwa": "kotlin-lsp",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0768": {
+      "typ": "program",
+      "nazwa": "kotlinc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0769": {
+      "typ": "program",
+      "nazwa": "ktlint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0770": {
+      "typ": "program",
+      "nazwa": "lazygit",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0771": {
+      "typ": "program",
+      "nazwa": "lefthook",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0772": {
+      "typ": "program",
+      "nazwa": "lint-imports",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0773": {
+      "typ": "program",
+      "nazwa": "linuxdeploy",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0774": {
+      "typ": "program",
+      "nazwa": "lizard",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0775": {
+      "typ": "program",
+      "nazwa": "lldb",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0776": {
+      "typ": "program",
+      "nazwa": "ltrace",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0777": {
+      "typ": "program",
+      "nazwa": "lua-language-server",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0778": {
+      "typ": "program",
+      "nazwa": "madge",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0779": {
+      "typ": "program",
+      "nazwa": "make",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0780": {
+      "typ": "program",
+      "nazwa": "makensis",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0781": {
+      "typ": "program",
+      "nazwa": "markdownlint-cli2",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0782": {
+      "typ": "program",
+      "nazwa": "marksman",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0783": {
+      "typ": "program",
+      "nazwa": "memray",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0784": {
+      "typ": "program",
+      "nazwa": "mergiraf",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0785": {
+      "typ": "program",
+      "nazwa": "mise",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0786": {
+      "typ": "program",
+      "nazwa": "mix",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0787": {
+      "typ": "program",
+      "nazwa": "mockery",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0788": {
+      "typ": "program",
+      "nazwa": "mold",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0789": {
+      "typ": "program",
+      "nazwa": "msvc-pakiet-chromium",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0790": {
+      "typ": "program",
+      "nazwa": "mvn",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0791": {
+      "typ": "program",
+      "nazwa": "mypy",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0792": {
+      "typ": "program",
+      "nazwa": "mypyc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0793": {
+      "typ": "program",
+      "nazwa": "netcoredbg",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0794": {
+      "typ": "program",
+      "nazwa": "nfpm",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0795": {
+      "typ": "program",
+      "nazwa": "nilaway",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0796": {
+      "typ": "program",
+      "nazwa": "ninja",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0797": {
+      "typ": "program",
+      "nazwa": "node",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0798": {
+      "typ": "program",
+      "nazwa": "node24",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0799": {
+      "typ": "program",
+      "nazwa": "npm",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0800": {
+      "typ": "program",
+      "nazwa": "npm24",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0801": {
+      "typ": "program",
+      "nazwa": "npx",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0802": {
+      "typ": "program",
+      "nazwa": "npx24",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0803": {
+      "typ": "program",
+      "nazwa": "nuitka",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0804": {
+      "typ": "program",
+      "nazwa": "numpy-config",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0805": {
+      "typ": "program",
+      "nazwa": "oapi-codegen",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0806": {
+      "typ": "program",
+      "nazwa": "oasdiff",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0807": {
+      "typ": "program",
+      "nazwa": "openapi-generator",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0808": {
+      "typ": "program",
+      "nazwa": "opengrok-indexer",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0809": {
+      "typ": "program",
+      "nazwa": "openrewrite",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0810": {
+      "typ": "program",
+      "nazwa": "osslsigncode",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0811": {
+      "typ": "program",
+      "nazwa": "oxlint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0812": {
+      "typ": "program",
+      "nazwa": "perf",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0813": {
+      "typ": "program",
+      "nazwa": "php",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0814": {
+      "typ": "program",
+      "nazwa": "php-cs-fixer",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0815": {
+      "typ": "program",
+      "nazwa": "phpactor",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0816": {
+      "typ": "program",
+      "nazwa": "phpstan",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0817": {
+      "typ": "program",
+      "nazwa": "pmd",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0818": {
+      "typ": "program",
+      "nazwa": "pnpm",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0819": {
+      "typ": "program",
+      "nazwa": "pnpx",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0820": {
+      "typ": "program",
+      "nazwa": "pprof",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0821": {
+      "typ": "program",
+      "nazwa": "pre-commit",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0822": {
+      "typ": "program",
+      "nazwa": "prettier",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0823": {
+      "typ": "program",
+      "nazwa": "protoc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0824": {
+      "typ": "program",
+      "nazwa": "psalm",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0825": {
+      "typ": "program",
+      "nazwa": "py-spy",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0826": {
+      "typ": "program",
+      "nazwa": "pybabel",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0827": {
+      "typ": "program",
+      "nazwa": "pydeps",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0828": {
+      "typ": "program",
+      "nazwa": "pygmentize",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0829": {
+      "typ": "program",
+      "nazwa": "pyinstaller",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0830": {
+      "typ": "program",
+      "nazwa": "pyinstrument",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0831": {
+      "typ": "program",
+      "nazwa": "pyrefly",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0832": {
+      "typ": "program",
+      "nazwa": "pyright",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0833": {
+      "typ": "program",
+      "nazwa": "pyright-langserver",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0834": {
+      "typ": "program",
+      "nazwa": "pyside6-rcc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0835": {
+      "typ": "program",
+      "nazwa": "pyside6-uic",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0836": {
+      "typ": "program",
+      "nazwa": "python",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0837": {
+      "typ": "program",
+      "nazwa": "python-aplikacje",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0838": {
+      "typ": "program",
+      "nazwa": "python-jakosc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0839": {
+      "typ": "program",
+      "nazwa": "python-kod",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0840": {
+      "typ": "program",
+      "nazwa": "python-narzedzia",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0841": {
+      "typ": "program",
+      "nazwa": "python3",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0842": {
+      "typ": "program",
+      "nazwa": "qmake6",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0843": {
+      "typ": "program",
+      "nazwa": "quicktype",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0844": {
+      "typ": "program",
+      "nazwa": "radon",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0845": {
+      "typ": "program",
+      "nazwa": "rake",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0846": {
+      "typ": "program",
+      "nazwa": "rector",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0847": {
+      "typ": "program",
+      "nazwa": "repomix",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0848": {
+      "typ": "program",
+      "nazwa": "reuse",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0849": {
+      "typ": "program",
+      "nazwa": "rg",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0850": {
+      "typ": "program",
+      "nazwa": "rmiregistry",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0851": {
+      "typ": "program",
+      "nazwa": "rpm",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0852": {
+      "typ": "program",
+      "nazwa": "rr",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0853": {
+      "typ": "program",
+      "nazwa": "rubocop",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0854": {
+      "typ": "program",
+      "nazwa": "ruby",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0855": {
+      "typ": "program",
+      "nazwa": "ruby-lsp",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0856": {
+      "typ": "program",
+      "nazwa": "ruff",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0857": {
+      "typ": "program",
+      "nazwa": "rust-analyzer",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0858": {
+      "typ": "program",
+      "nazwa": "rust-gdb",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0859": {
+      "typ": "program",
+      "nazwa": "rust-lldb",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0860": {
+      "typ": "program",
+      "nazwa": "rustc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0861": {
+      "typ": "program",
+      "nazwa": "rustdoc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0862": {
+      "typ": "program",
+      "nazwa": "rustfmt",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0863": {
+      "typ": "program",
+      "nazwa": "rustup",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0864": {
+      "typ": "program",
+      "nazwa": "samply",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0865": {
+      "typ": "program",
+      "nazwa": "scalene",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0866": {
+      "typ": "program",
+      "nazwa": "scan-build",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0867": {
+      "typ": "program",
+      "nazwa": "scancode",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0868": {
+      "typ": "program",
+      "nazwa": "scc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0869": {
+      "typ": "program",
+      "nazwa": "scip",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0870": {
+      "typ": "program",
+      "nazwa": "scip-clang",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0871": {
+      "typ": "program",
+      "nazwa": "scip-go",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0872": {
+      "typ": "program",
+      "nazwa": "scip-java",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0873": {
+      "typ": "program",
+      "nazwa": "scip-python",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0874": {
+      "typ": "program",
+      "nazwa": "scip-typescript",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0875": {
+      "typ": "program",
+      "nazwa": "sd",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0876": {
+      "typ": "program",
+      "nazwa": "serena",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0877": {
+      "typ": "program",
+      "nazwa": "serena-agent",
+      "category": "code",
+      "stan": "wycofany"
+    },
+    "danaco-id-0878": {
+      "typ": "program",
+      "nazwa": "serena-hooks",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0879": {
+      "typ": "program",
+      "nazwa": "serialver",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0880": {
+      "typ": "program",
+      "nazwa": "sg",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0881": {
+      "typ": "program",
+      "nazwa": "shellcheck",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0882": {
+      "typ": "program",
+      "nazwa": "shfmt",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0883": {
+      "typ": "program",
+      "nazwa": "sonar-scanner",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0884": {
+      "typ": "program",
+      "nazwa": "sonarqube",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0885": {
+      "typ": "program",
+      "nazwa": "spectral",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0886": {
+      "typ": "program",
+      "nazwa": "spotbugs",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0887": {
+      "typ": "program",
+      "nazwa": "sqlc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0888": {
+      "typ": "program",
+      "nazwa": "sqlfluff",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0889": {
+      "typ": "program",
+      "nazwa": "squawk",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0890": {
+      "typ": "program",
+      "nazwa": "staticcheck",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0891": {
+      "typ": "program",
+      "nazwa": "strace",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-0892": {
+      "typ": "program",
+      "nazwa": "stubgen",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0893": {
+      "typ": "program",
+      "nazwa": "stubtest",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0894": {
+      "typ": "program",
+      "nazwa": "swift",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0895": {
+      "typ": "program",
+      "nazwa": "tailwindcss-language-server",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0896": {
+      "typ": "program",
+      "nazwa": "taplo",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0897": {
+      "typ": "program",
+      "nazwa": "tauri",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0898": {
+      "typ": "program",
+      "nazwa": "tqdm",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0899": {
+      "typ": "program",
+      "nazwa": "tree-sitter",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0900": {
+      "typ": "program",
+      "nazwa": "tsc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0901": {
+      "typ": "program",
+      "nazwa": "tsserver",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0902": {
+      "typ": "program",
+      "nazwa": "typer",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0903": {
+      "typ": "program",
+      "nazwa": "typescript-language-server",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0904": {
+      "typ": "program",
+      "nazwa": "typos",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0905": {
+      "typ": "program",
+      "nazwa": "uv",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0906": {
+      "typ": "program",
+      "nazwa": "uvx",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0907": {
+      "typ": "program",
+      "nazwa": "valgrind",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0908": {
+      "typ": "program",
+      "nazwa": "vulture",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0909": {
+      "typ": "program",
+      "nazwa": "wails",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0910": {
+      "typ": "program",
+      "nazwa": "wasm-objdump",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0911": {
+      "typ": "program",
+      "nazwa": "wasm-opt",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0912": {
+      "typ": "program",
+      "nazwa": "wasmtime",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0913": {
+      "typ": "program",
+      "nazwa": "watchexec",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0914": {
+      "typ": "program",
+      "nazwa": "watchmedo",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0915": {
+      "typ": "program",
+      "nazwa": "weasel",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0916": {
+      "typ": "program",
+      "nazwa": "wine",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0917": {
+      "typ": "program",
+      "nazwa": "wixl",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0918": {
+      "typ": "program",
+      "nazwa": "x86_64-w64-mingw32-gcc",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0919": {
+      "typ": "program",
+      "nazwa": "yaml-language-server",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0920": {
+      "typ": "program",
+      "nazwa": "yamllint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0921": {
+      "typ": "program",
+      "nazwa": "yapf",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0922": {
+      "typ": "program",
+      "nazwa": "zig",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0923": {
+      "typ": "program",
+      "nazwa": "zls",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0924": {
+      "typ": "program",
+      "nazwa": "zoekt",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0925": {
+      "typ": "program",
+      "nazwa": "zoekt-archive-index",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0926": {
+      "typ": "program",
+      "nazwa": "zoekt-git-index",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0927": {
+      "typ": "program",
+      "nazwa": "zoekt-index",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0928": {
+      "typ": "program",
+      "nazwa": "zoekt-merge-index",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0929": {
+      "typ": "program",
+      "nazwa": "zoekt-webserver",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-0930": {
+      "typ": "program",
+      "nazwa": "adb",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0931": {
+      "typ": "program",
+      "nazwa": "android-emulator",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0932": {
+      "typ": "program",
+      "nazwa": "apktool",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0933": {
+      "typ": "program",
+      "nazwa": "bubblewrap",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0934": {
+      "typ": "program",
+      "nazwa": "bundletool",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0935": {
+      "typ": "program",
+      "nazwa": "capacitor-assets",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0936": {
+      "typ": "program",
+      "nazwa": "dart",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0937": {
+      "typ": "program",
+      "nazwa": "dotnet-maui",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0938": {
+      "typ": "program",
+      "nazwa": "fastboot",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0939": {
+      "typ": "program",
+      "nazwa": "fastlane",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0940": {
+      "typ": "program",
+      "nazwa": "flutter",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0941": {
+      "typ": "program",
+      "nazwa": "flutter_rust_bridge_codegen",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0942": {
+      "typ": "program",
+      "nazwa": "idevice_id",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0943": {
+      "typ": "program",
+      "nazwa": "open-screenshot-generator",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0944": {
+      "typ": "program",
+      "nazwa": "rcodesign",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0945": {
+      "typ": "program",
+      "nazwa": "scrcpy",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-0946": {
+      "typ": "program",
+      "nazwa": "align_image_stack",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0947": {
+      "typ": "program",
+      "nazwa": "avifenc",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0948": {
+      "typ": "program",
+      "nazwa": "benchmark_xl",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0949": {
+      "typ": "program",
+      "nazwa": "butteraugli",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0950": {
+      "typ": "program",
+      "nazwa": "c2patool",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0951": {
+      "typ": "program",
+      "nazwa": "caesiumclt",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0952": {
+      "typ": "program",
+      "nazwa": "cjpegli",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0953": {
+      "typ": "program",
+      "nazwa": "cjxl",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0954": {
+      "typ": "program",
+      "nazwa": "comfyui",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0955": {
+      "typ": "program",
+      "nazwa": "cwebp",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0956": {
+      "typ": "program",
+      "nazwa": "darktable",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0957": {
+      "typ": "program",
+      "nazwa": "darktable-cli",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0958": {
+      "typ": "program",
+      "nazwa": "darktable-mcp",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0959": {
+      "typ": "program",
+      "nazwa": "djpegli",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0960": {
+      "typ": "program",
+      "nazwa": "djxl",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0961": {
+      "typ": "program",
+      "nazwa": "dssim",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0962": {
+      "typ": "program",
+      "nazwa": "enblend",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0963": {
+      "typ": "program",
+      "nazwa": "enfuse",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0964": {
+      "typ": "program",
+      "nazwa": "exiftool",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0965": {
+      "typ": "program",
+      "nazwa": "exiv2",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0966": {
+      "typ": "program",
+      "nazwa": "gifsicle",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0967": {
+      "typ": "program",
+      "nazwa": "glebia",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0968": {
+      "typ": "program",
+      "nazwa": "gmic",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0969": {
+      "typ": "program",
+      "nazwa": "heif-dec",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0970": {
+      "typ": "program",
+      "nazwa": "hugin_executor",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0971": {
+      "typ": "program",
+      "nazwa": "imgproxy",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0972": {
+      "typ": "program",
+      "nazwa": "iopaint",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0973": {
+      "typ": "program",
+      "nazwa": "jpegoptim",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0974": {
+      "typ": "program",
+      "nazwa": "jxlinfo",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0975": {
+      "typ": "program",
+      "nazwa": "koloryzuj",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0976": {
+      "typ": "program",
+      "nazwa": "magick",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0977": {
+      "typ": "program",
+      "nazwa": "maketx",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0978": {
+      "typ": "program",
+      "nazwa": "mozjpeg-cjpeg",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0979": {
+      "typ": "program",
+      "nazwa": "mozjpeg-jpegtran",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0980": {
+      "typ": "program",
+      "nazwa": "ocena-estetyki",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0981": {
+      "typ": "program",
+      "nazwa": "oiiotool",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0982": {
+      "typ": "program",
+      "nazwa": "oxipng",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0983": {
+      "typ": "program",
+      "nazwa": "pngquant",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0984": {
+      "typ": "program",
+      "nazwa": "pymatting",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0985": {
+      "typ": "program",
+      "nazwa": "python-ocena",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0986": {
+      "typ": "program",
+      "nazwa": "python-rembg",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0987": {
+      "typ": "program",
+      "nazwa": "python-twarze",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0988": {
+      "typ": "program",
+      "nazwa": "rawtherapee",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0989": {
+      "typ": "program",
+      "nazwa": "rawtherapee-cli",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0990": {
+      "typ": "program",
+      "nazwa": "realesrgan",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0991": {
+      "typ": "program",
+      "nazwa": "rembg",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0992": {
+      "typ": "program",
+      "nazwa": "rimage",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0993": {
+      "typ": "program",
+      "nazwa": "sharp",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0994": {
+      "typ": "program",
+      "nazwa": "ssimulacra2",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0995": {
+      "typ": "program",
+      "nazwa": "tifffile",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0996": {
+      "typ": "program",
+      "nazwa": "transparent-background",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0997": {
+      "typ": "program",
+      "nazwa": "vips",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0998": {
+      "typ": "program",
+      "nazwa": "zopflipng",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-0999": {
+      "typ": "program",
+      "nazwa": "achecker",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1000": {
+      "typ": "program",
+      "nazwa": "afl-fuzz",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1001": {
+      "typ": "program",
+      "nazwa": "appium",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1002": {
+      "typ": "program",
+      "nazwa": "autocannon",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1003": {
+      "typ": "program",
+      "nazwa": "axe",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1004": {
+      "typ": "program",
+      "nazwa": "backstop",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1005": {
+      "typ": "program",
+      "nazwa": "bats",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1006": {
+      "typ": "program",
+      "nazwa": "cargo-fuzz",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1007": {
+      "typ": "program",
+      "nazwa": "cargo-llvm-cov",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1008": {
+      "typ": "program",
+      "nazwa": "cargo-mutants",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1009": {
+      "typ": "program",
+      "nazwa": "cargo-nextest",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1010": {
+      "typ": "program",
+      "nazwa": "coverage",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1011": {
+      "typ": "program",
+      "nazwa": "coverage-3.13",
+      "category": "tests",
+      "stan": "wycofany"
+    },
+    "danaco-id-1012": {
+      "typ": "program",
+      "nazwa": "coverage3",
+      "category": "tests",
+      "stan": "wycofany"
+    },
+    "danaco-id-1013": {
+      "typ": "program",
+      "nazwa": "diff-cover",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1014": {
+      "typ": "program",
+      "nazwa": "gcovr",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1015": {
+      "typ": "program",
+      "nazwa": "geckodriver",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1016": {
+      "typ": "program",
+      "nazwa": "go-mutesting",
+      "category": "tests",
+      "stan": "wycofany"
+    },
+    "danaco-id-1017": {
+      "typ": "program",
+      "nazwa": "gotestsum",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1018": {
+      "typ": "program",
+      "nazwa": "hfuzz-clang",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1019": {
+      "typ": "program",
+      "nazwa": "hfuzz-clang++",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1020": {
+      "typ": "program",
+      "nazwa": "hfuzz-g++",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1021": {
+      "typ": "program",
+      "nazwa": "hfuzz-gcc",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1022": {
+      "typ": "program",
+      "nazwa": "honggfuzz",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1023": {
+      "typ": "program",
+      "nazwa": "hurl",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1024": {
+      "typ": "program",
+      "nazwa": "hurlfmt",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1025": {
+      "typ": "program",
+      "nazwa": "hyperfine",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1026": {
+      "typ": "program",
+      "nazwa": "hypothesis",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1027": {
+      "typ": "program",
+      "nazwa": "infection",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1028": {
+      "typ": "program",
+      "nazwa": "jazzer",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1029": {
+      "typ": "program",
+      "nazwa": "jest",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1030": {
+      "typ": "program",
+      "nazwa": "k6",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1031": {
+      "typ": "program",
+      "nazwa": "kcov",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1032": {
+      "typ": "program",
+      "nazwa": "lcov",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1033": {
+      "typ": "program",
+      "nazwa": "lhci",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1034": {
+      "typ": "program",
+      "nazwa": "lighthouse",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1035": {
+      "typ": "program",
+      "nazwa": "llvm-cov",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1036": {
+      "typ": "program",
+      "nazwa": "locust",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1037": {
+      "typ": "program",
+      "nazwa": "maestro",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1038": {
+      "typ": "program",
+      "nazwa": "maszyna-windows",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1039": {
+      "typ": "program",
+      "nazwa": "mutmut",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1040": {
+      "typ": "program",
+      "nazwa": "newman",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1041": {
+      "typ": "program",
+      "nazwa": "odiff",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1042": {
+      "typ": "program",
+      "nazwa": "pa11y",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1043": {
+      "typ": "program",
+      "nazwa": "pa11y-ci",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1044": {
+      "typ": "program",
+      "nazwa": "pg_prove",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1045": {
+      "typ": "program",
+      "nazwa": "pitest",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1046": {
+      "typ": "program",
+      "nazwa": "playwright",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1047": {
+      "typ": "program",
+      "nazwa": "prism",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1048": {
+      "typ": "program",
+      "nazwa": "py.test",
+      "category": "tests",
+      "stan": "wycofany"
+    },
+    "danaco-id-1049": {
+      "typ": "program",
+      "nazwa": "pytest",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1050": {
+      "typ": "program",
+      "nazwa": "python-automatyzacja",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1051": {
+      "typ": "program",
+      "nazwa": "radamsa",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1052": {
+      "typ": "program",
+      "nazwa": "reg-cli",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1053": {
+      "typ": "program",
+      "nazwa": "schemathesis",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1054": {
+      "typ": "program",
+      "nazwa": "sitespeed.io",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1055": {
+      "typ": "program",
+      "nazwa": "stryker",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1056": {
+      "typ": "program",
+      "nazwa": "tauri-driver",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1057": {
+      "typ": "program",
+      "nazwa": "unlighthouse",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1058": {
+      "typ": "program",
+      "nazwa": "unlighthouse-ci",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1059": {
+      "typ": "program",
+      "nazwa": "vitest",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1060": {
+      "typ": "program",
+      "nazwa": "wdio",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1061": {
+      "typ": "program",
+      "nazwa": "advertools",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1062": {
+      "typ": "program",
+      "nazwa": "bench",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1063": {
+      "typ": "program",
+      "nazwa": "bloki-ui",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1064": {
+      "typ": "program",
+      "nazwa": "browser-use",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1065": {
+      "typ": "program",
+      "nazwa": "chrome",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1066": {
+      "typ": "program",
+      "nazwa": "chrome-debug",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1067": {
+      "typ": "program",
+      "nazwa": "chrome-webstore-upload",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1068": {
+      "typ": "program",
+      "nazwa": "copy-konkurencja",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1069": {
+      "typ": "program",
+      "nazwa": "copy-podpowiedzi",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1070": {
+      "typ": "program",
+      "nazwa": "copy-serp",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1071": {
+      "typ": "program",
+      "nazwa": "danaco-search",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1072": {
+      "typ": "program",
+      "nazwa": "decap-server",
+      "category": "web",
+      "stan": "wycofany"
+    },
+    "danaco-id-1073": {
+      "typ": "program",
+      "nazwa": "dembrandt",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1074": {
+      "typ": "program",
+      "nazwa": "dembrandt-mcp",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1075": {
+      "typ": "program",
+      "nazwa": "designlang",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1076": {
+      "typ": "program",
+      "nazwa": "django-admin",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1077": {
+      "typ": "program",
+      "nazwa": "email-szablon",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1078": {
+      "typ": "program",
+      "nazwa": "extruct",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1079": {
+      "typ": "program",
+      "nazwa": "flask",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1080": {
+      "typ": "program",
+      "nazwa": "frankenphp",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1081": {
+      "typ": "program",
+      "nazwa": "ghost",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1082": {
+      "typ": "program",
+      "nazwa": "gsc",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1083": {
+      "typ": "program",
+      "nazwa": "histoire",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1084": {
+      "typ": "program",
+      "nazwa": "html-validate",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1085": {
+      "typ": "program",
+      "nazwa": "hugo",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1086": {
+      "typ": "program",
+      "nazwa": "jwebserver",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1087": {
+      "typ": "program",
+      "nazwa": "kroj-zastepczy",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1088": {
+      "typ": "program",
+      "nazwa": "ladle",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1089": {
+      "typ": "program",
+      "nazwa": "laravel",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1090": {
+      "typ": "program",
+      "nazwa": "linkinator",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1091": {
+      "typ": "program",
+      "nazwa": "lychee",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1092": {
+      "typ": "program",
+      "nazwa": "mitosis",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1093": {
+      "typ": "program",
+      "nazwa": "motyw-shadcn",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1094": {
+      "typ": "program",
+      "nazwa": "odoo",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1095": {
+      "typ": "program",
+      "nazwa": "openproject-run",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1096": {
+      "typ": "program",
+      "nazwa": "playwright-mcp",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1097": {
+      "typ": "program",
+      "nazwa": "pocketbase",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1098": {
+      "typ": "program",
+      "nazwa": "puppeteer-node",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1099": {
+      "typ": "program",
+      "nazwa": "pwabuilder",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1100": {
+      "typ": "program",
+      "nazwa": "python-web",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1101": {
+      "typ": "program",
+      "nazwa": "rails",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1102": {
+      "typ": "program",
+      "nazwa": "shadcn",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1103": {
+      "typ": "program",
+      "nazwa": "shot-scraper",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1104": {
+      "typ": "program",
+      "nazwa": "single-file",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1105": {
+      "typ": "program",
+      "nazwa": "slowa-kluczowe",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1106": {
+      "typ": "program",
+      "nazwa": "slugify",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1107": {
+      "typ": "program",
+      "nazwa": "starlight-nowy",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1108": {
+      "typ": "program",
+      "nazwa": "storybook",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1109": {
+      "typ": "program",
+      "nazwa": "stripe",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1110": {
+      "typ": "program",
+      "nazwa": "stylelint",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1111": {
+      "typ": "program",
+      "nazwa": "svgr",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1112": {
+      "typ": "program",
+      "nazwa": "symfony",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1113": {
+      "typ": "program",
+      "nazwa": "vikunja",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1114": {
+      "typ": "program",
+      "nazwa": "vite",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1115": {
+      "typ": "program",
+      "nazwa": "vnu",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1116": {
+      "typ": "program",
+      "nazwa": "wagtail",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1117": {
+      "typ": "program",
+      "nazwa": "web-ext",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1118": {
+      "typ": "program",
+      "nazwa": "wp",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1119": {
+      "typ": "program",
+      "nazwa": "wp-playground",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1120": {
+      "typ": "program",
+      "nazwa": "yake",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1121": {
+      "typ": "program",
+      "nazwa": "zola",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1122": {
+      "typ": "program",
+      "nazwa": "MP4Box",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1123": {
+      "typ": "program",
+      "nazwa": "NatronRenderer",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1124": {
+      "typ": "program",
+      "nazwa": "SvtAv1EncApp",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1125": {
+      "typ": "program",
+      "nazwa": "ab-av1",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1126": {
+      "typ": "program",
+      "nazwa": "anim-klatki",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1127": {
+      "typ": "program",
+      "nazwa": "auto-editor",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1128": {
+      "typ": "program",
+      "nazwa": "depthflow",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1129": {
+      "typ": "program",
+      "nazwa": "fastwan",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1130": {
+      "typ": "program",
+      "nazwa": "ffmpeg",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1131": {
+      "typ": "program",
+      "nazwa": "ffmpeg-quality-metrics",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1132": {
+      "typ": "program",
+      "nazwa": "ffmpeg9",
+      "category": "video",
+      "stan": "wycofany"
+    },
+    "danaco-id-1133": {
+      "typ": "program",
+      "nazwa": "ffprobe",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1134": {
+      "typ": "program",
+      "nazwa": "ffprobe9",
+      "category": "video",
+      "stan": "wycofany"
+    },
+    "danaco-id-1135": {
+      "typ": "program",
+      "nazwa": "gifski",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1136": {
+      "typ": "program",
+      "nazwa": "glaxnimate",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1137": {
+      "typ": "program",
+      "nazwa": "gpac",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1138": {
+      "typ": "program",
+      "nazwa": "gyroflow",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1139": {
+      "typ": "program",
+      "nazwa": "hyperframes",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1140": {
+      "typ": "program",
+      "nazwa": "kdenlive",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1141": {
+      "typ": "program",
+      "nazwa": "lottie-convert",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1142": {
+      "typ": "program",
+      "nazwa": "lottie-pakuj",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1143": {
+      "typ": "program",
+      "nazwa": "manim",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1144": {
+      "typ": "program",
+      "nazwa": "manimce",
+      "category": "video",
+      "stan": "wycofany"
+    },
+    "danaco-id-1145": {
+      "typ": "program",
+      "nazwa": "melt",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1146": {
+      "typ": "program",
+      "nazwa": "mkvextract",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1147": {
+      "typ": "program",
+      "nazwa": "mkvinfo",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1148": {
+      "typ": "program",
+      "nazwa": "mkvmerge",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1149": {
+      "typ": "program",
+      "nazwa": "mkvpropedit",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1150": {
+      "typ": "program",
+      "nazwa": "mkvtoolnix-gui",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1151": {
+      "typ": "program",
+      "nazwa": "pencil2d",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1152": {
+      "typ": "program",
+      "nazwa": "pyav",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1153": {
+      "typ": "program",
+      "nazwa": "pycaps",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1154": {
+      "typ": "program",
+      "nazwa": "python-animacja",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1155": {
+      "typ": "program",
+      "nazwa": "python-awatar-ditto",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1156": {
+      "typ": "program",
+      "nazwa": "python-awatar-facefusion",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1157": {
+      "typ": "program",
+      "nazwa": "python-awatar-fasterlp",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1158": {
+      "typ": "program",
+      "nazwa": "python-awatar-latentsync",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1159": {
+      "typ": "program",
+      "nazwa": "python-awatar-liveportrait",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1160": {
+      "typ": "program",
+      "nazwa": "python-awatar-musetalk",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1161": {
+      "typ": "program",
+      "nazwa": "python-awatar-sadtalker",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1162": {
+      "typ": "program",
+      "nazwa": "python-awatar-wav2lip",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1163": {
+      "typ": "program",
+      "nazwa": "python-lottie",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1164": {
+      "typ": "program",
+      "nazwa": "python-wideo",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1165": {
+      "typ": "program",
+      "nazwa": "qt-faststart",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1166": {
+      "typ": "program",
+      "nazwa": "remotion",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1167": {
+      "typ": "program",
+      "nazwa": "sam3",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1168": {
+      "typ": "program",
+      "nazwa": "scena-wideo",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1169": {
+      "typ": "program",
+      "nazwa": "shaka-mpd-generator",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1170": {
+      "typ": "program",
+      "nazwa": "shaka-packager",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1171": {
+      "typ": "program",
+      "nazwa": "shotcut",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1172": {
+      "typ": "program",
+      "nazwa": "srt",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1173": {
+      "typ": "program",
+      "nazwa": "synfig",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1174": {
+      "typ": "program",
+      "nazwa": "verthor",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1175": {
+      "typ": "program",
+      "nazwa": "yt-dlp",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1176": {
+      "typ": "program",
+      "nazwa": "chrome-for-testing",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "chrome-for-testing"
+    },
+    "danaco-id-1177": {
+      "typ": "program",
+      "nazwa": "claude",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "claude"
+    },
+    "danaco-id-1178": {
+      "typ": "program",
+      "nazwa": "easyocr",
+      "category": "documents",
+      "stan": "aktywny",
+      "zrodlo_skilla": "easyocr"
+    },
+    "danaco-id-1179": {
+      "typ": "program",
+      "nazwa": "frei0r",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "frei0r"
+    },
+    "danaco-id-1180": {
+      "typ": "program",
+      "nazwa": "rvm",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "rvm"
+    },
+    "danaco-id-1181": {
+      "typ": "program",
+      "nazwa": "unisal",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "unisal"
+    },
+    "danaco-id-1182": {
+      "typ": "program",
+      "nazwa": "moss-tts",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "moss-tts"
+    },
+    "danaco-id-1183": {
+      "typ": "program",
+      "nazwa": "leantime",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "leantime"
+    },
+    "danaco-id-1184": {
+      "typ": "program",
+      "nazwa": "matomo",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "matomo"
+    },
+    "danaco-id-1185": {
+      "typ": "program",
+      "nazwa": "shopware",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "shopware"
+    },
+    "danaco-id-1186": {
+      "typ": "program",
+      "nazwa": "suitecrm",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "suitecrm"
+    },
+    "danaco-id-1187": {
+      "typ": "program",
+      "nazwa": "directus-wzorzec",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "directus-wzorzec"
+    },
+    "danaco-id-1188": {
+      "typ": "program",
+      "nazwa": "medusa-wzorzec",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "medusa-wzorzec"
+    },
+    "danaco-id-1189": {
+      "typ": "program",
+      "nazwa": "payload-wzorzec",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "payload-wzorzec"
+    },
+    "danaco-id-1190": {
+      "typ": "program",
+      "nazwa": "strapi-wzorzec",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "strapi-wzorzec"
+    },
+    "danaco-id-1191": {
+      "typ": "program",
+      "nazwa": "twenty-wzorzec",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "twenty-wzorzec"
+    },
+    "danaco-id-1192": {
+      "typ": "program",
+      "nazwa": "biblioteki-npm-do-osadzenia",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "biblioteki-npm-do-osadzenia"
+    },
+    "danaco-id-1193": {
+      "typ": "program",
+      "nazwa": "grafika-js",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "grafika-js"
+    },
+    "danaco-id-1194": {
+      "typ": "program",
+      "nazwa": "platnosci-pl-biblioteki",
+      "category": null,
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "platnosci-pl-biblioteki"
+    },
+    "danaco-id-1195": {
+      "typ": "program",
+      "nazwa": "skill-creator",
+      "category": "ai",
+      "stan": "aktywny"
+    },
+    "danaco-id-1196": {
+      "typ": "program",
+      "nazwa": "danaco-skill-test",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-1197": {
+      "typ": "program",
+      "nazwa": "danaco-descriptions-test",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-1198": {
+      "typ": "maszyna",
+      "nazwa": "windows",
+      "category": null,
+      "stan": "aktywny"
+    },
+    "danaco-id-1199": {
+      "typ": "maszyna",
+      "nazwa": "linux",
+      "category": null,
+      "stan": "aktywny"
+    },
+    "danaco-id-1200": {
+      "typ": "maszyna",
+      "nazwa": "android",
+      "category": null,
+      "stan": "aktywny"
+    },
+    "danaco-id-1201": {
+      "typ": "program",
+      "nazwa": "journalctl",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1202": {
+      "typ": "program",
+      "nazwa": "sar",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1203": {
+      "typ": "program",
+      "nazwa": "tcpdump",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1204": {
+      "typ": "program",
+      "nazwa": "smartctl",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1205": {
+      "typ": "program",
+      "nazwa": "nvme",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1206": {
+      "typ": "program",
+      "nazwa": "needrestart",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1207": {
+      "typ": "program",
+      "nazwa": "ufw",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-1208": {
+      "typ": "program",
+      "nazwa": "nft",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-1209": {
+      "typ": "program",
+      "nazwa": "ip",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1210": {
+      "typ": "program",
+      "nazwa": "ping",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1211": {
+      "typ": "program",
+      "nazwa": "docker",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1212": {
+      "typ": "program",
+      "nazwa": "dmesg",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1213": {
+      "typ": "program",
+      "nazwa": "lshw",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1214": {
+      "typ": "program",
+      "nazwa": "sensors",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1215": {
+      "typ": "program",
+      "nazwa": "apt",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1216": {
+      "typ": "program",
+      "nazwa": "dpkg",
+      "category": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1217": {
+      "typ": "program",
+      "nazwa": "dust",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1218": {
+      "typ": "program",
+      "nazwa": "goaccess",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1219": {
+      "typ": "program",
+      "nazwa": "iperf3",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1220": {
+      "typ": "program",
+      "nazwa": "veeamconfig",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1234": {
+      "typ": "program",
+      "nazwa": "biolatency-bpfcc",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1235": {
+      "typ": "program",
+      "nazwa": "biosnoop-bpfcc",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1227": {
+      "typ": "program",
+      "nazwa": "chronyc",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1229": {
+      "typ": "program",
+      "nazwa": "cpupower",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1221": {
+      "typ": "program",
+      "nazwa": "danaco-diagnostic",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1224": {
+      "typ": "program",
+      "nazwa": "danaco-trash-list",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1222": {
+      "typ": "program",
+      "nazwa": "danaco-directory-check",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1223": {
+      "typ": "program",
+      "nazwa": "danaco-write-check",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1225": {
+      "typ": "program",
+      "nazwa": "ethtool",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1233": {
+      "typ": "program",
+      "nazwa": "execsnoop-bpfcc",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1232": {
+      "typ": "program",
+      "nazwa": "mdadm",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1226": {
+      "typ": "program",
+      "nazwa": "nstat",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1230": {
+      "typ": "program",
+      "nazwa": "numastat",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1239": {
+      "typ": "program",
+      "nazwa": "offcputime-bpfcc",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1238": {
+      "typ": "program",
+      "nazwa": "runqlat-bpfcc",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1236": {
+      "typ": "program",
+      "nazwa": "tcplife-bpfcc",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1237": {
+      "typ": "program",
+      "nazwa": "tcpretrans-bpfcc",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1231": {
+      "typ": "program",
+      "nazwa": "trace-cmd",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1228": {
+      "typ": "program",
+      "nazwa": "turbostat",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1240": {
+      "typ": "program",
+      "nazwa": "danaco-registry",
+      "category": "danaco",
+      "stan": "aktywny"
+    },
+    "danaco-id-1241": {
+      "typ": "program",
+      "nazwa": "vtracer",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1242": {
+      "typ": "program",
+      "nazwa": "parakeet",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-1243": {
+      "typ": "program",
+      "nazwa": "av1an",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1244": {
+      "typ": "program",
+      "nazwa": "astro-nowy",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1245": {
+      "typ": "program",
+      "nazwa": "pagefind",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1246": {
+      "typ": "program",
+      "nazwa": "tailwindcss",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1247": {
+      "typ": "program",
+      "nazwa": "sveltia-cms",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1248": {
+      "typ": "program",
+      "nazwa": "capacitor",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-1249": {
+      "typ": "program",
+      "nazwa": "eas",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-1250": {
+      "typ": "program",
+      "nazwa": "expo-nowy",
+      "category": "mobile",
+      "stan": "aktywny"
+    },
+    "danaco-id-1251": {
+      "typ": "program",
+      "nazwa": "audiobox-aesthetics",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-1252": {
+      "typ": "program",
+      "nazwa": "gremlins",
+      "category": "tests",
+      "stan": "aktywny",
+      "zrodlo_skilla": "gremlins"
+    },
+    "danaco-id-1253": {
+      "typ": "program",
+      "nazwa": "atop",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1254": {
+      "typ": "program",
+      "nazwa": "iotop-c",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1255": {
+      "typ": "program",
+      "nazwa": "nethogs",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1256": {
+      "typ": "program",
+      "nazwa": "lynis",
+      "category": "security",
+      "stan": "aktywny"
+    },
+    "danaco-id-1257": {
+      "typ": "program",
+      "nazwa": "fio",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1258": {
+      "typ": "program",
+      "nazwa": "stress-ng",
+      "category": "diagnostics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1259": {
+      "typ": "program",
+      "nazwa": "go-mutesting",
+      "category": "tests",
+      "stan": "aktywny",
+      "zrodlo_skilla": "testy-mutacyjne-i-pokrycie"
+    },
+    "danaco-id-1260": {
+      "typ": "program",
+      "nazwa": "decap-server",
+      "category": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1261": {
+      "typ": "program",
+      "nazwa": "ect",
+      "category": "images",
+      "stan": "aktywny"
+    },
+    "danaco-id-1262": {
+      "typ": "program",
+      "nazwa": "uvq",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1263": {
+      "typ": "program",
+      "nazwa": "wzorce-przegladaj",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1264": {
+      "typ": "program",
+      "nazwa": "dokumentacja-offline",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1265": {
+      "typ": "program",
+      "nazwa": "wpt",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1266": {
+      "typ": "program",
+      "nazwa": "imaptest",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1267": {
+      "typ": "program",
+      "nazwa": "pdftoppm",
+      "category": "documents",
+      "stan": "aktywny",
+      "zrodlo_skilla": "pdftoppm"
+    },
+    "danaco-id-1268": {
+      "typ": "program",
+      "nazwa": "unpaper",
+      "category": "documents",
+      "stan": "aktywny",
+      "zrodlo_skilla": "unpaper"
+    },
+    "danaco-id-1269": {
+      "typ": "program",
+      "nazwa": "optipng",
+      "category": "images",
+      "stan": "aktywny",
+      "zrodlo_skilla": "optipng"
+    },
+    "danaco-id-1270": {
+      "typ": "program",
+      "nazwa": "dupl",
+      "category": "code",
+      "stan": "aktywny",
+      "zrodlo_skilla": "dupl"
+    },
+    "danaco-id-1271": {
+      "typ": "program",
+      "nazwa": "ltx-video",
+      "category": "video",
+      "stan": "aktywny",
+      "zrodlo_skilla": "ltx-video"
+    },
+    "danaco-id-1272": {
+      "typ": "program",
+      "nazwa": "hunyuan3d",
+      "category": "3d",
+      "stan": "aktywny",
+      "zrodlo_skilla": "hunyuan3d"
+    },
+    "danaco-id-1273": {
+      "typ": "maszyna",
+      "nazwa": "design-studio-graphics",
+      "category": null,
+      "stan": "aktywny",
+      "zrodlo_skilla": "vm-design-studio"
+    },
+    "danaco-id-1274": {
+      "typ": "maszyna",
+      "nazwa": "design-studio-3d",
+      "category": null,
+      "stan": "aktywny",
+      "zrodlo_skilla": "vm-design-studio"
+    },
+    "danaco-id-1275": {
+      "typ": "maszyna",
+      "nazwa": "design-studio-video",
+      "category": null,
+      "stan": "aktywny",
+      "zrodlo_skilla": "vm-design-studio"
+    },
+    "danaco-id-1276": {
+      "typ": "program",
+      "nazwa": "swaks",
+      "category": "tests",
+      "stan": "aktywny",
+      "zrodlo_skilla": "swaks"
+    },
+    "danaco-id-1277": {
+      "typ": "program",
+      "nazwa": "sf3d",
+      "category": "3d",
+      "stan": "aktywny",
+      "zrodlo_skilla": "sf3d"
+    },
+    "danaco-id-1278": {
+      "typ": "program",
+      "nazwa": "qwen3",
+      "category": "ai",
+      "stan": "aktywny",
+      "zrodlo_skilla": "qwen3"
+    },
+    "danaco-id-1279": {
+      "typ": "program",
+      "nazwa": "powieksz-spandrel",
+      "category": "images",
+      "stan": "aktywny",
+      "zrodlo_skilla": "powieksz-spandrel"
+    },
+    "danaco-id-1280": {
+      "typ": "program",
+      "nazwa": "gpt-oss",
+      "category": "ai",
+      "stan": "aktywny",
+      "zrodlo_skilla": "gpt-oss"
+    },
+    "danaco-id-1281": {
+      "typ": "program",
+      "nazwa": "python-lektor-xtts",
+      "category": "audio",
+      "stan": "aktywny"
+    },
+    "danaco-id-1282": {
+      "typ": "program",
+      "nazwa": "h2spec",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1283": {
+      "typ": "program",
+      "nazwa": "wstest",
+      "category": "tests",
+      "stan": "aktywny"
+    },
+    "danaco-id-1284": {
+      "typ": "program",
+      "nazwa": "openapi-typescript",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1285": {
+      "typ": "program",
+      "nazwa": "orval",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1286": {
+      "typ": "program",
+      "nazwa": "json2ts",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1287": {
+      "typ": "program",
+      "nazwa": "datamodel-codegen",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1288": {
+      "typ": "program",
+      "nazwa": "gqlgen",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1289": {
+      "typ": "program",
+      "nazwa": "ogen",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1290": {
+      "typ": "program",
+      "nazwa": "atlas",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1291": {
+      "typ": "program",
+      "nazwa": "templ",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1292": {
+      "typ": "program",
+      "nazwa": "mockgen",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1293": {
+      "typ": "program",
+      "nazwa": "typeshare",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1294": {
+      "typ": "program",
+      "nazwa": "copier",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1295": {
+      "typ": "program",
+      "nazwa": "cookiecutter",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1296": {
+      "typ": "program",
+      "nazwa": "create-tauri-app",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1297": {
+      "typ": "program",
+      "nazwa": "stylua",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1298": {
+      "typ": "program",
+      "nazwa": "luacheck",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1299": {
+      "typ": "program",
+      "nazwa": "cargo-udeps",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1300": {
+      "typ": "program",
+      "nazwa": "cargo-semver-checks",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1301": {
+      "typ": "program",
+      "nazwa": "publint",
+      "category": "code",
+      "stan": "aktywny"
+    },
+    "danaco-id-1302": {
+      "typ": "program",
+      "nazwa": "starvector",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1303": {
+      "typ": "program",
+      "nazwa": "omnisvg",
+      "category": "graphics",
+      "stan": "aktywny"
+    },
+    "danaco-id-1304": {
+      "typ": "program",
+      "nazwa": "wan-a14b",
+      "category": "video",
+      "stan": "aktywny"
+    },
+    "danaco-id-1305": {
+      "typ": "maszyna",
+      "nazwa": "design-studio",
+      "category": null,
+      "stan": "aktywny"
+    },
+    "danaco-id-1306": {
+      "typ": "maszyna",
+      "nazwa": "maszyny-wirtualne",
+      "category": null,
+      "stan": "aktywny",
+      "zrodlo_skilla": "maszyny-wirtualne"
+    },
+    "danaco-id-1307": {
+      "typ": "program",
+      "nazwa": "capa",
+      "category": "security",
+      "stan": "aktywny",
+      "zrodlo_skilla": "capa"
+    },
+    "danaco-id-1308": {
+      "typ": "program",
+      "nazwa": "yr",
+      "category": "security",
+      "stan": "aktywny",
+      "zrodlo_skilla": "yr"
+    },
+    "danaco-id-1309": {
+      "typ": "program",
+      "nazwa": "mdn-http-observatory-scan",
+      "category": "security",
+      "stan": "aktywny",
+      "zrodlo_skilla": "mdn-http-observatory-scan"
+    },
+    "danaco-id-1310": {
+      "typ": "program",
+      "nazwa": "tokei",
+      "category": "code",
+      "stan": "aktywny",
+      "zrodlo_skilla": "tokei"
+    },
+    "danaco-id-1311": {
+      "typ": "program",
+      "nazwa": "llama-tts",
+      "category": "audio",
+      "stan": "aktywny",
+      "zrodlo_skilla": "llama-tts"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 #!/bin/sh
-# pgcli — pgcli (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/pgcli/program (2026-10-01).
-P=/danaco-nexus/danaco-programs/kod/pgcli/program
+# pgcli — pgcli (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/code/pgcli/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/code/pgcli/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONPATH="$P/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
 exec "$P/usr/bin/pgcli" "$@"

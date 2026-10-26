@@ -3,4 +3,4 @@
 # (zamiast /usr/bin/pip, ktory celuje w Pythona systemowego na dysku /, zapis zabroniony).
 # Instalacje globalne trafiaja do interpretera tylko do odczytu (root) i wymagaja --user
 # albo srodowiska wirtualnego; w srodowiskach uv uzywaj 'uv pip' (nie maja modulu pip).
-exec /danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.13-linux-x86_64-gnu/bin/python3.13 -m pip "$@"
+exec /danaco-nexus/danaco-programs/code/python/interpretery/cpython-3.13-linux-x86_64-gnu/bin/python3.13 -m pip "$@"

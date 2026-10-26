@@ -1,4 +1,4 @@
 #!/bin/sh
 # histoire: katalog komponentow Vue/Svelte (stories) - serwer i statyczny build na Vite.
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/prototypy-ui/program/node_modules/.bin/histoire "$@"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/node/bin/node /danaco-nexus/danaco-programs/web/prototypy-ui/program/node_modules/.bin/histoire "$@"

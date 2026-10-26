@@ -1,7 +1,7 @@
 #!/bin/sh
 # verapdf: walidacja PDF/A (1-4) i PDF/UA (dostepnosc) - raport tekstowy, XML albo HTML przed wysylka do klienta lub archiwum.
-export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
+export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/code/java/jdk-21}"
 export PATH="$JAVA_HOME/bin:$PATH"
 # Konfiguracja veraPDF laduje w <user.home>/.verapdf - poza zamknietym katalogiem domowym.
 export JAVA_OPTS="-Duser.home=${XDG_CACHE_HOME:-$HOME/.cache}/verapdf ${JAVA_OPTS:-}"
-exec /danaco-nexus/danaco-programs/dokumenty/verapdf/program/verapdf "$@"
+exec /danaco-nexus/danaco-programs/documents/verapdf/program/verapdf "$@"

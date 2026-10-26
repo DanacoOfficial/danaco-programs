@@ -4,5 +4,5 @@
 # bazowy interpreter bez pakietow srodowiska.
 # Modele small-music/small-sfx leza w pamieci HF muzyki; globalne HF_HOME=/danaco-nexus/danaco-cache/models/huggingface
 # ich nie zawiera, wiec bez HF_HUB_CACHE (albo HF_HOME) wczytanie modelu konczy sie bledem offline.
-export HF_HUB_CACHE="${HF_HUB_CACHE:-/danaco-nexus/danaco-programs/modele/muzyka/hf/hub}"
-exec /danaco-nexus/danaco-programs/dzwiek/muzyka/stable-audio/srodowisko/bin/python "$@"
+export HF_HUB_CACHE="${HF_HUB_CACHE:-/danaco-nexus/danaco-programs/models/muzyka/hf/hub}"
+exec /danaco-nexus/danaco-programs/audio/muzyka/stable-audio/srodowisko/bin/python "$@"

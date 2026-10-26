@@ -1,6 +1,6 @@
 #!/bin/sh
 # fastlane: automatyzacja budowy i publikacji aplikacji mobilnych (Android: gradle, supply do Google Play; iOS tylko na macOS).
-D=/danaco-nexus/danaco-programs/kod/fastlane/program
+D=/danaco-nexus/danaco-programs/code/fastlane/program
 R=$D/mise/installs/ruby/3.4.11
 export GEM_HOME="$D/gems" GEM_PATH="$D/gems" PATH="$R/bin:$D/gems/bin:$PATH"
 export FASTLANE_SKIP_UPDATE_CHECK=1 FASTLANE_OPT_OUT_USAGE=1 FASTLANE_HIDE_CHANGELOG=1 LC_ALL="${LC_ALL:-C.UTF-8}" LANG="${LANG:-C.UTF-8}"

@@ -1,4 +1,4 @@
 #!/bin/sh
 # Polskie osadzenia tekstu (MMLW RoBERTa large) - srodowisko wiedza, model z dysku.
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TRANSFORMERS_VERBOSITY=error HF_HUB_DISABLE_PROGRESS_BARS=1 TOKENIZERS_PARALLELISM=false
-exec /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python /danaco-nexus/danaco-programs/dokumenty/mmlw/program/osadzenia_pl.py "$@"
+exec /danaco-nexus/danaco-programs/code/python/srodowiska/wiedza/bin/python /danaco-nexus/danaco-programs/documents/mmlw/program/osadzenia_pl.py "$@"

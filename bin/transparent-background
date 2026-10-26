@@ -1,8 +1,8 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # transparent-background (InSPyReNet): wyciecie tla o dokladnych krawedziach (wlosy, szklo) na CPU; wagi z modele/obraz/inspyrenet.
-M=/danaco-nexus/danaco-programs/modele/obraz/inspyrenet
-E=/danaco-nexus/danaco-programs/obraz/transparent-background/srodowisko/bin/transparent-background
+M=/danaco-nexus/danaco-programs/models/obraz/inspyrenet
+E=/danaco-nexus/danaco-programs/images/transparent-background/srodowisko/bin/transparent-background
 export PYTHONWARNINGS="${PYTHONWARNINGS:-ignore}"
 # Katalog konfiguracji (.transparent-background/config.yaml) poza zamknietym domem.
 export TRANSPARENT_BACKGROUND_FILE_PATH="${TRANSPARENT_BACKGROUND_FILE_PATH:-$DANACO_KONTO}"

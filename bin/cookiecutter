@@ -8,4 +8,4 @@ if [ -z "$COOKIECUTTER_CONFIG" ]; then
   printf "cookiecutters_dir: %s/szablony\nreplay_dir: %s/replay\n" "$katalog" "$katalog" > "$katalog/konfiguracja.yaml"
   export COOKIECUTTER_CONFIG="$katalog/konfiguracja.yaml"
 fi
-exec /danaco-nexus/danaco-programs/kod/cookiecutter/srodowisko/bin/cookiecutter "$@"
+exec /danaco-nexus/danaco-programs/code/cookiecutter/srodowisko/bin/cookiecutter "$@"

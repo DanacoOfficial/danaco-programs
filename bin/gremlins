@@ -1,4 +1,4 @@
 #!/bin/sh
 # gremlins: testy mutacyjne kodu Go (czy testy wykrywaja zmiany w kodzie).
-export PATH="/danaco-nexus/danaco-programs/kod/go/go/bin:$PATH"
-exec /danaco-nexus/danaco-programs/kod/gremlins/program/gremlins "$@"
+export PATH="/danaco-nexus/danaco-programs/code/go/go/bin:$PATH"
+exec /danaco-nexus/danaco-programs/code/gremlins/program/gremlins "$@"

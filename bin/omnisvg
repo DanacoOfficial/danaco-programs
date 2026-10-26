@@ -5,8 +5,8 @@
 # Powstaje kilka kandydatow: dom-1.svg, dom-2.svg ... (z --png takze .png). Wynik dom.svg: dla -i kandydat najblizszy obrazowi,
 # dla -t pierwszy poprawny; kandydatow oglada sie okiem, bo model losuje i bywa, ze jeden z trzech jest zepsuty.
 # Zmienna OMNISVG_WATKI - liczba watkow (domyslnie 16). Kod 1, gdy model nie dal poprawnego SVG.
-O=/danaco-nexus/danaco-programs/grafika/omnisvg
-M=/danaco-nexus/danaco-programs/modele/obraz/omnisvg
+O=/danaco-nexus/danaco-programs/graphics/omnisvg
+M=/danaco-nexus/danaco-programs/models/obraz/omnisvg
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
   exit 0

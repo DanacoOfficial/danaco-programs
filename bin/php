@@ -1,6 +1,6 @@
 #!/bin/sh
-# php — PHP 8.5 CLI z rozszerzeniami (pakiety Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/php/program (2026-10-01).
-P=/danaco-nexus/danaco-programs/kod/php/program
+# php — PHP 8.5 CLI z rozszerzeniami (pakiety Ubuntu 26.04) z /danaco-nexus/danaco-programs/code/php/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/code/php/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PHPRC="$P/etc/php/8.5/cli" PHP_INI_SCAN_DIR="${PHP_INI_SCAN_DIR:-$P/etc/php/8.5/cli/conf.d}"
 exec "$P/usr/bin/php8.5" "$@"

@@ -2,7 +2,7 @@
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Gradle 9.8 na JDK 21 (kod/gradle). Pamiec podreczna: GRADLE_USER_HOME, zapasowo /danaco-nexus/danaco-cache/packages/gradle -
 # sesje bez pam_env/profile.d (stary serwer aplikacji Claude) zakladalyby ~/.gradle w zamknietym ~ (etap2).
-[ -x "${JAVA_HOME:-/brak}/bin/java" ] || JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21
+[ -x "${JAVA_HOME:-/brak}/bin/java" ] || JAVA_HOME=/danaco-nexus/danaco-programs/code/java/jdk-21
 export JAVA_HOME
 export GRADLE_USER_HOME="${GRADLE_USER_HOME:-/danaco-nexus/danaco-cache/packages/gradle}"
-exec /danaco-nexus/danaco-programs/kod/gradle/program/gradle-9.8.0/bin/gradle "$@"
+exec /danaco-nexus/danaco-programs/code/gradle/program/gradle-9.8.0/bin/gradle "$@"

@@ -3,4 +3,4 @@
 # Bez wysylania dziennikow do log.tailscale.com (siec Headscale ich nie potrzebuje), jak telemetria
 # w nakladkach netlify/vercel/wrangler; wlaczysz je, ustawiajac TS_NO_LOGS_NO_SUPPORT=false. (2026-10-01)
 export TS_NO_LOGS_NO_SUPPORT="${TS_NO_LOGS_NO_SUPPORT:-true}"
-exec /danaco-nexus/danaco-programs/serwery/tailscale/program/tailscaled "$@"
+exec /danaco-nexus/danaco-programs/servers/tailscale/program/tailscaled "$@"

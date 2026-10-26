@@ -4,8 +4,8 @@
 # skill-creator pakuj <katalog-skilla> [wyj]   - package_skill.py (plik .skill)
 # skill-creator sciezka                        - katalog programu (SKILL.md z metodą budowy skilli)
 # Skrypty programu uruchamiane są z katalogu APP, więc ścieżki względne zamieniane są na bezwzględne.
-APP=/danaco-nexus/danaco-programs/agenci/skill-creator/app
-PY=/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3
+APP=/danaco-nexus/danaco-programs/agents/skill-creator/app
+PY=/danaco-nexus/danaco-programs/code/python/srodowiska/narzedzia/bin/python3
 polecenie=${1:-}
 [ $# -gt 0 ] && shift
 bezwzgledna() { case "$1" in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }

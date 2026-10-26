@@ -1,7 +1,7 @@
 #!/bin/bash
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# em++ — Emscripten 3.1.69 (emsdk) z /danaco-nexus/danaco-programs/kod/emscripten/program; biblioteki zbudowane w program/upstream/emscripten/cache.
-EMSDK=/danaco-nexus/danaco-programs/kod/emscripten/program
+# em++ — Emscripten 3.1.69 (emsdk) z /danaco-nexus/danaco-programs/code/emscripten/program; biblioteki zbudowane w program/upstream/emscripten/cache.
+EMSDK=/danaco-nexus/danaco-programs/code/emscripten/program
 export EMSDK EM_CONFIG="$EMSDK/.emscripten"
 export PATH="$EMSDK/upstream/emscripten:$EMSDK/node/24.19.0_64bit/bin:$PATH"
 # Pamiec bibliotek w programie jest zamrozona (FROZEN_CACHE) i tylko do odczytu (2026-10-02); warianty zbudowane

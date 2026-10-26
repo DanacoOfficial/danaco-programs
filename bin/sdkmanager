@@ -7,10 +7,10 @@
 # SDK w programach jest tylko do odczytu, wiec Android CLI dostaje katalog cieniowy konta
 # ($DANACO_KONTO/android-sdk-cien: wlasne .sdk, .temp i .knownPackages, reszta to dowiazania do SDK).
 # --sdk_root wskazujacy SDK programow tez trafia do katalogu cieniowego; inny --sdk_root (wlasne SDK) bez zmian.
-# Instalacja skladnikow SDK: root, przy instalacji programu (sudo z --sdk_root=/danaco-nexus/danaco-programs/kod/android/sdk).
-export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}" ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/danaco-nexus/danaco-programs/kod/android/sdk}" ANDROID_HOME="${ANDROID_HOME:-/danaco-nexus/danaco-programs/kod/android/sdk}"
+# Instalacja skladnikow SDK: root, przy instalacji programu (sudo z --sdk_root=/danaco-nexus/danaco-programs/code/android/sdk).
+export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/code/java/jdk-21}" ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/danaco-nexus/danaco-programs/code/android/sdk}" ANDROID_HOME="${ANDROID_HOME:-/danaco-nexus/danaco-programs/code/android/sdk}"
 export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$DANACO_KONTO/android}"
-S=/danaco-nexus/danaco-programs/kod/android/sdk
+S=/danaco-nexus/danaco-programs/code/android/sdk
 N="$S/cmdline-tools/latest/bin/sdkmanager"
 [ -w "$S" ] && exec "$N" "$@"
 C=$(android_sdk_cien "$S") || exit 1

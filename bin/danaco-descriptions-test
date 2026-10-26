@@ -1,0 +1,3 @@
+#!/bin/sh
+# Kontrola zgodności ze standardem catalog/skill-standard.md (program: /danaco-nexus/danaco-programs/agents/narzedzia-danaco/danaco_opisy_test.py).
+exec /danaco-nexus/danaco-programs/code/python/srodowiska/narzedzia/bin/python3 /danaco-nexus/danaco-programs/agents/narzedzia-danaco/danaco_opisy_test.py "$@"

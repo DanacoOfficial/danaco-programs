@@ -1,3 +1,3 @@
 #!/bin/sh
 # imaptest: test zgodnosci i obciazenia serwera IMAP (komplet przypadkow protokolu, losowe sesje klientow).
-exec /danaco-nexus/danaco-programs/testy/dovecot/bin/imaptest "$@"
+exec /danaco-nexus/danaco-programs/tests/dovecot/bin/imaptest "$@"

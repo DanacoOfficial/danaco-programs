@@ -2,8 +2,8 @@
 # Qwen3-30B-A3B (GGUF Q4_K_M, MoE: 3 mld parametrow aktywnych) przez llama.cpp na CPU: jedno polecenie -> odpowiedz na stdout.
 #   qwen3 "Wyjasnij roznice miedzy leasingiem a kredytem." [dodatkowe opcje llama-completion, np. --temp 0.3 -n 800]
 # Zmienne: QWEN3_SYSTEM (prompt systemowy), QWEN3_WATKI (16), QWEN3_TOKENY (600), QWEN3_KONTEKST (8192), QWEN3_MYSLENIE=1 (tryb rozumowania z blokiem <think>), QWEN3_LOG=1 (dziennik na stderr).
-M=/danaco-nexus/danaco-programs/modele/tekst/qwen3-30b-a3b-gguf/Qwen3-30B-A3B-Q4_K_M.gguf
-L=/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion
+M=/danaco-nexus/danaco-programs/models/tekst/qwen3-30b-a3b-gguf/Qwen3-30B-A3B-Q4_K_M.gguf
+L=/danaco-nexus/danaco-programs/code/llama-cpp/program/src/build/bin/llama-completion
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
   exit 0

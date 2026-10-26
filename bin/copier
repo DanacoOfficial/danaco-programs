@@ -1,4 +1,4 @@
 #!/bin/sh
 # copier (Python, srodowisko w kod/copier/srodowisko).
 export PYTHONDONTWRITEBYTECODE=1
-exec /danaco-nexus/danaco-programs/kod/copier/srodowisko/bin/copier "$@"
+exec /danaco-nexus/danaco-programs/code/copier/srodowisko/bin/copier "$@"

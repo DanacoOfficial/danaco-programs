@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # designlang: system projektowy dowolnej strony jednym poleceniem - tokeny DTCG, typografia, kolory, odstepy, komponenty, zrzuty.
-export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+export PATH="/danaco-nexus/danaco-programs/code/node/bin:$PATH"
 export CHROME_PATH="${CHROME_PATH:-/danaco-nexus/danaco-programs/bin/chrome}" PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
 # Historia pomiarow (src/history.js) idzie do $HOME/.designlang; dom konta jest zamkniety do zapisu,
 # wiec gdy ~/.designlang nie da sie zalozyc, HOME tylko dla tego procesu wskazuje katalog konta (2026-10-01).

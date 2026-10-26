@@ -1,3 +1,3 @@
 #!/bin/sh
-# copy-ab: statystyka testów A/B: próba, istotność, Bayes, wiele wariantów (warsztat copywritera, /danaco-nexus/danaco-programs/tresci/warsztat-copy; skill: copy-kanaly-testy).
-exec /danaco-nexus/danaco-programs/tresci/warsztat-copy/srodowisko/bin/python /danaco-nexus/danaco-programs/tresci/warsztat-copy/program/ab.py "$@"
+# copy-ab: statystyka testów A/B: próba, istotność, Bayes, wiele wariantów (warsztat copywritera, /danaco-nexus/danaco-programs/content/warsztat-copy; skill: copy-kanaly-testy).
+exec /danaco-nexus/danaco-programs/content/warsztat-copy/srodowisko/bin/python /danaco-nexus/danaco-programs/content/warsztat-copy/program/ab.py "$@"

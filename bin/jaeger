@@ -1,3 +1,3 @@
 #!/bin/sh
 # Jaeger 2: zbieranie i podglad sladow OpenTelemetry (usluga uruchamiana na zadanie).
-exec /danaco-nexus/danaco-programs/serwery/jaeger/program/jaeger "$@"
+exec /danaco-nexus/danaco-programs/servers/jaeger/program/jaeger "$@"

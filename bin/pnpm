@@ -9,4 +9,4 @@ PNPM_CONFIG_CACHE_DIR="${PNPM_CONFIG_CACHE_DIR:-/danaco-nexus/danaco-cache/packa
 PNPM_CONFIG_PACKAGE_IMPORT_METHOD="${PNPM_CONFIG_PACKAGE_IMPORT_METHOD:-clone-or-copy}"
 export PNPM_CONFIG_STORE_DIR PNPM_CONFIG_CACHE_DIR PNPM_CONFIG_PACKAGE_IMPORT_METHOD
 umask 002
-exec /danaco-nexus/danaco-programs/kod/node/bin/pnpm "$@"
+exec /danaco-nexus/danaco-programs/code/node/bin/pnpm "$@"

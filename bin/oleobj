@@ -3,7 +3,7 @@
 # Opcja -r w 0.60.2 nie działa: argparse wymaga, by każdy argument był istniejącym plikiem, więc katalog ani wzorzec
 # (nawet z -r) nie przechodzą (kod 2). Nakładka rozwija przy -r katalogi (rekurencyjnie) i wzorce (z **, katalogi
 # z wzorca także rekurencyjnie) na pliki i przekazuje do programu same pliki, bez -r (2026-10-12).
-exe=/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko/bin/oleobj
+exe=/danaco-nexus/danaco-programs/security/oletools/srodowisko/bin/oleobj
 rek=
 for a in "$@"; do [ "$a" = -r ] && rek=1; done
 [ -z "$rek" ] && exec "$exe" "$@"

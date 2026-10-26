@@ -1,3 +1,3 @@
 #!/bin/sh
 # harper-cli: szybka kontrola gramatyki i pisowni tekstow ANGIELSKICH (Markdown, kod, tekst) offline.
-exec /danaco-nexus/danaco-programs/tresci/harper/program/harper-cli "$@"
+exec /danaco-nexus/danaco-programs/content/harper/program/harper-cli "$@"

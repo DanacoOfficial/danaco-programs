@@ -18,7 +18,7 @@
 #   android-emulator -version | -accel-check   wersja i dostep do KVM (bez uruchamiania emulatora)
 # adb/scrcpy administratora do trwajacej sesji: ADB_SERVER_SOCKET=tcp:127.0.0.1:<port> (port: stan).
 set -euo pipefail
-SDK=/danaco-nexus/danaco-programs/kod/android-emulator/program/sdk
+SDK=/danaco-nexus/danaco-programs/code/android-emulator/program/sdk
 op="${1:-stan}"
 case "$op" in
   -version|-accel-check|-help)

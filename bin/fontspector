@@ -6,4 +6,4 @@
 H="${FONTSPECTOR_HOME:-$DANACO_KONTO/fontspector}"
 mkdir -p "$H" 2>/dev/null
 export HOME="$H"
-exec /danaco-nexus/danaco-programs/grafika/fontspector/program/fontspector "$@"
+exec /danaco-nexus/danaco-programs/graphics/fontspector/program/fontspector "$@"

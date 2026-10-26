@@ -1,3 +1,3 @@
 #!/bin/sh
 # pandoc-crossref: numeracja i odsylacze w pandoc (pandoc -F pandoc-crossref).
-exec /danaco-nexus/danaco-programs/dokumenty/pandoc-crossref/program/pandoc-crossref "$@"
+exec /danaco-nexus/danaco-programs/documents/pandoc-crossref/program/pandoc-crossref "$@"

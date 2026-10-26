@@ -2,5 +2,5 @@
 # Ocena jakosci dzwieku modelem Audiobox Aesthetics (CE, CU, PC, PQ) w srodowisku python-dzwiek.
 # Interpreter wolany pelna sciezka srodowiska (dowiazanie uruchomiloby Pythona bez pakietow).
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-8}"
-exec /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python \
-  /danaco-nexus/danaco-programs/dzwiek/audiobox-aesthetics/program/ocena.py "$@"
+exec /danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python \
+  /danaco-nexus/danaco-programs/audio/audiobox-aesthetics/program/ocena.py "$@"

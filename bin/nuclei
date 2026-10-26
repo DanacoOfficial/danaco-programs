@@ -7,4 +7,4 @@
 : "${NUCLEI_CONFIG_DIR:=$DANACO_KONTO/nuclei}"
 export NUCLEI_TEMPLATES_DIR NUCLEI_CONFIG_DIR
 mkdir -p "$NUCLEI_CONFIG_DIR" 2>/dev/null
-exec /danaco-nexus/danaco-programs/bezpieczenstwo/nuclei/program/nuclei "$@"
+exec /danaco-nexus/danaco-programs/security/nuclei/program/nuclei "$@"
