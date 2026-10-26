@@ -515,6 +515,54 @@ class WybudzenieTests(unittest.TestCase):
         finally:
             A.czuwaj = stare
 
+    def test_app_session_relay_watches_instead_of_stop_hook(self) -> None:
+        """`czuwaj --relay` trzyma zamek przekaźnika i budzi kodem 2; w tym czasie hook Stop tej sesji kończy się kodem 0
+        bez czuwania (jedno zdarzenie raz, jeden odbiorca), a po zwolnieniu zamka hook czuwa jak dotąd."""
+        import contextlib
+        import io
+        import threading
+        self.agent("w9", 1, stan="gotowy", wynik="Gotowe.")
+        klient = self.interactive_client_pid()
+        wywolania, puszczone, w_czuwaniu = [], threading.Event(), threading.Event()
+        stare = A.czuwaj
+
+        def czuwaj(sesja, zyje=None, **_):
+            wywolania.append(sesja)
+            w_czuwaniu.set()
+            puszczone.wait(10)
+            return "[danaco-agent] #1 Cel zakończył — odbierz agent_result 1"
+
+        A.czuwaj = czuwaj
+        wynik, bledy = {}, io.StringIO()
+
+        def relay_watch() -> None:
+            with contextlib.redirect_stderr(bledy):
+                wynik["kod"] = H.obsluz_czuwanie({"session_id": "w9"}, klient=klient, relay=True)
+
+        watek = threading.Thread(target=relay_watch)
+        try:
+            watek.start()
+            self.assertTrue(w_czuwaniu.wait(10))
+            self.assertTrue(H.relay_is_watching(A.katalog_sesji("w9")))
+            self.assertEqual(H.obsluz_czuwanie({"session_id": "w9"}, klient=klient), 0)  # hook Stop: czuwa przekaźnik
+            self.assertEqual(H.obsluz_czuwanie({"session_id": "w9"}, klient=klient, relay=True), 0)  # drugi przekaźnik
+            self.assertEqual(wywolania, ["w9"])
+            puszczone.set()
+            watek.join(10)
+            self.assertEqual(wynik["kod"], H.KOD_WYBUDZENIA)
+            self.assertIn("[danaco-agent] #1", bledy.getvalue())
+            self.assertFalse(H.relay_is_watching(A.katalog_sesji("w9")))  # zamek zwolniony
+            A.czuwaj = lambda sesja, zyje=None, **_: "[danaco-agent] #2 hook Stop"
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(H.obsluz_czuwanie({"session_id": "w9"}, klient=klient), H.KOD_WYBUDZENIA)
+        finally:
+            puszczone.set()
+            A.czuwaj = stare
+
+    def test_relay_without_agent_directory_does_not_watch(self) -> None:
+        self.assertEqual(H.obsluz_czuwanie({"session_id": "bez-agentow-p"}, klient=self.interactive_client_pid(), relay=True), 0)
+        self.assertFalse(H.relay_is_watching(A.katalog_sesji("bez-agentow-p")))
+
     def test_klient_zyje_po_czasie_startu(self) -> None:
         self.assertTrue(H._klient_zyje(os.getpid())())
         self.assertFalse(H._klient_zyje(2 ** 22 + 7)())
