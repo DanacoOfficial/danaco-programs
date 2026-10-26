@@ -7,7 +7,7 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/test-mcp-deploy.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 fail() { echo "BŁĄD: $*" >&2; exit 1; }
 launch() { python3 -c 'import json,sys
-servers={n: {"type": "stdio", "command": "/usr/bin/python3", "args": [sys.argv[1] + "/" + f], "alwaysLoad": True}
+servers={n: {"type": "stdio", "command": "/usr/local/sbin/" + f, "alwaysLoad": True}
          for n, f in (("danaco-programs", "danaco-programs.py"), ("danaco-agents", "danaco-agents.py"))}
 print(json.dumps({"mcp_servers": {"mcpServers": servers, "assignments": {}}}))' "$REPO"; }
 
