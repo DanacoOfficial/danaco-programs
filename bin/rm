@@ -115,7 +115,7 @@ for arg in "$@"; do
   # Katalogi tymczasowe kont: brudnopisy sesji, pamieci podreczne budowania,
   # pliki robocze. To material jednorazowy - kosz chroni prace, nie artefakty.
   case "$PELNA" in
-    /danaco-nexus/danaco-user/*/tmp | /danaco-nexus/danaco-user/*/tmp/*) POMIN=1 ;;
+    /danaco-nexus/danaco-users/*/tmp | /danaco-nexus/danaco-users/*/tmp/*) POMIN=1 ;;
     /home/*/tmp | /home/*/tmp/*) POMIN=1 ;;
     # TMPDIR kont - od 29.09.2026 takze pliki sesji Claude Code (~/tmp jest tu dowiazaniem)
     /danaco-nexus/danaco-cache/accounts/*/tmp | /danaco-nexus/danaco-cache/accounts/*/tmp/*) POMIN=1 ;;

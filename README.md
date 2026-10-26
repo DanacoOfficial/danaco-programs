@@ -1,7 +1,7 @@
 # /danaco-nexus/danaco-programs — katalog programów Danaco
 
 ## Cel
-Katalog programów Danaco: jedno miejsce, w którym leżą wszystkie programy narzędziowe używane przez agentów, administratorów i usługi Danaco (kompilatory, konwertery, skanery, renderery, modele AI i ich nakładki).
+Katalog programów Danaco: jedno miejsce, w którym leżą wszystkie programy narzędziowe używane przez agentów, administratorów i usługi Danaco (kompilatory, konwertery, skanery, renderery, modele AI i ich wrappery).
 Programy działają wyłącznie na danaco-nexus; na danaco-server i na innych maszynach nic się nie instaluje.
 Inne serwery i konta korzystają z nich zdalnie przez serwer MCP `danaco-programs` (narzędzia `dzialy`, `lista`, `szukaj`, `opis`, `uruchom`), który wykonuje polecenia na nexusie (decyzje Danaco Official nr 32 i 40).
 Na nexusie programy uruchamia się po nazwie: polecenia leżą w `bin/`, pierwszym katalogu PATH.
@@ -9,7 +9,7 @@ Szukanie programu do zadania: `grep -i <temat> /danaco-nexus/danaco-programs/IND
 Usługi działające stale (systemd, produkcja) są w `/danaco-nexus/danaco-services`, nie tutaj.
 
 ## Kto korzysta
-- konta `admin` i `agent` — uruchamianie programów z PATH i przez MCP; zapis (instalacja programów, rejestr) wyłącznie administrator i agent rejestru programów;
+- konta `danaco-official` i `danaco-agent` — uruchamianie programów z PATH i przez MCP; zapis (instalacja programów, rejestr) wyłącznie administrator i agent rejestru programów;
 - konto `diagnostic` — programy w zakresie przydziału MCP (cała dziedzina `diagnostyka` i wybrane programy podstawowe);
 - Danaco Console (danaco-server) — programy dostępne przez MCP `danaco-programs`, wykonywane na nexusie;
 - Nexus 1.0 — czyta rejestr `katalog/rejestr/` i indeks skilli `katalog/skille/indeks.json`;
@@ -20,39 +20,39 @@ Pierwszy poziom katalogu; wnętrza opisują własne `README.md` poszczególnych 
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | ten opis (w repozytorium `danaco-programs` obok `.gitignore`, `katalog/` i `bin/`) | admin | tak |
+| `README.md` | ten opis (w repozytorium `danaco-programs` obok `.gitignore`, `katalog/` i `bin/`) | danaco-official | tak |
 | `INDEKS.md` | dowiązanie do `katalog/INDEKS.md` (wygenerowany indeks programów) | `katalog/zbuduj_indeks.py` | tak |
-| `.gitignore` | zakres repozytorium `DanacoGroup/danaco-programs`: tylko `README.md`, `katalog/` i `bin/`; programy i modele zostają poza gitem | admin | tak |
-| `3d/` | Modelowanie, render, fotogrametria i konwersja 3D (Blender i pokrewne). | admin | tak |
-| `agenci/` | Programy agentów AI (Claude Code, wersja w pliku `WERSJA`), własne narzędzia Danaco (`narzedzia-danaco`) i `skill-creator`. | admin | tak |
-| `ai/` | Modele i narzędzia AI: osadzenia, generowanie obrazu i wideo, serwery MCP. | admin | tak |
-| `aplikacje/` | Kopie wzorcowe aplikacji biznesowych (CMS, CRM, ERP, sklepy, analityka) do zakładania instancji w projekcie klienta; nie działają stale. | admin | tak |
-| `bezpieczenstwo/` | Skanery podatności, sekretów i zależności oraz narzędzia testów bezpieczeństwa. | admin | tak |
-| `bin/` | Polecenia uruchamiane po nazwie: dowiązania i nakładki do programów z pozostałych katalogów (pierwszy katalog PATH). | admin, agent rejestru programów | tak |
-| `danaco/` | Katalog przejściowy: tylko dowiązanie zgodności `narzedzia -> agenci/narzedzia-danaco`. Nie dodawać tu nic nowego. | admin | tak |
-| `devops/` | Programy przenośne infrastruktury i wdrożeń (Kubernetes, OpenTofu, syncthing, iperf3, syft, cosign i inne). | admin | tak |
-| `diagnostyka/` | Programy przenośne diagnostyki serwera zbudowane ze źródeł; narzędzia systemowe diagnostyki są w `bin/` jako dowiązania. | admin | tak |
-| `dokumenty/` | Formaty dokumentów: konwersja, PDF, OCR, EPUB, prezentacje i skład. | admin | tak |
-| `dzwiek/` | Nagrania, mowa, lektor i muzyka: przetwarzanie i synteza dźwięku. | admin | tak |
-| `grafika/` | Grafika wektorowa, projekt, kroje pisma, kolor i diagramy. | admin | tak |
+| `.gitignore` | zakres repozytorium `DanacoGroup/danaco-programs`: tylko `README.md`, `katalog/` i `bin/`; programy i modele zostają poza gitem | danaco-official | tak |
+| `3d/` | Modelowanie, render, fotogrametria i konwersja 3D (Blender i pokrewne). | danaco-official | tak |
+| `agenci/` | Programy agentów AI (Code CLI, wersja w pliku `WERSJA`), własne narzędzia Danaco (`narzedzia-danaco`) i `skill-creator`. | danaco-official | tak |
+| `ai/` | Modele i narzędzia AI: osadzenia, generowanie obrazu i wideo, serwery MCP. | danaco-official | tak |
+| `aplikacje/` | Kopie wzorcowe aplikacji biznesowych (CMS, CRM, ERP, sklepy, analityka) do zakładania instancji w projekcie klienta; nie działają stale. | danaco-official | tak |
+| `bezpieczenstwo/` | Skanery podatności, sekretów i zależności oraz narzędzia testów bezpieczeństwa. | danaco-official | tak |
+| `bin/` | Polecenia uruchamiane po nazwie: dowiązania i wrappery do programów z pozostałych katalogów (pierwszy katalog PATH). | admin, agent rejestru programów | tak |
+| `danaco/` | Katalog przejściowy: tylko dowiązanie zgodności `narzedzia -> agenci/narzedzia-danaco`. Nie dodawać tu nic nowego. | danaco-official | tak |
+| `devops/` | Programy przenośne infrastruktury i wdrożeń (Kubernetes, OpenTofu, syncthing, iperf3, syft, cosign i inne). | danaco-official | tak |
+| `diagnostyka/` | Programy przenośne diagnostyki serwera zbudowane ze źródeł; narzędzia systemowe diagnostyki są w `bin/` jako dowiązania. | danaco-official | tak |
+| `dokumenty/` | Formaty dokumentów: konwersja, PDF, OCR, EPUB, prezentacje i skład. | danaco-official | tak |
+| `dzwiek/` | Nagrania, mowa, lektor i muzyka: przetwarzanie i synteza dźwięku. | danaco-official | tak |
+| `grafika/` | Grafika wektorowa, projekt, kroje pisma, kolor i diagramy. | danaco-official | tak |
 | `katalog/` | Rejestr programów (`rejestr/*.json`), opisy dziedzin, skille, indeksy i narzędzia ich utrzymania. | admin, agent rejestru programów | tak |
-| `kod/` | Języki, SDK, kompilatory, frameworki, serwery języka (LSP), analiza, testy i pakowanie kodu. | admin | tak |
-| `modele/` | Wagi modeli AI na dysku, pogrupowane według dziedzin; bez pamięci podręcznych pobierania. | admin | tak |
-| `narzedzia-systemowe/` | Ogólne narzędzia systemowe: przesył i synchronizacja plików, SSH, pulpit zdalny, sumy kontrolne, duplikaty, księgowość. | admin | tak |
-| `obraz/` | Przetwarzanie obrazu rastrowego i AI obrazu: skalowanie, usuwanie tła, twarze, generowanie. | admin | tak |
-| `poczta/` | Poczta, kalendarze i kontakty z wiersza poleceń: IMAP/SMTP, synchronizacja, indeks, migracja skrzynek. | admin | tak |
-| `serwery/` | Serwery uruchamiane na żądanie (bazy, wyszukiwarki, kolejki) i kopie usług produkcyjnych. | admin | tak |
-| `testy/` | Zestawy testów zgodności i narzędzia testowe. | admin | tak |
-| `tresci/` | Pisanie i redakcja tekstu: copywriting, pisownia, gramatyka, synonimy, analiza i tłumaczenie. | admin | tak |
-| `web/` | Budowa, testy, SEO i publikacja stron: przeglądarki testowe, walidatory, generatory, wdrożenia. | admin | tak |
-| `wideo/` | Montaż, kodowanie, animacja i generowanie wideo. | admin | tak |
-| `zasoby/` | Materiały do projektów: kroje, ikony, grafika, dźwięki, szablony, wzorce, biblioteki npm (zasiew pnpm w `zasoby/pnpm/zasiew`; magazyn pnpm jest na konto w `danaco-cache`). | admin | tak |
+| `kod/` | Języki, SDK, kompilatory, frameworki, serwery języka (LSP), analiza, testy i pakowanie kodu. | danaco-official | tak |
+| `modele/` | Wagi modeli AI na dysku, pogrupowane według dziedzin; bez pamięci podręcznych pobierania. | danaco-official | tak |
+| `narzedzia-systemowe/` | Ogólne narzędzia systemowe: przesył i synchronizacja plików, SSH, pulpit zdalny, sumy kontrolne, duplikaty, księgowość. | danaco-official | tak |
+| `obraz/` | Przetwarzanie obrazu rastrowego i AI obrazu: skalowanie, usuwanie tła, twarze, generowanie. | danaco-official | tak |
+| `poczta/` | Poczta, kalendarze i kontakty z wiersza poleceń: IMAP/SMTP, synchronizacja, indeks, migracja skrzynek. | danaco-official | tak |
+| `serwery/` | Serwery uruchamiane na żądanie (bazy, wyszukiwarki, kolejki) i kopie usług produkcyjnych. | danaco-official | tak |
+| `testy/` | Zestawy testów zgodności i narzędzia testowe. | danaco-official | tak |
+| `tresci/` | Pisanie i redakcja tekstu: copywriting, pisownia, gramatyka, synonimy, analiza i tłumaczenie. | danaco-official | tak |
+| `web/` | Budowa, testy, SEO i publikacja stron: przeglądarki testowe, walidatory, generatory, wdrożenia. | danaco-official | tak |
+| `wideo/` | Montaż, kodowanie, animacja i generowanie wideo. | danaco-official | tak |
+| `zasoby/` | Materiały do projektów: kroje, ikony, grafika, dźwięki, szablony, wzorce, biblioteki npm (zasiew pnpm w `zasoby/pnpm/zasiew`; magazyn pnpm jest na konto w `danaco-cache`). | danaco-official | tak |
 
 ## Układ
 Droga od zadania do programu: dziedzina rejestru, program, polecenie w `bin/`.
 
 1. Programy leżą w katalogach głównych według tabeli wyżej, każdy w osobnym podkatalogu `<katalog główny>/<program>/`; wersja jest w pliku `WERSJA`, nie w nazwie katalogu.
-2. `bin/` zawiera nakładkę albo dowiązanie dla każdego polecenia z rejestru; pole `sciezka` rejestru wskazuje `bin/<polecenie>`. Inne katalogi programów nie są w PATH.
+2. `bin/` zawiera wrapper albo dowiązanie dla każdego polecenia z rejestru; pole `sciezka` rejestru wskazuje `bin/<polecenie>`. Inne katalogi programów nie są w PATH.
 3. `katalog/` to rejestr i wszystko, co z niego wynika: `rejestr/<dziedzina>.json` (źródło prawdy), `dzialy.json` (opisy dziedzin), `skille/<polecenie>/` (paczki skilli), `skille/indeks.json` (indeks dla Nexusa), `indeksy.json` (stałe numery `danaco-id-NNNN`), `aliasy.json`, `INDEKS.md`, `schemat-rejestru.json`, `standard-skilli.md`.
 4. `modele/` — wagi modeli używane przez programy; `zasoby/` — materiały do projektów.
 
@@ -70,15 +70,15 @@ Podobne katalogi rozróżnia kryterium:
 
 ## Jak dodać program
 1. Program do `/danaco-nexus/danaco-programs/<katalog główny>/<nazwa>/` — wersja przenośna (archiwum producenta, `uv`, `pnpm`, `mise`, rozpakowany pakiet), nie przez apt; dysk systemowy jest tylko dla systemu, a nowe pakiety apt odrzuca guard pakietów (`/etc/danaco/allowed-packages`).
-2. Polecenie w `bin/`: dowiązanie albo nakładka (gdy program potrzebuje zmiennych środowiska).
+2. Polecenie w `bin/`: dowiązanie albo wrapper (gdy program potrzebuje zmiennych środowiska).
 3. Wpis w rejestrze poleceniem `danaco-rejestr` (zapis pod blokadą, według `katalog/schemat-rejestru.json`) — nie edytować `katalog/rejestr/*.json` ręcznie.
 4. Paczka skilla `katalog/skille/<polecenie>/` według `katalog/standard-skilli.md` (metoda: `skill-creator`; kontrola: `danaco-skill-test`, `danaco-opisy-test`).
 5. `python3 /danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py` — walidacja rejestru i odtworzenie plików pochodnych (`INDEKS.md`, `sciezki.sh`, `maszyny.json`).
-6. `odswiez-indeks-skilli.py` (w `/danaco-nexus/danaco-projects/danaco-server-administration/repositories/danaco-server-administration/programs-catalog-rebuild/docs/wznowienie-2026-10-10/`) — przebudowa `katalog/skille/indeks.json` czytanego przez Nexusa.
+6. `odswiez-indeks-skilli.py` (w `/danaco-nexus/danaco-projects/danaco-server-administration/repository/programs-catalog-rebuild/docs/wznowienie-2026-10-10/`) — przebudowa `katalog/skille/indeks.json` czytanego przez Nexusa.
 7. Zmianę `katalog/` i `bin/` zatwierdza się w repozytorium `DanacoGroup/danaco-programs`; push wyłącznie własnych commitów.
 
 ## Zasady
-- Przy pracy katalog jest tylko do odczytu, jak `/usr`: wyjątki to `katalog/` (rejestr) i `bin/` (nakładki). Dane robocze idą do pamięci konta, `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
+- Przy pracy katalog jest tylko do odczytu, jak `/usr`: wyjątki to `katalog/` (rejestr) i `bin/` (wrappery). Dane robocze idą do pamięci konta, `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
 - Pamięci podręczne programów (npm, Maven, Gradle, pnpm, Cargo, Bazelisk, Android `sdkmanager` i inne) zapisują się w `/danaco-nexus/danaco-cache/accounts/<konto>`: zmienne w `/etc/security/pam_env.conf` i `/etc/profile.d/51-danaco-cache.sh` (zawsze w obu) oraz `bin/.zapis-konta.sh` w nakładce; programy piszące po własnym katalogu (Flutter, Lighthouse `smokehouse`) uruchamia `bin/.warstwa-zapisu.sh` z warstwą zapisu `bwrap`.
 - Kontrola zapisu: `danaco-programs-write-check.timer` (codziennie) uruchamia próby z `katalog/proby-zapisu.tsv` jako konta i w sandboksie Nexusa; raport w `katalog/kontrola-zapisu.md`, stan jednostki `failed` oznacza naruszenie.
 - Usuwanie wyłącznie przez kosz (`rm` z `bin/`); stara wersja programu przy aktualizacji idzie do kosza.
