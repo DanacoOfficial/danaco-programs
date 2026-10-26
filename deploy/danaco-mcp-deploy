@@ -1,16 +1,15 @@
 #!/bin/bash
-# Rejestruje serwery MCP z servers.tsv w zakresie user kont Danaco Code CLI (wpis w ~/.claude.json) i porównuje je z wzorcem.
+# Kontroluje serwery MCP z servers.tsv wobec plików uruchomienia profili głównych kont Danaco Code CLI (launch.json, sekcja
+# mcp_servers) i usuwa dawne rejestracje zakresu user (wpis mcpServers w .claude.json katalogu konfiguracji konta).
+# Serwery MCP trafiają do sesji wyłącznie z launch.json (render profilu, launcher --mcp-config); zapis do katalogu
+# konfiguracji konta nie jest wykonywany (plan 12.2 W9).
 #
-#   sudo deploy/danaco-mcp-deploy                   rejestracja różniących się wpisów na bieżącym serwerze
+#   sudo deploy/danaco-mcp-deploy                   usunięcie dawnych rejestracji zakresu user na bieżącym serwerze
 #   deploy/danaco-mcp-deploy --check                tylko porównanie (kod 1, gdy są różnice)
 # Opcje:
-#   --server NAZWA          danaco-nexus | danaco-server (domyślnie nazwa hosta); wyznacza katalog z programem Danaco Code CLI
-#   --accounts "K1 K2"      konta, którym zakres user dostaje serwery (domyślnie: danaco-official danaco-agent)
-#   --account-config D      zamiast kont: katalog CLAUDE_CONFIG_DIR konta próbnego (bez roota)
-#
-# Dlaczego zakres user, a nie ustawienia zarządzane: managed-mcp.json przejmuje wyłączną kontrolę nad MCP, a
-# managedMcpServers przyjmuje tylko serwery http/sse (danaco-code-cli-config/docs/managed-settings/architecture.md, rozdz. 5).
-# Rejestracja idzie przez program Danaco Code CLI konta, który sam zapisuje ~/.claude.json bez naruszania pozostałych wpisów.
+#   --server NAZWA          danaco-nexus | danaco-server (domyślnie nazwa hosta); wyznacza magazyn Danaco Code CLI
+#   --accounts "K1 K2"      konta profili głównych (domyślnie: danaco-official danaco-agent; profil danaco-official/<konto>)
+#   --account-config D      zamiast kont: katalog próbny z plikiem launch.json i .claude.json (bez roota)
 set -euo pipefail
 REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 SERVER=$(hostname); CHECK=0; ACCOUNTS_LIST="danaco-official danaco-agent"; ACCOUNT_CONFIG=""
@@ -36,47 +35,56 @@ while IFS=$'\t' read -r name file; do
 	MCP_NAMES+=("$name")
 	MCP_PATTERNS+=("$(python3 -c 'import json,sys; print(json.dumps({"type": "stdio", "command": "/usr/bin/python3", "args": [sys.argv[1]], "alwaysLoad": True}, sort_keys=True))' "$REPO/$file")")
 done <"$REPO/servers.tsv"
-CLAUDE_BIN=$ROOT/danaco-services/danaco-code-cli/bin/danaco-code-cli-production
+PROFILES=$ROOT/danaco-services/danaco-code-cli/profiles
 MCP_ACCOUNTS=()
 if [ -n "$ACCOUNT_CONFIG" ]; then MCP_ACCOUNTS=(":$ACCOUNT_CONFIG"); else for a in $ACCOUNTS_LIST; do MCP_ACCOUNTS+=("$a:"); done; fi
 
-mcp_file() { # mcp_file ACCOUNT CONFIG: plik ~/.claude.json konta albo konta próbnego
-	if [ -n "$2" ]; then echo "$2/.claude.json"; else echo "$(getent passwd "$1" | cut -d: -f6)/.claude.json"; fi
+launch_file() { # launch_file ACCOUNT CONFIG: launch.json profilu głównego konta albo katalogu próbnego
+	if [ -n "$2" ]; then echo "$2/launch.json"; else echo "$PROFILES/danaco-official/$1/launch.json"; fi
 }
-mcp_current() { # mcp_current ACCOUNT CONFIG NAME: wpis (JSON, klucze posortowane), "null" gdy brak, "nieczytelny" bez praw
-	local file read=()
-	file=$(mcp_file "$1" "$2")
-	[ -n "$2" ] || [ "$(id -u)" = 0 ] || read=(sudo -n)
-	"${read[@]}" python3 -c 'import json,sys
-try: print(json.dumps(json.load(open(sys.argv[1])).get("mcpServers",{}).get(sys.argv[2]),sort_keys=True))
-except FileNotFoundError: print("null")' "$file" "$3" 2>/dev/null || echo nieczytelny
+user_file() { # user_file ACCOUNT CONFIG: .claude.json katalogu konfiguracji konta albo katalogu próbnego
+	if [ -n "$2" ]; then echo "$2/.claude.json"; else echo "$(getent passwd "$1" | cut -d: -f6)/../config/.claude.json"; fi
+}
+reader() { [ -n "$1" ] || [ "$(id -u)" = 0 ] || echo sudo -n; }
+mcp_current() { # mcp_current ACCOUNT CONFIG NAME: wpis z launch.json (JSON, klucze posortowane), "null" gdy brak
+	$(reader "$2") python3 -c 'import json,sys
+try: print(json.dumps(json.load(open(sys.argv[1])).get("mcp_servers",{}).get("mcpServers",{}).get(sys.argv[2]),sort_keys=True))
+except FileNotFoundError: print("null")' "$(launch_file "$1" "$2")" "$3" 2>/dev/null || echo nieczytelny
+}
+user_entries() { # user_entries ACCOUNT CONFIG: nazwy dawnych rejestracji zakresu user (puste = brak)
+	$(reader "$2") python3 -c 'import json,sys
+try: print(" ".join(sorted(json.load(open(sys.argv[1])).get("mcpServers",{}))))
+except FileNotFoundError: print("")' "$(user_file "$1" "$2")" 2>/dev/null || echo ""
 }
 
-DIFFERENCES=()  # wpisy ACCOUNT:CONFIG:SERVER_INDEX
+DIFFERENCES=()  # wpisy ACCOUNT:CONFIG:SERVER_INDEX (brak albo inny wpis w launch.json; naprawa: danaco-code-cli render)
+LEGACY=()       # wpisy ACCOUNT:CONFIG (dawne rejestracje zakresu user w .claude.json)
 for a in "${MCP_ACCOUNTS[@]}"; do
 	for i in "${!MCP_NAMES[@]}"; do
 		[ "$(mcp_current "${a%%:*}" "${a#*:}" "${MCP_NAMES[$i]}")" = "${MCP_PATTERNS[$i]}" ] || DIFFERENCES+=("$a:$i")
 	done
+	[ -z "$(user_entries "${a%%:*}" "${a#*:}")" ] || LEGACY+=("$a")
 done
 echo "Serwer: $SERVER; repozytorium: $REPO"
 for d in "${DIFFERENCES[@]}"; do
 	IFS=: read -r account config i <<<"$d"
-	echo "  zmiana (mcp): ${MCP_NAMES[$i]} w $(mcp_file "$account" "$config") ($(mcp_current "$account" "$config" "${MCP_NAMES[$i]}")) <- ${MCP_PATTERNS[$i]}"
+	echo "  różnica (launch.json): ${MCP_NAMES[$i]} w $(launch_file "$account" "$config") ($(mcp_current "$account" "$config" "${MCP_NAMES[$i]}")) <- ${MCP_PATTERNS[$i]}; naprawa: danaco-code-cli render"
 done
+for a in "${LEGACY[@]}"; do
+	echo "  dawna rejestracja zakresu user: $(user_entries "${a%%:*}" "${a#*:}") w $(user_file "${a%%:*}" "${a#*:}")"
+done
+TOTAL=$((${#DIFFERENCES[@]} + ${#LEGACY[@]}))
 if [ "$CHECK" = 1 ]; then
-	echo "Różnic: ${#DIFFERENCES[@]}."
-	[ ${#DIFFERENCES[@]} = 0 ]; exit
+	echo "Różnic: $TOTAL."
+	[ "$TOTAL" = 0 ]; exit
 fi
 
-for d in "${DIFFERENCES[@]}"; do
-	IFS=: read -r account config i <<<"$d"
-	name=${MCP_NAMES[$i]}
-	if [ -n "$config" ]; then run=(env "CLAUDE_CONFIG_DIR=$config"); else run=(sudo -u "$account" -H); fi
-	[ "$(mcp_current "$account" "$config" "$name")" != null ] && "${run[@]}" "$CLAUDE_BIN" mcp remove -s user "$name" >/dev/null
-	"${run[@]}" "$CLAUDE_BIN" mcp add-json -s user "$name" "${MCP_PATTERNS[$i]}" >/dev/null
-	echo "MCP $name: ${account:-$config} zarejestrowany"
+for a in "${LEGACY[@]}"; do
+	file=$(user_file "${a%%:*}" "${a#*:}")
+	python3 -c 'import json,sys
+p=sys.argv[1]; d=json.load(open(p)); d["mcpServers"]={}
+json.dump(d,open(p,"w"),ensure_ascii=False,indent=2)' "$file"
+	echo "Dawne rejestracje zakresu user usunięte: $file"
 done
-
-bash "$0" --server "$SERVER" ${ACCOUNT_CONFIG:+--account-config "$ACCOUNT_CONFIG"} --accounts "$ACCOUNTS_LIST" --check >/dev/null \
-	|| { echo "BŁĄD: po rejestracji zostały różnice." >&2; exit 1; }
-echo "Wpisy MCP zgodne z servers.tsv. Zmiana działa w nowych sesjach."
+[ ${#DIFFERENCES[@]} = 0 ] || { echo "BŁĄD: launch.json różni się od servers.tsv; uruchom danaco-code-cli render." >&2; exit 1; }
+echo "Serwery MCP zgodne z servers.tsv w plikach uruchomienia; rejestracje zakresu user puste."
