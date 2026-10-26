@@ -46,32 +46,32 @@ NUMBER = {"type": "integer", "description": "Numer agenta w tej sesji (z odpowie
 
 
 def tool_run(arg: dict) -> str:
-    # Typ pusty: z roli (roles.json), bez roli typ domyślny konta (background_agents.uruchom).
-    dane = A.uruchom(session_id(), str(arg.get("type") or ""), str(arg.get("task") or ""), str(arg.get("description") or ""),
+    # Typ pusty: z roli (roles.json), bez roli typ domyślny konta (background_agents.launch).
+    dane = A.launch(session_id(), str(arg.get("type") or ""), str(arg.get("task") or ""), str(arg.get("description") or ""),
                      str(arg.get("model") or ""), str(arg.get("directory") or ""), role=str(arg.get("role") or ""),
                      effort=str(arg.get("effort") or ""), max_turns=arg.get("max_turns") or 0, budget_usd=arg.get("budget_usd") or 0,
                      write_scope=arg.get("write_scope"), worktree=arg.get("worktree") if isinstance(arg.get("worktree"), bool) else None)
     if dane["stan"] not in A.WORKING_STATES:
-        return A.opis_agenta(dane, False, z_zadaniem=True)
-    return A.opis_agenta(dane, False, z_zadaniem=True) + "\nPraca idzie w tle; wynik: agent_result, dalsze zlecenie: agent_message."
+        return A.agent_description(dane, False, z_zadaniem=True)
+    return A.agent_description(dane, False, z_zadaniem=True) + "\nPraca idzie w tle; wynik: agent_result, dalsze zlecenie: agent_message."
 
 
 def tool_result(arg: dict) -> str:
-    return A.opis_agenta(A.wynik(session_id(), int(arg["number"]), min(float(arg.get("wait_s") or 0), 1800)), True,
+    return A.agent_description(A.result(session_id(), int(arg["number"]), min(float(arg.get("wait_s") or 0), 1800)), True,
                          arg.get("full") is True)
 
 
 def tool_message(arg: dict) -> str:
     text = str(arg.get("text") or "")
-    dane = A.wiadomosc(session_id(), int(arg["number"]), text, "agent główny")
+    dane = A.message(session_id(), int(arg["number"]), text, "agent główny")
     resumed = dane.pop("_wznowiony", False)
-    return (A.opis_agenta(dane, False, wiadomosc=text) + "\n"
+    return (A.agent_description(dane, False, wiadomosc=text) + "\n"
             + ("Wznowiono zakończonego agenta (--resume) z tą wiadomością." if resumed
                else "Wiadomość trafi do działającego agenta przy jego najbliższym kroku."))
 
 
 def tool_stop(arg: dict) -> str:
-    return A.opis_agenta(A.zatrzymaj(session_id(), int(arg["number"])), False)
+    return A.agent_description(A.zatrzymaj(session_id(), int(arg["number"])), False)
 
 
 RUN_TEXT = (
@@ -156,7 +156,7 @@ def call_tool(id_, name: str, arg: dict):
         return
     try:
         respond(id_, {"content": [{"type": "text", "text": TOOLS[name][0](arg)}], "isError": False})
-    except A.BladAgenta as error:
+    except A.AgentError as error:
         error_result(id_, f"Błąd: {error}")
     except (KeyError, ValueError, TypeError) as error:
         error_result(id_, f"Błąd argumentów: {error.__class__.__name__}: {error}")

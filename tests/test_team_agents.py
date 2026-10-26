@@ -70,7 +70,7 @@ class BaseCase(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="a8-zespol-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
-        self.zachowane = {n: getattr(A, n) for n in ("baza", "konto_systemowe", "uruchom_runner", "katalog_tymczasowy")}
+        self.zachowane = {n: getattr(A, n) for n in ("base_dir", "system_account", "launch_runner", "temp_dir")}
         self.addCleanup(lambda: [setattr(A, n, f) for n, f in self.zachowane.items()])
         for zmienna in ("DANACO_SESSION", "DANACO_WRITE_SCOPE", "DANACO_MODEL_ACCOUNT"):
             if zmienna in os.environ:
@@ -84,16 +84,16 @@ class BaseCase(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp, "stan"))
         self.sesja_kat = os.path.join(self.tmp, "sesje", "admin", f"2026-10-14-{SESSION[:8]}")
         os.makedirs(os.path.join(self.sesja_kat, "work"))
-        A.baza = lambda konto=None: os.path.join(self.tmp, "agenci")
-        A.konto_systemowe = lambda: "admin"
-        A.katalog_tymczasowy = lambda: os.path.join(self.tmp, "tmpdir")
+        A.base_dir = lambda konto=None: os.path.join(self.tmp, "agenci")
+        A.system_account = lambda: "admin"
+        A.temp_dir = lambda: os.path.join(self.tmp, "tmpdir")
         os.makedirs(os.path.join(self.tmp, "tmpdir"))
         self.dziennik_zapisow = os.path.join(self.tmp, "zapisy.jsonl")
         self.mock_script = os.path.join(self.tmp, "mock.py")
         Path(self.mock_script).write_text(MOCK_RUNNER, encoding="utf-8")
         self.procesy: list[subprocess.Popen] = []
         self.addCleanup(lambda: [p.wait(timeout=30) for p in self.procesy])
-        A.uruchom_runner = self.mock_runner
+        A.launch_runner = self.mock_runner
         self.repo = os.path.join(self.tmp, "repo")
         os.makedirs(self.repo)
         git("init", "-q", "-b", "main", cwd=self.repo)
@@ -114,8 +114,8 @@ class BaseCase(unittest.TestCase):
 
 class ParametersTests(BaseCase):
     def test_role_fills_type_model_effort_turns_budget_and_scope(self) -> None:
-        A.uruchom_runner = self.without_runner
-        dane = A.uruchom(SESSION, "", "zbadaj moduł a", role="badacz", katalog_roboczy=self.repo, czekaj_s=0)
+        A.launch_runner = self.without_runner
+        dane = A.launch(SESSION, "", "zbadaj moduł a", role="badacz", katalog_roboczy=self.repo, czekaj_s=0)
         self.assertEqual((dane["typ"], dane["rola"], dane["rola_nazwa"]), ("rozpoznanie", "researcher", "badacz"))
         self.assertEqual(dane["model"], A.full_model(A.load_config(), "sonnet-5-5"))
         self.assertEqual((dane["effort"], dane["max_turns"], dane["budget_usd"]), ("low", 40, 4.0))
@@ -124,28 +124,28 @@ class ParametersTests(BaseCase):
         self.assertIsNone(dane["worktree"])
 
     def test_controller_on_forced_model_and_coordinator_rejected(self) -> None:
-        A.uruchom_runner = self.without_runner
-        dane = A.uruchom(SESSION, "", "sprawdź wynik", role="controller", katalog_roboczy=self.repo, czekaj_s=0)
-        self.assertEqual((dane["typ"], A.krotki_model(dane["model"])), ("weryfikator", "opus-5-5"))
-        with self.assertRaises(A.BladAgenta) as blad:
-            A.uruchom(SESSION, "", "x", role="koordynator", katalog_roboczy=self.repo, czekaj_s=0)
+        A.launch_runner = self.without_runner
+        dane = A.launch(SESSION, "", "sprawdź wynik", role="controller", katalog_roboczy=self.repo, czekaj_s=0)
+        self.assertEqual((dane["typ"], A.short_model(dane["model"])), ("weryfikator", "opus-5-5"))
+        with self.assertRaises(A.AgentError) as blad:
+            A.launch(SESSION, "", "x", role="koordynator", katalog_roboczy=self.repo, czekaj_s=0)
         self.assertIn("sesja główna", str(blad.exception))
-        with self.assertRaises(A.BladAgenta):
-            A.uruchom(SESSION, "", "x", role="nieznana", czekaj_s=0)
+        with self.assertRaises(A.AgentError):
+            A.launch(SESSION, "", "x", role="nieznana", czekaj_s=0)
 
     def test_explicit_parameters_and_validation(self) -> None:
-        A.uruchom_runner = self.without_runner
-        dane = A.uruchom(SESSION, "ogolny", "zadanie", effort="high", max_turns=7, budget_usd=1.5, katalog_roboczy=self.repo, czekaj_s=0)
+        A.launch_runner = self.without_runner
+        dane = A.launch(SESSION, "ogolny", "zadanie", effort="high", max_turns=7, budget_usd=1.5, katalog_roboczy=self.repo, czekaj_s=0)
         self.assertEqual((dane["effort"], dane["max_turns"], dane["budget_usd"], dane["rola"]), ("high", 7, 1.5, ""))
         for parametry, tekst in (({"effort": "turbo"}, "effort"), ({"max_turns": 5000}, "max_turns"),
                                  ({"budget_usd": -1}, "budget_usd"), ({"write_scope": ["/"]}, "zbyt ogólna")):
-            with self.assertRaises(A.BladAgenta) as blad:
-                A.uruchom(SESSION, "ogolny", "zadanie", katalog_roboczy=self.repo, czekaj_s=0, **parametry)
+            with self.assertRaises(A.AgentError) as blad:
+                A.launch(SESSION, "ogolny", "zadanie", katalog_roboczy=self.repo, czekaj_s=0, **parametry)
             self.assertIn(tekst, str(blad.exception))
 
     def test_old_call_without_parameters_works_as_before(self) -> None:
-        A.uruchom_runner = self.without_runner
-        dane = A.uruchom(SESSION, "rozpoznanie", "zadanie", katalog_roboczy=self.repo, czekaj_s=0)
+        A.launch_runner = self.without_runner
+        dane = A.launch(SESSION, "rozpoznanie", "zadanie", katalog_roboczy=self.repo, czekaj_s=0)
         self.assertEqual((dane["rola"], dane["write_scope"], dane["worktree"], dane["effort"], dane["budget_usd"]), ("", [], None, "", 0.0))
         self.assertEqual(A.team_command_line(["cli", "--model", "m"], dane), ["cli", "--model", "m"])
 
@@ -163,54 +163,54 @@ class ParametersTests(BaseCase):
 
 class LimitsTests(BaseCase):
     def test_overlapping_scopes_rejected_disjoint_accepted(self) -> None:
-        A.uruchom_runner = self.without_runner
+        A.launch_runner = self.without_runner
         a = os.path.join(self.repo, "modul-a")
-        A.uruchom(SESSION, "wykonawca", "a", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
+        A.launch(SESSION, "wykonawca", "a", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
         for kolizyjny in ([a], [os.path.join(a, "pod")], [self.repo]):
-            with self.assertRaises(A.BladAgenta) as blad:
-                A.uruchom(SESSION, "wykonawca", "b", write_scope=kolizyjny, katalog_roboczy=self.repo, czekaj_s=0)
+            with self.assertRaises(A.AgentError) as blad:
+                A.launch(SESSION, "wykonawca", "b", write_scope=kolizyjny, katalog_roboczy=self.repo, czekaj_s=0)
             self.assertIn("nakłada się", str(blad.exception))
-        dane = A.uruchom(SESSION, "wykonawca", "b", write_scope=["modul-a-obok", "modul-b"], katalog_roboczy=self.repo, czekaj_s=0)
+        dane = A.launch(SESSION, "wykonawca", "b", write_scope=["modul-a-obok", "modul-b"], katalog_roboczy=self.repo, czekaj_s=0)
         self.assertIn(os.path.join(self.repo, "modul-b"), dane["write_scope"])
 
     def test_scope_of_finished_agent_does_not_block(self) -> None:
-        A.uruchom_runner = self.without_runner
+        A.launch_runner = self.without_runner
         a = os.path.join(self.repo, "modul-a")
-        dane = A.uruchom(SESSION, "wykonawca", "a", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
-        sciezka = os.path.join(A.katalog_agenta(SESSION, dane["nr"]), "agent.json")
-        A.zapisz_json(sciezka, dict(A.czytaj_json(sciezka), stan="gotowy", koniec=A.teraz()))
-        A.uruchom(SESSION, "wykonawca", "a2", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
+        dane = A.launch(SESSION, "wykonawca", "a", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
+        sciezka = os.path.join(A.agent_dir(SESSION, dane["nr"]), "agent.json")
+        A.write_json(sciezka, dict(A.read_json(sciezka), stan="gotowy", koniec=A.teraz()))
+        A.launch(SESSION, "wykonawca", "a2", write_scope=[a], katalog_roboczy=self.repo, czekaj_s=0)
 
     def test_team_budget_30_usd_from_role(self) -> None:
-        A.uruchom_runner = self.without_runner
+        A.launch_runner = self.without_runner
         for katalog in ("modul-a", "modul-b", "modul-c"):
-            A.uruchom(SESSION, "", katalog, role="wykonawca", write_scope=[katalog], worktree=False, katalog_roboczy=self.repo, czekaj_s=0)
-        with self.assertRaises(A.BladAgenta) as blad:  # 3 × 8 = 24, kontroler 10 → 34 > 30
-            A.uruchom(SESSION, "", "kontrola", role="kontroler", katalog_roboczy=self.repo, czekaj_s=0)
+            A.launch(SESSION, "", katalog, role="wykonawca", write_scope=[katalog], worktree=False, katalog_roboczy=self.repo, czekaj_s=0)
+        with self.assertRaises(A.AgentError) as blad:  # 3 × 8 = 24, kontroler 10 → 34 > 30
+            A.launch(SESSION, "", "kontrola", role="kontroler", katalog_roboczy=self.repo, czekaj_s=0)
         self.assertIn("budżet zespołu 30", str(blad.exception))
-        A.uruchom(SESSION, "", "kontrola", role="kontroler", budget_usd=6, katalog_roboczy=self.repo, czekaj_s=0)
+        A.launch(SESSION, "", "kontrola", role="kontroler", budget_usd=6, katalog_roboczy=self.repo, czekaj_s=0)
 
     def test_team_budget_from_team_json(self) -> None:
-        A.uruchom_runner = self.without_runner
+        A.launch_runner = self.without_runner
         Path(self.sesja_kat, "zespol.json").write_text(json.dumps({"version": 1, "budget_usd": 5}), encoding="utf-8")
-        with self.assertRaises(A.BladAgenta):
-            A.uruchom(SESSION, "", "x", role="wykonawca", worktree=False, katalog_roboczy=self.repo, czekaj_s=0)
+        with self.assertRaises(A.AgentError):
+            A.launch(SESSION, "", "x", role="wykonawca", worktree=False, katalog_roboczy=self.repo, czekaj_s=0)
 
     def test_total_limit_and_burst_limit_from_agents_json(self) -> None:
-        A.uruchom_runner = self.without_runner
+        A.launch_runner = self.without_runner
         konfig = A.load_config()
         self.assertEqual((konfig["limit_jednoczesnych"], konfig["limit_naraz"]), (1000, 10))
         stara = A.load_config
         self.addCleanup(setattr, A, "load_config", stara)
         A.load_config = lambda: dict(stara(), limit_jednoczesnych=2)
-        A.uruchom(SESSION, "", "1", role="badacz", czekaj_s=0)
-        A.uruchom(SESSION, "", "2", role="badacz", czekaj_s=0)
-        with self.assertRaises(A.BladAgenta) as blad:
-            A.uruchom(SESSION, "", "3", role="badacz", czekaj_s=0)
+        A.launch(SESSION, "", "1", role="badacz", czekaj_s=0)
+        A.launch(SESSION, "", "2", role="badacz", czekaj_s=0)
+        with self.assertRaises(A.AgentError) as blad:
+            A.launch(SESSION, "", "3", role="badacz", czekaj_s=0)
         self.assertIn("Limit 2", str(blad.exception))
         A.load_config = lambda: dict(stara(), limit_naraz=2)
-        with self.assertRaises(A.BladAgenta) as blad:
-            A.uruchom(SESSION, "", "3", role="badacz", czekaj_s=0)
+        with self.assertRaises(A.AgentError) as blad:
+            A.launch(SESSION, "", "3", role="badacz", czekaj_s=0)
         self.assertIn("/zespol-zgoda-on", str(blad.exception))
 
     def test_cli_flags_and_budget_after_resume(self) -> None:
@@ -219,22 +219,22 @@ class LimitsTests(BaseCase):
         self.assertEqual(wiersz, ["cli", "--effort", "low", "--print", "--max-turns", "40", "--max-budget-usd", "2.75"])
 
     def test_exhausted_budget_stops_before_resume(self) -> None:
-        A.uruchom_runner = self.without_runner
-        dane = A.uruchom(SESSION, "", "x", role="badacz", czekaj_s=0)
-        katalog = A.katalog_agenta(SESSION, dane["nr"])
-        A.zapisz_json(os.path.join(katalog, "agent.json"), dict(A.czytaj_json(os.path.join(katalog, "agent.json")),
+        A.launch_runner = self.without_runner
+        dane = A.launch(SESSION, "", "x", role="badacz", czekaj_s=0)
+        katalog = A.agent_dir(SESSION, dane["nr"])
+        A.write_json(os.path.join(katalog, "agent.json"), dict(A.read_json(os.path.join(katalog, "agent.json")),
                                                                 koszt_laczny_usd=4.2, pid_runnera=None))
-        przebieg = A.AgentRun(katalog, A.czytaj_json(os.path.join(katalog, "agent.json")), A.load_config())
+        przebieg = A.AgentRun(katalog, A.read_json(os.path.join(katalog, "agent.json")), A.load_config())
         self.assertTrue(A.budget_exhausted(przebieg))
-        stan = A.czytaj_json(os.path.join(katalog, "agent.json"))
+        stan = A.read_json(os.path.join(katalog, "agent.json"))
         self.assertEqual((stan["stan"], stan["powod_zatrzymania"]), ("zatrzymany", "budżet"))
 
 
 class RunnerTests(BaseCase):
     def test_runner_passes_flags_and_DANACO_WRITE_SCOPE(self) -> None:
-        A.uruchom_runner = self.without_runner
-        dane = A.uruchom(SESSION, "", "x", role="wykonawca", write_scope=["modul-a"], katalog_roboczy=self.repo, czekaj_s=0)
-        katalog = A.katalog_agenta(SESSION, dane["nr"])
+        A.launch_runner = self.without_runner
+        dane = A.launch(SESSION, "", "x", role="wykonawca", write_scope=["modul-a"], katalog_roboczy=self.repo, czekaj_s=0)
+        katalog = A.agent_dir(SESSION, dane["nr"])
         przechwycone: dict = {}
         zachowane = (KM.profile_command, KM.launcher_environment, A.AgentRun.run_process)
         self.addCleanup(lambda: [setattr(KM, "profile_command", zachowane[0]), setattr(KM, "launcher_environment", zachowane[1]),
@@ -275,8 +275,8 @@ class RunnerTests(BaseCase):
 
 class WorktreeTests(BaseCase):
     def test_worktree_on_separate_branch_in_tmpdir(self) -> None:
-        A.uruchom_runner = self.without_runner
-        dane = A.uruchom(SESSION, "", "x", role="wykonawca", katalog_roboczy=self.repo, czekaj_s=0)
+        A.launch_runner = self.without_runner
+        dane = A.launch(SESSION, "", "x", role="wykonawca", katalog_roboczy=self.repo, czekaj_s=0)
         drzewo = dane["worktree"]
         self.assertTrue(drzewo["path"].startswith(os.path.join(self.tmp, "tmpdir", f"zespol-{SESSION[:8]}")))
         self.assertEqual(drzewo["branch"], f"zespol/{SESSION[:8]}-{dane['nr']:03d}-wykonawca")
@@ -286,25 +286,25 @@ class WorktreeTests(BaseCase):
         self.assertIn(drzewo["path"], git("worktree", "list", cwd=self.repo))
 
     def test_worktree_outside_repository_is_refusal(self) -> None:
-        A.uruchom_runner = self.without_runner
+        A.launch_runner = self.without_runner
         poza = os.path.join(self.tmp, "poza")
         os.makedirs(poza)
-        with self.assertRaises(A.BladAgenta) as blad:
-            A.uruchom(SESSION, "", "x", role="wykonawca", katalog_roboczy=poza, czekaj_s=0)
+        with self.assertRaises(A.AgentError) as blad:
+            A.launch(SESSION, "", "x", role="wykonawca", katalog_roboczy=poza, czekaj_s=0)
         self.assertIn("worktree wymaga repozytorium git", str(blad.exception))
         self.assertEqual(A.numery(SESSION), [])
 
 
 class ThreeExecutorsTests(BaseCase):
     def test_three_executors_in_parallel_zero_collisions_and_merge_without_conflict(self) -> None:
-        agenci = [A.uruchom(SESSION, "", f"zmiany w {k}", role="wykonawca", write_scope=[k], katalog_roboczy=self.repo, czekaj_s=0)
+        agenci = [A.launch(SESSION, "", f"zmiany w {k}", role="wykonawca", write_scope=[k], katalog_roboczy=self.repo, czekaj_s=0)
                   for k in ("modul-a", "modul-b", "modul-c")]
-        with self.assertRaises(A.BladAgenta):  # czwarty w zakresie pracującego wykonawcy: odmowa przed startem
-            A.uruchom(SESSION, "", "kolizja", role="wykonawca", write_scope=["modul-b/pod"], katalog_roboczy=self.repo, czekaj_s=0)
+        with self.assertRaises(A.AgentError):  # czwarty w zakresie pracującego wykonawcy: odmowa przed startem
+            A.launch(SESSION, "", "kolizja", role="wykonawca", write_scope=["modul-b/pod"], katalog_roboczy=self.repo, czekaj_s=0)
         koniec = time.time() + 60
-        while time.time() < koniec and any(A.wczytaj(SESSION, a["nr"])["stan"] != "gotowy" for a in agenci):
+        while time.time() < koniec and any(A.load(SESSION, a["nr"])["stan"] != "gotowy" for a in agenci):
             time.sleep(0.3)
-        stany = [A.wczytaj(SESSION, a["nr"]) for a in agenci]
+        stany = [A.load(SESSION, a["nr"]) for a in agenci]
         self.assertEqual([s["stan"] for s in stany], ["gotowy"] * 3)
         # (a) praca jednoczesna: przedziały zapisu wszystkich trzech mają część wspólną
         self.assertLess(max(s["praca_od"] for s in stany), min(s["praca_do"] for s in stany))
@@ -325,7 +325,7 @@ class ThreeExecutorsTests(BaseCase):
         self.assertEqual(git("status", "--porcelain", cwd=self.repo), "")
         self.assertEqual(len(git("ls-files", cwd=self.repo).splitlines()), 3 + 9)
         # (d) koszt każdej roli ≤ jej budżet
-        self.assertTrue(all(A.koszt_agenta(s) <= s["budget_usd"] for s in stany))
+        self.assertTrue(all(A.agent_cost(s) <= s["budget_usd"] for s in stany))
 
 
 if __name__ == "__main__":

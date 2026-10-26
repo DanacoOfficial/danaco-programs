@@ -42,16 +42,16 @@ class MockStore:
     def __init__(self, *argumenty) -> None:
         self.wpisy: list[dict] = []
 
-    def blokada(self):
+    def lock(self):
         return contextlib.nullcontext()
 
-    def wczytaj(self, sesja: str) -> dict:
+    def load(self, sesja: str) -> dict:
         return {}
 
-    def zapisz(self, *argumenty) -> None:
+    def save(self, *argumenty) -> None:
         return None
 
-    def dopisz(self, wpis: dict) -> None:
+    def append_entry(self, wpis: dict) -> None:
         self.wpisy.append(wpis)
 
 
@@ -60,13 +60,13 @@ class BaseCase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.cwd = os.path.join(self.tmp.name, "projekt")
         os.makedirs(self.cwd)
-        self.stare = (A.baza, A.konto_systemowe, A.subagent_locks, A.wait_for_model_account, A.uruchom_runner, A.ordering_state_dir,
+        self.stare = (A.base_dir, A.system_account, A.subagent_locks, A.wait_for_model_account, A.launch_runner, A.ordering_state_dir,
                       A.main_session_dir, A.view_context, A.hook_log)
-        A.baza = lambda konto=None: os.path.join(self.tmp.name, "agenci")
-        A.konto_systemowe = lambda: "danaco-official"
+        A.base_dir = lambda konto=None: os.path.join(self.tmp.name, "agenci")
+        A.system_account = lambda: "danaco-official"
         A.subagent_locks = lambda sesja: ("sleep", "test")
-        A.wait_for_model_account = lambda sesja, nr, limit: A.wczytaj(sesja, nr)
-        A.uruchom_runner = lambda katalog: os.getpid()
+        A.wait_for_model_account = lambda sesja, nr, limit: A.load(sesja, nr)
+        A.launch_runner = lambda katalog: os.getpid()
         A.ordering_state_dir = lambda: ""
         A.main_session_dir = lambda sesja: ""
         A.view_context = lambda sesja: {"sesja": 0, "serwer": 0, "niepelne": False, "stan_kont": {}, "konfig_kont": {}}
@@ -82,7 +82,7 @@ class BaseCase(unittest.TestCase):
     def tearDown(self) -> None:
         self.srodowisko.stop()
         RG.registry_dir = self.stary_rejestr
-        (A.baza, A.konto_systemowe, A.subagent_locks, A.wait_for_model_account, A.uruchom_runner, A.ordering_state_dir,
+        (A.base_dir, A.system_account, A.subagent_locks, A.wait_for_model_account, A.launch_runner, A.ordering_state_dir,
          A.main_session_dir, A.view_context, A.hook_log) = self.stare
         self.tmp.cleanup()
 
@@ -91,21 +91,21 @@ class BaseCase(unittest.TestCase):
 
     def start(self, sesja: str = "s1", typ: str = "ogolny", zadanie: str = "zadanie testowe", **parametry) -> dict:
         parametry.setdefault("katalog_roboczy", self.cwd)
-        return A.uruchom(sesja, typ, zadanie, czekaj_s=0, **parametry)
+        return A.launch(sesja, typ, zadanie, czekaj_s=0, **parametry)
 
     def assert_refusal(self, wzor: str, **parametry) -> None:
-        with self.assertRaisesRegex(A.BladAgenta, wzor):
+        with self.assertRaisesRegex(A.AgentError, wzor):
             self.start(**parametry)
 
     def agent(self, sesja: str, nr: int, **pola) -> str:
-        katalog = A.katalog_agenta(sesja, nr)
+        katalog = A.agent_dir(sesja, nr)
         os.makedirs(os.path.join(katalog, "skrzynka"), exist_ok=True)
         dane = {"nr": nr, "id": f"id-{nr}", "sesja": sesja, "typ": "ogolny", "miejsce": "m", "model": "claude-sonnet-5-5",
                 "opis": "opis", "zadanie": "zadanie", "stan": "pracuje", "start": A.teraz(), "koniec": None, "konto_systemowe": "x",
                 "uid": os.getuid(), "konto_modelu": "account-2", "konto_modelu_sesji": "account-3", "ostatni_krok": "", "wynik": "",
                 "blad": "", "tur": 0, "pid_runnera": os.getpid(), "pid_procesu": None, "sesja_zalozona": True}
         dane.update(pola)
-        A.zapisz_json(os.path.join(katalog, "agent.json"), dane)
+        A.write_json(os.path.join(katalog, "agent.json"), dane)
         return katalog
 
 
@@ -120,7 +120,7 @@ class UruchamianieTests(BaseCase):
         self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_FILTER_ENABLED="1", DCC_BACKGROUND_AGENT_TYPES_ALLOWED="rozpoznanie,planowanie",
                    DCC_BACKGROUND_AGENT_DEFAULT_TYPE="rozpoznanie")
         self.assert_refusal(r"rodzaj agenta 'wykonawca' niedozwolony.*DCC_BACKGROUND_AGENT_TYPES_ALLOWED", typ="wykonawca")
-        self.assertEqual(A.uruchom("s1", "", "zadanie", katalog_roboczy=self.cwd, czekaj_s=0)["typ"], "rozpoznanie")
+        self.assertEqual(A.launch("s1", "", "zadanie", katalog_roboczy=self.cwd, czekaj_s=0)["typ"], "rozpoznanie")
         os.environ["DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_FILTER_ENABLED"] = "0"  # głowa 0: członkowie nie działają
         self.assertEqual(self.start(typ="wykonawca")["typ"], "wykonawca")
 
@@ -198,10 +198,10 @@ class UruchamianieTests(BaseCase):
 
     def test_consent_required_for_type(self) -> None:
         self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED="1", DCC_BACKGROUND_AGENT_CONSENT_TYPES="orkiestrator")
-        with mock.patch.object(S, "Magazyn", MockStore), mock.patch.object(S, "zuzyj_zgode", return_value=None):
+        with mock.patch.object(S, "Store", MockStore), mock.patch.object(S, "consume_approval", return_value=None):
             self.assert_refusal(r"rodzaju orkiestrator wymaga zgody Danaco Official.*/zespol-zgoda-on", typ="orkiestrator")
             self.assertEqual(self.start(typ="ogolny")["typ"], "ogolny")  # rodzaj spoza listy: bez zgody
-        with mock.patch.object(S, "Magazyn", MockStore), mock.patch.object(S, "zuzyj_zgode", return_value=0):
+        with mock.patch.object(S, "Store", MockStore), mock.patch.object(S, "consume_approval", return_value=0):
             self.assertEqual(self.start(typ="orkiestrator")["typ"], "orkiestrator")
 
     def test_process_parameters_and_snapshot_for_agent(self) -> None:
@@ -253,33 +253,33 @@ class MessagesAndViewsTests(BaseCase):
     def test_message_and_resume_limits_for_main_agent(self) -> None:
         self.agent("w1", 1, stan="gotowy", pid_runnera=None, wznowien=2)
         self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_RESUME_MAX="2")
-        with self.assertRaisesRegex(A.BladAgenta, r"wznawiany 2 razy \(limit 2\)"):
-            A.wiadomosc("w1", 1, "dalej", "agent główny")
-        self.assertTrue(A.wiadomosc("w1", 1, "od Danaco Official", "Danaco Official")["_wznowiony"])  # Danaco Official bez limitu
-        self.assertEqual(A.czytaj_json(os.path.join(A.katalog_agenta("w1", 1), "agent.json"))["wznowien"], 3)
+        with self.assertRaisesRegex(A.AgentError, r"wznawiany 2 razy \(limit 2\)"):
+            A.message("w1", 1, "dalej", "agent główny")
+        self.assertTrue(A.message("w1", 1, "od Danaco Official", "Danaco Official")["_wznowiony"])  # Danaco Official bez limitu
+        self.assertEqual(A.read_json(os.path.join(A.agent_dir("w1", 1), "agent.json"))["wznowien"], 3)
         self.agent("w1", 2)  # pracujący: wiadomość bez wznowienia
-        A.append_message(A.katalog_agenta("w1", 2), "agent główny", "zadanie")
+        A.append_message(A.agent_dir("w1", 2), "agent główny", "zadanie")
         self.set_account(DCC_BACKGROUND_AGENT_MESSAGES_MAX="1")
-        A.wiadomosc("w1", 2, "pierwsza", "agent główny")
-        with self.assertRaisesRegex(A.BladAgenta, r"dostał już 1 wiadomości \(limit 1\)"):
-            A.wiadomosc("w1", 2, "druga", "agent główny")
+        A.message("w1", 2, "pierwsza", "agent główny")
+        with self.assertRaisesRegex(A.AgentError, r"dostał już 1 wiadomości \(limit 1\)"):
+            A.message("w1", 2, "druga", "agent główny")
 
     def test_session_cost_blocks_resume(self) -> None:
         self.agent("w2", 1, stan="gotowy", pid_runnera=None, koszt_laczny_usd=12.0)
         self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_COST_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENTS_SESSION_COST_MAX_USD="10")
-        with self.assertRaisesRegex(A.BladAgenta, r"limit sesji 10 USD"):
-            A.wiadomosc("w2", 1, "dalej", "agent główny")
+        with self.assertRaisesRegex(A.AgentError, r"limit sesji 10 USD"):
+            A.message("w2", 1, "dalej", "agent główny")
 
     def test_notifications_disabled_and_length(self) -> None:
         self.agent("p1", 1, stan="gotowy", koniec=A.teraz(), wynik="Pierwsze zdanie wyniku jest dość długie i ma ciąg dalszy. Drugie.")
         self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED="0")
-        self.assertEqual(A.powiadomienia("p1"), "")
-        self.assertEqual(A.czuwaj("p1", limit_s=0.2), "")
+        self.assertEqual(A.notifications("p1"), "")
+        self.assertEqual(A.watch("p1", limit_s=0.2), "")
         self.assertFalse(A.wakeups_enabled())
         os.environ["DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED"] = "1"
         self.set_account(DCC_BACKGROUND_AGENT_NOTIFICATION_MAX_CHARS="40", DCC_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS="120")
         self.assertEqual((A.notification_limit(), A.odstep_wybudzen()), (40, 120.0))
-        tekst = A.powiadomienia("p1")
+        tekst = A.notifications("p1")
         self.assertIn("zakończył: Pierwsze zdanie wyniku jest dość długie…;", tekst)
         self.set_account(DCC_BACKGROUND_AGENT_WAKEUP_ENABLED="0")
         self.assertFalse(A.wakeups_enabled())
@@ -296,7 +296,7 @@ class MessagesAndViewsTests(BaseCase):
         self.agent("r1", 1, stan="gotowy", koniec=A.teraz(), wynik=wynik)
         self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_SIZE_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_RESULT_MAX_LINES="5",
                    DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED="0")
-        tekst = A.opis_agenta(A.wczytaj("r1", 1), True, pelny=True)
+        tekst = A.agent_description(A.load("r1", 1), True, pelny=True)
         self.assertIn("skrócony do 5 wierszy", tekst)
         self.assertNotIn("wiersz 5", tekst)
         self.assertNotIn("Pełny wynik w pliku", tekst)
@@ -309,7 +309,7 @@ class MessagesAndViewsTests(BaseCase):
                 plik.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": f"krok {i} " + "x" * 200}]}}) + "\n")
         self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_DETAIL_ENABLED="1", DCC_BACKGROUND_AGENT_PREVIEW_STEPS="2",
                    DCC_BACKGROUND_AGENT_PREVIEW_STEP_CHARS="50")
-        tekst = A.podglad_tekst("v1", 1)
+        tekst = A.preview_text("v1", 1)
         self.assertIn("Ostatnie kroki (2 z 6)", tekst)
         self.assertNotIn("krok 3", tekst)
         self.assertTrue(all(len(w) < 70 for w in tekst.splitlines() if w.startswith("- pisze: krok")))
@@ -318,11 +318,11 @@ class MessagesAndViewsTests(BaseCase):
         self.agent("z1", 1)
         podagent = {"DANACO_SUBAGENT": "1", "DANACO_PARENT_SESSION": "z1", "DANACO_SUBAGENT_NUMBER": "1"}
         with mock.patch.dict(os.environ, {**podagent, "DANACO_CODE_CLI_BACKGROUND_AGENT_REQUESTS_ENABLED": "0"}):
-            with self.assertRaisesRegex(A.BladAgenta, r"wyłączone w pliku konta"):
+            with self.assertRaisesRegex(A.AgentError, r"wyłączone w pliku konta"):
                 A.zglos("pytanie")
         with mock.patch.dict(os.environ, {**podagent, "DCC_BACKGROUND_AGENT_REQUESTS_MAX": "1"}):
             self.assertIn("Zgłoszenie #1", A.zglos("pierwsze"))
-            with self.assertRaisesRegex(A.BladAgenta, r"Limit 1 zgłoszeń"):
+            with self.assertRaisesRegex(A.AgentError, r"Limit 1 zgłoszeń"):
                 A.zglos("drugie")
 
 
@@ -335,7 +335,7 @@ class OrchestratorAndMainAgentTests(BaseCase):
         srodowisko = A.orchestrator_environment()
         self.assertEqual((srodowisko["CLAUDE_CODE_SUBAGENT_MODEL"], srodowisko["CLAUDE_CODE_SUBAGENT_MODEL_FORCE"],
                           srodowisko["CLAUDE_CODE_DISABLE_WORKFLOWS"]), ("claude-opus-4-8", "1", "1"))
-        for nazwa in [n for n in ZK.DLA_ORKIESTRATORA if n in os.environ]:
+        for nazwa in [n for n in ZK.FOR_ORCHESTRATOR if n in os.environ]:
             self.assertEqual(srodowisko[nazwa], os.environ[nazwa])
         dane = self.start(typ="orkiestrator")
         self.assertEqual(dane["srodowisko_orkiestratora"]["DCC_WORKFLOW_HELPERS_TOOLS_DENIED"], "Bash")

@@ -42,13 +42,13 @@ def make_agent(account: str, session: str, number: int, **fields) -> dict:
 class Base(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = (A.baza, A.konto_systemowe, A.subagent_locks, A.wait_for_model_account, A.uruchom_runner,
+        self.saved = (A.base_dir, A.system_account, A.subagent_locks, A.wait_for_model_account, A.launch_runner,
                       A.ordering_state_dir, A.main_session_dir, A.hook_log, RG.registry_dir)
-        A.baza = lambda konto=None: os.path.join(self.tmp.name, "agents")
-        A.konto_systemowe = lambda: "danaco-official"
+        A.base_dir = lambda konto=None: os.path.join(self.tmp.name, "agents")
+        A.system_account = lambda: "danaco-official"
         A.subagent_locks = lambda sesja: ("sleep", "test")
-        A.wait_for_model_account = lambda sesja, nr, limit: A.wczytaj(sesja, nr)
-        A.uruchom_runner = lambda katalog: os.getpid()
+        A.wait_for_model_account = lambda sesja, nr, limit: A.load(sesja, nr)
+        A.launch_runner = lambda katalog: os.getpid()
         A.ordering_state_dir = lambda: ""
         A.main_session_dir = lambda sesja: ""
         A.hook_log = lambda sesja, zdarzenie, opis: None
@@ -63,7 +63,7 @@ class Base(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.environment.stop()
-        (A.baza, A.konto_systemowe, A.subagent_locks, A.wait_for_model_account, A.uruchom_runner, A.ordering_state_dir,
+        (A.base_dir, A.system_account, A.subagent_locks, A.wait_for_model_account, A.launch_runner, A.ordering_state_dir,
          A.main_session_dir, A.hook_log, RG.registry_dir) = self.saved
         self.tmp.cleanup()
 
@@ -73,7 +73,7 @@ class Base(unittest.TestCase):
         RG.write_json_atomic(RG.entry_path(key), RG.entry_from_agent(key, data))
 
     def start(self, session: str = "s1", **parameters) -> dict:
-        return A.uruchom(session, "ogolny", "zadanie testowe", katalog_roboczy=self.cwd, czekaj_s=0, **parameters)
+        return A.launch(session, "ogolny", "zadanie testowe", katalog_roboczy=self.cwd, czekaj_s=0, **parameters)
 
 
 class TotalLimitTests(Base):
@@ -81,10 +81,10 @@ class TotalLimitTests(Base):
         for index in range(1000):
             self.register(make_agent(f"account{index % 4}", f"session{index // 4}", index % 4 + 1))
         self.assertEqual(RG.running_count(), 1000)
-        with self.assertRaisesRegex(A.BladAgenta, "pułap łączny 1000"):
+        with self.assertRaisesRegex(A.AgentError, "pułap łączny 1000"):
             self.start("fresh")
         self.assertEqual(RG.running_count(), 1000)
-        self.assertFalse(os.path.exists(A.katalog_agenta("fresh", 1)))
+        self.assertFalse(os.path.exists(A.agent_dir("fresh", 1)))
 
     def test_finished_and_dead_agents_do_not_hold_a_slot(self) -> None:
         for index in range(999):
@@ -94,7 +94,7 @@ class TotalLimitTests(Base):
         self.assertEqual(RG.running_count(), 999)
         self.assertEqual(self.start("fresh")["nr"], 1)
         self.assertEqual(RG.running_count(), 1000)
-        with self.assertRaisesRegex(A.BladAgenta, "pułap łączny"):
+        with self.assertRaisesRegex(A.AgentError, "pułap łączny"):
             self.start("next")
 
     def test_reservation_is_atomic_for_parallel_calls(self) -> None:
@@ -116,19 +116,19 @@ class TotalLimitTests(Base):
 
     def test_resuming_a_finished_agent_is_subject_to_the_limit(self) -> None:
         data = self.start("s1")
-        path = os.path.join(A.katalog_agenta("s1", data["nr"]), "agent.json")
-        A.zapisz_json(path, dict(A.czytaj_json(path), stan="gotowy", koniec=A.teraz(), pid_runnera=2 ** 22 + 3, sesja_zalozona=True,
+        path = os.path.join(A.agent_dir("s1", data["nr"]), "agent.json")
+        A.write_json(path, dict(A.read_json(path), stan="gotowy", koniec=A.teraz(), pid_runnera=2 ** 22 + 3, sesja_zalozona=True,
                                  sesja_cli="x"))
         for index in range(1000):
             self.register(make_agent("account", f"other{index}", 1))
-        with self.assertRaisesRegex(A.BladAgenta, "pułap łączny"):
-            A.wiadomosc("s1", data["nr"], "wznów")
+        with self.assertRaisesRegex(A.AgentError, "pułap łączny"):
+            A.message("s1", data["nr"], "wznów")
 
     def test_per_session_limit_stays_separate(self) -> None:
         config = {**A.load_config(), "limit_jednoczesnych": 1}
         with mock.patch.object(A, "load_config", lambda: config):
             self.start("s1")
-            with self.assertRaisesRegex(A.BladAgenta, "Limit 1 jednocześnie"):
+            with self.assertRaisesRegex(A.AgentError, "Limit 1 jednocześnie"):
                 self.start("s1")
             self.start("s2")
 
@@ -136,14 +136,14 @@ class TotalLimitTests(Base):
 class DepthGuardTests(Base):
     def test_agent_process_does_not_start_agents(self) -> None:
         os.environ["DANACO_SUBAGENT"] = "1"
-        with self.assertRaisesRegex(A.BladAgenta, "głębokość: 1"):
+        with self.assertRaisesRegex(A.AgentError, "głębokość: 1"):
             self.start("s1")
         self.assertEqual(RG.running_count(), 0)
 
     def test_session_registered_as_agent_does_not_start_agents(self) -> None:
         self.register(make_agent("danaco-official", "s0", 1, id="agent-uuid", sesja_cli="agent-uuid"))
         os.environ["CLAUDE_CODE_SESSION_ID"] = "agent-uuid"
-        with self.assertRaisesRegex(A.BladAgenta, "głębokość: 1"):
+        with self.assertRaisesRegex(A.AgentError, "głębokość: 1"):
             self.start("agent-uuid")
         os.environ["CLAUDE_CODE_SESSION_ID"] = "main-session"
         self.assertEqual(self.start("main-session")["typ"], "ogolny")
@@ -226,13 +226,13 @@ class PreviewTests(Base):
 class ResultTests(Base):
     def test_report_is_truncated_and_full_text_is_in_a_file(self) -> None:
         body = "\n".join(f"wiersz {i} " + "x" * 40 for i in range(1000))
-        directory = A.katalog_agenta("s1", 1)
+        directory = A.agent_dir("s1", 1)
         os.makedirs(os.path.join(directory, "skrzynka"))
-        A.zapisz_json(os.path.join(directory, "agent.json"),
+        A.write_json(os.path.join(directory, "agent.json"),
                       make_agent("danaco-official", "s1", 1, stan="gotowy", koniec=A.teraz(), wynik=body))
         with mock.patch.object(A, "view_context", lambda sesja: NO_VIEW):
-            short = A.opis_agenta(A.wczytaj("s1", 1))
-            full = A.opis_agenta(A.wczytaj("s1", 1), pelny=True)
+            short = A.agent_description(A.load("s1", 1))
+            full = A.agent_description(A.load("s1", 1), pelny=True)
         path = os.path.join(directory, "wynik.txt")
         self.assertIn("skrócony do 40 wierszy / 4000 znaków", short)
         self.assertLessEqual(len(short), 4000 + 1500)

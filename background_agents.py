@@ -58,13 +58,13 @@ import gateway_runner as KM  # noqa: E402  (proces w tle przez launcher Danaco C
 
 #: Narzędzia serwera `danaco-agents` (wartości zmiennej DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED).
 SERVER_TOOLS = ("agent_run", "agent_result", "agent_message", "agent_stop")
-STANY_KONCOWE = ("gotowy", "zakonczony", "blad", "zatrzymany")
+FINAL_STATES = ("gotowy", "zakonczony", "blad", "zatrzymany")
 WORKING_STATES = ("uruchamianie", "pracuje")
 STATE_LABELS = {"uruchamianie": "uruchamianie", "pracuje": "pracuje", "gotowy": "gotowy (czeka na wiadomość)",
                 "zakonczony": "zakończony", "blad": "błąd", "zatrzymany": "zatrzymany"}
 
 
-class BladAgenta(Exception):
+class AgentError(Exception):
     """Błąd zrozumiały dla modelu i Danaco Official (wraca jako treść odpowiedzi narzędzia)."""
 
 
@@ -106,7 +106,7 @@ def load_config() -> dict:
     for klucz, zmienna in VARS_LIMITS.items():
         dane[klucz] = session_variable(zmienna, int(dane.get(klucz, 0) or 0))
     # Okno startów naraz (agents.json okno_naraz_s) z pliku konta: DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS (1–3600).
-    dane["okno_naraz_s"] = ZK.liczba(VAR_START_BURST_WINDOW, int(dane.get("okno_naraz_s", 60) or 60), 1, 3600)
+    dane["okno_naraz_s"] = ZK.integer(VAR_START_BURST_WINDOW, int(dane.get("okno_naraz_s", 60) or 60), 1, 3600)
     dane["uruchamianie_wlaczone"] = session_variable(VAR_LAUNCH_ENABLED, False)
     dane["orkiestracja_wlaczona"] = session_variable(VAR_ORCHESTRATION, False)
     dane["modele"] = session_variable(VAR_MODELS, list(dane.get("modele") or []))
@@ -122,11 +122,11 @@ def orchestrator_environment() -> dict[str, str]:
     if os.environ.get(VAR_ORCHESTRATOR_TOOLS):
         wynik[VAR_ORCHESTRATOR_TOOLS] = os.environ[VAR_ORCHESTRATOR_TOOLS]
     if ZK.wlaczona(G_HELPERS_MODEL):
-        wynik.update(CLAUDE_CODE_SUBAGENT_MODEL=ZK.tekst(Z_HELPERS_MODEL, ZK.MODELE, ZK.MODELE[0]), CLAUDE_CODE_SUBAGENT_MODEL_FORCE="1")
-    przeplywy = ZK.tekst(G_PRZEPLYWY, ("1", "0"), "")
+        wynik.update(CLAUDE_CODE_SUBAGENT_MODEL=ZK.choice(Z_HELPERS_MODEL, ZK.MODELS, ZK.MODELS[0]), CLAUDE_CODE_SUBAGENT_MODEL_FORCE="1")
+    przeplywy = ZK.choice(G_PRZEPLYWY, ("1", "0"), "")
     if przeplywy:
         wynik["CLAUDE_CODE_DISABLE_WORKFLOWS"] = "0" if przeplywy == "1" else "1"
-    wynik.update(ZK.migawka(ZK.DLA_ORKIESTRATORA))
+    wynik.update(ZK.snapshot(ZK.FOR_ORCHESTRATOR))
     return wynik
 
 
@@ -179,25 +179,25 @@ G_PRZEPLYWY = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_WORKFLOWS_ENABLED"
 G_TEAM_BUDGET, Z_TEAM_BUDGET = "DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED", "DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD"
 
 
-def account_refusal(powod: str, zmienna: str) -> BladAgenta:
-    return BladAgenta(f"Odmowa: {powod} (plik konta Danaco Official, {zmienna}). Nie ponawiaj i nie szukaj obejścia; "
+def account_refusal(powod: str, zmienna: str) -> AgentError:
+    return AgentError(f"Odmowa: {powod} (plik konta Danaco Official, {zmienna}). Nie ponawiaj i nie szukaj obejścia; "
                       "zmianę zasad zleca wyłącznie Danaco Official.")
 
 
 def account_default_type() -> str:
     """Rodzaj agenta, gdy zlecenie nie podaje typu ani roli (brak = `ogolny`)."""
-    return ZK.tekst(Z_TYPE_DEFAULT, ZK.TYPY_AGENTOW, "ogolny") if ZK.wlaczona(G_TYPES) else "ogolny"
+    return ZK.choice(Z_TYPE_DEFAULT, ZK.AGENT_TYPES, "ogolny") if ZK.wlaczona(G_TYPES) else "ogolny"
 
 
 def check_type_and_role(typ: str, rola: str) -> None:
-    dozwolone = ZK.czlonek_listy(G_TYPES, Z_TYPES, ZK.TYPY_AGENTOW)
+    dozwolone = ZK.group_member_list(G_TYPES, Z_TYPES, ZK.AGENT_TYPES)
     if dozwolone and typ not in dozwolone:
         raise account_refusal(f"rodzaj agenta {typ!r} niedozwolony; dozwolone: {', '.join(dozwolone)}", Z_TYPES)
     if not ZK.wlaczona(G_ROLE):
         return
-    if not rola and ZK.przelacznik(Z_ROLE_REQUIRED):
+    if not rola and ZK.switch(Z_ROLE_REQUIRED):
         raise account_refusal("agent w tle wymaga roli zespołu (parametr role)", Z_ROLE_REQUIRED)
-    role = ZK.lista(Z_ROLE, ZK.ROLE_AGENTOW)
+    role = ZK.values(Z_ROLE, ZK.AGENT_ROLES)
     if rola and role and rola not in role:
         raise account_refusal(f"rola {rola!r} niedozwolona; dozwolone: {', '.join(role)}", Z_ROLE)
 
@@ -206,8 +206,8 @@ def account_effort(effort: str) -> str:
     """Effort po zasadach konta: domyślny, gdy zlecenie go nie podaje; powyżej najwyższego = odmowa."""
     if not ZK.wlaczona(G_EFFORT):
         return effort
-    effort = effort or ZK.tekst(Z_EFFORT_DEFAULT, ZK.EFFORTY, "")
-    maks = ZK.tekst(Z_EFFORT_MAX, ZK.EFFORTY, "")
+    effort = effort or ZK.choice(Z_EFFORT_DEFAULT, ZK.EFFORTY, "")
+    maks = ZK.choice(Z_EFFORT_MAX, ZK.EFFORTY, "")
     if effort and maks and effort in ZK.EFFORTY and ZK.EFFORTY.index(effort) > ZK.EFFORTY.index(maks):
         raise account_refusal(f"effort {effort!r} powyżej najwyższego dozwolonego {maks!r}", Z_EFFORT_MAX)
     return effort
@@ -217,18 +217,18 @@ def account_turns_and_budget(max_turns: int, budget_usd: float) -> tuple[int, fl
     """Limit tur i budżet po zasadach konta: wartości domyślne i najwyższe (zlecenie bez limitu dostaje limit najwyższy) oraz budżet
     obowiązkowy."""
     if ZK.wlaczona(G_TURNS):
-        max_turns = max_turns or ZK.liczba(Z_TURNS_DEFAULT, 0, 1, MAX_TURNS)
-        maks = ZK.liczba(Z_TURNS_MAX, 0, 1, MAX_TURNS)
+        max_turns = max_turns or ZK.integer(Z_TURNS_DEFAULT, 0, 1, MAX_TURNS)
+        maks = ZK.integer(Z_TURNS_MAX, 0, 1, MAX_TURNS)
         max_turns = max_turns or maks
         if maks and max_turns > maks:
             raise account_refusal(f"max_turns {max_turns} powyżej limitu {maks}", Z_TURNS_MAX)
     if ZK.wlaczona(G_BUDGET):
-        budget_usd = budget_usd or float(ZK.liczba(Z_BUDGET_DEFAULT, 0, 1, int(MAX_BUDGET_USD)))
-        maks = ZK.liczba(Z_BUDGET_MAX, 0, 1, int(MAX_BUDGET_USD))
+        budget_usd = budget_usd or float(ZK.integer(Z_BUDGET_DEFAULT, 0, 1, int(MAX_BUDGET_USD)))
+        maks = ZK.integer(Z_BUDGET_MAX, 0, 1, int(MAX_BUDGET_USD))
         budget_usd = budget_usd or float(maks)
         if maks and budget_usd > maks:
             raise account_refusal(f"budget_usd {budget_usd:g} USD powyżej limitu {maks} USD", Z_BUDGET_MAX)
-        if not budget_usd and ZK.przelacznik(Z_BUDGET_REQUIRED):
+        if not budget_usd and ZK.switch(Z_BUDGET_REQUIRED):
             raise account_refusal("agent w tle wymaga budżetu (parametr budget_usd)", Z_BUDGET_REQUIRED)
     return max_turns, budget_usd
 
@@ -237,18 +237,18 @@ def check_account_order(typ: str, zadanie: str, opis: str, zakres: list[str], wo
                            katalog_roboczy: str) -> None:
     """Zadanie (długość, opis), zakres zapisu (obowiązkowy, liczba ścieżek) i katalog roboczy (w katalogu sesji zlecającej)."""
     if ZK.wlaczona(G_TASK):
-        najmniej, najwiecej = ZK.liczba(Z_TASK_MIN, 0, 1, 100000), ZK.liczba(Z_TASK_MAX, 0, 1, 1000000)
+        najmniej, najwiecej = ZK.integer(Z_TASK_MIN, 0, 1, 100000), ZK.integer(Z_TASK_MAX, 0, 1, 1000000)
         if najmniej and len(zadanie) < najmniej:
             raise account_refusal(f"zadanie ma {len(zadanie)} znaków, najmniej {najmniej} (pełny zakres, zakazy i wynik)", Z_TASK_MIN)
         if najwiecej and len(zadanie) > najwiecej:
             raise account_refusal(f"zadanie ma {len(zadanie)} znaków, najwyżej {najwiecej} (długą treść podaj w pliku)", Z_TASK_MAX)
-        if not (opis or "").strip() and ZK.przelacznik(Z_DESCRIPTION_REQUIRED):
+        if not (opis or "").strip() and ZK.switch(Z_DESCRIPTION_REQUIRED):
             raise account_refusal("agent w tle wymaga krótkiego opisu celu (parametr description)", Z_DESCRIPTION_REQUIRED)
     if ZK.wlaczona(G_SCOPE):
-        maks = ZK.liczba(Z_SCOPE_MAX, 0, 1, MAX_SCOPE_DIRS)
+        maks = ZK.integer(Z_SCOPE_MAX, 0, 1, MAX_SCOPE_DIRS)
         if maks and len(zakres) > maks:
             raise account_refusal(f"write_scope ma {len(zakres)} ścieżek, najwyżej {maks}", Z_SCOPE_MAX)
-        if typ not in ZK.lista(Z_SCOPE_EXEMPT, ZK.TYPY_AGENTOW) and not (zakres or worktree or zakres_roli):
+        if typ not in ZK.values(Z_SCOPE_EXEMPT, ZK.AGENT_TYPES) and not (zakres or worktree or zakres_roli):
             raise account_refusal(f"agent rodzaju {typ} wymaga zakresu zapisu (write_scope albo worktree)", G_SCOPE)
     if ZK.wlaczona(G_WORKDIR):
         katalog, sesji = os.path.realpath(katalog_roboczy), os.path.realpath(os.getcwd())
@@ -260,20 +260,20 @@ def account_worktree(typ: str, worktree: bool) -> bool:
     """Worktree po zasadach konta: zakaz dla wszystkich albo obowiązek dla wskazanych rodzajów (zakaz ma pierwszeństwo)."""
     if not ZK.wlaczona(G_WORKTREE):
         return worktree
-    if ZK.przelacznik(Z_WORKTREE_FORBIDDEN):
+    if ZK.switch(Z_WORKTREE_FORBIDDEN):
         if worktree:
             raise account_refusal("własne drzewo robocze git (worktree) jest wyłączone", Z_WORKTREE_FORBIDDEN)
         return False
-    return worktree or typ in ZK.lista(Z_WORKTREE_TYPES, ZK.TYPY_AGENTOW)
+    return worktree or typ in ZK.values(Z_WORKTREE_TYPES, ZK.AGENT_TYPES)
 
 
 def check_account_session(typ: str, agenci: list[dict]) -> None:
     """Limity sesji z pliku konta (pod blokadą sesji): łączna liczba agentów, pracujący danego rodzaju, koszt łączny agentów."""
-    laczny = ZK.liczba(Z_LACZNIE, 0, 1, 100000) if ZK.wlaczona(G_LACZNIE) else 0
+    laczny = ZK.integer(Z_LACZNIE, 0, 1, 100000) if ZK.wlaczona(G_LACZNIE) else 0
     if laczny and len(agenci) >= laczny:
         raise account_refusal(f"ta sesja uruchomiła już {len(agenci)} agentów w tle (limit łączny {laczny})", Z_LACZNIE)
     if ZK.wlaczona(G_TYPE_LIMITS) and typ in Z_TYPE_LIMITS:
-        limit = ZK.liczba(Z_TYPE_LIMITS[typ], 0, 1, 1000)
+        limit = ZK.integer(Z_TYPE_LIMITS[typ], 0, 1, 1000)
         pracujacych = sum(1 for a in agenci if a.get("stan") in WORKING_STATES and a.get("typ") == typ)
         if limit and pracujacych >= limit:
             raise account_refusal(f"pracuje już {pracujacych} agentów rodzaju {typ} (limit {limit})", Z_TYPE_LIMITS[typ])
@@ -281,8 +281,8 @@ def check_account_session(typ: str, agenci: list[dict]) -> None:
 
 
 def check_session_cost(agenci: list[dict]) -> None:
-    limit = ZK.liczba(Z_SESSION_COST, 0, 1, 100000) if ZK.wlaczona(G_SESSION_COST) else 0
-    wydano = sum(koszt_agenta(a) for a in agenci)
+    limit = ZK.integer(Z_SESSION_COST, 0, 1, 100000) if ZK.wlaczona(G_SESSION_COST) else 0
+    wydano = sum(agent_cost(a) for a in agenci)
     if limit and wydano >= limit:
         raise account_refusal(f"agenci w tle tej sesji wydali już {wydano:.2f} USD (limit sesji {limit} USD)", Z_SESSION_COST)
 
@@ -291,93 +291,93 @@ def consent_required(typ: str) -> bool:
     """Czy start agenta tego rodzaju wymaga zgody Danaco Official (`/zespol-zgoda-on N`) niezależnie od limitu startów naraz."""
     if not ZK.wlaczona(G_CONSENT):
         return False
-    typy = ZK.lista(Z_CONSENT_TYPES, ZK.TYPY_AGENTOW)
+    typy = ZK.values(Z_CONSENT_TYPES, ZK.AGENT_TYPES)
     return not typy or typ in typy
 
 
 def account_process_parameters() -> dict:
     """Pola `agent.json` dla procesu w tle (startuje bez środowiska sesji): czas pracy, zamknięcie po bezczynności, konta modelu
     i migawka zmiennych działających w procesie agenta (`zmienne_konta`)."""
-    wynik: dict = {"zmienne_konta": ZK.migawka(ZK.DLA_AGENTA_W_TLE)}
+    wynik: dict = {"zmienne_konta": ZK.snapshot(ZK.FOR_BACKGROUND_AGENT)}
     if ZK.wlaczona(G_RUNTIME):
-        wynik["czas_pracy_s"] = ZK.liczba(Z_RUNTIME, None, 60, 86400)
-        wynik["zamkniecie_po_bezczynnosci_s"] = ZK.liczba(Z_BEZCZYNNOSC, None, 5, 3600)
+        wynik["czas_pracy_s"] = ZK.integer(Z_RUNTIME, None, 60, 86400)
+        wynik["zamkniecie_po_bezczynnosci_s"] = ZK.integer(Z_BEZCZYNNOSC, None, 5, 3600)
     if ZK.wlaczona(G_ACCOUNTS):
-        wynik["konta_modelu_dozwolone"] = list(ZK.lista(Z_ACCOUNTS, ZK.KONTA_MODELU))
-        wynik["konto_sesji_wspolne"] = ZK.przelacznik(Z_SESSION_ACCOUNT)
+        wynik["konta_modelu_dozwolone"] = list(ZK.values(Z_ACCOUNTS, ZK.MODEL_ACCOUNTS))
+        wynik["konto_sesji_wspolne"] = ZK.switch(Z_SESSION_ACCOUNT)
     return {k: v for k, v in wynik.items() if v not in (None, [])}
 
 
 def check_account_message(dane: dict, katalog: str, wznowienie: bool) -> None:
     """Wiadomość agenta głównego do agenta w tle: limit wiadomości, limit wznowień i koszt sesji (Danaco Official bez limitów)."""
     if ZK.wlaczona(G_RESUME):
-        maks = ZK.liczba(Z_MESSAGES, 0, 1, 10000)
+        maks = ZK.integer(Z_MESSAGES, 0, 1, 10000)
         try:
             wyslane = len([n for n in os.listdir(os.path.join(katalog, "skrzynka")) if n.endswith((".json", ".odebrane"))]) - 1
         except OSError:
             wyslane = 0
         if maks and wyslane >= maks:
             raise account_refusal(f"agent #{dane.get('nr')} dostał już {wyslane} wiadomości (limit {maks})", Z_MESSAGES)
-        wznowien = ZK.liczba(Z_RESUME, None, 0, 1000)
+        wznowien = ZK.integer(Z_RESUME, None, 0, 1000)
         if wznowienie and wznowien is not None and int(dane.get("wznowien") or 0) >= wznowien:
             raise account_refusal(f"agent #{dane.get('nr')} był już wznawiany {int(dane.get('wznowien') or 0)} razy (limit {wznowien})",
                                Z_RESUME)
     if wznowienie:
-        check_session_cost(agenci_sesji(dane["sesja"]))
+        check_session_cost(session_agents(dane["sesja"]))
 
 
 def notification_limit() -> int:
-    return ZK.liczba(Z_NOTIFICATION_CHARS, NOTIFICATION_MAX, 40, 2000) if ZK.wlaczona(G_NOTIFICATIONS, brak=True) else NOTIFICATION_MAX
+    return ZK.integer(Z_NOTIFICATION_CHARS, NOTIFICATION_MAX, 40, 2000) if ZK.wlaczona(G_NOTIFICATIONS, brak=True) else NOTIFICATION_MAX
 
 
 def wakeups_enabled() -> bool:
     """Czuwanie budzi bezczynną sesję główną (brak = tak); głowa powiadomień równa 0 wyłącza też wybudzenia."""
-    return ZK.wlaczona(G_NOTIFICATIONS, brak=True) and ZK.przelacznik(Z_WAKEUP, True)
+    return ZK.wlaczona(G_NOTIFICATIONS, brak=True) and ZK.switch(Z_WAKEUP, True)
 
 
 def odstep_wybudzen() -> float:
     if not ZK.wlaczona(G_NOTIFICATIONS, brak=True):
         return ODSTEP_WYBUDZEN_S
-    return float(ZK.liczba(Z_ODSTEP_WYBUDZEN, int(ODSTEP_WYBUDZEN_S), 5, 3600))
+    return float(ZK.integer(Z_ODSTEP_WYBUDZEN, int(ODSTEP_WYBUDZEN_S), 5, 3600))
 
 
 def result_limits() -> tuple[int, int]:
     """(wiersze, znaki) skróconego wyniku agent_result."""
     if not ZK.wlaczona(G_RESULT):
         return RESULT_MAX_LINES, RESULT_MAX_CHARS
-    return ZK.liczba(Z_RESULT_LINES, RESULT_MAX_LINES, 1, 10000), ZK.liczba(Z_RESULT_CHARS, RESULT_MAX_CHARS, 100, 1000000)
+    return ZK.integer(Z_RESULT_LINES, RESULT_MAX_LINES, 1, 10000), ZK.integer(Z_RESULT_CHARS, RESULT_MAX_CHARS, 100, 1000000)
 
 
 def full_result_allowed() -> bool:
-    return not ZK.wlaczona(G_RESULT) or ZK.przelacznik(Z_RESULT_FULL, True)
+    return not ZK.wlaczona(G_RESULT) or ZK.switch(Z_RESULT_FULL, True)
 
 
 def account_preview() -> tuple[int | None, int]:
     """(liczba kroków, znaki kroku) podglądu `/zespol-agenci-podglad`; None = `podglad_krokow` z agents.json."""
     if not ZK.wlaczona(G_PREVIEW):
         return None, 300
-    return ZK.liczba(Z_PREVIEW_STEPS, None, 1, 500), ZK.liczba(Z_PREVIEW_CHARS, 300, 50, 5000)
+    return ZK.integer(Z_PREVIEW_STEPS, None, 1, 500), ZK.integer(Z_PREVIEW_CHARS, 300, 50, 5000)
 
 
 def main_agent_tools() -> tuple[str, ...] | None:
     """Narzędzia serwera `danaco-agents` dozwolone agentowi głównemu (None = wszystkie)."""
     if not ZK.wlaczona(ZK.MAIN_AGENT_TOOLS):
         return None
-    return ZK.lista(ZK.MAIN_AGENT_TOOLS_LIST, SERVER_TOOLS) or None
+    return ZK.values(ZK.MAIN_AGENT_TOOLS_LIST, SERVER_TOOLS) or None
 
 
 def teraz() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def sekundy(iso: str | None) -> float | None:
+def seconds(iso: str | None) -> float | None:
     try:
         return datetime.strptime(iso or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
     except ValueError:
         return None
 
 
-def konto_systemowe() -> str:
+def system_account() -> str:
     return pwd.getpwuid(os.getuid()).pw_name
 
 
@@ -385,37 +385,37 @@ def server_dir() -> str:
     return "/" + socket.gethostname().split(".")[0]
 
 
-def baza(konto: str | None = None) -> str:
-    return os.path.join(server_dir(), "danaco-cache", "accounts", konto or konto_systemowe(), "agenci-w-tle")
+def base_dir(konto: str | None = None) -> str:
+    return os.path.join(server_dir(), "danaco-cache", "accounts", konto or system_account(), "agenci-w-tle")
 
 
 def safe_session(sesja: str) -> str:
-    """Ta sama normalizacja co `state.bezpieczna_sesja` hooka: katalog stanu agenta zgadza się z sesją hooka."""
+    """Ta sama normalizacja co `state.safe_session` hooka: katalog stanu agenta zgadza się z sesją hooka."""
     return re.sub(r"[^A-Za-z0-9_.-]", "_", str(sesja or ""))[:120].strip(".") or "bez-sesji"
 
 
-def katalog_sesji(sesja: str) -> str:
-    return os.path.join(baza(), safe_session(sesja))
+def session_dir(sesja: str) -> str:
+    return os.path.join(base_dir(), safe_session(sesja))
 
 
-def katalog_agenta(sesja: str, nr: int) -> str:
-    return os.path.join(katalog_sesji(sesja), f"{int(nr):03d}")
+def agent_dir(sesja: str, nr: int) -> str:
+    return os.path.join(session_dir(sesja), f"{int(nr):03d}")
 
 
 def registry_key(dane: dict) -> str:
     """Klucz wpisu agenta w rejestrze wszystkich sesji serwera (`agent_registry.py`)."""
-    return f"{dane.get('konto_systemowe') or konto_systemowe()}.{safe_session(dane['sesja'])}.{int(dane['nr']):03d}"
+    return f"{dane.get('konto_systemowe') or system_account()}.{safe_session(dane['sesja'])}.{int(dane['nr']):03d}"
 
 
 def check_depth() -> None:
     """Głębokość 1: agent w tle nie uruchamia kolejnych agentów w tle (proces agenta albo sesja zapisana w rejestrze)."""
     if os.environ.get("DANACO_SUBAGENT") == "1" or RG.is_agent_session(os.environ.get("CLAUDE_CODE_SESSION_ID", "")):
-        raise BladAgenta("Odmowa: agent w tle nie uruchamia kolejnych agentów w tle (dopuszczalna głębokość: 1). "
+        raise AgentError("Odmowa: agent w tle nie uruchamia kolejnych agentów w tle (dopuszczalna głębokość: 1). "
                          "Wykonaj zadanie samodzielnie albo opisz potrzebę w raporcie.")
 
 
-def total_limit_error(blad: "RG.TotalLimitReached") -> BladAgenta:
-    return BladAgenta(f"Odmowa: na serwerze pracuje już {blad.running} agentów w tle (pułap łączny {blad.limit}). "
+def total_limit_error(blad: "RG.TotalLimitReached") -> AgentError:
+    return AgentError(f"Odmowa: na serwerze pracuje już {blad.running} agentów w tle (pułap łączny {blad.limit}). "
                       "Poczekaj na zakończenie któregoś (agent_result) albo zatrzymaj jednego (agent_stop).")
 
 
@@ -426,10 +426,10 @@ def reserve_slot(dane: dict) -> None:
     except RG.TotalLimitReached as blad:
         raise total_limit_error(blad) from None
     except OSError as blad:
-        raise BladAgenta(f"Rejestr agentów w tle jest niedostępny ({blad.__class__.__name__}: {blad}); uruchomienie wstrzymane.") from None
+        raise AgentError(f"Rejestr agentów w tle jest niedostępny ({blad.__class__.__name__}: {blad}); uruchomienie wstrzymane.") from None
 
 
-def czytaj_json(sciezka: str, domyslnie=None):
+def read_json(sciezka: str, domyslnie=None):
     try:
         with open(sciezka, encoding="utf-8") as plik:
             return json.load(plik)
@@ -437,7 +437,7 @@ def czytaj_json(sciezka: str, domyslnie=None):
         return domyslnie
 
 
-def zapisz_json(sciezka: str, dane) -> None:
+def write_json(sciezka: str, dane) -> None:
     tymczasowy = f"{sciezka}.{os.getpid()}.nowy"
     with open(tymczasowy, "w", encoding="utf-8") as plik:
         json.dump(dane, plik, ensure_ascii=False, indent=1)
@@ -459,7 +459,7 @@ def truncate(tekst, limit: int) -> str:
 SIGNATURE_PATTERN = re.compile(r"\[?\s*Danaco\s+(?:Official\s+Agent|Admin\s+Official)\s*[—–-]\s*w\s+imieniu[^\].\n]*\]?", re.IGNORECASE)
 
 
-def bez_podpisu(tekst) -> str:
+def without_signature(tekst) -> str:
     """Treść podagenta bez podpisu nadzorcy: podpis nadaje wyłącznie hook wynikowi procesu nadzorcy, nie plik wymiany."""
     return SIGNATURE_PATTERN.sub("[podpis usunięty: treść z katalogu agentów w tle]", str(tekst or ""))
 
@@ -478,11 +478,11 @@ def process_alive(pid) -> bool:
 
 # --- agent: stan i lista ------------------------------------------------------------------------------------------------
 
-def wczytaj(sesja: str, nr: int) -> dict:
-    dane = czytaj_json(os.path.join(katalog_agenta(sesja, nr), "agent.json"))
+def load(sesja: str, nr: int) -> dict:
+    dane = read_json(os.path.join(agent_dir(sesja, nr), "agent.json"))
     if not dane:
-        raise BladAgenta(f"Podagent #{nr} nie istnieje w tej sesji (lista: /zespol-agenci-lista).")
-    return refresh(dane, katalog_agenta(sesja, nr))
+        raise AgentError(f"Podagent #{nr} nie istnieje w tej sesji (lista: /zespol-agenci-lista).")
+    return refresh(dane, agent_dir(sesja, nr))
 
 
 def refresh(dane: dict, katalog: str) -> dict:
@@ -495,18 +495,18 @@ def refresh(dane: dict, katalog: str) -> dict:
 
 def numery(sesja: str) -> list[int]:
     try:
-        return sorted(int(n) for n in os.listdir(katalog_sesji(sesja)) if n.isdigit())
+        return sorted(int(n) for n in os.listdir(session_dir(sesja)) if n.isdigit())
     except OSError:
         return []
 
 
-def agenci_sesji(sesja: str) -> list[dict]:
-    return [wczytaj(sesja, nr) for nr in numery(sesja) if czytaj_json(os.path.join(katalog_agenta(sesja, nr), "agent.json"))]
+def session_agents(sesja: str) -> list[dict]:
+    return [load(sesja, nr) for nr in numery(sesja) if read_json(os.path.join(agent_dir(sesja, nr), "agent.json"))]
 
 
 def duration(dane: dict) -> str:
-    start = sekundy(dane.get("start"))
-    koniec = sekundy(dane.get("koniec")) if dane.get("stan") in STANY_KONCOWE else time.time()
+    start = seconds(dane.get("start"))
+    koniec = seconds(dane.get("koniec")) if dane.get("stan") in FINAL_STATES else time.time()
     if start is None:
         return "-"
     s = int(max((koniec or time.time()) - start, 0))
@@ -533,11 +533,11 @@ def subagent_locks(sesja: str) -> tuple[str, str]:
         konfiguracja_cli = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
         os.environ["CLAUDE_PLUGIN_DATA"] = os.path.join(konfiguracja_cli, "plugins", "data", "danaco-praca-danaco")
     try:
-        stan = S.stan_agenta(S.Magazyn().wczytaj(S.bezpieczna_sesja(sesja)))
+        stan = S.agent_state(S.Store().load(S.safe_session(sesja)))
         klucze = [k for k, v in stan["blokady"].items() if v]
         return ",".join(klucze), "tryby /agent-… sesji zlecającej"
     except Exception as blad:  # noqa: BLE001 - stan nieczytelny: standard serwera, nie zatrzymanie pracy
-        return ",".join(S.blokady_startowe()), f"standard serwera (stan sesji nieczytelny: {blad.__class__.__name__})"
+        return ",".join(S.startup_locks()), f"standard serwera (stan sesji nieczytelny: {blad.__class__.__name__})"
 
 
 def ordering_state_dir() -> str:
@@ -548,7 +548,7 @@ def ordering_state_dir() -> str:
     try:
         import state as S  # noqa: PLC0415
 
-        return S.katalog_stanu()
+        return S.state_dir()
     except Exception:  # noqa: BLE001 - bez katalogu podagent zostaje przy migawce trybów ze startu
         return ""
 
@@ -565,7 +565,7 @@ RUNNER_FLAGS = {"effort": "--effort", "max_turns": "--max-turns", "budget_usd": 
 
 def roles_config() -> dict:
     """`roles.json`; zły albo brakujący plik = brak ról (stare wywołania bez `role` działają jak dotąd)."""
-    dane = czytaj_json(ROLES_FILE, {}) or {}
+    dane = read_json(ROLES_FILE, {}) or {}
     if not isinstance(dane, dict) or not isinstance(dane.get("roles"), dict):
         dane = {"roles": {}}
     dane.setdefault("team", {})
@@ -573,7 +573,7 @@ def roles_config() -> dict:
     return dane
 
 
-def rola_id(rola: str, role: dict | None = None) -> str:
+def role_id(rola: str, role: dict | None = None) -> str:
     """Identyfikator roli (`executor`) z identyfikatora albo polskiej nazwy (`wykonawca`); "" bez roli."""
     rola = str(rola or "").strip().lower()
     if not rola:
@@ -583,7 +583,7 @@ def rola_id(rola: str, role: dict | None = None) -> str:
         if rola in (klucz, str(opis.get("label") or "").lower()):
             return klucz
     nazwy = ", ".join(f"{k} ({v.get('label')})" for k, v in role.items())
-    raise BladAgenta(f"Nieznana rola {rola!r}; dostępne: {nazwy or 'brak (roles.json)'}.")
+    raise AgentError(f"Nieznana rola {rola!r}; dostępne: {nazwy or 'brak (roles.json)'}.")
 
 
 def full_model(konfig: dict, model: str) -> str:
@@ -594,7 +594,7 @@ def full_model(konfig: dict, model: str) -> str:
     return next((m for m in konfig["modele"] if m.endswith("-" + model)), model)
 
 
-def krotki_model(model: str) -> str:
+def short_model(model: str) -> str:
     """Nazwa modelu do komunikatów, bez przedrostka producenta (`opus-5-5`)."""
     return re.sub(r"^[a-z]+-(?=(?:opus|sonnet|haiku|fable)-)", "", str(model or ""))
 
@@ -607,7 +607,7 @@ def main_session_dir(sesja: str) -> str:
     try:
         import limits as L  # noqa: PLC0415
 
-        return L.katalog_sesji(sesja)
+        return L.session_dir(sesja)
     except Exception:  # noqa: BLE001 - bez modułu hooka zostaje katalog stanu agentów
         return ""
 
@@ -616,13 +616,13 @@ def team_dir(sesja: str) -> str:
     """`$DANACO_SESSION/work/team` (role piszą w swoich podkatalogach); bez katalogu sesji — katalog stanu agentów sesji."""
     podkatalog = str(roles_config()["team"].get("work_dir") or "work/team")
     sesja_kat = main_session_dir(sesja)
-    return os.path.join(sesja_kat, podkatalog) if sesja_kat else os.path.join(katalog_sesji(sesja), "team")
+    return os.path.join(sesja_kat, podkatalog) if sesja_kat else os.path.join(session_dir(sesja), "team")
 
 
-def katalog_tymczasowy() -> str:
+def temp_dir() -> str:
     """$TMPDIR konta (worktree agentów); gdy zmienna wskazuje nieistniejący katalog — katalog tymczasowy konta albo systemu."""
     for kandydat in (os.environ.get("TMPDIR", ""),
-                     os.path.join(server_dir(), "danaco-cache", "accounts", konto_systemowe(), "tmp")):
+                     os.path.join(server_dir(), "danaco-cache", "accounts", system_account(), "tmp")):
         if kandydat and os.path.isdir(kandydat) and os.access(kandydat, os.W_OK):
             return kandydat
     return tempfile.gettempdir()
@@ -635,7 +635,7 @@ def normalize_scope(zakres, cwd: str) -> list[str]:
     if isinstance(zakres, str):
         zakres = re.split(r"[\n,:]", zakres)
     if not isinstance(zakres, (list, tuple)):
-        raise BladAgenta("write_scope: oczekiwano listy ścieżek.")
+        raise AgentError("write_scope: oczekiwano listy ścieżek.")
     wynik: list[str] = []
     for element in zakres:
         element = os.path.expanduser(str(element or "").strip())
@@ -643,11 +643,11 @@ def normalize_scope(zakres, cwd: str) -> list[str]:
             continue
         pelny = os.path.realpath(element if os.path.isabs(element) else os.path.join(cwd or os.getcwd(), element))
         if pelny.count("/") < 2:
-            raise BladAgenta(f"write_scope: ścieżka {pelny!r} jest zbyt ogólna (podaj katalog projektu albo jego część).")
+            raise AgentError(f"write_scope: ścieżka {pelny!r} jest zbyt ogólna (podaj katalog projektu albo jego część).")
         if pelny not in wynik:
             wynik.append(pelny)
     if len(wynik) > MAX_SCOPE_DIRS:
-        raise BladAgenta(f"write_scope: najwyżej {MAX_SCOPE_DIRS} ścieżek.")
+        raise AgentError(f"write_scope: najwyżej {MAX_SCOPE_DIRS} ścieżek.")
     return wynik
 
 
@@ -674,7 +674,7 @@ def git(argumenty: list[str], cwd: str) -> str:
                            env={**{k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG") if k in os.environ},
                                 "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"})
     if wynik.returncode != 0:
-        raise BladAgenta(f"git {' '.join(argumenty[:3])}: {truncate(wynik.stderr or wynik.stdout, 300)}")
+        raise AgentError(f"git {' '.join(argumenty[:3])}: {truncate(wynik.stderr or wynik.stdout, 300)}")
     return wynik.stdout.strip()
 
 
@@ -682,12 +682,12 @@ def create_worktree(katalog: str, sesja: str, nr: int, nazwa: str, przedrostek: 
     """Własne drzewo robocze agenta w $TMPDIR na nowej gałęzi `<przedrostek>/<sesja8>-<nr>-<rola>` od `baza_commit` (domyślnie HEAD)."""
     try:
         repo = git(["rev-parse", "--show-toplevel"], katalog or os.getcwd())
-    except (BladAgenta, OSError) as blad:
-        raise BladAgenta(f"worktree wymaga repozytorium git w katalogu roboczym ({katalog}): {blad}") from None
+    except (AgentError, OSError) as blad:
+        raise AgentError(f"worktree wymaga repozytorium git w katalogu roboczym ({katalog}): {blad}") from None
     baza = git(["rev-parse", baza_commit or "HEAD"], repo)
     sesja8 = re.sub(r"[^A-Za-z0-9]", "", str(sesja))[:8] or "sesja"
     galaz = f"{przedrostek}/{sesja8}-{int(nr):03d}-{nazwa}"
-    sciezka = os.path.join(katalog_tymczasowy(), f"zespol-{sesja8}", f"{int(nr):03d}-{nazwa}")
+    sciezka = os.path.join(temp_dir(), f"zespol-{sesja8}", f"{int(nr):03d}-{nazwa}")
     os.makedirs(os.path.dirname(sciezka), mode=0o700, exist_ok=True)
     git(["worktree", "add", "-q", "-b", galaz, sciezka, baza], repo)
     return {"path": sciezka, "branch": galaz, "base": baza, "repo": repo}
@@ -698,16 +698,16 @@ def team_budget(sesja: str) -> float:
     (`DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED`, `DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD`), a bez obu domyślny z `limits.json`
     (`team.usd`, 30 USD)."""
     sesja_kat = main_session_dir(sesja)
-    dane = czytaj_json(os.path.join(sesja_kat, "zespol.json"), {}) if sesja_kat else {}
-    limity = czytaj_json(os.path.join(os.path.dirname(ROLES_FILE), "limits.json"), {}) or {}
-    konto = ZK.liczba(Z_TEAM_BUDGET, 0, 1, 10000) if ZK.wlaczona(G_TEAM_BUDGET) else 0
+    dane = read_json(os.path.join(sesja_kat, "zespol.json"), {}) if sesja_kat else {}
+    limity = read_json(os.path.join(os.path.dirname(ROLES_FILE), "limits.json"), {}) or {}
+    konto = ZK.integer(Z_TEAM_BUDGET, 0, 1, 10000) if ZK.wlaczona(G_TEAM_BUDGET) else 0
     try:
         return float((dane or {}).get("budget_usd") or konto or (limity.get("team") or {}).get("usd") or 30)
     except (TypeError, ValueError):
         return 30.0
 
 
-def koszt_agenta(dane: dict) -> float:
+def agent_cost(dane: dict) -> float:
     """Koszt łączny agenta (wszystkie uruchomienia i wznowienia), USD."""
     try:
         return float(dane.get("koszt_laczny_usd") or dane.get("koszt_usd") or 0)
@@ -731,14 +731,14 @@ def set_flag(wiersz: list[str], flaga: str, wartosc: str) -> list[str]:
 
 def profile_for(konfig: dict, typ: str) -> str:
     if not konfig.get("uruchamianie_wlaczone"):
-        raise BladAgenta(f"Uruchamianie agentów w tle jest wyłączone w konfiguracji konta ({VAR_LAUNCH_ENABLED}=1 w pliku konta).")
+        raise AgentError(f"Uruchamianie agentów w tle jest wyłączone w konfiguracji konta ({VAR_LAUNCH_ENABLED}=1 w pliku konta).")
     if typ == "orkiestrator" and not konfig.get("orkiestracja_wlaczona"):
-        raise BladAgenta(f"Orkiestracja jest wyłączona w konfiguracji konta ({VAR_ORCHESTRATION}=1 w pliku konta).")
-    konto = konto_systemowe()
+        raise AgentError(f"Orkiestracja jest wyłączona w konfiguracji konta ({VAR_ORCHESTRATION}=1 w pliku konta).")
+    konto = system_account()
     if konto not in konfig["konta"]:
-        raise BladAgenta(f"Konto {konto} nie ma profili podagentów (obsługiwane: {', '.join(konfig['konta'])}).")
+        raise AgentError(f"Konto {konto} nie ma profili podagentów (obsługiwane: {', '.join(konfig['konta'])}).")
     if typ not in konfig["miejsca"]:
-        raise BladAgenta(f"Nieznany typ podagenta {typ!r}; dostępne: {', '.join(sorted(konfig['miejsca']))}.")
+        raise AgentError(f"Nieznany typ podagenta {typ!r}; dostępne: {', '.join(sorted(konfig['miejsca']))}.")
     # Nazwy profili mają przyrostek (admin, agent), który nie musi być nazwą konta systemowego (danaco-agent → agent).
     # P7.3: przyrostek według profilu sesji zlecającej (znacznik roota /run/danaco-sessions, P6.1) ma pierwszeństwo przed kontem;
     # asystent i terminal diagnostyczny na danaco-agent uruchamiają podagentów -diagnostic (zawsze odblokowane).
@@ -764,7 +764,7 @@ def session_profile() -> str | None:
         return None
 
 
-def uruchom_runner(katalog: str) -> int:
+def launch_runner(katalog: str) -> int:
     """Proces w tle (nowa sesja systemowa, żeby przeżył koniec wywołania narzędzia); zwraca jego pid."""
     log = open(os.path.join(katalog, "runner.log"), "a", encoding="utf-8")
     proces = subprocess.Popen([sys.executable, "-I", os.path.realpath(__file__), "runner", katalog],
@@ -781,7 +781,7 @@ def append_message(katalog: str, od: str, tekst: str) -> str:
         fcntl.flock(zamek, fcntl.LOCK_EX)
         numer = len([n for n in os.listdir(skrzynka) if n.endswith(".json") or n.endswith(".odebrane")]) + 1
         sciezka = os.path.join(skrzynka, f"{numer:04d}.json")
-        zapisz_json(sciezka, {"od": od, "czas": teraz(), "tekst": tekst})
+        write_json(sciezka, {"od": od, "czas": teraz(), "tekst": tekst})
     return sciezka
 
 
@@ -790,14 +790,14 @@ def agent_start(dane: dict) -> float | None:
     try:
         return float(dane["start_ts"])
     except (KeyError, TypeError, ValueError):
-        return sekundy(dane.get("start"))
+        return seconds(dane.get("start"))
 
 
 def hook_log(sesja: str, zdarzenie: str, opis: str) -> None:
     """Wpis w dzienniku sesji (/sesja-log). Brak stanu hooka nie przerywa uruchomienia."""
     try:
         import state as S  # noqa: PLC0415 — hook trybów pracy (HOOK_SCRIPTS w sys.path)
-        S.Magazyn().dopisz({"zdarzenie": zdarzenie, "sesja": safe_session(sesja), "powod": opis})
+        S.Store().append_entry({"zdarzenie": zdarzenie, "sesja": safe_session(sesja), "powod": opis})
     except Exception:  # noqa: BLE001
         pass
 
@@ -815,40 +815,40 @@ def check_start_burst(sesja: str, konfig: dict, typ_zgody: str = "") -> None:
         if limit <= 0:
             return
         granica = time.time() - okno
-        w_oknie = sum(1 for a in agenci_sesji(sesja) if (agent_start(a) or 0) > granica)
+        w_oknie = sum(1 for a in session_agents(sesja) if (agent_start(a) or 0) > granica)
         if w_oknie < limit:
             return
     try:
         import state as S  # noqa: PLC0415
-        magazyn = S.Magazyn()
-        with magazyn.blokada():
-            stan = magazyn.wczytaj(sesja)
-            pozostalo = S.zuzyj_zgode(stan)
+        magazyn = S.Store()
+        with magazyn.lock():
+            stan = magazyn.load(sesja)
+            pozostalo = S.consume_approval(stan)
             if pozostalo is not None:
-                magazyn.zapisz(stan, None)
-                magazyn.dopisz({"zdarzenie": "agenci-zgoda-uzyta", "sesja": safe_session(sesja),
+                magazyn.save(stan, None)
+                magazyn.append_entry({"zdarzenie": "agenci-zgoda-uzyta", "sesja": safe_session(sesja),
                                 "powod": (f"start agenta rodzaju {typ_zgody} (zgoda wymagana w pliku konta)" if typ_zgody
                                           else f"start ponad limit {limit} w {okno:g} s") +
                                          f" za zgodą Danaco Official; pozostało {pozostalo}"})
                 return
-            magazyn.zapisz(stan, None)  # zgoda wygasła albo wyczerpana: zapis usuwa ją ze stanu
+            magazyn.save(stan, None)  # zgoda wygasła albo wyczerpana: zapis usuwa ją ze stanu
     except Exception:  # noqa: BLE001 — bez dostępu do stanu hooka nie ma zgody, więc odmowa poniżej
         pass
     if typ_zgody:
         hook_log(sesja, "agenci-odmowa", f"start agenta rodzaju {typ_zgody} wymaga zgody Danaco Official (plik konta)")
-        raise BladAgenta(
+        raise AgentError(
             f"Odmowa: start agenta w tle rodzaju {typ_zgody} wymaga zgody Danaco Official (plik konta, {G_CONSENT}). "
             "Nie ponawiaj i nie szukaj obejścia. Zapytaj Danaco Official (AskUserQuestion albo wiadomość), czy zezwala, "
             "i poproś go o wpisanie /zespol-zgoda-on <liczba> [minuty].")
     hook_log(sesja, "agenci-odmowa", f"{w_oknie} startów w ostatnich {okno:g} s (limit {limit}); potrzebna zgoda Danaco Official")
-    raise BladAgenta(
+    raise AgentError(
         f"Odmowa: w ostatnich {okno:g} s ta sesja uruchomiła już {w_oknie} agentów w tle (limit {limit} w jednej chwili). "
         f"Nie ponawiaj i nie szukaj obejścia. Zapytaj Danaco Official (AskUserQuestion albo wiadomość), czy zezwala na więcej, "
         f"i poproś go o wpisanie /zespol-zgoda-on <liczba> [minuty] (np. /zespol-zgoda-on 20). Możesz też poczekać "
         f"ok. {max(1, int(okno))} s od najstarszego startu i uruchamiać agentów stopniowo.")
 
 
-def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", katalog_roboczy: str = "",
+def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", katalog_roboczy: str = "",
             role: str = "", effort: str = "", max_turns: int | None = 0, budget_usd: float | None = 0,
             write_scope=None, worktree: bool | None = None, czekaj_s: float = 20, worktree_base: str = "") -> dict:
     """Start agenta w tle. Parametry zespołu (PA §A4.13, wszystkie opcjonalne): `role` (wartości domyślne z `roles.json`),
@@ -859,66 +859,66 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
     konfig = load_config()
     zadanie = (zadanie or "").strip()
     if not zadanie:
-        raise BladAgenta("Zadanie jest puste: podaj pełny zakres, zakazy i oczekiwany wynik (podagent nie widzi rozmowy).")
+        raise AgentError("Zadanie jest puste: podaj pełny zakres, zakazy i oczekiwany wynik (podagent nie widzi rozmowy).")
     role_kfg = roles_config()
-    rola = rola_id(role, role_kfg["roles"])
+    rola = role_id(role, role_kfg["roles"])
     opis_roli = role_kfg["roles"].get(rola, {}) if rola else {}
     if rola and not opis_roli.get("type"):
-        raise BladAgenta(f"Rola {opis_roli.get('label') or rola} to sesja główna (koordynator), nie agent w tle.")
+        raise AgentError(f"Rola {opis_roli.get('label') or rola} to sesja główna (koordynator), nie agent w tle.")
     typ = str(typ or opis_roli.get("type") or account_default_type())
     profile = profile_for(konfig, typ)
     check_type_and_role(typ, rola)
     model = full_model(konfig, model or opis_roli.get("model") or "")
     model = model or full_model(konfig, konfig.get("model_domyslny_konta") or "") or konfig["model_domyslny"].get(typ) or konfig["modele"][0]
     if model not in konfig["modele"]:
-        raise BladAgenta(f"Model {model!r} niedozwolony; dostępne: {', '.join(konfig['modele'])}.")
+        raise AgentError(f"Model {model!r} niedozwolony; dostępne: {', '.join(konfig['modele'])}.")
     wymuszony = konfig.get("model_wymuszony", {}).get(typ)
     if wymuszony and model != wymuszony:
         # Decyzja Danaco Official: weryfikator pracuje wyłącznie na modelu wymuszonym (punkt 124 listy napraw, 13.10.2026).
-        raise BladAgenta(f"Typ {typ} pracuje wyłącznie na modelu {wymuszony}; podano {model!r}.")
+        raise AgentError(f"Typ {typ} pracuje wyłącznie na modelu {wymuszony}; podano {model!r}.")
     effort = account_effort(str(effort or opis_roli.get("effort") or "").strip().lower())
     if effort and effort not in EFFORTY:
-        raise BladAgenta(f"effort {effort!r} niedozwolony; dostępne: {', '.join(EFFORTY)}.")
+        raise AgentError(f"effort {effort!r} niedozwolony; dostępne: {', '.join(EFFORTY)}.")
     try:
         max_turns = int(max_turns or opis_roli.get("max_turns") or 0)
         budget_usd = round(float(budget_usd or opis_roli.get("budget_usd") or 0), 2)
     except (TypeError, ValueError):
-        raise BladAgenta("max_turns musi być liczbą całkowitą, a budget_usd liczbą (USD).") from None
+        raise AgentError("max_turns musi być liczbą całkowitą, a budget_usd liczbą (USD).") from None
     max_turns, budget_usd = account_turns_and_budget(max_turns, budget_usd)
     if not 0 <= max_turns <= MAX_TURNS:
-        raise BladAgenta(f"max_turns poza zakresem 0–{MAX_TURNS}.")
+        raise AgentError(f"max_turns poza zakresem 0–{MAX_TURNS}.")
     if not 0 <= budget_usd <= MAX_BUDGET_USD:
-        raise BladAgenta(f"budget_usd poza zakresem 0–{MAX_BUDGET_USD:g} USD.")
+        raise AgentError(f"budget_usd poza zakresem 0–{MAX_BUDGET_USD:g} USD.")
     worktree = account_worktree(typ, bool(opis_roli.get("worktree")) if worktree is None else bool(worktree))
     katalog_roboczy = katalog_roboczy or os.getcwd()
     jawny_zakres = normalize_scope(write_scope, katalog_roboczy)
     check_account_order(typ, zadanie, opis, jawny_zakres, worktree, bool(opis_roli.get("write_scope")), katalog_roboczy)
-    make_dir(baza())
+    make_dir(base_dir())
     ensure_directory_description()
-    make_dir(katalog_sesji(sesja))
-    with open(os.path.join(katalog_sesji(sesja), ".blokada"), "a", encoding="utf-8") as zamek:
+    make_dir(session_dir(sesja))
+    with open(os.path.join(session_dir(sesja), ".blokada"), "a", encoding="utf-8") as zamek:
         fcntl.flock(zamek, fcntl.LOCK_EX)
-        pracujacych = [a for a in agenci_sesji(sesja) if a["stan"] in WORKING_STATES]
+        pracujacych = [a for a in session_agents(sesja) if a["stan"] in WORKING_STATES]
         if len(pracujacych) >= int(konfig["limit_jednoczesnych"]):
-            raise BladAgenta(f"Limit {konfig['limit_jednoczesnych']} jednocześnie pracujących podagentów w sesji; "
+            raise AgentError(f"Limit {konfig['limit_jednoczesnych']} jednocześnie pracujących podagentów w sesji; "
                              "poczekaj na wynik (agent_result) albo zatrzymaj jednego (agent_stop).")
-        wszyscy = agenci_sesji(sesja)
+        wszyscy = session_agents(sesja)
         check_account_session(typ, wszyscy)
         kolizja = scope_collision(jawny_zakres, wszyscy)
         if kolizja:
-            raise BladAgenta(f"Odmowa: write_scope nakłada się na zakres pracującego agenta ({kolizja}). Agenci jednej sesji "
+            raise AgentError(f"Odmowa: write_scope nakłada się na zakres pracującego agenta ({kolizja}). Agenci jednej sesji "
                              "piszą w rozłącznych katalogach: przydziel inny katalog albo poczekaj na koniec tamtego agenta.")
         if rola and budget_usd:
             zajete = sum(float(a.get("budget_usd") or 0) for a in wszyscy if a.get("rola"))
             limit_zespolu = team_budget(sesja)
             if zajete + budget_usd > limit_zespolu + 1e-9:
-                raise BladAgenta(f"Odmowa: budżet zespołu {limit_zespolu:g} USD; przydzielono już {zajete:g} USD, a rola "
+                raise AgentError(f"Odmowa: budżet zespołu {limit_zespolu:g} USD; przydzielono już {zajete:g} USD, a rola "
                                  f"{opis_roli.get('label') or rola} prosi o {budget_usd:g} USD. Zmniejsz budget_usd albo zatrzymaj agenta.")
         check_start_burst(sesja, konfig, typ if consent_required(typ) else "")
         if RG.running_count() >= RG.TOTAL_LIMIT:
             raise total_limit_error(RG.TotalLimitReached(RG.running_count(), RG.TOTAL_LIMIT))
         nr = (numery(sesja) or [0])[-1] + 1
-        katalog = katalog_agenta(sesja, nr)
+        katalog = agent_dir(sesja, nr)
         make_dir(katalog)
         nazwa_roli = str(opis_roli.get("label") or rola or typ)
         drzewo = None
@@ -926,7 +926,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
             try:
                 drzewo = create_worktree(katalog_roboczy, sesja, nr, nazwa_roli, str(opis_roli.get("branch_prefix") or "zespol"),
                                          worktree_base)
-            except BladAgenta:
+            except AgentError:
                 os.rmdir(katalog)
                 raise
             katalog_roboczy = drzewo["path"]
@@ -952,7 +952,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
         blokady, zrodlo_blokad = subagent_locks(sesja)
         dane = {"nr": nr, "id": str(uuid.uuid4()), "sesja": sesja, "typ": typ, "miejsce": profile, "model": model,
                 "opis": truncate(opis or zadanie, 120), "zadanie": zadanie, "stan": "uruchamianie", "start": teraz(), "koniec": None,
-                "konto_systemowe": konto_systemowe(), "uid": os.getuid(), "konto_modelu": None,
+                "konto_systemowe": system_account(), "uid": os.getuid(), "konto_modelu": None,
                 "srodowisko_orkiestratora": orchestrator_environment() if typ == "orkiestrator" else {},
                 "konto_modelu_sesji": session_model_account(konfig), "katalog_roboczy": katalog_roboczy or os.getcwd(),
                 "start_ts": time.time(), "blokady": blokady, "blokady_zrodlo": zrodlo_blokad, "stan_zlecajacej": ordering_state_dir(),
@@ -963,16 +963,16 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
                 "koszt_laczny_usd": 0.0, **account_process_parameters()}
         try:
             reserve_slot(dane)
-        except BladAgenta:
+        except AgentError:
             os.rmdir(katalog)
             raise
-        zapisz_json(os.path.join(katalog, "agent.json"), dane)
+        write_json(os.path.join(katalog, "agent.json"), dane)
         append_message(katalog, "agent główny", zadanie)
-        pid = uruchom_runner(katalog)
+        pid = launch_runner(katalog)
         # Proces w tle zapisuje już własny stan (konto modelu): dopisujemy tylko pid, bez nadpisywania jego pól.
-        aktualne = czytaj_json(os.path.join(katalog, "agent.json")) or dane
+        aktualne = read_json(os.path.join(katalog, "agent.json")) or dane
         aktualne["pid_runnera"] = aktualne.get("pid_runnera") or pid
-        zapisz_json(os.path.join(katalog, "agent.json"), aktualne)
+        write_json(os.path.join(katalog, "agent.json"), aktualne)
         RG.sync(registry_key(aktualne), aktualne)
     return wait_for_model_account(sesja, nr, czekaj_s)
 
@@ -1001,7 +1001,7 @@ Katalogi `<sesja>/` starsze niż 14 dni usuwa się przez `rm` (kosz); dziennik i
 
 
 def ensure_directory_description() -> None:
-    sciezka = os.path.join(baza(), "README.md")
+    sciezka = os.path.join(base_dir(), "README.md")
     if not os.path.exists(sciezka):
         with open(sciezka, "w", encoding="utf-8") as plik:
             plik.write(DIRECTORY_DESCRIPTION)
@@ -1010,40 +1010,40 @@ def ensure_directory_description() -> None:
 def wait_for_model_account(sesja: str, nr: int, limit_s: float) -> dict:
     """Krótkie oczekiwanie, aż proces w tle wybierze konto modelu (żeby odpowiedź `agent_run` je zawierała)."""
     koniec = time.time() + limit_s
-    dane = wczytaj(sesja, nr)
+    dane = load(sesja, nr)
     while not dane.get("konto_modelu") and dane["stan"] in WORKING_STATES and time.time() < koniec:
         time.sleep(0.3)
-        dane = wczytaj(sesja, nr)
+        dane = load(sesja, nr)
     return dane
 
 
-def wynik(sesja: str, nr: int, czekaj_s: float = 0) -> dict:
+def result(sesja: str, nr: int, czekaj_s: float = 0) -> dict:
     koniec = time.time() + max(float(czekaj_s or 0), 0)
-    dane = wczytaj(sesja, nr)
-    while (dane["stan"] in WORKING_STATES or czeka_wiadomosc(sesja, nr)) and time.time() < koniec:
+    dane = load(sesja, nr)
+    while (dane["stan"] in WORKING_STATES or has_pending_message(sesja, nr)) and time.time() < koniec:
         time.sleep(1)
-        dane = wczytaj(sesja, nr)
+        dane = load(sesja, nr)
     return dane
 
 
-def czeka_wiadomosc(sesja: str, nr: int) -> bool:
+def has_pending_message(sesja: str, nr: int) -> bool:
     """Czy w skrzynce leży wiadomość, której proces w tle jeszcze nie odebrał (stan „gotowy” bywa wtedy nieaktualny)."""
     try:
-        return any(n.endswith(".json") for n in os.listdir(os.path.join(katalog_agenta(sesja, nr), "skrzynka")))
+        return any(n.endswith(".json") for n in os.listdir(os.path.join(agent_dir(sesja, nr), "skrzynka")))
     except OSError:
         return False
 
 
-def wiadomosc(sesja: str, nr: int, tekst: str, od: str = "Danaco Official") -> dict:
+def message(sesja: str, nr: int, tekst: str, od: str = "Danaco Official") -> dict:
     """Wiadomość do podagenta: do żywego procesu (dostarczenie przy jego najbliższym kroku) albo wznowienie zakończonego
     (`--resume` sesji Code CLI na koncie modelu z największym zapasem)."""
     tekst = (tekst or "").strip()
     if not tekst:
-        raise BladAgenta("Treść wiadomości jest pusta.")
-    dane = wczytaj(sesja, nr)
-    katalog = katalog_agenta(sesja, nr)
+        raise AgentError("Treść wiadomości jest pusta.")
+    dane = load(sesja, nr)
+    katalog = agent_dir(sesja, nr)
     if dane["stan"] == "blad" and not dane.get("sesja_zalozona"):
-        raise BladAgenta(f"Podagent #{nr} nie zdążył rozpocząć pracy ({dane.get('blad') or 'błąd'}); uruchom nowego.")
+        raise AgentError(f"Podagent #{nr} nie zdążył rozpocząć pracy ({dane.get('blad') or 'błąd'}); uruchom nowego.")
     if od == "agent główny":  # limity pliku konta dotyczą agenta głównego; Danaco Official i hook piszą bez nich
         check_account_message(dane, katalog, wznowienie=not process_alive(dane.get("pid_runnera")))
     append_message(katalog, od, tekst)
@@ -1056,18 +1056,18 @@ def wiadomosc(sesja: str, nr: int, tekst: str, od: str = "Danaco Official") -> d
                 pass
         dane.update(stan="uruchamianie", koniec=None, blad="", wznowien=int(dane.get("wznowien") or 0) + 1)
         reserve_slot(dane)
-        dane["pid_runnera"] = uruchom_runner(katalog)
-        zapisz_json(os.path.join(katalog, "agent.json"), dane)
+        dane["pid_runnera"] = launch_runner(katalog)
+        write_json(os.path.join(katalog, "agent.json"), dane)
         RG.sync(registry_key(dane), dane)
         wznowiony = True
-    wynik_dane = wczytaj(sesja, nr)
+    wynik_dane = load(sesja, nr)
     wynik_dane["_wznowiony"] = wznowiony
     return wynik_dane
 
 
 def zatrzymaj(sesja: str, nr: int) -> dict:
-    dane = wczytaj(sesja, nr)
-    katalog = katalog_agenta(sesja, nr)
+    dane = load(sesja, nr)
+    katalog = agent_dir(sesja, nr)
     if dane["stan"] not in WORKING_STATES and not process_alive(dane.get("pid_runnera")):
         return dane
     with open(os.path.join(katalog, "zatrzymaj"), "w", encoding="utf-8") as znacznik:
@@ -1081,14 +1081,14 @@ def zatrzymaj(sesja: str, nr: int) -> dict:
         except OSError:
             pass
         time.sleep(1)
-    return wczytaj(sesja, nr)
+    return load(sesja, nr)
 
 
 # --- widoki dla Danaco Official (hook) -----------------------------------------------------------------------------------
 
-def lista_tekst(sesja: str) -> str:
+def list_text(sesja: str) -> str:
     """`/zespol-agenci-lista`: nagłówek z licznikami K i M, potem jeden agent = blok 3 wierszy (cel; podagent; ostatni krok), bloki rozdzielone pustym wierszem."""
-    agenci = agenci_sesji(sesja)
+    agenci = session_agents(sesja)
     if not agenci:
         return "Podagenci tej sesji: brak. Zleca ich agent główny narzędziem agent_run."
     kontekst = view_context(sesja)
@@ -1140,13 +1140,13 @@ def event_description(zdarzenie: dict, dlugosc: int = 300) -> str | None:
     return None
 
 
-def podglad_tekst(sesja: str, nr: int, ile: int | None = None) -> str:
-    dane = wczytaj(sesja, nr)
+def preview_text(sesja: str, nr: int, ile: int | None = None) -> str:
+    dane = load(sesja, nr)
     kroki_konta, znaki_kroku = account_preview()
     ile = ile or kroki_konta or int(load_config()["podglad_krokow"])
     wiersze = []
     try:
-        with open(os.path.join(katalog_agenta(sesja, nr), "przebieg.jsonl"), encoding="utf-8") as plik:
+        with open(os.path.join(agent_dir(sesja, nr), "przebieg.jsonl"), encoding="utf-8") as plik:
             for linia in plik:
                 try:
                     opis = event_description(json.loads(linia), znaki_kroku)
@@ -1163,7 +1163,7 @@ def podglad_tekst(sesja: str, nr: int, ile: int | None = None) -> str:
     return naglowek + f"\nOstatnie kroki ({min(ile, len(wiersze))} z {len(wiersze)}):\n" + "\n".join(f"- {w}" for w in wiersze[-ile:])
 
 
-def powiadomienia(sesja: str) -> str:
+def notifications(sesja: str) -> str:
     """Wiadomość dla agenta głównego o podagentach, którzy zakończyli pracę albo zgłosili prośbę od ostatniego powiadomienia
     (każde zdarzenie raz). Hook trybów pracy podaje ją przy najbliższym kroku; to samo zdarzenie odebrane wcześniej przez
     czuwanie (wybudzenie bezczynnej sesji, `czuwaj`) już tu nie wraca — oba kanały zajmują ten sam znacznik.
@@ -1175,10 +1175,10 @@ def powiadomienia(sesja: str) -> str:
         dane, nr = z["dane"], z["nr"]
         cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
         if z["rodzaj"] == "prosba":
-            czesci.append(f"Podagent #{nr} — {cel} — potrzebuje decyzji: {truncate(bez_podpisu(z['tekst']), REQUEST_MAX)}; "
+            czesci.append(f"Podagent #{nr} — {cel} — potrzebuje decyzji: {truncate(without_signature(z['tekst']), REQUEST_MAX)}; "
                           f"odpowiedź: agent_message nr {nr}")
             continue
-        tresc = bez_podpisu(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
+        tresc = without_signature(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
         # Jeden wiersz do kontekstu agenta głównego: pierwsze zdanie wyniku; całość przez agent_result (plik z pełnym wynikiem).
         stan = "" if dane["stan"] in ("gotowy", "zakonczony") else f" ({STATE_LABELS.get(dane['stan'], dane['stan'])})"
         czesci.append(f"Podagent #{nr} — {cel} — zakończył{stan}: {pierwsze_zdanie(tresc, notification_limit())}; "
@@ -1229,8 +1229,8 @@ def pending_requests(katalog: str) -> list[str]:
 
 def ends_turn(dane: dict, sesja: str, nr: int, katalog: str) -> bool:
     """Czy koniec tury podagenta czeka na dostarczenie (stan końcowy, bez znacznika, bez nieodebranej wiadomości)."""
-    return (dane.get("stan") in STANY_KONCOWE and not os.path.exists(os.path.join(katalog, "powiadomiono"))
-            and not czeka_wiadomosc(sesja, nr))
+    return (dane.get("stan") in FINAL_STATES and not os.path.exists(os.path.join(katalog, "powiadomiono"))
+            and not has_pending_message(sesja, nr))
 
 
 class WatchMemory:
@@ -1256,15 +1256,15 @@ def pending_events(sesja: str, pamiec: WatchMemory | None = None) -> list[dict]:
     """Zdarzenia sesji czekające na dostarczenie, bez ich zajmowania: {"rodzaj": "koniec"|"prosba", "nr", "dane", ...}."""
     wynik = []
     for nr in numery(sesja):
-        katalog = katalog_agenta(sesja, nr)
+        katalog = agent_dir(sesja, nr)
         klucz = WatchMemory.key(katalog) if pamiec is not None else None
         if pamiec is not None and pamiec.klucze.get(nr) == klucz:
             continue
-        dane = czytaj_json(os.path.join(katalog, "agent.json"))
+        dane = read_json(os.path.join(katalog, "agent.json"))
         if not dane:
             continue
         dane = refresh(dane, katalog)
-        zdarzenia = [{"rodzaj": "prosba", "nr": nr, "dane": dane, "sciezka": s, "tekst": (czytaj_json(s) or {}).get("tekst", "")}
+        zdarzenia = [{"rodzaj": "prosba", "nr": nr, "dane": dane, "sciezka": s, "tekst": (read_json(s) or {}).get("tekst", "")}
                      for s in pending_requests(katalog)]
         if ends_turn(dane, sesja, nr, katalog):
             zdarzenia.append({"rodzaj": "koniec", "nr": nr, "dane": dane, "sciezka": os.path.join(katalog, "powiadomiono")})
@@ -1298,7 +1298,7 @@ def wakeup_line(z: dict) -> str:
     dane, nr = z["dane"], z["nr"]
     cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
     if z["rodzaj"] == "prosba":
-        return (f"[danaco-agent] #{nr} {cel} potrzebuje: {truncate(bez_podpisu(z['tekst']), notification_limit())} "
+        return (f"[danaco-agent] #{nr} {cel} potrzebuje: {truncate(without_signature(z['tekst']), notification_limit())} "
                 f"— odpowiedz agent_message {nr}")
     stan = {"blad": " z błędem", "zatrzymany": " (zatrzymany)"}.get(dane.get("stan"), "")
     return f"[danaco-agent] #{nr} {cel} zakończył{stan} — odbierz agent_result {nr}"
@@ -1312,40 +1312,40 @@ def zglos(tekst: str, sesja: str | None = None, nr: int | str | None = None) -> 
     sesja = sesja or os.environ.get("DANACO_PARENT_SESSION", "")
     nr = nr or os.environ.get("DANACO_SUBAGENT_NUMBER", "")
     if os.environ.get("DANACO_SUBAGENT") != "1" or not sesja or not str(nr).isdigit():
-        raise BladAgenta("Zgłoszenie do agenta głównego jest tylko dla podagenta w tle (brak DANACO_PARENT_SESSION "
+        raise AgentError("Zgłoszenie do agenta głównego jest tylko dla podagenta w tle (brak DANACO_PARENT_SESSION "
                          "albo DANACO_SUBAGENT_NUMBER).")
     if not tekst:
-        raise BladAgenta("Treść zgłoszenia jest pusta.")
-    katalog = katalog_agenta(sesja, int(nr))
+        raise AgentError("Treść zgłoszenia jest pusta.")
+    katalog = agent_dir(sesja, int(nr))
     if not os.path.isfile(os.path.join(katalog, "agent.json")):
-        raise BladAgenta(f"Podagent #{nr} sesji {sesja} nie istnieje.")
+        raise AgentError(f"Podagent #{nr} sesji {sesja} nie istnieje.")
     # Plik konta zlecającego (migawka `zmienne_konta` w środowisku procesu agenta): zgłoszenia wyłączone albo ich limit.
     if not ZK.wlaczona(ZK.BG_REQUESTS, brak=True):
-        raise BladAgenta(f"Zgłoszenia do agenta głównego są wyłączone w pliku konta Danaco Official ({ZK.BG_REQUESTS}=0); "
+        raise AgentError(f"Zgłoszenia do agenta głównego są wyłączone w pliku konta Danaco Official ({ZK.BG_REQUESTS}=0); "
                          "dokończ pracę w zakresie zlecenia, a pytanie opisz w raporcie.")
-    limit_prosb = ZK.liczba(ZK.BG_REQUESTS_MAX, 0, 1, 1000)
+    limit_prosb = ZK.integer(ZK.BG_REQUESTS_MAX, 0, 1, 1000)
     prosby = os.path.join(katalog, REQUESTS_DIR)
     make_dir(prosby)
     with open(os.path.join(katalog, ".blokada"), "a", encoding="utf-8") as zamek:
         fcntl.flock(zamek, fcntl.LOCK_EX)
         if limit_prosb and len(os.listdir(prosby)) >= limit_prosb:
-            raise BladAgenta(f"Limit {limit_prosb} zgłoszeń do agenta głównego wyczerpany (plik konta, {ZK.BG_REQUESTS_MAX}); "
+            raise AgentError(f"Limit {limit_prosb} zgłoszeń do agenta głównego wyczerpany (plik konta, {ZK.BG_REQUESTS_MAX}); "
                              "dokończ pracę w zakresie zlecenia, a pytanie opisz w raporcie.")
         numer = len(os.listdir(prosby)) + 1
-        zapisz_json(os.path.join(prosby, f"{numer:04d}.json"), {"od": f"podagent #{nr}", "czas": teraz(), "czas_ts": time.time(),
+        write_json(os.path.join(prosby, f"{numer:04d}.json"), {"od": f"podagent #{nr}", "czas": teraz(), "czas_ts": time.time(),
                                                                 "tekst": truncate(tekst, 2000)})
     return (f"Zgłoszenie #{numer} przekazane agentowi głównemu (sesja główna zostanie wybudzona). Odpowiedź przyjdzie jako "
             "wiadomość „od agent główny”; do tego czasu pracuj dalej w zakresie zlecenia albo zakończ turę z pytaniem.")
 
 
-def czuwaj(sesja: str, zyje=lambda: True, limit_s: float = 86400.0, okres_s: float = WATCH_PERIOD_SECONDS,
+def watch(sesja: str, zyje=lambda: True, limit_s: float = 86400.0, okres_s: float = WATCH_PERIOD_SECONDS,
            zbieranie_s: float = COLLECT_SECONDS, odstep_s: float | None = None) -> str:
     """Czeka na zdarzenia agentów sesji i zwraca komunikat wybudzenia (pusty: nie ma czego czekać, czuwa już inny proces
     tej sesji, sesja się zakończyła albo minął limit). Jedno czuwanie na sesję (blokada `.czuwanie`); zdarzenia z okna
     `zbieranie_s` po pierwszym łączą się w jedno wybudzenie, a dwa wybudzenia dzieli co najmniej `odstep_s` (bez niego: plik konta,
     `DCC_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS`, brak = ODSTEP_WYBUDZEN_S). Plik konta może wyłączyć wybudzenia."""
     odstep_s = odstep_wybudzen() if odstep_s is None else odstep_s
-    katalog = katalog_sesji(sesja)
+    katalog = session_dir(sesja)
     if not os.path.isdir(katalog) or not wakeups_enabled():
         return ""  # sesja bez podagentów: nie ma na co czekać (agent_run działa w turze, po niej Stop uruchomi czuwanie)
     zamek = open(os.path.join(katalog, ".czuwanie"), "a", encoding="utf-8")
@@ -1394,19 +1394,19 @@ def czuwaj(sesja: str, zyje=lambda: True, limit_s: float = 86400.0, okres_s: flo
 def ostatnia_prosba(dane: dict) -> dict | None:
     """Ostatnia prośba podagenta do agenta głównego (dostarczona albo nie) — do komunikatów agent_result i agent_message."""
     try:
-        katalog = os.path.join(katalog_agenta(dane["sesja"], dane["nr"]), REQUESTS_DIR)
+        katalog = os.path.join(agent_dir(dane["sesja"], dane["nr"]), REQUESTS_DIR)
         nazwy = sorted(n for n in os.listdir(katalog) if n.endswith((".json", ".dostarczone")))
     except (OSError, KeyError, TypeError, ValueError):
         return None
-    return czytaj_json(os.path.join(katalog, nazwy[-1])) if nazwy else None
+    return read_json(os.path.join(katalog, nazwy[-1])) if nazwy else None
 
 
 def event_time(z: dict) -> float | None:
     """Chwila zdarzenia (sekundy uniksowe): koniec tury podagenta albo zgłoszenie prośby."""
     if z["rodzaj"] == "prosba":
-        return (czytaj_json(z["sciezka"][: -len(".json")] + ".dostarczone") or {}).get("czas_ts")
+        return (read_json(z["sciezka"][: -len(".json")] + ".dostarczone") or {}).get("czas_ts")
     try:
-        return float(z["dane"].get("koniec_tury_ts") or 0) or sekundy(z["dane"].get("koniec"))
+        return float(z["dane"].get("koniec_tury_ts") or 0) or seconds(z["dane"].get("koniec"))
     except (TypeError, ValueError):
         return None
 
@@ -1439,7 +1439,7 @@ def truncate_result(tekst: str) -> tuple[str, bool]:
 
 def result_file(dane: dict, tresc: str) -> str:
     """Zapisuje pełny wynik podagenta do pliku w katalogu agenta (0600) i zwraca jego ścieżkę."""
-    sciezka = os.path.join(katalog_agenta(dane["sesja"], dane["nr"]), "wynik.txt")
+    sciezka = os.path.join(agent_dir(dane["sesja"], dane["nr"]), "wynik.txt")
     tymczasowy = f"{sciezka}.{os.getpid()}.nowy"
     with open(tymczasowy, "w", encoding="utf-8") as plik:
         plik.write(tresc)
@@ -1448,7 +1448,7 @@ def result_file(dane: dict, tresc: str) -> str:
     return sciezka
 
 
-def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False, *, z_zadaniem: bool | None = None,
+def agent_description(dane: dict, z_wynikiem: bool = True, pelny: bool = False, *, z_zadaniem: bool | None = None,
                 wiadomosc: str | None = None, wiadomosc_od: str = "agent główny") -> str:
     """Komunikat o agencie (`agent_run`, `agent_result`, `agent_message`, `agent_stop`): cel, zadanie, wiadomość,
     podagent, konto z limitem, proces, ostatni krok, wynik. `z_zadaniem` domyślnie jak `z_wynikiem`; `wiadomosc` to treść
@@ -1458,7 +1458,7 @@ def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False, *, z_z
                              wiadomosci=wiadomosci),
                f"ostatni krok: {dane.get('ostatni_krok') or '-'}"]
     if dane.get("rola") or dane.get("write_scope") or dane.get("budget_usd") or dane.get("effort"):
-        koszt = f"{koszt_agenta(dane):.2f}" + (f" z {float(dane['budget_usd']):g}" if dane.get("budget_usd") else "") + " USD"
+        koszt = f"{agent_cost(dane):.2f}" + (f" z {float(dane['budget_usd']):g}" if dane.get("budget_usd") else "") + " USD"
         wiersze.append(f"rola: {dane.get('rola_nazwa') or '-'}, effort: {dane.get('effort') or '-'}, "
                        f"max tur: {dane.get('max_turns') or '-'}, koszt: {koszt}")
         if dane.get("write_scope"):
@@ -1468,11 +1468,11 @@ def opis_agenta(dane: dict, z_wynikiem: bool = True, pelny: bool = False, *, z_z
             wiersze.append(f"worktree: {drzewo['path']} (gałąź {drzewo['branch']}, od {str(drzewo['base'])[:10]})")
     prosba = ostatnia_prosba(dane)
     if prosba:
-        wiersze.append(f"prośba do agenta głównego ({prosba.get('czas') or '-'}): {truncate(bez_podpisu(prosba.get('tekst')), REQUEST_MAX)}")
+        wiersze.append(f"prośba do agenta głównego ({prosba.get('czas') or '-'}): {truncate(without_signature(prosba.get('tekst')), REQUEST_MAX)}")
     if dane.get("blad"):
-        wiersze.append(f"błąd: {bez_podpisu(dane['blad'])}")
+        wiersze.append(f"błąd: {without_signature(dane['blad'])}")
     if z_wynikiem and dane.get("wynik"):
-        tresc = bez_podpisu(dane["wynik"])
+        tresc = without_signature(dane["wynik"])
         caly = full_result_allowed()  # plik konta: DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0 — tylko wynik skrócony
         if pelny and caly:
             pokazany = tresc[:FULL_RESULT_LIMIT]
@@ -1513,20 +1513,20 @@ def account_config_files() -> list[str]:
 
 def view_context(sesja: str | None) -> dict:
     """Dane wspólne dla komunikatów: liczniki K (ta sesja) i M (serwer), stan i konfiguracja kont modelu."""
-    pracuje = sum(1 for a in agenci_sesji(sesja) if a["stan"] in WORKING_STATES) if sesja else 0
+    pracuje = sum(1 for a in session_agents(sesja) if a["stan"] in WORKING_STATES) if sesja else 0
     serwer, niepelne = RG.running_count(), False
     return {"sesja": pracuje, "serwer": serwer, "niepelne": niepelne,
-            "stan_kont": czytaj_json(accounts_state_file(), {}), "konfig_kont": D.load_accounts_config(account_config_files())}
+            "stan_kont": read_json(accounts_state_file(), {}), "konfig_kont": D.load_accounts_config(account_config_files())}
 
 
 def agent_messages(dane: dict, ile: int) -> list[dict]:
     """Ostatnie `ile` wiadomości ze skrzynki agenta (także odebrane), bez pierwszej, która jest samym zadaniem."""
-    skrzynka = os.path.join(katalog_agenta(dane["sesja"], dane["nr"]), "skrzynka")
+    skrzynka = os.path.join(agent_dir(dane["sesja"], dane["nr"]), "skrzynka")
     try:
         nazwy = sorted(n for n in os.listdir(skrzynka) if n.endswith(".json") or n.endswith(".odebrane"))
     except OSError:
         return []
-    wpisy = [w for w in (czytaj_json(os.path.join(skrzynka, n)) for n in nazwy) if isinstance(w, dict)]
+    wpisy = [w for w in (read_json(os.path.join(skrzynka, n)) for n in nazwy) if isinstance(w, dict)]
     if wpisy and wpisy[0].get("tekst") == dane.get("zadanie"):
         wpisy = wpisy[1:]
     return wpisy[-ile:]
@@ -1562,14 +1562,14 @@ class AgentRun:
         self.stdin_zamkniete = False
         self.zatrzymano = False
         self.proces: subprocess.Popen | None = None
-        self.blokada = threading.Lock()
+        self.lock = threading.Lock()
         #: Koszt poprzednich uruchomień (wznowień): `total_cost_usd` Danaco Code CLI liczy tylko bieżący proces.
-        self.koszt_bazowy = koszt_agenta(dane)
+        self.koszt_bazowy = agent_cost(dane)
 
     def save(self, **zmiany) -> None:
-        with self.blokada:
+        with self.lock:
             self.dane.update(zmiany)
-            zapisz_json(os.path.join(self.katalog, "agent.json"), self.dane)
+            write_json(os.path.join(self.katalog, "agent.json"), self.dane)
             RG.sync(registry_key(self.dane), self.dane)
 
     def read_stream(self) -> None:
@@ -1607,7 +1607,7 @@ class AgentRun:
         przekazane = 0
         for nazwa in sorted(n for n in os.listdir(skrzynka) if n.endswith(".json")):
             sciezka = os.path.join(skrzynka, nazwa)
-            wiadomosc_dane = czytaj_json(sciezka)
+            wiadomosc_dane = read_json(sciezka)
             if not wiadomosc_dane:
                 continue
             tekst = wiadomosc_dane["tekst"]
@@ -1636,7 +1636,7 @@ class AgentRun:
     def run_process(self, wiersz: list[str], srodowisko: dict) -> tuple[int, str]:
         """Pracuje do zamknięcia wejścia przez bezczynność; zwraca (kod wyjścia, stderr)."""
         plik_bledow = os.path.join(self.katalog, "stderr.log")
-        self.koszt_bazowy = koszt_agenta(self.dane)
+        self.koszt_bazowy = agent_cost(self.dane)
         with open(plik_bledow, "w", encoding="utf-8") as bledy:
             self.proces = subprocess.Popen(wiersz, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=bledy, text=True,
                                            encoding="utf-8", errors="replace", env=srodowisko, cwd=self.dane.get("katalog_roboczy") or None, bufsize=1)
@@ -1679,7 +1679,7 @@ class AgentRun:
 
 
 def write_log(dane: dict, **pola) -> None:
-    sciezka = os.path.join(baza(), "dziennik.jsonl")
+    sciezka = os.path.join(base_dir(), "dziennik.jsonl")
     wiersz = {"czas": teraz(), "sesja": dane["sesja"], "nr": dane["nr"], "typ": dane["typ"], "miejsce": dane["miejsce"],
               "konto_systemowe": dane["konto_systemowe"], "uid": dane["uid"], "konto_modelu_sesji": dane.get("konto_modelu_sesji"), **pola}
     with open(sciezka, "a", encoding="utf-8") as plik:
@@ -1691,7 +1691,7 @@ def write_log(dane: dict, **pola) -> None:
 def budget_exhausted(przebieg: AgentRun) -> bool:
     """Przed każdym uruchomieniem i wznowieniem: suma kosztu agenta wobec `budget_usd`; przekroczenie = stan „zatrzymany” (budżet)."""
     budzet = float(przebieg.dane.get("budget_usd") or 0)
-    wydano = koszt_agenta(przebieg.dane)
+    wydano = agent_cost(przebieg.dane)
     if not budzet or wydano < budzet:
         return False
     przebieg.save(stan="zatrzymany", koniec=teraz(), powod_zatrzymania="budżet",
@@ -1709,15 +1709,15 @@ def team_command_line(wiersz: list[str], dane: dict) -> list[str]:
     if dane.get("max_turns"):
         wiersz = set_flag(wiersz, flagi.get("max_turns", ""), str(int(dane["max_turns"])))
     if dane.get("budget_usd"):
-        pozostalo = max(float(dane["budget_usd"]) - koszt_agenta(dane), 0.01)
+        pozostalo = max(float(dane["budget_usd"]) - agent_cost(dane), 0.01)
         wiersz = set_flag(wiersz, flagi.get("budget_usd", ""), f"{pozostalo:.2f}")
     return wiersz
 
 
 def agent_account_variables(dane: dict) -> dict[str, str]:
-    """Migawka zmiennych pliku konta dla procesu agenta: tylko nazwy z `account_variables.DLA_AGENTA_W_TLE`."""
+    """Migawka zmiennych pliku konta dla procesu agenta: tylko nazwy z `account_variables.FOR_BACKGROUND_AGENT`."""
     zmienne = dane.get("zmienne_konta") if isinstance(dane.get("zmienne_konta"), dict) else {}
-    return {k: str(v) for k, v in zmienne.items() if k in ZK.DLA_AGENTA_W_TLE}
+    return {k: str(v) for k, v in zmienne.items() if k in ZK.FOR_BACKGROUND_AGENT}
 
 
 def background_environment(dane: dict) -> dict[str, str]:
@@ -1736,7 +1736,7 @@ def background_environment(dane: dict) -> dict[str, str]:
 
 def runner(katalog: str) -> int:
     konfig = load_config()
-    dane = czytaj_json(os.path.join(katalog, "agent.json"))
+    dane = read_json(os.path.join(katalog, "agent.json"))
     if not dane:
         print(f"brak {katalog}/agent.json", file=sys.stderr)
         return 2
@@ -1785,17 +1785,17 @@ def runner(katalog: str) -> int:
 def main(argv: list[str]) -> int:
     if len(argv) >= 3 and argv[1] == "runner":
         return runner(argv[2])
-    polecenia = {"lista": lambda s, *a: lista_tekst(s),
-                 "podglad": lambda s, nr, *a: podglad_tekst(s, int(nr)),
-                 "napisz": lambda s, nr, *a: opis_agenta(wiadomosc(s, int(nr), " ".join(a)), False, wiadomosc=" ".join(a), wiadomosc_od="Danaco Official"),
-                 "zatrzymaj": lambda s, nr, *a: opis_agenta(zatrzymaj(s, int(nr)), False),
-                 "wynik": lambda s, nr, *a: opis_agenta(wynik(s, int(nr), 0))}
+    polecenia = {"lista": lambda s, *a: list_text(s),
+                 "podglad": lambda s, nr, *a: preview_text(s, int(nr)),
+                 "napisz": lambda s, nr, *a: agent_description(message(s, int(nr), " ".join(a)), False, wiadomosc=" ".join(a), wiadomosc_od="Danaco Official"),
+                 "zatrzymaj": lambda s, nr, *a: agent_description(zatrzymaj(s, int(nr)), False),
+                 "wynik": lambda s, nr, *a: agent_description(result(s, int(nr), 0))}
     if len(argv) < 3 or argv[1] not in polecenia:
         print("Użycie: background_agents.py runner <katalog> | lista|podglad|napisz|zatrzymaj|wynik <sesja> [nr [treść]]", file=sys.stderr)
         return 2
     try:
         print(polecenia[argv[1]](*argv[2:]))
-    except BladAgenta as blad:
+    except AgentError as blad:
         print(blad, file=sys.stderr)
         return 1
     return 0
