@@ -1,4 +1,4 @@
-"""Układ komunikatów serwera agentów w tle: pomocniki widoku (cel, zadanie, wiadomość, konto z limitem, liczniki agentów).
+"""Układ komunikatów serwera agentów w tle: funkcje pomocnicze widoku (cel, zadanie, wiadomość, konto z limitem, liczniki agentów).
 
 Moduł nie zna stanu agentów ani procesu w tle: dostaje dane i ścieżki jako argumenty, więc `background_agents.py` (odpowiedzi
 `agent_run`, `agent_result`, `agent_message`, `agent_stop`, powiadomienia, `/zespol-agenci-lista`, `/zespol-agenci-podglad`) składa z niego

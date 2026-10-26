@@ -78,7 +78,7 @@ RUN_TEXT = (
     "Uruchamia agenta w tle jako osobny proces Danaco Code CLI (konto systemowe tej sesji). Typy: ogolny (odczyt, zmiany, powłoka), "
     "rozpoznanie (czytanie kodu i serwera bez zmian), wykonawca (wykonanie wydzielonej części zadania do końca), planowanie "
     "(plan bez zmian), weryfikator (sprawdzenie wyniku prawdziwą drogą, bez zmian), orkiestrator (agent pośredniczący, który we "
-    "własnej sesji prowadzi całą orkiestrację: pomocnicy narzędziem Agent i przepływy pracy Workflow; używaj go, gdy Danaco "
+    "własnej sesji prowadzi całą orkiestrację: podagenci narzędziem Agent i przepływy pracy Workflow; używaj go, gdy Danaco "
     "Official zleca orkiestrację albo workflow). Agent nie widzi rozmowy — zadanie ma być samowystarczalne. Zwraca numer; wynik "
     "odbierasz narzędziem agent_result, a po zakończeniu dostajesz powiadomienie. Zespół (/zespol): role researcher, executor, "
     "controller, debugger z roles.json (typ, model, effort, limit tur, budżet); write_scope to jedyne katalogi zapisu agenta "

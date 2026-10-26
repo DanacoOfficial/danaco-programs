@@ -80,7 +80,7 @@ VAR_ORCHESTRATION = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_MODE"
 VAR_ORCHESTRATOR_TOOLS = "DCC_WORKFLOW_ORCHESTRATOR_TOOLS"
 VAR_HELPERS_LIMIT = "DCC_WORKFLOW_ORCHESTRATOR_HELPERS_LIMIT"
 DEFAULT_HELPERS_LIMIT = 20
-#: Zmienne Code CLI, którymi orkiestrator ogranicza liczbę pomocników i agentów przepływu pracy.
+#: Zmienne Code CLI, którymi orkiestrator ogranicza liczbę podagentów i agentów przepływu pracy.
 CODE_CLI_HELPERS_LIMIT_VARS = ("CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS")
 
 
@@ -115,8 +115,8 @@ def load_config() -> dict:
 
 
 def orchestrator_environment() -> dict[str, str]:
-    """Zmienne przekazywane procesowi orkiestratora z pliku konta sesji: narzędzia orkiestracji, limit pomocników, model pomocników,
-    narzędzie Workflow oraz zasady pomocników i wiadomości orkiestratora (czyta je hook w procesie orkiestratora)."""
+    """Zmienne przekazywane procesowi orkiestratora z pliku konta sesji: narzędzia orkiestracji, limit podagentów, model podagentów,
+    narzędzie Workflow oraz zasady podagentów i wiadomości orkiestratora (czyta je hook w procesie orkiestratora)."""
     limit = str(session_variable(VAR_HELPERS_LIMIT, DEFAULT_HELPERS_LIMIT))
     wynik = {z: limit for z in CODE_CLI_HELPERS_LIMIT_VARS}
     if os.environ.get(VAR_ORCHESTRATOR_TOOLS):

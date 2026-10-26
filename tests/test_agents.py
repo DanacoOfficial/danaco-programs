@@ -516,7 +516,7 @@ class WakeupTests(unittest.TestCase):
             A.watch = stare
 
     def test_app_session_relay_watches_instead_of_stop_hook(self) -> None:
-        """`czuwaj --relay` trzyma zamek przekaźnika i budzi kodem 2; w tym czasie hook Stop tej sesji kończy się kodem 0
+        """`czuwaj --relay` trzyma zamek relay i budzi kodem 2; w tym czasie hook Stop tej sesji kończy się kodem 0
         bez czuwania (jedno zdarzenie raz, jeden odbiorca), a po zwolnieniu zamka hook czuwa jak dotąd."""
         import contextlib
         import io
@@ -544,8 +544,8 @@ class WakeupTests(unittest.TestCase):
             watek.start()
             self.assertTrue(w_czuwaniu.wait(10))
             self.assertTrue(H.relay_is_watching(A.session_dir("w9")))
-            self.assertEqual(H.handle_watch({"session_id": "w9"}, klient=klient), 0)  # hook Stop: czuwa przekaźnik
-            self.assertEqual(H.handle_watch({"session_id": "w9"}, klient=klient, relay=True), 0)  # drugi przekaźnik
+            self.assertEqual(H.handle_watch({"session_id": "w9"}, klient=klient), 0)  # hook Stop: czuwa relay
+            self.assertEqual(H.handle_watch({"session_id": "w9"}, klient=klient, relay=True), 0)  # drugi relay
             self.assertEqual(wywolania, ["w9"])
             puszczone.set()
             watek.join(10)
