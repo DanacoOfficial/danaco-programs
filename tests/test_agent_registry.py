@@ -42,16 +42,16 @@ def make_agent(account: str, session: str, number: int, **fields) -> dict:
 class Base(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = (A.baza, A.konto_systemowe, A.blokady_dla_podagenta, A.czekaj_na_konto, A.uruchom_runner,
-                      A.katalog_stanu_zlecajacej, A.katalog_sesji_glownej, A.dziennik_hooka, RG.registry_dir)
+        self.saved = (A.baza, A.konto_systemowe, A.subagent_locks, A.wait_for_model_account, A.uruchom_runner,
+                      A.ordering_state_dir, A.main_session_dir, A.hook_log, RG.registry_dir)
         A.baza = lambda konto=None: os.path.join(self.tmp.name, "agents")
         A.konto_systemowe = lambda: "danaco-official"
-        A.blokady_dla_podagenta = lambda sesja: ("sleep", "test")
-        A.czekaj_na_konto = lambda sesja, nr, limit: A.wczytaj(sesja, nr)
+        A.subagent_locks = lambda sesja: ("sleep", "test")
+        A.wait_for_model_account = lambda sesja, nr, limit: A.wczytaj(sesja, nr)
         A.uruchom_runner = lambda katalog: os.getpid()
-        A.katalog_stanu_zlecajacej = lambda: ""
-        A.katalog_sesji_glownej = lambda sesja: ""
-        A.dziennik_hooka = lambda sesja, zdarzenie, opis: None
+        A.ordering_state_dir = lambda: ""
+        A.main_session_dir = lambda sesja: ""
+        A.hook_log = lambda sesja, zdarzenie, opis: None
         RG.registry_dir = lambda: os.path.join(self.tmp.name, "registry")
         self.cwd = os.path.join(self.tmp.name, "project")
         os.makedirs(self.cwd)
@@ -63,8 +63,8 @@ class Base(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.environment.stop()
-        (A.baza, A.konto_systemowe, A.blokady_dla_podagenta, A.czekaj_na_konto, A.uruchom_runner, A.katalog_stanu_zlecajacej,
-         A.katalog_sesji_glownej, A.dziennik_hooka, RG.registry_dir) = self.saved
+        (A.baza, A.konto_systemowe, A.subagent_locks, A.wait_for_model_account, A.uruchom_runner, A.ordering_state_dir,
+         A.main_session_dir, A.hook_log, RG.registry_dir) = self.saved
         self.tmp.cleanup()
 
     def register(self, data: dict) -> None:
@@ -125,8 +125,8 @@ class TotalLimitTests(Base):
             A.wiadomosc("s1", data["nr"], "wznów")
 
     def test_per_session_limit_stays_separate(self) -> None:
-        config = {**A.konfiguracja(), "limit_jednoczesnych": 1}
-        with mock.patch.object(A, "konfiguracja", lambda: config):
+        config = {**A.load_config(), "limit_jednoczesnych": 1}
+        with mock.patch.object(A, "load_config", lambda: config):
             self.start("s1")
             with self.assertRaisesRegex(A.BladAgenta, "Limit 1 jednocześnie"):
                 self.start("s1")
@@ -230,7 +230,7 @@ class ResultTests(Base):
         os.makedirs(os.path.join(directory, "skrzynka"))
         A.zapisz_json(os.path.join(directory, "agent.json"),
                       make_agent("danaco-official", "s1", 1, stan="gotowy", koniec=A.teraz(), wynik=body))
-        with mock.patch.object(A, "kontekst_widoku", lambda sesja: NO_VIEW):
+        with mock.patch.object(A, "view_context", lambda sesja: NO_VIEW):
             short = A.opis_agenta(A.wczytaj("s1", 1))
             full = A.opis_agenta(A.wczytaj("s1", 1), pelny=True)
         path = os.path.join(directory, "wynik.txt")

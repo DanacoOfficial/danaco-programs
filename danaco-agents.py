@@ -34,7 +34,7 @@ INSTRUCTIONS = (
 )
 
 
-def sesja() -> str:
+def session_id() -> str:
     return os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}"
 
 
@@ -47,23 +47,23 @@ NUMBER = {"type": "integer", "description": "Numer agenta w tej sesji (z odpowie
 
 def tool_run(arg: dict) -> str:
     # Typ pusty: z roli (roles.json), bez roli typ domyślny konta (background_agents.uruchom).
-    dane = A.uruchom(sesja(), str(arg.get("type") or ""), str(arg.get("task") or ""), str(arg.get("description") or ""),
+    dane = A.uruchom(session_id(), str(arg.get("type") or ""), str(arg.get("task") or ""), str(arg.get("description") or ""),
                      str(arg.get("model") or ""), str(arg.get("directory") or ""), role=str(arg.get("role") or ""),
                      effort=str(arg.get("effort") or ""), max_turns=arg.get("max_turns") or 0, budget_usd=arg.get("budget_usd") or 0,
                      write_scope=arg.get("write_scope"), worktree=arg.get("worktree") if isinstance(arg.get("worktree"), bool) else None)
-    if dane["stan"] not in A.STANY_PRACY:
+    if dane["stan"] not in A.WORKING_STATES:
         return A.opis_agenta(dane, False, z_zadaniem=True)
     return A.opis_agenta(dane, False, z_zadaniem=True) + "\nPraca idzie w tle; wynik: agent_result, dalsze zlecenie: agent_message."
 
 
 def tool_result(arg: dict) -> str:
-    return A.opis_agenta(A.wynik(sesja(), int(arg["number"]), min(float(arg.get("wait_s") or 0), 1800)), True,
+    return A.opis_agenta(A.wynik(session_id(), int(arg["number"]), min(float(arg.get("wait_s") or 0), 1800)), True,
                          arg.get("full") is True)
 
 
 def tool_message(arg: dict) -> str:
     text = str(arg.get("text") or "")
-    dane = A.wiadomosc(sesja(), int(arg["number"]), text, "agent główny")
+    dane = A.wiadomosc(session_id(), int(arg["number"]), text, "agent główny")
     resumed = dane.pop("_wznowiony", False)
     return (A.opis_agenta(dane, False, wiadomosc=text) + "\n"
             + ("Wznowiono zakończonego agenta (--resume) z tą wiadomością." if resumed
@@ -71,7 +71,7 @@ def tool_message(arg: dict) -> str:
 
 
 def tool_stop(arg: dict) -> str:
-    return A.opis_agenta(A.zatrzymaj(sesja(), int(arg["number"])), False)
+    return A.opis_agenta(A.zatrzymaj(session_id(), int(arg["number"])), False)
 
 
 RUN_TEXT = (
@@ -95,7 +95,7 @@ STOP_TEXT = "Zatrzymuje agenta (kończy jego proces; sesję można wznowić narz
 
 
 def run_schema() -> dict:
-    return schema({"type": {"type": "string", "enum": sorted(A.konfiguracja()["miejsca"]),
+    return schema({"type": {"type": "string", "enum": sorted(A.load_config()["miejsca"]),
                             "description": "Typ agenta (domyślnie z roli, bez roli typ domyślny konta)"},
                    "task": {"type": "string", "description": "Pełne zadanie: zakres, zakazy, oczekiwany wynik, ścieżki"},
                    "description": {"type": "string", "description": "Krótki opis celu do listy (domyślnie początek zadania)"},
@@ -104,11 +104,11 @@ def run_schema() -> dict:
                    "role": {"type": "string", "enum": ["researcher", "executor", "controller", "debugger"],
                             "description": "Rola w zespole: wartości domyślne typu, modelu, effortu, tur, budżetu i zakresu z roles.json"},
                    "effort": {"type": "string", "enum": list(A.EFFORTY), "description": "Wysiłek modelu (domyślnie z roli albo profilu)"},
-                   "max_turns": {"type": "integer", "minimum": 0, "maximum": A.MAKS_TUR,
+                   "max_turns": {"type": "integer", "minimum": 0, "maximum": A.MAX_TURNS,
                                  "description": "Limit tur jednego uruchomienia (0 = z roli albo bez limitu)"},
-                   "budget_usd": {"type": "number", "minimum": 0, "maximum": A.MAKS_BUDZETU_USD,
+                   "budget_usd": {"type": "number", "minimum": 0, "maximum": A.MAX_BUDGET_USD,
                                   "description": "Budżet USD łącznie ze wznowieniami; po przekroczeniu agent zatrzymany (0 = z roli)"},
-                   "write_scope": {"type": "array", "items": {"type": "string"}, "maxItems": A.MAKS_KATALOGOW_ZAKRESU,
+                   "write_scope": {"type": "array", "items": {"type": "string"}, "maxItems": A.MAX_SCOPE_DIRS,
                                    "description": "Katalogi, w których agent może zapisywać (poza nimi hook odmawia); rozłączne z innymi agentami"},
                    "worktree": {"type": "boolean",
                                 "description": "Własny git worktree w $TMPDIR na osobnej gałęzi (executor domyślnie tak); scala koordynator"}},
@@ -149,7 +149,7 @@ def error_result(id_, text: str):
 def call_tool(id_, name: str, arg: dict):
     # Plik konta sesji (DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_FILTER_ENABLED): narzędzia dozwolone agentowi głównemu.
     # Lista `tools/list` zostaje pełna; odmowa zapada przy wywołaniu.
-    allowed = A.narzedzia_agenta_glownego()
+    allowed = A.main_agent_tools()
     if allowed is not None and name not in allowed:
         error_result(id_, f"Błąd: narzędzie {name} jest wyłączone dla agenta głównego w pliku konta Danaco Official "
                           f"(DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED: {', '.join(allowed)}). Nie szukaj obejścia.")
