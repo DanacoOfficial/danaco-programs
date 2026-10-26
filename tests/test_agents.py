@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
-REASON_RETIRED = "profile pomocnicze danaco-official usunięte 17.10.2026 (decyzja Danaco Official: jedna konfiguracja na użytkownika); funkcja do przebudowy"
+REASON_RETIRED = "profile pomocnicze dawnego konta usunięte 17.10.2026 (decyzja Danaco Official: jedna konfiguracja na użytkownika); funkcja do przebudowy"
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,7 +74,7 @@ class AgentStateTests(unittest.TestCase):
         self.stare_widoku = (RG.registry_dir, A.accounts_state_file, A.account_config_files)
         self.stare_srodowisko = {k: os.environ.pop(k) for k in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID") if k in os.environ}
         A.base_dir = lambda konto=None: self.tmp.name
-        A.system_account = lambda: "admin"
+        A.system_account = lambda: "danaco-official"
         RG.registry_dir = lambda: self.rejestr
         A.accounts_state_file = lambda: os.path.join(self.pomiar.name, "state.json")
         A.account_config_files = lambda: [os.path.join(self.pomiar.name, "config.json")]
@@ -107,7 +107,7 @@ class AgentStateTests(unittest.TestCase):
         os.makedirs(os.path.join(katalog, "skrzynka"), exist_ok=True)
         dane = {"nr": nr, "id": f"id-{nr}", "sesja": sesja, "typ": "rozpoznanie", "miejsce": "danaco-official/subagent-research-agent",
                 "model": "claude-sonnet-5-5", "opis": "opis zadania", "zadanie": "zadanie", "stan": "pracuje", "start": A.teraz(),
-                "koniec": None, "konto_systemowe": "admin", "uid": os.getuid(), "konto_modelu": "account-2", "konto_modelu_sesji": "account-3",
+                "koniec": None, "konto_systemowe": "danaco-official", "uid": os.getuid(), "konto_modelu": "account-2", "konto_modelu_sesji": "account-3",
                 "ostatni_krok": "narzędzie Read: plik", "wynik": "", "blad": "", "tur": 0, "pid_runnera": os.getpid(), "pid_procesu": None}
         dane.update(pola)
         A.write_json(os.path.join(katalog, "agent.json"), dane)
@@ -205,7 +205,7 @@ class AgentStateTests(unittest.TestCase):
         self.assertTrue(wiersze[0].startswith("podagent: #1 (w tej sesji pracuje: 1, na serwerze łącznie: "), wiersze[0])
         self.assertTrue(wiersze[0].endswith(" | typ: rozpoznanie | stan: pracuje"))
         self.assertTrue(wiersze[1].startswith("konto: account-2 ("), wiersze[1])
-        self.assertTrue(wiersze[1].endswith(" | model: claude-sonnet-5-5 | konto systemowe: admin"), wiersze[1])
+        self.assertTrue(wiersze[1].endswith(" | model: claude-sonnet-5-5 | konto systemowe: danaco-official"), wiersze[1])
         self.assertRegex(wiersze[2], r"^proces: w tle \d+, Code CLI - \| czas: \d+:\d\d \| tur: 0$")
         self.assertEqual(wiersze[3], "ostatni krok: narzędzie Read: plik")
 
@@ -638,7 +638,7 @@ class StartBurstTests(unittest.TestCase):
         self.stare = (A.base_dir, A.system_account, A.subagent_locks, A.wait_for_model_account, A.launch_runner, A.time, S.time,
                       os.environ.get("DANACO_WORK_STATE"))
         A.base_dir = lambda konto=None: os.path.join(self.tmp.name, "agenci")
-        A.system_account = lambda: "admin"
+        A.system_account = lambda: "danaco-official"
         A.subagent_locks = lambda sesja: ("sleep", "test")
         A.wait_for_model_account = lambda sesja, nr, limit: A.load(sesja, nr)
         A.launch_runner = lambda katalog: os.getpid()

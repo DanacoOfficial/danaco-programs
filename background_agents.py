@@ -7,7 +7,7 @@ Moduł jest wspólny dla trzech użytkowników:
 - hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`
   i powiadomienie agenta głównego o zakończonej pracy podagenta (`powiadomienia`).
 
-Konto systemowe procesu podagenta to konto sesji, która go zleciła (proces potomny serwera MCP); do F3.1b jest to `admin`
+Konto systemowe procesu podagenta to konto sesji, która go zleciła (proces potomny serwera MCP)
 albo `danaco-agent` (dawniej `agent`; profile podagentów zachowują przyrostek `agent` z `przyrostki_miejsc`). Profil podagenta wybiera typ i konto z `hooks/work-mode/agents.json`.
 
 Stan leży w `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/<sesja>/<nr>/` (0700, jedyny pisarz `agent.json` to proces w tle):

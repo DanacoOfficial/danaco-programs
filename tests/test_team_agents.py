@@ -15,7 +15,7 @@ import sys
 import tempfile
 import time
 import unittest
-REASON_RETIRED = "profile pomocnicze danaco-official usunięte 17.10.2026 (decyzja Danaco Official: jedna konfiguracja na użytkownika); funkcja do przebudowy"
+REASON_RETIRED = "profile pomocnicze dawnego konta usunięte 17.10.2026 (decyzja Danaco Official: jedna konfiguracja na użytkownika); funkcja do przebudowy"
 raise unittest.SkipTest(REASON_RETIRED)
 from pathlib import Path
 
@@ -82,10 +82,10 @@ class BaseCase(unittest.TestCase):
             os.environ[zmienna] = wartosc
             self.addCleanup(lambda z=zmienna, s=stara: os.environ.pop(z, None) if s is None else os.environ.__setitem__(z, s))
         os.makedirs(os.path.join(self.tmp, "stan"))
-        self.sesja_kat = os.path.join(self.tmp, "sesje", "admin", f"2026-10-14-{SESSION[:8]}")
+        self.sesja_kat = os.path.join(self.tmp, "sesje", "danaco-official", f"2026-10-14-{SESSION[:8]}")
         os.makedirs(os.path.join(self.sesja_kat, "work"))
         A.base_dir = lambda konto=None: os.path.join(self.tmp, "agenci")
-        A.system_account = lambda: "admin"
+        A.system_account = lambda: "danaco-official"
         A.temp_dir = lambda: os.path.join(self.tmp, "tmpdir")
         os.makedirs(os.path.join(self.tmp, "tmpdir"))
         self.dziennik_zapisow = os.path.join(self.tmp, "zapisy.jsonl")
