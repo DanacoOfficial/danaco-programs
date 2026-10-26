@@ -515,6 +515,54 @@ class WakeupTests(unittest.TestCase):
         finally:
             A.watch = stare
 
+    def test_app_session_relay_watches_instead_of_stop_hook(self) -> None:
+        """`czuwaj --relay` trzyma zamek przekaźnika i budzi kodem 2; w tym czasie hook Stop tej sesji kończy się kodem 0
+        bez czuwania (jedno zdarzenie raz, jeden odbiorca), a po zwolnieniu zamka hook czuwa jak dotąd."""
+        import contextlib
+        import io
+        import threading
+        self.agent("w9", 1, stan="gotowy", wynik="Gotowe.")
+        klient = self.interactive_client_pid()
+        wywolania, puszczone, w_czuwaniu = [], threading.Event(), threading.Event()
+        stare = A.watch
+
+        def watch(sesja, zyje=None, **_):
+            wywolania.append(sesja)
+            w_czuwaniu.set()
+            puszczone.wait(10)
+            return "[danaco-agent] #1 Cel zakończył — odbierz agent_result 1"
+
+        A.watch = watch
+        wynik, bledy = {}, io.StringIO()
+
+        def relay_watch() -> None:
+            with contextlib.redirect_stderr(bledy):
+                wynik["kod"] = H.handle_watch({"session_id": "w9"}, klient=klient, relay=True)
+
+        watek = threading.Thread(target=relay_watch)
+        try:
+            watek.start()
+            self.assertTrue(w_czuwaniu.wait(10))
+            self.assertTrue(H.relay_is_watching(A.session_dir("w9")))
+            self.assertEqual(H.handle_watch({"session_id": "w9"}, klient=klient), 0)  # hook Stop: czuwa przekaźnik
+            self.assertEqual(H.handle_watch({"session_id": "w9"}, klient=klient, relay=True), 0)  # drugi przekaźnik
+            self.assertEqual(wywolania, ["w9"])
+            puszczone.set()
+            watek.join(10)
+            self.assertEqual(wynik["kod"], H.WAKEUP_CODE)
+            self.assertIn("[danaco-agent] #1", bledy.getvalue())
+            self.assertFalse(H.relay_is_watching(A.session_dir("w9")))  # zamek zwolniony
+            A.watch = lambda sesja, zyje=None, **_: "[danaco-agent] #2 hook Stop"
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(H.handle_watch({"session_id": "w9"}, klient=klient), H.WAKEUP_CODE)
+        finally:
+            puszczone.set()
+            A.watch = stare
+
+    def test_relay_without_agent_directory_does_not_watch(self) -> None:
+        self.assertEqual(H.handle_watch({"session_id": "bez-agentow-p"}, klient=self.interactive_client_pid(), relay=True), 0)
+        self.assertFalse(H.relay_is_watching(A.session_dir("bez-agentow-p")))
+
     def test_client_alive_after_start_time(self) -> None:
         self.assertTrue(H._client_alive(os.getpid())())
         self.assertFalse(H._client_alive(2 ** 22 + 7)())
