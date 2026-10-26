@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serwer MCP (stdio) `danaco-agents`: agenci w tle jako osobne procesy Danaco Code CLI.
+"""Serwer MCP (stdio) `danaco-agents-mcp`: agenci w tle jako osobne procesy Danaco Code CLI.
 
 Narzędzia: `agent_run`, `agent_result`, `agent_message`, `agent_stop`. Cała logika jest w `background_agents.py`
 (ten sam moduł obsługuje proces w tle i polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz` w hooku). Sesję zlecającą
@@ -171,7 +171,7 @@ def handle(message: dict):
     if method == "initialize":
         version = (message.get("params") or {}).get("protocolVersion") or "2025-06-18"
         respond(id_, {"protocolVersion": version, "capabilities": {"tools": {"listChanged": False}},
-                      "serverInfo": {"name": "danaco-agents", "version": VERSION}, "instructions": INSTRUCTIONS})
+                      "serverInfo": {"name": "danaco-agents-mcp", "version": VERSION}, "instructions": INSTRUCTIONS})
     elif method == "ping":
         respond(id_, {})
     elif method == "tools/list":

@@ -788,7 +788,7 @@ def handle(message: dict):
         respond(id_, {
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "danaco-programs", "version": VERSION},
+            "serverInfo": {"name": "danaco-programs-mcp", "version": VERSION},
             "instructions": instructions(),
         })
     elif method == "ping":

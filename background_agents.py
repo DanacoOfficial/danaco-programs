@@ -1,7 +1,7 @@
 """Agenci w tle Danaco Official (F2.1): podagenci jako osobne procesy Code CLI zamiast wbudowanego narzędzia `Agent`.
 
 Moduł jest wspólny dla trzech użytkowników:
-- serwera MCP `danaco-agents` (`danaco-agents.py`): narzędzia `agent_run`, `agent_result`, `agent_message`, `agent_stop`;
+- serwera MCP `danaco-agents-mcp` (`danaco-agents-mcp.py`): narzędzia `agent_run`, `agent_result`, `agent_message`, `agent_stop`;
 - procesu w tle `python3 background_agents.py runner <katalog agenta>`: uruchamia Danaco Code CLI profilu podagenta przez bramę API
   (brama wybiera konto modelu z puli), przekazuje wiadomości i zapisuje przebieg;
 - hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`
@@ -56,7 +56,7 @@ import agent_display as D  # noqa: E402  (układ komunikatów: cel, zadanie, wia
 import agent_registry as RG  # noqa: E402  (rejestr agentów wszystkich sesji: pułap łączny, dane podglądu dla aplikacji)
 import gateway_runner as KM  # noqa: E402  (proces w tle przez launcher Danaco Code CLI)
 
-#: Narzędzia serwera `danaco-agents` (wartości zmiennej DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED).
+#: Narzędzia serwera `danaco-agents-mcp` (wartości zmiennej DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED).
 SERVER_TOOLS = ("agent_run", "agent_result", "agent_message", "agent_stop")
 FINAL_STATES = ("gotowy", "zakonczony", "blad", "zatrzymany")
 WORKING_STATES = ("uruchamianie", "pracuje")
@@ -360,7 +360,7 @@ def account_preview() -> tuple[int | None, int]:
 
 
 def main_agent_tools() -> tuple[str, ...] | None:
-    """Narzędzia serwera `danaco-agents` dozwolone agentowi głównemu (None = wszystkie)."""
+    """Narzędzia serwera `danaco-agents-mcp` dozwolone agentowi głównemu (None = wszystkie)."""
     if not ZK.wlaczona(ZK.MAIN_AGENT_TOOLS):
         return None
     return ZK.values(ZK.MAIN_AGENT_TOOLS_LIST, SERVER_TOOLS) or None
@@ -981,15 +981,15 @@ DIRECTORY_DESCRIPTION = """# agenci-w-tle — stan podagentów uruchamianych nar
 
 ## Cel
 Stan agentów w tle konta (F2.1): katalog sesji zlecającej, w nim numer podagenta z plikami stanu, przebiegu i skrzynki wiadomości oraz dziennik uruchomień.
-Tworzy go serwer MCP `danaco-agents` (`danaco-config/danaco-mcp-programs-config/background_agents.py`); tokenów kont modelu tu nie ma.
+Tworzy go serwer MCP `danaco-agents-mcp` (`danaco-config/danaco-mcp-programs-config/background_agents.py`); tokenów kont modelu tu nie ma.
 
 ## Kto korzysta
-Serwer MCP `danaco-agents`, proces w tle podagenta (`background_agents.py runner`), hook trybów pracy (`/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`).
+Serwer MCP `danaco-agents-mcp`, proces w tle podagenta (`background_agents.py runner`), hook trybów pracy (`/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | ten opis | serwer MCP `danaco-agents` | tak |
+| `README.md` | ten opis | serwer MCP `danaco-agents-mcp` | tak |
 | `dziennik.jsonl` | dziennik uruchomień: czas, sesja, numer, typ, konto systemowe, konto modelu, konto modelu sesji, wznowienie, pid (bez tokenów) | proces w tle | tak |
 | `profil-cli/` | wspólny katalog konfiguracji Code CLI podagentów (transkrypty sesji do `--resume`) | proces w tle | tak |
 | `<sesja>/<nr>/` | `agent.json` (stan), `przebieg.jsonl` (strumień), `skrzynka/` (wiadomości), `prosby/` (prośby podagenta do agenta głównego), `runner.log`, `stderr.log`, znaczniki `zatrzymaj` i `powiadomiono` | serwer MCP, proces w tle, podagent (`prosby/`) | nie |

@@ -347,7 +347,7 @@ class OrchestratorAndMainAgentTests(BaseCase):
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "agent_run", "arguments": {"task": "x"}}})) + "\n"
         env = {**without_account_variables(), "DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_FILTER_ENABLED": "1",
                "DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED": "agent_result,agent_message"}
-        wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents.py")], input=wejscie, capture_output=True, text=True,
+        wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input=wejscie, capture_output=True, text=True,
                                env=env, check=True, timeout=60)
         odpowiedzi = {json.loads(w)["id"]: json.loads(w) for w in wynik.stdout.splitlines()}
         self.assertEqual(len(odpowiedzi[2]["result"]["tools"]), 4)  # lista pełna (składanie profili)

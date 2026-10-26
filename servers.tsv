@@ -1,5 +1,5 @@
 # Serwery MCP (stdio) rejestrowane przez deploy/danaco-mcp-deploy w zakresie user kont: nazwa serwera (prefiks narzędzi
 # mcp__<nazwa>__) i program w tym katalogu uruchamiany przez /usr/bin/python3. Kolumny rozdziela tabulator.
 # nazwa	plik w repozytorium
-danaco-programs	danaco-programs.py
-danaco-agents	danaco-agents.py
+danaco-programs-mcp	danaco-programs-mcp.py
+danaco-agents-mcp	danaco-agents-mcp.py

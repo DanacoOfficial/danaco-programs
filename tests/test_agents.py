@@ -1,4 +1,4 @@
-"""Testy agentów w tle (F2.1): serwer MCP `danaco-agents`, stan i widoki w `background_agents.py`, polecenia i zakazy w hooku trybów pracy.
+"""Testy agentów w tle (F2.1): serwer MCP `danaco-agents-mcp`, stan i widoki w `background_agents.py`, polecenia i zakazy w hooku trybów pracy.
 
 Uruchomienie: python3 tests/test_agents.py. Stan agentów leży w katalogu tymczasowym (podmiana `baza`), proces w tle i Code CLI nie są
 uruchamiane (prawdziwą drogę sprawdza dowód na żywym systemie: osobny proces, konto modelu, wynik, wznowienie).
@@ -36,7 +36,7 @@ class McpServerTests(unittest.TestCase):
         wejscie = "\n".join(json.dumps(m) for m in (
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})) + "\n"
-        wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents.py")], input=wejscie, capture_output=True, text=True,
+        wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input=wejscie, capture_output=True, text=True,
                                env={"PATH": os.environ["PATH"]}, check=True)
         odpowiedzi = {json.loads(w)["id"]: json.loads(w) for w in wynik.stdout.splitlines()}
         nazwy = {t["name"] for t in odpowiedzi[2]["result"]["tools"]}
@@ -46,12 +46,12 @@ class McpServerTests(unittest.TestCase):
             wlasciwosci = narzedzie["inputSchema"]["properties"]
             self.assertEqual(set(wlasciwosci) & polskie, set(), narzedzie["name"])
             self.assertEqual(set(wlasciwosci.get("role", {}).get("enum", [])) & polskie, set())
-        self.assertEqual(odpowiedzi[1]["result"]["serverInfo"]["name"], "danaco-agents")
+        self.assertEqual(odpowiedzi[1]["result"]["serverInfo"]["name"], "danaco-agents-mcp")
 
     @unittest.skip(REASON_RETIRED)
     def test_server_registry_and_subagent_profiles(self) -> None:
         rejestr = (MCP / "servers.tsv").read_text(encoding="utf-8")
-        self.assertIn("danaco-agents\tdanaco-agents.py", rejestr)
+        self.assertIn("danaco-agents-mcp\tdanaco-agents.py", rejestr)
         konfig = A.load_config()
         for typ, wzorzec in konfig["miejsca"].items():
             for konto in konfig["konta"]:
@@ -61,7 +61,7 @@ class McpServerTests(unittest.TestCase):
                 narzedzia = json.loads((katalog / "tools.json").read_text(encoding="utf-8"))
                 self.assertNotIn("Agent", narzedzia["builtin"], profile_dir)
                 # Podagent ma serwer programów, ale nie ma żadnego narzędzia agentów (agent nie uruchamia agentów).
-                self.assertEqual([n for n in narzedzia["mcp"] if n.startswith("mcp__danaco-agents__")], [], profile_dir)
+                self.assertEqual([n for n in narzedzia["mcp"] if n.startswith("mcp__danaco-agents-mcp__")], [], profile_dir)
                 self.assertEqual(json.loads((katalog / "account.json").read_text(encoding="utf-8"))["account"], konto)
 
 
@@ -593,13 +593,13 @@ class CommandsAndProhibitionsTests(unittest.TestCase):
         self.assertEqual(P.COMMANDS["blokada-agent-web-off"][0], "agent-blok")  # tryby agentów bez zmian
 
     def test_prohibition_of_further_agents(self) -> None:
-        for narzedzie in ("Agent", "mcp__danaco-agents__agent_run", "mcp__danaco-agents__agent_message"):
+        for narzedzie in ("Agent", "mcp__danaco-agents-mcp__agent_run", "mcp__danaco-agents-mcp__agent_message"):
             self.assertTrue(R.deny_nested_agents(narzedzie, {}, None), narzedzie)
             self.assertTrue(R.deny_subagent_tool(narzedzie), narzedzie)
         for polecenie in ("claude -p 'zrób'", "/danaco-server/danaco-services/danaco-code-cli/bin/danaco-official-engine-production --resume x",
                           "danaco-code-cli-launcher --profile danaco-official/subagent-general-agent -- -p x"):
             self.assertTrue(R.deny_nested_agents("Bash", {"command": polecenie}, polecenie), polecenie)
-        self.assertIsNone(R.deny_subagent_tool("mcp__danaco-agents__agent_result"))
+        self.assertIsNone(R.deny_subagent_tool("mcp__danaco-agents-mcp__agent_result"))
 
     def test_subagent_recognized_by_variable(self) -> None:
         stara = os.environ.pop("DANACO_SUBAGENT", None)

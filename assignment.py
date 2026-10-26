@@ -1,4 +1,4 @@
-"""Przydział programów profilu: które programy katalogu widzi i może uruchomić serwer MCP danaco-programs.
+"""Przydział programów profilu: które programy katalogu widzi i może uruchomić serwer MCP danaco-programs-mcp.
 
 Plik przydziału (JSON) składa `danaco-code-cli` z sekcji `programs` pliku `tools.json` profilu i podaje serwerowi
 w zmiennej DANACO_ASSIGNMENT (ścieżka do pliku):

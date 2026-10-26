@@ -1,4 +1,4 @@
-"""Testy serwera MCP danaco-programs (JSON-RPC po stdio) na tymczasowym katalogu programów.
+"""Testy serwera MCP danaco-programs-mcp (JSON-RPC po stdio) na tymczasowym katalogu programów.
 
 Uruchomienie: python3 tests/test_server.py. Serwer startuje w trybie local z katalogiem wymiany w katalogu
 tymczasowym, więc testy nie dotykają /danaco-nexus.
@@ -15,7 +15,7 @@ import time
 import unittest
 from pathlib import Path
 
-SERVER = Path(__file__).resolve().parents[1] / "danaco-programs.py"
+SERVER = Path(__file__).resolve().parents[1] / "danaco-programs-mcp.py"
 TOOLS = {"search", "describe", "run", "categories", "list", "vms", "vm"}
 POLISH_NAMES = {"szukaj", "opis", "uruchom", "dzialy", "lista", "maszyny", "maszyna", "zapytanie", "dzial", "nazwa", "pelny",
                 "polecenie", "pliki", "wyniki_do", "zostaw", "limit_s", "strefa", "zone"}

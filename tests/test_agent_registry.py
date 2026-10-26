@@ -1,5 +1,5 @@
 """Testy rejestru agentów w tle (`agent_registry.py`) i jego użycia w `background_agents.py`: pułap łączny wszystkich sesji,
-guard głębokości, dane podglądu dla aplikacji desktop, skracanie wyniku oraz środowisko serwera `danaco-agents`.
+guard głębokości, dane podglądu dla aplikacji desktop, skracanie wyniku oraz środowisko serwera `danaco-agents-mcp`.
 
 Uruchomienie: python3 tests/test_agent_registry.py. Rejestr i stan agentów leżą w katalogu tymczasowym; proces w tle nie jest uruchamiany.
 """
@@ -247,7 +247,7 @@ class ServerEnvironmentTests(unittest.TestCase):
         env = {**os.environ, **SECRETS, "DCC_TEST": "1"}
         for name in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID"):
             env.pop(name, None)
-        process = subprocess.Popen([sys.executable, str(MCP / "danaco-agents.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        process = subprocess.Popen([sys.executable, str(MCP / "danaco-agents-mcp.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    text=True, env=env)
         process.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n")
         process.stdin.flush()

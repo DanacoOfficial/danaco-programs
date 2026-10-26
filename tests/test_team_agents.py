@@ -151,7 +151,7 @@ class ParametersTests(BaseCase):
 
     def test_schema_of_agent_run_tool(self) -> None:
         wejscie = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n"
-        wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents.py")], input=wejscie, capture_output=True, text=True,
+        wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input=wejscie, capture_output=True, text=True,
                                env={"PATH": os.environ["PATH"]}, check=True)
         narzedzie = next(t for t in json.loads(wynik.stdout)["result"]["tools"] if t["name"] == "agent_run")
         wlasciwosci = narzedzie["inputSchema"]["properties"]

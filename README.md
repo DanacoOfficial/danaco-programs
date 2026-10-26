@@ -1,9 +1,9 @@
 # danaco-mcp-programs-config — serwery MCP programów i agentów w tle
 
 ## Cel
-Serwery MCP (stdio) `danaco-programs` i `danaco-agents`. Programy serwera są udostępniane modelom wyłącznie jako narzędzia serwera MCP `danaco-programs` (nie przez konfigurację zarządzaną). Nazwy narzędzi i parametrów są wyłącznie angielskie; dawne polskie nazwy i aliasy nie istnieją.
+Serwery MCP (stdio) `danaco-programs-mcp` i `danaco-agents-mcp`. Programy serwera są udostępniane modelom wyłącznie jako narzędzia serwera MCP `danaco-programs-mcp` (nie przez konfigurację zarządzaną). Nazwy narzędzi i parametrów są wyłącznie angielskie; dawne polskie nazwy i aliasy nie istnieją.
 
-### Serwer `danaco-programs`
+### Serwer `danaco-programs-mcp`
 | Narzędzie | Parametry |
 |---|---|
 | `categories` | brak |
@@ -49,7 +49,7 @@ Zasady:
 - `run` odmawia polecenia, w którym któreś słowo (po odcięciu ścieżki) jest nazwą programu katalogu spoza przydziału; wrappery z `aliases` podlegają przydziałowi pozycji głównej; to kontrola komunikatu, a granicę stanowi ścieżka poleceń profilu;
 - `vms` i `vm` nie podlegają przydziałowi programów; `vm` przyjmuje też wspólną nazwę pul z pola `groups` (`design-studio`).
 
-### Serwer `danaco-agents`
+### Serwer `danaco-agents-mcp`
 | Narzędzie | Parametry |
 |---|---|
 | `agent_run` | `type`, `task`, `description`, `model`, `directory`, `role`, `effort`, `max_turns`, `budget_usd`, `write_scope`, `worktree` |
@@ -67,7 +67,7 @@ Rejestr agentów `/<serwer>/danaco-cache/system/background-agents/` (katalog 177
 
 Dane podglądu dla aplikacji desktop: `preview.json` (0640, grupa `danaco-official`) zapisuje wyłącznie usługa `danaco-agents-preview` (`python3 agent_registry.py publish`, odświeżanie co 2 s; jednorazowo `publish --once`, bez zapisu: `agent_registry.py preview`). Usługa działa pod kontem usługowym z grupą `danaco-agents-users-access`, scala wpisy rejestru z widokiem sesji bramy API (`/run/danaco-api-gateway/sessions.json`) i dopisuje konto z puli oraz liczniki żądań i tokenów; serwery MCP działają pod kontem sesji, nie mają tej grupy i nie czytają danych bramy. Struktura: `schema_version`, `generated_at`, `total_limit`, `totals{running,agents,cost_usd}`, `sessions[]{session,account,role,profile,gateway,agents[]{number,agent_id,type,team_role,model,goal,state,started_at,ended_at,last_step,model_account,usage{cost_usd,turns,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens},gateway{pool_account,model,requests,errors,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,first_seen,last_seen,last_status}}}`; sekcja `gateway` ma wartość `null` bez odczytu widoku bramy. Stany: `starting`, `working`, `ready`, `finished`, `error`, `stopped`.
 
-Podłączenie serwerów: serwery z `servers.tsv` trafiają do sesji wyłącznie z pliku uruchomienia profilu (`launch.json`, sekcja `mcp_servers`, render profilu w `danaco-code-cli-config`; launcher podaje je przez `--mcp-config`). `deploy/danaco-mcp-deploy --check` porównuje pliki uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `servers.tsv` i zgłasza dawne rejestracje zakresu user w `.claude.json` katalogu konfiguracji konta; bez `--check` usuwa te rejestracje. Nazwa serwera daje prefiks narzędzi `mcp__danaco-programs__…` i `mcp__danaco-agents__…`. Kolejne serwery dopisuje się wierszem `nazwa<TAB>plik` w `servers.tsv`.
+Podłączenie serwerów: serwery z `servers.tsv` trafiają do sesji wyłącznie z pliku uruchomienia profilu (`launch.json`, sekcja `mcp_servers`, render profilu w `danaco-code-cli-config`; launcher podaje je przez `--mcp-config`). `deploy/danaco-mcp-deploy --check` porównuje pliki uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `servers.tsv` i zgłasza dawne rejestracje zakresu user w `.claude.json` katalogu konfiguracji konta; bez `--check` usuwa te rejestracje. Nazwa serwera daje prefiks narzędzi `mcp__danaco-programs-mcp__…` i `mcp__danaco-agents-mcp__…`. Kolejne serwery dopisuje się wierszem `nazwa<TAB>plik` w `servers.tsv`.
 
 ## Kto korzysta
 Sesje Danaco Code CLI kont `danaco-official` i `danaco-agent` na obu serwerach; profile Danaco Code CLI (`danaco-code-cli-config`, sekcje `mcp_servers` i `programs`); hook `danaco-programs-hook` (zalicza `describe` i `vm`); hook trybów pracy (`danaco-server-config/hooks/work-mode`, importuje `background_agents.py`); aplikacja desktop (odczyt `preview.json`); `deploy/danaco-mcp-deploy`; kontrola dryfu `danaco-config-drift-check`.
@@ -76,10 +76,10 @@ Sesje Danaco Code CLI kont `danaco-official` i `danaco-agent` na obu serwerach; 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | danaco-official | tak |
-| `danaco-programs.py` | serwer MCP programów i maszyn | danaco-official | tak |
+| `danaco-programs-mcp.py` | serwer MCP programów i maszyn | danaco-official | tak |
 | `assignment.py` | wczytanie i ocena przydziału programów, normalizacja nazw kategorii | danaco-official | tak |
 | `mcp_environment.py` | lista dozwolona zmiennych środowiska serwerów MCP i poleceń `run` | danaco-official | tak |
-| `danaco-agents.py` | serwer MCP agentów w tle | danaco-official | tak |
+| `danaco-agents-mcp.py` | serwer MCP agentów w tle | danaco-official | tak |
 | `background_agents.py` | logika agentów w tle: stan, proces w tle (`runner`), wiadomości, wznowienie, widoki poleceń `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz` i powiadomień | danaco-official | tak |
 | `agent_registry.py` | rejestr agentów wszystkich sesji: pułap łączny, guard głębokości, dane podglądu (`publish` dla usługi `danaco-agents-preview`) | danaco-official | tak |
 | `agent_display.py` | układ komunikatów o agentach (cel, zadanie, wiadomość, konto z limitem, liczniki); nie czyta tokenów kont | danaco-official | tak |
