@@ -57,7 +57,7 @@ try: print(" ".join(sorted(json.load(open(sys.argv[1])).get("mcpServers",{}))))
 except FileNotFoundError: print("")' "$(user_file "$1" "$2")" 2>/dev/null || echo ""
 }
 
-DIFFERENCES=()  # wpisy ACCOUNT:CONFIG:SERVER_INDEX (brak albo inny wpis w launch.json; naprawa: danaco-code-cli render)
+DIFFERENCES=()  # wpisy ACCOUNT:CONFIG:SERVER_INDEX (brak albo inny wpis w launch.json; naprawa: danaco-code-cli-admin render)
 LEGACY=()       # wpisy ACCOUNT:CONFIG (dawne rejestracje zakresu user w .claude.json)
 for a in "${MCP_ACCOUNTS[@]}"; do
 	for i in "${!MCP_NAMES[@]}"; do
@@ -68,7 +68,7 @@ done
 echo "Serwer: $SERVER; repozytorium: $REPO"
 for d in "${DIFFERENCES[@]}"; do
 	IFS=: read -r account config i <<<"$d"
-	echo "  różnica (launch.json): ${MCP_NAMES[$i]} w $(launch_file "$account" "$config") ($(mcp_current "$account" "$config" "${MCP_NAMES[$i]}")) <- ${MCP_PATTERNS[$i]}; naprawa: danaco-code-cli render"
+	echo "  różnica (launch.json): ${MCP_NAMES[$i]} w $(launch_file "$account" "$config") ($(mcp_current "$account" "$config" "${MCP_NAMES[$i]}")) <- ${MCP_PATTERNS[$i]}; naprawa: danaco-code-cli-admin render"
 done
 for a in "${LEGACY[@]}"; do
 	echo "  dawna rejestracja zakresu user: $(user_entries "${a%%:*}" "${a#*:}") w $(user_file "${a%%:*}" "${a#*:}")"
@@ -86,5 +86,5 @@ p=sys.argv[1]; d=json.load(open(p)); d["mcpServers"]={}
 json.dump(d,open(p,"w"),ensure_ascii=False,indent=2)' "$file"
 	echo "Dawne rejestracje zakresu user usunięte: $file"
 done
-[ ${#DIFFERENCES[@]} = 0 ] || { echo "BŁĄD: launch.json różni się od servers.tsv; uruchom danaco-code-cli render." >&2; exit 1; }
+[ ${#DIFFERENCES[@]} = 0 ] || { echo "BŁĄD: launch.json różni się od servers.tsv; uruchom danaco-code-cli-admin render." >&2; exit 1; }
 echo "Serwery MCP zgodne z servers.tsv w plikach uruchomienia; rejestracje zakresu user puste."
