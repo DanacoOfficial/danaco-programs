@@ -93,7 +93,9 @@ class ServerTests(unittest.TestCase):
 
     def test_tools_list_has_only_english_names(self):
         tools = self.session([])[1]["result"]["tools"]
-        self.assertEqual({t["name"] for t in tools}, TOOLS)
+        # Narzędzia stałe + jedno narzędzie-grupa na kategorię katalogu (programs_<kategoria>); testowy katalog ma 4 kategorie.
+        group_tools = {"programs_data", "programs_video", "programs_code", "programs_danaco"}
+        self.assertEqual({t["name"] for t in tools}, TOOLS | group_tools)
         names = {t["name"] for t in tools} | {p for t in tools for p in t["inputSchema"]["properties"]}
         self.assertEqual(names & POLISH_NAMES, set())
         by_name = {t["name"]: t for t in tools}

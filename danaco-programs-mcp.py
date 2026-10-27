@@ -743,6 +743,35 @@ TOOLS = {
 }
 
 
+CATEGORY_TOOL_PREFIX = "programs_"
+CATEGORY_TOOL_TEXT = ("Programy grupy „{name}” ({count}). {description} Zwraca wykaz programów tej grupy z krótkim opisem; "
+                      "pełny opis i skill programu daje `describe`, uruchomienie `run`.")
+
+
+def category_tool_name(category: str) -> str:
+    return CATEGORY_TOOL_PREFIX + category_key(category).replace(" ", "-")
+
+
+def category_tool_defs() -> dict:
+    """Jedno narzędzie MCP na kategorię katalogu (grupa programowa): `programs_<kategoria>` -> (nazwa kategorii, opis)."""
+    INDEX.refresh()
+    defs = {}
+    for name, cat in sorted(INDEX.categories.items()):
+        defs[category_tool_name(name)] = (
+            name, clip(CATEGORY_TOOL_TEXT.format(name=name, count=cat.get("count", 0), description=cat.get("description", "")), 900))
+    return defs
+
+
+def resolve_handler(name: str):
+    """Funkcja obsługi narzędzia: stałe narzędzie z TOOLS albo narzędzie-grupa (wykaz kategorii przez `tool_list`)."""
+    if name in TOOLS:
+        return TOOLS[name][0]
+    category = (category_tool_defs().get(name) or (None,))[0]
+    if category is not None:
+        return lambda arg, _category=category: tool_list({"category": _category})
+    return None
+
+
 def instructions() -> str:
     """Etap 1: zasady, kategorie objęte przydziałem (najwyżej GROUP_LIMIT znaków opisu każdej) i maszyny wirtualne."""
     INDEX.refresh()
@@ -771,9 +800,9 @@ def respond(id_, result=None, error=None):
         sys.stdout.flush()
 
 
-def call_tool(id_, name: str, arg: dict):
+def call_tool(id_, handler, arg: dict):
     try:
-        text = TOOLS[name][0](arg)
+        text = handler(arg)
         respond(id_, {"content": [{"type": "text", "text": text}], "isError": False})
     except Exception as error:  # błąd narzędzia wraca do modelu, serwer działa dalej
         respond(id_, {"content": [{"type": "text", "text": f"Błąd: {error}"}], "isError": True})
@@ -794,15 +823,18 @@ def handle(message: dict):
     elif method == "ping":
         respond(id_, {})
     elif method == "tools/list":
-        respond(id_, {"tools": [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()]})
+        tools = [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()]
+        tools += [{"name": n, "description": d, "inputSchema": schema({})} for n, (_, d) in category_tool_defs().items()]
+        respond(id_, {"tools": tools})
     elif method == "tools/call":
         params = message.get("params") or {}
         name = params.get("name")
-        if name not in TOOLS:
+        handler = resolve_handler(name)
+        if handler is None:
             respond(id_, error={"code": -32602, "message": f"Nieznane narzędzie: {name}"})
             return
         # Osobny wątek: jedna sesja z kilkoma agentami nie czeka na cudzy długi `run`.
-        thread = threading.Thread(target=call_tool, args=(id_, name, params.get("arguments") or {}), daemon=True)
+        thread = threading.Thread(target=call_tool, args=(id_, handler, params.get("arguments") or {}), daemon=True)
         TOOL_THREADS[:] = [t for t in TOOL_THREADS if t.is_alive()]
         TOOL_THREADS.append(thread)
         thread.start()
