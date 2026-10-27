@@ -9,7 +9,7 @@
 # O przechwyceniu decyduje polozenie usuwanego pliku, nie katalog roboczy
 # ani konto, z ktorego wydano polecenie.
 #
-# Gdy nad katalogiem projektow stoi warstwa kosza (danaco-kosz-fuse), nakladka
+# Gdy nad katalogiem projektow stoi warstwa kosza (danaco-trash-fuse), wrapper
 # schodzi z drogi i przekazuje sterowanie do /bin/rm.
 #
 # Plik z innego dysku niz /danaco-nexus/danaco-trash trafia do kosza na swoim dysku

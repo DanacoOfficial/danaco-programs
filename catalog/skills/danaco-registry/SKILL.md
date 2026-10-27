@@ -28,8 +28,8 @@ edytorem, `sed` albo własnym skryptem gubi równoległe zapisy innych agentów 
 | `ustaw <polecenie> <pole> <wartość> [--json]` | jedno pole; `--json` dla list i liczb |
 | `usun-pole <polecenie> <pole>` | usunięcie pola |
 | `zastap <plik.json>` | cały wpis z pliku; `polecenie`, `id`, `dzial` bez zmian; `skill_opcjonalny` przeniesiony, gdy plik go nie ma |
-| `dodaj <plik.json>` | nowy wpis; `id` = numer zarezerwowany `indexes.py zarezerwuj` |
-| `usun <polecenie>` | usunięcie wpisu; indeks dostaje stan „wycofany” |
+| `dodaj <plik.json>` | nowy wpis; `id` = numer zarezerwowany `indexes.py reserve program <nazwa>` |
+| `usun <polecenie>` | usunięcie wpisu; indeks dostaje stan `retired` |
 | `przenies <polecenie> <dział>` | przeniesienie do `registry/<dział>.json` |
 | `alias <nazwa> <alias_of> <rodzaj> [<ścieżka>]` | wpis w `aliases.json` (`alias`, `wersja`, `polecenie-pakietu`) |
 | `usun-alias <nazwa>` | usunięcie aliasu |
@@ -61,7 +61,7 @@ Wpis zawsze buduj z bieżącego (`pokaz` tuż przed zapisem): pola, których nie
 ## 4. Nowy program
 
 1. Program w `/danaco-nexus/danaco-programs/<dziedzina>/<program>` i polecenie w `bin/`.
-2. `python3 /danaco-nexus/danaco-programs/catalog/indexes.py zarezerwuj …` — numer `danaco-id-NNNN`.
+2. `python3 /danaco-nexus/danaco-programs/catalog/indexes.py reserve program <nazwa> --category <kategoria>` — numer `danaco-id-NNNN`.
 3. Paczka `catalog/skills/<nazwa>/` (`danaco-skill-test` = ZGODNY).
 4. `danaco-registry dodaj wpis.json` od razu w standardzie 2, potem `build_index.py --sprawdz`.
 

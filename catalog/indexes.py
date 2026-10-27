@@ -2,14 +2,18 @@
 """Indeksy zasobów katalogu programów: danaco-id-NNNN dla każdego programu i maszyny wirtualnej.
 
 Plik catalog/indexes.json jest jedynym źródłem numerów. Numer nadaje się raz i nigdy nie używa
-ponownie, także po usunięciu zasobu (wpis dostaje wtedy "stan": "wycofany"). Programy rejestru
-mają ten sam numer w polu "id" swojego wpisu w catalog/registry/<dzial>.json.
+ponownie, także po usunięciu zasobu (wpis dostaje wtedy "state": "retired"). Programy rejestru
+mają ten sam numer w polu "id" swojego wpisu w catalog/registry/<category>.json.
+
+Plik indexes.json: "_description", "next" (następny wolny numer), "indexes" (danaco-id-NNNN → wpis
+z polami "type": program | vm, "name", "category", "state": active | pending-registration | retired,
+opcjonalnie "skill_source").
 
 Uruchomienie (pod blokadą rejestru):
-  flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/catalog/indexes.py nadaj
-  python3 /danaco-nexus/danaco-programs/catalog/indexes.py zarezerwuj <typ> <nazwa> [--category D] [--zrodlo SKILL]
-  python3 /danaco-nexus/danaco-programs/catalog/indexes.py sprawdz
-  python3 /danaco-nexus/danaco-programs/catalog/indexes.py pokaz <nazwa|danaco-id-NNNN>
+  flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/catalog/indexes.py assign
+  python3 /danaco-nexus/danaco-programs/catalog/indexes.py reserve <program|vm> <nazwa> [--category D] [--skill-source SKILL]
+  python3 /danaco-nexus/danaco-programs/catalog/indexes.py check
+  python3 /danaco-nexus/danaco-programs/catalog/indexes.py show <nazwa|danaco-id-NNNN>
 
 Kody wyjścia: 0 - zgodne, 1 - niezgodności (wypisane), 2 - błędne wywołanie.
 """
@@ -20,182 +24,183 @@ import re
 import sys
 import tempfile
 
-KATALOG = os.path.dirname(os.path.abspath(__file__))
-REJESTR = os.path.join(KATALOG, "registry")
-INDEKSY = os.path.join(KATALOG, "indexes.json")
-WZOR_ID = re.compile(r"^danaco-id-\d{4}$")
-TYPY = ("program", "maszyna")
-STANY = ("aktywny", "do-rejestracji", "wycofany")
-OPIS = ("Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa "
-        "ponownie. Zmiany wyłącznie przez catalog/indexes.py.")
+CATALOG_DIR = os.path.dirname(os.path.abspath(__file__))
+REGISTRY_DIR = os.path.join(CATALOG_DIR, "registry")
+INDEXES_FILE = os.path.join(CATALOG_DIR, "indexes.json")
+ID_PATTERN = re.compile(r"^danaco-id-\d{4}$")
+TYPES = ("program", "vm")
+STATES = ("active", "pending-registration", "retired")
+DESCRIPTION = ("Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa "
+               "ponownie. Zmiany wyłącznie przez catalog/indexes.py.")
 
 
-def numer(identyfikator):
-    return int(identyfikator.rsplit("-", 1)[1])
+def number_of(identifier):
+    return int(identifier.rsplit("-", 1)[1])
 
 
-def identyfikator(n):
-    return f"danaco-id-{n:04d}"
+def identifier_of(number):
+    return f"danaco-id-{number:04d}"
 
 
-def zapisz_json(sciezka, dane):
-    katalog = os.path.dirname(sciezka)
-    fd, tymczasowy = tempfile.mkstemp(dir=katalog, prefix=".indeksy-", suffix=".json")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(dane, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-    os.chmod(tymczasowy, 0o664)
-    os.replace(tymczasowy, sciezka)
+def write_json(path, data):
+    fd, temporary = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".indexes-", suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        json.dump(data, stream, indent=2, ensure_ascii=False)
+        stream.write("\n")
+    os.chmod(temporary, 0o664)
+    os.replace(temporary, path)
 
 
-def wczytaj_indeksy():
-    if not os.path.exists(INDEKSY):
-        return {"_opis": OPIS, "nastepny": 1, "indeksy": {}}
-    with open(INDEKSY, encoding="utf-8") as f:
-        return json.load(f)
+def load_indexes():
+    if not os.path.exists(INDEXES_FILE):
+        return {"_description": DESCRIPTION, "next": 1, "indexes": {}}
+    with open(INDEXES_FILE, encoding="utf-8") as stream:
+        return json.load(stream)
 
 
-def wczytaj_rejestr():
-    pliki = {}
-    for nazwa in sorted(os.listdir(REJESTR)):
-        if nazwa.endswith(".json"):
-            with open(os.path.join(REJESTR, nazwa), encoding="utf-8") as f:
-                pliki[nazwa] = json.load(f)
-    return pliki
+def load_registry():
+    files = {}
+    for name in sorted(os.listdir(REGISTRY_DIR)):
+        if name.endswith(".json"):
+            with open(os.path.join(REGISTRY_DIR, name), encoding="utf-8") as stream:
+                files[name] = json.load(stream)
+    return files
 
 
-def po_nazwie(indeksy, typ, nazwa):
-    for ident, wpis in indeksy["indeksy"].items():
-        if wpis.get("typ") == typ and wpis.get("nazwa") == nazwa and wpis.get("stan") != "wycofany":
-            return ident
+def find_by_name(data, kind, name):
+    for identifier, entry in data["indexes"].items():
+        if entry.get("type") == kind and entry.get("name") == name and entry.get("state") != "retired":
+            return identifier
     return None
 
 
-def nowy(indeksy, wpis):
-    ident = identyfikator(indeksy["nastepny"])
-    if ident in indeksy["indeksy"]:
-        raise SystemExit(f"indexes.json: {ident} już istnieje, a 'nastepny' wskazuje na niego")
-    indeksy["indeksy"][ident] = wpis
-    indeksy["nastepny"] += 1
-    return ident
+def add_entry(data, entry):
+    identifier = identifier_of(data["next"])
+    if identifier in data["indexes"]:
+        raise SystemExit(f"indexes.json: {identifier} już istnieje, a 'next' wskazuje na niego")
+    data["indexes"][identifier] = entry
+    data["next"] += 1
+    return identifier
 
 
-def nadaj(_args):
-    """Nadaje numery wpisom rejestru bez pola id (kolejność: dział, potem polecenie bajtowo)."""
-    indeksy = wczytaj_indeksy()
-    rejestr = wczytaj_rejestr()
-    wpisy = sorted(((plik, w) for plik, d in rejestr.items() for w in d["tools"]),
-                   key=lambda pw: (pw[1]["category"], pw[1]["command"].encode()))
-    nadane = 0
-    for _plik, w in wpisy:
+def assign(_args):
+    """Nadaje numery wpisom rejestru bez pola id (kolejność: kategoria, potem polecenie bajtowo)."""
+    data = load_indexes()
+    registry = load_registry()
+    entries = sorted(((name, w) for name, d in registry.items() for w in d["tools"]),
+                     key=lambda pair: (pair[1]["category"], pair[1]["command"].encode()))
+    assigned = 0
+    for _name, w in entries:
         if w.get("id"):
             continue
-        ident = po_nazwie(indeksy, "program", w["command"])
-        if ident:
-            indeksy["indeksy"][ident].update({"category": w["category"], "stan": "aktywny"})
+        identifier = find_by_name(data, "program", w["command"])
+        if identifier:
+            data["indexes"][identifier].update({"category": w["category"], "state": "active"})
         else:
-            ident = nowy(indeksy, {"typ": "program", "nazwa": w["command"], "category": w["category"], "stan": "aktywny"})
-        w["id"] = ident
-        nadane += 1
-    for plik, dane in rejestr.items():
-        for w in dane["tools"]:
-            ident = w.get("id")
-            if ident:
+            identifier = add_entry(data, {"type": "program", "name": w["command"], "category": w["category"],
+                                          "state": "active"})
+        w["id"] = identifier
+        assigned += 1
+    for name, content in registry.items():
+        for w in content["tools"]:
+            identifier = w.get("id")
+            if identifier:
                 # pole id stoi zaraz po poleceniu - czytelny wpis
-                uporzadkowany = {"command": w["command"], "id": ident}
-                uporzadkowany.update({k: v for k, v in w.items() if k not in ("command", "id")})
+                ordered = {"command": w["command"], "id": identifier}
+                ordered.update({k: v for k, v in w.items() if k not in ("command", "id")})
                 w.clear()
-                w.update(uporzadkowany)
-        zapisz_json(os.path.join(REJESTR, plik), dane)
-    zapisz_json(INDEKSY, indeksy)
-    print(f"nadano: {nadane}, następny wolny: {identyfikator(indeksy['nastepny'])}")
-    return sprawdz(None)
+                w.update(ordered)
+        write_json(os.path.join(REGISTRY_DIR, name), content)
+    write_json(INDEXES_FILE, data)
+    print(f"nadano: {assigned}, następny wolny: {identifier_of(data['next'])}")
+    return check(None)
 
 
-def zarezerwuj(args):
-    indeksy = wczytaj_indeksy()
-    if args.typ not in TYPY:
-        print(f"typ musi być jednym z: {', '.join(TYPY)}", file=sys.stderr)
+def reserve(args):
+    data = load_indexes()
+    if args.type not in TYPES:
+        print(f"typ musi być jednym z: {', '.join(TYPES)}", file=sys.stderr)
         return 2
-    ident = po_nazwie(indeksy, args.typ, args.nazwa)
-    if not ident:
-        wpis = {"typ": args.typ, "nazwa": args.nazwa, "category": args.category,
-                "stan": "do-rejestracji" if args.typ == "program" else "aktywny"}
-        if args.zrodlo:
-            wpis["zrodlo_skilla"] = args.zrodlo
-        ident = nowy(indeksy, wpis)
-        zapisz_json(INDEKSY, indeksy)
-    print(ident)
+    identifier = find_by_name(data, args.type, args.name)
+    if not identifier:
+        entry = {"type": args.type, "name": args.name, "category": args.category,
+                 "state": "pending-registration" if args.type == "program" else "active"}
+        if args.skill_source:
+            entry["skill_source"] = args.skill_source
+        identifier = add_entry(data, entry)
+        write_json(INDEXES_FILE, data)
+    print(identifier)
     return 0
 
 
-def sprawdz(_args):
-    indeksy = wczytaj_indeksy()
-    rejestr = wczytaj_rejestr()
-    bledy = []
-    max_numer = 0
-    for ident, wpis in indeksy["indeksy"].items():
-        if not WZOR_ID.match(ident):
-            bledy.append(f"indexes.json: zły format numeru {ident}")
+def check(_args):
+    data = load_indexes()
+    registry = load_registry()
+    errors = []
+    highest = 0
+    for identifier, entry in data["indexes"].items():
+        if not ID_PATTERN.match(identifier):
+            errors.append(f"indexes.json: zły format numeru {identifier}")
             continue
-        max_numer = max(max_numer, numer(ident))
-        if wpis.get("typ") not in TYPY:
-            bledy.append(f"indexes.json: {ident}: typ {wpis.get('typ')!r}")
-        if wpis.get("stan") not in STANY:
-            bledy.append(f"indexes.json: {ident}: stan {wpis.get('stan')!r}")
-    if indeksy["nastepny"] <= max_numer:
-        bledy.append(f"indexes.json: nastepny={indeksy['nastepny']} nie jest większy od najwyższego numeru {max_numer}")
-    widziane = {}
-    for plik, dane in rejestr.items():
-        for w in dane["tools"]:
-            ident = w.get("id")
-            if not ident:
-                bledy.append(f"registry/{plik}: {w['command']}: brak pola id")
+        highest = max(highest, number_of(identifier))
+        if entry.get("type") not in TYPES:
+            errors.append(f"indexes.json: {identifier}: type {entry.get('type')!r}")
+        if entry.get("state") not in STATES:
+            errors.append(f"indexes.json: {identifier}: state {entry.get('state')!r}")
+    if data["next"] <= highest:
+        errors.append(f"indexes.json: next={data['next']} nie jest większy od najwyższego numeru {highest}")
+    seen = {}
+    for name, content in registry.items():
+        for w in content["tools"]:
+            identifier = w.get("id")
+            if not identifier:
+                errors.append(f"registry/{name}: {w['command']}: brak pola id")
                 continue
-            if ident in widziane:
-                bledy.append(f"rejestr: {ident} powtórzony ({widziane[ident]} i {w['command']})")
-            widziane[ident] = w["command"]
-            wpis = indeksy["indeksy"].get(ident)
-            if not wpis:
-                bledy.append(f"registry/{plik}: {w['command']}: {ident} nie istnieje w indexes.json")
-            elif wpis.get("nazwa") != w["command"] or wpis.get("typ") != "program":
-                bledy.append(f"registry/{plik}: {w['command']}: {ident} w indexes.json to {wpis.get('typ')} {wpis.get('nazwa')!r}")
-            elif wpis.get("stan") != "aktywny":
-                bledy.append(f"registry/{plik}: {w['command']}: {ident} ma w indexes.json stan {wpis.get('stan')!r}")
-    for ident, wpis in indeksy["indeksy"].items():
-        if wpis.get("typ") == "program" and wpis.get("stan") == "aktywny" and ident not in widziane:
-            bledy.append(f"indexes.json: {ident} ({wpis.get('nazwa')}) aktywny, ale brak go w rejestrze")
-    for b in bledy:
-        print(b)
-    programy = sum(1 for w in indeksy["indeksy"].values() if w.get("typ") == "program" and w.get("stan") == "aktywny")
-    print(f"programy w rejestrze: {len(widziane)}, aktywne indeksy programów: {programy}, niezgodności: {len(bledy)}")
-    return 1 if bledy else 0
+            if identifier in seen:
+                errors.append(f"rejestr: {identifier} powtórzony ({seen[identifier]} i {w['command']})")
+            seen[identifier] = w["command"]
+            entry = data["indexes"].get(identifier)
+            if not entry:
+                errors.append(f"registry/{name}: {w['command']}: {identifier} nie istnieje w indexes.json")
+            elif entry.get("name") != w["command"] or entry.get("type") != "program":
+                errors.append(f"registry/{name}: {w['command']}: {identifier} w indexes.json to "
+                              f"{entry.get('type')} {entry.get('name')!r}")
+            elif entry.get("state") != "active":
+                errors.append(f"registry/{name}: {w['command']}: {identifier} ma w indexes.json state {entry.get('state')!r}")
+    for identifier, entry in data["indexes"].items():
+        if entry.get("type") == "program" and entry.get("state") == "active" and identifier not in seen:
+            errors.append(f"indexes.json: {identifier} ({entry.get('name')}) aktywny, ale brak go w rejestrze")
+    for error in errors:
+        print(error)
+    programs = sum(1 for w in data["indexes"].values() if w.get("type") == "program" and w.get("state") == "active")
+    print(f"programy w rejestrze: {len(seen)}, aktywne indeksy programów: {programs}, niezgodności: {len(errors)}")
+    return 1 if errors else 0
 
 
-def pokaz(args):
-    indeksy = wczytaj_indeksy()
-    for ident, wpis in indeksy["indeksy"].items():
-        if args.klucz in (ident, wpis.get("nazwa")):
-            print(json.dumps({ident: wpis}, ensure_ascii=False))
+def show(args):
+    data = load_indexes()
+    for identifier, entry in data["indexes"].items():
+        if args.key in (identifier, entry.get("name")):
+            print(json.dumps({identifier: entry}, ensure_ascii=False))
             return 0
     return 1
 
 
 def main():
-    p = argparse.ArgumentParser(description="Indeksy danaco-id zasobów katalogu programów.")
-    sub = p.add_subparsers(dest="command", required=True)
-    sub.add_parser("nadaj", help="nadaj numery wpisom rejestru bez pola id").set_defaults(f=nadaj)
-    z = sub.add_parser("zarezerwuj", help="zarezerwuj numer dla zasobu spoza rejestru")
-    z.add_argument("typ")
-    z.add_argument("nazwa")
-    z.add_argument("--category")
-    z.add_argument("--zrodlo", help="istniejący skill, z którego powstanie skill zasobu")
-    z.set_defaults(f=zarezerwuj)
-    sub.add_parser("sprawdz", help="zgodność indexes.json z rejestrem").set_defaults(f=sprawdz)
-    s = sub.add_parser("pokaz", help="wpis po nazwie albo numerze")
-    s.add_argument("klucz")
-    s.set_defaults(f=pokaz)
-    args = p.parse_args()
+    parser = argparse.ArgumentParser(description="Indeksy danaco-id zasobów katalogu programów.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("assign", help="nadaj numery wpisom rejestru bez pola id").set_defaults(f=assign)
+    reserve_parser = commands.add_parser("reserve", help="zarezerwuj numer dla zasobu spoza rejestru")
+    reserve_parser.add_argument("type", help="program albo vm")
+    reserve_parser.add_argument("name")
+    reserve_parser.add_argument("--category")
+    reserve_parser.add_argument("--skill-source", help="istniejący skill, z którego powstanie skill zasobu")
+    reserve_parser.set_defaults(f=reserve)
+    commands.add_parser("check", help="zgodność indexes.json z rejestrem").set_defaults(f=check)
+    show_parser = commands.add_parser("show", help="wpis po nazwie albo numerze")
+    show_parser.add_argument("key")
+    show_parser.set_defaults(f=show)
+    args = parser.parse_args()
     sys.exit(args.f(args))
 
 

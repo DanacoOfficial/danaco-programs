@@ -15,7 +15,7 @@ Użycie:
   danaco-rejestr zastap <plik.json>                         cały wpis z pliku (polecenie, id i dzial bez zmian;
                                                             skill_opcjonalny przeniesiony, gdy plik go nie podaje)
   danaco-rejestr dodaj <plik.json>                          nowy wpis (pole id = zarezerwowany danaco-id z indexes.json)
-  danaco-rejestr usun <polecenie>                           usunięcie wpisu; indeks dostaje stan "wycofany"
+  danaco-rejestr usun <polecenie>                           usunięcie wpisu; indeks dostaje stan "retired"
   danaco-rejestr przenies <polecenie> <dział>               przeniesienie wpisu do registry/<dział>.json (+ indexes.json)
   danaco-rejestr alias <nazwa> <alias_of> <rodzaj> [<ścieżka>]  nakładka jako alias w aliases.json
                                                             (rodzaj: alias | wersja | polecenie-pakietu)
@@ -153,9 +153,9 @@ def dodaj(plik):
     polecenie, ident, dzial = wpis.get("command"), wpis.get("id"), wpis.get("category")
     if znajdz(polecenie)[0]:
         return odrzuc(f"program {polecenie!r} już jest w rejestrze")
-    ind = indexes.wczytaj_indeksy()
-    zasob = ind["indeksy"].get(ident)
-    if not zasob or zasob.get("typ") != "program" or zasob.get("stan") != "do-rejestracji":
+    ind = indexes.load_indexes()
+    zasob = ind["indexes"].get(ident)
+    if not zasob or zasob.get("type") != "program" or zasob.get("state") != "pending-registration":
         return odrzuc(f"{ident} nie jest zarezerwowanym indeksem zasobu do rejestracji")
     sciezka = os.path.join(REJESTR, f"{dzial}.json")
     if not os.path.isfile(sciezka):
@@ -167,8 +167,8 @@ def dodaj(plik):
     dane["tools"].append(wpis)
     dane["tools"].sort(key=lambda x: x["command"].encode())
     zapisz_atomowo(sciezka, dane)
-    zasob.update({"nazwa": polecenie, "category": dzial, "stan": "aktywny"})
-    zapisz_atomowo(indexes.INDEKSY, ind)
+    zasob.update({"name": polecenie, "category": dzial, "state": "active"})
+    zapisz_atomowo(indexes.INDEXES_FILE, ind)
     print(f"{polecenie}: dodany do registry/{dzial}.json jako {ident}")
     return 0
 
@@ -183,10 +183,10 @@ def usun(polecenie):
     ident = dane["tools"][i].get("id")
     del dane["tools"][i]
     zapisz_atomowo(sciezka, dane)
-    ind = indexes.wczytaj_indeksy()
-    if ident in ind["indeksy"]:
-        ind["indeksy"][ident]["stan"] = "wycofany"
-        zapisz_atomowo(indexes.INDEKSY, ind)
+    ind = indexes.load_indexes()
+    if ident in ind["indexes"]:
+        ind["indexes"][ident]["state"] = "retired"
+        zapisz_atomowo(indexes.INDEXES_FILE, ind)
     print(f"{polecenie}: usunięty z {os.path.basename(sciezka)}, {ident} wycofany")
     return 0
 
@@ -210,10 +210,10 @@ def przenies(polecenie, dzial):
     zapisz_atomowo(cel, docelowy)
     del dane["tools"][i]
     zapisz_atomowo(sciezka, dane)
-    ind = indexes.wczytaj_indeksy()
-    if wpis.get("id") in ind["indeksy"]:
-        ind["indeksy"][wpis["id"]]["category"] = dzial
-        zapisz_atomowo(indexes.INDEKSY, ind)
+    ind = indexes.load_indexes()
+    if wpis.get("id") in ind["indexes"]:
+        ind["indexes"][wpis["id"]]["category"] = dzial
+        zapisz_atomowo(indexes.INDEXES_FILE, ind)
     print(f"{polecenie}: przeniesiony z {os.path.basename(sciezka)} do {dzial}.json")
     return 0
 
