@@ -151,8 +151,7 @@ class ServerTests(unittest.TestCase):
         self.assertNotIn("Test działania", short)
 
     def test_result_limit_with_remainder_in_file(self):
-        # Limit 4000 tokenów MCP daje 10000 znaków wyniku (2,5 znaku na token); test sprawdza mechanizm, nie bieżący limit sesji.
-        r = self.session([("describe", {"name": "duzy"}), ("categories", {})], extra_env={"MAX_MCP_OUTPUT_TOKENS": "4000"})
+        r = self.session([("describe", {"name": "duzy"}), ("categories", {})])
         text = self.text(r[2])
         self.assertLessEqual(len(text), 10000 + 400)
         match = re.search(r"całość: (\S+) \(odczytaj plik narzędziem Read\)", text)
@@ -178,13 +177,12 @@ class ServerTests(unittest.TestCase):
     def test_run_output_limited_with_full_output_in_results_dir(self):
         results = Path(self.tmp.name) / "wyniki-duze"
         r = self.session([("run", {"command": 'seq 1 5000; seq 1 3000 >&2; echo koniec', "results_dir": str(results)}),
-                          ("run", {"command": "echo krotko", "results_dir": str(Path(self.tmp.name) / "wyniki-male")})],
-                         extra_env={"MAX_MCP_OUTPUT_TOKENS": "4000"})
+                          ("run", {"command": "echo krotko", "results_dir": str(Path(self.tmp.name) / "wyniki-male")})])
         text = self.text(r[2])
         stdout_part = text.split("--- stdout ---\n")[1].split("\n\n--- stderr ---")[0]
         stderr_part = text.split("--- stderr ---\n")[1].split("\n\nWyniki:")[0]
         for part in (stdout_part, stderr_part):
-            self.assertLessEqual(len(part), 5300)
+            self.assertLessEqual(len(part), 4300)
         self.assertIn(f"pełne wyjście: {results}/output-stdout.txt", text)
         self.assertIn(f"pełne wyjście: {results}/output-stderr.txt", text)
         self.assertTrue(stdout_part.rstrip().endswith("koniec"))

@@ -1415,8 +1415,8 @@ def event_time(z: dict) -> float | None:
 NOTIFICATION_MAX = 160
 RESULT_MAX_LINES = 40
 RESULT_MAX_CHARS = 4000
-#: Najwyżej tyle znaków wyniku w odpowiedzi agent_result z full=true: 2,5 znaku na token MAX_MCP_OUTPUT_TOKENS; całość zawsze w pliku.
-FULL_RESULT_LIMIT = int(os.environ.get("MAX_MCP_OUTPUT_TOKENS") or 25000) * 5 // 2
+#: Najwyżej tyle znaków wyniku w odpowiedzi agent_result z full=true (granica wyniku narzędzia MCP); całość zawsze w pliku.
+FULL_RESULT_LIMIT = 10000
 
 
 def pierwsze_zdanie(tekst, limit: int) -> str:

@@ -55,9 +55,8 @@ EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cache/sys
 GROUP_LIMIT = 500  # etap 1: znaków opisu kategorii w instrukcji serwera
 LIST_LIMIT = 250  # etap 2: znaków opisu programu w `list` i `search`
 DESCRIBE_LIMIT = 1500  # etap 3: znaków opisu programu w `describe`
-#: Znaków wyniku narzędzia: 2,5 znaku na token limitu MAX_MCP_OUTPUT_TOKENS sesji (bez zmiennej 25000 tokenów); reszta w pliku.
-RESULT_LIMIT = int(os.environ.get("MAX_MCP_OUTPUT_TOKENS") or 25000) * 5 // 2
-MAX_OUTPUT = RESULT_LIMIT // 2  # znaków stdout i stderr w odpowiedzi `run` (reszta w plikach output-*.txt katalogu wyników)
+RESULT_LIMIT = 10000  # znaków wyniku narzędzia (MAX_MCP_OUTPUT_TOKENS=4000); reszta w pliku
+MAX_OUTPUT = 4000  # znaków stdout i stderr w odpowiedzi `run` (reszta w plikach output-*.txt katalogu wyników)
 SKILL_MARGIN = 700  # znaków zapasu na nagłówek skilla, wskazanie pliku i wykaz materiałów dodatkowych
 MAX_RESULT_FILES = 20  # plików wyszczególnionych w odpowiedzi `run`
 OVERFLOW_KEEP_S = 2 * 86400
