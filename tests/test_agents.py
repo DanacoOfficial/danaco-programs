@@ -40,13 +40,55 @@ class McpServerTests(unittest.TestCase):
                                env={"PATH": os.environ["PATH"]}, check=True)
         odpowiedzi = {json.loads(w)["id"]: json.loads(w) for w in wynik.stdout.splitlines()}
         nazwy = {t["name"] for t in odpowiedzi[2]["result"]["tools"]}
-        self.assertEqual(nazwy, {"agent_run", "agent_result", "agent_message", "agent_stop"})
+        self.assertEqual(nazwy, {"danaco_agent_start", "danaco_agent_result", "danaco_agent_send", "danaco_agent_stop", "danaco_agent_list"})
         polskie = {"typ", "zadanie", "opis", "katalog", "nr", "czekaj_s", "pelny", "tekst", "badacz", "wykonawca", "kontroler", "debuger"}
         for narzedzie in odpowiedzi[2]["result"]["tools"]:
             wlasciwosci = narzedzie["inputSchema"]["properties"]
             self.assertEqual(set(wlasciwosci) & polskie, set(), narzedzie["name"])
             self.assertEqual(set(wlasciwosci.get("role", {}).get("enum", [])) & polskie, set())
         self.assertEqual(odpowiedzi[1]["result"]["serverInfo"]["name"], "danaco-agents-mcp")
+
+    def mcp_session(self, calls: list[tuple[str, dict]], env: dict | None = None) -> list[dict]:
+        lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                 {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
+        lines += [{"jsonrpc": "2.0", "id": 10 + i, "method": "tools/call", "params": {"name": n, "arguments": a}}
+                  for i, (n, a) in enumerate(calls)]
+        wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input="\n".join(json.dumps(m) for m in lines) + "\n",
+                               capture_output=True, text=True, env=env or {"PATH": os.environ["PATH"]}, check=True, timeout=60)
+        return sorted((json.loads(w) for w in wynik.stdout.splitlines()), key=lambda r: r["id"])
+
+    def test_tools_follow_code_cli_tool_pattern(self) -> None:
+        """Nazwa z prefiksem do 64 znaków, opis krótki do 160 i długi do 2000 znaków, płaski schemat bez pól dodatkowych,
+        opis każdego pola pełnym zdaniem, tytuł, adnotacje i schemat wyniku `danaco_agent_result`."""
+        tools = self.mcp_session([])[1]["result"]["tools"]
+        for tool in tools:
+            with self.subTest(tool=tool["name"]):
+                self.assertRegex(f"mcp__danaco-agents-mcp__{tool['name']}", r"^[a-zA-Z0-9_-]{1,64}$")
+                self.assertTrue(tool["name"].startswith("danaco_agent_"))
+                self.assertLessEqual(len(tool["description"]), 2000)
+                self.assertLessEqual(len(tool["description"].split("\n", 1)[0]), 160)
+                self.assertIn("# Instrukcje", tool["description"])
+                self.assertIn("NIE", tool["description"])
+                self.assertTrue(tool["title"])
+                self.assertIn("readOnlyHint", tool["annotations"])
+                self.assertIs(tool["inputSchema"]["additionalProperties"], False)
+                for field, definition in tool["inputSchema"]["properties"].items():
+                    self.assertRegex(definition["description"], r"^[A-ZĄĆĘŁŃÓŚŹŻ].*\.$", field)
+        result_tool = next(t for t in tools if t["name"] == "danaco_agent_result")
+        self.assertEqual(set(result_tool["outputSchema"]["required"]), {"number", "state", "message"})
+
+    def test_invalid_arguments_and_retired_names_rejected(self) -> None:
+        odpowiedzi = self.mcp_session([("danaco_agent_result", {"number": 1, "pelny": True}),
+                                       ("danaco_agent_result", {"number": 1, "wait_s": 5000}),
+                                       ("danaco_agent_start", {"task": "krótko"}),
+                                       ("danaco_agent_list", {"state": "inny"}),
+                                       ("agent_run", {"task": "x"})])
+        for odpowiedz in odpowiedzi[2:6]:
+            tekst = odpowiedz["result"]["content"][0]["text"]
+            self.assertTrue(odpowiedz["result"]["isError"], tekst)
+            self.assertTrue(tekst.startswith("Błąd argumentów: ") and tekst.endswith("."), tekst)
+        self.assertIn("Pola pelny nie należą do narzędzia", odpowiedzi[2]["result"]["content"][0]["text"])
+        self.assertEqual(odpowiedzi[6]["error"]["code"], -32602)
 
     @unittest.skip(REASON_RETIRED)
     def test_server_registry_and_subagent_profiles(self) -> None:
@@ -145,7 +187,7 @@ class AgentStateTests(unittest.TestCase):
         dlugi = "Zrobione: zmieniono trzy pliki. " + "Szczegóły drugiego zdania. " * 400 + "\n" + "kolejny wiersz\n" * 100
         self.agent("s3a", 2, stan="gotowy", koniec=A.teraz(), wynik=dlugi)
         tekst = A.notifications("s3a")
-        self.assertEqual(tekst, "Podagent #2 — opis zadania — zakończył: Zrobione: zmieniono trzy pliki.; wynik: agent_result nr 2")
+        self.assertEqual(tekst, "Podagent #2 — opis zadania — zakończył: Zrobione: zmieniono trzy pliki.; wynik: danaco_agent_result nr 2")
         self.assertEqual(len(tekst.splitlines()), 1)
 
     def test_notification_first_sentence_at_most_160_chars(self) -> None:
@@ -157,7 +199,7 @@ class AgentStateTests(unittest.TestCase):
     def test_notification_error_marked_by_state(self) -> None:
         self.agent("s3c", 1, stan="blad", koniec=A.teraz(), blad="proces padł. Szczegóły dalej.")
         self.assertEqual(A.notifications("s3c"),
-                         "Podagent #1 — opis zadania — zakończył (błąd): proces padł.; wynik: agent_result nr 1")
+                         "Podagent #1 — opis zadania — zakończył (błąd): proces padł.; wynik: danaco_agent_result nr 1")
 
     def test_truncated_result_and_file_with_full_result(self) -> None:
         pelny = "\n".join(f"wiersz {i}" for i in range(300))
@@ -422,7 +464,7 @@ class WakeupTests(unittest.TestCase):
         self.assertTrue(watek.is_alive(), "czuwanie nie może budzić, gdy agent pracuje")
         chwila = self.turn_end("w1", 1)
         watek.join(5)
-        self.assertEqual(wynik["tekst"], "[danaco-agent] #1 opis zadania zakończył — odbierz agent_result 1")
+        self.assertEqual(wynik["tekst"], "[danaco-agent] #1 opis zadania zakończył — odbierz danaco_agent_result 1")
         self.assertLess(wynik["czas"] - chwila, 1.0)
         self.assertEqual(A.notifications("w1"), "", "zdarzenie dostarczone przez wybudzenie nie wraca przy kroku")
         self.assertEqual(self.wpisy_dziennika[0][1], "agenci-wybudzenie")
@@ -437,9 +479,9 @@ class WakeupTests(unittest.TestCase):
             time.sleep(0.05)
         watek.join(5)
         self.assertEqual(wynik["tekst"].splitlines(), [
-            "[danaco-agent] #1 zadanie 1 zakończył — odbierz agent_result 1",
-            "[danaco-agent] #2 zadanie 2 zakończył z błędem — odbierz agent_result 2",
-            "[danaco-agent] #3 zadanie 3 zakończył — odbierz agent_result 3"])
+            "[danaco-agent] #1 zadanie 1 zakończył — odbierz danaco_agent_result 1",
+            "[danaco-agent] #2 zadanie 2 zakończył z błędem — odbierz danaco_agent_result 2",
+            "[danaco-agent] #3 zadanie 3 zakończył — odbierz danaco_agent_result 3"])
 
     def test_interval_between_wakeups_and_no_loop(self) -> None:
         self.agent("w3", 1)
@@ -491,11 +533,11 @@ class WakeupTests(unittest.TestCase):
         self.assertIn("przekazane", A.zglos("Potrzebuję decyzji: kasować starą tabelę?"))
         tekst = A.watch("w7", **self.SZYBKO)
         self.assertEqual(tekst, "[danaco-agent] #4 migracja bazy potrzebuje: Potrzebuję decyzji: kasować starą tabelę? "
-                                "— odpowiedz agent_message 4")
+                                "— odpowiedz danaco_agent_send 4")
         self.assertEqual(A.notifications("w7"), "")
         self.assertIn("prośba do agenta głównego", A.agent_description(A.load("w7", 4)))
         A.zglos("druga sprawa")
-        self.assertIn("potrzebuje decyzji: druga sprawa; odpowiedź: agent_message nr 4", A.notifications("w7"))
+        self.assertIn("potrzebuje decyzji: druga sprawa; odpowiedź: danaco_agent_send nr 4", A.notifications("w7"))
 
     def test_watch_hook_code_2_and_subagent_without_watch(self) -> None:
         import contextlib
@@ -530,7 +572,7 @@ class WakeupTests(unittest.TestCase):
             wywolania.append(sesja)
             w_czuwaniu.set()
             puszczone.wait(10)
-            return "[danaco-agent] #1 Cel zakończył — odbierz agent_result 1"
+            return "[danaco-agent] #1 Cel zakończył — odbierz danaco_agent_result 1"
 
         A.watch = watch
         wynik, bledy = {}, io.StringIO()
@@ -593,13 +635,13 @@ class CommandsAndProhibitionsTests(unittest.TestCase):
         self.assertEqual(P.COMMANDS["blokada-agent-web-off"][0], "agent-blok")  # tryby agentów bez zmian
 
     def test_prohibition_of_further_agents(self) -> None:
-        for narzedzie in ("Agent", "mcp__danaco-agents-mcp__agent_run", "mcp__danaco-agents-mcp__agent_message"):
+        for narzedzie in ("Agent", "mcp__danaco-agents-mcp__danaco_agent_start", "mcp__danaco-agents-mcp__danaco_agent_send"):
             self.assertTrue(R.deny_nested_agents(narzedzie, {}, None), narzedzie)
             self.assertTrue(R.deny_subagent_tool(narzedzie), narzedzie)
         for polecenie in ("claude -p 'zrób'", "/danaco-server/danaco-services/danaco-code-cli/bin/danaco-official-engine-production --resume x",
                           "danaco-code-cli-launcher --profile danaco-official/subagent-general-agent -- -p x"):
             self.assertTrue(R.deny_nested_agents("Bash", {"command": polecenie}, polecenie), polecenie)
-        self.assertIsNone(R.deny_subagent_tool("mcp__danaco-agents-mcp__agent_result"))
+        self.assertIsNone(R.deny_subagent_tool("mcp__danaco-agents-mcp__danaco_agent_result"))
 
     def test_subagent_recognized_by_variable(self) -> None:
         stara = os.environ.pop("DANACO_SUBAGENT", None)

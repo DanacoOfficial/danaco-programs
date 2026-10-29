@@ -344,15 +344,15 @@ class OrchestratorAndMainAgentTests(BaseCase):
         wejscie = "\n".join(json.dumps(m) for m in (
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "agent_run", "arguments": {"task": "x"}}})) + "\n"
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "danaco_agent_start", "arguments": {"task": "x"}}})) + "\n"
         env = {**without_account_variables(), "DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_FILTER_ENABLED": "1",
-               "DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED": "agent_result,agent_message"}
+               "DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED": "danaco_agent_result,danaco_agent_send"}
         wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input=wejscie, capture_output=True, text=True,
                                env=env, check=True, timeout=60)
         odpowiedzi = {json.loads(w)["id"]: json.loads(w) for w in wynik.stdout.splitlines()}
-        self.assertEqual(len(odpowiedzi[2]["result"]["tools"]), 4)  # lista pełna (składanie profili)
+        self.assertEqual(len(odpowiedzi[2]["result"]["tools"]), 5)  # lista pełna (składanie profili)
         self.assertTrue(odpowiedzi[3]["result"]["isError"])
-        self.assertIn("agent_run jest wyłączone dla agenta głównego", odpowiedzi[3]["result"]["content"][0]["text"])
+        self.assertIn("danaco_agent_start jest wyłączone dla agenta głównego", odpowiedzi[3]["result"]["content"][0]["text"])
 
 
 if __name__ == "__main__":

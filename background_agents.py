@@ -1,7 +1,7 @@
 """Agenci w tle Danaco Official (F2.1): podagenci jako osobne procesy Code CLI zamiast wbudowanego narzędzia `Agent`.
 
 Moduł jest wspólny dla trzech użytkowników:
-- serwera MCP `danaco-agents-mcp` (`danaco-agents-mcp.py`): narzędzia `agent_run`, `agent_result`, `agent_message`, `agent_stop`;
+- serwera MCP `danaco-agents-mcp` (`danaco-agents-mcp.py`): narzędzia `danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`;
 - procesu w tle `python3 background_agents.py runner <katalog agenta>`: uruchamia Danaco Code CLI profilu podagenta przez bramę API
   (brama wybiera konto modelu z puli), przekazuje wiadomości i zapisuje przebieg;
 - hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`
@@ -57,7 +57,7 @@ import agent_registry as RG  # noqa: E402  (rejestr agentów wszystkich sesji: p
 import gateway_runner as KM  # noqa: E402  (proces w tle przez launcher Danaco Code CLI)
 
 #: Narzędzia serwera `danaco-agents-mcp` (wartości zmiennej DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED).
-SERVER_TOOLS = ("agent_run", "agent_result", "agent_message", "agent_stop")
+SERVER_TOOLS = ("danaco_agent_start", "danaco_agent_result", "danaco_agent_send", "danaco_agent_stop", "danaco_agent_list")
 FINAL_STATES = ("gotowy", "zakonczony", "blad", "zatrzymany")
 WORKING_STATES = ("uruchamianie", "pracuje")
 STATE_LABELS = {"uruchamianie": "uruchamianie", "pracuje": "pracuje", "gotowy": "gotowy (czeka na wiadomość)",
@@ -342,7 +342,7 @@ def odstep_wybudzen() -> float:
 
 
 def result_limits() -> tuple[int, int]:
-    """(wiersze, znaki) skróconego wyniku agent_result."""
+    """(wiersze, znaki) skróconego wyniku danaco_agent_result."""
     if not ZK.wlaczona(G_RESULT):
         return RESULT_MAX_LINES, RESULT_MAX_CHARS
     return ZK.integer(Z_RESULT_LINES, RESULT_MAX_LINES, 1, 10000), ZK.integer(Z_RESULT_CHARS, RESULT_MAX_CHARS, 100, 1000000)
@@ -416,7 +416,7 @@ def check_depth() -> None:
 
 def total_limit_error(blad: "RG.TotalLimitReached") -> AgentError:
     return AgentError(f"Odmowa: na serwerze pracuje już {blad.running} agentów w tle (pułap łączny {blad.limit}). "
-                      "Poczekaj na zakończenie któregoś (agent_result) albo zatrzymaj jednego (agent_stop).")
+                      "Poczekaj na zakończenie któregoś (danaco_agent_result) albo zatrzymaj jednego (danaco_agent_stop).")
 
 
 def reserve_slot(dane: dict) -> None:
@@ -553,7 +553,7 @@ def ordering_state_dir() -> str:
         return ""
 
 
-# --- role zespołu: parametry agent_run (PA §A4.13) -----------------------------------------------------------------
+# --- role zespołu: parametry danaco_agent_start (PA §A4.13) -----------------------------------------------------------------
 
 #: Poziomy effort przyjmowane przez Danaco Code CLI.
 EFFORTY = ("low", "medium", "high", "xhigh", "max")
@@ -901,7 +901,7 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
         pracujacych = [a for a in session_agents(sesja) if a["stan"] in WORKING_STATES]
         if len(pracujacych) >= int(konfig["limit_jednoczesnych"]):
             raise AgentError(f"Limit {konfig['limit_jednoczesnych']} jednocześnie pracujących podagentów w sesji; "
-                             "poczekaj na wynik (agent_result) albo zatrzymaj jednego (agent_stop).")
+                             "poczekaj na wynik (danaco_agent_result) albo zatrzymaj jednego (danaco_agent_stop).")
         wszyscy = session_agents(sesja)
         check_account_session(typ, wszyscy)
         kolizja = scope_collision(jawny_zakres, wszyscy)
@@ -977,7 +977,7 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
     return wait_for_model_account(sesja, nr, czekaj_s)
 
 
-DIRECTORY_DESCRIPTION = """# agenci-w-tle — stan podagentów uruchamianych narzędziem agent_run
+DIRECTORY_DESCRIPTION = """# agenci-w-tle — stan podagentów uruchamianych narzędziem danaco_agent_start
 
 ## Cel
 Stan agentów w tle konta (F2.1): katalog sesji zlecającej, w nim numer podagenta z plikami stanu, przebiegu i skrzynki wiadomości oraz dziennik uruchomień.
@@ -1008,7 +1008,7 @@ def ensure_directory_description() -> None:
 
 
 def wait_for_model_account(sesja: str, nr: int, limit_s: float) -> dict:
-    """Krótkie oczekiwanie, aż proces w tle wybierze konto modelu (żeby odpowiedź `agent_run` je zawierała)."""
+    """Krótkie oczekiwanie, aż proces w tle wybierze konto modelu (żeby odpowiedź `danaco_agent_start` je zawierała)."""
     koniec = time.time() + limit_s
     dane = load(sesja, nr)
     while not dane.get("konto_modelu") and dane["stan"] in WORKING_STATES and time.time() < koniec:
@@ -1090,7 +1090,7 @@ def list_text(sesja: str) -> str:
     """`/zespol-agenci-lista`: nagłówek z licznikami K i M, potem jeden agent = blok 3 wierszy (cel; podagent; ostatni krok), bloki rozdzielone pustym wierszem."""
     agenci = session_agents(sesja)
     if not agenci:
-        return "Podagenci tej sesji: brak. Zleca ich agent główny narzędziem agent_run."
+        return "Podagenci tej sesji: brak. Zleca ich agent główny narzędziem danaco_agent_start."
     kontekst = view_context(sesja)
     bloki = []
     for a in agenci:
@@ -1167,7 +1167,7 @@ def notifications(sesja: str) -> str:
     """Wiadomość dla agenta głównego o podagentach, którzy zakończyli pracę albo zgłosili prośbę od ostatniego powiadomienia
     (każde zdarzenie raz). Hook trybów pracy podaje ją przy najbliższym kroku; to samo zdarzenie odebrane wcześniej przez
     czuwanie (wybudzenie bezczynnej sesji, `czuwaj`) już tu nie wraca — oba kanały zajmują ten sam znacznik.
-    `DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED=0` (plik konta): bez powiadomień; agent główny pyta agent_result."""
+    `DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED=0` (plik konta): bez powiadomień; agent główny pyta danaco_agent_result."""
     if not ZK.wlaczona(G_NOTIFICATIONS, brak=True):
         return ""
     czesci = []
@@ -1176,13 +1176,13 @@ def notifications(sesja: str) -> str:
         cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
         if z["rodzaj"] == "prosba":
             czesci.append(f"Podagent #{nr} — {cel} — potrzebuje decyzji: {truncate(without_signature(z['tekst']), REQUEST_MAX)}; "
-                          f"odpowiedź: agent_message nr {nr}")
+                          f"odpowiedź: danaco_agent_send nr {nr}")
             continue
         tresc = without_signature(dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)")
-        # Jeden wiersz do kontekstu agenta głównego: pierwsze zdanie wyniku; całość przez agent_result (plik z pełnym wynikiem).
+        # Jeden wiersz do kontekstu agenta głównego: pierwsze zdanie wyniku; całość przez danaco_agent_result (plik z pełnym wynikiem).
         stan = "" if dane["stan"] in ("gotowy", "zakonczony") else f" ({STATE_LABELS.get(dane['stan'], dane['stan'])})"
         czesci.append(f"Podagent #{nr} — {cel} — zakończył{stan}: {pierwsze_zdanie(tresc, notification_limit())}; "
-                      f"wynik: agent_result nr {nr}")
+                      f"wynik: danaco_agent_result nr {nr}")
     return "\n".join(czesci)
 
 
@@ -1299,9 +1299,9 @@ def wakeup_line(z: dict) -> str:
     cel = D.shorten(dane.get("opis") or dane.get("zadanie"), D.LIST_GOAL_LIMIT)
     if z["rodzaj"] == "prosba":
         return (f"[danaco-agent] #{nr} {cel} potrzebuje: {truncate(without_signature(z['tekst']), notification_limit())} "
-                f"— odpowiedz agent_message {nr}")
+                f"— odpowiedz danaco_agent_send {nr}")
     stan = {"blad": " z błędem", "zatrzymany": " (zatrzymany)"}.get(dane.get("stan"), "")
-    return f"[danaco-agent] #{nr} {cel} zakończył{stan} — odbierz agent_result {nr}"
+    return f"[danaco-agent] #{nr} {cel} zakończył{stan} — odbierz danaco_agent_result {nr}"
 
 
 def zglos(tekst: str, sesja: str | None = None, nr: int | str | None = None) -> str:
@@ -1347,7 +1347,7 @@ def watch(sesja: str, zyje=lambda: True, limit_s: float = 86400.0, okres_s: floa
     odstep_s = odstep_wybudzen() if odstep_s is None else odstep_s
     katalog = session_dir(sesja)
     if not os.path.isdir(katalog) or not wakeups_enabled():
-        return ""  # sesja bez podagentów: nie ma na co czekać (agent_run działa w turze, po niej Stop uruchomi czuwanie)
+        return ""  # sesja bez podagentów: nie ma na co czekać (danaco_agent_start działa w turze, po niej Stop uruchomi czuwanie)
     zamek = open(os.path.join(katalog, ".czuwanie"), "a", encoding="utf-8")
     try:
         # Czuwanie zmarłego klienta (sesja wznowiona w nowym procesie) kończy się samo w WATCH_PERIOD_SECONDS: krótko czekamy na
@@ -1392,7 +1392,7 @@ def watch(sesja: str, zyje=lambda: True, limit_s: float = 86400.0, okres_s: floa
 
 
 def ostatnia_prosba(dane: dict) -> dict | None:
-    """Ostatnia prośba podagenta do agenta głównego (dostarczona albo nie) — do komunikatów agent_result i agent_message."""
+    """Ostatnia prośba podagenta do agenta głównego (dostarczona albo nie) — do komunikatów danaco_agent_result i danaco_agent_send."""
     try:
         katalog = os.path.join(agent_dir(dane["sesja"], dane["nr"]), REQUESTS_DIR)
         nazwy = sorted(n for n in os.listdir(katalog) if n.endswith((".json", ".dostarczone")))
@@ -1411,11 +1411,11 @@ def event_time(z: dict) -> float | None:
         return None
 
 
-#: Limity skróconego wyniku (agent_result bez `full`) i jednowierszowego powiadomienia.
+#: Limity skróconego wyniku (danaco_agent_result bez `full`) i jednowierszowego powiadomienia.
 NOTIFICATION_MAX = 160
 RESULT_MAX_LINES = 40
 RESULT_MAX_CHARS = 4000
-#: Najwyżej tyle znaków wyniku w odpowiedzi agent_result z full=true (granica wyniku narzędzia MCP); całość zawsze w pliku.
+#: Najwyżej tyle znaków wyniku w odpowiedzi danaco_agent_result z full=true (granica wyniku narzędzia MCP); całość zawsze w pliku.
 FULL_RESULT_LIMIT = 10000
 
 
@@ -1450,9 +1450,9 @@ def result_file(dane: dict, tresc: str) -> str:
 
 def agent_description(dane: dict, z_wynikiem: bool = True, pelny: bool = False, *, z_zadaniem: bool | None = None,
                 wiadomosc: str | None = None, wiadomosc_od: str = "agent główny") -> str:
-    """Komunikat o agencie (`agent_run`, `agent_result`, `agent_message`, `agent_stop`): cel, zadanie, wiadomość,
+    """Komunikat o agencie (`danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`): cel, zadanie, wiadomość,
     podagent, konto z limitem, proces, ostatni krok, wynik. `z_zadaniem` domyślnie jak `z_wynikiem`; `wiadomosc` to treść
-    właśnie wysłanej wiadomości (pokazywana tylko w odpowiedzi `agent_message`)."""
+    właśnie wysłanej wiadomości (pokazywana tylko w odpowiedzi `danaco_agent_send`)."""
     wiadomosci = [{"od": wiadomosc_od, "czas": teraz(), "tekst": wiadomosc}] if wiadomosc else []
     wiersze = [header_block(dane, view_context(dane.get("sesja")), z_zadaniem=z_wynikiem if z_zadaniem is None else z_zadaniem,
                              wiadomosci=wiadomosci),
@@ -1490,11 +1490,11 @@ def agent_description(dane: dict, z_wynikiem: bool = True, pelny: bool = False, 
                 wiersze.append("Pełny wynik jest wyłączony dla agenta głównego w pliku konta (DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0).")
                 return "\n".join(wiersze)
             try:
-                wiersze.append(f"Pełny wynik w pliku: {result_file(dane, tresc)}" + (" (albo agent_result z full=true)." if ucieto else "."))
+                wiersze.append(f"Pełny wynik w pliku: {result_file(dane, tresc)}" + (" (albo danaco_agent_result z full=true)." if ucieto else "."))
             except (OSError, KeyError):
-                wiersze.append("Pełny wynik: agent_result z full=true.")
+                wiersze.append("Pełny wynik: danaco_agent_result z full=true.")
     elif dane["stan"] in WORKING_STATES:
-        wiersze.append("Praca trwa; wynik: agent_result z wait_s albo powiadomienie przy najbliższym kroku.")
+        wiersze.append("Praca trwa; wynik: danaco_agent_result z wait_s albo powiadomienie przy najbliższym kroku.")
     return "\n".join(wiersze)
 
 
@@ -1772,7 +1772,7 @@ def runner(katalog: str) -> int:
             if not przebieg.skrzynka_niepusta():
                 przebieg.save(koniec=teraz())
                 time.sleep(0.7)  # wiadomość dopisana tuż przed końcem nie ginie: pętla sprawdza skrzynkę jeszcze raz
-        # Tura zakończona; kolejna wiadomość wznawia sesję Code CLI (`agent_message` uruchamia nowy proces w tle).
+        # Tura zakończona; kolejna wiadomość wznawia sesję Code CLI (`danaco_agent_send` uruchamia nowy proces w tle).
         return 0
     except Exception as blad:  # noqa: BLE001 - każdy błąd kończy agenta stanem „błąd” z przyczyną
         przebieg.save(stan="blad", blad=truncate(f"{blad.__class__.__name__}: {blad}", 500), koniec=teraz())

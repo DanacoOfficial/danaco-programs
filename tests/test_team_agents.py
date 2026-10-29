@@ -153,7 +153,7 @@ class ParametersTests(BaseCase):
         wejscie = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n"
         wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input=wejscie, capture_output=True, text=True,
                                env={"PATH": os.environ["PATH"]}, check=True)
-        narzedzie = next(t for t in json.loads(wynik.stdout)["result"]["tools"] if t["name"] == "agent_run")
+        narzedzie = next(t for t in json.loads(wynik.stdout)["result"]["tools"] if t["name"] == "danaco_agent_start")
         wlasciwosci = narzedzie["inputSchema"]["properties"]
         for klucz in ("role", "effort", "max_turns", "budget_usd", "write_scope", "worktree"):
             self.assertIn(klucz, wlasciwosci)

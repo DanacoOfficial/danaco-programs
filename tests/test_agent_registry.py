@@ -256,7 +256,7 @@ class ServerEnvironmentTests(unittest.TestCase):
         names = {entry.split("=", 1)[0] for entry in entries if entry}
         process.stdin.close()
         process.wait(timeout=30)
-        self.assertEqual({t["name"] for t in tools}, {"agent_run", "agent_result", "agent_message", "agent_stop"})
+        self.assertEqual({t["name"] for t in tools}, {"danaco_agent_start", "danaco_agent_result", "danaco_agent_send", "danaco_agent_stop", "danaco_agent_list"})
         for name in SECRETS:
             self.assertNotIn(name, names)
         self.assertIn("DCC_TEST", names)

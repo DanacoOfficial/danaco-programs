@@ -58,16 +58,19 @@ Zasady:
 ### Serwer `danaco-agents-mcp`
 | Narzędzie | Parametry |
 |---|---|
-| `agent_run` | `type`, `task`, `description`, `model`, `directory`, `role`, `effort`, `max_turns`, `budget_usd`, `write_scope`, `worktree` |
-| `agent_result` | `number`, `wait_s`, `full` |
-| `agent_message` | `number`, `text` |
-| `agent_stop` | `number` |
+| `danaco_agent_start` | `task`, `description`, `type`, `role`, `model`, `effort`, `directory`, `max_turns`, `budget_usd`, `write_scope`, `worktree` |
+| `danaco_agent_result` | `number`, `wait_s`, `full`; wynik tekstowy i `structuredContent` (`outputSchema`): `number`, `state` (`starting`, `working`, `ready`, `finished`, `error`, `stopped`), `type`, `model`, `description`, `duration`, `costUsd`, `resultPath`, `message` |
+| `danaco_agent_send` | `number`, `text` |
+| `danaco_agent_stop` | `number` |
+| `danaco_agent_list` | `state` (`all`, `working`, `finished`, `failed`, `stopped`) |
+
+Lista modeli w polu `model` pochodzi z konfiguracji agentów (`agents.json` i zmienna konta `DCC_BACKGROUND_AGENTS_ALLOWED_MODELS`); serwer przyjmuje nazwę krótką albo pełny identyfikator. Procedurę kolejnych kroków opisuje skill wtyczki `danaco-code-cli-config/plugin/skills/danaco-agents/SKILL.md`.
 
 Agent w tle to osobny proces Danaco Code CLI uruchamiany przez bramę API; konto modelu wybiera brama. Limity:
 - na sesję: `DCC_BACKGROUND_AGENTS_RUNNING_LIMIT` (`limit_jednoczesnych` z `agents.json`);
 - łącznie na serwerze: 1000 agentów pracujących we wszystkich sesjach i kontach (`agent_registry.py`, `TOTAL_LIMIT`); 1001. agent jest odrzucany także przy wznowieniu zakończonego agenta;
 - głębokość 1: agent w tle nie uruchamia kolejnych agentów w tle (zmienna `DANACO_SUBAGENT=1` albo sesja zapisana w rejestrze jako agent);
-- raport agenta: `agent_result` skraca wynik do 40 wierszy i 4000 znaków, `full=true` zwraca najwyżej 10000 znaków; całość zawsze leży w `wynik.txt` w katalogu agenta.
+- raport agenta: `danaco_agent_result` skraca wynik do 40 wierszy i 4000 znaków, `full=true` zwraca najwyżej 10000 znaków; całość zawsze leży w `wynik.txt` w katalogu agenta.
 
 Rejestr agentów `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777 zakłada wpis tmpfiles): jeden plik `<konto>.<sesja>.<numer>.json` na agenta (stan, cel, zużycie, `parent_session`, rola `background`; bez treści zadania i bez tokenów), `.lock` (rezerwacja miejsca w pułapie łącznym), `preview.json` (zapisuje usługa podglądu, nie serwer MCP).
 
