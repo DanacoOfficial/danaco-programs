@@ -2,12 +2,14 @@
 """Serwer MCP (stdio) katalogu programów Danaco: /danaco-nexus/danaco-programs na danaco-nexus.
 
 Źródła: registry/<kategoria>.json (wpisy narzędzi), skills/<nazwa>/SKILL.md (pełne instrukcje), categories.json, aliases.json,
-vms.json. Narzędzia: `categories`, `list`, `search`, `describe`, `run`, `vms`, `vm`.
+vms.json. Narzędzia (nazwy w TOOL_NAMES): `danaco_programs_search`, `danaco_programs_catalog`, `danaco_programs_describe`,
+`danaco_programs_run`, `danaco_vm_catalog`. Schematy wejścia są płaskie i nie dopuszczają pól spoza schematu; `run` zwraca
+też `structuredContent` zgodny z RUN_OUTPUT_SCHEMA.
 
 Ujawnianie katalogu w trzech etapach:
 1. instrukcja serwera: wykaz kategorii, najwyżej GROUP_LIMIT znaków opisu na kategorię;
-2. `list`: wykaz kategorii, najwyżej LIST_LIMIT znaków na program;
-3. `describe`: opis najwyżej DESCRIBE_LIMIT znaków i skill.
+2. katalog z polem category: programy kategorii, najwyżej LIST_LIMIT znaków na program;
+3. karta programu: opis najwyżej DESCRIBE_LIMIT znaków i skill.
 Wynik narzędzia nie przekracza RESULT_LIMIT znaków; nadwyżka leży w pliku, którego ścieżkę podaje odpowiedź.
 
 Tryby (DANACO_PROGRAMS_MODE: local | remote; domyślnie po nazwie hosta):
@@ -122,21 +124,21 @@ def deliver(text: str, label: str) -> str:
 
 
 WHERE_PROGRAMS = (
-    "Na tym serwerze (nexus) polecenia uruchamiasz po nazwie w Bash albo przez `run`."
+    "Na tym serwerze (danaco-nexus) programy uruchamia się po nazwie w Bash albo narzędziem {run}."
     if LOCAL else
-    "Ten serwer NIE ma programów: uruchamiaj je narzędziem `run` - pliki wejściowe trafiają na nexusa "
-    "do $INPUT_DIR, polecenie liczy się na nexusie w katalogu $OUTPUT_DIR, a wszystko z $OUTPUT_DIR wraca do `results_dir`."
+    "Ten serwer nie ma programów: uruchamia je narzędzie {run}. Pliki wejściowe trafiają na danaco-nexus do $INPUT_DIR, "
+    "polecenie wykonuje się tam w katalogu $OUTPUT_DIR, a zawartość $OUTPUT_DIR wraca do `results_dir`."
 )
 INSTRUCTIONS_INTRO = (
-    "Programy Danaco działają WYŁĄCZNIE na danaco-nexus (/danaco-nexus/danaco-programs). Katalog ma trzy poziomy: poniżej są "
-    "kategorie z opisem zawartości; `list` otwiera kategorię (programy z krótkim opisem); `describe` daje opis programu i skill. "
-    "Przed pierwszym użyciem programu w sesji obowiązkowo przeczytaj `describe` (opis i skill) - bez tego uruchomienie programu "
-    "jest blokowane; dotyczy to każdego programu w poleceniu, także podstawowych z pułapkami tego serwera (grep, sed, find, rm, "
-    "git, ssh), więc sprawdź polecenie przed wysłaniem. Wyjątek: proste narzędzia o oczywistym działaniu (ls, cat, wc, sort "
-    "i podobne) mają skill opcjonalny - `list` i `describe` oznaczają je „[skill opcjonalny]”, a ich `describe` czytasz tylko "
-    "w razie potrzeby. Skill wspólny dla kilku programów czytasz raz: dla kolejnych programów z tym samym skillem wystarczy "
-    "`describe` z full=false. Zanim cokolwiek zainstalujesz albo uznasz, że narzędzia brak, otwórz właściwą kategorię. "
-    + WHERE_PROGRAMS
+    "Programy Danaco działają wyłącznie na danaco-nexus (/danaco-nexus/danaco-programs). Katalog ma trzy poziomy: poniżej są "
+    "kategorie z opisem zawartości; {catalog} z polem category otwiera kategorię (programy z krótkim opisem); {describe} daje "
+    "kartę programu i skill. Przed pierwszym użyciem programu w sesji obowiązkowo należy odczytać {describe} (karta i skill); "
+    "bez tego uruchomienie programu jest blokowane. Dotyczy to każdego programu w poleceniu, także podstawowych z pułapkami "
+    "tego serwera (grep, sed, find, rm, git, ssh), dlatego polecenie należy sprawdzić przed wysłaniem. Wyjątek: proste "
+    "narzędzia o oczywistym działaniu (ls, cat, wc, sort i podobne) mają skill opcjonalny; {catalog} i {describe} oznaczają je "
+    "„[skill opcjonalny]”, a ich kartę odczytuje się tylko w razie potrzeby. Skill wspólny kilku programów odczytuje się raz: "
+    "dla kolejnych programów z tym skillem wystarczy {describe} z include_skill równym false. Przed instalacją albo uznaniem, "
+    "że programu brak, należy otworzyć właściwą kategorię. " + WHERE_PROGRAMS
 )
 
 
@@ -322,15 +324,74 @@ def with_warning(text: str) -> str:
     return f"{INDEX.warning}\n{text}" if INDEX.warning else text
 
 
+TOOL_NAMES = {"search": "danaco_programs_search", "catalog": "danaco_programs_catalog", "describe": "danaco_programs_describe",
+              "run": "danaco_programs_run", "vm_catalog": "danaco_vm_catalog"}
+
+
+def tool_ref(key: str) -> str:
+    """Nazwa narzędzia tego serwera do opisów i komunikatów, z jednej tabeli TOOL_NAMES."""
+    return f"`{TOOL_NAMES[key]}`"
+
+
+class ArgumentError(ValueError):
+    """Argument narzędzia jest nieprawidłowy; komunikat jest pełnym zdaniem z poprawną postacią."""
+
+
+def text_argument(arg: dict, name: str, required: bool = False, low: int = 1, high: int = 1000) -> str:
+    value = arg.get(name)
+    if value is None or (isinstance(value, str) and not value.strip() and not required):
+        if required:
+            raise ArgumentError(f"Pole {name} jest wymagane.")
+        return ""
+    if not isinstance(value, str):
+        raise ArgumentError(f"Pole {name} musi być napisem.")
+    value = value.strip()
+    if not low <= len(value) <= high:
+        raise ArgumentError(f"Pole {name} musi mieć od {low} do {high} znaków; podano {len(value)}.")
+    return value
+
+
+def integer_argument(arg: dict, name: str, default: int, low: int, high: int) -> int:
+    value = arg.get(name, default)
+    if isinstance(value, str) and value.strip().lstrip("-").isdigit():
+        value = int(value.strip())
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ArgumentError(f"Pole {name} musi być liczbą całkowitą od {low} do {high}.")
+    if not low <= value <= high:
+        raise ArgumentError(f"Pole {name} musi mieścić się w zakresie od {low} do {high}; podano {value}.")
+    return value
+
+
+def boolean_argument(arg: dict, name: str, default: bool) -> bool:
+    value = arg.get(name, default)
+    if isinstance(value, str) and value.strip().lower() in ("true", "false"):
+        return value.strip().lower() == "true"
+    if not isinstance(value, bool):
+        raise ArgumentError(f"Pole {name} musi mieć wartość true albo false.")
+    return value
+
+
+def choice_argument(arg: dict, name: str, default: str, allowed: tuple[str, ...]) -> str:
+    value = arg.get(name, default)
+    if value not in allowed:
+        raise ArgumentError(f"Pole {name} przyjmuje wyłącznie wartości: {', '.join(allowed)}; podano {value!r}.")
+    return value
+
+
 def tool_search(arg: dict) -> str:
-    query = str(arg.get("query", "")).strip()
-    if not query:
-        return "Podaj `query` (np. „wideo av1”, „pdf ocr”, „sprawdz dostępność wcag”)."
-    limit = max(1, min(int(arg.get("limit", 15)), 60))
-    results = INDEX.search(query, arg.get("category"), limit)
+    query = text_argument(arg, "query", required=True, low=2, high=200)
+    limit = integer_argument(arg, "limit", 15, 1, 60)
+    kind_filter = choice_argument(arg, "kind", "all", ("all", "programs", "skills"))
+    category = text_argument(arg, "category", high=60) or None
+    if category and not any(category_key(c) == category_key(category) for c in INDEX.categories):
+        raise ArgumentError(f"Kategoria „{category}” nie istnieje. Dostępne kategorie: {', '.join(sorted(INDEX.categories))}.")
+    results = INDEX.search(query, category, 60 if kind_filter != "all" else limit)
+    if kind_filter != "all":
+        results = [r for r in results if (r[4] == "skill") == (kind_filter == "skills")][:limit]
     if not results:
-        return with_warning(f"Brak wyników dla „{query}”. Spróbuj synonimu albo `categories` i `list`.")
-    lines = [f"Wyniki dla „{query}” ({len(results)}); szczegóły: narzędzie `describe`."]
+        return with_warning(f"Brak wyników dla „{query}”. Należy spróbować synonimu albo przejrzeć katalog narzędziem "
+                            f"{tool_ref('catalog')}.")
+    lines = [f"Wyniki dla „{query}” ({len(results)}); opis i skill programu: narzędzie {tool_ref('describe')}."]
     for _, name, category, description, kind in results:
         if kind == "skill":
             lines.append(f"- {name} [skill]: {clip(description, LIST_LIMIT)}")
@@ -376,7 +437,8 @@ def describe_card(name: str, entry: dict) -> str:
 
 def tool_describe(arg: dict) -> str:
     INDEX.refresh()
-    requested = str(arg.get("name", "")).strip()
+    requested = text_argument(arg, "name", required=True, high=120)
+    include_skill = boolean_argument(arg, "include_skill", True)
     name = INDEX.resolve_name(requested)
     entry = INDEX.entries.get(name)
     skill = INDEX.skills.get(INDEX.entry_skill(name) or name) if entry else INDEX.skills.get(requested)
@@ -384,7 +446,8 @@ def tool_describe(arg: dict) -> str:
         skill = None
     if not entry and not skill:
         similar = [r[1] for r in INDEX.search(requested, None, 8)]
-        return f"Nie znam „{requested}”. Podobne: {', '.join(similar) or 'brak'}."
+        return (f"Nie znam „{requested}”. Podobne: {', '.join(similar) or 'brak'}. Należy podać dokładną nazwę z wyniku "
+                f"{tool_ref('search')} albo {tool_ref('catalog')}.")
     parts = []
     if name != requested and entry:
         parts.append(f"„{requested}” to wrapper; opisuję „{name}”.")
@@ -393,7 +456,7 @@ def tool_describe(arg: dict) -> str:
             parts.append(f"[skill opcjonalny] {name} to proste narzędzie o oczywistym działaniu: przeczytanie opisu "
                          "i skilla nie jest warunkiem użycia programu.")
         parts.append(describe_card(name, entry))
-    if skill and arg.get("full", True):
+    if skill and include_skill:
         text = pathlib.Path(skill["file"]).read_text(errors="replace")
         room = max(RESULT_LIMIT - sum(len(p) for p in parts) - SKILL_MARGIN, 1000)
         if len(text) > room:
@@ -464,26 +527,38 @@ def nexus_account() -> str | None:
     return _NEXUS_ACCOUNT
 
 
-def tool_run(arg: dict) -> str:
-    command = str(arg.get("command", "")).strip()
-    if not command:
-        return "Podaj `command` (np. „ffmpeg9 -i \"$INPUT_DIR/film.mov\" -c:v libsvtav1 film.mkv”)."
+def run_outcome(kind: str, message: str, **fields) -> tuple[str, dict]:
+    """Wynik `run` jako para: tekst dla modelu i obiekt `structuredContent` zgodny z RUN_OUTPUT_SCHEMA."""
+    data = {"type": kind, "message": message, "exitCode": None, "durationMs": 0, "bytes": 0, "truncated": False,
+            "stdoutPath": None, "stderrPath": None, "resultsDir": None, "files": [], "job": None}
+    data.update(fields)
+    return message, data
+
+
+def tool_run(arg: dict) -> tuple[str, dict]:
+    command = text_argument(arg, "command", required=True, high=20000)
     INDEX.refresh()
     outside = ASSIGNMENT.outside_assignment(command, {n: e["_category"] for n, e in INDEX.full_entries.items()}, INDEX.aliases)
     if outside:
-        return ("Polecenie używa programów spoza przydziału tego profilu: " + ", ".join(outside) +
-                ". Użyj programów z wykazu (`categories`, `list`, `search`).")
-    files = [os.path.abspath(os.path.expanduser(p)) for p in (arg.get("files") or [])]
+        return run_outcome("blocked", "Polecenie używa programów spoza przydziału tego profilu: " + ", ".join(outside) +
+                           f". Należy użyć programów z wykazu narzędzia {tool_ref('catalog')} albo {tool_ref('search')}.")
+    raw_files = arg.get("files") or []
+    if not isinstance(raw_files, list) or not all(isinstance(p, str) and p.strip() for p in raw_files) or len(raw_files) > 100:
+        raise ArgumentError("Pole files musi być listą najwyżej 100 niepustych ścieżek.")
+    files = [os.path.abspath(os.path.expanduser(p)) for p in raw_files]
     missing = [p for p in files if not os.path.exists(p)]
     if missing:
-        return "Nie ma plików: " + ", ".join(missing)
-    timeout = max(10, min(int(arg.get("timeout_s", 3600)), 86400))
+        return run_outcome("error", "Nie ma plików wejściowych: " + ", ".join(missing) + ".")
+    timeout = integer_argument(arg, "timeout_s", 3600, 10, 86400)
+    keep_job = boolean_argument(arg, "keep_job", False)
+    requested_results = text_argument(arg, "results_dir", high=4096)
     account = nexus_account()
     if not account:
-        return f"Nie mogę połączyć się z {NEXUS} (ssh {NEXUS} id -un). Sprawdź klucz techniczny konta i ~/.ssh/config."
+        return run_outcome("error", f"Nie można połączyć się z {NEXUS} (ssh {NEXUS} id -un). Należy sprawdzić klucz techniczny "
+                                    "konta i plik ~/.ssh/config.")
     job = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
     job_dir = f"{EXCHANGE}/{account}/{socket.gethostname()}/{job}"
-    results_dir = os.path.abspath(os.path.expanduser(arg.get("results_dir") or os.path.join(os.getcwd(), "nexus-results", job)))
+    results_dir = os.path.abspath(os.path.expanduser(requested_results or os.path.join(os.getcwd(), "nexus-results", job)))
     remote = not LOCAL
     start = time.time()
     environment = command_env()
@@ -498,13 +573,13 @@ def tool_run(arg: dict) -> str:
     # umask 077: katalogi konta i zadania zakłada to konto we wspólnym korzeniu (sticky), bez wglądu dla innych kont.
     prepared = on_nexus(f"umask 077 && mkdir -p {shlex.quote(job_dir)}/input {shlex.quote(job_dir)}/output", 60)
     if prepared.returncode != 0:
-        return f"Nie mogę założyć katalogu zadania na {NEXUS}: {prepared.stderr.strip()[-500:]}"
+        return run_outcome("error", f"Nie można założyć katalogu zadania na {NEXUS}: {prepared.stderr.strip()[-500:]}", job=job)
     if files:
         if remote:
             sent = subprocess.run(["rsync", "-a", "-e", " ".join(SSH)] + files + [f"{NEXUS}:{job_dir}/input/"],
                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout, env=environment)
             if sent.returncode != 0:
-                return f"Wysyłanie plików na {NEXUS} nie powiodło się: {sent.stderr.strip()[-800:]}"
+                return run_outcome("error", f"Wysyłanie plików na {NEXUS} nie powiodło się: {sent.stderr.strip()[-800:]}", job=job)
         else:  # na nexusie wystarczą dowiązania - bez kopiowania dużych plików
             for p in files:
                 os.symlink(p, os.path.join(job_dir, "input", os.path.basename(p.rstrip("/"))))
@@ -523,7 +598,7 @@ def tool_run(arg: dict) -> str:
         fetched = subprocess.run(["cp", "-a", f"{job_dir}/output/.", results_dir + "/"], stdin=subprocess.DEVNULL,
                                  capture_output=True, text=True, env=environment)
     fetch_error = fetched.stderr.strip()[-500:] if fetched.returncode != 0 else ""
-    if not arg.get("keep") and not fetch_error:
+    if not keep_job and not fetch_error:
         on_nexus(f"/usr/bin/rm -rf -- {shlex.quote(job_dir)}", 300)  # /usr/bin/rm: sprzątanie z pominięciem kosza
     stdout_path = save_output(results_dir, "output-stdout.txt", stdout)
     stderr_path = save_output(results_dir, "output-stderr.txt", stderr)
@@ -540,7 +615,11 @@ def tool_run(arg: dict) -> str:
     parts.append(f"Wyniki: {len(fetched_files)} plików, {size / 1e6:.1f} MB w {results_dir}" +
                  ("".join(f"\n- {p}" for p in fetched_files[:MAX_RESULT_FILES])) +
                  ("\n- …" if len(fetched_files) > MAX_RESULT_FILES else ""))
-    return deliver("\n\n".join(parts), "run")
+    kind = "timeout" if code == 124 else ("success" if code == 0 and not fetch_error else "error")
+    return run_outcome(kind, deliver("\n\n".join(parts), "run"), exitCode=code, durationMs=int((time.time() - start) * 1000),
+                       bytes=size, truncated=bool(stdout_path or stderr_path), stdoutPath=stdout_path or None,
+                       stderrPath=stderr_path or None, resultsDir=results_dir,
+                       files=[str(p) for p in fetched_files[:MAX_RESULT_FILES]], job=job)
 
 
 def tool_list(arg: dict) -> str:
@@ -549,8 +628,8 @@ def tool_list(arg: dict) -> str:
     key = category_key(requested)
     entries = sorted((n, e) for n, e in INDEX.entries.items() if category_key(e["_category"]) == key)
     if not entries:
-        return f"Nie ma kategorii „{requested}”. Dostępne: {', '.join(sorted(INDEX.categories))}."
-    header = (f"Kategoria {requested} ({len(entries)}); opis i skill programu: narzędzie `describe` "
+        raise ArgumentError(f"Kategoria „{requested}” nie istnieje. Dostępne kategorie: {', '.join(sorted(INDEX.categories))}.")
+    header = (f"Kategoria {requested} ({len(entries)}); opis i skill programu: narzędzie {tool_ref('describe')} "
               "(obowiązkowe przed użyciem, poza programami oznaczonymi „[skill opcjonalny]”).")
     lines = [f"- {n}{' [skill opcjonalny]' if optional_skill(e) else ''}: "
              f"{clip(e.get('short_description') or e.get('purpose', ''), LIST_LIMIT)}" for n, e in entries]
@@ -560,9 +639,9 @@ def tool_list(arg: dict) -> str:
 VMS_INTRO = (
     "Maszyny wirtualne (pule vm-pool, polecenie `{command} <pula> <operacja>`): każda sesja startuje "
     "z czystego wzorca i po `stop` znika cała — wyniki pobierasz wcześniej; gniazda i kolejka z priorytetami "
-    "({queue}). Szczegóły maszyny (programy we wzorcu i braki, dostęp, limity) daje narzędzie `vm`. "
+    "({queue}). Szczegóły maszyny (programy we wzorcu i braki, dostęp, limity) daje narzędzie {vm_tool} z polem pool. "
     "Przed wejściem na maszynę (start i każda operacja poza `status`) obowiązkowo przeczytaj w tej sesji jej "
-    "skill: `vm` (domyślnie ze skillem) albo `describe <skill>` — bez tego polecenie jest blokowane. "
+    "skill: {vm_tool} z polem pool (domyślnie ze skillem) albo {describe_tool} ze skillem — bez tego polecenie jest blokowane. "
     "Zasady wspólne wszystkich maszyn: skill `{common}`."
 )
 
@@ -626,7 +705,8 @@ def vms_listing(data: dict) -> str:
             shown.add(group)
             lines.append(group_line(group, [p for p in data["groups"][group] if p in machines], machines))
     head = [VMS_INTRO.format(command=data.get("command", "danaco-vm"), queue=" > ".join(data.get("queue") or []),
-                             common=data.get("common_skill", "")),
+                             common=data.get("common_skill", ""), vm_tool=tool_ref("vm_catalog"),
+                             describe_tool=tool_ref("describe")),
             "", f"Maszyny ({len(lines)}):"]
     return "\n".join(head + lines)
 
@@ -685,102 +765,220 @@ def tool_vm(arg: dict) -> str:
     INDEX.refresh()
     data = load_vms()
     requested = str(arg.get("pool") or "").strip().lower()
+    include_skill = boolean_argument(arg, "include_skill", True)
     pools = pools_named(data, requested) if data else []
     if not pools:
         available = [*(data.get("vms") or {}), *(data.get("groups") or {})]
-        return f"Nie ma maszyny „{requested}”. Dostępne: {', '.join(available) or 'brak'}."
+        raise ArgumentError(f"Maszyna „{requested}” nie istnieje. Dostępne pule: {', '.join(available) or 'brak'}.")
     parts = [vm_details(data, requested) if requested in data["vms"] else group_details(data, requested, pools)]
     skill = data["vms"][pools[0]].get("skill")
     file = INDEX.skills.get(str(skill), {}).get("file") if skill else None
     path = pathlib.Path(file) if file else catalog_path(SKILLS_DIR) / str(skill) / "SKILL.md"
-    if arg.get("full", True) and skill and path.is_file():
+    if include_skill and skill and path.is_file():
         text = path.read_text(errors="replace")
         room = max(RESULT_LIMIT - sum(len(p) for p in parts) - SKILL_MARGIN, 1000)
         if len(text) > room:
             text = text[:room] + f"\n\n[… pokazano {room} znaków skilla; całość: {path} (odczytaj plik narzędziem Read)]"
         parts.append(f"--- SKILL: {path} ---\n{text}")
-    elif arg.get("full", True):
+    elif include_skill:
         parts.append(f"(skill maszyny `{skill}` niedostępny w katalogu)")
     return deliver(with_warning("\n\n".join(parts)), "vm")
 
 
 def schema(properties: dict, required: list[str] | None = None) -> dict:
-    result: dict = {"type": "object", "properties": properties}
+    """Schemat wejścia narzędzia: jeden płaski obiekt bez pól spoza `properties`."""
+    result: dict = {"type": "object", "properties": properties, "additionalProperties": False}
     if required:
         result["required"] = required
     return result
 
 
-SEARCH_TEXT = "Wyszukuje programy i skille serwera po temacie, zadaniu albo nazwie (np. „usuń tło ze zdjęcia”, „kodowanie av1”, „audyt wcag”). Zwraca krótką listę: polecenie, kategoria, do czego służy."
-DESCRIBE_TEXT = "Opis programu i jego skill (SKILL.md z przykładami i pułapkami). Obowiązkowy przed pierwszym użyciem programu w sesji - bez niego uruchomienie programu jest blokowane; wyjątek: programy ze skillem opcjonalnym (oznaczenie „[skill opcjonalny]” w `list`)."
-RUN_TEXT = "Uruchamia polecenie z programami Danaco NA danaco-nexus (tam jest cała moc obliczeniowa i wszystkie programy). Pliki z `files` trafiają do katalogu $INPUT_DIR, polecenie wykonuje się w katalogu $OUTPUT_DIR, a cała zawartość $OUTPUT_DIR wraca do `results_dir`. Przykład: command „ffmpeg9 -i \"$INPUT_DIR/film.mov\" -c:v libsvtav1 film.mkv”, files [\"/sciezka/film.mov\"]."
-CATEGORIES_TEXT = "Lista kategorii katalogu programów z liczbą poleceń i opisem kategorii."
-LIST_TEXT = "Otwiera kategorię katalogu: wszystkie jej programy z krótkim opisem. Kategorie są w instrukcji tego serwera."
-VMS_TEXT = "Wykaz maszyn wirtualnych (pule: system, gniazda, skill maszyny, jedno zdanie opisu) i zasady wejścia na maszynę."
-VM_TEXT = "Szczegółowy wykaz maszyny (programy we wzorcu i czego brakuje, dostęp, zasoby, limity ról) i jej skill (domyślnie). Skill maszyny jest obowiązkowy przed wejściem na nią - bez niego start i inne operacje poza `status` są blokowane."
+def tool_catalog(arg: dict) -> str:
+    """Bez `category` wykaz kategorii, z `category` programy tej kategorii."""
+    category = text_argument(arg, "category", high=60)
+    return tool_list({"category": category}) if category else tool_categories({})
 
-TOOLS = {
-    "search": (tool_search, SEARCH_TEXT, schema({
-        "query": {"type": "string", "description": "Słowa kluczowe po polsku lub angielsku"},
-        "category": {"type": "string", "description": "Opcjonalnie: zawęź do kategorii (patrz `categories`)"},
-        "limit": {"type": "integer", "description": "Liczba wyników (domyślnie 15, maks. 60)"}}, ["query"])),
-    "describe": (tool_describe, DESCRIBE_TEXT, schema({
-        "name": {"type": "string", "description": "Dokładna nazwa polecenia albo skilla"},
-        "full": {"type": "boolean", "description": "Dołącz SKILL.md (domyślnie tak)"}}, ["name"])),
-    "run": (tool_run, RUN_TEXT, schema({
-        "command": {"type": "string", "description": "Polecenie powłoki (bash) wykonywane na nexusie w $OUTPUT_DIR; wejście czytaj z $INPUT_DIR"},
-        "files": {"type": "array", "items": {"type": "string"}, "description": "Lokalne pliki lub katalogi do wysłania do $INPUT_DIR"},
-        "results_dir": {"type": "string", "description": "Lokalny katalog na wyniki (domyślnie ./nexus-results/<zadanie>)"},
-        "timeout_s": {"type": "integer", "description": "Limit czasu w sekundach (domyślnie 3600, maks. 86400)"},
-        "keep": {"type": "boolean", "description": "Nie usuwaj katalogu zadania na nexusie po pobraniu wyników"}}, ["command"])),
-    "categories": (tool_categories, CATEGORIES_TEXT, schema({})),
-    "list": (tool_list, LIST_TEXT, schema({
-        "category": {"type": "string", "description": "Nazwa kategorii z `categories`"}}, ["category"])),
-    "vms": (tool_vms, VMS_TEXT, schema({})),
-    "vm": (tool_vm, VM_TEXT, schema({
-        "pool": {"type": "string", "description": "Pula z wykazu maszyn (np. windows, android, linux) albo wspólna nazwa pul (design-studio)"},
-        "full": {"type": "boolean", "description": "Dołącz skill maszyny (domyślnie tak; false = sam wykaz)"}}, ["pool"])),
+
+def tool_vm_catalog(arg: dict) -> str:
+    """Bez `pool` wykaz maszyn, z `pool` szczegóły puli i jej skill."""
+    pool = text_argument(arg, "pool", high=60)
+    if not pool:
+        if "include_skill" in arg:
+            raise ArgumentError("Pole include_skill działa wyłącznie razem z polem pool.")
+        return tool_vms({})
+    return tool_vm({"pool": pool, "include_skill": arg.get("include_skill", True)})
+
+
+SEARCH_TEXT = """Wyszukuje programy i skille katalogu Danaco według zadania, tematu albo nazwy; obejmuje wyłącznie programy z przydziału profilu.
+
+# Instrukcje
+- Należy użyć, gdy nie wiadomo, którym programem wykonać zadanie, np. „usuń tło ze zdjęcia”, „kodowanie av1”, „audyt wcag”.
+- Wynik to lista do `limit` pozycji od najlepiej dopasowanej: nazwa, kategoria, oznaczenie „[skill opcjonalny]” i jedno zdanie przeznaczenia.
+- Pole `category` zawęża wyszukiwanie do jednej kategorii, a pole `kind` do programów albo skilli.
+- Przed użyciem znalezionego programu należy odczytać jego kartę narzędziem {describe}.
+
+NIE należy używać tego narzędzia, gdy nazwa programu jest znana; wtedy właściwe jest {describe}. Przegląd całej dziedziny daje {catalog} z polem `category`.
+
+Przykłady: query „ocr pdf”; query „wideo av1”, kind „programs”; query „ikony”, category „graphics”."""
+
+CATALOG_TEXT = """Przegląda katalog programów Danaco: bez pola `category` zwraca wykaz kategorii, z polem `category` wszystkie programy tej kategorii.
+
+# Instrukcje
+- Wykaz kategorii podaje nazwę, liczbę programów i opis każdej kategorii objętej przydziałem profilu.
+- Wykaz kategorii programów podaje nazwę programu, oznaczenie „[skill opcjonalny]” i jedno zdanie przeznaczenia.
+- Należy użyć przed wyborem programu w nieznanej dziedzinie oraz przed uznaniem, że programu brak albo że trzeba go zainstalować.
+- Wykaz dłuższy niż granica odpowiedzi trafia do pliku, a odpowiedź podaje jego ścieżkę.
+
+NIE należy używać tego narzędzia do wyszukiwania programu według zadania; służy do tego {search}.
+
+Przykłady: bez argumentów (wykaz kategorii); category „video”."""
+
+DESCRIBE_TEXT = """Zwraca kartę programu katalogu Danaco i jego skill: ścieżkę, wersję, opis szczegółowy oraz SKILL.md z przykładami i pułapkami.
+
+# Instrukcje
+- Odczytanie karty ze skillem jest obowiązkowe przed pierwszym użyciem programu w sesji, w Bash i w {run}; bez tego hook blokuje polecenie.
+- Programy oznaczone „[skill opcjonalny]” nie wymagają karty.
+- Skill wspólny kilku programów wystarczy odczytać raz; dla kolejnych programów z tym skillem wystarczy `include_skill` równe false.
+- Nazwa wrappera jest rozwijana do programu docelowego, co odpowiedź zaznacza.
+- Nazwa samego skilla (np. skilla maszyny) zwraca ten skill.
+- Treść dłuższa niż granica odpowiedzi trafia do pliku, a odpowiedź podaje ścieżkę do odczytu narzędziem Read.
+
+NIE należy używać tego narzędzia do szukania programu; służy do tego {search}.
+
+Przykłady: name „ffmpeg9”; name „rg”, include_skill false."""
+
+RUN_TEXT = """Wykonuje polecenie bash z programami katalogu Danaco na danaco-nexus; z danaco-server przesyła pliki i liczy na danaco-nexus.
+
+# Instrukcje
+- Pliki z `files` trafiają do $INPUT_DIR, polecenie wykonuje się w $OUTPUT_DIR, a zawartość $OUTPUT_DIR wraca do `results_dir`.
+- Należy użyć do programów katalogu, w szczególności do obliczeń długich i ciężkich: render, kodowanie, OCR, modele.
+- Przed użyciem każdego programu z polecenia należy odczytać jego kartę narzędziem {describe}.
+- Wynik podaje kod wyjścia, czas, stdout i stderr skrócone do granicy odpowiedzi oraz wykaz pobranych plików; pełne wyjście leży w plikach output-stdout.txt i output-stderr.txt w `results_dir`.
+- Wynik strukturalny ma pole `type`: success, timeout, blocked (program spoza przydziału profilu) albo error.
+
+NIGDY nie należy używać tego narzędzia do zwykłych poleceń systemu sesji (ls, git, edycja plików); służy do tego narzędzie Bash. NIE należy wysyłać programów spoza przydziału profilu, ponieważ narzędzie je odrzuci.
+
+Przykład: command „ffmpeg9 -i "$INPUT_DIR/film.mov" -c:v libsvtav1 film.mkv”, files [„/ścieżka/film.mov”]."""
+
+VM_CATALOG_TEXT = """Zwraca wykaz maszyn wirtualnych Danaco albo, z polem `pool`, szczegóły jednej puli wraz ze skillem maszyny.
+
+# Instrukcje
+- Bez `pool`: zasady wspólne (czysty wzorzec, zniknięcie po stop, kolejka priorytetów) i jeden wiersz na pulę: system, gniazda, skill.
+- Z `pool`: dostęp, zasoby, uprawnienia, limity ról, programy we wzorcu i braki oraz skill maszyny.
+- Odczytanie skilla maszyny jest obowiązkowe przed startem i każdą operacją poza status; bez tego hook blokuje polecenie.
+- Należy użyć przed pracą na Windows, Androidzie, Linuksie z rootem albo w sandboksie design-studio.
+
+NIE należy używać tego narzędzia do operacji na maszynie; służy do tego polecenie danaco-vm <pula> <operacja> w Bash.
+
+Przykłady: bez argumentów; pool „windows”; pool „design-studio”, include_skill false."""
+
+READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
+RUN_ANNOTATIONS = {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True}
+RUN_OUTPUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "type": {"type": "string", "enum": ["success", "timeout", "blocked", "error"]},
+        "message": {"type": "string"},
+        "exitCode": {"type": ["integer", "null"]},
+        "durationMs": {"type": "integer"},
+        "bytes": {"type": "integer"},
+        "truncated": {"type": "boolean"},
+        "stdoutPath": {"type": ["string", "null"]},
+        "stderrPath": {"type": ["string", "null"]},
+        "resultsDir": {"type": ["string", "null"]},
+        "files": {"type": "array", "items": {"type": "string"}},
+        "job": {"type": ["string", "null"]},
+    },
+    "required": ["type", "message", "durationMs", "truncated"],
 }
 
 
-CATEGORY_TOOL_PREFIX = "programs_"
-CATEGORY_TOOL_TEXT = ("Programy grupy „{name}” ({count}). {description} Zwraca wykaz programów tej grupy z krótkim opisem; "
-                      "pełny opis i skill programu daje `describe`, uruchomienie `run`.")
-
-
-def category_tool_name(category: str) -> str:
-    return CATEGORY_TOOL_PREFIX + category_key(category).replace(" ", "-")
-
-
-def category_tool_defs() -> dict:
-    """Jedno narzędzie MCP na kategorię katalogu (grupa programowa): `programs_<kategoria>` -> (nazwa kategorii, opis)."""
+def tool_definitions() -> dict:
+    """Narzędzia serwera: nazwa -> (obsługa, tytuł, opis, schemat wejścia, adnotacje, schemat wyniku albo None)."""
     INDEX.refresh()
-    defs = {}
-    for name, cat in sorted(INDEX.categories.items()):
-        defs[category_tool_name(name)] = (
-            name, clip(CATEGORY_TOOL_TEXT.format(name=name, count=cat.get("count", 0), description=cat.get("description", "")), 900))
-    return defs
+    refs = {key: tool_ref(key) for key in TOOL_NAMES}
+    categories = sorted(INDEX.categories)
+    vms = load_vms()
+    pools = [*(vms.get("vms") or {}), *(vms.get("groups") or {})]
+    category_field = {"type": "string", "description": "Kategoria katalogu, do której należy zawęzić wynik. Domyślnie wszystkie "
+                                                       "kategorie przydziału profilu.", "examples": ["video"]}
+    if categories:
+        category_field["enum"] = categories
+    pool_field = {"type": "string", "description": "Pula maszyn albo wspólna nazwa pul do szczegółowego opisu. Domyślnie brak; "
+                                                   "wtedy narzędzie zwraca wykaz wszystkich maszyn.", "examples": ["windows"]}
+    if pools:
+        pool_field["enum"] = pools
+    return {
+        TOOL_NAMES["search"]: (tool_search, "Wyszukiwanie programów Danaco", SEARCH_TEXT.format(**refs), schema({
+            "query": {"type": "string", "minLength": 2, "maxLength": 200,
+                      "description": "Słowa kluczowe zadania, tematu albo nazwy po polsku lub angielsku.",
+                      "examples": ["usuń tło ze zdjęcia"]},
+            "category": category_field,
+            "kind": {"type": "string", "enum": ["all", "programs", "skills"], "default": "all",
+                     "description": "Rodzaj wyników: wszystkie, tylko programy albo tylko skille. Domyślnie all."},
+            "limit": {"type": "integer", "minimum": 1, "maximum": 60, "default": 15,
+                      "description": "Najwyższa liczba pozycji wyniku. Domyślnie 15."}}, ["query"]), READ_ONLY, None),
+        TOOL_NAMES["catalog"]: (tool_catalog, "Katalog programów Danaco", CATALOG_TEXT.format(**refs), schema({
+            "category": {**category_field, "description": "Kategoria do otwarcia. Domyślnie brak; wtedy narzędzie zwraca "
+                                                          "wykaz kategorii."}}), READ_ONLY, None),
+        TOOL_NAMES["describe"]: (tool_describe, "Karta programu i skill", DESCRIBE_TEXT.format(**refs), schema({
+            "name": {"type": "string", "minLength": 1, "maxLength": 120,
+                     "description": "Dokładna nazwa programu, wrappera albo skilla z wyniku wyszukiwania albo katalogu.",
+                     "examples": ["ffmpeg9"]},
+            "include_skill": {"type": "boolean", "default": True,
+                              "description": "Czy dołączyć treść SKILL.md. Domyślnie true; wartość false wystarcza, gdy skill "
+                                             "wspólny został odczytany wcześniej w tej sesji."}}, ["name"]), READ_ONLY, None),
+        TOOL_NAMES["run"]: (tool_run, "Uruchomienie programów na danaco-nexus", RUN_TEXT.format(**refs), schema({
+            "command": {"type": "string", "minLength": 1, "maxLength": 20000,
+                        "description": "Polecenie bash wykonywane w $OUTPUT_DIR; pliki wejściowe są w $INPUT_DIR.",
+                        "examples": ["ffmpeg9 -i \"$INPUT_DIR/film.mov\" -c:v libsvtav1 film.mkv"]},
+            "files": {"type": "array", "maxItems": 100, "items": {"type": "string", "minLength": 1},
+                      "description": "Ścieżki plików albo katalogów wysyłanych do $INPUT_DIR. Domyślnie brak plików."},
+            "results_dir": {"type": "string", "maxLength": 4096,
+                            "description": "Katalog, do którego wraca zawartość $OUTPUT_DIR. Domyślnie "
+                                           "nexus-results/<zadanie> w bieżącym katalogu roboczym."},
+            "timeout_s": {"type": "integer", "minimum": 10, "maximum": 86400, "default": 3600,
+                          "description": "Limit czasu polecenia w sekundach. Domyślnie 3600."},
+            "keep_job": {"type": "boolean", "default": False,
+                         "description": "Czy zostawić katalog zadania na danaco-nexus po pobraniu wyników. Domyślnie false."}},
+            ["command"]), RUN_ANNOTATIONS, RUN_OUTPUT_SCHEMA),
+        TOOL_NAMES["vm_catalog"]: (tool_vm_catalog, "Maszyny wirtualne Danaco", VM_CATALOG_TEXT.format(**refs), schema({
+            "pool": pool_field,
+            "include_skill": {"type": "boolean", "default": True,
+                              "description": "Czy dołączyć skill maszyny. Domyślnie true. Działa tylko z polem pool."}}),
+            READ_ONLY, None),
+    }
+
+
+def tools_list() -> list[dict]:
+    """Odpowiedź `tools/list`: narzędzia z tytułem, opisem, schematami i adnotacjami."""
+    result = []
+    for name, (_, title, description, input_schema, annotations, output_schema) in tool_definitions().items():
+        tool = {"name": name, "title": title, "description": description, "inputSchema": input_schema,
+                "annotations": {"title": title, **annotations}}
+        if output_schema:
+            tool["outputSchema"] = output_schema
+        result.append(tool)
+    return result
 
 
 def resolve_handler(name: str):
-    """Funkcja obsługi narzędzia: stałe narzędzie z TOOLS albo narzędzie-grupa (wykaz kategorii przez `tool_list`)."""
-    if name in TOOLS:
-        return TOOLS[name][0]
-    category = (category_tool_defs().get(name) or (None,))[0]
-    if category is not None:
-        return lambda arg, _category=category: tool_list({"category": _category})
-    return None
+    """Funkcja obsługi narzędzia i jego schemat wejścia albo (None, None) dla nazwy spoza TOOL_NAMES."""
+    if name not in TOOL_NAMES.values():
+        return None, None
+    handler, _, _, input_schema, _, _ = tool_definitions()[name]
+    return handler, input_schema
 
 
 def instructions() -> str:
     """Etap 1: zasady, kategorie objęte przydziałem (najwyżej GROUP_LIMIT znaków opisu każdej) i maszyny wirtualne."""
     INDEX.refresh()
-    lines = [INSTRUCTIONS_INTRO]
+    lines = [INSTRUCTIONS_INTRO.format(**{key: tool_ref(key) for key in TOOL_NAMES})]
     if ASSIGNMENT.error:
         lines += ["", f"UWAGA: przydział programów tego profilu jest nieczytelny ({ASSIGNMENT.error}), więc katalog jest pusty."]
     elif ASSIGNMENT.restricts:
         lines += ["", "Katalog jest ograniczony przydziałem programów tego profilu: poniższy wykaz zawiera tylko programy "
-                  "z przydziału, a `run` nie wykona innych."]
+                  f"z przydziału, a {tool_ref('run')} nie wykona innych."]
     lines += ["", f"Kategorie ({len(INDEX.categories)}, razem {len(INDEX.entries)} programów):"]
     lines += [category_line(n, c) for n, c in sorted(INDEX.categories.items())]
     vms = vms_listing(load_vms())
@@ -800,12 +998,25 @@ def respond(id_, result=None, error=None):
         sys.stdout.flush()
 
 
-def call_tool(id_, handler, arg: dict):
+def call_tool(id_, handler, input_schema: dict, arg: dict):
     try:
-        text = handler(arg)
-        respond(id_, {"content": [{"type": "text", "text": text}], "isError": False})
+        if not isinstance(arg, dict):
+            raise ArgumentError("Argumenty narzędzia muszą być obiektem JSON.")
+        unknown = sorted(set(arg) - set(input_schema["properties"]))
+        if unknown:
+            raise ArgumentError(f"Pola {', '.join(unknown)} nie należą do narzędzia. Dozwolone pola: "
+                                f"{', '.join(input_schema['properties']) or 'brak'}.")
+        result = handler(arg)
+        if isinstance(result, tuple):
+            text, data = result
+            respond(id_, {"content": [{"type": "text", "text": text}], "structuredContent": data,
+                          "isError": data["type"] in ("blocked", "error")})
+        else:
+            respond(id_, {"content": [{"type": "text", "text": result}], "isError": False})
+    except ArgumentError as error:
+        respond(id_, {"content": [{"type": "text", "text": f"Błąd argumentów: {error}"}], "isError": True})
     except Exception as error:  # błąd narzędzia wraca do modelu, serwer działa dalej
-        respond(id_, {"content": [{"type": "text", "text": f"Błąd: {error}"}], "isError": True})
+        respond(id_, {"content": [{"type": "text", "text": f"Błąd: {error.__class__.__name__}: {error}"}], "isError": True})
 
 
 def handle(message: dict):
@@ -823,18 +1034,18 @@ def handle(message: dict):
     elif method == "ping":
         respond(id_, {})
     elif method == "tools/list":
-        tools = [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()]
-        tools += [{"name": n, "description": d, "inputSchema": schema({})} for n, (_, d) in category_tool_defs().items()]
-        respond(id_, {"tools": tools})
+        respond(id_, {"tools": tools_list()})
     elif method == "tools/call":
         params = message.get("params") or {}
         name = params.get("name")
-        handler = resolve_handler(name)
+        handler, input_schema = resolve_handler(name)
         if handler is None:
-            respond(id_, error={"code": -32602, "message": f"Nieznane narzędzie: {name}"})
+            respond(id_, error={"code": -32602, "message": f"Nieznane narzędzie: {name}. Narzędzia serwera: "
+                                                          f"{', '.join(TOOL_NAMES.values())}."})
             return
         # Osobny wątek: jedna sesja z kilkoma agentami nie czeka na cudzy długi `run`.
-        thread = threading.Thread(target=call_tool, args=(id_, handler, params.get("arguments") or {}), daemon=True)
+        thread = threading.Thread(target=call_tool, args=(id_, handler, input_schema, params.get("arguments") or {}),
+                                  daemon=True)
         TOOL_THREADS[:] = [t for t in TOOL_THREADS if t.is_alive()]
         TOOL_THREADS.append(thread)
         thread.start()

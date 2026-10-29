@@ -16,7 +16,10 @@ import unittest
 from pathlib import Path
 
 SERVER = Path(__file__).resolve().parents[1] / "danaco-programs-mcp.py"
-TOOLS = {"search", "describe", "run", "categories", "list", "vms", "vm"}
+S, C, D, R, V = ("danaco_programs_search", "danaco_programs_catalog", "danaco_programs_describe", "danaco_programs_run",
+                 "danaco_vm_catalog")
+TOOLS = {S, C, D, R, V}
+RETIRED = ("search", "describe", "run", "categories", "list", "vms", "vm", "programs_data")
 POLISH_NAMES = {"szukaj", "opis", "uruchom", "dzialy", "lista", "maszyny", "maszyna", "zapytanie", "dzial", "nazwa", "pelny",
                 "polecenie", "pliki", "wyniki_do", "zostaw", "limit_s", "strefa", "zone"}
 SECRETS = {"CLAUDE_CODE_MESSAGING_TOKEN": "token-wiadomosci", "ANTHROPIC_API_KEY": "klucz-api", "MOJ_SEKRET": "sekret",
@@ -91,33 +94,61 @@ class ServerTests(unittest.TestCase):
     def text(self, response: dict) -> str:
         return response["result"]["content"][0]["text"]
 
-    def test_tools_list_has_only_english_names(self):
+    def test_tools_list_names_and_parameters(self):
         tools = self.session([])[1]["result"]["tools"]
-        # Narzędzia stałe + jedno narzędzie-grupa na kategorię katalogu (programs_<kategoria>); testowy katalog ma 4 kategorie.
-        group_tools = {"programs_data", "programs_video", "programs_code", "programs_danaco"}
-        self.assertEqual({t["name"] for t in tools}, TOOLS | group_tools)
+        self.assertEqual({t["name"] for t in tools}, TOOLS)
         names = {t["name"] for t in tools} | {p for t in tools for p in t["inputSchema"]["properties"]}
         self.assertEqual(names & POLISH_NAMES, set())
         by_name = {t["name"]: t for t in tools}
-        self.assertEqual(set(by_name["run"]["inputSchema"]["properties"]),
-                         {"command", "files", "results_dir", "timeout_s", "keep"})
-        self.assertEqual(set(by_name["describe"]["inputSchema"]["properties"]), {"name", "full"})
-        self.assertEqual(set(by_name["search"]["inputSchema"]["properties"]), {"query", "category", "limit"})
+        self.assertEqual(set(by_name[R]["inputSchema"]["properties"]), {"command", "files", "results_dir", "timeout_s", "keep_job"})
+        self.assertEqual(set(by_name[D]["inputSchema"]["properties"]), {"name", "include_skill"})
+        self.assertEqual(set(by_name[S]["inputSchema"]["properties"]), {"query", "category", "kind", "limit"})
+        self.assertEqual(set(by_name[C]["inputSchema"]["properties"]), {"category"})
+        self.assertEqual(set(by_name[V]["inputSchema"]["properties"]), {"pool", "include_skill"})
+        self.assertEqual(by_name[C]["inputSchema"]["properties"]["category"]["enum"], ["code", "danaco", "data", "video"])
         for tool in tools:
             self.assertNotIn("_meta", tool, tool["name"])
 
-    def test_old_tool_names_are_rejected(self):
-        for name in ("szukaj", "opis", "uruchom", "dzialy", "lista", "maszyny", "maszyna"):
+    def test_tools_follow_engine_pattern(self):
+        """Wzór narzędzi Code CLI: nazwa w [a-zA-Z0-9_-] do 64 znaków z prefiksem MCP, opis krótki do 160 i długi do 2000 znaków,
+        płaski schemat bez pól dodatkowych, opis każdego pola pełnym zdaniem, tytuł i adnotacje."""
+        tools = self.session([])[1]["result"]["tools"]
+        for tool in tools:
+            with self.subTest(tool=tool["name"]):
+                full_name = f"mcp__danaco-programs-mcp__{tool['name']}"
+                self.assertRegex(full_name, r"^[a-zA-Z0-9_-]{1,64}$")
+                self.assertTrue(tool["name"].startswith("danaco_"))
+                self.assertLessEqual(len(tool["description"]), 2000)
+                self.assertLessEqual(len(tool["description"].split("\n", 1)[0]), 160)
+                self.assertIn("# Instrukcje", tool["description"])
+                self.assertIn("NIE", tool["description"])
+                self.assertTrue(tool["title"])
+                self.assertIn("readOnlyHint", tool["annotations"])
+                schema = tool["inputSchema"]
+                self.assertIs(schema["additionalProperties"], False)
+                for field, definition in schema["properties"].items():
+                    self.assertRegex(definition["description"], r"^[A-ZĄĆĘŁŃÓŚŹŻ].*\.$", field)
+                    self.assertNotEqual(definition.get("type"), "object", field)
+
+    def test_retired_tool_names_are_rejected(self):
+        for name in ("szukaj", "opis", "uruchom", "dzialy", "lista", "maszyny", "maszyna", *RETIRED):
             out = subprocess.run([sys.executable, str(SERVER)], input=json.dumps(
                 {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": name, "arguments": {}}}) + "\n",
                 text=True, capture_output=True, env=self.env, check=True).stdout
             self.assertEqual(json.loads(out)["error"]["code"], -32602, name)
 
-    def test_old_parameter_names_are_ignored(self):
-        r = self.session([("search", {"zapytanie": "json"}), ("describe", {"nazwa": "jq"}), ("list", {"dzial": "data"})])
-        self.assertIn("Podaj `query`", self.text(r[2]))
-        self.assertIn("Nie znam „”", self.text(r[3]))
-        self.assertIn("Nie ma kategorii „”", self.text(r[4]))
+    def test_unknown_and_invalid_arguments_rejected_with_sentence(self):
+        r = self.session([(S, {"zapytanie": "json"}), (D, {"name": "jq", "full": False}), (S, {"query": "json", "limit": 99}),
+                          (S, {"query": "json", "limit": "5"}), (R, {"command": "true", "keep": True}),
+                          (D, {"name": "jq", "include_skill": "tak"}), (S, {"query": "json", "category": "brak"})])
+        for response in (r[2], r[3], r[4], r[6], r[7], r[8]):
+            self.assertTrue(response["result"]["isError"], response)
+            self.assertTrue(self.text(response).startswith("Błąd argumentów: "), self.text(response))
+            self.assertTrue(self.text(response).rstrip().endswith("."), self.text(response))
+        self.assertIn("Pola zapytanie nie należą do narzędzia", self.text(r[2]))
+        self.assertIn("od 1 do 60", self.text(r[4]))
+        self.assertFalse(r[5]["result"]["isError"])
+        self.assertIn("- jq", self.text(r[5]))
 
     def test_instructions_stage_one_groups_limited_and_below_description_limit(self):
         instructions = self.session([])[0]["result"]["instructions"]
@@ -133,14 +164,14 @@ class ServerTests(unittest.TestCase):
         self.assertIsNone(re.search(r"w(l|ł)a(s|ś)ciciel|owner|miejsc[aeu]", instructions, re.IGNORECASE))  # nazwy-ok
 
     def test_list_stage_two_limits_line_length(self):
-        r = self.session([("list", {"category": "data"}), ("list", {"category": "code"})])
+        r = self.session([(C, {"category": "data"}), (C, {"category": "code"})])
         jq_line = next(w for w in self.text(r[2]).splitlines() if w.startswith("- jq"))
         self.assertLessEqual(len(jq_line), 250 + len("- jq (+skill): "))
         self.assertTrue(jq_line.endswith("…"))
         self.assertIn("- wc [skill opcjonalny]:", self.text(r[3]))
 
     def test_describe_stage_three_card_limited_and_skill_appended(self):
-        r = self.session([("describe", {"name": "jq"}), ("describe", {"name": "jq", "full": False})])
+        r = self.session([(D, {"name": "jq"}), (D, {"name": "jq", "include_skill": False})])
         full, short = self.text(r[2]), self.text(r[3])
         self.assertIn("Treść jq-skill.", full)
         self.assertNotIn("--- SKILL:", short)
@@ -151,7 +182,7 @@ class ServerTests(unittest.TestCase):
         self.assertNotIn("Test działania", short)
 
     def test_result_limit_with_remainder_in_file(self):
-        r = self.session([("describe", {"name": "duzy"}), ("categories", {})])
+        r = self.session([(D, {"name": "duzy"}), (C, {})])
         text = self.text(r[2])
         self.assertLessEqual(len(text), 10000 + 400)
         match = re.search(r"całość: (\S+) \(odczytaj plik narzędziem Read\)", text)
@@ -160,8 +191,8 @@ class ServerTests(unittest.TestCase):
             f"---\nname: duzy-skill\ndescription: opis duzy-skill\n---\n"))
 
     def test_search_describe_list_categories(self):
-        r = self.session([("search", {"query": "json"}), ("describe", {"name": "jq"}), ("list", {"category": "data"}),
-                          ("categories", {}), ("search", {"query": "wc", "category": "code"})])
+        r = self.session([(S, {"query": "json"}), (D, {"name": "jq"}), (C, {"category": "data"}),
+                          (C, {}), (S, {"query": "wc", "category": "code"})])
         search, describe, listing, categories, filtered = (self.text(x) for x in r[2:])
         self.assertIn("- jq (+skill) [data]", search)
         self.assertIn("Treść jq-skill.", describe)
@@ -170,14 +201,14 @@ class ServerTests(unittest.TestCase):
         self.assertIn("wc", filtered)
 
     def test_optional_skill_marker(self):
-        r = self.session([("describe", {"name": "wc"}), ("list", {"category": "code"})])
+        r = self.session([(D, {"name": "wc"}), (C, {"category": "code"})])
         self.assertIn("[skill opcjonalny]", self.text(r[2]))
         self.assertIn("wc [skill opcjonalny]", self.text(r[3]))
 
     def test_run_output_limited_with_full_output_in_results_dir(self):
         results = Path(self.tmp.name) / "wyniki-duze"
-        r = self.session([("run", {"command": 'seq 1 5000; seq 1 3000 >&2; echo koniec', "results_dir": str(results)}),
-                          ("run", {"command": "echo krotko", "results_dir": str(Path(self.tmp.name) / "wyniki-male")})])
+        r = self.session([(R, {"command": 'seq 1 5000; seq 1 3000 >&2; echo koniec', "results_dir": str(results)}),
+                          (R, {"command": "echo krotko", "results_dir": str(Path(self.tmp.name) / "wyniki-male")})])
         text = self.text(r[2])
         stdout_part = text.split("--- stdout ---\n")[1].split("\n\n--- stderr ---")[0]
         stderr_part = text.split("--- stderr ---\n")[1].split("\n\nWyniki:")[0]
@@ -195,7 +226,7 @@ class ServerTests(unittest.TestCase):
         results = Path(self.tmp.name) / "wyniki"
         source = Path(self.tmp.name) / "wejscie.txt"
         source.write_text("dane", encoding="utf-8")
-        r = self.session([("run", {"command": 'cat "$INPUT_DIR/wejscie.txt" > "$OUTPUT_DIR/ok.txt"; env > "$OUTPUT_DIR/env.txt"',
+        r = self.session([(R, {"command": 'cat "$INPUT_DIR/wejscie.txt" > "$OUTPUT_DIR/ok.txt"; env > "$OUTPUT_DIR/env.txt"',
                                    "files": [str(source)], "results_dir": str(results)})])
         self.assertIn("kod wyjścia 0", self.text(r[2]))
         self.assertEqual((results / "ok.txt").read_text(encoding="utf-8"), "dane")
@@ -209,7 +240,7 @@ class ServerTests(unittest.TestCase):
         env = dict(self.env, **SECRETS, DCC_TEST_VALUE="1")
         process = self.start(env)
         requests = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
-                    {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "run", "arguments": {
+                    {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": R, "arguments": {
                         "command": 'env > "$OUTPUT_DIR/env.txt"', "results_dir": str(results)}}}]
         process.stdin.write("\n".join(json.dumps(m) for m in requests) + "\n")
         process.stdin.flush()
@@ -228,31 +259,52 @@ class ServerTests(unittest.TestCase):
         self.assertIn("kod wyjścia 0", call["result"]["content"][0]["text"])
 
     def test_vm_and_vms(self):
-        r = self.session([("vm", {"pool": "linux"}), ("vm", {"pool": "design-studio"}), ("vm", {"pool": "nie-ma"}),
-                          ("vms", {}), ("vm", {"zone": "linux"})])
+        r = self.session([(V, {"pool": "linux"}), (V, {"pool": "design-studio"}), (V, {"pool": "nie-ma"}),
+                          (V, {}), (V, {"zone": "linux"}), (V, {"pool": "linux", "include_skill": False}),
+                          (V, {"include_skill": False})])
         self.assertIn("Maszyna linux — Debian 13", self.text(r[2]))
         self.assertIn("Treść ", self.text(r[2]))
         self.assertIn("Wspólna nazwa", self.text(r[3]))
-        self.assertIn("Nie ma maszyny", self.text(r[4]))
+        self.assertIn("Maszyna „nie-ma” nie istnieje", self.text(r[4]))
         self.assertIn("Maszyny (2)", self.text(r[5]))
-        self.assertIn("Nie ma maszyny „”", self.text(r[6]))
+        self.assertIn("Pola zone nie należą do narzędzia", self.text(r[6]))
+        self.assertNotIn("--- SKILL:", self.text(r[7]))
+        self.assertIn("działa wyłącznie razem z polem pool", self.text(r[8]))
 
     def test_assignment_keys_and_categories(self):
         for assignment in ({"categories": ["data"], "programs": [], "all": False},
                            {"categories": ["Data"], "programs": ["jq"]}):
             with self.subTest(assignment=assignment):
-                r = self.session([("search", {"query": "wc"}), ("list", {"category": "data"})], assignment)
+                r = self.session([(S, {"query": "wc"}), (C, {"category": "data"})], assignment)
                 self.assertIn("Brak wyników", self.text(r[2]))
                 self.assertIn("- jq:", self.text(r[3]))
                 self.assertIn("ograniczony przydziałem", r[0]["result"]["instructions"])
 
     def test_assignment_with_old_keys_gives_empty_catalog(self):
-        r = self.session([("list", {"category": "data"})], {"dziedziny": ["data"], "programy": ["jq"], "wszystkie": False})
-        self.assertIn("Nie ma kategorii", self.text(r[2]))
+        r = self.session([(C, {"category": "data"})], {"dziedziny": ["data"], "programy": ["jq"], "wszystkie": False})
+        self.assertIn("Kategoria „data” nie istnieje", self.text(r[2]))
 
     def test_assignment_blocks_run_outside(self):
-        r = self.session([("run", {"command": "ffmpeg9 -version"})], {"categories": ["data"], "all": False})
+        r = self.session([(R, {"command": "ffmpeg9 -version"})], {"categories": ["data"], "all": False})
         self.assertIn("spoza przydziału", self.text(r[2]))
+        self.assertEqual(r[2]["result"]["structuredContent"]["type"], "blocked")
+        self.assertTrue(r[2]["result"]["isError"])
+
+    def test_run_structured_content_matches_output_schema(self):
+        results = Path(self.tmp.name) / "wyniki-struktura"
+        r = self.session([(R, {"command": "echo ok > wynik.txt", "results_dir": str(results)}),
+                          (R, {"command": "exit 3", "results_dir": str(results) + "-blad"}),
+                          (R, {"command": "true", "files": ["/nie/ma/pliku"]})])
+        schema = next(t for t in r[1]["result"]["tools"] if t["name"] == R)["outputSchema"]
+        for response, kind in ((r[2], "success"), (r[3], "error"), (r[4], "error")):
+            data = response["result"]["structuredContent"]
+            self.assertEqual(data["type"], kind)
+            self.assertEqual(set(schema["required"]) - set(data), set())
+            self.assertEqual(set(data) - set(schema["properties"]), set())
+        success = r[2]["result"]["structuredContent"]
+        self.assertEqual((success["exitCode"], success["resultsDir"], success["truncated"]), (0, str(results), False))
+        self.assertEqual(success["files"], [str(results / "wynik.txt")])
+        self.assertEqual(r[3]["result"]["structuredContent"]["exitCode"], 3)
 
     def test_unreadable_assignment_gives_empty_catalog(self):
         env = dict(self.env, DANACO_ASSIGNMENT=str(Path(self.tmp.name) / "brak.json"))
