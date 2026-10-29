@@ -33,7 +33,7 @@ while IFS=$'\t' read -r name file; do
 	case "$name" in ''|\#*) continue ;; esac
 	[ -f "$REPO/$file" ] || { echo "Brak programu serwera MCP $name: $REPO/$file" >&2; exit 1; }
 	MCP_NAMES+=("$name")
-	MCP_PATTERNS+=("$(python3 -c 'import json,sys; print(json.dumps({"type": "stdio", "command": "/danaco-nexus/danaco-services/danaco-code-cli/bin/" + sys.argv[1], "alwaysLoad": True}, sort_keys=True))' "$file")")
+	MCP_PATTERNS+=("$(python3 -c 'import json,sys; print(json.dumps({"type": "stdio", "command": sys.argv[2] + "/danaco-services/danaco-code-cli/bin/" + sys.argv[1], "alwaysLoad": True}, sort_keys=True))' "$file" "$ROOT")")
 done <"$REPO/servers.tsv"
 PROFILES=$ROOT/danaco-services/danaco-code-cli/profiles
 MCP_ACCOUNTS=()
