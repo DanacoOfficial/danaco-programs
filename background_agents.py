@@ -177,8 +177,6 @@ G_PREVIEW, Z_PREVIEW_STEPS, Z_PREVIEW_CHARS = ("DANACO_CODE_CLI_BACKGROUND_AGENT
 G_HELPERS_MODEL, Z_HELPERS_MODEL = "DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL_FORCE_ENABLED", "DCC_WORKFLOW_HELPERS_MODEL"
 G_PRZEPLYWY = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_WORKFLOWS_ENABLED"
 G_TEAM_BUDGET, Z_TEAM_BUDGET = "DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED", "DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD"
-#: Próg warunku zatrzymania przez agenta głównego (grupa G_RESUME, „Komunikacja i wyniki”); bez grupy i bez zmiennej obowiązuje 600 s.
-Z_STOP_MIN, STOP_MIN_DEFAULT_S = "DCC_BACKGROUND_AGENT_STOP_MIN_SECONDS", 600
 
 
 def account_refusal(powod: str, zmienna: str) -> AgentError:
@@ -1119,60 +1117,7 @@ def zatrzymaj(sesja: str, nr: int) -> dict:
     return load(sesja, nr)
 
 
-def stop_threshold_s() -> int:
-    """Czas pracy (s), poniżej którego agent bez korekty nie jest zatrzymywany przez agenta głównego; 0 wyłącza warunek."""
-    if not ZK.wlaczona(G_RESUME):
-        return STOP_MIN_DEFAULT_S
-    return ZK.integer(Z_STOP_MIN, STOP_MIN_DEFAULT_S, 0, 86400)
-
-
-def has_main_agent_correction(katalog: str) -> bool:
-    """Czy w skrzynce jest wiadomość agenta głównego poza zadaniem startowym (wiadomość nr 1)."""
-    try:
-        nazwy = sorted(n for n in os.listdir(os.path.join(katalog, "skrzynka")) if n.endswith((".json", ".odebrane")))
-    except OSError:
-        return False
-    for nazwa in nazwy:
-        if message_number(nazwa) == 1:
-            continue
-        wpis = read_json(os.path.join(katalog, "skrzynka", nazwa))
-        if isinstance(wpis, dict) and wpis.get("od") == MAIN_AGENT:
-            return True
-    return False
-
-
-def stop_by_main_agent(sesja: str, nr: int, zbedny: bool = False, powod: str = "") -> dict:
-    """`danaco_agent_stop`: zatrzymanie przez agenta głównego z warunkiem. Odmowa, gdy agent pracuje krócej niż próg
-    (`stop_threshold_s`) i nie dostał korekty od agenta głównego; wyjątek: `zbedny=True` z `powod` (zapis w `agent.json`
-    i w dzienniku agentów). Zatrzymanie przez Danaco Official (hook) i aplikację wywołuje `zatrzymaj` bez warunku."""
-    powod = (powod or "").strip()
-    if zbedny and not powod:
-        raise AgentError("Pole powod jest wymagane przy zbedny=true: należy podać, dlaczego praca agenta jest zbędna.")
-    dane = load(sesja, nr)
-    katalog = agent_dir(sesja, nr)
-    pracowal = dane["stan"] in WORKING_STATES or process_alive(dane.get("pid_runnera"))
-    start = agent_start(dane)
-    czas_s = int(max(time.time() - start, 0)) if start is not None else None
-    prog = stop_threshold_s()
-    if (pracowal and not zbedny and prog and czas_s is not None and czas_s < prog
-            and not has_main_agent_correction(katalog)):
-        raise AgentError(f"Agent #{nr} pracuje od {czas_s} s i nie dostał korekty. Zmianę zakresu przekaż przez danaco_agent_send {nr}. "
-                         "Zatrzymanie jest dopuszczalne, gdy praca agenta jest zbędna: ponów danaco_agent_stop z polem zbedny=true "
-                         "i polem powod.")
-    po = zatrzymaj(sesja, nr)
-    if pracowal:
-        zapis = {"zatrzymal": MAIN_AGENT, "zatrzymanie_zbedne": bool(zbedny)}
-        if zbedny:
-            zapis["powod_zatrzymania"] = powod
-        aktualne = read_json(os.path.join(katalog, "agent.json")) or po
-        aktualne.update(zapis)
-        write_json(os.path.join(katalog, "agent.json"), aktualne)
-        write_log(po, zdarzenie="zatrzymanie", zatrzymal=MAIN_AGENT, zbedny=bool(zbedny), powod=truncate(powod, 500), czas_pracy_s=czas_s)
-        po = load(sesja, nr)
-    return po
-
-
-# --- widoki dla Danaco Official (hook)-----------------------------------------------------------------------------------
+# --- widoki dla Danaco Official (hook) -----------------------------------------------------------------------------------
 
 def list_text(sesja: str) -> str:
     """`/zespol-agenci-lista`: nagłówek z licznikami K i M, potem jeden agent = blok 3 wierszy (cel; podagent; ostatni krok), bloki rozdzielone pustym wierszem."""

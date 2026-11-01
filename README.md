@@ -61,7 +61,7 @@ Zasady:
 | `danaco_agent_start` | `task`, `description`, `type`, `role`, `model`, `effort`, `directory`, `max_turns`, `budget_usd`, `write_scope`, `worktree` |
 | `danaco_agent_result` | `number`, `wait_s`, `full`; wynik tekstowy i `structuredContent` (`outputSchema`): `number`, `state` (`starting`, `working`, `ready`, `finished`, `error`, `stopped`), `type`, `model`, `description`, `duration`, `costUsd`, `resultPath`, `message` |
 | `danaco_agent_send` | `number`, `text` |
-| `danaco_agent_stop` | `number`, `zbedny`, `powod`; odmowa, gdy agent pracuje krócej niż 600 s (zmienna konta `DCC_BACKGROUND_AGENT_STOP_MIN_SECONDS`, 0 wyłącza warunek) i nie dostał od agenta głównego wiadomości poza zadaniem startowym; `zbedny=true` z polem `powod` (wymagane) omija warunek, a powód trafia do `agent.json` i do `dziennik.jsonl`; zatrzymanie przez Danaco Official (hook) i aplikację (`stop_task`) nie podlega warunkowi |
+| `danaco_agent_stop` | `number` |
 | `danaco_agent_list` | `state` (`all`, `working`, `finished`, `failed`, `stopped`) |
 
 Lista modeli w polu `model` pochodzi z konfiguracji agentów (`agents.json` i zmienna konta `DCC_BACKGROUND_AGENTS_ALLOWED_MODELS`); serwer przyjmuje nazwę krótką albo pełny identyfikator. Procedurę kolejnych kroków opisuje skill wtyczki `danaco-code-cli-config/plugin/skills/danaco-agents/SKILL.md`.
