@@ -330,11 +330,12 @@ class MessagesAndViewsTests(BaseCase):
 class SourceHeaderTests(BaseCase):
     """Nagłówek pochodzenia wiadomości agenta głównego przekazywanych agentowi w tle (`AgentRun.wyslij_skrzynke`)."""
 
-    HEADER = "[Sesja nadrzędna {sesja}, agent główny, kanał danaco_agent_send, wiadomość {nr}]"
+    HEADER = "[Danaco Agent | sesja {sesja} | wiadomość {nr} | klucz abcd1234abcd1234]"
+    OFFICIAL_HEADER = "[Danaco Official | sesja {sesja} | wiadomość {nr} | klucz abcd1234abcd1234]"
 
     def run_inbox(self, sesja: str, nr: int, wiadomosci: list[tuple[str, str]]) -> tuple[list[str], list[str]]:
         """Przekazuje wiadomości ze skrzynki przez `AgentRun.wyslij_skrzynke`; zwraca teksty z wejścia procesu i z `przebieg.jsonl`."""
-        katalog = self.agent(sesja, nr)
+        katalog = self.agent(sesja, nr, klucz_kanalu="abcd1234abcd1234")
         for od, tekst in wiadomosci:
             A.append_message(katalog, od, tekst)
         przebieg = A.AgentRun(katalog, A.read_json(os.path.join(katalog, "agent.json")), {})
@@ -350,7 +351,26 @@ class SourceHeaderTests(BaseCase):
         self.assertEqual(zapis, wejscie)  # ten sam tekst trafia do przebieg.jsonl
         self.assertEqual(wejscie[0].splitlines()[0], self.HEADER.format(sesja="h1", nr=1))
         self.assertEqual(wejscie[1], self.HEADER.format(sesja="h1", nr=2) + "\nkorekta")
-        self.assertEqual(wejscie[2], "[Wiadomość od Danaco Official]\nuwaga")
+        self.assertEqual(wejscie[2], self.OFFICIAL_HEADER.format(sesja="h1", nr=3) + "\nuwaga")
+
+    def test_other_sender_keeps_old_header(self) -> None:
+        wejscie, _ = self.run_inbox("h3", 1, [("agent główny", "zadanie"), ("hook", "powiadomienie")])
+        self.assertEqual(wejscie[1], "[Wiadomość od hook]\npowiadomienie")
+
+    def test_launch_creates_channel_key_and_passes_it_to_process(self) -> None:
+        dane = self.start(sesja="k1")
+        klucz = A.read_json(os.path.join(A.agent_dir("k1", dane["nr"]), "agent.json"))["klucz_kanalu"]
+        self.assertRegex(klucz, r"^[0-9a-f]{16}$")
+        self.assertEqual(A.background_environment(dane)["DANACO_SUBAGENT_CHANNEL_KEY"], klucz)
+        self.assertNotEqual(self.start(sesja="k2")["klucz_kanalu"], klucz)  # klucz jest losowy dla każdego agenta
+        self.assertNotIn("DANACO_SUBAGENT_CHANNEL_KEY", A.background_environment({**dane, "klucz_kanalu": ""}))
+
+    def test_runner_gives_key_to_agent_started_before_keys(self) -> None:
+        katalog = self.agent("k3", 1)  # agent.json bez klucza_kanalu (agent sprzed zmiany)
+        A.append_message(katalog, "agent główny", "zadanie")
+        with mock.patch.object(A, "budget_exhausted", side_effect=RuntimeError("stop")), mock.patch.object(A, "load_config", return_value={}):
+            A.runner(katalog)
+        self.assertRegex(A.read_json(os.path.join(katalog, "agent.json"))["klucz_kanalu"], r"^[0-9a-f]{16}$")
 
     def test_channel_description_only_in_start_task(self) -> None:
         wejscie, _ = self.run_inbox("h2", 1, [("agent główny", "zadanie"), ("agent główny", "korekta")])
