@@ -335,7 +335,7 @@ class SourceHeaderTests(BaseCase):
 
     def run_inbox(self, sesja: str, nr: int, wiadomosci: list[tuple[str, str]]) -> tuple[list[str], list[str]]:
         """Przekazuje wiadomości ze skrzynki przez `AgentRun.wyslij_skrzynke`; zwraca teksty z wejścia procesu i z `przebieg.jsonl`."""
-        katalog = self.agent(sesja, nr, klucz_kanalu="abcd1234abcd1234")
+        katalog = self.agent(sesja, nr, channel_key="abcd1234abcd1234")
         for od, tekst in wiadomosci:
             A.append_message(katalog, od, tekst)
         przebieg = A.AgentRun(katalog, A.read_json(os.path.join(katalog, "agent.json")), {})
@@ -359,18 +359,18 @@ class SourceHeaderTests(BaseCase):
 
     def test_launch_creates_channel_key_and_passes_it_to_process(self) -> None:
         dane = self.start(sesja="k1")
-        klucz = A.read_json(os.path.join(A.agent_dir("k1", dane["nr"]), "agent.json"))["klucz_kanalu"]
+        klucz = A.read_json(os.path.join(A.agent_dir("k1", dane["nr"]), "agent.json"))["channel_key"]
         self.assertRegex(klucz, r"^[0-9a-f]{16}$")
         self.assertEqual(A.background_environment(dane)["DANACO_SUBAGENT_CHANNEL_KEY"], klucz)
-        self.assertNotEqual(self.start(sesja="k2")["klucz_kanalu"], klucz)  # klucz jest losowy dla każdego agenta
-        self.assertNotIn("DANACO_SUBAGENT_CHANNEL_KEY", A.background_environment({**dane, "klucz_kanalu": ""}))
+        self.assertNotEqual(self.start(sesja="k2")["channel_key"], klucz)  # klucz jest losowy dla każdego agenta
+        self.assertNotIn("DANACO_SUBAGENT_CHANNEL_KEY", A.background_environment({**dane, "channel_key": ""}))
 
     def test_runner_gives_key_to_agent_started_before_keys(self) -> None:
         katalog = self.agent("k3", 1)  # agent.json bez klucza_kanalu (agent sprzed zmiany)
         A.append_message(katalog, "agent główny", "zadanie")
         with mock.patch.object(A, "budget_exhausted", side_effect=RuntimeError("stop")), mock.patch.object(A, "load_config", return_value={}):
             A.runner(katalog)
-        self.assertRegex(A.read_json(os.path.join(katalog, "agent.json"))["klucz_kanalu"], r"^[0-9a-f]{16}$")
+        self.assertRegex(A.read_json(os.path.join(katalog, "agent.json"))["channel_key"], r"^[0-9a-f]{16}$")
 
     def test_channel_description_only_in_start_task(self) -> None:
         wejscie, _ = self.run_inbox("h2", 1, [("agent główny", "zadanie"), ("agent główny", "korekta")])

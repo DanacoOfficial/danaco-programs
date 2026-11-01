@@ -812,9 +812,9 @@ def new_channel_key() -> str:
 
 def message_header(dane: dict, numer: int, od: str) -> str:
     """Pierwszy wiersz wiadomości: `[<etykieta nadawcy> | sesja <id> | wiadomość <numer> | klucz <klucz>]`. Etykieta to
-    `Danaco Agent` (agent główny sesji nadrzędnej) albo `Danaco Official`; klucz kanału zapisany w `agent.json` (`klucz_kanalu`)
+    `Danaco Agent` (agent główny sesji nadrzędnej) albo `Danaco Official`; klucz kanału zapisany w `agent.json` (`channel_key`)
     i przekazany procesowi agenta w `DANACO_SUBAGENT_CHANNEL_KEY` pozwala hookowi poświadczyć nadawcę."""
-    return f"[{SENDER_LABELS[od]} | sesja {dane['sesja']} | wiadomość {numer} | klucz {dane.get('klucz_kanalu') or ''}]"
+    return f"[{SENDER_LABELS[od]} | sesja {dane['sesja']} | wiadomość {numer} | klucz {dane.get('channel_key') or ''}]"
 
 
 def message_text(dane: dict, wiadomosc: dict, nazwa: str) -> str:
@@ -1000,7 +1000,7 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
                 "srodowisko_orkiestratora": orchestrator_environment() if typ == "orkiestrator" else {},
                 "konto_modelu_sesji": session_model_account(konfig), "katalog_roboczy": katalog_roboczy or os.getcwd(),
                 "start_ts": time.time(), "blokady": blokady, "blokady_zrodlo": zrodlo_blokad, "stan_zlecajacej": ordering_state_dir(),
-                "ostatni_krok": "", "wynik": "", "blad": "", "klucz_kanalu": new_channel_key(),
+                "ostatni_krok": "", "wynik": "", "blad": "", "channel_key": new_channel_key(),
                 "tur": 0, "pid_runnera": None, "pid_procesu": None,
                 "rola": rola, "rola_nazwa": nazwa_roli if rola else "", "effort": effort, "max_turns": max_turns,
                 "budget_usd": budget_usd, "write_scope": zakres, "write_scope_logical": jawny_zakres, "worktree": drzewo,
@@ -1773,8 +1773,8 @@ def background_environment(dane: dict) -> dict[str, str]:
         srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
     if dane.get("write_scope"):
         srodowisko["DANACO_WRITE_SCOPE"] = json.dumps(dane["write_scope"], ensure_ascii=False)
-    if dane.get("klucz_kanalu"):  # hook podagenta poświadcza nadawcę wiadomości wyłącznie po zgodności tego klucza
-        srodowisko["DANACO_SUBAGENT_CHANNEL_KEY"] = dane["klucz_kanalu"]
+    if dane.get("channel_key"):  # hook podagenta poświadcza nadawcę wiadomości wyłącznie po zgodności tego klucza
+        srodowisko["DANACO_SUBAGENT_CHANNEL_KEY"] = dane["channel_key"]
     return {k: str(v) for k, v in srodowisko.items()}
 
 
@@ -1787,8 +1787,8 @@ def runner(katalog: str) -> int:
     dane["pid_runnera"] = os.getpid()
     przebieg = AgentRun(katalog, dane, konfig)
     przebieg.save(stan="uruchamianie", koniec=None, blad="")
-    if not dane.get("klucz_kanalu"):  # agent uruchomiony przed wprowadzeniem klucza: wznowienie dostaje klucz
-        przebieg.save(klucz_kanalu=new_channel_key())
+    if not dane.get("channel_key"):  # agent uruchomiony przed wprowadzeniem klucza: wznowienie dostaje klucz
+        przebieg.save(channel_key=new_channel_key())
     try:
         while przebieg.skrzynka_niepusta():
             if budget_exhausted(przebieg):
