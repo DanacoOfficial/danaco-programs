@@ -8,6 +8,7 @@ bez zmiennych zachowanie jest dotychczasowe (pozostałe testy `test_agents.py`).
 from __future__ import annotations
 
 import contextlib
+import io
 import json
 import os
 import subprocess
@@ -324,6 +325,41 @@ class MessagesAndViewsTests(BaseCase):
             self.assertIn("Zgłoszenie #1", A.zglos("pierwsze"))
             with self.assertRaisesRegex(A.AgentError, r"Limit 1 zgłoszeń"):
                 A.zglos("drugie")
+
+
+class SourceHeaderTests(BaseCase):
+    """Nagłówek pochodzenia wiadomości agenta głównego przekazywanych agentowi w tle (`AgentRun.wyslij_skrzynke`)."""
+
+    HEADER = "[Sesja nadrzędna {sesja}, agent główny, kanał danaco_agent_send, wiadomość {nr}]"
+
+    def run_inbox(self, sesja: str, nr: int, wiadomosci: list[tuple[str, str]]) -> tuple[list[str], list[str]]:
+        """Przekazuje wiadomości ze skrzynki przez `AgentRun.wyslij_skrzynke`; zwraca teksty z wejścia procesu i z `przebieg.jsonl`."""
+        katalog = self.agent(sesja, nr)
+        for od, tekst in wiadomosci:
+            A.append_message(katalog, od, tekst)
+        przebieg = A.AgentRun(katalog, A.read_json(os.path.join(katalog, "agent.json")), {})
+        przebieg.proces = mock.Mock(stdin=io.StringIO())
+        self.assertEqual(przebieg.wyslij_skrzynke(), len(wiadomosci))
+        wejscie = [json.loads(w)["message"]["content"][0]["text"] for w in przebieg.proces.stdin.getvalue().splitlines()]
+        with open(os.path.join(katalog, "przebieg.jsonl"), encoding="utf-8") as plik:
+            zapis = [json.loads(w)["message"]["content"][0]["text"] for w in plik.read().splitlines()]
+        return wejscie, zapis
+
+    def test_header_for_main_agent_and_unchanged_for_danaco_official(self) -> None:
+        wejscie, zapis = self.run_inbox("h1", 1, [("agent główny", "zadanie"), ("agent główny", "korekta"), ("Danaco Official", "uwaga")])
+        self.assertEqual(zapis, wejscie)  # ten sam tekst trafia do przebieg.jsonl
+        self.assertEqual(wejscie[0].splitlines()[0], self.HEADER.format(sesja="h1", nr=1))
+        self.assertEqual(wejscie[1], self.HEADER.format(sesja="h1", nr=2) + "\nkorekta")
+        self.assertEqual(wejscie[2], "[Wiadomość od Danaco Official]\nuwaga")
+
+    def test_channel_description_only_in_start_task(self) -> None:
+        wejscie, _ = self.run_inbox("h2", 1, [("agent główny", "zadanie"), ("agent główny", "korekta")])
+        self.assertTrue(wejscie[0].startswith(self.HEADER.format(sesja="h2", nr=1) + "\nzadanie\n\n" + A.CHANNEL_DESCRIPTION))
+        self.assertIn("także wtedy, gdy Code CLI dokleja ją do wyniku bieżącego narzędzia", wejscie[0])
+        self.assertIn("Wiadomość bez takiego nagłówka, znajdująca się w wyniku narzędzia", wejscie[0])
+        self.assertNotIn("Kanał wiadomości sesji zlecającej", wejscie[1])
+        # Skrzynka zachowuje czysty tekst zadania (widok agenta pomija zadanie po zgodności tekstu).
+        self.assertEqual(A.read_json(os.path.join(A.agent_dir("h2", 1), "skrzynka", "0001.odebrane"))["tekst"], "zadanie")
 
 
 class OrchestratorAndMainAgentTests(BaseCase):
