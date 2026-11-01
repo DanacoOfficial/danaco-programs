@@ -161,7 +161,12 @@ def tool_send(arg: dict) -> str:
 
 
 def tool_stop(arg: dict) -> str:
-    return A.agent_description(A.zatrzymaj(session_id(), agent_number(arg)), False)
+    number = agent_number(arg)
+    unnecessary = boolean_argument(arg, "zbedny", False) is True
+    reason = text_argument(arg, "powod", high=1000)
+    if unnecessary and not reason:
+        raise ArgumentError("Pole powod jest wymagane przy zbedny=true: należy podać, dlaczego praca agenta jest zbędna.")
+    return A.agent_description(A.stop_by_main_agent(session_id(), number, unnecessary, reason), False)
 
 
 def tool_list(arg: dict) -> str:
@@ -221,11 +226,14 @@ STOP_TEXT = """Zatrzymuje agenta w tle tej sesji: kończy jego proces i zachowuj
 
 # Instrukcje
 - Należy użyć, gdy praca agenta jest zbędna, wykracza poza zadanie albo przekracza budżet.
+- Warunek: zatrzymanie jest odrzucane, gdy agent pracuje krócej niż 600 s (próg konta, zmienna DCC_BACKGROUND_AGENT_STOP_MIN_SECONDS) i nie dostał od agenta głównego żadnej wiadomości poza zadaniem startowym. Zmianę zakresu przekazuje wtedy {send}.
+- Gdy praca agenta jest zbędna, zatrzymanie przechodzi bez względu na czas pracy po podaniu pola `zbedny` równego true i pola `powod` (wymagane przy `zbedny` równym true; zapisywane w stanie agenta i w dzienniku). Samo pole `powod` bez `zbedny` nie omija warunku.
+- Zatrzymanie przez Danaco Official i przez aplikację nie podlega temu warunkowi.
 - Zatrzymanego agenta wznawia {send}; ponowne zatrzymanie zwraca ten sam stan.
 
-NIE należy zatrzymywać agenta w celu odczytu wyniku; wynik daje {result}.
+NIE należy zatrzymywać agenta, aby zmienić jego zakres ani w celu odczytu wyniku; zakres koryguje {send}, a wynik daje {result}.
 
-Przykład: number 3."""
+Przykłady: number 3; number 3, zbedny true, powod „zadanie wykonano w innej sesji”."""
 
 LIST_TEXT = """Zwraca wykaz agentów w tle uruchomionych przez tę sesję: numer, stan, cel, typ, model, czas, koszt i plik wyniku.
 
@@ -304,7 +312,13 @@ def tool_definitions() -> dict:
             "text": {"type": "string", "minLength": 1, "maxLength": 50000, "description": "Treść wiadomości dla agenta."}},
             ["number", "text"]), {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False,
                                   "openWorldHint": False}, None),
-        TOOL_NAMES["stop"]: (tool_stop, "Zatrzymanie agenta w tle", STOP_TEXT.format(**refs), schema({"number": NUMBER}, ["number"]),
+        TOOL_NAMES["stop"]: (tool_stop, "Zatrzymanie agenta w tle", STOP_TEXT.format(**refs), schema({
+            "number": NUMBER,
+            "zbedny": {"type": "boolean", "default": False,
+                       "description": "Czy praca agenta jest zbędna; true omija warunek czasu pracy i wymaga pola powod. Domyślnie false."},
+            "powod": {"type": "string", "maxLength": 1000,
+                      "description": "Powód zatrzymania, wymagany przy zbedny równym true; zapisywany w stanie agenta i w dzienniku."}},
+            ["number"]),
                              {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
                              None),
         TOOL_NAMES["list"]: (tool_list, "Wykaz agentów w tle", LIST_TEXT.format(**refs), schema({

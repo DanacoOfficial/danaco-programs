@@ -8,12 +8,14 @@ bez zmiennych zachowanie jest dotychczasowe (pozostałe testy `test_agents.py`).
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -327,8 +329,8 @@ class MessagesAndViewsTests(BaseCase):
                 A.zglos("drugie")
 
 
-class SourceHeaderTests(BaseCase):
-    """Nagłówek pochodzenia wiadomości agenta głównego przekazywanych agentowi w tle (`AgentRun.wyslij_skrzynke`)."""
+class SourceHeaderAndStopTests(BaseCase):
+    """Nagłówek pochodzenia wiadomości agenta głównego i warunek zatrzymania przez agenta głównego (`danaco_agent_stop`)."""
 
     HEADER = "[Sesja nadrzędna {sesja}, agent główny, kanał danaco_agent_send, wiadomość {nr}]"
 
@@ -345,6 +347,17 @@ class SourceHeaderTests(BaseCase):
             zapis = [json.loads(w)["message"]["content"][0]["text"] for w in plik.read().splitlines()]
         return wejscie, zapis
 
+    def fake_runner(self, katalog: str):
+        """Proces w tle „żyje”, dopóki w katalogu agenta nie pojawi się znacznik `zatrzymaj` (bez zabijania procesu testu)."""
+        return mock.patch.object(A, "process_alive", lambda pid: not os.path.exists(os.path.join(katalog, "zatrzymaj")))
+
+    def tool(self):
+        sciezka = MCP / "danaco-agents-mcp.py"
+        spec = importlib.util.spec_from_file_location("danaco_agents_mcp_test", sciezka)
+        modul = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modul)
+        return modul
+
     def test_header_for_main_agent_and_unchanged_for_danaco_official(self) -> None:
         wejscie, zapis = self.run_inbox("h1", 1, [("agent główny", "zadanie"), ("agent główny", "korekta"), ("Danaco Official", "uwaga")])
         self.assertEqual(zapis, wejscie)  # ten sam tekst trafia do przebieg.jsonl
@@ -360,6 +373,84 @@ class SourceHeaderTests(BaseCase):
         self.assertNotIn("Kanał wiadomości sesji zlecającej", wejscie[1])
         # Skrzynka zachowuje czysty tekst zadania (widok agenta pomija zadanie po zgodności tekstu).
         self.assertEqual(A.read_json(os.path.join(A.agent_dir("h2", 1), "skrzynka", "0001.odebrane"))["tekst"], "zadanie")
+
+    def test_refusal_of_fresh_agent_without_correction(self) -> None:
+        katalog = self.agent("t1", 1, start_ts=time.time() - 30)
+        A.append_message(katalog, "agent główny", "zadanie")
+        A.append_message(katalog, "Danaco Official", "uwaga")  # wiadomość Danaco Official nie jest korektą agenta głównego
+        with self.fake_runner(katalog):
+            with self.assertRaisesRegex(A.AgentError, r"^Agent #1 pracuje od 3\d s i nie dostał korekty\. Zmianę zakresu przekaż przez "
+                                                      r"danaco_agent_send 1\. Zatrzymanie jest dopuszczalne, gdy praca agenta jest zbędna: "
+                                                      r"ponów danaco_agent_stop z polem zbedny=true i polem powod\.$"):
+                A.stop_by_main_agent("t1", 1)
+        self.assertFalse(os.path.exists(os.path.join(katalog, "zatrzymaj")))
+
+    def test_stop_after_correction(self) -> None:
+        katalog = self.agent("t2", 1, start_ts=time.time() - 30)
+        A.append_message(katalog, "agent główny", "zadanie")
+        A.append_message(katalog, "agent główny", "zawęź zakres do katalogu src")
+        with self.fake_runner(katalog):
+            A.stop_by_main_agent("t2", 1)
+        self.assertTrue(os.path.exists(os.path.join(katalog, "zatrzymaj")))
+
+    def test_stop_after_threshold_and_threshold_variable(self) -> None:
+        old = self.agent("t3", 1, start_ts=time.time() - 700)
+        A.append_message(old, "agent główny", "zadanie")
+        with self.fake_runner(old):
+            A.stop_by_main_agent("t3", 1)
+        self.assertTrue(os.path.exists(os.path.join(old, "zatrzymaj")))
+        self.assertEqual(A.stop_threshold_s(), 600)
+        fresh = self.agent("t3", 2, start_ts=time.time() - 100)
+        A.append_message(fresh, "agent główny", "zadanie")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_STOP_MIN_SECONDS="60")
+        self.assertEqual(A.stop_threshold_s(), 60)
+        with self.fake_runner(fresh):
+            A.stop_by_main_agent("t3", 2)  # 100 s >= próg 60 s
+        self.assertTrue(os.path.exists(os.path.join(fresh, "zatrzymaj")))
+        os.environ["DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_LIMIT_ENABLED"] = "0"  # głowa 0: zmienna nie działa, próg 600 s
+        self.assertEqual(A.stop_threshold_s(), 600)
+
+    def test_stop_unnecessary_with_reason_is_recorded(self) -> None:
+        katalog = self.agent("t4", 1, start_ts=time.time() - 5)
+        A.append_message(katalog, "agent główny", "zadanie")
+        with self.fake_runner(katalog):
+            A.stop_by_main_agent("t4", 1, zbedny=True, powod="zadanie wykonano w innej sesji")
+        self.assertTrue(os.path.exists(os.path.join(katalog, "zatrzymaj")))
+        dane = A.read_json(os.path.join(katalog, "agent.json"))
+        self.assertEqual((dane["powod_zatrzymania"], dane["zatrzymanie_zbedne"], dane["zatrzymal"]),
+                         ("zadanie wykonano w innej sesji", True, "agent główny"))
+        with open(os.path.join(A.base_dir(), "dziennik.jsonl"), encoding="utf-8") as plik:
+            wpis = json.loads(plik.read().splitlines()[-1])
+        self.assertEqual((wpis["zdarzenie"], wpis["nr"], wpis["zbedny"], wpis["powod"]), ("zatrzymanie", 1, True, "zadanie wykonano w innej sesji"))
+
+    def test_refusal_of_unnecessary_without_reason(self) -> None:
+        katalog = self.agent("t5", 1, start_ts=time.time() - 5)
+        A.append_message(katalog, "agent główny", "zadanie")
+        with self.fake_runner(katalog):
+            with self.assertRaisesRegex(A.AgentError, r"Pole powod jest wymagane przy zbedny=true"):
+                A.stop_by_main_agent("t5", 1, zbedny=True, powod="  ")
+            self.assertFalse(os.path.exists(os.path.join(katalog, "zatrzymaj")))
+            serwer = self.tool()
+            with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "t5"}):
+                with self.assertRaisesRegex(serwer.ArgumentError, r"Pole powod jest wymagane przy zbedny=true"):
+                    serwer.tool_stop({"number": 1, "zbedny": True})
+                with self.assertRaisesRegex(A.AgentError, r"nie dostał korekty"):
+                    serwer.tool_stop({"number": 1, "powod": "sam powód nie omija warunku"})
+                self.assertIn("podagent: #1", serwer.tool_stop({"number": 1, "zbedny": True, "powod": "zbędny"}))
+        self.assertTrue(os.path.exists(os.path.join(katalog, "zatrzymaj")))
+
+    def test_danaco_official_path_has_no_condition(self) -> None:
+        katalog = self.agent("t6", 1, start_ts=time.time() - 5)
+        A.append_message(katalog, "agent główny", "zadanie")
+        with self.fake_runner(katalog):
+            A.zatrzymaj("t6", 1)  # ścieżka Danaco Official: hook `/zespol-agenci-zatrzymaj`, polecenie `background_agents.py zatrzymaj`
+        self.assertTrue(os.path.exists(os.path.join(katalog, "zatrzymaj")))
+        katalog2 = self.agent("t6", 2, start_ts=time.time() - 5)
+        A.append_message(katalog2, "agent główny", "zadanie")
+        with self.fake_runner(katalog2), mock.patch("builtins.print"):
+            self.assertEqual(A.main(["background_agents.py", "zatrzymaj", "t6", "2"]), 0)
+        self.assertTrue(os.path.exists(os.path.join(katalog2, "zatrzymaj")))
+        self.assertIn("zbedny", {p for p in self.tool().tool_definitions()["danaco_agent_stop"][3]["properties"]})
 
 
 class OrchestratorAndMainAgentTests(BaseCase):
