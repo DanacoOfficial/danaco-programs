@@ -470,6 +470,9 @@ class JobManagerTests(JobCase):
         job = self.run_job("true")
         os.unlink(os.path.join(job.directory, "result.json"))
         fresh = sj.job_from_directory(job.directory)
+        end = time.time() + 10
+        while sj.process_alive(fresh.runner_pid, fresh.runner_start) and time.time() < end:
+            time.sleep(0.02)  # wynik zapisany przed końcem procesu nadzorującego; „utracone” wymaga martwego procesu
         self.mgr.refresh(fresh)
         self.assertEqual((fresh.state, fresh.finished), ("lost", True))
         self.assertEqual(sj.STATE_LABELS[fresh.state], "FAIL")
