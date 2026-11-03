@@ -137,6 +137,11 @@ class Base(unittest.TestCase):
             self.mark_read(str(path))
         return str(path)
 
+    def lint_events(self) -> list[dict]:
+        audit = self.root / "audit.jsonl"
+        lines = audit.read_text(encoding="utf-8").splitlines() if audit.exists() else []
+        return [event for event in map(json.loads, lines) if event.get("event") == "lint"]
+
     def leftovers(self, directory: Path) -> list[str]:
         return [n for n in os.listdir(directory) if n.startswith(".dcc-tmp-")]
 
@@ -410,6 +415,17 @@ class EditTests(Base):
         text = self.text(self.edit(path, old_string="4", new_string="X", context_lines=1, diff="unified"))
         self.assertIn("@@", text)
         self.assertIn("3\t3\n4\tX\n5\t5", text)
+
+    def test_markdown_file_edit_result_passes_linter(self):
+        path = self.make("a.md", "# Tytuł\n\n## Sekcja\n\n---\ntreść\n")
+        result = self.edit(path, old_string="treść", new_string="nowa treść", diff="unified", context_lines=2)
+        text = self.text(result)
+        self.assertIn("-treść", text)
+        self.assertIn("## Sekcja", text)
+        self.assertEqual(self.lint_events(), [])
+        self.mark_read(path)
+        self.call("danaco_write", {"file_path": path, "content": "# Nowy\n\n---\n", "diff": "unified"})
+        self.assertEqual(self.lint_events(), [])
 
     def test_expect_sha256(self):
         path = self.make("a.txt", "abc", read=False)
@@ -859,6 +875,12 @@ class NotebookTests(Base):
         self.assertTrue(self.text(self.run_action(path, "read", cell_ids=["m1"])).startswith("[0] markdown m1"))
         limited = self.text(self.run_action(path, "read", source_max_chars=3, index_range=[1, 1], outputs="none"))
         self.assertIn("…[+", limited)
+
+    def test_notebook_markdown_cells_pass_linter(self):
+        path = self.notebook_file()
+        self.run_action(path, "read")
+        self.run_action(path, "export", export_format="md")
+        self.assertEqual(self.lint_events(), [])
 
     def test_unchanged_since_etag(self):
         path = self.notebook_file()
