@@ -19,6 +19,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import files_ops
+import mcp_environment
 
 EXCLUDE_PRESETS = {
     "vcs": (".git", ".hg", ".svn", ".bzr"),
@@ -399,7 +400,7 @@ def run_grep(options: GrepOptions, protected: Callable[[str], bool]) -> GrepResu
     program = files_ops.find_program(options.backend)
     if not program:
         raise FileNotFoundError(f"Program wyszukiwania {options.backend} jest niedostępny.")
-    environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C.UTF-8", "HOME": os.environ.get("HOME", "/tmp")}
+    environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C.UTF-8", "HOME": os.environ.get("HOME", mcp_environment.temp_dir())}
     started = time.monotonic()
     process = subprocess.Popen([program, *build_rg_args(options)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment,
                                stdin=subprocess.DEVNULL, text=False)

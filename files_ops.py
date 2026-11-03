@@ -23,6 +23,8 @@ import subprocess
 import tempfile
 import time
 
+import mcp_environment
+
 CHUNK = 1024 * 1024
 HEAD_BYTES = 8192
 DEFAULT_ENCODINGS = ("utf-8", "cp1250", "iso-8859-2")
@@ -53,8 +55,9 @@ def run_program(name: str, args: list[str], timeout: float = 60, stdin: bytes | 
     program = find_program(name)
     if not program:
         return -1, b"", f"program {name} niedostępny"
-    environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C.UTF-8", "HOME": os.environ.get("HOME", "/tmp"),
-                   "TMPDIR": os.environ.get("TMPDIR", "/tmp")}
+    temp_root = mcp_environment.temp_dir()
+    environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C.UTF-8", "HOME": os.environ.get("HOME", temp_root),
+                   "TMPDIR": temp_root}
     try:
         done = subprocess.run([program, *args], input=stdin, capture_output=True, timeout=timeout, env=environment, check=False)
         return done.returncode, done.stdout, done.stderr.decode("utf-8", "replace")[:2000]

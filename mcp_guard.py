@@ -18,12 +18,16 @@ sprawdzana w postaci leksykalnej oraz rozwiązanej. Maskowanie wyjścia (`mask`)
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import os
 import re
 import sys
 import threading
 import time
+from collections.abc import Iterable
+from types import ModuleType
+from typing import Any
 
 import mcp_environment
 
@@ -32,7 +36,7 @@ sys.dont_write_bytecode = True
 MASK = "[ZAMASKOWANO]"
 FALLBACK_SEGMENTS = (".sekrety", ".ssh", ".gnupg")
 ALWAYS_SEGMENTS = (".gnupg",)
-_STATE: dict = {"loaded": False, "module": None, "source": "", "reason": ""}
+_STATE: dict[str, Any] = {"loaded": False, "module": None, "source": "", "reason": ""}
 _LOCK = threading.Lock()
 _WARNED = {"guard_source": False}
 
@@ -58,11 +62,12 @@ def _guard_directories() -> list[str]:
     return result
 
 
-def _load_secrets_guard():
+def _load_secrets_guard() -> ModuleType | None:
     """Importuje `secrets_guard` jak hook; zwraca moduł albo None (przyczyna w _STATE["reason"])."""
     with _LOCK:
+        module: ModuleType | None = _STATE["module"]
         if _STATE["loaded"]:
-            return _STATE["module"]
+            return module
         _STATE["loaded"] = True
         directories = _guard_directories()
         if not directories:
@@ -74,17 +79,17 @@ def _load_secrets_guard():
                 for extra in (os.path.join(os.path.dirname(directory), "hooks"), directory):
                     if os.path.isdir(extra) and extra not in sys.path:
                         sys.path.insert(0, extra)
-            import secrets_guard
-
-            _STATE["module"], _STATE["source"] = secrets_guard, getattr(secrets_guard, "__file__", directories[0])
-        except Exception as error:  # brak uprawnień, uszkodzony moduł albo brak hook_messages
+            imported = importlib.import_module("secrets_guard")
+            _STATE["module"], _STATE["source"] = imported, getattr(imported, "__file__", directories[0])
+        except Exception as error:  # noqa: BLE001 — import obcego modułu może zgłosić dowolny wyjątek (uprawnienia, błąd w module, brak hook_messages); wtedy działa lista zapasowa
             _STATE["reason"] = f"import secrets_guard nieudany: {error.__class__.__name__}: {error}"
         finally:
             sys.path[:] = saved
-        return _STATE["module"]
+        result: ModuleType | None = _STATE["module"]
+        return result
 
 
-def status() -> dict:
+def status() -> dict[str, Any]:
     """Źródło listy chronionej: `secrets_guard` albo `fallback` (z przyczyną) — do jawnego raportu."""
     module = _load_secrets_guard()
     return {"source": "secrets_guard" if module else "fallback", "file": _STATE["source"], "reason": _STATE["reason"],
@@ -100,10 +105,10 @@ def audit_file() -> str:
     explicit = os.environ.get("DCC_TOOLS_CORE_AUDIT_FILE")
     if explicit:
         return explicit
-    return os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools", "audit.jsonl")
+    return os.path.join(mcp_environment.temp_dir(), "danaco-tools", "audit.jsonl")
 
 
-def audit(event: dict) -> None:
+def audit(event: dict[str, Any]) -> None:
     """Dopisuje zdarzenie do dziennika bezpieczeństwa (JSONL, O_APPEND, 0600); nigdy nie rzuca; bez treści plików."""
     try:
         record = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -177,7 +182,7 @@ def is_protected(path: str, cwd: str | None = None) -> bool:
                 try:
                     if module.secret_path(item) or module.secret_path(item + "/"):
                         return True
-                except Exception:  # błąd w guardzie nie otwiera dostępu
+                except Exception:  # noqa: BLE001 — błąd w cudzym guardzie, dowolnego rodzaju, nie może otworzyć dostępu (odmowa)
                     return True
     return False
 
@@ -186,7 +191,7 @@ def check_path(op: str, path: str, cwd: str | None = None, tool: str = "") -> st
     """Zwraca ścieżkę rozwiązaną albo rzuca PolicyDenied; decyzję zapisuje w dzienniku (skrót ścieżki, bez treści)."""
     _announce_source()
     try:
-        lexical, real = canonical(path, cwd)
+        _, real = canonical(path, cwd)
     except PolicyDenied:
         audit({"event": "path", "tool": tool, "op": op, "decision": "deny", "reason": "invalid"})
         raise
@@ -198,14 +203,15 @@ def check_path(op: str, path: str, cwd: str | None = None, tool: str = "") -> st
     return real
 
 
-def filter_paths(paths, cwd: str | None = None) -> list[str]:
+def filter_paths(paths: Iterable[str], cwd: str | None = None) -> list[str]:
     """Ścieżki niechronione z podanego zbioru (kolejność zachowana)."""
     return partition_paths(paths, cwd)[0]
 
 
-def partition_paths(paths, cwd: str | None = None) -> tuple[list[str], int]:
+def partition_paths(paths: Iterable[str], cwd: str | None = None) -> tuple[list[str], int]:
     """(ścieżki niechronione, liczba ukrytych przez politykę) — do licznika `hidden_by_policy`."""
-    allowed, hidden = [], 0
+    allowed: list[str] = []
+    hidden = 0
     for item in paths:
         if is_protected(item, cwd):
             hidden += 1
@@ -236,10 +242,10 @@ _PATH_SUFFIX = re.compile(r"(?:_FILE|_PATH|_PATHS|_DIR|_PLIK|_SCIEZKA|_KATALOG|_
 _MIN_VALUE = 8
 
 
-def _mask_pair(match: re.Match) -> str:
+def _mask_pair(match: re.Match[str]) -> str:
     name, value = match.group("name"), match.group("value")
     if _PATH_SUFFIX.search(name) or len(value.strip("\"'")) < _MIN_VALUE:
-        return match.group(0)  # zmienna ze ścieżką albo krótka wartość (liczba, flaga) nie jest sekretem
+        return str(match.group(0))  # zmienna ze ścieżką albo krótka wartość (liczba, flaga) nie jest sekretem
     return f"{name}{match.group('sep')}{MASK}"
 
 

@@ -18,7 +18,9 @@ import os
 import re
 import secrets
 import sys
+from typing import Any
 
+import mcp_environment
 import mcp_guard
 
 sys.dont_write_bytecode = True
@@ -31,7 +33,7 @@ class SaveError(Exception):
 
 
 def results_dir() -> str:
-    return os.environ.get("DCC_TOOLS_CORE_RESULTS_DIR") or os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools", "activity")
+    return os.environ.get("DCC_TOOLS_CORE_RESULTS_DIR") or os.path.join(mcp_environment.temp_dir(), "danaco-tools", "activity")
 
 
 def safe_session(session: str) -> str:
@@ -93,7 +95,7 @@ def _create(target: str, overwrite: bool) -> tuple[int, str]:
             candidate = f"{stem}-{index}{extension}"
 
 
-def save_text(text: str, save_to: str, session: str, tool: str = "", preview_lines: int | None = None, full_preview: bool = False) -> dict:
+def save_text(text: str, save_to: str, session: str, tool: str = "", preview_lines: int | None = None, full_preview: bool = False) -> dict[str, Any]:
     """Zapisuje `text` i zwraca {saved_to, bytes, sha8, lines, preview}; podgląd = pierwsze wiersze (całość przy verbose)."""
     target = resolve_save_target(save_to, session, tool)
     overwrite = os.environ.get("DCC_TOOLS_CORE_SAVE_TO_OVERWRITE", "0").strip() == "1"

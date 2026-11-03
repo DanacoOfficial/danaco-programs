@@ -18,6 +18,7 @@ Tryby (DANACO_PROGRAMS_MODE: local | remote; domyślnie po nazwie hosta):
 Przydział programów (DANACO_ASSIGNMENT, patrz assignment.py): serwer pokazuje i uruchamia tylko programy z przydziału profilu.
 Środowisko procesu i poleceń pochodzi z listy dozwolonej (mcp_environment.py). Tylko biblioteka standardowa.
 """
+import dataclasses
 import json
 import os
 import pathlib
@@ -37,7 +38,9 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import assignment
 import mcp_core as core
 import mcp_environment
+import programs_run
 from assignment import category_key, fold
+from programs_run import save_output, truncate
 
 NEXUS = os.environ.get("DANACO_NEXUS_HOST", "danaco-nexus")
 MODE = (os.environ.get("DANACO_PROGRAMS_MODE") or "").lower() or ("local" if socket.gethostname() == NEXUS else "remote")
@@ -59,7 +62,6 @@ GROUP_LIMIT = 500  # etap 1: znaków opisu kategorii w instrukcji serwera
 LIST_LIMIT = 250  # etap 2: znaków opisu programu w `list` i `search`
 DESCRIBE_LIMIT = 1500  # etap 3: znaków opisu programu w `describe`
 RESULT_LIMIT = 10000  # znaków wyniku narzędzia (MAX_MCP_OUTPUT_TOKENS=4000); reszta w pliku
-MAX_OUTPUT = 4000  # znaków stdout i stderr w odpowiedzi `run` (reszta w plikach output-*.txt katalogu wyników)
 SKILL_MARGIN = 700  # znaków zapasu na nagłówek skilla, wskazanie pliku i wykaz materiałów dodatkowych
 MAX_RESULT_FILES = 20  # plików wyszczególnionych w odpowiedzi `run`
 OVERFLOW_KEEP_S = 2 * 86400
@@ -103,7 +105,7 @@ def deliver(text: str, label: str) -> str:
 
 
 WHERE_PROGRAMS = (
-    "Na tym serwerze (danaco-nexus) programy uruchamia się po nazwie w Bash albo narzędziem {run}."
+    "Na tym serwerze (danaco-nexus) programy uruchamia się po nazwie w narzędziu `danaco_shell` albo narzędziem {run}."
     if LOCAL else
     "Ten serwer nie ma programów: uruchamia je narzędzie {run}. Pliki wejściowe trafiają na danaco-nexus do $INPUT_DIR, "
     "polecenie wykonuje się tam w katalogu $OUTPUT_DIR, a zawartość $OUTPUT_DIR wraca do `results_dir`."
@@ -164,6 +166,68 @@ def optional_skill(entry: dict) -> bool:
     return entry.get("skill_optional") is True
 
 
+def load_registry() -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]]:
+    """Wpisy rejestru: (cały katalog, część objęta przydziałem, kategorie z liczbą programów przydziału)."""
+    full_entries: dict[str, dict] = {}
+    entries: dict[str, dict] = {}
+    categories: dict[str, dict] = {}
+    for file in sorted(catalog_path(REGISTRY_DIR).glob("*.json")):
+        try:
+            data = json.loads(file.read_text())
+        except (OSError, ValueError):
+            continue
+        for entry in data.get("tools") or []:
+            name = entry.get("command") or ""
+            if not name:
+                continue
+            category = entry.get("category") or data.get("category") or "other"
+            entry = dict(entry, _category=category, _file=str(file))
+            full_entries[name] = entry
+            if not ASSIGNMENT.allows(name, category):
+                continue
+            entries[name] = entry
+            categories.setdefault(category, {"description": "", "count": 0})["count"] += 1
+    return full_entries, entries, categories
+
+
+def add_category_descriptions(categories: dict[str, dict]) -> None:
+    """Dopisuje opisy kategorii z categories.json; przy przydziale tylko do kategorii, które mają programy."""
+    try:
+        for name, description in json.loads(catalog_path(CATEGORIES_FILE).read_text()).items():
+            if ASSIGNMENT.restricts and name not in categories:
+                continue
+            categories.setdefault(name, {"count": 0})["description"] = description
+    except (OSError, ValueError):
+        pass
+
+
+def load_aliases(full_entries: dict[str, dict]) -> dict[str, str]:
+    """Nazwa wrappera -> pozycja główna: z pól `aliases` wpisów i z aliases.json (ma pierwszeństwo)."""
+    aliases = {alias: name for name, e in full_entries.items() for alias in (e.get("aliases") or [])}
+    try:
+        data = json.loads(catalog_path(ALIASES_FILE).read_text())
+        for alias, alias_data in (data.get("aliases") or {}).items():
+            if alias_data.get("alias_of") in full_entries:
+                aliases[alias] = alias_data["alias_of"]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return aliases
+
+
+def load_skills() -> dict[str, dict]:
+    """Skille katalogu: nazwa -> {name, description, file}."""
+    skills: dict[str, dict] = {}
+    skills_dir = catalog_path(SKILLS_DIR)
+    if not skills_dir.is_dir():
+        return skills
+    for directory in sorted(skills_dir.iterdir()):
+        file = directory / "SKILL.md"
+        if file.is_file():
+            meta = frontmatter(file)
+            skills[directory.name] = {"name": directory.name, "description": meta.get("description", ""), "file": str(file)}
+    return skills
+
+
 class Index:
     def __init__(self):
         self.stamp = 0.0
@@ -195,47 +259,10 @@ class Index:
         self.warning = sync_catalog()
         if self.full_entries and self.current_stamp() <= self.stamp:
             return
-        full_entries, entries, categories = {}, {}, {}
-        for file in sorted(catalog_path(REGISTRY_DIR).glob("*.json")):
-            try:
-                data = json.loads(file.read_text())
-            except (OSError, ValueError):
-                continue
-            for entry in data.get("tools") or []:
-                name = entry.get("command") or ""
-                if not name:
-                    continue
-                category = entry.get("category") or data.get("category") or "other"
-                entry = dict(entry, _category=category, _file=str(file))
-                full_entries[name] = entry
-                if not ASSIGNMENT.allows(name, category):
-                    continue
-                entries[name] = entry
-                item = categories.setdefault(category, {"description": "", "count": 0})
-                item["count"] += 1
-        try:
-            for name, description in json.loads(catalog_path(CATEGORIES_FILE).read_text()).items():
-                if ASSIGNMENT.restricts and name not in categories:
-                    continue
-                categories.setdefault(name, {"count": 0})["description"] = description
-        except (OSError, ValueError):
-            pass
-        aliases = {alias: name for name, e in full_entries.items() for alias in (e.get("aliases") or [])}
-        try:
-            data = json.loads(catalog_path(ALIASES_FILE).read_text())
-            for alias, alias_data in (data.get("aliases") or {}).items():
-                if alias_data.get("alias_of") in full_entries:
-                    aliases[alias] = alias_data["alias_of"]
-        except (OSError, ValueError, AttributeError):
-            pass
-        skills = {}
-        skills_dir = catalog_path(SKILLS_DIR)
-        if skills_dir.is_dir():
-            for directory in sorted(skills_dir.iterdir()):
-                file = directory / "SKILL.md"
-                if file.is_file():
-                    meta = frontmatter(file)
-                    skills[directory.name] = {"name": directory.name, "description": meta.get("description", ""), "file": str(file)}
+        full_entries, entries, categories = load_registry()
+        add_category_descriptions(categories)
+        aliases = load_aliases(full_entries)
+        skills = load_skills()
         self.full_entries, self.entries, self.skills, self.categories, self.aliases = full_entries, entries, skills, categories, aliases
         self.linked_skills = {self.entry_skill(n) for n in full_entries} - {None}
         available = {self.entry_skill(n) for n in entries} - {None}
@@ -255,6 +282,29 @@ class Index:
             return name
         return self.aliases[name] if self.aliases.get(name) in self.entries else name
 
+    def command_points(self, name: str, entry: dict, words: list[str]) -> int:
+        """Punkty dopasowania słów zapytania do programu: nazwa, `when_to_use`, przeznaczenie, kategoria i opis skilla."""
+        n = fold(name)
+        fields = {
+            "when": fold(" ".join(entry.get("when_to_use") or [])),
+            "purpose": fold(entry.get("purpose", "")),
+            "category": fold(entry["_category"]),
+            "skill": fold(self.skills.get(self.entry_skill(name) or "", {}).get("description", "")),
+        }
+        points = 0
+        for w in words:
+            if w == n:
+                points += 100
+            elif n.startswith(w):
+                points += 40
+            elif w in n:
+                points += 20
+            points += (8 * (w in fields["when"]) + 5 * (w in fields["purpose"]) + 5 * (w in fields["category"])
+                       + 3 * (w in fields["skill"]))
+        if words and all(w in n or any(w in v for v in fields.values()) for w in words):
+            points += 15
+        return points
+
     def search(self, query: str, category: str | None, limit: int) -> list[tuple[int, str, str, str, str]]:
         self.refresh()
         words = [w for w in re.split(r"\s+", fold(query)) if w]
@@ -262,25 +312,7 @@ class Index:
         for name, entry in self.entries.items():
             if category and category_key(entry["_category"]) != category_key(category):
                 continue
-            n = fold(name)
-            fields = {
-                "when": fold(" ".join(entry.get("when_to_use") or [])),
-                "purpose": fold(entry.get("purpose", "")),
-                "category": fold(entry["_category"]),
-                "skill": fold(self.skills.get(self.entry_skill(name) or "", {}).get("description", "")),
-            }
-            points = 0
-            for w in words:
-                if w == n:
-                    points += 100
-                elif n.startswith(w):
-                    points += 40
-                elif w in n:
-                    points += 20
-                points += (8 * (w in fields["when"]) + 5 * (w in fields["purpose"]) + 5 * (w in fields["category"])
-                           + 3 * (w in fields["skill"]))
-            if words and all(w in n or any(w in v for v in fields.values()) for w in words):
-                points += 15
+            points = self.command_points(name, entry, words)
             if points:
                 results.append((points, name, entry["_category"], entry.get("purpose", ""), "command"))
         if not category:
@@ -386,6 +418,23 @@ def describe_card(name: str, entry: dict) -> str:
     return "\n".join(header) + "\n" + trimmed + suffix
 
 
+def skill_sections(skill: dict, shown: list[str]) -> list[str]:
+    """Treść skilla w granicach wyniku (po uwzględnieniu już pokazanych części) i wykaz materiałów dodatkowych."""
+    text = pathlib.Path(skill["file"]).read_text(errors="replace")
+    room = max(RESULT_LIMIT - sum(len(p) for p in shown) - SKILL_MARGIN, 1000)
+    if len(text) > room:
+        cut = text[:room]
+        text = (cut[: cut.rfind("\n")] + f"\n\n[… pokazano {room} z {len(text)} znaków skilla; całość: {skill['file']} "
+                                         f"(odczytaj plik narzędziem {core.read_tool_hint()})]")
+    sections = [f"--- SKILL: {skill['file']} ---\n{text}"]
+    references = pathlib.Path(skill["file"]).parent / "references"
+    if references.is_dir():
+        files = sorted(p.name for p in references.iterdir())
+        if files:
+            sections.append(f"Materiały dodatkowe ({references}): " + ", ".join(files))
+    return sections
+
+
 def tool_describe(arg: dict) -> str:
     INDEX.refresh()
     requested = text_argument(arg, "name", required=True, high=120)
@@ -408,17 +457,7 @@ def tool_describe(arg: dict) -> str:
                          "i skilla nie jest warunkiem użycia programu.")
         parts.append(describe_card(name, entry))
     if skill and include_skill:
-        text = pathlib.Path(skill["file"]).read_text(errors="replace")
-        room = max(RESULT_LIMIT - sum(len(p) for p in parts) - SKILL_MARGIN, 1000)
-        if len(text) > room:
-            cut = text[:room]
-            text = cut[: cut.rfind("\n")] + f"\n\n[… pokazano {room} z {len(text)} znaków skilla; całość: {skill['file']} (odczytaj plik narzędziem {core.read_tool_hint()})]"
-        parts.append(f"--- SKILL: {skill['file']} ---\n{text}")
-        references = pathlib.Path(skill["file"]).parent / "references"
-        if references.is_dir():
-            files = sorted(p.name for p in references.iterdir())
-            if files:
-                parts.append(f"Materiały dodatkowe ({references}): " + ", ".join(files))
+        parts.extend(skill_sections(skill, parts))
     return deliver("\n\n".join(parts), "describe")
 
 
@@ -433,49 +472,9 @@ def tool_categories(arg: dict) -> str:
     return deliver("\n".join(lines), "categories")
 
 
-def truncate(text: str, full_path: str = "") -> str:
-    """Wyjście polecenia w odpowiedzi `run`: do MAX_OUTPUT znaków (początek i koniec), z ścieżką pliku z pełnym wyjściem."""
-    if len(text) <= MAX_OUTPUT:
-        return text
-    head = MAX_OUTPUT * 3 // 8
-    tail = MAX_OUTPUT - head
-    where = f"; pełne wyjście: {full_path}" if full_path else ""
-    return f"{text[:head]}\n[… ucięto {len(text) - MAX_OUTPUT} znaków{where}]\n{text[-tail:]}"
-
-
-def save_output(results_dir: str, name: str, text: str) -> str:
-    """Zapisuje pełne wyjście polecenia w katalogu wyników, gdy przekracza limit odpowiedzi; zwraca ścieżkę albo pusty napis."""
-    if len(text) <= MAX_OUTPUT:
-        return ""
-    path = os.path.join(results_dir, name)
-    try:
-        with open(path, "w", encoding="utf-8", errors="replace") as file:
-            file.write(text)
-    except OSError:
-        return ""
-    return path
-
-
-_NEXUS_ACCOUNT: str | None = None
-
-
 def nexus_account() -> str | None:
-    """Nazwa konta, jako które pracujemy na nexusie (katalog wymiany należy do niego); lokalnie - bieżące konto."""
-    global _NEXUS_ACCOUNT
-    if _NEXUS_ACCOUNT:
-        return _NEXUS_ACCOUNT
-    if LOCAL:
-        import pwd
-        _NEXUS_ACCOUNT = pwd.getpwuid(os.getuid()).pw_name
-        return _NEXUS_ACCOUNT
-    try:
-        result = subprocess.run(SSH + [NEXUS, "id -un"], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
-                                env=command_env())
-        if result.returncode == 0 and result.stdout.strip():
-            _NEXUS_ACCOUNT = result.stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        pass
-    return _NEXUS_ACCOUNT
+    """Konto, jako które pracujemy na nexusie (katalog wymiany należy do niego)."""
+    return programs_run.nexus_account(LOCAL, SSH, NEXUS, command_env())
 
 
 def run_outcome(kind: str, message: str, **fields) -> tuple[str, dict]:
@@ -486,6 +485,107 @@ def run_outcome(kind: str, message: str, **fields) -> tuple[str, dict]:
     return message, data
 
 
+@dataclasses.dataclass
+class RunJob:
+    """Zadanie `run`: polecenie, pliki wejściowe, katalogi na nexusie i lokalnie oraz środowisko podprocesów."""
+
+    command: str
+    files: list[str]
+    timeout: int
+    job: str
+    job_dir: str
+    results_dir: str
+    remote: bool
+    environment: dict[str, str]
+    start: float = dataclasses.field(default_factory=time.time)
+
+
+def input_files(arg: dict) -> list[str]:
+    """Ścieżki bezwzględne plików wejściowych z pola `files` (najwyżej 100 niepustych napisów)."""
+    raw_files = arg.get("files") or []
+    if not isinstance(raw_files, list) or not all(isinstance(p, str) and p.strip() for p in raw_files) or len(raw_files) > 100:
+        raise ArgumentError("Pole files musi być listą najwyżej 100 niepustych ścieżek.")
+    return [os.path.abspath(os.path.expanduser(p)) for p in raw_files]
+
+
+def on_nexus(job: RunJob, script: str, limit_s: int) -> subprocess.CompletedProcess[str]:
+    """Wykonuje skrypt bash na nexusie (przez ssh w trybie remote, lokalnie w trybie local)."""
+    if job.remote:
+        return subprocess.run([*SSH, NEXUS, "bash -lc " + shlex.quote(script)], stdin=subprocess.DEVNULL, capture_output=True,
+                              text=True, timeout=limit_s, errors="replace", env=job.environment, check=False)
+    return subprocess.run(["bash", "-lc", script], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=limit_s,
+                          errors="replace", env=job.environment, check=False)
+
+
+def stage_job(job: RunJob) -> tuple[str, dict] | None:
+    """Zakłada katalog zadania i przekazuje pliki wejściowe; wynik błędu `run` albo None, gdy wszystko się udało."""
+    # umask 077: katalogi konta i zadania zakłada to konto we wspólnym korzeniu (sticky), bez wglądu dla innych kont.
+    quoted = shlex.quote(job.job_dir)
+    prepared = on_nexus(job, f"umask 077 && mkdir -p {quoted}/input {quoted}/output", 60)
+    if prepared.returncode != 0:
+        return run_outcome("error", f"Nie można założyć katalogu zadania na {NEXUS}: {prepared.stderr.strip()[-500:]}", job=job.job)
+    if not job.files:
+        return None
+    if not job.remote:  # na nexusie wystarczą dowiązania - bez kopiowania dużych plików
+        for path in job.files:
+            os.symlink(path, os.path.join(job.job_dir, "input", os.path.basename(path.rstrip("/"))))
+        return None
+    sent = subprocess.run(["rsync", "-a", "-e", " ".join(SSH), *job.files, f"{NEXUS}:{job.job_dir}/input/"],
+                          stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=job.timeout, env=job.environment,
+                          check=False)
+    if sent.returncode != 0:
+        return run_outcome("error", f"Wysyłanie plików na {NEXUS} nie powiodło się: {sent.stderr.strip()[-800:]}", job=job.job)
+    return None
+
+
+def execute_job(job: RunJob) -> tuple[int, str, str]:
+    """Wykonuje polecenie w katalogu wyjściowym zadania; zwraca (kod wyjścia, stdout, stderr), kod 124 przy przekroczeniu czasu."""
+    inp, out = f"{shlex.quote(job.job_dir)}/input", f"{shlex.quote(job.job_dir)}/output"
+    script = f"cd {out} && export INPUT_DIR={inp} OUTPUT_DIR={out} && timeout {job.timeout} bash -c {shlex.quote(job.command)}"
+    try:
+        result = on_nexus(job, script, job.timeout + 120)
+    except subprocess.TimeoutExpired:
+        return 124, "", f"przekroczono limit {job.timeout} s"
+    return result.returncode, result.stdout, result.stderr
+
+
+def fetch_results(job: RunJob) -> str:
+    """Pobiera zawartość $OUTPUT_DIR do katalogu wyników; zwraca opis błędu albo pusty napis."""
+    os.makedirs(job.results_dir, exist_ok=True)
+    if job.remote:
+        fetched = subprocess.run(["rsync", "-a", "-e", " ".join(SSH), f"{NEXUS}:{job.job_dir}/output/", job.results_dir + "/"],
+                                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=max(600, job.timeout),
+                                 env=job.environment, check=False)
+    else:
+        fetched = subprocess.run(["cp", "-a", f"{job.job_dir}/output/.", job.results_dir + "/"], stdin=subprocess.DEVNULL,
+                                 capture_output=True, text=True, env=job.environment, check=False)
+    return fetched.stderr.strip()[-500:] if fetched.returncode != 0 else ""
+
+
+def run_report(job: RunJob, code: int, stdout: str, stderr: str, fetch_error: str) -> tuple[str, dict]:
+    """Odpowiedź `run`: tekst (stdout, stderr, wykaz plików) i obiekt `structuredContent`."""
+    stdout_path = save_output(job.results_dir, "output-stdout.txt", stdout)
+    stderr_path = save_output(job.results_dir, "output-stderr.txt", stderr)
+    fetched_files = sorted(p for p in pathlib.Path(job.results_dir).rglob("*") if p.is_file())
+    size = sum(p.stat().st_size for p in fetched_files)
+    parts = [f"Zadanie {job.job} na {NEXUS} ({'lokalnie' if not job.remote else 'zdalnie'}): kod wyjścia {code}, "
+             f"czas {time.time() - job.start:.1f} s."]
+    if stdout.strip():
+        parts.append("--- stdout ---\n" + truncate(stdout, stdout_path))
+    if stderr.strip():
+        parts.append("--- stderr ---\n" + truncate(stderr, stderr_path))
+    if fetch_error:
+        parts.append(f"UWAGA: pobieranie wyników nie powiodło się ({fetch_error}); katalog zadania zostaje na {NEXUS}: {job.job_dir}")
+    parts.append(f"Wyniki: {len(fetched_files)} plików, {size / 1e6:.1f} MB w {job.results_dir}" +
+                 ("".join(f"\n- {p}" for p in fetched_files[:MAX_RESULT_FILES])) +
+                 ("\n- …" if len(fetched_files) > MAX_RESULT_FILES else ""))
+    kind = "timeout" if code == 124 else ("success" if code == 0 and not fetch_error else "error")
+    return run_outcome(kind, deliver("\n\n".join(parts), "run"), exitCode=code, durationMs=int((time.time() - job.start) * 1000),
+                       bytes=size, truncated=bool(stdout_path or stderr_path), stdoutPath=stdout_path or None,
+                       stderrPath=stderr_path or None, resultsDir=job.results_dir,
+                       files=[str(p) for p in fetched_files[:MAX_RESULT_FILES]], job=job.job)
+
+
 def tool_run(arg: dict) -> tuple[str, dict]:
     command = text_argument(arg, "command", required=True, high=20000)
     INDEX.refresh()
@@ -493,10 +593,7 @@ def tool_run(arg: dict) -> tuple[str, dict]:
     if outside:
         return run_outcome("blocked", "Polecenie używa programów spoza przydziału tego profilu: " + ", ".join(outside) +
                            f". Należy użyć programów z wykazu narzędzia {tool_ref('catalog')} albo {tool_ref('search')}.")
-    raw_files = arg.get("files") or []
-    if not isinstance(raw_files, list) or not all(isinstance(p, str) and p.strip() for p in raw_files) or len(raw_files) > 100:
-        raise ArgumentError("Pole files musi być listą najwyżej 100 niepustych ścieżek.")
-    files = [os.path.abspath(os.path.expanduser(p)) for p in raw_files]
+    files = input_files(arg)
     missing = [p for p in files if not os.path.exists(p)]
     if missing:
         return run_outcome("error", "Nie ma plików wejściowych: " + ", ".join(missing) + ".")
@@ -507,70 +604,18 @@ def tool_run(arg: dict) -> tuple[str, dict]:
     if not account:
         return run_outcome("error", f"Nie można połączyć się z {NEXUS} (ssh {NEXUS} id -un). Należy sprawdzić klucz techniczny "
                                     "konta i plik ~/.ssh/config.")
-    job = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
-    job_dir = f"{EXCHANGE}/{account}/{socket.gethostname()}/{job}"
-    results_dir = os.path.abspath(os.path.expanduser(requested_results or os.path.join(os.getcwd(), "nexus-results", job)))
-    remote = not LOCAL
-    start = time.time()
-    environment = command_env()
-
-    def on_nexus(script: str, limit_s: int) -> subprocess.CompletedProcess:
-        if remote:
-            return subprocess.run(SSH + [NEXUS, "bash -lc " + shlex.quote(script)], stdin=subprocess.DEVNULL,
-                                  capture_output=True, text=True, timeout=limit_s, errors="replace", env=environment)
-        return subprocess.run(["bash", "-lc", script], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                              timeout=limit_s, errors="replace", env=environment)
-
-    # umask 077: katalogi konta i zadania zakłada to konto we wspólnym korzeniu (sticky), bez wglądu dla innych kont.
-    prepared = on_nexus(f"umask 077 && mkdir -p {shlex.quote(job_dir)}/input {shlex.quote(job_dir)}/output", 60)
-    if prepared.returncode != 0:
-        return run_outcome("error", f"Nie można założyć katalogu zadania na {NEXUS}: {prepared.stderr.strip()[-500:]}", job=job)
-    if files:
-        if remote:
-            sent = subprocess.run(["rsync", "-a", "-e", " ".join(SSH)] + files + [f"{NEXUS}:{job_dir}/input/"],
-                                  stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout, env=environment)
-            if sent.returncode != 0:
-                return run_outcome("error", f"Wysyłanie plików na {NEXUS} nie powiodło się: {sent.stderr.strip()[-800:]}", job=job)
-        else:  # na nexusie wystarczą dowiązania - bez kopiowania dużych plików
-            for p in files:
-                os.symlink(p, os.path.join(job_dir, "input", os.path.basename(p.rstrip("/"))))
-    inp, out = f"{shlex.quote(job_dir)}/input", f"{shlex.quote(job_dir)}/output"
-    script = f"cd {out} && export INPUT_DIR={inp} OUTPUT_DIR={out} && timeout {timeout} bash -c {shlex.quote(command)}"
-    try:
-        result = on_nexus(script, timeout + 120)
-        code, stdout, stderr = result.returncode, result.stdout, result.stderr
-    except subprocess.TimeoutExpired:
-        code, stdout, stderr = 124, "", f"przekroczono limit {timeout} s"
-    os.makedirs(results_dir, exist_ok=True)
-    if remote:
-        fetched = subprocess.run(["rsync", "-a", "-e", " ".join(SSH), f"{NEXUS}:{job_dir}/output/", results_dir + "/"],
-                                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=max(600, timeout), env=environment)
-    else:
-        fetched = subprocess.run(["cp", "-a", f"{job_dir}/output/.", results_dir + "/"], stdin=subprocess.DEVNULL,
-                                 capture_output=True, text=True, env=environment)
-    fetch_error = fetched.stderr.strip()[-500:] if fetched.returncode != 0 else ""
+    name = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
+    results_dir = os.path.abspath(os.path.expanduser(requested_results or os.path.join(os.getcwd(), "nexus-results", name)))
+    job = RunJob(command, files, timeout, name, f"{EXCHANGE}/{account}/{socket.gethostname()}/{name}", results_dir, not LOCAL,
+                 command_env())
+    failure = stage_job(job)
+    if failure:
+        return failure
+    code, stdout, stderr = execute_job(job)
+    fetch_error = fetch_results(job)
     if not keep_job and not fetch_error:
-        on_nexus(f"/usr/bin/rm -rf -- {shlex.quote(job_dir)}", 300)  # /usr/bin/rm: sprzątanie z pominięciem kosza
-    stdout_path = save_output(results_dir, "output-stdout.txt", stdout)
-    stderr_path = save_output(results_dir, "output-stderr.txt", stderr)
-    fetched_files = sorted(p for p in pathlib.Path(results_dir).rglob("*") if p.is_file())
-    size = sum(p.stat().st_size for p in fetched_files)
-    parts = [f"Zadanie {job} na {NEXUS} ({'lokalnie' if not remote else 'zdalnie'}): kod wyjścia {code}, "
-             f"czas {time.time() - start:.1f} s."]
-    if stdout.strip():
-        parts.append("--- stdout ---\n" + truncate(stdout, stdout_path))
-    if stderr.strip():
-        parts.append("--- stderr ---\n" + truncate(stderr, stderr_path))
-    if fetch_error:
-        parts.append(f"UWAGA: pobieranie wyników nie powiodło się ({fetch_error}); katalog zadania zostaje na {NEXUS}: {job_dir}")
-    parts.append(f"Wyniki: {len(fetched_files)} plików, {size / 1e6:.1f} MB w {results_dir}" +
-                 ("".join(f"\n- {p}" for p in fetched_files[:MAX_RESULT_FILES])) +
-                 ("\n- …" if len(fetched_files) > MAX_RESULT_FILES else ""))
-    kind = "timeout" if code == 124 else ("success" if code == 0 and not fetch_error else "error")
-    return run_outcome(kind, deliver("\n\n".join(parts), "run"), exitCode=code, durationMs=int((time.time() - start) * 1000),
-                       bytes=size, truncated=bool(stdout_path or stderr_path), stdoutPath=stdout_path or None,
-                       stderrPath=stderr_path or None, resultsDir=results_dir,
-                       files=[str(p) for p in fetched_files[:MAX_RESULT_FILES]], job=job)
+        on_nexus(job, f"/usr/bin/rm -rf -- {shlex.quote(job.job_dir)}", 300)  # /usr/bin/rm: sprzątanie z pominięciem kosza
+    return run_report(job, code, stdout, stderr, fetch_error)
 
 
 def tool_list(arg: dict) -> str:
@@ -726,14 +771,19 @@ def tool_vm(arg: dict) -> str:
     file = INDEX.skills.get(str(skill), {}).get("file") if skill else None
     path = pathlib.Path(file) if file else catalog_path(SKILLS_DIR) / str(skill) / "SKILL.md"
     if include_skill and skill and path.is_file():
-        text = path.read_text(errors="replace")
-        room = max(RESULT_LIMIT - sum(len(p) for p in parts) - SKILL_MARGIN, 1000)
-        if len(text) > room:
-            text = text[:room] + f"\n\n[… pokazano {room} znaków skilla; całość: {path} (odczytaj plik narzędziem {core.read_tool_hint()})]"
-        parts.append(f"--- SKILL: {path} ---\n{text}")
+        parts.append(vm_skill_section(path, parts))
     elif include_skill:
         parts.append(f"(skill maszyny `{skill}` niedostępny w katalogu)")
     return deliver(with_warning("\n\n".join(parts)), "vm")
+
+
+def vm_skill_section(path: pathlib.Path, shown: list[str]) -> str:
+    """Skill maszyny w granicach wyniku (po uwzględnieniu już pokazanych części)."""
+    text = path.read_text(errors="replace")
+    room = max(RESULT_LIMIT - sum(len(p) for p in shown) - SKILL_MARGIN, 1000)
+    if len(text) > room:
+        text = text[:room] + f"\n\n[… pokazano {room} znaków skilla; całość: {path} (odczytaj plik narzędziem {core.read_tool_hint()})]"
+    return f"--- SKILL: {path} ---\n{text}"
 
 
 def schema(properties: dict, required: list[str] | None = None) -> dict:
@@ -765,7 +815,7 @@ SEARCH_TEXT = """Wyszukuje programy i skille katalogu Danaco według zadania, te
 - Pole `category` zawęża wyszukiwanie do jednej kategorii, a pole `kind` do programów albo skilli.
 - Przed użyciem znalezionego programu należy odczytać jego kartę narzędziem {describe}.
 
-NIE należy używać tego narzędzia, gdy nazwa programu jest znana; wtedy właściwe jest {describe}. Przegląd całej dziedziny daje {catalog} z polem `category`.
+NIE należy używać tego narzędzia, gdy nazwa programu jest znana; użyj {describe}. Przegląd całej dziedziny daje {catalog} z polem `category`.
 
 Przykłady: query „ocr pdf”; query „wideo av1”, kind „programs”; query „ikony”, category „graphics”."""
 
@@ -784,12 +834,12 @@ Przykłady: bez argumentów (wykaz kategorii); category „video”."""
 DESCRIBE_TEXT = """Zwraca kartę programu katalogu Danaco i jego skill: ścieżkę, wersję, opis szczegółowy oraz SKILL.md z przykładami i pułapkami.
 
 # Instrukcje
-- Odczytanie karty ze skillem jest obowiązkowe przed pierwszym użyciem programu w sesji, w Bash i w {run}; bez tego hook blokuje polecenie.
+- Odczytanie karty ze skillem jest obowiązkowe przed pierwszym użyciem programu w sesji, w `danaco_shell` i w {run}; bez tego hook blokuje polecenie.
 - Programy oznaczone „[skill opcjonalny]” nie wymagają karty.
 - Skill wspólny kilku programów wystarczy odczytać raz; dla kolejnych programów z tym skillem wystarczy `include_skill` równe false.
 - Nazwa wrappera jest rozwijana do programu docelowego, co odpowiedź zaznacza.
 - Nazwa samego skilla (np. skilla maszyny) zwraca ten skill.
-- Treść dłuższa niż granica odpowiedzi trafia do pliku, a odpowiedź podaje ścieżkę do odczytu narzędziem Read.
+- Treść dłuższa niż granica odpowiedzi trafia do pliku, a odpowiedź podaje ścieżkę do odczytu narzędziem `danaco_read`.
 
 NIE należy używać tego narzędzia do szukania programu; służy do tego {search}.
 
@@ -802,9 +852,9 @@ RUN_TEXT = """Wykonuje polecenie bash z programami katalogu Danaco na danaco-nex
 - Należy użyć do programów katalogu, w szczególności do obliczeń długich i ciężkich: render, kodowanie, OCR, modele.
 - Przed użyciem każdego programu z polecenia należy odczytać jego kartę narzędziem {describe}.
 - Wynik podaje kod wyjścia, czas, stdout i stderr skrócone do granicy odpowiedzi oraz wykaz pobranych plików; pełne wyjście leży w plikach output-stdout.txt i output-stderr.txt w `results_dir`.
-- Wynik strukturalny ma pole `type`: success, timeout, blocked (program spoza przydziału profilu) albo error.
+- Polecenie z programem spoza przydziału profilu albo brak pliku z `files` kończy wywołanie komunikatem błędu, bez uruchomienia polecenia.
 
-NIGDY nie należy używać tego narzędzia do zwykłych poleceń systemu sesji (ls, git, edycja plików); służy do tego narzędzie Bash. NIE należy wysyłać programów spoza przydziału profilu, ponieważ narzędzie je odrzuci.
+NIGDY nie należy używać tego narzędzia do zwykłych poleceń systemu sesji (ls, git, edycja plików); służy do tego narzędzie `danaco_shell`. NIE należy wysyłać programów spoza przydziału profilu; narzędzie je odrzuca.
 
 Przykład: command „ffmpeg9 -i "$INPUT_DIR/film.mov" -c:v libsvtav1 film.mkv”, files [„/ścieżka/film.mov”]."""
 
@@ -816,7 +866,7 @@ VM_CATALOG_TEXT = """Zwraca wykaz maszyn wirtualnych Danaco albo, z polem `pool`
 - Odczytanie skilla maszyny jest obowiązkowe przed startem i każdą operacją poza status; bez tego hook blokuje polecenie.
 - Należy użyć przed pracą na Windows, Androidzie, Linuksie z rootem albo w sandboksie design-studio.
 
-NIE należy używać tego narzędzia do operacji na maszynie; służy do tego polecenie danaco-vm <pula> <operacja> w Bash.
+NIE należy używać tego narzędzia do operacji na maszynie; służy do tego polecenie danaco-vm <pula> <operacja> w `danaco_shell`.
 
 Przykłady: bez argumentów; pool „windows”; pool „design-studio”, include_skill false."""
 

@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import activity
 import cache
 import mcp_core as core
+import mcp_environment
 import report_tool as rt
 import results_output
 import tasks_store as ts
@@ -41,7 +42,7 @@ def tasks_dir() -> str:
         return explicit
     if os.environ.get("DANACO_SESSION"):
         return os.path.join(os.environ["DANACO_SESSION"], "tasks")
-    return os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools", "tasks")
+    return os.path.join(mcp_environment.temp_dir(), "danaco-tools", "tasks")
 
 
 def native_dir(session: str) -> str | None:

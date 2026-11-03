@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 
 MARKER = "DANACO_MCP_ENVIRONMENT_FILTERED"
 
@@ -29,6 +30,11 @@ def env_int(name: str, default: int) -> int:
         return int(os.environ.get(name, "").strip() or default)
     except ValueError:
         return default
+
+
+def temp_dir() -> str:
+    """Katalog tymczasowy procesu: `TMPDIR`, a bez niej katalog systemowy (`tempfile.gettempdir`)."""
+    return os.environ.get("TMPDIR") or tempfile.gettempdir()
 
 
 def session_id() -> str:

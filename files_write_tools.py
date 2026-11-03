@@ -38,12 +38,13 @@ import stat
 import tempfile
 import threading
 import time
-from xml.etree import ElementTree
+from xml.parsers import expat
 
 import tomllib
 
 import cache
 import mcp_core as core
+import mcp_environment
 import mcp_guard
 
 AREA = "FILES"
@@ -502,7 +503,7 @@ def write_file(path: str, data: bytes, existing: os.stat_result | None, mode: in
 
 
 def state_dir() -> str:
-    return _opt("STATE_DIR", default="") or os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools", "files-state")
+    return _opt("STATE_DIR", default="") or os.path.join(mcp_environment.temp_dir(), "danaco-tools", "files-state")
 
 
 def safe_session_name(name: str) -> str:
@@ -653,6 +654,21 @@ def context_view(old: str, new: str, context: int, limit: int = 200) -> str:
     return "\n".join(rows)
 
 
+_XML_DECLARATION = re.compile(r"<!\s*(?:DOCTYPE|ENTITY)", re.IGNORECASE)
+
+
+def _validate_xml(text: str) -> str:
+    """Składnia XML sprawdzana parserem expat. Dane z deklaracją DOCTYPE albo ENTITY nie trafiają do parsera (rozwijanie encji
+    z nieufnych danych); składnia takiego pliku pozostaje niesprawdzona, więc wynik jest pusty jak dla nieznanego typu."""
+    if _XML_DECLARATION.search(text):
+        return ""
+    try:
+        expat.ParserCreate().Parse(text.encode("utf-8"), True)
+    except expat.ExpatError as error:
+        return f"xml: wiersz {error.lineno}, kolumna {error.offset + 1}: {str(error).split(':')[0]}"
+    return ""
+
+
 def validate_syntax(path: str, text: str) -> str:
     """Pusty napis = składnia poprawna albo typ pliku nieznany; w przeciwnym razie krótki opis błędu z numerem wiersza."""
     suffix = os.path.splitext(path)[1].lower()
@@ -662,15 +678,13 @@ def validate_syntax(path: str, text: str) -> str:
         elif suffix == ".toml":
             tomllib.loads(text)
         elif suffix in (".xml", ".xsd", ".xsl", ".xslt", ".svg", ".xhtml"):
-            ElementTree.fromstring(text.encode("utf-8"))
+            return _validate_xml(text)
         elif suffix in (".py", ".pyi"):
             ast.parse(text, filename=os.path.basename(path))
     except json.JSONDecodeError as error:
         return f"json: wiersz {error.lineno}, kolumna {error.colno}: {error.msg}"
     except tomllib.TOMLDecodeError as error:
         return f"toml: {error}"
-    except ElementTree.ParseError as error:
-        return f"xml: wiersz {error.position[0]}, kolumna {error.position[1] + 1}: {str(error).split(':')[0]}"
     except SyntaxError as error:
         return f"py: wiersz {error.lineno}, kolumna {error.offset or 0}: {error.msg}"
     except (ValueError, RecursionError) as error:

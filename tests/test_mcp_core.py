@@ -589,7 +589,6 @@ class ActivityIntegrationTests(ServerCase):
         self.result("danaco_read", {"file_path": "missing"})
         self.result("danaco_read", {"file_path": "protected"})
         self.result("danaco_read", {"file_path": "/a", "unchanged_since": cache.etag(BODY)})
-        self.result("danaco_write", {"file_path": "/a", "content": "x", "note": "Zapis próbny"}) if False else None
         self.assertEqual([e["status"] for e in self.events()], ["error", "denied", "unchanged"])
         self.assertEqual(self.events()[1]["digest"], "Ścieżka chroniona")
 
