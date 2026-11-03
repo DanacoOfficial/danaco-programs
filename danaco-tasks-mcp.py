@@ -185,8 +185,8 @@ def list_filters(arg: dict, include_done: bool) -> dict:
     status = core.choice_argument(arg, "status", ("pending", "in_progress", "completed", "blocked", "cancelled", "open", "all"), "all")
     assignee = arg.get(ts.ASSIGNEE)
     changed = arg.get("changed_since")
-    return {"status": status, "assignee": str(assignee) if assignee not in (None, "") else "", "tag": arg.get("tag") or "",
-            "ready": flag(arg, "ready"), "search": arg.get("search") or "", "overdue": flag(arg, "overdue"),
+    return {"status": status, "assignee": str(assignee) if assignee not in (None, "") else "", "tag": core.text_argument(arg, "tag"),
+            "ready": flag(arg, "ready"), "search": core.text_argument(arg, "search"), "overdue": flag(arg, "overdue"),
             "include_done": include_done, "parent_id": str(arg.get("parent_id") or ""),
             "done_days": int(core.setting(AREA, "LIST_DONE_DAYS", default=DEFAULTS["LIST_DONE_DAYS"], kind="int")),
             "changed_since": core.integer_argument(arg, "changed_since", 0, 0, 10**9) if changed is not None else None}
