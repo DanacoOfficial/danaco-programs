@@ -14,13 +14,13 @@ Katalog `/danaco-nexus/danaco-config/danaco-mcp-programs-config` zawiera 6 serwe
 
 Narzędzia wyszukiwania w sieci (`danaco_web_search`) nie ma w żadnym serwerze; backend wyszukiwania nie został wybrany.
 
-Pełna nazwa narzędzia w sesji ma postać `mcp__<serwer>__<narzędzie>`, na przykład `mcp__danaco-files-mcp__danaco_read`.
+Pełna nazwa narzędzia w sesji ma postać `mcp__<serwer>__<narzędzie>`; przykład: `mcp__danaco-files-mcp__danaco_read`.
 
 ## Konwencje narzędzi
 - Nazwa narzędzia ma prefiks `danaco_`; pełna nazwa `mcp__<serwer>__<narzędzie>` zawiera wyłącznie znaki `[a-zA-Z0-9_-]` i ma najwyżej 64 znaki.
 - Nazwy parametrów są w snake_case, z wyjątkiem pól zgodnych z nazwami narzędzi wbudowanych: `taskId`, `blockedBy`, `activeForm`, `addBlockedBy`, `removeBlockedBy`, `addBlocks`, `removeBlocks` (narzędzia `danaco_task_*`) oraz `-A`, `-B`, `-C`, `-i`, `-n` (`danaco_grep`).
 - Opis narzędzia: pierwsze zdanie do 160 znaków, całość do 2000 znaków, sekcja `# Instrukcje`, zakazy `NIE`/`NIGDY`, przykłady; nazwy innych narzędzi wstawia serwer z tabeli `TOOL_NAMES`.
-- Schemat wejścia: `additionalProperties: false`, opis każdego pola pełnym zdaniem z wartością domyślną. Pola nie-skalarne (`type: array` albo `type: object`, na przykład `ranges`, `edits`, `paths`, `tags`, `headers`) mają opis z wartością domyślną, a ich ścieżki plikowe pozostają na wierzchu wejścia, bo hooki czytają tylko pola napisowe i listy napisów. Serwery `danaco-programs-mcp` i `danaco-agents-mcp` mają pola nie-skalarne wyłącznie `files` i `write_scope`.
+- Schemat wejścia: `additionalProperties: false`, opis każdego pola pełnym zdaniem z wartością domyślną. Pola nie-skalarne (`type: array` albo `type: object`: `ranges`, `edits`, `paths`, `tags`, `headers`) mają opis z wartością domyślną, a ich ścieżki plikowe pozostają na wierzchu wejścia, bo hooki czytają tylko pola napisowe i listy napisów. Serwery `danaco-programs-mcp` i `danaco-agents-mcp` mają pola nie-skalarne wyłącznie `files` i `write_scope`.
 - Serwer odrzuca pola spoza schematu i wartości spoza zakresu komunikatem `Błąd argumentów: …` (`isError: true`); liczby i wartości logiczne podane napisem przyjmuje.
 - Każde narzędzie ma `title` i `annotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`).
 - Domyślnie (`DCC_TOOLS_CORE_STRUCTURED_OUTPUT=0`) odpowiedź nie ma `structuredContent`, a `tools/list` nie ma `outputSchema`; model dostaje wyłącznie tekst. Wartość `1` dodaje `structuredContent` i `outputSchema`. Pełna koperta wyniku trafia zawsze do dziennika `structured.jsonl` (rozdział „Katalog wyników”).
@@ -85,7 +85,7 @@ Zwraca kartę programu i jego skill (`SKILL.md`).
 | `include_skill` | `boolean` | nie | true; wartość false wystarcza, gdy skill wspólny został odczytany wcześniej w tej sesji | wszystkie | Czy dołączyć treść SKILL.md. |
 
 #### `danaco_programs_run`
-Wykonuje polecenie bash z programami katalogu na danaco-nexus. Wynik tekstowy podaje typ wyniku (`success`, `timeout`, `blocked`, `error`), komunikat, kod wyjścia, czas, stdout i stderr po najwyżej 4000 znaków oraz wykaz pobranych plików; całość leży w plikach `output-stdout.txt` i `output-stderr.txt` w `results_dir`. Przy `DCC_TOOLS_CORE_STRUCTURED_OUTPUT=1` odpowiedź ma także `structuredContent` z polami `type`, `message`, `exitCode`, `durationMs`, `bytes`, `truncated`, `stdoutPath`, `stderrPath`, `resultsDir`, `files`, `job`.
+Wykonuje polecenie bash z programami katalogu na danaco-nexus. Wynik tekstowy ma postać: wiersz `Zadanie <identyfikator> na danaco-nexus (lokalnie|zdalnie): kod wyjścia <n>, czas <s> s.`, sekcje `--- stdout ---` i `--- stderr ---` po najwyżej 4000 znaków oraz wiersz `Wyniki: <liczba> plików, <MB> MB w <results_dir>` z wykazem plików; całość wyjścia leży w plikach `output-stdout.txt` i `output-stderr.txt` w `results_dir`. Polecenie z programem spoza przydziału zwraca komunikat `Polecenie używa programów spoza przydziału tego profilu: …` bez uruchomienia. Przy `DCC_TOOLS_CORE_STRUCTURED_OUTPUT=1` odpowiedź ma także `structuredContent` z polami `type` (`success`: kod 0 i pobrane wyniki; `timeout`: kod 124; `blocked`: program spoza przydziału; `error`: pozostałe przypadki), `message`, `exitCode`, `durationMs`, `bytes`, `truncated`, `stdoutPath`, `stderrPath`, `resultsDir`, `files`, `job`.
 
 | Parametr | Typ | Wymagane | Domyślna | Poziom | Opis |
 |---|---|---|---|---|---|
@@ -596,7 +596,7 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
 | `save_to` | `string` | nie | brak | standard | Plik zapisu wyniku; w odpowiedzi tylko ścieżka i podgląd. |
 
 #### `danaco_task_update`
-Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie (`status=deleted`). Pola bez zmiany pozostają takie, jakie były; wartość „Domyślna” w kolumnie `priority` i `description` pochodzi z opisu pola w `tools/list`, a brak pola w wywołaniu nie zmienia wartości zadania.
+Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie (`status=deleted`). Pole pominięte w wywołaniu nie zmienia wartości zadania; wartości w kolumnie „Domyślna” pól `priority` i `description` są treścią opisu pola w `tools/list`, a nie wartością przypisywaną przy pominięciu.
 
 | Parametr | Typ | Wymagane | Domyślna | Poziom | Opis |
 |---|---|---|---|---|---|
@@ -737,12 +737,12 @@ Dwa rodzaje narzędzi w jednym `Server`: narzędzia serwerów `danaco-programs-m
 - **Hierarchia ustawień:** pole wywołania > `DCC_TOOLS_<OBSZAR>_<PARAMETR>` > `DCC_TOOLS_CORE_<PARAMETR>` > wartość domyślna z kodu; nieczytelna wartość zmiennej daje następny poziom i wpis ostrzeżenia w dzienniku bezpieczeństwa (bez wartości).
 - **Głowy grup:** `DANACO_CODE_CLI_TOOLS_<OBSZAR>_ENABLED` dla obszarów `FILES`, `SHELL`, `WEB`, `TASKS`, `CORE` (domyślnie `1`; `0` wyłącza obszar, dla `CORE` także dziennik aktywności i zdarzenia widoku); członkowie grupy mają prefiks `DCC_TOOLS_<OBSZAR>_`.
 - **Filtr narzędzi konta:** głowa `DANACO_CODE_CLI_MAIN_AGENT_<OBSZAR>_TOOLS_FILTER_ENABLED=1` włącza listę `DCC_MAIN_AGENT_<OBSZAR>_TOOLS_ALLOWED` (nazwy rozdzielone przecinkami; bez głowy lista nie obowiązuje); narzędzie spoza listy odmawia przy wywołaniu (kod `disabled`), `tools/list` zostaje pełny.
-- **Wynik narzędzia nowego typu:** `ToolResult.blocks` dodaje bloki `content` (na przykład obraz) po bloku tekstowym, tylko w odpowiedzi bez błędu; `ToolResult.is_error` ustawia `isError: true` i `ok: false` przy wyniku niosącym treść. Klucz `unchanged` koperty jest zarezerwowany dla rdzenia. Zapis `save_to` jest dla hooków celem zapisu.
+- **Wynik narzędzia nowego typu:** `ToolResult.blocks` dodaje bloki `content` (obraz) po bloku tekstowym, tylko w odpowiedzi bez błędu; `ToolResult.is_error` ustawia `isError: true` i `ok: false` przy wyniku niosącym treść. Klucz `unchanged` koperty jest zarezerwowany dla rdzenia. Zapis `save_to` jest dla hooków celem zapisu.
 - **Rama i treść dosłowna:** `lint_text` sprawdza wyłącznie ramę dodaną przez narzędzie (wiersze sterujące, nagłówki wyniku, potwierdzenia, echo wejścia); treść pobraną albo odczytaną narzędzie oznacza w `ToolResult.verbatim`. Naruszenia trafiają do dziennika bezpieczeństwa (zdarzenie `lint`) i nie blokują odpowiedzi.
 - **Ochrona ścieżek:** każde narzędzie dotykające systemu plików woła `mcp_guard.check_path(op, path)` przed otwarciem pliku. Lista chroniona pochodzi z `secrets_guard` (katalog guardów z `DCC_TOOLS_CORE_GUARDS_DIR`, repozytorium obok albo `/danaco-nexus/danaco-config/danaco-server-config/guards`), uzupełnionego o `DCC_TOOLS_FILES_PATHS_PROTECTED` (dwukropki) i katalogi `.gnupg`. Bez `secrets_guard` działa lista awaryjna (`.sekrety`, `.ssh`, `.gnupg`), a `mcp_guard.status()` i pierwszy wpis dziennika (`guard_source`) to zgłaszają. Ścieżka jest rozwiązywana (`~`, względna wobec katalogu roboczego, `..`, `realpath`) i sprawdzana w postaci leksykalnej oraz rozwiązanej. `mask()` zastępuje bloki kluczy prywatnych, nagłówki `Authorization`/`Bearer`, znane formaty kluczy (JWT, `ghp_`, `sk-`, `AKIA`, `xox`) i pary `NAZWA=wartość` dla nazw z fragmentami poświadczeń znacznikiem `[ZAMASKOWANO]`; to heurystyka, która nie zastępuje blokady ścieżek. Dziennik bezpieczeństwa `DCC_TOOLS_CORE_AUDIT_FILE` (JSONL, 0600) zawiera skrót ścieżki i decyzję, nigdy treść.
 
 ## Zmienne sterujące
-Tabela zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu (134). Wartość domyślna pochodzi z kodu; ścieżki z `$TMPDIR` używają zmiennej środowiska serwera (`/tmp`, gdy brak). Wartości logiczne zapisuje się jako `1` i `0`, listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
+Tabela zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu (134). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`, listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
 
 | Zmienna | Domyślna | Opis |
 |---|---|---|
