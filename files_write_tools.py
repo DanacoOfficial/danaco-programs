@@ -188,17 +188,19 @@ def _register(session: str, path: str, data: bytes, st: os.stat_result) -> None:
         mcp_guard.audit({"event": "register_failed", "reason": error.__class__.__name__})
 
 
-def _check_fresh(session: str, path: str, raw: bytes, expect_sha: str) -> None:
-    """Kontrola „zmieniony od odczytu”: skrót wskazany jawnie albo z rejestru odczytów sesji."""
+def _check_fresh(session: str, path: str, raw: bytes, expect_sha: str) -> dict | None:
+    """Kontrola „zmieniony od odczytu”: skrót wskazany jawnie albo z rejestru odczytów sesji.
+
+    Zwraca wpis rejestru (None, gdy kontrola opiera się na expect_sha256 albo jest wyłączona)."""
     current = _sha(raw)
     read_hint = core.read_tool_hint()
     if expect_sha:
         if not current.startswith(expect_sha):
             _fail("stale", "Skrót pliku różni się od expect_sha256: plik został zmieniony.",
                   f"Odczytaj plik ponownie narzędziem {read_hint} i powtórz zmianę.")
-        return
+        return None
     if not _opt("EDIT_STALE_CHECK", default=True, kind="bool"):
-        return
+        return None
     entry = files_state().get_read(session, path)
     if entry is None:
         _fail("stale", "Plik nie był odczytany w tej sesji; zapis istniejącego pliku wymaga wcześniejszego odczytu.",
@@ -206,6 +208,38 @@ def _check_fresh(session: str, path: str, raw: bytes, expect_sha: str) -> None:
     if entry.get("sha256") != current:
         _fail("stale", "Plik został zmieniony po ostatnim odczycie w tej sesji.",
               f"Odczytaj plik ponownie narzędziem {read_hint} i powtórz zmianę.")
+    return entry
+
+
+def covered(ranges, first: int, last: int) -> bool:
+    """Czy wiersze first…last (od 1) mieszczą się w sumie odczytanych zakresów [od, do]."""
+    position = first
+    for start, end in sorted(ranges or []):
+        if start <= position <= end:
+            position = end + 1
+    return position > last
+
+
+def require_read_lines(entry: dict, text: str, ops: list) -> None:
+    """Odczyt częściowy uprawnia do edycji przez old_string; operacje na numerach wierszy wymagają odczytanych zakresów."""
+    ranges = entry.get("ranges")
+    lines = text_lines(text)
+    for op in ops:
+        if op.kind == "lines":
+            first, last = op.line_range
+        elif op.kind == "insert":
+            if op.anchor:
+                try:
+                    first = last = anchor_line(text, lines, op) + 1
+                except EditProblem:
+                    continue
+            else:
+                first = last = min(op.at_line, len(lines))
+        else:
+            continue
+        if not covered(ranges, first, last):
+            _fail("stale", f"Wiersze {first}–{last} nie były odczytane w tej sesji (odczyt częściowy).",
+                  f"Odczytaj te wiersze narzędziem {core.read_tool_hint()} albo użyj old_string.")
 
 
 # ---------------------------------------------------------------- odczyt i dekodowanie pliku ---------------------------------
@@ -1258,9 +1292,11 @@ def edit_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
             return create_from_edit(ctx, path, ops, batch, options)
         raw, existing_stat = loaded
         doc = load_doc(raw)
-        _check_fresh(ctx.session, path, raw, options.expect_sha)
+        entry = _check_fresh(ctx.session, path, raw, options.expect_sha)
         if doc.eol == "crlf":
             ops = [normalize_line_endings(op) for op in ops]
+        if entry and entry.get("partial"):
+            require_read_lines(entry, doc.text, ops)
         computed = compute_edits(doc.text, ops, apply, batch)
         changed = computed.text != doc.text
         warnings = validation_outcome(path, computed.text, options.validate) if changed else []

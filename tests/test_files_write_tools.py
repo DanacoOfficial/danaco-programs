@@ -36,8 +36,8 @@ class FakeState:
     def __init__(self) -> None:
         self.entries: dict[tuple[str, str], dict] = {}
 
-    def record_read(self, session: str, path: str, sha256: str, mtime: float) -> None:
-        self.entries[(session, os.path.realpath(path))] = {"sha256": sha256, "mtime": mtime}
+    def record_read(self, session: str, path: str, sha256: str, mtime: float, size=None, partial: bool = False, ranges=None) -> None:
+        self.entries[(session, os.path.realpath(path))] = {"sha256": sha256, "mtime": mtime, "partial": partial, "ranges": ranges}
 
     def get_read(self, session: str, path: str):
         return self.entries.get((session, os.path.realpath(path)))
@@ -88,9 +88,9 @@ class Base(unittest.TestCase):
             self.mark_read(str(path))
         return str(path)
 
-    def mark_read(self, path: str) -> None:
+    def mark_read(self, path: str, ranges=None) -> None:
         raw = Path(path).read_bytes()
-        self.state.record_read(SESSION, path, fw._sha(raw), os.stat(path).st_mtime)
+        self.state.record_read(SESSION, path, fw._sha(raw), os.stat(path).st_mtime, partial=ranges is not None, ranges=ranges)
 
     @staticmethod
     def text(result: dict) -> str:
@@ -449,6 +449,31 @@ class EditTests(Base):
         path = self.make("a.txt", "a\nb")
         self.edit(path, insert_after="b", new_string="c")
         self.assertEqual(Path(path).read_text(), "a\nb\nc")
+
+    def test_partial_read_allows_old_string_edit(self):
+        path = self.make("a.txt", "1\n2\n3\n4\n", read=False)
+        self.mark_read(path, ranges=[[1, 2]])
+        self.assertFalse(self.edit(path, old_string="4", new_string="X")["isError"])
+        self.assertEqual(Path(path).read_text(), "1\n2\n3\nX\n")
+
+    def test_partial_read_limits_line_based_edits_to_read_ranges(self):
+        path = self.make("a.txt", "a\nb\nc\nd\n", read=False)
+        self.mark_read(path, ranges=[[1, 2]])
+        for fields in ({"line_range": [3, 3], "new_string": "x"}, {"line_range": [2, 3], "new_string": "x"},
+                       {"insert_after": "c", "new_string": "x"}, {"insert_before": "d", "new_string": "x"}, {"at_line": 4, "new_string": "x"}):
+            with self.subTest(fields=fields):
+                self.assert_error(self.edit(path, **fields), "stale")
+        self.assertEqual(Path(path).read_text(), "a\nb\nc\nd\n")
+        self.assertFalse(self.edit(path, line_range=[1, 2], new_string="x\n")["isError"])
+        self.mark_read(path, ranges=[[1, 3]])
+        self.assertFalse(self.edit(path, insert_after="c", new_string="y")["isError"])
+        self.assertEqual(Path(path).read_text(), "x\nc\ny\nd\n")
+
+    def test_partial_read_without_known_ranges_refuses_line_based_edits(self):
+        path = self.make("a.txt", "a\nb\n", read=False)
+        self.state.record_read(SESSION, path, fw._sha(Path(path).read_bytes()), 0.0, partial=True)
+        self.assert_error(self.edit(path, line_range=[1, 1], new_string="x"), "stale")
+        self.assertFalse(self.edit(path, old_string="b", new_string="x")["isError"])
 
     def test_in_lines_restricts_search(self):
         path = self.make("a.txt", "foo\nbar\nfoo\n")
@@ -911,6 +936,11 @@ class SchemaContract(contract.ContractMixin, Base):
             self.assertIn("source_max_chars", tools["danaco_notebook_edit"])
             path = self.make("a.txt", "x")
             self.assertTrue(self.call("danaco_write", {"file_path": path, "content": "y", "encoding": "utf-8"})["isError"])
+
+    def test_tool_specs_adapter_matches_loader_interface(self):
+        specs = fw.tool_specs()
+        self.assertEqual(sorted(specs), ["danaco_edit", "danaco_notebook_edit", "danaco_write"])
+        self.assertTrue(all(isinstance(spec, core.ToolSpec) for spec in specs.values()))
 
     def test_registry_exposes_three_tools(self):
         self.assertEqual([tool.name for tool in fw.TOOLS], ["danaco_write", "danaco_edit", "danaco_notebook_edit"])
