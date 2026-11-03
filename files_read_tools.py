@@ -432,7 +432,8 @@ def _read_single(arg: dict, ctx, requested: str, max_chars: int) -> core.ToolRes
         if stored:
             data["overflow_file"] = stored
     etag = cache.etag(f"{text}\0{meta['sha256'][:12]}")
-    return core.ToolResult(data=data, text=text, control=done["control"], etag=etag, blocks=done.get("blocks", []),
+    literal = "" if done.get("header") or done.get("blocks") else text
+    return core.ToolResult(data=data, text=text, verbatim=literal, control=done["control"], etag=etag, blocks=done.get("blocks", []),
                            truncated=bool(meta.get("truncated")), target=done["path"], ref=done["path"])
 
 
@@ -474,7 +475,8 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
         entries.append(entry)
     text = "\n".join(groups)
     read_count = sum(1 for entry in entries if "error" not in entry)
-    return core.ToolResult(data={"files": entries, "files_read": read_count}, text=text, etag=cache.etag(text), hidden_by_policy=denied,
+    return core.ToolResult(data={"files": entries, "files_read": read_count}, text=text, verbatim=text, etag=cache.etag(text),
+                           hidden_by_policy=denied,
                            blocks=blocks,
                            target=f"{len(requested)} plików", digest=f"Odczytano {read_count} z {len(requested)} plików.",
                            status="ok" if read_count else "error")
@@ -734,8 +736,8 @@ def _grep_handler(arg: dict, ctx) -> core.ToolResult:
         data["next_offset"] = offset + len(shown)
     if ctx.fmt == "json" and mode == "content":
         data["matches"] = _grep_matches(found, _setting_int(ctx, "GREP_MAX_LINE_CHARS", arg.get("max_columns"), 500), head_limit)
-    return core.ToolResult(data=data, text=text, control=paging + notes, etag=cache.etag(text), next_cursor=cursor,
-                           truncated=bool(paging), **common)
+    return core.ToolResult(data=data, text=text, verbatim=text if mode == "content" and not options.files_without_match else "",
+                           control=paging + notes, etag=cache.etag(text), next_cursor=cursor, truncated=bool(paging), **common)
 
 
 def _stat_row(entry: dict, columns: list[str], want_hash: bool, known: dict[str, str]) -> str:

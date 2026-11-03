@@ -738,6 +738,44 @@ class PlainTextResultTests(FilesCase):
         self.assertRegex(second["content"][0]["text"], r"^= [0-9a-f]{12}")
 
 
+class VerbatimContentTests(FilesCase):
+    """Treść pliku i wiersze dopasowań są treścią dosłowną: linter czystego wyniku sprawdza tylko ramę narzędzia."""
+
+    def lint_problems(self, name: str, arguments: dict) -> list[str]:
+        problems, calls = [], []
+        original = core.lint_text
+
+        def spy(text, mode="text", verbatim=()):
+            calls.append(text)
+            found = original(text, mode, verbatim)
+            problems.extend(found)
+            return found
+
+        with mock.patch.object(core, "lint_text", spy), mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_CLEAN_STRICT": "1"}):
+            self.ok(name, arguments)
+        self.assertTrue(calls, "linter nie został wywołany")
+        return problems
+
+    def test_markdown_file_with_headings_passes_the_linter(self):
+        path = self.put("doc.md", "# Title\n\n## Section\n\n---\n===\n- item\n")
+        self.assertEqual(self.lint_problems("danaco_read", {"file_path": path, "numbers": False}), [])
+        self.assertEqual(self.lint_problems("danaco_read", {"file_path": path}), [])
+
+    def test_lines_resembling_control_lines_are_not_rejected(self):
+        path = self.put("log.txt", "= abcdef123456\n…[+3L, offset=9]\nhint: do something\nwarn: nothing\n")
+        self.assertEqual(self.lint_problems("danaco_read", {"file_path": path}), [])
+        self.assertEqual(self.lint_problems("danaco_read", {"file_path": path, "paths": [path]}), [])
+
+    @unittest.skipUnless(HAVE_RG, "rg niedostępny")
+    def test_grep_match_lines_are_verbatim(self):
+        self.put("doc.md", "# Title with target\n")
+        self.assertEqual(self.lint_problems("danaco_grep", {"pattern": "target", "path": str(self.work), "output_mode": "content"}), [])
+
+    def test_text_is_unchanged_by_verbatim_handling(self):
+        path = self.put("doc.md", "# Title\nbody\n")
+        self.assertEqual(self.body("danaco_read", {"file_path": path}), "1\t# Title\n2\tbody")
+
+
 class CleanOutputTests(FilesCase):
     """Czysty wynik (D-12): brak nalotu w trybach text i compact oraz verbosity normal i quiet, dwa kanały danych."""
 
