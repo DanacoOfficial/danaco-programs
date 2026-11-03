@@ -181,8 +181,8 @@ class FetchToolTests(WebServerCase):
         self.assertFalse(protected.exists())
 
     def test_http_status_mapping(self):
-        expectations = {404: "not_found", 410: "not_found", 429: "limit", 503: "limit", 504: "timeout", 500: "internal",
-                        401: "permission", 403: "permission"}
+        expectations = {404: "not_found", 410: "not_found", 429: "limit", 503: "limit", 504: "timeout", 500: "network", 502: "network",
+                        418: "invalid_argument", 401: "permission", 403: "permission"}
         for status, code in expectations.items():
             with self.subTest(status=status):
                 result = self.fetch(f"/status/{status}")

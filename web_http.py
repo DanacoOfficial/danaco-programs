@@ -47,7 +47,7 @@ NAT64_NETWORK = ipaddress.ip_network("64:ff9b::/96")
 
 class WebError(Exception):
     """Błąd operacji sieciowej. `code` pochodzi z listy kodów rdzenia: invalid_argument, ssrf_blocked, not_found, network,
-    loop, binary, no_match, internal."""
+    loop, binary, no_match."""
 
     def __init__(self, code: str, message: str, hint: str = "", retryable: bool = False):
         super().__init__(message)
@@ -463,18 +463,30 @@ def _decoder(encoding: str):
     raise WebError("binary", f"Nieobsługiwane kodowanie treści ({encoding}).")
 
 
-def _read_chunk(resp: http.client.HTTPResponse, deadline: float) -> tuple[bytes, bool]:
-    """(porcja treści, czy odpowiedź urwano z częściową treścią); przekroczenie czasu i przerwane połączenie to WebError."""
-    if time.monotonic() > deadline:
+def _expired(plan: RequestPlan) -> bool:
+    """Czy łączny limit czasu żądania upłynął albo został wymuszony przez wątek nadzorczy połączenia."""
+    return plan.expired or time.monotonic() >= plan.deadline
+
+
+def _read_chunk(resp: http.client.HTTPResponse, plan: RequestPlan) -> tuple[bytes, bool]:
+    """(porcja treści, czy odpowiedź urwano z częściową treścią); przekroczenie czasu i przerwane połączenie to WebError.
+
+    Jedno odczytanie gniazda (`read1`), więc powolne źródło nie blokuje odczytu do zapełnienia porcji; koniec strumienia wymuszony
+    po upływie limitu czasu nie jest traktowany jako kompletna treść."""
+    if _expired(plan):
         raise WebError("network", "Przekroczono czas pobierania.", retryable=True)
     try:
-        return resp.read(65536), False
+        chunk = resp.read1(65536)
     except TimeoutError:
         raise WebError("network", "Przekroczono czas pobierania.", retryable=True) from None
     except (http.client.HTTPException, OSError) as error:
-        if isinstance(error, http.client.IncompleteRead) and error.partial:
+        if isinstance(error, http.client.IncompleteRead) and error.partial and not _expired(plan):
             return error.partial, True
-        raise WebError("network", "Połączenie przerwane w trakcie pobierania.", retryable=True) from None
+        message = "Przekroczono czas pobierania." if _expired(plan) else "Połączenie przerwane w trakcie pobierania."
+        raise WebError("network", message, retryable=True) from None
+    if not chunk and plan.expired:
+        raise WebError("network", "Przekroczono czas pobierania.", retryable=True)
+    return chunk, False
 
 
 def _feed(decoder: Any, chunk: bytes, out: bytearray, limit: int) -> bool:
@@ -494,12 +506,13 @@ def _feed(decoder: Any, chunk: bytes, out: bytearray, limit: int) -> bool:
     return True
 
 
-def _read_body(resp: http.client.HTTPResponse, encoding: str, limit: int, deadline: float) -> tuple[bytes, bool]:
+def _read_body(resp: http.client.HTTPResponse, encoding: str, plan: RequestPlan) -> tuple[bytes, bool]:
     """(treść po dekompresji, czy ucięto limitem). Limit dotyczy bajtów po dekompresji (ochrona przed bombą kompresji)."""
+    limit = plan.max_bytes
     decoder = _decoder(encoding)
     out = bytearray()
     while True:
-        chunk, interrupted = _read_chunk(resp, deadline)
+        chunk, interrupted = _read_chunk(resp, plan)
         if interrupted:
             if decoder is None:
                 out += chunk[: limit + 1 - len(out)]
@@ -525,7 +538,25 @@ class RequestPlan:
     timeout: float
     max_bytes: int
     conditional: dict[str, str]
-    deadline: float = 0.0
+    deadline: float = 0.0     # chwila (time.monotonic) końca łącznego limitu czasu: połączenie, nagłówki, treść i powtórzenia
+    expired: bool = False     # ustawiane przez wątek nadzorczy po wymuszeniu zamknięcia połączenia
+
+
+def _remaining(plan: RequestPlan) -> float:
+    """Sekundy do końca łącznego limitu czasu; po jego upływie WebError (bez powtórzenia)."""
+    left = plan.deadline - time.monotonic()
+    if left <= 0 or plan.expired:
+        raise WebError("network", "Przekroczono czas pobierania.")
+    return left
+
+
+def _abort_connection(conn: http.client.HTTPConnection, plan: RequestPlan) -> None:
+    """Wymusza koniec zablokowanego odczytu po upływie łącznego limitu czasu (zamyka gniazdo połączenia)."""
+    plan.expired = True
+    sock = getattr(conn, "sock", None)
+    if sock is not None:
+        with contextlib.suppress(OSError):
+            sock.shutdown(socket.SHUT_RDWR)
 
 
 def _open_connection(target: Target, ips: list[str], timeout: float) -> http.client.HTTPConnection:
@@ -544,8 +575,12 @@ def _send_request(conn: http.client.HTTPConnection, plan: RequestPlan, target: T
     except TimeoutError:
         raise WebError("network", "Przekroczono czas oczekiwania na odpowiedź.", retryable=True) from None
     except ssl.SSLError as error:
+        if _expired(plan):
+            raise WebError("network", "Przekroczono czas oczekiwania na odpowiedź.", retryable=True) from None
         raise WebError("network", f"Błąd TLS ({error.reason or 'połączenie przerwane'}).") from None
     except (http.client.HTTPException, OSError) as error:
+        if _expired(plan):
+            raise WebError("network", "Przekroczono czas oczekiwania na odpowiedź.", retryable=True) from None
         raise WebError("network", f"Błąd połączenia ({error.__class__.__name__}).", retryable=True) from None
 
 
@@ -560,7 +595,12 @@ def _merge_headers(raw: list[tuple[str, str]]) -> dict[str, str]:
 
 
 def _single_request(target: Target, ips: list[str], headers: dict[str, str], plan: RequestPlan) -> Response:
-    conn = _open_connection(target, ips, plan.timeout)
+    """Jedno żądanie w granicach łącznego limitu czasu: połączenie, nagłówki i treść; wątek nadzorczy przerywa zawieszone połączenie."""
+    remaining = _remaining(plan)
+    conn = _open_connection(target, ips, remaining)
+    watchdog = threading.Timer(remaining, _abort_connection, args=(conn, plan))
+    watchdog.daemon = True
+    watchdog.start()
     started = time.monotonic()
     try:
         resp = _send_request(conn, plan, target, headers)
@@ -570,10 +610,11 @@ def _single_request(target: Target, ips: list[str], headers: dict[str, str], pla
         redirecting = resp.status in REDIRECT_STATUSES and "location" in merged
         has_body = plan.method != "HEAD" and resp.status not in (204, 304) and not (redirecting and plan.follow)
         if has_body:
-            body, truncated = _read_body(resp, merged.get("content-encoding", ""), plan.max_bytes, plan.deadline)
+            body, truncated = _read_body(resp, merged.get("content-encoding", ""), plan)
         return Response(resp.status, resp.reason or "", target.url, merged, raw, body, truncated, [], "miss",
                         int((time.monotonic() - started) * 1000), {10: "1.0", 11: "1.1"}.get(resp.version, "1.1"))
     finally:
+        watchdog.cancel()
         conn.close()
 
 
@@ -590,12 +631,14 @@ def _chain_headers(cfg: FetchConfig, custom: dict[str, str], conditional: dict[s
 
 def _request_chain(url: str, plan: RequestPlan, cfg: FetchConfig, first_ips: list[str] | None = None) -> Response:
     """Żądanie z ręcznym przekierowywaniem; adres i host są sprawdzane od nowa po każdym przekierowaniu."""
-    plan.deadline = time.monotonic() + plan.timeout
+    if not plan.deadline:
+        plan.deadline = time.monotonic() + plan.timeout
+    plan.expired = False
     current = parse_url(url)
     redirects: list[tuple[int, str]] = []
     base_headers = dict(plan.headers)
     for hop in range(cfg.max_redirects + 1):
-        ips = first_ips if (hop == 0 and first_ips) else resolve_host(current.host, current.port, cfg, plan.timeout)
+        ips = first_ips if (hop == 0 and first_ips) else resolve_host(current.host, current.port, cfg, _remaining(plan))
         resp = _single_request(current, ips, _chain_headers(cfg, base_headers, plan.conditional if hop == 0 else None), plan)
         resp.redirects = redirects
         if resp.status not in REDIRECT_STATUSES or not resp.headers.get("location"):
@@ -653,8 +696,15 @@ def _cached_entry(entry: tuple[dict[str, Any], bytes] | None, cfg: FetchConfig, 
     return entry, None
 
 
+def _pause(plan: RequestPlan, seconds: float) -> None:
+    """Przerwa między powtórzeniami, nie dłuższa niż pozostały łączny limit czasu."""
+    time.sleep(max(0.0, min(seconds, plan.deadline - time.monotonic() if plan.deadline else seconds)))
+
+
 def _request_with_retries(url: str, plan: RequestPlan, cfg: FetchConfig, first_ips: list[str], retries: int) -> Response:
-    """Żądanie z powtórzeniami po błędach przejściowych i odpowiedziach z `RETRY_STATUSES` (odstęp rośnie wykładniczo)."""
+    """Żądanie z powtórzeniami po błędach przejściowych i odpowiedziach z `RETRY_STATUSES` (odstęp rośnie wykładniczo).
+
+    Wszystkie próby dzielą jeden łączny limit czasu żądania (`plan.deadline`)."""
     attempts = 1 + max(0, retries)
     resp: Response | None = None
     for attempt in range(attempts):
@@ -662,16 +712,16 @@ def _request_with_retries(url: str, plan: RequestPlan, cfg: FetchConfig, first_i
             resp = _request_chain(url, plan, cfg, first_ips if attempt == 0 else None)
         except WebError as error:
             if error.retryable and attempt + 1 < attempts:
-                time.sleep(min(2.0, 0.5 * (2 ** attempt)))
+                _pause(plan, min(2.0, 0.5 * (2 ** attempt)))
                 continue
             raise
         if resp.status in RETRY_STATUSES and attempt + 1 < attempts:
             wait = resp.headers.get("retry-after", "")
-            time.sleep(min(5.0, float(wait)) if wait.isdigit() else min(2.0, 0.5 * (2 ** attempt)))
+            _pause(plan, min(5.0, float(wait)) if wait.isdigit() else min(2.0, 0.5 * (2 ** attempt)))
             continue
         break
     if resp is None:
-        raise WebError("internal", "Nie uzyskano odpowiedzi.")
+        raise WebError("network", "Nie uzyskano odpowiedzi.")
     return resp
 
 
@@ -717,6 +767,7 @@ def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
     method, cache_mode = _check_modes(options.get("method", "GET"), options.get("cache_mode", "use"))
     custom = sanitize_headers(options.get("headers"))
     timeout, limit = _effective_limits(options, cfg)
+    deadline = time.monotonic() + timeout
     retries_value = options.get("retries")
     target = parse_url(url)
     first_ips = resolve_host(target.host, target.port, cfg, timeout)   # polityka sieci dotyczy też trafień z pamięci podręcznej
@@ -729,7 +780,7 @@ def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
         return hit
     if cache_mode == "only" and not entry:
         raise WebError("not_found", "Brak adresu w pamięci podręcznej.", 'Użyj cache="use" albo cache="bypass".')
-    plan = RequestPlan(method, custom, options.get("follow_redirects", True), timeout, limit, conditional)
+    plan = RequestPlan(method, custom, options.get("follow_redirects", True), timeout, limit, conditional, deadline)
     resp = _request_with_retries(url, plan, cfg, first_ips, int(cfg.retries if retries_value is None else retries_value))
     if resp.status == 304 and entry and store:
         meta = dict(entry[0], fetched_at=query.now)

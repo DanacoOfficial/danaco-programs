@@ -86,7 +86,8 @@ def http_error(resp: web_http.Response) -> core.ToolError | None:
         return core.ToolError("limit", reason, "Serwer ogranicza żądania; ponów później.")
     if status in (401, 403):
         return core.ToolError("permission", reason, "Serwer odmawia dostępu; narzędzie nie przesyła danych logowania.")
-    return core.ToolError("internal", reason, "Status i nagłówki: result_format=headers.")
+    code = "network" if status >= 500 else "invalid_argument"
+    return core.ToolError(code, reason, "Status i nagłówki: result_format=headers.")
 
 
 def _options(arg: dict, fmt: str, main_only: bool) -> web_render.RenderOptions:
