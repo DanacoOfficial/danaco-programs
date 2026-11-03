@@ -175,7 +175,7 @@ def task_get(arg: dict, ctx: core.Context) -> core.ToolResult:
     text, markdown = "\n".join(c[0] for c in cards), "\n\n".join(c[1] for c in cards)
     if len(entries) == 1:
         # Ten klucz jest zarezerwowany w kopercie wyniku rdzenia (zdarzenie dziennika), więc wykonawca trafia do pola assignee.
-        flat = {("assignee" if k == "owner" else k): v for k, v in entries[0].items()}
+        flat = {("assignee" if k == ts.ASSIGNEE else k): v for k, v in entries[0].items()}
         data = flatten_fields({**flat, "task": builtin_view(views[0])}, ctx)
     else:
         data = {"tasks": entries}
@@ -188,9 +188,9 @@ def task_get(arg: dict, ctx: core.Context) -> core.ToolResult:
 
 def list_filters(arg: dict, include_done: bool) -> dict:
     status = core.choice_argument(arg, "status", ("pending", "in_progress", "completed", "blocked", "cancelled", "open", "all"), "all")
-    owner = arg.get("owner")
+    assignee = arg.get(ts.ASSIGNEE)
     changed = arg.get("changed_since")
-    return {"status": status, "owner": str(owner) if owner not in (None, "") else "", "tag": arg.get("tag") or "",
+    return {"status": status, "assignee": str(assignee) if assignee not in (None, "") else "", "tag": arg.get("tag") or "",
             "ready": flag(arg, "ready"), "search": arg.get("search") or "", "overdue": flag(arg, "overdue"),
             "include_done": include_done, "parent_id": str(arg.get("parent_id") or ""),
             "done_days": int(core.setting(AREA, "LIST_DONE_DAYS", default=7, kind="int")),
@@ -399,7 +399,7 @@ TASK_ITEM = {"type": "object", "additionalProperties": False, "properties": {
     "ref": {"type": "string"}, "subject": {"type": "string"}, "description": {"type": "string"}, "activeForm": {"type": "string"},
     "status": {"type": "string", "enum": list(ts.STATUSES)}, "priority": {"type": "string", "enum": list(ts.PRIORITIES)},
     "tags": {"type": "array", "items": {"type": "string"}}, "blockedBy": {"type": "array", "items": {"type": "string"}},
-    "blocks": {"type": "array", "items": {"type": "string"}}, "owner": {"type": "string"}, "metadata": {"type": "object"},
+    "blocks": {"type": "array", "items": {"type": "string"}}, ts.ASSIGNEE: {"type": "string"}, "metadata": {"type": "object"},
     "done_when": {"type": "string"}, "due": {"type": "string"}, "estimate_min": {"type": "integer"}, "parent_id": {"type": "string"}}}
 
 SHARED_FIELDS = {
@@ -407,7 +407,7 @@ SHARED_FIELDS = {
     "activeForm": text_property("Forma czynna do paska postępu, na przykład Piszę testy. Domyślnie brak.", maxLength=ts.SHORT_MAX),
     "priority": {"type": "string", "enum": list(ts.PRIORITIES), "description": "Priorytet: low, normal, high albo urgent. Domyślnie normal."},
     "tags": id_list_property("Tagi zadania, najwyżej 20 (litery, cyfry, . : / # + @ -). Domyślnie brak."),
-    "owner": text_property("Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.", maxLength=80),
+    ts.ASSIGNEE: text_property("Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.", maxLength=80),
     "metadata": {"type": "object", "description": "Dane dodatkowe do 8192 znaków; w zmianie null usuwa klucz. Domyślnie brak."},
     "done_when": text_property("Kryterium ukończenia widoczne w karcie zadania. Domyślnie brak.", maxLength=ts.SHORT_MAX),
     "due": text_property("Termin w postaci RRRR-MM-DD albo RRRR-MM-DDTGG:MM. Domyślnie brak."),
@@ -435,16 +435,16 @@ GET_DESCRIPTION = (
 LIST_DESCRIPTION = (
     "Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.\n\n"
     "# Instrukcje\n"
-    "- Filtry: status (open obejmuje pending, in_progress i blocked), owner, tag, ready (pending bez niezakończonych blokad), "
+    f"- Filtry: status (open obejmuje pending, in_progress i blocked), {ts.ASSIGNEE}, tag, ready (pending bez niezakończonych blokad), "
     "search, overdue, changed_since (rewizja z poprzedniej odpowiedzi).\n"
     "- Zakończone starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni są ukryte, chyba że include_done=true albo podano status.\n"
-    "- Wiersz: numer, status, priorytet, temat oraz pary owner, wait, due, tags. Pusty wynik to 0.\n"
+    f"- Wiersz: numer, status, priorytet, temat oraz pary {ts.ASSIGNEE}, wait, due, tags. Pusty wynik to 0.\n"
     "- limit i offset dotyczą widoku list; kolejna strona: cursor z odpowiedzi.\n\n"
     "NIE należy wywoływać tego narzędzia po każdej zmianie; wynik zmiany zawiera potrzebne potwierdzenie.")
 UPDATE_DESCRIPTION = (
     "Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie.\n\n"
     "# Instrukcje\n"
-    "- taskId wskazuje zadanie; ids dokłada kolejne (tylko status, priority, owner, tagi i zależności zmienia się masowo).\n"
+    f"- taskId wskazuje zadanie; ids dokłada kolejne (tylko status, priority, {ts.ASSIGNEE}, tagi i zależności zmienia się masowo).\n"
     "- status: pending, in_progress, completed, blocked, cancelled albo deleted (usuwa zadanie i zdejmuje je z zależności).\n"
     "- Zależności: addBlockedBy, removeBlockedBy, addBlocks, removeBlocks; cykl jest odrzucany. Zadania, które po zmianie "
     "mogą ruszyć, wracają w linii unblocked.\n"
@@ -472,7 +472,7 @@ def tool_definitions() -> dict:
              "priority": SHARED_FIELDS["priority"], "tags": SHARED_FIELDS["tags"],
              "blockedBy": id_list_property("Numery zadań, na które to zadanie czeka. Domyślnie brak."),
              "blocks": id_list_property("Numery zadań, które czekają na to zadanie. Domyślnie brak."),
-             "owner": SHARED_FIELDS["owner"], "metadata": SHARED_FIELDS["metadata"],
+             ts.ASSIGNEE: SHARED_FIELDS[ts.ASSIGNEE], "metadata": SHARED_FIELDS["metadata"],
              "ref": text_property("Lokalna nazwa zadania we wsadzie, zaczyna się literą. Domyślnie brak.", maxLength=31),
              "tasks": {"type": "array", "items": TASK_ITEM, "maxItems": 200,
                        "description": "Wsad zadań z polami jak w trybie pojedynczym. Domyślnie brak."},
@@ -507,7 +507,7 @@ def tool_definitions() -> dict:
             "danaco_task_list", task_list, "Lista zadań", LIST_DESCRIPTION,
             {"status": {"type": "string", "enum": ["pending", "in_progress", "completed", "blocked", "cancelled", "open", "all"],
                         "description": "Filtr statusu; open to pending, in_progress i blocked. Domyślnie all."},
-             "owner": text_property("Filtr wykonawcy: numer agenta albo nazwa. Domyślnie brak."),
+             ts.ASSIGNEE: text_property("Filtr wykonawcy: numer agenta albo nazwa. Domyślnie brak."),
              "tag": text_property("Filtr tagu. Domyślnie brak."),
              "view": {"type": "string", "enum": list(tv.VIEWS), "description": "Widok: list, summary, board albo tree. Domyślnie list."},
              "ready": {"type": "boolean", "description": "Czy tylko zadania pending bez niezakończonych blokad. Domyślnie false."},
@@ -536,7 +536,7 @@ def tool_definitions() -> dict:
              "status": {"type": "string", "enum": [*ts.STATUSES, "deleted"], "description": "Nowy status; deleted usuwa zadanie. Domyślnie bez zmiany."},
              "subject": text_property("Nowy temat. Domyślnie bez zmiany.", maxLength=ts.SUBJECT_MAX),
              "description": SHARED_FIELDS["description"], "activeForm": SHARED_FIELDS["activeForm"],
-             "priority": SHARED_FIELDS["priority"], "owner": SHARED_FIELDS["owner"], "metadata": SHARED_FIELDS["metadata"],
+             "priority": SHARED_FIELDS["priority"], ts.ASSIGNEE: SHARED_FIELDS[ts.ASSIGNEE], "metadata": SHARED_FIELDS["metadata"],
              "tags": SHARED_FIELDS["tags"], "add_tags": id_list_property("Tagi do dopisania. Domyślnie brak."),
              "remove_tags": id_list_property("Tagi do usunięcia. Domyślnie brak."),
              "addBlockedBy": id_list_property("Numery zadań, na które zadanie ma czekać. Domyślnie brak."),

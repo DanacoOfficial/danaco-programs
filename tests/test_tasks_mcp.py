@@ -20,7 +20,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import mcp_core as core  # noqa: E402
 import owner_output  # noqa: E402
+import tasks_store as ts  # noqa: E402
 
+ASSIGNEE = ts.ASSIGNEE
 SPEC = importlib.util.spec_from_file_location("danaco_tasks_mcp", MCP / "danaco-tasks-mcp.py")
 SERVER_MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SERVER_MODULE)
@@ -98,7 +100,7 @@ class ContractTests(ServerCase):
         create = set(tools["danaco_task_create"]["inputSchema"]["properties"])
         update = set(tools["danaco_task_update"]["inputSchema"]["properties"])
         self.assertTrue({"subject", "description", "activeForm", "metadata"} <= create)
-        self.assertTrue({"taskId", "status", "subject", "description", "activeForm", "owner", "metadata", "addBlockedBy"} <= update)
+        self.assertTrue({"taskId", "status", "subject", "description", "activeForm", ASSIGNEE, "metadata", "addBlockedBy"} <= update)
         self.assertEqual(tools["danaco_task_get"]["inputSchema"]["required"], ["taskId"])
         self.assertEqual(tools["danaco_task_update"]["inputSchema"]["required"], ["taskId"])
         self.assertEqual(tools["danaco_task_list"]["inputSchema"].get("required", []), [])
@@ -177,7 +179,7 @@ class CreateTests(ServerCase):
 
 class GetTests(ServerCase):
     def test_card_text_and_builtin_shape(self):
-        self.create("Temat", description="Opis zadania", owner="agent 4", tags=["db"])
+        self.create("Temat", description="Opis zadania", tags=["db"], **{ASSIGNEE: "agent 4"})
         self.create("Zależne", blockedBy=["1"])
         result = self.call("danaco_task_get", {"taskId": "2", "with_blockers": True})
         lines = result["content"][0]["text"].split("\n")
@@ -215,7 +217,7 @@ class GetTests(ServerCase):
         self.create("b", blockedBy=["1"])
         result = self.call("danaco_task_get", {"taskId": "2", "fields": ["status", "blockedBy"]})
         self.assertEqual(result["content"][0]["text"], "status=pending blockedBy=1")
-        self.assertEqual({k: v for k, v in result["structuredContent"].items() if k not in ("meta", "owner", "digest")},
+        self.assertEqual({k: v for k, v in result["structuredContent"].items() if k not in ("meta", "owner", "digest")},  # koperta rdzenia
                          {"ok": True, "status": "pending", "blockedBy": "1"})
 
     def test_multiple_ids_and_errors(self):
@@ -236,7 +238,7 @@ class ListTests(ServerCase):
     def setUp(self) -> None:
         super().setUp()
         self.create("pierwsze", priority="low", tags=["a"])
-        self.create("drugie", priority="urgent", owner="agent 2", blockedBy=["1"])
+        self.create("drugie", priority="urgent", blockedBy=["1"], **{ASSIGNEE: "agent 2"})
         self.create("trzecie", status="in_progress", tags=["a", "b"])
         self.call("danaco_task_update", {"taskId": "1", "status": "completed"})
 
@@ -246,14 +248,14 @@ class ListTests(ServerCase):
 
     def test_default_rows_and_empty(self):
         text = self.text("danaco_task_list")
-        self.assertEqual(text.split("\n")[1], '2\tpending\turgent\tdrugie\towner="agent 2"')
+        self.assertEqual(text.split("\n")[1], f'2\tpending\turgent\tdrugie\t{ASSIGNEE}="agent 2"')
         self.assertEqual(self.ids(status="cancelled"), [])
         self.assertEqual(self.text("danaco_task_list", {"status": "cancelled"}), "0")
 
     def test_filters(self):
         self.assertEqual(self.ids(status="open"), ["2", "3"])
         self.assertEqual(self.ids(tag="a"), ["1", "3"])
-        self.assertEqual(self.ids(owner="agent 2"), ["2"])
+        self.assertEqual(self.ids(**{ASSIGNEE: "agent 2"}), ["2"])
         self.assertEqual(self.ids(ready=True), ["2"])
         self.assertEqual(self.ids(search="TRZ"), ["3"])
         self.assertEqual(self.ids(sort="priority"), ["2", "3", "1"])
@@ -328,10 +330,10 @@ class ListTests(ServerCase):
 class UpdateTests(ServerCase):
     def test_confirmation_and_builtin_result_shape(self):
         self.create("a")
-        result = self.call("danaco_task_update", {"taskId": "1", "status": "in_progress", "owner": "agent 3"})
+        result = self.call("danaco_task_update", {"taskId": "1", "status": "in_progress", ASSIGNEE: "agent 3"})
         self.assertEqual(result["content"][0]["text"], "OK 1 r2")
         data = result["structuredContent"]
-        self.assertEqual((data["success"], data["taskId"], data["updatedFields"]), (True, "1", ["owner", "status"]))
+        self.assertEqual((data["success"], data["taskId"], data["updatedFields"]), (True, "1", sorted([ASSIGNEE, "status"])))
         self.assertEqual(data["statusChange"], {"from": "pending", "to": "in_progress"})
 
     def test_unblocked_line_and_variable(self):
@@ -378,7 +380,7 @@ class UpdateTests(ServerCase):
 
 class ClearOutputTests(ServerCase):
     def test_every_scenario_passes_lint_in_all_modes(self):
-        self.create("Pierwsze zadanie", description="opis", owner="agent 1")
+        self.create("Pierwsze zadanie", description="opis", **{ASSIGNEE: "agent 1"})
         self.create("Drugie", blockedBy=["1"], tags=["t"])
         scenarios = [("danaco_task_create", {"subject": "x"}), ("danaco_task_get", {"taskId": "2", "history": "full", "with_blockers": True}),
                      ("danaco_task_list", {}), ("danaco_task_list", {"view": "board"}), ("danaco_task_list", {"view": "tree"}),
@@ -411,7 +413,7 @@ class ClearOutputTests(ServerCase):
                 self.assertEqual(core.check_against_schema(self.data(name, arguments), specs[name].output_schema()), [])
 
 
-class OwnerViewTests(ServerCase):
+class BoardFileTests(ServerCase):
     def test_board_file_counter_and_sections_follow_every_change(self):
         self.create("Pierwsze", priority="high")
         self.create("Drugie", blockedBy=["1"])
@@ -444,10 +446,10 @@ class MirrorTests(ServerCase):
     def test_tasks_are_mirrored_in_code_cli_layout(self):
         self.create("Temat", description="opis", activeForm="Robię")
         self.create("Drugie", blockedBy=["1"])
-        self.call("danaco_task_update", {"taskId": "1", "status": "in_progress", "owner": "agent 7"})
+        self.call("danaco_task_update", {"taskId": "1", "status": "in_progress", ASSIGNEE: "agent 7"})
         self.assertEqual(json.loads(self.mirror_file("1.json").read_text(encoding="utf-8")),
                          {"id": "1", "subject": "Temat", "description": "opis", "activeForm": "Robię", "status": "in_progress",
-                          "blocks": ["2"], "blockedBy": [], "owner": "agent 7"})
+                          "blocks": ["2"], "blockedBy": [], ASSIGNEE: "agent 7"})
         self.assertEqual(self.mirror_file(".highwatermark").read_text(encoding="utf-8"), "2")
 
     def test_mirror_can_be_disabled_or_redirected(self):

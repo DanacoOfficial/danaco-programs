@@ -16,9 +16,10 @@ sys.dont_write_bytecode = True
 
 VIEWS = ("list", "summary", "board", "tree")
 SORTS = ("priority", "updated", "created", "id")
-GROUPS = ("status", "owner", "tag", "priority")
+ASSIGNEE = ts.ASSIGNEE
+GROUPS = ("status", ASSIGNEE, "tag", "priority")
 BOARD_ORDER = ("in_progress", "pending", "blocked", "completed", "cancelled")
-LIST_FIELDS = ("id", "subject", "status", "priority", "owner", "tags", "blockedBy", "blocks", "parent_id", "due", "activeForm",
+LIST_FIELDS = ("id", "subject", "status", "priority", ASSIGNEE, "tags", "blockedBy", "blocks", "parent_id", "due", "activeForm",
                "done_when", "estimate_min", "updated_at")
 
 
@@ -49,7 +50,7 @@ def unresolved(task: dict, by_id: dict) -> list[str]:
     return [b for b in task.get("blockedBy", []) if by_id.get(b, {}).get("status", "completed") not in ts.RESOLVED]
 
 
-def filter_tasks(items: list[dict], by_id: dict, *, status: str = "", owner: str = "", tag: str = "", ready: bool = False,
+def filter_tasks(items: list[dict], by_id: dict, *, status: str = "", assignee: str = "", tag: str = "", ready: bool = False,
                  search: str = "", overdue: bool = False, include_done: bool = True, done_days: int = 7,
                  changed_since: int | None = None, parent_id: str = "", now: float | None = None) -> tuple[list[dict], int]:
     """Zadania spełniające wszystkie podane warunki oraz liczba ukrytych starych ukończonych (gdy `include_done` fałszywe)."""
@@ -61,7 +62,7 @@ def filter_tasks(items: list[dict], by_id: dict, *, status: str = "", owner: str
     for task in items:
         if statuses and task["status"] not in statuses:
             continue
-        if owner and str(task.get("owner", "")) != owner:
+        if assignee and str(task.get(ASSIGNEE, "")) != assignee:
             continue
         if tag and tag not in task.get("tags", []):
             continue
@@ -163,15 +164,15 @@ def summary_data(items: list[dict], by_id: dict) -> dict:
 # ---------------------------------------------------------------- tekst: wiersze --------------------------------------------
 
 def row(task: dict, by_id: dict, indent: str = "", with_status: bool = True) -> str:
-    """Wiersz zadania: `id<TAB>status<TAB>priority<TAB>temat` + pary owner/wait/due/tags (tylko niepuste)."""
+    """Wiersz zadania: `id<TAB>status<TAB>priority<TAB>temat` + pary wykonawca/wait/due/tags (tylko niepuste)."""
     cells = [task["id"]]
     if with_status:
         cells.append(task["status"])
         cells.append(task.get("priority", "normal"))
     text = "\t".join(cells + [task["subject"].replace("\n", " ")])
     extra = []
-    if task.get("owner"):
-        extra.append(f"owner={kv(task['owner'])}")
+    if task.get(ASSIGNEE):
+        extra.append(f"{ASSIGNEE}={kv(task[ASSIGNEE])}")
     waiting = unresolved(task, by_id)
     if waiting:
         extra.append("wait=" + ",".join(waiting))
@@ -245,7 +246,7 @@ def render_markdown_list(items: list[dict], by_id: dict) -> str:
         return "Brak zadań."
     lines = ["| id | status | priorytet | wykonawca | temat | czeka na |", "|---|---|---|---|---|---|"]
     for t in items:
-        cells = [t["id"], t["status"], t.get("priority", "normal"), str(t.get("owner", "")), t["subject"].replace("|", "\\|"),
+        cells = [t["id"], t["status"], t.get("priority", "normal"), str(t.get(ASSIGNEE, "")), t["subject"].replace("|", "\\|"),
                  ", ".join(unresolved(t, by_id))]
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
@@ -257,7 +258,7 @@ def render_markdown_board(items: list[dict], by_id: dict) -> str:
     lines: list[str] = []
     for name, members in group_tasks(items, "status"):
         lines.append(f"## {name} ({len(members)})")
-        lines += [f"- {t['id']}. {t['subject']}" + (f" ({t['owner']})" if t.get("owner") else "") for t in sort_tasks(members, "priority")]
+        lines += [f"- {t['id']}. {t['subject']}" + (f" ({t[ASSIGNEE]})" if t.get(ASSIGNEE) else "") for t in sort_tasks(members, "priority")]
     return "\n".join(lines)
 
 
@@ -294,7 +295,7 @@ def render_view(view: str, items: list[dict], by_id: dict, markdown: bool, group
 def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, markdown: bool = False, history: list | None = None,
                 description_max: int = 0) -> str:
     """Karta jednego zadania: temat, pary pól, opis, blokady z ich stanem i historia (ostatnie wpisy)."""
-    pairs = [("owner", task.get("owner")), ("tags", ",".join(task.get("tags", []))),
+    pairs = [(ASSIGNEE, task.get(ASSIGNEE)), ("tags", ",".join(task.get("tags", []))),
              ("blockedBy", ",".join(task.get("blockedBy", []))), ("blocks", ",".join(task.get("blocks", []))),
              ("parent", task.get("parent_id")), ("due", task.get("due")), ("estimate_min", task.get("estimate_min")),
              ("rev", task.get("rev"))]
@@ -366,8 +367,8 @@ def render_board_file(tasks: dict, session: str, rev: int, now: float) -> str:
 def _board_line(task: dict, by_id: dict) -> str:
     mark = "x" if task["status"] == "completed" else "-" if task["status"] == "cancelled" else " "
     notes = []
-    if task.get("owner"):
-        notes.append(f"wykonawca {task['owner']}")
+    if task.get(ASSIGNEE):
+        notes.append(f"wykonawca {task[ASSIGNEE]}")
     if task.get("priority", "normal") != "normal":
         notes.append(f"priorytet {task['priority']}")
     if task.get("due"):

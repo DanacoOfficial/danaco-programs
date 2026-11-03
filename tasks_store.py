@@ -34,10 +34,12 @@ ID_RE = re.compile(r"^\d{1,9}$")
 REF_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,30}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?Z?)?$")
 METADATA_BYTES = 8192
-CREATE_KEYS = ("ref", "subject", "description", "activeForm", "status", "priority", "tags", "blockedBy", "blocks", "owner",
+#: Nazwa pola wykonawcy zadania zgodna z wbudowanym TaskUpdate; jedyne miejsce zapisu tej nazwy w kodzie.
+ASSIGNEE = "owner"
+CREATE_KEYS = ("ref", "subject", "description", "activeForm", "status", "priority", "tags", "blockedBy", "blocks", ASSIGNEE,
                "metadata", "done_when", "due", "estimate_min", "parent_id")
 UPDATE_KEYS = ("subject", "description", "activeForm", "status", "priority", "tags", "add_tags", "remove_tags", "addBlockedBy",
-               "removeBlockedBy", "addBlocks", "removeBlocks", "owner", "metadata", "done_when", "due", "estimate_min", "parent_id",
+               "removeBlockedBy", "addBlocks", "removeBlocks", ASSIGNEE, "metadata", "done_when", "due", "estimate_min", "parent_id",
                "done_summary", "comment")
 SINGLE_ONLY = ("subject", "description")
 
@@ -81,10 +83,10 @@ def clean_choice(value: Any, name: str, allowed: tuple, extra: tuple = ()) -> st
     return value
 
 
-def clean_owner(value: Any) -> str:
+def clean_assignee(value: Any) -> str:
     if isinstance(value, bool) or not isinstance(value, (str, int)):
-        raise StoreError("invalid_argument", "Pole owner musi być napisem albo numerem agenta.")
-    return clean_text(str(value), "owner", 80)
+        raise StoreError("invalid_argument", f"Pole {ASSIGNEE} musi być napisem albo numerem agenta.")
+    return clean_text(str(value), ASSIGNEE, 80)
 
 
 def clean_tags(value: Any, name: str = "tags") -> list[str]:
@@ -175,8 +177,8 @@ def _normalize_field(key: str, value: Any, creating: bool) -> Any:
         return clean_choice(value, key, STATUSES, () if creating else ("deleted",))
     if key == "priority":
         return clean_choice(value, key, PRIORITIES)
-    if key == "owner":
-        return clean_owner(value)
+    if key == ASSIGNEE:
+        return clean_assignee(value)
     if key in ("tags", "add_tags", "remove_tags"):
         return clean_tags(value, key)
     if key in ("blockedBy", "blocks", "addBlockedBy", "removeBlockedBy", "addBlocks", "removeBlocks"):
@@ -289,8 +291,8 @@ class NativeMirror:
             out["activeForm"] = task["activeForm"]
         out.update({"status": "pending" if task["status"] == "blocked" else task["status"], "blocks": blocks,
                     "blockedBy": task.get("blockedBy", [])})
-        if task.get("owner"):
-            out["owner"] = task["owner"]
+        if task.get(ASSIGNEE):
+            out[ASSIGNEE] = task[ASSIGNEE]
         meta = dict(task.get("metadata") or {})
         if task["status"] == "blocked":
             meta.setdefault("danacoStatus", "blocked")
@@ -511,7 +513,7 @@ class TaskStore:
                   "priority": spec.get("priority", "normal"), "tags": spec.get("tags", []), "blockedBy": [],
                   "created_at": iso(now), "updated_at": iso(now), "rev": 1, "grev": "pending",
                   "history": [{"rev": 1, "ts": iso(now), **({"by": actor} if actor else {}), "event": "created"}]}
-        for key in ("activeForm", "owner", "done_when", "due", "estimate_min"):
+        for key in ("activeForm", ASSIGNEE, "done_when", "due", "estimate_min"):
             if spec.get(key) not in (None, ""):
                 record[key] = spec[key]
         if spec.get("metadata"):
@@ -654,7 +656,7 @@ class TaskStore:
         return sorted(diff), status_change
 
     def _scalars(self, task: dict, changes: dict, diff: dict) -> None:
-        for key in ("subject", "description", "activeForm", "status", "priority", "owner", "done_when", "due", "estimate_min",
+        for key in ("subject", "description", "activeForm", "status", "priority", ASSIGNEE, "done_when", "due", "estimate_min",
                     "done_summary"):
             if key not in changes:
                 continue

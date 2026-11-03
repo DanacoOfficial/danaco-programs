@@ -19,6 +19,7 @@ import tasks_views as tv  # noqa: E402
 
 NOW = 1_793_000_000.0  # 2026-10-26T07:33:20Z
 NOW_ISO = "2026-10-26T07:33:20Z"
+ASSIGNEE = ts.ASSIGNEE
 
 
 def create_in_process(path: str, count: int) -> None:
@@ -103,8 +104,8 @@ class CreateTests(StoreCase):
                 self.assertEqual(self.error(self.store.create, [spec]).code, "invalid_argument")
         self.assertEqual(self.error(self.store.create, [{"ref": "a", "subject": "x"}, {"ref": "a", "subject": "y"}]).code, "invalid_argument")
 
-    def test_owner_accepts_agent_number(self):
-        self.assertEqual(self.store.get([self.add("a", owner=7)])[0]["owner"], "7")
+    def test_assignee_accepts_agent_number(self):
+        self.assertEqual(self.store.get([self.add("a", **{ASSIGNEE: 7})])[0][ASSIGNEE], "7")
 
 
 class DependencyTests(StoreCase):
@@ -173,8 +174,8 @@ class DependencyTests(StoreCase):
 class UpdateTests(StoreCase):
     def test_status_change_and_updated_fields(self):
         a = self.add("a")
-        item = self.store.update([a], {"status": "in_progress", "owner": "agent-3"})["updated"][0]
-        self.assertEqual(item["fields"], ["owner", "status"])
+        item = self.store.update([a], {"status": "in_progress", ASSIGNEE: "agent-3"})["updated"][0]
+        self.assertEqual(item["fields"], sorted([ASSIGNEE, "status"]))
         self.assertEqual(item["statusChange"], {"from": "pending", "to": "in_progress"})
         self.assertEqual(item["rev"], 2)
 
@@ -226,10 +227,10 @@ class UpdateTests(StoreCase):
         self.store.update([a], {"metadata": {"z": None, "n": None}})
         self.assertNotIn("metadata", self.store.get([a])[0])
 
-    def test_owner_can_be_cleared(self):
-        a = self.add("a", owner="x")
-        self.store.update([a], {"owner": ""})
-        self.assertNotIn("owner", self.store.get([a])[0])
+    def test_assignee_can_be_cleared(self):
+        a = self.add("a", **{ASSIGNEE: "x"})
+        self.store.update([a], {ASSIGNEE: ""})
+        self.assertNotIn(ASSIGNEE, self.store.get([a])[0])
 
     def test_parent_loop_is_rejected(self):
         a, b = self.add("a"), self.add("b")
@@ -313,10 +314,10 @@ class MirrorTests(StoreCase):
         return json.loads((self.native / name).read_text(encoding="utf-8"))
 
     def test_files_follow_code_cli_layout(self):
-        self.add("a", description="opis", activeForm="Robię a", owner="agent-1")
+        self.add("a", description="opis", activeForm="Robię a", **{ASSIGNEE: "agent-1"})
         b = self.add("b", blockedBy=["1"], status="blocked", metadata={"k": 1})
         self.assertEqual(self.read("1.json"), {"id": "1", "subject": "a", "description": "opis", "activeForm": "Robię a",
-                                               "status": "pending", "blocks": ["2"], "blockedBy": [], "owner": "agent-1"})
+                                               "status": "pending", "blocks": ["2"], "blockedBy": [], ASSIGNEE: "agent-1"})
         second = self.read(f"{b}.json")
         self.assertEqual((second["status"], second["blockedBy"], second["metadata"]), ("pending", ["1"], {"k": 1, "danacoStatus": "blocked"}))
         self.assertEqual((self.native / ".highwatermark").read_text(encoding="utf-8"), "2")
@@ -362,7 +363,7 @@ def make_views(*specs) -> dict:
                              "priority": spec.get("priority", "normal"), "tags": spec.get("tags", []),
                              "blockedBy": spec.get("blockedBy", []), "rev": 1, "grev": spec.get("grev", index),
                              "created_at": "2026-10-26T00:00:00Z", "updated_at": spec.get("updated_at", "2026-10-26T00:00:00Z"),
-                             **{k: v for k, v in spec.items() if k in ("owner", "due", "parent_id", "closed_at", "done_summary")}}
+                             **{k: v for k, v in spec.items() if k in (ASSIGNEE, "due", "parent_id", "closed_at", "done_summary")}}
     return tasks
 
 
@@ -370,7 +371,7 @@ class ViewTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tasks = make_views(
             {"subject": "pierwsze", "status": "completed", "closed_at": "2026-10-20T00:00:00Z", "done_summary": "gotowe"},
-            {"subject": "drugie", "status": "in_progress", "priority": "high", "owner": "agent 5"},
+            {"subject": "drugie", "status": "in_progress", "priority": "high", ASSIGNEE: "agent 5"},
             {"subject": "trzecie", "blockedBy": ["2"], "tags": ["db"]},
             {"subject": "czwarte", "blockedBy": ["1"], "priority": "urgent", "due": "2026-10-25"},
             {"subject": "piąte", "status": "blocked", "parent_id": "2"},
@@ -384,7 +385,7 @@ class ViewTests(unittest.TestCase):
     def test_filters(self):
         self.assertEqual(self.pick(status="open")[0], ["2", "3", "4", "5"])
         self.assertEqual(self.pick(status="completed")[0], ["1"])
-        self.assertEqual(self.pick(owner="agent 5")[0], ["2"])
+        self.assertEqual(self.pick(assignee="agent 5")[0], ["2"])
         self.assertEqual(self.pick(tag="db")[0], ["3"])
         self.assertEqual(self.pick(ready=True)[0], ["4"])
         self.assertEqual(self.pick(search="TRZE")[0], ["3"])
@@ -406,7 +407,7 @@ class ViewTests(unittest.TestCase):
 
     def test_list_rows_are_tab_separated_with_markers(self):
         text = tv.render_list(self.views[1:4], self.tasks)
-        self.assertEqual(text.split("\n")[0], "2\tin_progress\thigh\tdrugie\towner=\"agent 5\"")
+        self.assertEqual(text.split("\n")[0], f"2\tin_progress\thigh\tdrugie\t{ASSIGNEE}=\"agent 5\"")
         self.assertEqual(text.split("\n")[1], "3\tpending\tnormal\ttrzecie\twait=2 tags=db")
         self.assertEqual(text.split("\n")[2], "4\tpending\turgent\tczwarte\tdue=2026-10-25")
         self.assertEqual(tv.render_list([], self.tasks), "0")
@@ -418,7 +419,7 @@ class ViewTests(unittest.TestCase):
                                                                "ready=4"])
         board = tv.render_board(self.views, self.tasks).split("\n")
         self.assertEqual(board[0], "in_progress 1")
-        self.assertEqual(board[1], "  2\tdrugie\towner=\"agent 5\"")
+        self.assertEqual(board[1], f"  2\tdrugie\t{ASSIGNEE}=\"agent 5\"")
         self.assertIn("pending 2", board)
         tree = tv.render_tree(self.views, self.tasks).split("\n")
         self.assertEqual(tree[1].split("\t")[0], "2")
