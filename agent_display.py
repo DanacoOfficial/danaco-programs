@@ -1,7 +1,7 @@
 """Układ komunikatów serwera agentów w tle: funkcje pomocnicze widoku (cel, zadanie, wiadomość, konto z limitem, liczniki agentów).
 
 Moduł nie zna stanu agentów ani procesu w tle: dostaje dane i ścieżki jako argumenty, więc `background_agents.py` (odpowiedzi
-`danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`, powiadomienia, `/zespol-agenci-lista`, `/zespol-agenci-podglad`) składa z niego
+`danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`, powiadomienia, `/team-agents-list`, `/team-agents-preview`) składa z niego
 każdy komunikat tak samo. Pliki tokenów kont modelu nie są tu czytane ani wypisywane: konto jest pokazywane jako etykieta
 (`@domena` z `labels` w `api-gateway/timeout-accounts/config.json` albo `konto-N`) razem z pozostałym limitem z `timeout-accounts.json`.
 """

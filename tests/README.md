@@ -100,7 +100,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_server_entry_points.py` — punkty wejścia serwera plików i filtr środowiska procesu: rejestracja narzędzi z dwóch modułów, `main`, `tools_list` oraz ponowne uruchomienie z samymi zmiennymi dozwolonymi · tworzy: danaco-official · trwały: tak
 - `test_server_shutdown.py` — zamykanie serwera po końcu wejścia i odporność pętli JSON-RPC na komunikaty niebędące obiektami · tworzy: danaco-official · trwały: tak
 - `test_agent_registry.py` — pułap łączny 1000 (odrzucenie 1001. agenta, wznowienie, równoległa rezerwacja), guard głębokości, dane podglądu, skracanie raportu, środowisko serwera `danaco-agents-mcp` bez tokenów · tworzy: danaco-official · trwały: tak
-- `test_agents.py` — agenci w tle: lista narzędzi serwera `danaco-agents-mcp`, stan, lista, podgląd, powiadomienie, wiadomość i wznowienie, polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz` i zakaz kolejnych agentów w hooku · tworzy: danaco-official · trwały: tak
+- `test_agents.py` — agenci w tle: lista narzędzi serwera `danaco-agents-mcp`, stan, lista, podgląd, powiadomienie, wiadomość i wznowienie, polecenia `/team-agents-list`, `/team-agents-preview`, `/team-agents-write` i zakaz kolejnych agentów w hooku · tworzy: danaco-official · trwały: tak
 - `test_account_variables_agents.py` — zmienne pliku konta w serwerze agentów: rodzaje, role, effort, tury, budżet, limity sesji, treść zlecenia, zakres zapisu, worktree, katalog roboczy, zgoda, czas pracy, konta modelu, wiadomości i wznowienia, powiadomienia, wynik, podgląd, zgłoszenia, orkiestrator i narzędzia agenta głównego, nagłówek pochodzenia wiadomości agenta głównego i opis kanału w zadaniu startowym · tworzy: danaco-official · trwały: tak
 - `test_team_agents.py` — parametry zespołu `danaco_agent_start` (role, effort, max_turns, budget_usd, write_scope, worktree); moduł pomijany (`unittest.SkipTest` na początku pliku), więc w wyniku liczony jako pominięty · tworzy: danaco-official · trwały: tak
 - `test_mcp_core.py` — rdzeń `mcp_core.py`: argumenty, schemat, hierarchia ustawień, zapis nadwyżki wyniku, protokół i równoległe wywołania, `ToolSpec` (poziomy schematu, pola wspólne, koperta, formaty, `unchanged_since`, `save_to`, `fields`, budżet, błędy zwarte, dziennik aktywności) oraz filtr środowiska zmiennych sterujących · tworzy: danaco-official · trwały: tak
@@ -274,12 +274,7 @@ Testy działają w katalogu tymczasowym i same go usuwają.
 
 ### Znane niepowodzenia
 
-- **`AgentStateTests::test_agents_command_view_in_hook`** w pliku
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_agents.py` — test oczekuje
-  składni `/zespol-agenci-podglad`, a widok hooka trybów pracy zwraca `/team-agents-preview`
-- **`CommandsAndProhibitionsTests::test_background_agent_commands`** w pliku
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_agents.py` — ta sama
-  rozbieżność nazw poleceń między testem a hookiem trybów pracy
+Brak znanych niepowodzeń w testach tego katalogu.
 
 ### Objawy
 

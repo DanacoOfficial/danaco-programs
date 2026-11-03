@@ -4,7 +4,7 @@
 Narzędzia (nazwy w TOOL_NAMES): `danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`,
 `danaco_agent_list`. Schematy wejścia są płaskie i nie dopuszczają pól spoza schematu; `danaco_agent_result` zwraca też
 `structuredContent` zgodny z RESULT_OUTPUT_SCHEMA. Cała logika jest w `background_agents.py` (ten sam moduł obsługuje proces
-w tle i polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz` w hooku). Sesję zlecającą serwer
+w tle i polecenia `/team-agents-list`, `/team-agents-preview`, `/team-agents-write` w hooku). Sesję zlecającą serwer
 rozpoznaje po `CLAUDE_CODE_SESSION_ID` (ta sama wartość trafia do hooków jako `session_id`); bez niej używa pid procesu
 nadrzędnego. Protokół, walidację argumentów i filtr narzędzi konta daje wspólny rdzeń `mcp_core.py`. Odpowiedź na `tools/list` nie wymaga żadnej zmiennej środowiska. Środowisko procesu pochodzi z listy dozwolonej
 (`mcp_environment.py`). Rejestr agentów wszystkich sesji (pułap łączny, dane podglądu dla aplikacji desktop): `agent_registry.py`.
@@ -39,8 +39,8 @@ INSTRUCTIONS = (
     "rozmowy: zadanie musi podać pełny zakres, zakazy i oczekiwany wynik. Gdy agent zakończy turę, zawiedzie albo poprosi "
     "o decyzję, bezczynna sesja zostanie wybudzona zdarzeniem systemowym „[danaco-agent] #N … — odbierz {result} N” (w trakcie "
     "tury zdarzenie przyjdzie przy najbliższym narzędziu); nie jest to wiadomość Danaco Official. Wynik odbiera {result}, "
-    "decyzję przekazuje {send}, wykaz agentów sesji daje {list}. Danaco Official widzi agentów poleceniem /zespol-agenci-lista, "
-    "ich przebieg poleceniem /zespol-agenci-podglad i może do nich pisać (/zespol-agenci-napisz). Agent w tle nie uruchamia "
+    "decyzję przekazuje {send}, wykaz agentów sesji daje {list}. Danaco Official widzi agentów poleceniem /team-agents-list, "
+    "ich przebieg poleceniem /team-agents-preview i może do nich pisać (/team-agents-write). Agent w tle nie uruchamia "
     "kolejnych agentów. Na serwerze może pracować najwyżej 1000 agentów w tle łącznie."
 )
 

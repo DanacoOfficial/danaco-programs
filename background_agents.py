@@ -4,7 +4,7 @@ Moduł jest wspólny dla trzech użytkowników:
 - serwera MCP `danaco-agents-mcp` (`danaco-agents-mcp.py`): narzędzia `danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`;
 - procesu w tle `python3 background_agents.py runner <katalog agenta>`: uruchamia Danaco Code CLI profilu podagenta przez bramę API
   (brama wybiera konto modelu z puli), przekazuje wiadomości i zapisuje przebieg;
-- hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`
+- hooka trybów pracy (`work-mode/scripts/event_handler.py`): polecenia `/team-agents-list`, `/team-agents-preview`, `/team-agents-write`
   i powiadomienie agenta głównego o zakończonej pracy podagenta (`powiadomienia`).
 
 Konto systemowe procesu podagenta to konto sesji, która go zleciła (proces potomny serwera MCP)
@@ -12,7 +12,7 @@ albo `danaco-agent` (dawniej `agent`; profile podagentów zachowują przyrostek 
 
 Stan leży w `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/<sesja>/<nr>/` (0700, jedyny pisarz `agent.json` to proces w tle):
   agent.json     stan, konto modelu, identyfikator sesji Code CLI, ostatni krok, wynik
-  przebieg.jsonl surowy strumień stream-json procesu (źródło `/zespol-agenci-podglad`)
+  przebieg.jsonl surowy strumień stream-json procesu (źródło `/team-agents-preview`)
   skrzynka/      wiadomości do agenta (`NNNN.json`; odebrane dostają przyrostek `.odebrane`)
   zatrzymaj      znacznik zatrzymania; powiadomiono — znacznik, że agent główny dostał wiadomość o zakończeniu
   prosby/        prośby podagenta do agenta głównego (`NNNN.json`; dostarczone dostają przyrostek `.dostarczone`)
@@ -354,7 +354,7 @@ def full_result_allowed() -> bool:
 
 
 def account_preview() -> tuple[int | None, int]:
-    """(liczba kroków, znaki kroku) podglądu `/zespol-agenci-podglad`; None = `podglad_krokow` z agents.json."""
+    """(liczba kroków, znaki kroku) podglądu `/team-agents-preview`; None = `podglad_krokow` z agents.json."""
     if not ZK.wlaczona(G_PREVIEW):
         return None, 300
     return ZK.integer(Z_PREVIEW_STEPS, None, 1, 500), ZK.integer(Z_PREVIEW_CHARS, 300, 50, 5000)
@@ -482,7 +482,7 @@ def process_alive(pid) -> bool:
 def load(sesja: str, nr: int) -> dict:
     dane = read_json(os.path.join(agent_dir(sesja, nr), "agent.json"))
     if not dane:
-        raise AgentError(f"Podagent #{nr} nie istnieje w tej sesji (lista: /zespol-agenci-lista).")
+        raise AgentError(f"Podagent #{nr} nie istnieje w tej sesji (lista: /team-agents-list).")
     return refresh(dane, agent_dir(sesja, nr))
 
 
@@ -1028,7 +1028,7 @@ Stan agentów w tle konta (F2.1): katalog sesji zlecającej, w nim numer podagen
 Tworzy go serwer MCP `danaco-agents-mcp` (`danaco-config/danaco-mcp-programs-config/background_agents.py`); tokenów kont modelu tu nie ma.
 
 ## Kto korzysta
-Serwer MCP `danaco-agents-mcp`, proces w tle podagenta (`background_agents.py runner`), hook trybów pracy (`/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz`).
+Serwer MCP `danaco-agents-mcp`, proces w tle podagenta (`background_agents.py runner`), hook trybów pracy (`/team-agents-list`, `/team-agents-preview`, `/team-agents-write`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -1131,7 +1131,7 @@ def zatrzymaj(sesja: str, nr: int) -> dict:
 # --- widoki dla Danaco Official (hook) -----------------------------------------------------------------------------------
 
 def list_text(sesja: str) -> str:
-    """`/zespol-agenci-lista`: nagłówek z licznikami K i M, potem jeden agent = blok 3 wierszy (cel; podagent; ostatni krok), bloki rozdzielone pustym wierszem."""
+    """`/team-agents-list`: nagłówek z licznikami K i M, potem jeden agent = blok 3 wierszy (cel; podagent; ostatni krok), bloki rozdzielone pustym wierszem."""
     agenci = session_agents(sesja)
     if not agenci:
         return "Podagenci tej sesji: brak. Zleca ich agent główny narzędziem danaco_agent_start."
@@ -1151,7 +1151,7 @@ def list_text(sesja: str) -> str:
     naglowek = (f"Podagenci tej sesji: {len(agenci)} (w tej sesji pracuje: {kontekst['sesja']}, "
                 f"na serwerze łącznie: {kontekst['serwer']})" + (" (+ sesje niedostępne)" if kontekst["niepelne"] else ""))
     return (naglowek + "\n\n" + "\n\n".join(bloki)
-            + "\n\nPrzebieg: /zespol-agenci-podglad <nr>; wiadomość: /zespol-agenci-napisz <nr> <treść>.")
+            + "\n\nPrzebieg: /team-agents-preview <nr>; wiadomość: /team-agents-write <nr> <treść>.")
 
 
 def event_description(zdarzenie: dict, dlugosc: int = 300) -> str | None:

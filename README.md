@@ -347,7 +347,7 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `mcp_environment.py` — lista dozwolona zmiennych środowiska serwerów MCP i poleceń `danaco_programs_run` · tworzy: danaco-official · trwały: tak
 - `danaco-agents-mcp.py` — serwer MCP agentów w tle · tworzy: danaco-official · trwały: tak
 - `danaco-agents.py` — wywołanie agentów w tle z wiersza poleceń · tworzy: danaco-official · trwały: tak
-- `background_agents.py` — logika agentów w tle: stan, proces w tle (`runner`), wiadomości, wznowienie, widoki poleceń `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz` i powiadomień · tworzy: danaco-official · trwały: tak
+- `background_agents.py` — logika agentów w tle: stan, proces w tle (`runner`), wiadomości, wznowienie, widoki poleceń `/team-agents-list`, `/team-agents-preview`, `/team-agents-write` i powiadomień · tworzy: danaco-official · trwały: tak
 - `agent_registry.py` — rejestr agentów wszystkich sesji: pułap łączny, guard głębokości, dane podglądu (`publish` dla usługi `danaco-agents-preview`) · tworzy: danaco-official · trwały: tak
 - `agent_display.py` — układ komunikatów o agentach (cel, zadanie, wiadomość, konto z limitem, liczniki); nie czyta tokenów kont · tworzy: danaco-official · trwały: tak
 - `danaco-files-mcp.py` — serwer MCP narzędzi plikowych · tworzy: danaco-official · trwały: tak
@@ -1205,7 +1205,8 @@ odrzucana.
 - **`blocks`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Numery zadań
   czekających na zamknięcie tego zadania.
 - **`owner`:** `string ≤80 zn.` · wymagany: nie · domyślna: brak · poziom: basic · <!-- nazwy-ok -->
-  Owner zadania: numer agenta albo nazwa; pusty napis usuwa owner. <!-- nazwy-ok -->
+  Przypisanie zadania: numer agenta albo nazwa adresata; pusty napis usuwa
+  przypisanie.
 - **`metadata`:** `object` · wymagany: nie · domyślna: brak · poziom: basic · Dane dodatkowe (obiekt
   JSON) do 8192 znaków; w zmianie null usuwa klucz.
 - **`ref`:** `string ≤31 zn.` · wymagany: nie · domyślna: brak · poziom: standard · Lokalna nazwa
@@ -1270,7 +1271,7 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
   domyślna: all · poziom: basic · Filtr statusu: wartość statusu, open (pending, in_progress,
   blocked) albo all.
 - **`owner`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Filtr <!-- nazwy-ok -->
-  owner: numer agenta albo nazwa. <!-- nazwy-ok -->
+  po przypisaniu zadania: numer agenta albo nazwa adresata.
 - **`tag`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Filtr tagu: dokładna nazwa
   tagu.
 - **`view`:** `enum list/summary/board/tree` · wymagany: nie · domyślna: list · poziom: standard ·
@@ -1284,7 +1285,7 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
 - **`order`:** `enum asc/desc` · wymagany: nie · domyślna: asc · poziom: standard · Kierunek
   sortowania: asc albo desc.
 - **`group_by`:** `enum status/owner/tag/priority` · wymagany: nie · domyślna: <!-- nazwy-ok -->
-  brak · poziom: standard · Grupowanie widoku list: status, owner, tag albo <!-- nazwy-ok -->
+  brak · poziom: standard · Grupowanie widoku list: status, przypisanie, tag albo
   priority.
 - **`search`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Tekst szukany w
   temacie, opisie i tagach (bez wielkości liter).
@@ -1339,7 +1340,7 @@ pominięciu.
 - **`priority`:** `enum low/normal/high/urgent` · wymagany: nie · domyślna: bez zmiany · poziom:
   standard · Priorytet: low, normal, high albo urgent.
 - **`owner`:** `string ≤80 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: <!-- nazwy-ok -->
-  basic · Nowy owner; pusty napis usuwa owner. <!-- nazwy-ok -->
+  basic · Nowe przypisanie zadania; pusty napis usuwa przypisanie.
 - **`metadata`:** `object` · wymagany: nie · domyślna: bez zmiany · poziom: basic · Dane dodatkowe
   (obiekt JSON) do 8192 znaków; null usuwa klucz.
 - **`tags`:** `array[string]` · wymagany: nie · domyślna: bez zmiany · poziom: basic · Nowa pełna

@@ -392,8 +392,8 @@ class AgentStateTests(unittest.TestCase):
     def test_agents_command_view_in_hook(self) -> None:
         self.agent("s7", 1, stan="gotowy", koniec=A.teraz(), wynik="odpowiedź podagenta")
         self.assertIn("#1", H.background_agents_view("s7", "lista", ""))
-        self.assertIn("Składnia polecenia: /zespol-agenci-podglad", H.background_agents_view("s7", "podglad", ""))
-        self.assertIn("Składnia polecenia: /zespol-agenci-napisz", H.background_agents_view("s7", "napisz", "1"))
+        self.assertIn("Składnia polecenia: /team-agents-preview", H.background_agents_view("s7", "podglad", ""))
+        self.assertIn("Składnia polecenia: /team-agents-write", H.background_agents_view("s7", "napisz", "1"))
         self.assertIn("nie istnieje", H.background_agents_view("s7", "podglad", "5"))
         stare = H.SUBAGENT_WAIT_S
         H.SUBAGENT_WAIT_S = 0
@@ -626,15 +626,15 @@ class WakeupTests(unittest.TestCase):
 
 class CommandsAndProhibitionsTests(unittest.TestCase):
     def test_background_agent_commands(self) -> None:
-        pary, _reszta = P.rozpoznaj("/zespol-agenci-napisz 2 popraw plik")
-        self.assertEqual(pary, [("zespol-agenci-napisz", "2 popraw plik")])
-        self.assertEqual(P.COMMANDS["zespol-agenci-lista"][0], "agenci-tlo")
-        self.assertEqual(P.COMMANDS["zespol-agenci-podglad"], ("agenci-tlo", "podglad"))
-        self.assertEqual(P.COMMANDS["zespol-agenci-napisz"], ("agenci-tlo", "napisz"))
+        pary, _reszta = P.rozpoznaj("/team-agents-write 2 popraw plik")
+        self.assertEqual(pary, [("team-agents-write", "2 popraw plik")])
+        self.assertEqual(P.COMMANDS["team-agents-list"][0], "agenci-tlo")
+        self.assertEqual(P.COMMANDS["team-agents-preview"], ("agenci-tlo", "podglad"))
+        self.assertEqual(P.COMMANDS["team-agents-write"], ("agenci-tlo", "napisz"))
         for dawne in ("agent-lista", "agent-podglad", "agent-napisz", "agent-agent-lista"):
             self.assertNotIn(dawne, P.COMMANDS)
-        self.assertEqual(P.rozpoznaj("/zespol-agenci-lista")[0], [("zespol-agenci-lista", "")])
-        self.assertEqual(P.COMMANDS["blokada-agent-web-off"][0], "agent-blok")  # tryby agentów bez zmian
+        self.assertEqual(P.rozpoznaj("/team-agents-list")[0], [("team-agents-list", "")])
+        self.assertEqual(P.COMMANDS["danaco-subagent-web-off"][0], "agent-blok")  # tryby agentów bez zmian
 
     def test_prohibition_of_further_agents(self) -> None:
         for narzedzie in ("Agent", "mcp__danaco-agents-mcp__danaco_agent_start", "mcp__danaco-agents-mcp__danaco_agent_send"):
