@@ -417,12 +417,6 @@ def _header_line(meta: dict) -> str:
     return core.render_pairs({**fields, "sha256": meta["sha256"][:8]})
 
 
-def _blocks_wanted(ctx, etag: str) -> bool:
-    """Bloki obrazów nie towarzyszą odpowiedzi „bez zmian” ani wynikowi zapisanemu przez `save_to`."""
-    unchanged = ctx.setting("DEDUPE", None, "explicit", choices=("off", "explicit", "auto")) != "off" and cache.is_unchanged(ctx.unchanged_since, etag)
-    return not ctx.save_to and not unchanged
-
-
 def _read_single(arg: dict, ctx, requested: str, max_chars: int) -> core.ToolResult:
     done = _read_one(ctx, arg, requested, max_chars - CONTROL_RESERVE)
     meta = dict(done["meta"])
@@ -438,8 +432,7 @@ def _read_single(arg: dict, ctx, requested: str, max_chars: int) -> core.ToolRes
         if stored:
             data["overflow_file"] = stored
     etag = cache.etag(f"{text}\0{meta['sha256'][:12]}")
-    blocks = done.get("blocks", []) if _blocks_wanted(ctx, etag) else []
-    return core.ToolResult(data=data, text=text, control=done["control"], etag=etag, blocks=blocks,
+    return core.ToolResult(data=data, text=text, control=done["control"], etag=etag, blocks=done.get("blocks", []),
                            truncated=bool(meta.get("truncated")), target=done["path"], ref=done["path"])
 
 
@@ -482,7 +475,7 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
     text = "\n".join(groups)
     read_count = sum(1 for entry in entries if "error" not in entry)
     return core.ToolResult(data={"files": entries, "files_read": read_count}, text=text, etag=cache.etag(text), hidden_by_policy=denied,
-                           blocks=blocks if _blocks_wanted(ctx, cache.etag(text)) else [],
+                           blocks=blocks,
                            target=f"{len(requested)} plików", digest=f"Odczytano {read_count} z {len(requested)} plików.",
                            status="ok" if read_count else "error")
 
