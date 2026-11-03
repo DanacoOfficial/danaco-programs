@@ -249,7 +249,10 @@ class AgentStateTests(unittest.TestCase):
         self.assertTrue(wiersze[0].startswith("podagent: #1 (w tej sesji pracuje: 1, na serwerze łącznie: "), wiersze[0])
         self.assertTrue(wiersze[0].endswith(" | typ: rozpoznanie | stan: pracuje"))
         self.assertTrue(wiersze[1].startswith("konto: account-2 ("), wiersze[1])
-        self.assertTrue(wiersze[1].endswith(" | model: claude-sonnet-5-5 | konto systemowe: danaco-official"), wiersze[1])
+        self.assertTrue(wiersze[1].endswith(" | model: Danaco Agent [danaco-agent-5-0] | konto systemowe: danaco-official"), wiersze[1])
+        self.assertNotIn("sonnet", "\n".join(uruchom))  # widok domyślny bez nazwy modelu dostawcy
+        pelny = A.agent_description(A.load("s8", 1), True, True).splitlines()
+        self.assertTrue(any(" | model: Danaco Agent [danaco-agent-5-0] | poziom: sonnet-5-5 | konto systemowe: " in wiersz for wiersz in pelny), pelny)
         self.assertRegex(wiersze[2], r"^proces: w tle \d+, Code CLI - \| czas: \d+:\d\d \| tur: 0$")
         self.assertEqual(wiersze[3], "ostatni krok: narzędzie Read: plik")
 

@@ -91,7 +91,7 @@ def result_data(dane: dict, text: str) -> dict:
     """Wynik strukturalny `danaco_agent_result`, zgodny z RESULT_OUTPUT_SCHEMA."""
     path = os.path.join(A.agent_dir(dane["sesja"], dane["nr"]), "wynik.txt")
     return {"number": int(dane["nr"]), "state": STATE_NAMES.get(str(dane.get("stan")), "error"), "type": dane.get("typ") or "",
-            "model": dane.get("model") or "", "description": dane.get("opis") or "", "duration": A.duration(dane),
+            "model": A.model_label(), "description": dane.get("opis") or "", "duration": A.duration(dane),
             "costUsd": float(dane.get("koszt_laczny_usd") or 0.0), "resultPath": path if os.path.isfile(path) else None,
             "message": text}
 
@@ -130,7 +130,7 @@ def tool_list(arg: dict) -> str:
     for a in agents:
         path = os.path.join(A.agent_dir(a["sesja"], a["nr"]), "wynik.txt")
         lines.append(f"- #{a['nr']} {STATE_NAMES.get(str(a.get('stan')), a.get('stan'))}: {A.D.shorten(a.get('opis') or a.get('zadanie'), 120)}"
-                     f" | typ {a.get('typ') or '-'} | model {a.get('model') or '-'} | czas {A.duration(a)}"
+                     f" | typ {a.get('typ') or '-'} | model {A.model_label()} | czas {A.duration(a)}"
                      f" | koszt {float(a.get('koszt_laczny_usd') or 0.0):.2f} USD"
                      + (f" | wynik: {path}" if os.path.isfile(path) else ""))
     return "\n".join(lines)

@@ -1499,7 +1499,7 @@ def agent_description(dane: dict, z_wynikiem: bool = True, pelny: bool = False, 
     właśnie wysłanej wiadomości (pokazywana tylko w odpowiedzi `danaco_agent_send`)."""
     wiadomosci = [{"od": wiadomosc_od, "czas": teraz(), "tekst": wiadomosc}] if wiadomosc else []
     wiersze = [header_block(dane, view_context(dane.get("sesja")), z_zadaniem=z_wynikiem if z_zadaniem is None else z_zadaniem,
-                             wiadomosci=wiadomosci),
+                             wiadomosci=wiadomosci, poziom=pelny),
                f"ostatni krok: {dane.get('ostatni_krok') or '-'}"]
     if dane.get("rola") or dane.get("write_scope") or dane.get("budget_usd") or dane.get("effort"):
         koszt = f"{agent_cost(dane):.2f}" + (f" z {float(dane['budget_usd']):g}" if dane.get("budget_usd") else "") + " USD"
@@ -1576,9 +1576,16 @@ def agent_messages(dane: dict, ile: int) -> list[dict]:
     return wpisy[-ile:]
 
 
+def model_label() -> str:
+    """Oznaczenie modelu w wynikach agentów (zamiast nazwy modelu dostawcy); stała leży w rdzeniu `mcp_core`."""
+    import mcp_core  # import w funkcji: hooki ładują ten moduł bez rdzenia serwerów
+    return mcp_core.MARK_MODEL
+
+
 def header_block(dane: dict, kontekst: dict, z_zadaniem: bool, wiadomosci: list[dict] | None = None,
-                  limit_tekstu: int | None = None) -> str:
-    """Wiersze układu: cel, zadanie, wiadomość, podagent (liczniki, typ, stan), konto (limity, model), proces."""
+                  limit_tekstu: int | None = None, poziom: bool = False) -> str:
+    """Wiersze układu: cel, zadanie, wiadomość, podagent (liczniki, typ, stan), konto (limity, model), proces. Poziom modelu
+    dostawcy (`poziom:`) tylko w pełnym wyniku (`poziom=True`)."""
     wiersze = [D.labeled("cel", dane.get("opis") or truncate(dane.get("zadanie"), 120) or "-")]
     if z_zadaniem:
         wiersze.append(D.task_item(dane.get("zadanie"), limit_tekstu))
@@ -1586,7 +1593,8 @@ def header_block(dane: dict, kontekst: dict, z_zadaniem: bool, wiadomosci: list[
     liczniki = D.counters_item(dane["nr"], kontekst["sesja"], kontekst["serwer"], kontekst["niepelne"])
     wiersze += [f"podagent: {liczniki} | typ: {dane['typ']} | stan: {STATE_LABELS.get(dane['stan'], dane['stan'])}",
                 f"konto: {D.account_item(dane.get('konto_modelu'), kontekst['stan_kont'], kontekst['konfig_kont'])}"
-                f" | model: {dane.get('model')} | konto systemowe: {dane.get('konto_systemowe')}",
+                f" | model: {model_label()}" + (f" | poziom: {short_model(dane.get('model'))}" if poziom else "")
+                + f" | konto systemowe: {dane.get('konto_systemowe')}",
                 f"proces: w tle {dane.get('pid_runnera') or '-'}, Code CLI {dane.get('pid_procesu') or '-'}"
                 f" | czas: {duration(dane)} | tur: {dane.get('tur')}"]
     return "\n".join(wiersze)
