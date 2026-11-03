@@ -18,7 +18,7 @@
 | **Dokumenty powiązane** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md` |
 | **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` |
 | **Zasada nadrzędna** | przy rozbieżności rozstrzyga wynik polecenia `danaco-mcp-deploy --check` |
-| **Zapisał** | `Danaco Agent [danaco-agent-5-0] w Danaco Code CLI, 2026-11-03` |
+| **Zapisał** | `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official, 2026-11-03` |
 | **Autoryzował** | `oczekuje na zatwierdzenie Danaco Official` |
 
 ## Spis treści

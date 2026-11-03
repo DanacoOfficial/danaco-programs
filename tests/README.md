@@ -18,7 +18,7 @@
 | **Dokumenty powiązane** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/README.md` |
 | **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_core.py` (`ERROR_CODES`)<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/activity.py` (`STATUS_LABELS`)<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/readme_variables.tsv` |
 | **Zasada nadrzędna** | przy rozbieżności rozstrzyga kod katalogu `/danaco-nexus/danaco-config/danaco-mcp-programs-config`, a test niezgodny z kodem podlega poprawie |
-| **Zapisał** | `Danaco Agent [danaco-agent-5-0] w Danaco Code CLI, 2026-11-03` |
+| **Zapisał** | `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official, 2026-11-03` |
 | **Autoryzował** | `oczekuje na zatwierdzenie Danaco Official` |
 
 ## Spis treści

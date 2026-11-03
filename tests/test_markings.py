@@ -216,5 +216,18 @@ class CodeFileMarkTests(unittest.TestCase):
                 self.assertEqual(sum(line == f"# {LITERAL_FULL}" for line in lines), 1)
 
 
+class DocMarkTests(unittest.TestCase):
+    """Każdy dokument `.md` narzędzi MCP niesie oznaczenie PEŁNE w polu identyfikacji `Zapisał` (kontrola W-18 zakresu kandydata)."""
+
+    def doc_files(self) -> list[Path]:
+        return sorted(p for p in MCP.rglob("*.md") if p.is_file() and "mutants" not in p.parts and "__pycache__" not in p.parts)
+
+    def test_every_tool_document_carries_the_full_mark(self) -> None:
+        files = self.doc_files()
+        self.assertGreaterEqual(len(files), 3)
+        missing = [str(p.relative_to(MCP)) for p in files if LITERAL_FULL not in p.read_text(encoding="utf-8")]
+        self.assertEqual(missing, [])
+
+
 if __name__ == "__main__":
     unittest.main()
