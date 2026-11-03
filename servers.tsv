@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Serwery MCP (stdio) rejestrowane przez deploy/danaco-mcp-deploy w zakresie user kont: nazwa serwera (prefiks narzędzi
 # mcp__<nazwa>__) i program w tym katalogu uruchamiany przez /usr/bin/python3. Kolumny rozdziela tabulator.
 # nazwa	plik w repozytorium
