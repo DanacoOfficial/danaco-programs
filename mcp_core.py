@@ -44,10 +44,12 @@ OVERFLOW_KEEP_S = 2 * 86400
 DEFAULT_OVERFLOW_DIR = "danaco-tools-results"
 OUTPUT_LOCK = threading.Lock()
 TOOL_THREADS: list[threading.Thread] = []
-#: Zamknięta lista kodów błędów zwartych; `internal` oznacza nieoczekiwany wyjątek narzędzia.
+#: Zamknięta lista kodów błędów zwartych: `permission` — brak uprawnień systemu plików, `exists` — cel już istnieje, `loop` — pętla
+#: (dowiązań, przekierowań), `network` — błąd połączenia, DNS, TLS albo przekroczenie limitu czasu sieci; `internal` — tylko nieprzewidziany wyjątek.
 ERROR_CODES = ("not_found", "protected_path", "stale", "no_match", "ambiguous", "too_large", "binary", "timeout",
-               "cursor_expired", "disabled", "invalid_argument", "limit", "ssrf_blocked", "internal")
-DENIED_CODES = ("protected_path", "disabled", "ssrf_blocked")
+               "cursor_expired", "disabled", "invalid_argument", "limit", "ssrf_blocked", "permission", "exists", "loop", "network",
+               "internal")
+DENIED_CODES = ("protected_path", "disabled", "ssrf_blocked", "permission")
 LIMIT_CODES = ("limit", "too_large", "timeout")
 AREAS = ("FILES", "SHELL", "WEB", "TASKS", "CORE")
 SEEN_LIMIT = 256  # wpisów pamięci wydanych wyników dla DCC_TOOLS_CORE_DEDUPE=auto
