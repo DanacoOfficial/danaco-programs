@@ -1733,8 +1733,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   0 · Największa liczba wierszy przyczyny pod wierszem aktywności zakończonym błędem, odmową lub
   limitem.
 - **`DCC_TOOLS_CORE_ACTIVITY_VIEW_START_AFTER_MS`:** typ: liczba · domyślna: `2000` · dozwolone:
-  liczba ≥ 0 · Po ilu milisekundach narzędzie powłoki lub sieci zapisuje wiersz `W TOKU`; 0 wyłącza
-  wiersz.
+  liczba ≥ 0 · Po ilu milisekundach narzędzie powłoki lub sieci zapisuje wiersz stanu trwającego
+  wywołania; 0 wyłącza wiersz.
 - **`DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX`:** typ: liczba · domyślna: `120` · dozwolone: liczba ≥
   1 · Najdłuższy cel operacji (ścieżka, adres, polecenie) w wierszu aktywności, w znakach.
 - **`DCC_TOOLS_CORE_AUDIT_FILE`:** typ: tekst · domyślna: `$TMPDIR/danaco-tools/audit.jsonl` ·
