@@ -376,8 +376,14 @@ def render_text(result: "ToolResult", env: dict, mode: str, verbosity: str, text
     return text
 
 
-def lint_text(text: str, mode: str = "text") -> list[str]:
-    """Naruszenia reguł czystego wyniku w tekście (pusta lista = czysty). Wiersz nagłówkowy `@ …` (verbose) jest pomijany."""
+def lint_text(text: str, mode: str = "text", verbatim=()) -> list[str]:
+    """Naruszenia reguł czystego wyniku w ramie tekstu (pusta lista = czysty). Wiersz nagłówkowy `@ …` (verbose) jest pomijany.
+
+    `verbatim` to fragmenty treści pobranej albo odczytanej (dokument, plik, strona): są pomijane, bo narzędzie nie ma wpływu na ich
+    postać (np. nagłówki Markdown w stronie). Sprawdzana jest tylko rama dodana przez narzędzie."""
+    for fragment in ([verbatim] if isinstance(verbatim, str) else verbatim):
+        if fragment:
+            text = text.replace(fragment, "content")
     problems: list[str] = []
     lines = text.split("\n")
     if lines and lines[0].startswith("@ "):
@@ -492,6 +498,7 @@ class ToolResult:
     hint: str = ""
     saved: dict | None = None        # wypełnia rdzeń przy save_to
     allow_save: bool = True          # False: wynik nie nadaje się do save_to (np. potwierdzenie)
+    verbatim: list | str = dataclasses.field(default_factory=list)  # treść dosłowna (dokument, plik, strona) w `text`; pomijana przez lint
     blocks: list = dataclasses.field(default_factory=list)  # dodatkowe bloki content (np. obraz) po bloku tekstowym; tylko bez błędu
     is_error: bool = False           # True: odpowiedź ma isError:true i ok:false mimo wyniku (np. kod wyjścia polecenia ≠ 0)
 
@@ -650,10 +657,11 @@ class Server:
 
     def __init__(self, name: str, version: str, tools: Callable[[], dict], instructions: str | Callable[[], str], *,
                  names: list[str] | None = None, area: str | None = None, gate: Callable[[str], str | None] | None = None,
-                 is_error: Callable[[dict], bool] | None = None, known_errors: tuple = (), emit: Callable[[dict], None] | None = None):
+                 is_error: Callable[[dict], bool] | None = None, known_errors: tuple = (), emit: Callable[[dict], None] | None = None,
+                 lint_tools: tuple = ()):
         self.name, self.version, self._tools, self._instructions = name, version, tools, instructions
         self._names, self.area, self.gate, self.is_error = names, area, gate, is_error
-        self.known_errors, self._emit = known_errors, emit
+        self.known_errors, self._emit, self.lint_tools = known_errors, emit, tuple(lint_tools)
         self.snapshots = cache.SnapshotStore()
         self.content_cache = cache.ContentCache()
         self._seen: collections.OrderedDict = collections.OrderedDict()
@@ -714,6 +722,10 @@ class Server:
                 raise ArgumentError(f"Pola {', '.join(unknown)} nie należą do narzędzia. Dozwolone pola: "
                                     f"{', '.join(input_schema['properties']) or 'brak'}.")
             result = handler(arg)
+            if name in self.lint_tools:  # tekst całkowicie sporządzony przez serwer: naruszenia trafiają do dziennika bezpieczeństwa
+                problems = lint_text(result[0] if isinstance(result, tuple) else result)
+                if problems:
+                    mcp_guard.audit({"event": "lint", "tool": name, "violations": problems})
             if isinstance(result, tuple):
                 text, data = result
                 failed = bool(self.is_error(data)) if self.is_error else False
@@ -884,8 +896,14 @@ class Server:
         if digest and not (ctx and ctx.fields) and not result.saved:
             env["digest"] = digest
         header = f"@ {spec.short} {elapsed}ms" + (f" etag={etag}" if etag else "") + f" cached={int(result.cached)}"
+        if result.text is None and isinstance(result.verbatim, str) and result.verbatim:
+            result.text = result.verbatim  # sama treść dosłowna jest wynikiem
         text = render_text(result, env, mode, verbosity, text_mode, ctx.fields if ctx else None, header)
         text = sanitize(text)
+        problems = []
+        if strict and mode != "json":
+            fragments = [result.verbatim] if isinstance(result.verbatim, str) else list(result.verbatim)
+            problems = lint_text(text, mode, [sanitize(f) for f in fragments])
         limit = result_limit()
         budget = ctx.budget_tokens if ctx else 0
         limits = list(result.limits_hit)
@@ -896,10 +914,8 @@ class Server:
         truncated = cut or result.truncated
         if cut:
             limits.append("budget_tokens" if budget > 0 and limit == budget_limit else "result_limit")
-        if strict:
-            problems = lint_text(text, mode) if mode != "json" else []
-            if problems:
-                mcp_guard.audit({"event": "lint", "tool": spec.name, "violations": problems})
+        if problems:
+            mcp_guard.audit({"event": "lint", "tool": spec.name, "violations": problems})
         if (ctx.meta if ctx else "min") != "none":
             env["meta"] = self._meta(spec, ctx, result, elapsed, truncated, etag, limits, text, session, request_id)
         event = activity.make_event(session, spec.name, spec.kind, status, result.target or (spec.target(arg) if spec.target else _default_target(arg)),

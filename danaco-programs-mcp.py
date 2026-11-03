@@ -341,9 +341,8 @@ def tool_search(arg: dict) -> str:
     if kind_filter != "all":
         results = [r for r in results if (r[4] == "skill") == (kind_filter == "skills")][:limit]
     if not results:
-        return with_warning(f"Brak wyników dla „{query}”. Należy spróbować synonimu albo przejrzeć katalog narzędziem "
-                            f"{tool_ref('catalog')}.")
-    lines = [f"Wyniki dla „{query}” ({len(results)}); opis i skill programu: narzędzie {tool_ref('describe')}."]
+        return with_warning(f"Brak wyników. Należy spróbować synonimu albo przejrzeć katalog narzędziem {tool_ref('catalog')}.")
+    lines = [f"Wyników: {len(results)}; opis i skill programu: narzędzie {tool_ref('describe')}."]
     for _, name, category, description, kind in results:
         if kind == "skill":
             lines.append(f"- {name} [skill]: {clip(description, LIST_LIMIT)}")
@@ -917,7 +916,8 @@ def instructions() -> str:
 
 
 SERVER = core.Server("danaco-programs-mcp", VERSION, tool_definitions, instructions, names=list(TOOL_NAMES.values()),
-                     is_error=lambda data: data["type"] in ("blocked", "error"))
+                     is_error=lambda data: data["type"] in ("blocked", "error"),
+                     lint_tools=(TOOL_NAMES["search"], TOOL_NAMES["catalog"], TOOL_NAMES["vm_catalog"]))
 
 
 def tools_list() -> list[dict]:
