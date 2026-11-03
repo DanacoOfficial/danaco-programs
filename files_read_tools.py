@@ -92,20 +92,28 @@ def _require_exists(real: str, original: str, directory: bool = False) -> None:
         raise core.ToolError("invalid_argument", f"Ścieżka {original} nie jest katalogiem.", "Wskaż katalog w polu path.")
 
 
-def _page_items(ctx, items: list[str], offset: int, limit: int, label: str) -> tuple[list[str], list[str], str]:
+def _page_items(ctx, items: list, offset: int, limit: int, label: str, render: _Render | None = None) -> tuple[list[str], list[str], str]:
     """Strona wyniku listowego: (wiersze, linie sterujące, kursor następnej strony).
 
-    Kursor z poprzedniej odpowiedzi czyta migawkę bez ponownego przeszukiwania; przy ucięciu powstaje migawka z kursorem."""
+    Kursor z poprzedniej odpowiedzi czyta migawkę bez ponownego przeszukiwania; przy ucięciu powstaje migawka z kursorem.
+    Przy podanym `render` migawka trzyma wpisy, a wiersze powstają tylko dla okna strony — bez renderowania całości dopasowań."""
     start, snapshot_id = max(offset, 0), ""
+    meta: dict[str, Any] = {"tool": label}
     if ctx.cursor:
-        items = ctx.snapshots.get(ctx.cursor, ctx.session)["items"]
+        snapshot = ctx.snapshots.get(ctx.cursor, ctx.session)
+        items, meta = snapshot["items"], snapshot.get("meta") or {"tool": label}
+        if meta.get("render"):
+            render = _glob_render(meta["render"])
         snapshot_id, start = ctx.snapshots.split_cursor(ctx.cursor)
     window = items[start:start + limit] if limit > 0 else items[start:]
-    shown = window[:ops.fit_lines(window, _list_budget())]
+    rows = core.scrub([render.fn(item) for item in window]) if render else window
+    shown = rows[:ops.fit_lines(rows, _list_budget())]
     end = start + len(shown)
     if end >= len(items):
         return shown, [], ""
-    snapshot_id = snapshot_id or ctx.snapshots.put(items, {"tool": label}, ctx.session).split(".")[0]
+    if render:
+        meta = {"tool": label, "render": render.meta}
+    snapshot_id = snapshot_id or ctx.snapshots.put(items, meta, ctx.session).split(".")[0]
     cursor = f"{snapshot_id}.{end}"
     return shown, [f"…[+{len(items) - end}L, cursor={cursor}]"], cursor
 
@@ -671,6 +679,21 @@ def _glob_row(entry: dict, columns: list[str], root: str, style: str) -> str:
     return "\t".join(cells)
 
 
+class _Render:
+    """Leniwy render wiersza strony listowej: funkcja wpis→wiersz oraz serializowalny deskryptor odtwarzający render dla kolejnych stron kursora."""
+
+    __slots__ = ("fn", "meta")
+
+    def __init__(self, fn, meta: dict):
+        self.fn, self.meta = fn, meta
+
+
+def _glob_render(descriptor: dict) -> _Render:
+    """Render wierszy danaco_glob z kolumnami; odczyt plików (kolumna lines) następuje tylko dla wpisów renderowanej strony, nie dla wszystkich dopasowań."""
+    columns, root, style = descriptor["columns"], descriptor["root"], descriptor["style"]
+    return _Render(lambda entry: _glob_row(entry, columns, root, style), descriptor)
+
+
 def _count_lines(path: str, size: int, limit_kb: int = 1024) -> int | str:
     if size > limit_kb * 1024:
         return "-"
@@ -721,7 +744,11 @@ def _glob_handler(arg: dict, ctx) -> core.ToolResult:
         return core.ToolResult(data=data, text="0", control=control, etag=cache.etag("0"), **common)
     limit = core.integer_argument(arg, "limit", _setting_int(ctx, "GLOB_MAX_RESULTS", None, 1000), 1, 10**6)
     offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
-    shown, paging, cursor = _page_items(ctx, core.scrub(_glob_items(arg, entries, root, columns)), offset, limit, "glob")
+    if columns and core.choice_argument(arg, "view", ("list", "tree"), "list") != "tree" and arg.get("group_by") not in ("dir", "ext"):
+        style = core.choice_argument(arg, "path_style", ("absolute", "relative", "factored"), "absolute")
+        shown, paging, cursor = _page_items(ctx, entries, offset, limit, "glob", _glob_render({"columns": columns, "root": root, "style": style}))
+    else:
+        shown, paging, cursor = _page_items(ctx, core.scrub(_glob_items(arg, entries, root, columns)), offset, limit, "glob")
     text = "\n".join(shown)
     if ctx.fmt == "json" and not arg.get("group_by") and arg.get("view") != "tree" and arg.get("path_style") != "factored":
         data["entries"] = entries[offset:offset + len(shown)]

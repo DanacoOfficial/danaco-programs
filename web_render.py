@@ -745,6 +745,7 @@ def json_select(data: Any, path: str) -> Any:
     text = text.lstrip(".")
     values = [data]
     position = 0
+    wildcard = False
     while position < len(text):
         if text[position] == ".":
             position += 1
@@ -753,10 +754,12 @@ def json_select(data: Any, path: str) -> Any:
         if not match:
             raise WebError("invalid_argument", f"Ścieżka json_path jest niepoprawna w pozycji {position + 1}.")
         position = match.end()
+        if match.group(2):
+            wildcard = True
         values = _path_step(values, match)
         if not values:
             raise WebError("no_match", "Ścieżka json_path nie wskazuje żadnej wartości.")
-    return values if "*" in text else values[0]
+    return values if wildcard else values[0]
 
 
 def dump_json(value) -> str:

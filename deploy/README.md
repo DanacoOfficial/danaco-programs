@@ -137,9 +137,9 @@ Wszystkie pozycje leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
   konfiguracji konta; niepusty zbiór nazw jest wpisem rejestracji zakresu user
 - **Raport:** wiersz `Serwer: SERWER; repozytorium: KATALOG`, po jednym wierszu na różnicę
   (`różnica (launch.json): NAZWA w PLIK (WARTOŚĆ) <- WZORZEC; naprawa: danaco-code-cli-admin render`)
-  i na rejestrację zakresu user (`rejestracja zakresu user: NAZWY w PLIK`)
+  i na rejestrację zakresu user (`dawna rejestracja zakresu user: NAZWY w PLIK`)
 - **Zapis:** poza trybem `--check` skrypt zeruje klucz `mcpServers` w każdym pliku `.claude.json` z
-  rejestracją zakresu user i wypisuje `Rejestracje zakresu user usunięte: PLIK`
+  rejestracją zakresu user i wypisuje `Dawne rejestracje zakresu user usunięte: PLIK`
 
 ---
 
@@ -233,7 +233,7 @@ Objawy:
   naprawa: `danaco-code-cli-admin render`
 - **`różnica (launch.json): … (nieczytelny)`** — przyczyna: plik `launch.json` nie jest poprawnym
   JSON albo brak uprawnień odczytu; diagnoza: odczyt pliku przez `sudo`
-- **`rejestracja zakresu user: NAZWY w PLIK`** — przyczyna: niepusty klucz `mcpServers` w
+- **`dawna rejestracja zakresu user: NAZWY w PLIK`** — przyczyna: niepusty klucz `mcpServers` w
   `.claude.json`; naprawa: `sudo danaco-mcp-deploy`
 - **`Brak programu serwera MCP NAZWA`** — przyczyna: plik z `servers.tsv` nie istnieje w katalogu
   `/danaco-nexus/danaco-config/danaco-mcp-programs-config`; naprawa: przywrócenie pliku albo

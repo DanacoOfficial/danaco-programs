@@ -278,6 +278,19 @@ class OutputBudgetTests(base.FilesCase):
         self.assertLessEqual(len(text), self.limit)
         self.assertRegex(text.split("\n")[-1], r"^…\[\+\d+L, cursor=\S+\]$")
 
+    def test_glob_lines_column_reads_only_the_shown_page_not_every_match(self):
+        """WYD-2: przy kolumnie lines odczyt plików (liczenie wierszy) następuje tylko dla wpisów renderowanej strony, nie dla wszystkich dopasowań."""
+        for index in range(200):
+            self.put(f"many/f-{index:04d}.txt", "a\nb\nc\n")
+        calls: list[str] = []
+        original = base.tools._count_lines
+        with mock.patch.object(base.tools, "_count_lines", lambda path, size, limit_kb=1024: (calls.append(path), original(path, size, limit_kb))[1]):
+            shown = self.body("danaco_glob", {"pattern": "many/*.txt", "path": str(self.work), "columns": ["lines"], "limit": 5, "sort": "name"})
+        rows = [line for line in shown.split("\n") if "\t" in line]
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(calls), len(rows))
+        self.assertLess(len(calls), 200)
+
 
 if __name__ == "__main__":
     unittest.main()

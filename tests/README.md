@@ -115,6 +115,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_builtin_tool_names.py` — teksty dla modelu (opisy narzędzi, opisy pól, instrukcje serwerów, komunikaty rdzenia) bez nazw narzędzi wbudowanych Code CLI (Read, Write, Edit, Bash, Glob, Grep, WebFetch, Task*) · tworzy: danaco-official · trwały: tak
 - `test_clean_output.py` — czysty wynik: reguły lintu ramy, wybór pól `fields` z danymi nieskalarnymi, nagłówek verbose przy `save_to` i korelacja zdarzeń zakończenia zadań w tle · tworzy: danaco-official · trwały: tak
 - `test_import_contract.py` — kontrakt importów z pliku `.importlinter` sprawdzany analizą AST: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi · tworzy: danaco-official · trwały: tak
+- `test_markings.py` — oznaczenia D-23: literał pełny `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official` w pierwszym wierszu wyników narzędzi, w plikach zapisywanych na polecenie, w sidecarze, w nagłówkach kodu i w każdym dokumencie `.md` katalogu MCP · tworzy: danaco-official · trwały: tak
 - `test_minor_findings.py` — drobne ustalenia przeglądu kodu: typy pól wyszukiwania, limit rozwinięć klamer, `stat` dowiązań, wynik wsadu bez sukcesu, kontrola pliku po otwarciu, lista zapasowa bez `secrets_guard`, numery przypisów i wybór bloków w renderze strony · tworzy: danaco-official · trwały: tak
 - `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (134 zmienne), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
 - `test_files_mcp.py` — serwer `danaco-files-mcp`: loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`, rejestr odczytów, obrona ścieżek chronionych (w tym `..` i dowiązania), obrazy i PDF, czysty wynik, proces stdio · tworzy: danaco-official · trwały: tak
@@ -291,8 +292,8 @@ Brak znanych niepowodzeń w testach tego katalogu.
 ## 11. Weryfikacja i kryteria odbioru
 
 - **Wszystkie testy:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` przy braku
-  niepowodzeń i podsumowanie `N passed, M skipped`; stan bieżący: 1129 zaliczonych, 17 pominiętych,
-  2 niezaliczone (znane niepowodzenia w rozdziale 10)
+  niepowodzeń i podsumowanie `N passed, M skipped`; stan bieżący: 1154 zaliczonych, 17 pominiętych,
+  0 niezaliczonych (brak znanych niepowodzeń — rozdział 10)
 - **Test zgodności README:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   `6 passed, 1 skipped` (pominięty test wypisujący regiony)
 - **Wypisanie regionów:** polecenie z rozdziału 8 z `DCC_README_DUMP=1` · wynik oczekiwany: kod
