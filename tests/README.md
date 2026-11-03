@@ -8,7 +8,7 @@ Katalog roboczy poleceń: `/danaco-nexus/danaco-config/danaco-mcp-programs-confi
 
 | Polecenie | Zakres | Kod wyjścia | Wynik oczekiwany |
 |---|---|---|---|
-| `PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider $TESTS` | wszystkie testy | `0` przy braku niepowodzeń | podsumowanie `N passed, M skipped`; stan bieżący: 891 zaliczonych, 16 pominiętych, 2 niezaliczone (tabela „Znane niepowodzenia”) |
+| `PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider $TESTS` | wszystkie testy | `0` przy braku niepowodzeń | podsumowanie `N passed, M skipped`; stan bieżący: 897 zaliczonych, 17 pominiętych, 2 niezaliczone (tabela „Znane niepowodzenia”) |
 | `PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider $TESTS/test_readme_contract.py` | zgodność `README.md` z `tools/list` i kodem | `0` | `6 passed, 1 skipped` (pominięty test generujący tabele) |
 | `DCC_README_DUMP=1 PYTHONDONTWRITEBYTECODE=1 pytest -q -s -p no:cacheprovider -k dump $TESTS/test_readme_contract.py` | wypisanie tabel parametrów README na standardowe wyjście | `0` | tabele dla 25 narzędzi i lista 134 zmiennych |
 | `PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider $TESTS/test_agents.py` | pojedynczy plik testów (dowolny plik `$TESTS/test_*.py`) | `0` przy braku niepowodzeń | podsumowanie `N passed` |
