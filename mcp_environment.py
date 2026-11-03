@@ -19,8 +19,44 @@ COMMAND_PREFIXES = ("LC_",)
 BLOCKED_FRAGMENTS = ("TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "API_KEY", "APIKEY", "PRIVATE_KEY", "AUTH")
 
 
+#: Zmienne sterujące narzędzi: człon poświadczenia blokuje tylko jako cały segment nazwy (BUDGET_TOKENS przechodzi, API_KEY nie).
+FAMILY_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
+
+
+def env_int(name: str, default: int) -> int:
+    """Liczba całkowita ze zmiennej środowiska; brak albo nieczytelna wartość daje `default`."""
+    try:
+        return int(os.environ.get(name, "").strip() or default)
+    except ValueError:
+        return default
+
+
+def session_id() -> str:
+    """Identyfikator sesji Code CLI; bez niego numer procesu nadrzędnego."""
+    return os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}"
+
+
+def core_enabled() -> bool:
+    """Głowa grupy rdzenia `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`; brak wpisu = włączona."""
+    return os.environ.get("DANACO_CODE_CLI_TOOLS_CORE_ENABLED", "1").strip() != "0"
+
+
+def _blocked(name: str) -> bool:
+    """Czy nazwa niesie poświadczenie: podciąg z BLOCKED_FRAGMENTS, a w rodzinie FAMILY_PREFIXES tylko cały człon nazwy."""
+    upper = name.upper()
+    if not name.startswith(FAMILY_PREFIXES):
+        return any(fragment in upper for fragment in BLOCKED_FRAGMENTS)
+    segments = upper.split("_")
+    for fragment in BLOCKED_FRAGMENTS:
+        parts = fragment.split("_")
+        width = len(parts)
+        if any(segments[i:i + width] == parts for i in range(len(segments) - width + 1)):
+            return True
+    return False
+
+
 def _allowed(name: str, names: frozenset[str], prefixes: tuple[str, ...]) -> bool:
-    if any(fragment in name.upper() for fragment in BLOCKED_FRAGMENTS):
+    if _blocked(name):
         return False
     return name in names or name.startswith(prefixes)
 

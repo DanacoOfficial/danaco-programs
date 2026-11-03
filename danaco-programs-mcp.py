@@ -35,6 +35,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 import assignment  # noqa: E402
+import mcp_core as core  # noqa: E402
 import mcp_environment  # noqa: E402
 from assignment import category_key, fold  # noqa: E402
 
@@ -66,8 +67,7 @@ SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAli
 VERSION = "3.0.0"
 ASSIGNMENT = assignment.from_environment()
 INDEX_LOCK = threading.RLock()
-OUTPUT_LOCK = threading.Lock()
-TOOL_THREADS: list[threading.Thread] = []
+OVERFLOW_DIRECTORY = "danaco-programs-results"
 
 
 def command_env(**extra: str) -> dict[str, str]:
@@ -89,38 +89,17 @@ def clip(text: str, limit: int) -> str:
 
 
 def overflow_dir() -> pathlib.Path:
-    base = os.environ.get("TMPDIR") or str(pathlib.Path.home() / ".cache")
-    directory = pathlib.Path(base) / "danaco-programs-results"
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    return directory
+    return core.overflow_dir(OVERFLOW_DIRECTORY)
 
 
 def store_overflow(label: str, text: str) -> str:
     """Zapisuje pełną treść wyniku w pliku (0600) i zwraca jego ścieżkę; pusty napis, gdy zapis się nie powiódł."""
-    try:
-        directory = overflow_dir()
-        now = time.time()
-        for old in directory.glob("*.txt"):
-            if now - old.stat().st_mtime > OVERFLOW_KEEP_S:
-                old.unlink(missing_ok=True)
-        path = directory / f"{label}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}.txt"
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            stream.write(text)
-        return str(path)
-    except OSError:
-        return ""
+    return core.store_overflow(label, text, OVERFLOW_DIRECTORY)
 
 
 def deliver(text: str, label: str) -> str:
     """Wynik narzędzia w granicach RESULT_LIMIT; dłuższy zapisany w całości w pliku, odpowiedź podaje jego ścieżkę."""
-    if len(text) <= RESULT_LIMIT:
-        return text
-    cut = text[:RESULT_LIMIT]
-    cut = cut[: cut.rfind("\n")] if "\n" in cut[RESULT_LIMIT // 2:] else cut
-    path = store_overflow(label, text)
-    where = f"pełna treść: {path} (odczytaj plik narzędziem Read)" if path else "pełnej treści nie zapisano"
-    return f"{cut}\n[… pokazano {len(cut)} z {len(text)} znaków; {where}]"
+    return core.deliver(text, label, RESULT_LIMIT, OVERFLOW_DIRECTORY)
 
 
 WHERE_PROGRAMS = (
@@ -333,49 +312,22 @@ def tool_ref(key: str) -> str:
     return f"`{TOOL_NAMES[key]}`"
 
 
-class ArgumentError(ValueError):
-    """Argument narzędzia jest nieprawidłowy; komunikat jest pełnym zdaniem z poprawną postacią."""
+ArgumentError = core.ArgumentError
 
 
 def text_argument(arg: dict, name: str, required: bool = False, low: int = 1, high: int = 1000) -> str:
-    value = arg.get(name)
-    if value is None or (isinstance(value, str) and not value.strip() and not required):
-        if required:
-            raise ArgumentError(f"Pole {name} jest wymagane.")
-        return ""
-    if not isinstance(value, str):
-        raise ArgumentError(f"Pole {name} musi być napisem.")
-    value = value.strip()
-    if not low <= len(value) <= high:
-        raise ArgumentError(f"Pole {name} musi mieć od {low} do {high} znaków; podano {len(value)}.")
-    return value
+    return core.text_argument(arg, name, required, low, high)
 
 
-def integer_argument(arg: dict, name: str, default: int, low: int, high: int) -> int:
-    value = arg.get(name, default)
-    if isinstance(value, str) and value.strip().lstrip("-").isdigit():
-        value = int(value.strip())
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise ArgumentError(f"Pole {name} musi być liczbą całkowitą od {low} do {high}.")
-    if not low <= value <= high:
-        raise ArgumentError(f"Pole {name} musi mieścić się w zakresie od {low} do {high}; podano {value}.")
-    return value
+integer_argument = core.integer_argument
 
 
 def boolean_argument(arg: dict, name: str, default: bool) -> bool:
-    value = arg.get(name, default)
-    if isinstance(value, str) and value.strip().lower() in ("true", "false"):
-        return value.strip().lower() == "true"
-    if not isinstance(value, bool):
-        raise ArgumentError(f"Pole {name} musi mieć wartość true albo false.")
-    return value
+    return core.boolean_argument(arg, name, default)
 
 
 def choice_argument(arg: dict, name: str, default: str, allowed: tuple[str, ...]) -> str:
-    value = arg.get(name, default)
-    if value not in allowed:
-        raise ArgumentError(f"Pole {name} przyjmuje wyłącznie wartości: {', '.join(allowed)}; podano {value!r}.")
-    return value
+    return core.choice_argument(arg, name, allowed, default, blank_default=False)
 
 
 def tool_search(arg: dict) -> str:
@@ -461,7 +413,7 @@ def tool_describe(arg: dict) -> str:
         room = max(RESULT_LIMIT - sum(len(p) for p in parts) - SKILL_MARGIN, 1000)
         if len(text) > room:
             cut = text[:room]
-            text = cut[: cut.rfind("\n")] + f"\n\n[… pokazano {room} z {len(text)} znaków skilla; całość: {skill['file']} (odczytaj plik narzędziem Read)]"
+            text = cut[: cut.rfind("\n")] + f"\n\n[… pokazano {room} z {len(text)} znaków skilla; całość: {skill['file']} (odczytaj plik narzędziem {core.read_tool_hint()})]"
         parts.append(f"--- SKILL: {skill['file']} ---\n{text}")
         references = pathlib.Path(skill["file"]).parent / "references"
         if references.is_dir():
@@ -778,7 +730,7 @@ def tool_vm(arg: dict) -> str:
         text = path.read_text(errors="replace")
         room = max(RESULT_LIMIT - sum(len(p) for p in parts) - SKILL_MARGIN, 1000)
         if len(text) > room:
-            text = text[:room] + f"\n\n[… pokazano {room} znaków skilla; całość: {path} (odczytaj plik narzędziem Read)]"
+            text = text[:room] + f"\n\n[… pokazano {room} znaków skilla; całość: {path} (odczytaj plik narzędziem {core.read_tool_hint()})]"
         parts.append(f"--- SKILL: {path} ---\n{text}")
     elif include_skill:
         parts.append(f"(skill maszyny `{skill}` niedostępny w katalogu)")
@@ -787,10 +739,7 @@ def tool_vm(arg: dict) -> str:
 
 def schema(properties: dict, required: list[str] | None = None) -> dict:
     """Schemat wejścia narzędzia: jeden płaski obiekt bez pól spoza `properties`."""
-    result: dict = {"type": "object", "properties": properties, "additionalProperties": False}
-    if required:
-        result["required"] = required
-    return result
+    return core.schema(properties, required, required_first=False)
 
 
 def tool_catalog(arg: dict) -> str:
@@ -950,26 +899,6 @@ def tool_definitions() -> dict:
     }
 
 
-def tools_list() -> list[dict]:
-    """Odpowiedź `tools/list`: narzędzia z tytułem, opisem, schematami i adnotacjami."""
-    result = []
-    for name, (_, title, description, input_schema, annotations, output_schema) in tool_definitions().items():
-        tool = {"name": name, "title": title, "description": description, "inputSchema": input_schema,
-                "annotations": {"title": title, **annotations}}
-        if output_schema:
-            tool["outputSchema"] = output_schema
-        result.append(tool)
-    return result
-
-
-def resolve_handler(name: str):
-    """Funkcja obsługi narzędzia i jego schemat wejścia albo (None, None) dla nazwy spoza TOOL_NAMES."""
-    if name not in TOOL_NAMES.values():
-        return None, None
-    handler, _, _, input_schema, _, _ = tool_definitions()[name]
-    return handler, input_schema
-
-
 def instructions() -> str:
     """Etap 1: zasady, kategorie objęte przydziałem (najwyżej GROUP_LIMIT znaków opisu każdej) i maszyny wirtualne."""
     INDEX.refresh()
@@ -987,88 +916,17 @@ def instructions() -> str:
     return "\n".join(lines)
 
 
-def respond(id_, result=None, error=None):
-    message = {"jsonrpc": "2.0", "id": id_}
-    if error:
-        message["error"] = error
-    else:
-        message["result"] = result
-    with OUTPUT_LOCK:
-        sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
-        sys.stdout.flush()
+SERVER = core.Server("danaco-programs-mcp", VERSION, tool_definitions, instructions, names=list(TOOL_NAMES.values()),
+                     is_error=lambda data: data["type"] in ("blocked", "error"))
 
 
-def call_tool(id_, handler, input_schema: dict, arg: dict):
-    try:
-        if not isinstance(arg, dict):
-            raise ArgumentError("Argumenty narzędzia muszą być obiektem JSON.")
-        unknown = sorted(set(arg) - set(input_schema["properties"]))
-        if unknown:
-            raise ArgumentError(f"Pola {', '.join(unknown)} nie należą do narzędzia. Dozwolone pola: "
-                                f"{', '.join(input_schema['properties']) or 'brak'}.")
-        result = handler(arg)
-        if isinstance(result, tuple):
-            text, data = result
-            respond(id_, {"content": [{"type": "text", "text": text}], "structuredContent": data,
-                          "isError": data["type"] in ("blocked", "error")})
-        else:
-            respond(id_, {"content": [{"type": "text", "text": result}], "isError": False})
-    except ArgumentError as error:
-        respond(id_, {"content": [{"type": "text", "text": f"Błąd argumentów: {error}"}], "isError": True})
-    except Exception as error:  # błąd narzędzia wraca do modelu, serwer działa dalej
-        respond(id_, {"content": [{"type": "text", "text": f"Błąd: {error.__class__.__name__}: {error}"}], "isError": True})
-
-
-def handle(message: dict):
-    method, id_ = message.get("method"), message.get("id")
-    if id_ is None:
-        return  # powiadomienia (notifications/initialized, cancelled) nie mają odpowiedzi
-    if method == "initialize":
-        version = (message.get("params") or {}).get("protocolVersion") or "2025-06-18"
-        respond(id_, {
-            "protocolVersion": version,
-            "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "danaco-programs-mcp", "version": VERSION},
-            "instructions": instructions(),
-        })
-    elif method == "ping":
-        respond(id_, {})
-    elif method == "tools/list":
-        respond(id_, {"tools": tools_list()})
-    elif method == "tools/call":
-        params = message.get("params") or {}
-        name = params.get("name")
-        handler, input_schema = resolve_handler(name)
-        if handler is None:
-            respond(id_, error={"code": -32602, "message": f"Nieznane narzędzie: {name}. Narzędzia serwera: "
-                                                          f"{', '.join(TOOL_NAMES.values())}."})
-            return
-        # Osobny wątek: jedna sesja z kilkoma agentami nie czeka na cudzy długi `run`.
-        thread = threading.Thread(target=call_tool, args=(id_, handler, input_schema, params.get("arguments") or {}),
-                                  daemon=True)
-        TOOL_THREADS[:] = [t for t in TOOL_THREADS if t.is_alive()]
-        TOOL_THREADS.append(thread)
-        thread.start()
-    else:
-        respond(id_, error={"code": -32601, "message": f"Nieobsługiwana metoda: {method}"})
+def tools_list() -> list[dict]:
+    """Odpowiedź `tools/list`: narzędzia z tytułem, opisem, schematami i adnotacjami."""
+    return SERVER.tools_list()
 
 
 def main():
-    mcp_environment.restart_with_allowed_environment()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            message = json.loads(line)
-        except ValueError:
-            respond(None, error={"code": -32700, "message": "Niepoprawny JSON"})
-            continue
-        for item in (message if isinstance(message, list) else [message]):
-            handle(item)
-    # Koniec wejścia nie gubi odpowiedzi narzędzi: wątki demoniczne zginęłyby razem z procesem.
-    for thread in list(TOOL_THREADS):
-        thread.join()
+    SERVER.serve()
 
 
 if __name__ == "__main__":
