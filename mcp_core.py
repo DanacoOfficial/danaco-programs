@@ -542,10 +542,10 @@ COMMON_FIELDS: dict[str, tuple[dict[str, Any], str]] = {
                 "description": "Format tekstu wyniku: text, json, markdown albo compact. Domyślnie text."},
                "Compact pomija ozdobniki i puste pola."),
     "meta": ({"type": "string", "enum": ["none", "min", "full"], "default": "min",
-              "description": "Zakres bloku meta w danych strukturalnych: none, min albo full. Domyślnie min."},
+              "description": "Zakres bloku meta: none, min albo full. Domyślnie min."},
              "Full dodaje wersję, identyfikatory i szacunek tokenów."),
     "budget_tokens": ({"type": "integer", "minimum": 0, "default": 0,
-                       "description": "Przybliżony limit tokenów wyniku; 0 wyłącza limit. Domyślnie 0."},
+                       "description": "Przybliżony limit tokenów wyniku; 0 wyłącza. Domyślnie 0."},
                       "Nadwyżka trafia do pliku wskazanego w wyniku."),
     "unchanged_since": ({"type": "string",
                          "description": "Etag poprzedniego wyniku; zgodny daje wynik bez treści. Domyślnie brak."},
@@ -554,7 +554,7 @@ COMMON_FIELDS: dict[str, tuple[dict[str, Any], str]] = {
                "Kursor wygasa po 300 s (DCC_TOOLS_CORE_CURSOR_TTL_S)."),
     "save_to": ({"type": "string", "description": "Plik zapisu wyniku; w wyniku tylko ścieżka i podgląd. Domyślnie brak."},
                 "Ścieżka względna wskazuje katalog wyników sesji."),
-    "note": ({"type": "string", "maxLength": 160, "description": "Cel wywołania w jednym zdaniu po polsku, do 160 znaków. Domyślnie brak."},
+    "note": ({"type": "string", "maxLength": 160, "description": "Cel wywołania (jedno zdanie, do 160 znaków). Domyślnie brak."},
              "Trafia do dziennika aktywności."),
 }
 LEVEL_ORDER = {"basic": ("B", "V"), "standard": ("B", "V", "S"), "full": ("B", "V", "S", "F")}

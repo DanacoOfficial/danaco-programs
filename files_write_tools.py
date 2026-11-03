@@ -2148,7 +2148,7 @@ def write_spec() -> core.ToolSpec:
         "dry_run": schema_boolean("Zwraca diff, walidację i rozmiar bez zapisu. Domyślnie false."),
         "encoding": schema_enum(WRITE_ENCODINGS, "Kodowanie treści: utf-8, base64, cp1250 albo iso-8859-2. Domyślnie kodowanie istniejącego pliku, a dla nowego utf-8."),
         "backup": schema_boolean("Zapisuje kopię nadpisywanego pliku w katalogu kopii. Domyślnie false."),
-        "final_newline": schema_enum(("keep", "add", "strip"), "Końcowy znak nowej linii: keep, add albo strip. Domyślnie keep."),
+        "final_newline": schema_enum(("keep", "add", "strip"), "Końcowy znak końca wiersza: keep, add albo strip. Domyślnie keep."),
     }
     levels = {name: "S" for name in ("skip_if_identical", "content_from", "diff", "validate", "dry_run")}
     levels.update({name: "F" for name in ("encoding", "backup", "final_newline")})
@@ -2183,7 +2183,7 @@ def edit_spec(batch: bool) -> core.ToolSpec:
         "undo": text_field("Identyfikator undo z wyniku edycji; przywraca poprzednią treść. Domyślnie brak."),
         "on_missing": schema_enum(("error", "skip"), "Zachowanie przy braku dopasowania: error albo skip. Domyślnie error."),
         "validate": schema_enum(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
-        "apply": schema_enum(("sequential", "independent"), "Semantyka edits: sequential (każda zmiana na wyniku poprzedniej) albo independent (wszystkie na tekście wyjściowym). Domyślnie sequential."),
+        "apply": schema_enum(("sequential", "independent"), "Semantyka edits: sequential (zmiany po kolei) albo independent (wszystkie na tekście wyjściowym). Domyślnie sequential."),
         "whole_word": schema_boolean("Dopasowuje wyłącznie całe słowa. Domyślnie false."),
         "backup": schema_boolean("Zapisuje kopię pliku przed zmianą w katalogu kopii. Domyślnie false."),
     }
@@ -2224,7 +2224,7 @@ def notebook_spec() -> core.ToolSpec:
         "export_format": schema_enum(("py", "md"), "Format eksportu: py albo md. Domyślnie py."),
         "syntax_check": schema_boolean("Sprawdza składnię zmienionych komórek code. Domyślnie false."),
         "dry_run": schema_boolean("Zwraca podgląd zmiany bez zapisu. Domyślnie false."),
-        "backup": schema_boolean("Zapisuje kopię notebooka przed zmianą w katalogu kopii. Domyślnie false."),
+        "backup": schema_boolean("Zapisuje kopię pliku przed zmianą w katalogu kopii. Domyślnie false."),
     }
     levels = {name: "S" for name in ("view", "index_range", "cell_ids", "outputs", "find", "source_max_chars", "ops", "expect_sha256",
                                       "export_format")}

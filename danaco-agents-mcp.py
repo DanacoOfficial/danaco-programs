@@ -236,7 +236,7 @@ def tool_definitions() -> dict:
             "directory": {"type": "string", "maxLength": 4096,
                           "description": "Katalog roboczy agenta jako ścieżka bezwzględna. Domyślnie katalog roboczy tej sesji."},
             "max_turns": {"type": "integer", "minimum": 0, "maximum": A.MAX_TURNS, "default": 0,
-                          "description": "Limit tur jednego uruchomienia, 0–1000. Domyślnie 0 (wartość z roli, bez roli brak limitu)."},
+                          "description": "Limit tur agenta, 0–1000. Domyślnie 0 (wartość z roli, bez roli brak limitu)."},
             "budget_usd": {"type": "number", "minimum": 0, "maximum": A.MAX_BUDGET_USD, "default": 0,
                            "description": "Budżet w USD łącznie ze wznowieniami; po przekroczeniu agent zostaje zatrzymany. "
                                           "Domyślnie 0 (wartość z roli)."},

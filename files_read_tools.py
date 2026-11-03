@@ -982,7 +982,7 @@ def _read_schema() -> tuple[dict, dict, dict]:
         "header_only": prop("boolean", "Zwraca tylko rozmiar, sha256, EOL, kodowanie i liczbę wierszy", "false"),
         "numbers": prop("boolean", "Dodaje numery wierszy", "true"),
         "max_chars": prop("integer", "Najwyższa liczba znaków wyniku", "10000", minimum=200, maximum=10000),
-        "max_columns": prop("integer", "Najwyższa liczba znaków w wierszu; dłuższy wiersz jest obcinany", "4000", minimum=20),
+        "max_columns": prop("integer", "Najwyższa liczba znaków w wierszu; reszta jest obcinana", "4000", minimum=20),
         "outline_first": prop("boolean", "Zwraca zarys pliku, gdy wywołanie nie ma selektora, offset ani limit", "false"),
         "json_path": prop("string", "Ścieżka w pliku JSON (a.b[0].c)", UNSET),
         "json_depth": prop("integer", "Głębokość podglądu JSON; 1 pokazuje klucze najwyższego poziomu", UNSET,
@@ -991,7 +991,7 @@ def _read_schema() -> tuple[dict, dict, dict]:
         "known": prop("object", "Znane sha256 plików {ścieżka: początek sha256, co najmniej 6 znaków}; plik zgodny daje wiersz = "
                       "zamiast treści (odczyt wielu plików)", UNSET, additionalProperties={"type": "string"}),
         "pdf_mode": prop("string", "Tryb PDF: text albo image (strony jako obrazy, najwyżej 3)", "text", enum=["text", "image"]),
-        "encoding": prop("string", "Kodowanie pliku: utf-8, cp1250, iso-8859-2 albo inna nazwa kodeka Pythona", "wykrywane (utf-8, cp1250, iso-8859-2)"),
+        "encoding": prop("string", "Kodowanie pliku (nazwa kodeka Pythona)", "wykrywane (utf-8, cp1250, iso-8859-2)"),
     }
     levels = dict.fromkeys(("ranges", "tail", "around", "paths", "syntax", "symbol", "header_only", "numbers", "max_chars", "outline_first", "json_path", "json_depth", "diff_since", "known", "pdf_mode", "pages"), "S")
     levels.update({"max_columns": "F", "encoding": "F"})
@@ -1068,7 +1068,7 @@ def _grep_schema() -> tuple[dict, dict, dict]:
         "only_matching": prop("boolean", "Zwraca same dopasowane fragmenty; tylko output_mode=content", "false"),
         "trim": prop("boolean", "Usuwa białe znaki z początku i końca wierszy", "false"),
         "enclosing": prop("boolean", "Dodaje nazwę obejmującej funkcji lub klasy Pythona", "false"),
-        "replace": prop("string", "Szablon zamiany z grupami $1 do podglądu w output_mode=content; plik nie jest zmieniany", UNSET),
+        "replace": prop("string", "Szablon zamiany z grupami $1; podgląd w output_mode=content, bez zapisu", UNSET),
         "paths": prop("array", "Dodatkowe pliki do przeszukania; najwyżej 200", UNSET, items={"type": "string"}),
         "threads": prop("integer", "Liczba wątków ripgrep; 0 oznacza wybór automatyczny", "0", minimum=0),
         "max_filesize": prop("string", "Największy przeszukiwany plik w formacie 10M", "10M"),

@@ -621,7 +621,7 @@ SHELL_PROPERTIES = {
               "description": "Etykieta job widoczna na liście i w dzienniku. Domyślnie początek description."},
     "stdin_file": {"type": "string", "description": "Plik przekazany poleceniu na standardowe wejście. Domyślnie brak."},
     "max_mem_mb": {"type": "integer", "minimum": 0, "description": "Limit pamięci wirtualnej polecenia w MB; 0 oznacza brak limitu. Domyślnie 0."},
-    "max_cpu_s": {"type": "integer", "minimum": 0, "description": "Limit czasu procesora polecenia w sekundach; 0 oznacza brak limitu. Domyślnie 0."},
+    "max_cpu_s": {"type": "integer", "minimum": 0, "description": "Limit czasu CPU polecenia w sekundach; 0 oznacza brak limitu. Domyślnie 0."},
     "nice": {"type": "integer", "minimum": 0, "maximum": 19, "description": "Obniżenie priorytetu polecenia (nice), 0–19. Domyślnie 0."},
 }
 SHELL_LEVELS = {k: STANDARD_LEVEL for k in ("output", "output_filter", "filter_context", "dedupe_lines", "quiet_on_success", "label")}
