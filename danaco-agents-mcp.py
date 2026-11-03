@@ -6,24 +6,20 @@ Narzędzia (nazwy w TOOL_NAMES): `danaco_agent_start`, `danaco_agent_result`, `d
 `structuredContent` zgodny z RESULT_OUTPUT_SCHEMA. Cała logika jest w `background_agents.py` (ten sam moduł obsługuje proces
 w tle i polecenia `/zespol-agenci-lista`, `/zespol-agenci-podglad`, `/zespol-agenci-napisz` w hooku). Sesję zlecającą serwer
 rozpoznaje po `CLAUDE_CODE_SESSION_ID` (ta sama wartość trafia do hooków jako `session_id`); bez niej używa pid procesu
-nadrzędnego. Odpowiedź na `tools/list` nie wymaga żadnej zmiennej środowiska. Środowisko procesu pochodzi z listy dozwolonej
+nadrzędnego. Protokół, walidację argumentów i filtr narzędzi konta daje wspólny rdzeń `mcp_core.py`. Odpowiedź na `tools/list` nie wymaga żadnej zmiennej środowiska. Środowisko procesu pochodzi z listy dozwolonej
 (`mcp_environment.py`). Rejestr agentów wszystkich sesji (pułap łączny, dane podglądu dla aplikacji desktop): `agent_registry.py`.
 """
 
-import json
 import os
 import sys
-import threading
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 import background_agents as A  # noqa: E402
-import mcp_environment  # noqa: E402
+import mcp_core as core  # noqa: E402
 
 VERSION = "3.0"
-OUTPUT_LOCK = threading.Lock()
-TOOL_THREADS: list[threading.Thread] = []
 TOOL_NAMES = {"start": "danaco_agent_start", "result": "danaco_agent_result", "send": "danaco_agent_send",
               "stop": "danaco_agent_stop", "list": "danaco_agent_list"}
 #: Stany agenta w wyniku strukturalnym (nazwy angielskie, jak w danych podglądu `preview.json`).
@@ -49,62 +45,21 @@ INSTRUCTIONS = (
 )
 
 
-class ArgumentError(ValueError):
-    """Argument narzędzia jest nieprawidłowy; komunikat jest pełnym zdaniem z poprawną postacią."""
-
-
-def session_id() -> str:
-    return os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}"
+ArgumentError = core.ArgumentError
+session_id = core.session_id
+text_argument = core.text_argument
+number_argument = core.number_argument
+choice_argument = core.choice_argument
 
 
 def schema(properties: dict, required: list | None = None) -> dict:
     """Schemat wejścia narzędzia: jeden płaski obiekt bez pól spoza `properties`."""
-    return {"type": "object", "properties": properties, "required": required or [], "additionalProperties": False}
-
-
-def text_argument(arg: dict, name: str, required: bool = False, low: int = 1, high: int = 100000) -> str:
-    value = arg.get(name)
-    if value is None or (isinstance(value, str) and not value.strip() and not required):
-        if required:
-            raise ArgumentError(f"Pole {name} jest wymagane.")
-        return ""
-    if not isinstance(value, str):
-        raise ArgumentError(f"Pole {name} musi być napisem.")
-    if not low <= len(value.strip()) <= high:
-        raise ArgumentError(f"Pole {name} musi mieć od {low} do {high} znaków; podano {len(value.strip())}.")
-    return value.strip()
-
-
-def number_argument(arg: dict, name: str, default, low, high, integer: bool = True):
-    value = arg.get(name, default)
-    if isinstance(value, str):
-        try:
-            value = int(value.strip()) if integer else float(value.strip())
-        except ValueError:
-            raise ArgumentError(f"Pole {name} musi być liczbą od {low} do {high}.") from None
-    if isinstance(value, bool) or not isinstance(value, int if integer else (int, float)):
-        raise ArgumentError(f"Pole {name} musi być liczbą{' całkowitą' if integer else ''} od {low} do {high}.")
-    if not low <= value <= high:
-        raise ArgumentError(f"Pole {name} musi mieścić się w zakresie od {low} do {high}; podano {value}.")
-    return value
+    return core.schema(properties, required, always_required=True)
 
 
 def boolean_argument(arg: dict, name: str, default):
-    value = arg.get(name, default)
-    if isinstance(value, str) and value.strip().lower() in ("true", "false"):
-        return value.strip().lower() == "true"
-    if value is not None and not isinstance(value, bool):
-        raise ArgumentError(f"Pole {name} musi mieć wartość true albo false.")
-    return value
-
-
-def choice_argument(arg: dict, name: str, allowed, default: str = "") -> str:
-    value = arg.get(name, default)
-    if value in (None, ""):
-        return default
-    if value not in allowed:
-        raise ArgumentError(f"Pole {name} przyjmuje wyłącznie wartości: {', '.join(allowed)}; podano {value!r}.")
-    return value
+    """Wartość logiczna; brak pola (None) jest dozwolony."""
+    return core.boolean_argument(arg, name, default, allow_none=True)
 
 
 def agent_number(arg: dict) -> int:
@@ -313,105 +268,28 @@ def tool_definitions() -> dict:
     }
 
 
-def tools_list() -> list[dict]:
-    """Odpowiedź `tools/list`: narzędzia z tytułem, opisem, schematami i adnotacjami."""
-    result = []
-    for name, (_, title, description, input_schema, annotations, output_schema) in tool_definitions().items():
-        tool = {"name": name, "title": title, "description": description, "inputSchema": input_schema,
-                "annotations": {"title": title, **annotations}}
-        if output_schema:
-            tool["outputSchema"] = output_schema
-        result.append(tool)
-    return result
-
-
-def respond(id_, result=None, error=None):
-    message = {"jsonrpc": "2.0", "id": id_}
-    if error:
-        message["error"] = error
-    else:
-        message["result"] = result
-    with OUTPUT_LOCK:
-        sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
-        sys.stdout.flush()
-
-
-def error_result(id_, text: str):
-    respond(id_, {"content": [{"type": "text", "text": text}], "isError": True})
-
-
-def call_tool(id_, name: str, arg: dict):
-    # Plik konta sesji (DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_FILTER_ENABLED): narzędzia dozwolone agentowi głównemu.
-    # Lista `tools/list` zostaje pełna; odmowa zapada przy wywołaniu.
+def gate(name: str) -> str | None:
+    """Plik konta sesji (DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_FILTER_ENABLED): narzędzia dozwolone agentowi głównemu.
+    Lista `tools/list` zostaje pełna; odmowa zapada przy wywołaniu."""
     allowed = A.main_agent_tools()
     if allowed is not None and name not in allowed:
-        error_result(id_, f"Błąd: narzędzie {name} jest wyłączone dla agenta głównego w pliku konta Danaco Official "
-                          f"(DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED: {', '.join(allowed)}). Nie należy szukać obejścia.")
-        return
-    try:
-        if not isinstance(arg, dict):
-            raise ArgumentError("Argumenty narzędzia muszą być obiektem JSON.")
-        handler, _, _, input_schema, _, _ = tool_definitions()[name]
-        unknown = sorted(set(arg) - set(input_schema["properties"]))
-        if unknown:
-            raise ArgumentError(f"Pola {', '.join(unknown)} nie należą do narzędzia. Dozwolone pola: "
-                                f"{', '.join(input_schema['properties']) or 'brak'}.")
-        result = handler(arg)
-        if isinstance(result, tuple):
-            respond(id_, {"content": [{"type": "text", "text": result[0]}], "structuredContent": result[1], "isError": False})
-        else:
-            respond(id_, {"content": [{"type": "text", "text": result}], "isError": False})
-    except ArgumentError as error:
-        error_result(id_, f"Błąd argumentów: {error}")
-    except A.AgentError as error:
-        error_result(id_, f"Błąd: {error}")
-    except Exception as error:  # błąd narzędzia wraca do modelu, serwer działa dalej
-        error_result(id_, f"Błąd: {error.__class__.__name__}: {error}")
+        return (f"Błąd: narzędzie {name} jest wyłączone dla agenta głównego w pliku konta Danaco Official "
+                f"(DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED: {', '.join(allowed)}). Nie należy szukać obejścia.")
+    return None
 
 
-def handle(message: dict):
-    method, id_ = message.get("method"), message.get("id")
-    if id_ is None:
-        return
-    if method == "initialize":
-        version = (message.get("params") or {}).get("protocolVersion") or "2025-06-18"
-        respond(id_, {"protocolVersion": version, "capabilities": {"tools": {"listChanged": False}},
-                      "serverInfo": {"name": "danaco-agents-mcp", "version": VERSION},
-                      "instructions": INSTRUCTIONS.format(**{key: tool_ref(key) for key in TOOL_NAMES})})
-    elif method == "ping":
-        respond(id_, {})
-    elif method == "tools/list":
-        respond(id_, {"tools": tools_list()})
-    elif method == "tools/call":
-        params = message.get("params") or {}
-        name = params.get("name")
-        if name not in TOOL_NAMES.values():
-            respond(id_, error={"code": -32602, "message": f"Nieznane narzędzie: {name}. Narzędzia serwera: "
-                                                          f"{', '.join(TOOL_NAMES.values())}."})
-            return
-        thread = threading.Thread(target=call_tool, args=(id_, name, params.get("arguments") or {}), daemon=True)
-        TOOL_THREADS[:] = [t for t in TOOL_THREADS if t.is_alive()]
-        TOOL_THREADS.append(thread)
-        thread.start()
-    else:
-        respond(id_, error={"code": -32601, "message": f"Nieobsługiwana metoda: {method}"})
+SERVER = core.Server("danaco-agents-mcp", VERSION, tool_definitions,
+                     lambda: INSTRUCTIONS.format(**{key: tool_ref(key) for key in TOOL_NAMES}), names=list(TOOL_NAMES.values()),
+                     gate=gate, known_errors=(A.AgentError,))
+
+
+def tools_list() -> list[dict]:
+    """Odpowiedź `tools/list`: narzędzia z tytułem, opisem, schematami i adnotacjami."""
+    return SERVER.tools_list()
 
 
 def main():
-    mcp_environment.restart_with_allowed_environment()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            message = json.loads(line)
-        except ValueError:
-            respond(None, error={"code": -32700, "message": "Niepoprawny JSON"})
-            continue
-        for item in (message if isinstance(message, list) else [message]):
-            handle(item)
-    for thread in list(TOOL_THREADS):
-        thread.join()
+    SERVER.serve()
 
 
 if __name__ == "__main__":
