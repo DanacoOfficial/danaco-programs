@@ -27,10 +27,11 @@ SERVER_MODULE = None
 if core is not None:
     spec = importlib.util.spec_from_file_location("danaco_web_mcp", MCP / "danaco-web-mcp.py")
     SERVER_MODULE = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = SERVER_MODULE
     spec.loader.exec_module(SERVER_MODULE)
 
 CONTROLLED_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
-KEPT_VARIABLES = ("DCC_TOOLS_CORE_OWNER_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")
+KEPT_VARIABLES = ("DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")
 
 
 @unittest.skipUnless(core is not None, "brak modułu mcp_core")
@@ -49,7 +50,7 @@ class WebServerCase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(os.path.realpath(self.tmp.name))
         patcher = mock.patch.dict(os.environ, {
-            "TMPDIR": str(self.root), "DCC_TOOLS_CORE_OWNER_DIR": str(self.root / "out"), "CLAUDE_CODE_SESSION_ID": "sess-web",
+            "TMPDIR": str(self.root), "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "out"), "CLAUDE_CODE_SESSION_ID": "sess-web",
             "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache")})
         patcher.start()
         self.addCleanup(patcher.stop)

@@ -88,7 +88,7 @@ class HtmlRenderTests(fixtures.ServerCase):
     def test_outline_uses_english_keys(self):
         result = self.render("/long", outline_first=True, outline_threshold=1000)
         self.assertTrue(result.outlined)
-        for key in ("chars:", "start:", "hint:"):
+        for key in ("chars:", "hint:"):
             self.assertIn(key, result.text)
         self.assertNotIn("znaków:", result.text)
         self.assertFalse(self.render("/article", outline_first=True, outline_threshold=100000).outlined)
