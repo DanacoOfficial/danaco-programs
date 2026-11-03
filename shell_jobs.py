@@ -1,0 +1,882 @@
+"""Zadania powłoki serwera danaco-shell-mcp: uruchamianie, stan, grupa procesów, limity i czyszczenie wyjścia.
+
+Tylko biblioteka standardowa, bez mcp_core. Moduł jest też procesem nadzorującym zadanie: shell_jobs.py run KATALOG.
+Runner uruchamia polecenie w osobnej sesji (jeden killpg zabija całą grupę), pilnuje limitu czasu i zapisuje result.json,
+więc zadanie przeżywa serwer MCP. Stan wynika z plików katalogu zadania: running, done, failed, stopped, lost.
+"""
+from __future__ import annotations
+
+import dataclasses
+import json
+import os
+import re
+import select
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+sys.dont_write_bytecode = True
+
+SIGNAL_NAMES = {"TERM": signal.SIGTERM, "INT": signal.SIGINT, "HUP": signal.SIGHUP, "KILL": signal.SIGKILL}
+STATE_LABELS = {"running": "RUN", "done": "DONE", "failed": "FAIL", "stopped": "STOP", "lost": "FAIL"}
+TIMEOUT_EXIT = 124
+TERM_GRACE_S = 5
+READ_CAP = 4 * 1024 * 1024          # ile bajtów wyjścia czyta jedno wywołanie w całości
+READ_HEAD = 1024 * 1024             # przy większym wyjściu: początek...
+CWD_VARIABLE = "__DANACO_CWD_FILE"  # zmienna powłoki (nie środowiska) z plikiem stanu katalogu
+
+
+# Pliki pomocnicze
+
+def write_json(path: str, data: dict, mode: int = 0o600) -> None:
+    """Zapis atomowy (plik tymczasowy w tym samym katalogu + `os.replace`)."""
+    tmp = f"{path}.tmp{os.getpid()}.{threading.get_ident()}"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        json.dump(data, stream, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def read_json(path: str) -> dict | None:
+    try:
+        with open(path, encoding="utf-8") as stream:
+            data = json.load(stream)
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def safe_name(value: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]", "_", value or "")[:80].strip(".")
+    return cleaned or "session"
+
+
+def process_start(pid: int) -> str:
+    """Czas startu procesu w jednostkach jądra (pole 22 `/proc/<pid>/stat`); pusty napis, gdy brak procesu."""
+    try:
+        with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as stream:
+            return stream.read().rsplit(")", 1)[1].split()[19]
+    except (OSError, IndexError):
+        return ""
+
+
+def process_alive(pid: int, start: str = "") -> bool:
+    """Czy proces żyje (nie zombie) i jest tym samym procesem (porównanie czasu startu chroni przed ponownym użyciem PID)."""
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    try:
+        with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as stream:
+            fields = stream.read().rsplit(")", 1)[1].split()
+    except (OSError, IndexError):
+        return True
+    if fields and fields[0] == "Z":
+        return False
+    return not start or len(fields) <= 19 or fields[19] == start
+
+
+def file_size(path: str) -> int:
+    try:
+        return os.stat(path).st_size
+    except OSError:
+        return 0
+
+
+def file_mtime(path: str) -> float:
+    try:
+        return os.stat(path).st_mtime
+    except OSError:
+        return 0.0
+
+
+def count_newlines(path: str, start: int = 0, end: int | None = None) -> int:
+    total = 0
+    try:
+        with open(path, "rb") as stream:
+            stream.seek(start)
+            remaining = None if end is None else max(0, end - start)
+            while remaining is None or remaining > 0:
+                chunk = stream.read(1 << 20 if remaining is None else min(1 << 20, remaining))
+                if not chunk:
+                    break
+                total += chunk.count(b"\n")
+                if remaining is not None:
+                    remaining -= len(chunk)
+    except OSError:
+        return 0
+    return total
+
+
+def file_lines(path: str) -> int:
+    """Liczba wierszy pliku (ostatni bez `\\n` też się liczy)."""
+    size = file_size(path)
+    if size == 0:
+        return 0
+    try:
+        with open(path, "rb") as stream:
+            stream.seek(size - 1)
+            last = stream.read(1)
+    except OSError:
+        last = b"\n"
+    return count_newlines(path) + (0 if last == b"\n" else 1)
+
+
+# Czyszczenie wyjścia
+
+ANSI_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?|\x1b[()][A-Za-z0-9]|\x1b[@-Z\\-_=>]")
+
+
+def strip_ansi(text: str) -> str:
+    """Usuwa sekwencje sterujące terminala (kolory, kursor, tytuł okna)."""
+    return ANSI_RE.sub("", text) if "\x1b" in text else text
+
+
+def collapse_cr(text: str) -> str:
+    """Zwija przerysowania `\\r` jak terminal: późniejszy odcinek nadpisuje początek wiersza (paski postępu, `curl`)."""
+    if "\r" not in text:
+        return text
+    lines = []
+    for line in text.replace("\r\n", "\n").split("\n"):
+        if "\r" in line:
+            current = ""
+            for part in line.split("\r"):
+                current = part + current[len(part):]
+            line = current
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def collapse_repeats(text: str, minimum: int = 2) -> str:
+    """Kolejne identyczne wiersze (niepuste) → `wiersz (×N)`."""
+    lines = text.split("\n")
+    out: list[str] = []
+    index = 0
+    while index < len(lines):
+        line, end = lines[index], index + 1
+        if line.strip():
+            while end < len(lines) and lines[end] == line:
+                end += 1
+        if end - index >= minimum:
+            out.append(f"{line} (×{end - index})")
+        else:
+            out.extend(lines[index:end])
+        index = end
+    return "\n".join(out)
+
+
+def clean_text(text: str, *, ansi: bool = True, cr: bool = True, repeats: bool = True) -> str:
+    if ansi:
+        text = strip_ansi(text)
+    if cr:
+        text = collapse_cr(text)
+    return collapse_repeats(text) if repeats else text
+
+
+def fmt_duration(milliseconds: float) -> str:
+    """Czas trwania z jednym miejscem po kropce i sufiksem `s`; poniżej 0,05 s → `<0.1s`."""
+    return "<0.1s" if milliseconds < 50 else f"{milliseconds / 1000:.1f}s"
+
+
+# Ucięcie wyjścia: głowa i ogon
+
+def split_head_tail(text: str, limit: int, head_ratio: float = 0.375) -> tuple[str, str, int]:
+    """(głowa, ogon, liczba pominiętych wierszy); tekst w granicach `limit` → (text, '', 0). Cięcie na granicach wierszy."""
+    if len(text) <= limit:
+        return text, "", 0
+    head_size = int(limit * head_ratio)
+    tail_size = limit - head_size
+    head = text[:head_size]
+    if head_size < len(text) and text[head_size] != "\n" and "\n" in head:
+        head = head[: head.rfind("\n")]
+    start = len(text) - tail_size
+    tail = text[start:]
+    if start > 0 and text[start - 1] != "\n" and "\n" in tail:
+        tail = tail[tail.find("\n") + 1:]
+    middle = text[len(head): len(text) - len(tail)].strip("\n")
+    return head, tail, (len(middle.split("\n")) if middle else 0)
+
+
+# Wybór wierszy
+
+ERROR_RE = re.compile(r"\b(error|errors|fail|failed|failure|fatal|exception|traceback|panic|denied|cannot|unable|"
+                      r"błąd|błędy|niepowodzenie)\b|\bnot found\b|command not found|No such file", re.IGNORECASE)
+
+
+def error_lines(text: str) -> list[str]:
+    return [line for line in text.split("\n") if ERROR_RE.search(line)]
+
+
+def filter_text(text: str, pattern: "re.Pattern[str]", context: int = 0, max_lines: int = 2000) -> str:
+    """Wiersze pasujące do wzorca z kontekstem; odcinki rozdziela wiersz `--`."""
+    lines = text.split("\n")
+    keep: set[int] = set()
+    for index, line in enumerate(lines):
+        if pattern.search(line) and len(keep) < max_lines:
+            keep.update(range(max(0, index - context), min(len(lines), index + context + 1)))
+    out: list[str] = []
+    previous = -2
+    for index in sorted(keep):
+        if context and out and index != previous + 1:
+            out.append("--")
+        out.append(lines[index])
+        previous = index
+    return "\n".join(out)
+
+
+# Odczyt strumieni
+
+def read_chunk(path: str, offset: int, limit_bytes: int, final: bool) -> tuple[str, int]:
+    """Odczyt od `offset`: zwraca (tekst, nowe przesunięcie). Przy trwającym zadaniu (`final=False`) kończy na ostatnim pełnym
+    wierszu, żeby niedokończony wiersz trafił do następnego odczytu."""
+    size = file_size(path)
+    if offset >= size:
+        return "", min(offset, size) if offset > size else offset
+    try:
+        with open(path, "rb") as stream:
+            stream.seek(offset)
+            data = stream.read(min(limit_bytes, size - offset))
+    except OSError:
+        return "", offset
+    if not final and not data.endswith(b"\n"):
+        cut = data.rfind(b"\n")
+        if cut >= 0:
+            data = data[: cut + 1]
+        elif len(data) < limit_bytes:
+            return "", offset
+    return data.decode("utf-8", "replace"), offset + len(data)
+
+
+def read_window(path: str, offset: int, final: bool, cap: int = READ_CAP) -> tuple[str, int, int]:
+    """Jak `read_chunk`, ale przy wyjściu większym niż `cap` zwraca początek i koniec (środek pominięty).
+    Zwraca (tekst, nowe przesunięcie, liczba pominiętych wierszy)."""
+    size = file_size(path)
+    if size - offset <= cap:
+        text, new_offset = read_chunk(path, offset, cap, final)
+        return text, new_offset, 0
+    head, head_end = read_chunk(path, offset, READ_HEAD, True)
+    tail_start = size - (cap - READ_HEAD)
+    tail, new_offset = read_chunk(path, tail_start, cap - READ_HEAD, final)
+    if tail and tail_start > 0:  # pierwszy, prawdopodobnie niepełny wiersz ogona
+        tail = tail[tail.find("\n") + 1:] if "\n" in tail else tail
+    skipped = count_newlines(path, head_end, tail_start)
+    return head.rstrip("\n") + "\n" + tail, new_offset, skipped
+
+
+def parse_cursor(value: str) -> tuple[int, int]:
+    """Kursor odczytu przyrostowego `<stdout>.<stderr>` (przesunięcia w bajtach)."""
+    match = re.fullmatch(r"(\d+)\.(\d+)", (value or "").strip())
+    if not match:
+        raise ValueError(value)
+    return int(match.group(1)), int(match.group(2))
+
+
+def format_cursor(stdout_offset: int, stderr_offset: int) -> str:
+    return f"{stdout_offset}.{stderr_offset}"
+
+
+@dataclasses.dataclass
+class OutputOptions:
+    mode: str = "auto"              # auto|head_tail|head|tail|stderr|errors|summary|none
+    limit: int = 4000
+    head_ratio: float = 0.375
+    pattern: "re.Pattern[str] | None" = None
+    context: int = 0
+    ansi: bool = True
+    cr: bool = True
+    repeats: bool = True
+    summary_lines: int = 8
+
+
+@dataclasses.dataclass
+class Output:
+    text: str = ""
+    truncated: bool = False
+    stdout_offset: int = 0
+    stderr_offset: int = 0
+    stdout_lines: int = 0
+    stderr_lines: int = 0
+    error_count: int = 0
+
+
+HEAD_RATIO_BY_MODE = {"head": 1.0, "tail": 0.0}
+
+
+def compose_output(stdout_path: str, stderr_path: str, merged: bool, options: OutputOptions, *, offsets: tuple[int, int] = (0, 0),
+                   final: bool = True) -> Output:
+    """Tekst wyjścia wg trybu: odczyt od przesunięć, czyszczenie, wybór wierszy i ucięcie na głowę i ogon.
+    W miejscu cięcia stoi jeden wiersz `…[+<N>L, plik=<ścieżka>]`; pliki wyjścia nie są zmieniane."""
+    out = Output(stdout_offset=offsets[0], stderr_offset=offsets[1], stdout_lines=file_lines(stdout_path),
+                 stderr_lines=0 if merged else file_lines(stderr_path))
+    skipped_lines = 0
+    texts = {"stdout": "", "stderr": ""}
+    streams = [("stdout", stdout_path, offsets[0])] + ([] if merged else [("stderr", stderr_path, offsets[1])])
+    for name, path, start in streams:
+        text, new_offset, skipped = read_window(path, start, final)
+        skipped_lines += skipped
+        texts[name] = clean_text(text, ansi=options.ansi, cr=options.cr, repeats=False).strip("\n")
+        if name == "stdout":
+            out.stdout_offset = new_offset
+        else:
+            out.stderr_offset = new_offset
+    out_text, err_text = texts["stdout"], texts["stderr"]
+    out.error_count = len(error_lines(out_text)) + len(error_lines(err_text))
+    mode = options.mode
+    if mode == "none":
+        return out
+    if mode == "stderr":
+        combined = out_text if merged else err_text
+    elif mode == "errors":
+        combined = "\n".join(part for part in (err_text, "\n".join(error_lines(out_text))) if part)
+    else:
+        combined = "\n".join(part for part in (out_text, err_text) if part)
+    if options.pattern is not None:
+        combined = filter_text(combined, options.pattern, options.context)
+    if options.repeats:
+        combined = collapse_repeats(combined)
+    combined = combined.strip("\n")
+    if mode == "summary":
+        lines = combined.split("\n") if combined else []
+        out.text = "\n".join(lines[-options.summary_lines:])
+        out.truncated = len(lines) > options.summary_lines
+        return out
+    head, tail, omitted = split_head_tail(combined, options.limit, HEAD_RATIO_BY_MODE.get(mode, options.head_ratio))
+    omitted += skipped_lines
+    if omitted:
+        marker = f"…[+{omitted}L, plik={stdout_path}]"
+        out.text = "\n".join(part for part in (head, marker, tail) if part)
+        out.truncated = True
+    else:
+        out.text = combined
+    return out
+
+
+def percent_from(*texts: str) -> float | None:
+    """Postęp w procentach z ostatniego wiersza zawierającego `NN%` (plik `progress`, potem koniec wyjścia)."""
+    for text in texts:
+        for line in reversed([x for x in (text or "").replace("\r", "\n").split("\n") if x.strip()][-5:]):
+            found = re.findall(r"(\d{1,3}(?:\.\d+)?)\s*%", line)
+            if found:
+                value = float(found[-1])
+                if 0 <= value <= 100:
+                    return value
+    return None
+
+
+def tail_of(path: str, size: int = 4096) -> str:
+    total = file_size(path)
+    try:
+        with open(path, "rb") as stream:
+            stream.seek(max(0, total - size))
+            return strip_ansi(collapse_cr(stream.read().decode("utf-8", "replace")))
+    except OSError:
+        return ""
+
+
+# Runner: proces nadzorujący zadanie
+
+def _decode_status(status: int) -> tuple[int, str]:
+    if os.WIFSIGNALED(status):
+        number = os.WTERMSIG(status)
+        try:
+            name = signal.Signals(number).name[3:]
+        except ValueError:
+            name = str(number)
+        return 128 + number, name
+    return os.WEXITSTATUS(status), ""
+
+
+def _wait_child(pid: int, pidfd: int | None, timeout: float | None):
+    """(status, rusage) po zakończeniu dziecka albo None po upływie `timeout`; zbiera zombie przez `wait4` (zużycie zasobów)."""
+    if pidfd is not None:
+        ready, _, _ = select.select([pidfd], [], [], timeout)
+        if not ready:
+            return None
+        _, status, usage = os.wait4(pid, 0)
+        return status, usage
+    end = None if timeout is None else time.monotonic() + timeout
+    while True:
+        done, status, usage = os.wait4(pid, os.WNOHANG)
+        if done:
+            return status, usage
+        if end is not None and time.monotonic() >= end:
+            return None
+        time.sleep(0.02)
+
+
+def _limits_applier(limits: dict):
+    def apply() -> None:
+        import resource  # tylko Linux/Unix; wywoływane w potomku przed exec
+        if limits.get("max_mem_mb"):
+            size = int(limits["max_mem_mb"]) * 1024 * 1024
+            resource.setrlimit(resource.RLIMIT_AS, (size, size))
+        if limits.get("max_cpu_s"):
+            resource.setrlimit(resource.RLIMIT_CPU, (int(limits["max_cpu_s"]), int(limits["max_cpu_s"])))
+        if limits.get("nice"):
+            os.nice(int(limits["nice"]))
+    return apply
+
+
+def runner_main(directory: str) -> int:
+    """Proces nadzorujący zadanie: uruchamia polecenie w osobnej sesji, pilnuje limitu czasu, zapisuje `result.json`."""
+    spec = read_json(os.path.join(directory, "spec.json")) or {}
+    started = time.time()
+    result: dict = {"exitCode": 127, "signal": "", "timedOut": False, "stopped": False, "usage": {}}
+    pgid = 0
+    flags = {"interrupted": False}
+    try:
+        stdout_fd = os.open(spec["stdout"], os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        stderr_fd = stdout_fd if spec.get("merge") else os.open(spec["stderr"], os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        stdin_fd = os.open(spec["stdin"], os.O_RDONLY) if spec.get("stdin") else os.open(os.devnull, os.O_RDONLY)
+        limits = spec.get("limits") or {}
+        child = subprocess.Popen(["bash", "-c", spec["script"]], cwd=spec.get("cwd") or None, stdin=stdin_fd, stdout=stdout_fd,
+                                 stderr=stderr_fd, start_new_session=True, close_fds=True,
+                                 preexec_fn=_limits_applier(limits) if any(limits.values()) else None)
+        pgid = child.pid
+        write_json(os.path.join(directory, "pgid"), {"pgid": pgid})
+
+        def forward(number, _frame):
+            flags["interrupted"] = True
+            try:
+                os.killpg(pgid, number)
+            except ProcessLookupError:
+                pass
+
+        for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            signal.signal(number, forward)
+        try:
+            pidfd = os.pidfd_open(child.pid)
+        except (AttributeError, OSError):
+            pidfd = None
+        timeout = spec.get("timeout_s") or None
+        waited = _wait_child(child.pid, pidfd, timeout)
+        if waited is None:  # limit czasu: TERM dla grupy, po TERM_GRACE_S KILL
+            result["timedOut"] = True
+            _kill_group(pgid, signal.SIGTERM)
+            waited = _wait_child(child.pid, pidfd, TERM_GRACE_S)
+            if waited is None:
+                _kill_group(pgid, signal.SIGKILL)
+                waited = _wait_child(child.pid, pidfd, None)
+        status, usage = waited
+        code, name = _decode_status(status)
+        child.returncode = code
+        result.update(exitCode=TIMEOUT_EXIT if result["timedOut"] else code, signal=name,
+                      usage={"user_s": round(usage.ru_utime, 3), "system_s": round(usage.ru_stime, 3), "maxrss_kb": usage.ru_maxrss})
+        stopped = os.path.exists(os.path.join(directory, "stop"))
+        result["stopped"] = stopped or (flags["interrupted"] and not result["timedOut"])
+        if result["timedOut"] or result["stopped"]:
+            _kill_group(pgid, signal.SIGKILL)  # potomki, które przeżyły TERM
+    except Exception as error:  # runner nie może zginąć bez wyniku
+        result.update(exitCode=127, runnerError=f"{error.__class__.__name__}: {error}")
+    ended = time.time()
+    result.update(ended=ended, durationMs=int((ended - started) * 1000))
+    write_json(os.path.join(directory, "result.json"), result)
+    return 0
+
+
+def _kill_group(pgid: int, number: int) -> None:
+    try:
+        os.killpg(pgid, number)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+# Zadania
+
+class JobNotFound(KeyError):
+    pass
+
+
+class JobLimit(RuntimeError):
+    pass
+
+
+@dataclasses.dataclass
+class Job:
+    job_id: str
+    directory: str
+    session: str
+    command: str
+    cwd: str
+    label: str = ""
+    background: bool = False
+    started: float = 0.0
+    timeout_s: int = 0
+    merge_stderr: bool = False
+    limits: dict = dataclasses.field(default_factory=dict)
+    extra_env: dict = dataclasses.field(default_factory=dict)
+    rerun_of: str = ""
+    runner_pid: int = 0
+    runner_start: str = ""
+    track_cwd: bool = False
+    result: dict | None = None
+    lost: bool = False
+
+    @property
+    def stdout_path(self) -> str:
+        return os.path.join(self.directory, "stdout.txt")
+
+    @property
+    def stderr_path(self) -> str:
+        return os.path.join(self.directory, "stderr.txt") if not self.merge_stderr else self.stdout_path
+
+    @property
+    def progress_path(self) -> str:
+        return os.path.join(self.directory, "progress")
+
+    @property
+    def finished(self) -> bool:
+        return self.result is not None or self.lost
+
+    @property
+    def state(self) -> str:
+        if self.result is None:
+            return "lost" if self.lost else "running"
+        if self.result.get("stopped"):
+            return "stopped"
+        return "done" if self.result.get("exitCode") == 0 and not self.result.get("timedOut") else "failed"
+
+    @property
+    def exit_code(self) -> int | None:
+        return None if self.result is None else self.result.get("exitCode")
+
+    @property
+    def signal_name(self) -> str:
+        return (self.result or {}).get("signal", "")
+
+    @property
+    def timed_out(self) -> bool:
+        return bool((self.result or {}).get("timedOut"))
+
+    @property
+    def ended(self) -> float | None:
+        return (self.result or {}).get("ended")
+
+    @property
+    def duration_ms(self) -> int:
+        if self.result and "durationMs" in self.result:
+            return int(self.result["durationMs"])
+        end = self.ended or time.time()
+        return int((end - self.started) * 1000)
+
+    @property
+    def usage(self) -> dict:
+        return (self.result or {}).get("usage") or {}
+
+    def idle_s(self, now: float | None = None) -> int:
+        now = now or time.time()
+        last = max(self.started, file_mtime(self.stdout_path), file_mtime(self.stderr_path), file_mtime(self.progress_path))
+        return max(0, int(now - last))
+
+    def age_s(self, now: float | None = None) -> int:
+        return max(0, int((self.ended if self.finished and self.ended else (now or time.time())) - self.started))
+
+    def to_meta(self) -> dict:
+        return {k: getattr(self, k) for k in ("job_id", "session", "command", "cwd", "label", "background", "started", "timeout_s",
+                                              "merge_stderr", "limits", "extra_env", "rerun_of", "runner_pid", "runner_start",
+                                              "track_cwd")}
+
+
+def job_from_directory(directory: str) -> Job | None:
+    meta = read_json(os.path.join(directory, "meta.json"))
+    if not meta:
+        return None
+    fields = {f.name for f in dataclasses.fields(Job)} - {"directory", "result", "lost"}
+    job = Job(directory=directory, **{k: v for k, v in meta.items() if k in fields})
+    return job
+
+
+class JobManager:
+    """Zadania jednej sesji w jej podkatalogu katalogu zadań; bezpieczne wątkowo (identyfikator przydziela atomowy `mkdir`)."""
+
+    def __init__(self, jobs_dir: str, session: str, *, jobs_max: int = 8, keep_days: float = 2, stall_s: int = 300,
+                 python: str | None = None, on_finish=None):
+        self.jobs_dir, self.session = jobs_dir, session
+        self.jobs_max, self.keep_days, self.stall_s = jobs_max, keep_days, stall_s
+        self.python = python or sys.executable
+        self.on_finish = on_finish
+        self.session_dir = os.path.join(jobs_dir, safe_name(session))
+        self._events: dict[str, threading.Event] = {}
+        self._lock = threading.Lock()
+
+    # -- katalog sesji i stan katalogu roboczego
+    def ensure_dirs(self) -> None:
+        os.makedirs(self.jobs_dir, mode=0o700, exist_ok=True)
+        os.makedirs(self.session_dir, mode=0o700, exist_ok=True)
+
+    @property
+    def cwd_state_path(self) -> str:
+        return os.path.join(self.session_dir, "cwd")
+
+    def get_cwd(self, default: str) -> str:
+        """Katalog zapamiętany z poprzedniego wywołania (istniejący), inaczej `default`."""
+        try:
+            with open(self.cwd_state_path, encoding="utf-8") as stream:
+                value = stream.read().strip()
+        except OSError:
+            value = ""
+        return value if value and os.path.isdir(value) else default
+
+    def set_cwd(self, path: str) -> None:
+        self.ensure_dirs()
+        tmp = f"{self.cwd_state_path}.tmp{os.getpid()}.{threading.get_ident()}"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(path)
+        os.replace(tmp, self.cwd_state_path)
+
+    # -- uruchamianie
+    def _allocate(self) -> tuple[str, str]:
+        self.ensure_dirs()
+        number = 1 + max([int(x[4:]) for x in os.listdir(self.session_dir) if re.fullmatch(r"job-\d+", x)] or [0])
+        while True:
+            directory = os.path.join(self.session_dir, f"job-{number}")
+            try:
+                os.mkdir(directory, 0o700)
+                return f"job-{number}", directory
+            except FileExistsError:
+                number += 1
+            except FileNotFoundError:
+                self.ensure_dirs()
+
+    def running_background(self) -> list[Job]:
+        return [j for j in self.list_jobs(background_only=True) if not j.finished]
+
+    def start(self, command: str, *, cwd: str, env: dict, timeout_s: int = 0, stdin_text: str | None = None,
+              stdin_file: str | None = None, merge_stderr: bool = False, label: str = "", limits: dict | None = None,
+              background: bool = False, track_cwd: bool = False, extra_env: dict | None = None, rerun_of: str = "") -> Job:
+        """Uruchamia zadanie (runner w tle) i zwraca je bez czekania. `JobLimit` przy przekroczeniu liczby zadań w tle."""
+        with self._lock:
+            if background and len(self.running_background()) >= self.jobs_max:
+                raise JobLimit(f"Działa już {self.jobs_max} zadań w tle (limit DCC_TOOLS_SHELL_JOBS_MAX).")
+            job_id, directory = self._allocate()
+        job = Job(job_id=job_id, directory=directory, session=self.session, command=command, cwd=cwd, label=label,
+                  background=background, started=time.time(), timeout_s=timeout_s, merge_stderr=merge_stderr,
+                  limits=dict(limits or {}), extra_env=dict(extra_env or {}), rerun_of=rerun_of, track_cwd=track_cwd)
+        for name in ("stdout.txt", "stderr.txt", "progress"):
+            os.close(os.open(os.path.join(directory, name), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600))
+        stdin_path = stdin_file
+        if stdin_text is not None:
+            stdin_path = os.path.join(directory, "stdin.txt")
+            fd = os.open(stdin_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                stream.write(stdin_text)
+        script = with_cwd_tracking(command, f"{self.cwd_state_path}.{job_id}") if track_cwd else command
+        write_json(os.path.join(directory, "spec.json"), {
+            "script": script, "cwd": cwd, "timeout_s": timeout_s, "stdout": job.stdout_path,
+            "stderr": os.path.join(directory, "stderr.txt"), "merge": merge_stderr, "stdin": stdin_path, "limits": job.limits})
+        child_env = dict(env)
+        child_env["DANACO_JOB_PROGRESS"] = job.progress_path
+        runner_log = os.open(os.path.join(directory, "runner.log"), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        try:
+            proc = subprocess.Popen([self.python, "-I", os.path.realpath(__file__), "run", directory], env=child_env,
+                                    stdin=subprocess.DEVNULL, stdout=runner_log, stderr=runner_log, start_new_session=True,
+                                    close_fds=True)
+        finally:
+            os.close(runner_log)
+        job.runner_pid, job.runner_start = proc.pid, process_start(proc.pid)
+        write_json(os.path.join(directory, "meta.json"), job.to_meta())
+        event = threading.Event()
+        self._events[job_id] = event
+        threading.Thread(target=self._await_runner, args=(proc, job, event), daemon=True).start()
+        return job
+
+    def _await_runner(self, proc: subprocess.Popen, job: Job, event: threading.Event) -> None:
+        proc.wait()
+        self.refresh(job)
+        event.set()
+        if self.on_finish is not None:
+            try:
+                self.on_finish(job)
+            except Exception:  # błąd wywołania zwrotnego nie może zatrzymać obsługi zadania
+                pass
+
+    def consume_cwd(self, job: Job) -> str:
+        """Katalog końcowy polecenia z pliku stanu (`pwd -P` w pułapce EXIT) albo pusty napis; plik jest usuwany."""
+        path = self.cwd_state_path + "." + job.job_id
+        try:
+            with open(path, encoding="utf-8") as stream:
+                value = stream.read().strip()
+            os.unlink(path)
+        except OSError:
+            return ""
+        return value if value and os.path.isdir(value) else ""
+
+    # -- stan
+    def refresh(self, job: Job) -> Job:
+        """Odczyt stanu z plików: wynik runnera albo wykrycie zaginionego runnera."""
+        if job.result is not None:
+            return job
+        job.result = read_json(os.path.join(job.directory, "result.json"))
+        if job.result is None and not process_alive(job.runner_pid, job.runner_start):
+            job.result = read_json(os.path.join(job.directory, "result.json"))  # wyścig: wynik zapisany tuż przed końcem
+            job.lost = job.result is None
+        return job
+
+    def get(self, job_id: str) -> Job:
+        if not re.fullmatch(r"job-\d+", job_id or ""):
+            raise JobNotFound(job_id)
+        job = job_from_directory(os.path.join(self.session_dir, job_id))
+        if job is None:
+            raise JobNotFound(job_id)
+        return self.refresh(job)
+
+    def list_jobs(self, background_only: bool = False) -> list[Job]:
+        try:
+            names = sorted((x for x in os.listdir(self.session_dir) if re.fullmatch(r"job-\d+", x)), key=lambda x: int(x[4:]))
+        except OSError:
+            return []
+        jobs = []
+        for name in names:
+            job = job_from_directory(os.path.join(self.session_dir, name))
+            if job is not None and (job.background or not background_only):
+                jobs.append(self.refresh(job))
+        return jobs
+
+    def display_state(self, job: Job) -> str:
+        """Etykieta stanu: RUN, STALL (brak wyjścia dłużej niż `stall_s`), DONE, FAIL, STOP."""
+        if job.state == "running" and self.stall_s > 0 and job.idle_s() >= self.stall_s:
+            return "STALL"
+        return STATE_LABELS[job.state]
+
+    # -- oczekiwanie
+    def wait_done(self, job: Job, timeout: float) -> Job:
+        """Czeka do zakończenia zadania albo upływu `timeout` s."""
+        end = time.monotonic() + max(0.0, timeout)
+        event = self._events.get(job.job_id)
+        while True:
+            self.refresh(job)
+            if job.finished:
+                return job
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                return job
+            if event is not None:
+                event.wait(min(remaining, 0.2))
+            else:
+                time.sleep(min(remaining, 0.1))
+
+    def wait_event(self, job: Job, offsets: tuple[int, int], *, timeout: float, until: str = "any",
+                   pattern: "re.Pattern[str] | None" = None) -> str:
+        """Czeka na zdarzenie: `exit` (koniec zadania), `output` (nowe pełne wiersze), `match` (wiersz pasujący do wzorca),
+        `any` (koniec albo nowe wyjście). Zwraca przyczynę zakończenia czekania: exit|output|match|timeout."""
+        end = time.monotonic() + max(0.0, timeout)
+        event = self._events.get(job.job_id)
+        while True:
+            self.refresh(job)
+            if pattern is not None or until in ("output", "any"):
+                new = ""
+                streams = [(job.stdout_path, offsets[0])] + ([] if job.merge_stderr else [(job.stderr_path, offsets[1])])
+                for path, start in streams:
+                    chunk, _ = read_chunk(path, start, READ_CAP, job.finished)
+                    new += chunk
+                if pattern is not None and pattern.search(clean_text(new, repeats=False)):
+                    return "match"
+                if pattern is None and until in ("output", "any") and new.strip():
+                    return "output"
+            if job.finished and (until in ("exit", "any") or pattern is not None or until == "output"):
+                return "exit"
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                return "timeout"
+            if event is not None and not job.finished:
+                event.wait(min(remaining, 0.2))
+            else:
+                time.sleep(min(remaining, 0.1))
+
+    # -- zatrzymanie, sprzątanie
+    def stop(self, job: Job, signal_name: str = "TERM", grace_s: float = TERM_GRACE_S) -> Job:
+        """Zatrzymuje całą grupę procesów polecenia; po `grace_s` bez zakończenia — KILL."""
+        self.refresh(job)
+        if job.finished:
+            return job
+        number = SIGNAL_NAMES.get(signal_name, signal.SIGTERM)
+        with open(os.path.join(job.directory, "stop"), "w", encoding="utf-8") as stream:
+            stream.write(signal_name)
+        info = None
+        for _ in range(50):  # runner zapisuje `pgid` zaraz po starcie polecenia
+            info = read_json(os.path.join(job.directory, "pgid"))
+            if info or job.finished:
+                break
+            time.sleep(0.02)
+            self.refresh(job)
+        pgid = int((info or {}).get("pgid") or 0)
+        if pgid:
+            _kill_group(pgid, number)
+        self.wait_done(job, grace_s)
+        if not job.finished and pgid:
+            _kill_group(pgid, signal.SIGKILL)
+            self.wait_done(job, 3)
+        if not job.finished and process_alive(job.runner_pid, job.runner_start):
+            try:
+                os.kill(job.runner_pid, signal.SIGKILL)
+            except OSError:
+                pass
+            self.wait_done(job, 2)
+        return job
+
+    def purge(self, older_than_s: float = 0) -> int:
+        """Usuwa zakończone zadania sesji starsze niż `older_than_s` (liczone od końca)."""
+        removed, now = 0, time.time()
+        for job in self.list_jobs():
+            if job.finished and now - (job.ended or file_mtime(job.directory)) >= older_than_s:
+                shutil.rmtree(job.directory, ignore_errors=True)
+                self._events.pop(job.job_id, None)
+                removed += 1
+        return removed
+
+    def prune_old(self) -> int:
+        """Sprzątanie po `keep_days`: usuwa zakończone zadania wszystkich sesji z tego katalogu (własne katalogi konta)."""
+        if self.keep_days <= 0:
+            return 0
+        removed, limit = 0, time.time() - self.keep_days * 86400
+        try:
+            sessions = os.listdir(self.jobs_dir)
+        except OSError:
+            return 0
+        for session_name in sessions:
+            session_path = os.path.join(self.jobs_dir, session_name)
+            try:
+                if not os.path.isdir(session_path) or os.stat(session_path).st_uid != os.geteuid():
+                    continue
+                for name in os.listdir(session_path):
+                    path = os.path.join(session_path, name)
+                    if not re.fullmatch(r"job-\d+", name):
+                        if os.path.isfile(path) and os.stat(path).st_mtime < limit:
+                            os.unlink(path)
+                        continue
+                    job = job_from_directory(path)
+                    if job is None:
+                        if file_mtime(path) < limit:
+                            shutil.rmtree(path, ignore_errors=True)
+                            removed += 1
+                        continue
+                    self.refresh(job)
+                    if job.finished and (job.ended or file_mtime(path)) < limit:
+                        shutil.rmtree(path, ignore_errors=True)
+                        removed += 1
+                if session_name != safe_name(self.session) and not os.listdir(session_path):
+                    os.rmdir(session_path)
+            except OSError:
+                continue
+        return removed
+
+
+def with_cwd_tracking(command: str, state_file: str) -> str:
+    """Skrypt zapisujący katalog końcowy polecenia do pliku stanu w pułapce EXIT (działa po `cd` i po `exit`)."""
+    quoted = "'" + state_file.replace("'", "'\"'\"'") + "'"
+    return f"{CWD_VARIABLE}={quoted}\ntrap 'pwd -P > \"${CWD_VARIABLE}\" 2>/dev/null' EXIT\n{command}"
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "run":
+        sys.exit(runner_main(sys.argv[2]))
+    print("Użycie: shell_jobs.py run <katalog zadania>", file=sys.stderr)
+    sys.exit(2)
