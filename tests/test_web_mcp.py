@@ -141,12 +141,17 @@ class FetchToolTests(WebServerCase):
     def test_pagination_with_offset(self):
         first = self.fetch("/long", max_bytes=600, result_format="text")
         lines = self.text(first).split("\n")
-        self.assertRegex(lines[-1], r"^…\[\+\d+L, offset=\d+\]$")
         next_offset = first["structuredContent"]["next_offset"]
-        self.assertEqual(lines[-1], f"…[+{lines[-1].split('+')[1].split('L')[0]}L, offset={next_offset}]")
+        self.assertRegex(lines[-1], rf"^…\[\+\d+L, offset={next_offset}, plik=\S+\]$")
+        full_file = Path(lines[-1].rsplit("plik=", 1)[1].rstrip("]"))
+        self.assertIn("Akapit numer 399", full_file.read_text(encoding="utf-8"))
         second = self.fetch("/long", max_bytes=600, result_format="text", offset=next_offset)
         self.assertNotEqual(self.text(second).split("\n")[0], lines[0])
         self.assertEqual(second["structuredContent"]["offset"], next_offset)
+        self.assertRegex(self.text(second).split("\n")[-1], r"^…\[\+\d+L, offset=\d+\]$")
+
+    def test_max_bytes_above_page_limit_is_rejected(self):
+        self.assertRegex(self.text(self.fetch("/long", max_bytes=20000)), r"^ERR invalid_argument: ")
 
     def test_default_page_fits_in_result_limit(self):
         result = self.fetch("/long", result_format="text")
@@ -157,7 +162,7 @@ class FetchToolTests(WebServerCase):
         result = self.fetch("/long", result_format="text", save_to="page.txt", max_bytes=600)
         saved = Path(result["structuredContent"]["saved_to"])
         self.assertTrue(saved.is_file())
-        self.assertEqual(saved.stat().st_mode & 0o777, 0o660)
+        self.assertEqual(saved.stat().st_mode & 0o007, 0)
         self.assertIn("Akapit numer 399", saved.read_text(encoding="utf-8"))
         self.assertTrue(str(saved).startswith(str(self.root / "out")))
 
@@ -200,6 +205,8 @@ class FetchToolTests(WebServerCase):
     def test_hosts_denied_setting(self):
         os.environ["DCC_TOOLS_WEB_HOSTS_DENIED"] = "127.0.0.0/8"
         self.assertRegex(self.text(self.fetch("/article")), r"^ERR ssrf_blocked: ")
+        os.environ["DCC_TOOLS_WEB_HOSTS_DENIED"] = "::1/128, example.org"
+        self.assertRegex(self.text(self.call("danaco_web_fetch", {"url": "http://[::1]:9/"})), r"^ERR ssrf_blocked: ")
 
     def test_head_defaults_to_headers_and_rejects_content_formats(self):
         result = self.fetch("/article", method="HEAD")

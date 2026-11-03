@@ -47,6 +47,7 @@ METADATA_NETWORKS = tuple(ipaddress.ip_network(n) for n in (
 NAT64_NETWORK = ipaddress.ip_network("64:ff9b::/96")
 MAX_DEPTH = 120          # głębokość drzewa HTML; głębsze elementy są spłaszczane
 MAX_NODES = 150000       # liczba elementów drzewa HTML
+MAX_MATCH_CHARS = 50000  # część bloku przeszukiwana wyrażeniem find
 
 
 class WebError(Exception):
@@ -649,7 +650,8 @@ def fetch(url: str, *, method: str = "GET", headers=None, cfg: FetchConfig | Non
             elif control.get("max-age", "").isdigit():
                 ttl = min(ttl, int(control["max-age"]))
             store.put(key, {"fetched_at": now, "ttl": ttl, "status": resp.status, "reason": resp.reason, "url": resp.url,
-                            "headers": resp.headers, "raw_headers": [list(h) for h in resp.raw_headers],
+                            "headers": {k: v for k, v in resp.headers.items() if k != "set-cookie"},
+                            "raw_headers": [list(h) for h in resp.raw_headers if h[0].lower() != "set-cookie"],
                             "etag": resp.headers.get("etag", ""), "last_modified": resp.headers.get("last-modified", ""),
                             "truncated": resp.truncated, "limit": limit, "version": resp.version}, resp.body)
     return resp
@@ -1321,7 +1323,7 @@ def compile_pattern(pattern: str) -> re.Pattern:
 def pick_matches(blocks: list, pattern: str, context: int) -> tuple:
     """(bloki pasujące z kontekstem ±context, liczba trafień); grupy rozdziela blok '…'."""
     regex = compile_pattern(pattern)
-    hits = [i for i, block in enumerate(blocks) if regex.search(block.text)]
+    hits = [i for i, block in enumerate(blocks) if regex.search(block.text[:MAX_MATCH_CHARS])]
     keep: list = []
     for i in hits:
         for j in range(max(0, i - context), min(len(blocks), i + context + 1)):

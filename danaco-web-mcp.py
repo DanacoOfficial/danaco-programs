@@ -35,6 +35,7 @@ AREA = "WEB"
 FETCH = "danaco_web_fetch"
 SEARCH = "danaco_web_search"
 DEFAULT_PAGE_BYTES = 9500
+MAX_PAGE_BYTES = 9700  # strona wraz z linią sterującą mieści się w limicie wyniku rdzenia (10000 znaków)
 NO_BYPASS_HINT = "Nie należy szukać obejścia."
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}
 
@@ -73,7 +74,7 @@ def fetch_config(trusted: bool = False) -> web_ops.FetchConfig:
         timeout_s=float(_setting("FETCH_TIMEOUT_S", 30, "float")),
         cache_ttl_s=int(_setting("FETCH_CACHE_TTL_S", 900, "int")),
         allow_local=bool(_setting("LOCAL_ALLOWED", False, "bool")),
-        hosts_denied=web_ops.parse_denied(_setting("HOSTS_DENIED", [], "list")),
+        hosts_denied=web_ops.parse_denied(str(_setting("HOSTS_DENIED", ""))),
         revalidate=bool(_setting("FETCH_REVALIDATE", True, "bool")),
         retries=int(_setting("FETCH_RETRIES", 1, "int")),
         compression=bool(_setting("FETCH_COMPRESSION", True, "bool")),
@@ -150,7 +151,8 @@ def fetch_handler(arg: dict, ctx) -> core.ToolResult:
     if main_only is None:
         main_only = bool(_setting("FETCH_MAIN_ONLY", True, "bool"))
     cfg = fetch_config()
-    max_bytes = core.integer_argument(arg, "max_bytes", int(_setting("FETCH_PAGE_BYTES", DEFAULT_PAGE_BYTES, "int")), 200, cfg.max_bytes)
+    page_default = min(MAX_PAGE_BYTES, int(_setting("FETCH_PAGE_BYTES", DEFAULT_PAGE_BYTES, "int")))
+    max_bytes = core.integer_argument(arg, "max_bytes", page_default, 200, MAX_PAGE_BYTES)
     offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
     timeout = core.number_argument(arg, "timeout_s", cfg.timeout_s, 1, 300, integer=False) if "timeout_s" in arg else None
     follow = core.boolean_argument(arg, "follow_redirects", True)
@@ -162,16 +164,17 @@ def fetch_handler(arg: dict, ctx) -> core.ToolResult:
             raise core.ToolError("disabled", "Pobieranie wsadowe jest wyłączone (DCC_TOOLS_WEB_FETCH_BATCH=0).")
         return _batch(url, extra, arg, cfg, method, fmt, main_only, timeout, follow, cache_mode, retries, max_bytes, ctx)
     resp, rendered = _fetch_one(url, arg, cfg, method, fmt, main_only, timeout, follow, cache_mode, retries)
-    text = rendered.text
+    text = full_text = rendered.text
     if fmt in ("headers", "raw"):
-        text = mcp_guard.mask(text)
+        text = full_text = mcp_guard.mask(text)
     control: list = []
     next_offset = omitted = 0
     size = len(text.encode("utf-8"))
     if not ctx.save_to:  # przy save_to zapisywana jest cała treść, strona nie jest ucinana
         text, next_offset, omitted, size = web_ops.paginate(text, offset, max_bytes)
         if next_offset:
-            control.append(f"…[+{omitted}L, offset={next_offset}]")
+            overflow_path = core.store_overflow("web", full_text) if offset == 0 else ""
+            control.append(f"…[+{omitted}L, offset={next_offset}" + (f", plik={overflow_path}" if overflow_path else "") + "]")
     if resp.truncated:
         control.append(f"warn: pobrano tylko pierwsze {len(resp.body)} B treści (limit DCC_TOOLS_WEB_FETCH_MAX_BYTES)")
     data = {"http_status": resp.status, "content_type": resp.headers.get("content-type", "").split(";")[0].strip(),
@@ -319,7 +322,7 @@ def _fetch_properties() -> tuple:
                          "description": "Liczba akapitów kontekstu wokół trafienia find. Domyślnie 1."},
         "json_path": _string("Wycinek odpowiedzi JSON, np. items[0].name albo data[*].id. Domyślnie cała odpowiedź."),
         "outline_first": {"type": "boolean", "description": "Dla długiej strony zwraca zarys z nagłówkami zamiast treści. Domyślnie false."},
-        "max_bytes": {"type": "integer", "minimum": 200,
+        "max_bytes": {"type": "integer", "minimum": 200, "maximum": MAX_PAGE_BYTES,
                       "description": "Największy fragment wyniku w bajtach UTF-8; resztę czyta się przez offset. Domyślnie 9500."},
         "offset": {"type": "integer", "minimum": 0, "description": "Początek fragmentu wyniku w bajtach UTF-8. Domyślnie 0."},
         "timeout_s": {"type": "number", "minimum": 1, "maximum": 300,

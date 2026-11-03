@@ -6,6 +6,10 @@ import gzip
 import http.server
 import json
 import os
+import shutil
+import socket
+import ssl
+import subprocess
 import sys
 import tempfile
 import threading
@@ -410,6 +414,12 @@ class CacheTests(ServerCase):
         for item in directory.iterdir():
             self.assertEqual(item.stat().st_mode & 0o777, 0o600, item.name)
 
+    def test_cookies_are_not_stored(self):
+        self.get("/cookie")
+        stored = b"".join(item.read_bytes() for item in Path(self.cfg.cache_dir).glob("*.json"))
+        self.assertTrue(stored)
+        self.assertNotIn(b"abcdef123456", stored)
+
     def test_cache_is_pruned_to_size_limit(self):
         cfg = web_ops.FetchConfig(allow_local=True, cache_dir=self.cfg.cache_dir, cache_max_bytes=1500, retries=0)
         for path in ("/article", "/nomain", "/etag", "/json"):
@@ -580,6 +590,59 @@ class JsonAndTextTests(ServerCase):
         self.assertEqual(found, "linia 2 https://example.org/a")
         xml = web_ops.Response(200, "OK", "http://x/", {"content-type": "application/rss+xml"}, [], b"<rss><item>a</item></rss>")
         self.assertEqual(web_ops.render_response(xml, web_ops.RenderOptions()).text, "<rss><item>a</item></rss>")
+
+
+@unittest.skipUnless(shutil.which("openssl"), "brak programu openssl")
+class TlsTests(unittest.TestCase):
+    """Połączenie TLS z zatwierdzonym adresem IP: SNI i weryfikacja certyfikatu dotyczą nazwy hosta."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cert, key = os.path.join(cls.tmp.name, "cert.pem"), os.path.join(cls.tmp.name, "key.pem")
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-keyout", key, "-out", cert, "-days", "1", "-nodes",
+                        "-subj", "/CN=tls.test", "-addext", "subjectAltName=DNS:tls.test"], check=True, capture_output=True)
+        cls.cert = cert
+        cls.sni: list = []
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key)
+        context.sni_callback = lambda sock, name, ctx: cls.sni.append(name)
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        cls.server.socket = context.wrap_socket(cls.server.socket, server_side=True)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.port = cls.server.server_address[1]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.tmp.cleanup()
+
+    def fetch(self, host):
+        recorded: list = []
+        original = socket.create_connection
+
+        def connect(ips, port, timeout):
+            recorded.append(list(ips))
+            return original(("127.0.0.1", self.port), timeout=timeout)
+
+        trusted = ssl.create_default_context(cafile=self.cert)
+        cfg = web_ops.FetchConfig(cache_ttl_s=0, retries=0, timeout_s=5)
+        with mock.patch.object(web_ops, "_getaddrinfo", return_value=["93.184.216.34"]), \
+                mock.patch.object(web_ops, "_connect_any", connect), mock.patch.object(web_ops, "_SSL_CONTEXT", trusted):
+            return web_ops.fetch(f"https://{host}:{self.port}/headers", cfg=cfg), recorded
+
+    def test_certificate_is_verified_against_host_name(self):
+        resp, recorded = self.fetch("tls.test")
+        self.assertEqual(resp.status, 200)
+        self.assertEqual(recorded, [["93.184.216.34"]])
+        self.assertEqual(self.sni[-1], "tls.test")
+        self.assertEqual(json.loads(resp.body)["host"], f"tls.test:{self.port}")
+
+    def test_certificate_for_other_name_is_rejected(self):
+        with self.assertRaises(web_ops.WebError) as caught:
+            self.fetch("other.test")
+        self.assertIn("TLS", caught.exception.message)
 
 
 class PaginationTests(unittest.TestCase):
