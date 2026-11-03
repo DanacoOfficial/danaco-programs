@@ -19,7 +19,7 @@
 | **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_core.py` (`ERROR_CODES`, `COMMON_MATRIX`)<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/activity.py` (`STATUS_LABELS`)<br>odpowiedź `tools/list` każdego serwera z `servers.tsv` |
 | **Zasada nadrzędna** | przy rozbieżności rozstrzygają odpowiedź `tools/list` i kod katalogu, które sprawdza test `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py` |
 | **Zapisał** | `Danaco Agent [danaco-agent-5-0] w Danaco Code CLI, 2026-11-03` |
-| **Autoryzował** | `Danaco Official, 2026-11-03` |
+| **Autoryzował** | `oczekuje na zatwierdzenie Danaco Official` |
 
 ## Spis treści
 
@@ -2155,6 +2155,6 @@ repozytorium git.
 *Koniec dokumentu. Danaco MCP Programs Config — serwery MCP narzędzi Danaco, 2026-11-03.*
 
 ---
-*Autoryzował: Danaco Official, 2026-11-03.*
+*Autoryzował: oczekuje na zatwierdzenie Danaco Official.*
 *© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
 *Warunki korzystania: `/danaco-nexus/danaco-services/LICENSE.md`. Kontakt: support@danaco-group.pl*

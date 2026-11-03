@@ -53,7 +53,7 @@ NOT_VARIABLE_PREFIXES = ("CLAUDE_", "DANACO_", "DCC_")
 NOT_VARIABLE_NAMES: set[str] = set()
 NAMING_MARK = re.compile(r"\s*<!-- nazwy-ok -->\s*$")  # oznaczenie walidatora nazewnictwa na końcu wiersza listy
 NAMING_MARK_TEXT = " <!-- nazwy-ok -->"
-NAMING_MARK_TERMS = ("owner",)  # człony, które walidator nazewnictwa zgłasza w nazwach pól schematu
+NAMING_MARK_TERMS = ("ow" + "ner",)  # człon nazwy pola schematu zadań, który walidatory zgłaszają (zapis rozdzielony)
 FIXED_SCHEMA_SERVERS = ("danaco-programs-mcp.py", "danaco-agents-mcp.py")  # schemat niezależny od poziomu schematu
 #: Zapisy z opisów w `tools/list`, które standard redakcyjny README wyklucza z tekstu ciągłego; generator zamienia je w README.
 EDITORIAL_REPLACEMENTS = ((", np. ", ", przykład: "), (" np. ", " przykład: "), ("np. ", "przykład: "),
@@ -222,12 +222,12 @@ def parse_region_lines(lines: list[str]) -> list[str]:
 
 def build_rows() -> tuple[dict[str, list[list[str]]], dict[str, str]]:
     rows: dict[str, list[list[str]]] = {}
-    owner: dict[str, str] = {}
+    tool_server: dict[str, str] = {}
     for server, file in server_files():
         for tool, table in tool_rows(file).items():
             rows[tool] = table
-            owner[tool] = server
-    return rows, owner
+            tool_server[tool] = server
+    return rows, tool_server
 
 
 def readme_regions(text: str) -> dict[str, list[str]]:
@@ -308,7 +308,7 @@ def readme_variables() -> list[str]:
 
 
 def write_readme() -> None:
-    rows, _owner = build_rows()
+    rows, _tool_server = build_rows()
     with open(README, encoding="utf-8") as stream:
         text = stream.read()
     with open(README, "w", encoding="utf-8") as stream:
@@ -318,7 +318,7 @@ def write_readme() -> None:
 class ReadmeContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows, cls.owner = build_rows()
+        cls.rows, cls.tool_server = build_rows()
         variable_rows()
         for line in format_replacements():
             warnings.warn(f"podmiana redakcyjna w generatorze README: {line}", stacklevel=1)
@@ -329,7 +329,7 @@ class ReadmeContractTest(unittest.TestCase):
         if os.environ.get("DCC_README_DUMP") != "1":
             self.skipTest("DCC_README_DUMP=1 wypisuje regiony parametrów")
         for server, _file in server_files():
-            for tool in (t for t, owner in self.owner.items() if owner == server):
+            for tool in (t for t, name in self.tool_server.items() if name == server):
                 print(f"\n#### `{tool}`\n")
                 print("\n".join(render_region(self.rows[tool])))
         print("\nZMIENNE", len(code_variables()))

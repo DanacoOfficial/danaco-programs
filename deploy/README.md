@@ -19,7 +19,7 @@
 | **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` |
 | **Zasada nadrzędna** | przy rozbieżności rozstrzyga wynik polecenia `danaco-mcp-deploy --check` |
 | **Zapisał** | `Danaco Agent [danaco-agent-5-0] w Danaco Code CLI, 2026-11-03` |
-| **Autoryzował** | `Danaco Official, 2026-11-03` |
+| **Autoryzował** | `oczekuje na zatwierdzenie Danaco Official` |
 
 ## Spis treści
 
@@ -273,6 +273,6 @@ repozytorium git.
 *Koniec dokumentu. Wdrożenie serwerów MCP — kontrola rejestracji w profilach kont, 2026-11-03.*
 
 ---
-*Autoryzował: Danaco Official, 2026-11-03.*
+*Autoryzował: oczekuje na zatwierdzenie Danaco Official.*
 *© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
 *Warunki korzystania: `/danaco-nexus/danaco-services/LICENSE.md`. Kontakt: support@danaco-group.pl*
