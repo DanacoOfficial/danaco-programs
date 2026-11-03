@@ -799,13 +799,13 @@ class JobManager:
         while True:
             self.refresh(job)
             if pattern is not None or until in ("output", "any"):
-                begin, fresh = tuple(positions), ""
+                begin, chunks = tuple(positions), []
                 for index, path in enumerate(paths):
                     chunk, positions[index] = read_chunk(path, positions[index], READ_CAP, job.finished)
-                    fresh += chunk
-                if pattern is not None and pattern.search(clean_text(fresh, repeats=False)):
+                    chunks.append(clean_text(chunk, repeats=False))
+                if pattern is not None and any(pattern.search(line) for chunk in chunks for line in chunk.split("\n")):
                     return begin
-                if pattern is None and fresh.strip():
+                if pattern is None and any(chunk.strip() for chunk in chunks):
                     return offsets
             if job.finished:
                 return offsets

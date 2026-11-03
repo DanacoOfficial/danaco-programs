@@ -379,6 +379,8 @@ def job_data(mgr: shell_jobs.JobManager, job: shell_jobs.Job) -> dict:
             data["usage"] = job.usage
     if percent is not None:
         data["percent"] = percent
+    if job.runner_error:
+        data["runnerError"] = job.runner_error
     return {k: v for k, v in data.items() if v not in ("", None)}
 
 
@@ -438,7 +440,12 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
             raise core.ToolError("not_found", "Katalog roboczy zadania już nie istnieje.", "Uruchom polecenie od nowa: danaco_shell.")
         cwd = job.cwd
         mcp_guard.check_path("read", cwd, tool="danaco_shell_job")
-        stdin_file = job.stdin_path if job.stdin_path and os.path.isfile(job.stdin_path) else None
+        stdin_file = None
+        if job.stdin_path:
+            stdin_file = mcp_guard.check_path("read", job.stdin_path, tool="danaco_shell_job")
+            if not os.path.isfile(stdin_file):
+                raise core.ToolError("not_found", "Plik wejścia zadania już nie istnieje, więc rerun nie odtworzy wejścia.",
+                                     "Uruchom polecenie od nowa: danaco_shell z polem stdin.")
         try:
             fresh = mgr.start(job.command, cwd=cwd, env=child_environment(job.extra_env), timeout_s=job.timeout_s,
                               stdin_file=stdin_file, merge_stderr=job.merge_stderr, label=job.label, limits=job.limits,
@@ -599,7 +606,7 @@ SHELL_JOB_RESULT = {
     "stalled": {"type": "boolean"}, "percent": {"type": "number"}, "cwd": {"type": "string"}, "stdoutPath": {"type": "string"},
     "stderrPath": {"type": "string"}, "progressPath": {"type": "string"}, "durationMs": {"type": "integer"},
     "truncated": {"type": "boolean"}, "outputLines": {"type": "integer"}, "errorLines": {"type": "integer"},
-    "usage": {"type": "object"}, "jobs": {"type": "array", "items": {"type": "object"}}, "purged": {"type": "integer"}}
+    "runnerError": {"type": "string"}, "usage": {"type": "object"}, "jobs": {"type": "array", "items": {"type": "object"}}, "purged": {"type": "integer"}}
 
 TOOLS = {
     "danaco_shell": core.ToolSpec(

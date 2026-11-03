@@ -669,6 +669,32 @@ class BackgroundJobTests(ShellCase):
                 self.assertEqual(result["structuredContent"]["state"], "lost")
         self.assertFalse(self.job(action="list")["isError"])
 
+    def test_rerun_checks_the_stored_input_path(self):
+        job_id = self.background("cat", stdin="dane\n")
+        self.job(action="status", job_id=job_id, wait_s=10)
+        job_dir = self.root / "jobs" / "sess-shell" / job_id
+        meta = shell_jobs.read_json(str(job_dir / "meta.json"))
+        (job_dir / "stdin.txt").unlink()
+        missing = self.job(action="rerun", job_id=job_id)
+        self.assertTrue(missing["isError"])
+        self.assertRegex(self.text(missing), r"^ERR not_found: .*wejścia")
+        secret = self.root / "protected" / "key.txt"
+        secret.write_text("tajne")
+        shell_jobs.write_json(str(job_dir / "meta.json"), dict(meta, stdin_path=str(secret)))
+        denied = self.job(action="rerun", job_id=job_id)
+        self.assertRegex(self.text(denied), r"^ERR protected_path: ")
+        self.assertNotIn("tajne", json.dumps(denied))
+        self.assertEqual(self.text(self.job(action="list")).count("\n"), 0)  # żadne zadanie nie wystartowało po cichu
+
+    def test_runner_error_is_in_job_data_and_schema(self):
+        shell.manager().python = str(self.root / "no-python")
+        job_id = self.background("true")
+        result = self.job(action="status", job_id=job_id)
+        self.assertRegex(self.text(result), rf"^FAIL {job_id} 127 ")
+        self.assertIn("FileNotFoundError", result["structuredContent"]["runnerError"])
+        self.assertIn("runnerError", shell.TOOLS["danaco_shell_job"].output_schema()["properties"])
+        self.assertEqual(core.check_against_schema(result["structuredContent"], shell.TOOLS["danaco_shell_job"].output_schema()), [])
+
     def test_parallel_background_starts_respect_jobs_max(self):
         outcomes = []
 
