@@ -525,10 +525,27 @@ class ErrorTests(ServerCase):
         self.assertNotIn("Traceback", text)
 
     def test_all_codes_are_in_closed_list(self):
-        for code in ("not_found", "protected_path", "stale", "no_match", "ambiguous", "too_large", "binary", "timeout", "cursor_expired",
+        for code in ("permission", "exists", "loop", "network", "not_found", "protected_path", "stale", "no_match", "ambiguous", "too_large", "binary", "timeout", "cursor_expired",
                      "disabled", "invalid_argument", "limit", "ssrf_blocked"):
             self.assertIn(code, core.ERROR_CODES)
         self.assertEqual(core.ToolError("nieznany", "m").code, "internal")
+
+    def test_new_codes_are_kept_and_mapped_to_statuses(self):
+        for code, status in (("permission", "denied"), ("exists", "error"), ("loop", "error"), ("network", "error")):
+            with self.subTest(code=code):
+                result = self.run_code(code)
+                self.assertEqual(result["structuredContent"]["error"]["code"], code)
+                self.assertTrue(result["content"][0]["text"].startswith(f"ERR {code}: "))
+                self.assertEqual(result["structuredContent"]["activity"]["status"], status)
+        self.assertEqual(self.run_code("nieznany")["structuredContent"]["error"]["code"], "internal")
+
+    def run_code(self, code: str) -> dict:
+        spec = core.ToolSpec("danaco_read", lambda arg, ctx: (_ for _ in ()).throw(core.ToolError(code, "Błąd próbny.")), "Odczyt",
+                             "Czyta.\n\n# Instrukcje\n- Test.\n\nNIE należy.", {}, [], {"readOnlyHint": True})
+        server = core.Server("s", "1", lambda: {"danaco_read": spec}, "i", area="FILES", emit=self.out.append)
+        self.out.clear()
+        server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "danaco_read", "arguments": {}}}, sync=True)
+        return self.out[0]["result"]
 
     def test_error_lines_have_bounded_length(self):
         long_error = core.ToolError("limit", "x" * 900, "h" * 500)
