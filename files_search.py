@@ -17,6 +17,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import IO, Any, TypedDict, Unpack
 
 import files_ops
 import mcp_environment
@@ -76,43 +77,50 @@ def expand_braces(pattern: str) -> list[str]:
     return [pattern]
 
 
-def glob_to_regex(pattern: str) -> re.Pattern:
+def _bracket_to_regex(item: str, index: int) -> tuple[str, int]:
+    """Klasa znaków `[abc]` albo `[!abc]` od pozycji `index`: (fragment wyrażenia, następna pozycja)."""
+    end = item.find("]", index + 2)
+    if end < 0:
+        return re.escape(item[index]), index + 1
+    body = item[index + 1:end]
+    body = "^" + body[1:] if body.startswith("!") else body
+    return "[" + body.replace("\\", "\\\\") + "]", end + 1
+
+
+def _glob_alternative(item: str) -> str:
+    """Jedna alternatywa wzorca glob (po rozwinięciu `{a,b}`) jako fragment wyrażenia regularnego."""
+    out: list[str] = []
+    index = 0
+    while index < len(item):
+        char = item[index]
+        if item.startswith("**/", index):
+            out.append("(?:.*/)?")
+            index += 3
+        elif item.startswith("**", index):
+            out.append(".*")
+            index += 2
+        elif char == "*":
+            out.append("[^/]*")
+            index += 1
+        elif char == "?":
+            out.append("[^/]")
+            index += 1
+        elif char == "[":
+            fragment, index = _bracket_to_regex(item, index)
+            out.append(fragment)
+        else:
+            out.append(re.escape(char))
+            index += 1
+    return "".join(out)
+
+
+def glob_to_regex(pattern: str) -> re.Pattern[str]:
     """Wzorzec glob (`*`, `?`, `[ ]`, `**`, `{a,b}`) → wyrażenie dla ścieżki względnej z `/`."""
-    alternatives = []
-    for item in expand_braces(pattern.strip("/") if pattern.strip("/") else pattern):
-        out, index = [], 0
-        while index < len(item):
-            char = item[index]
-            if item.startswith("**/", index):
-                out.append("(?:.*/)?")
-                index += 3
-            elif item.startswith("**", index):
-                out.append(".*")
-                index += 2
-            elif char == "*":
-                out.append("[^/]*")
-                index += 1
-            elif char == "?":
-                out.append("[^/]")
-                index += 1
-            elif char == "[":
-                end = item.find("]", index + 2)
-                if end < 0:
-                    out.append(re.escape(char))
-                    index += 1
-                else:
-                    body = item[index + 1:end]
-                    body = "^" + body[1:] if body.startswith("!") else body
-                    out.append("[" + body.replace("\\", "\\\\") + "]")
-                    index = end + 1
-            else:
-                out.append(re.escape(char))
-                index += 1
-        alternatives.append("".join(out))
+    alternatives = [_glob_alternative(item) for item in expand_braces(pattern.strip("/") if pattern.strip("/") else pattern)]
     return re.compile("^(?:" + "|".join(alternatives) + ")$")
 
 
-def exclude_to_regex(pattern: str) -> re.Pattern:
+def exclude_to_regex(pattern: str) -> re.Pattern[str]:
     """Wykluczenie w stylu gitignore: bez `/` pasuje do dowolnego członu ścieżki, ze `/` — od korzenia; obejmuje podkatalogi."""
     body = glob_to_regex(pattern.rstrip("/")).pattern[4:-2]  # bez „^(?:” na początku i „)$” na końcu
     if "/" in pattern.strip("/"):
@@ -142,8 +150,8 @@ class GlobOptions:
     older_than: float | None = None
     include_hidden: bool = False
     respect_gitignore: bool = False
-    exclude: list = field(default_factory=list)
-    presets: list = field(default_factory=lambda: ["vcs"])
+    exclude: list[str] = field(default_factory=list)
+    presets: list[str] = field(default_factory=lambda: ["vcs"])
     min_size: int | None = None
     max_size: int | None = None
     name_regex: str = ""
@@ -153,14 +161,14 @@ class GlobOptions:
 
 @dataclass
 class GlobResult:
-    entries: list = field(default_factory=list)
+    entries: list[dict[str, Any]] = field(default_factory=list)
     hidden_by_policy: int = 0
     excluded_by_preset: int = 0
     scanned: int = 0
     timed_out: bool = False
 
 
-def _entry_record(path: str, kind: str) -> dict | None:
+def _entry_record(path: str, kind: str) -> dict[str, Any] | None:
     try:
         info = os.lstat(path)
     except OSError:
@@ -168,95 +176,116 @@ def _entry_record(path: str, kind: str) -> dict | None:
     return {"path": path, "type": kind, "size": info.st_size, "mtime": info.st_mtime, "mode": oct(stat_module.S_IMODE(info.st_mode))[2:]}
 
 
-def glob_search(options: GlobOptions, protected: Callable[[str], bool], file_list: list[str] | None = None) -> GlobResult:
-    """Wpisy pasujące do wzorca. `file_list` (np. z `rg --files`) zastępuje przechodzenie po drzewie (tryb respect_gitignore)."""
-    result = GlobResult()
-    pattern = options.pattern
-    regex = glob_to_regex(pattern)
-    name_filter = re.compile(options.name_regex) if options.name_regex else None
-    allow_hidden = options.include_hidden or any(seg.startswith(".") and seg not in (".", "..") for seg in pattern.split("/"))
-    blocked_names = {name for preset in options.presets for name in EXCLUDE_PRESETS.get(preset, ())}
-    excludes = [exclude_to_regex(item) for item in options.exclude]
-    deadline = time.monotonic() + options.time_budget_s
-    protected_cache: dict[str, bool] = {}
+class _GlobScan:
+    """Przebieg wyszukiwania glob: filtry wpisu (wzorzec, wykluczenia, nazwa, czas, rozmiar, polityka) i zbierany wynik."""
 
-    def is_protected(path: str) -> bool:
-        if path not in protected_cache:
-            protected_cache[path] = protected(path)
-        return protected_cache[path]
+    def __init__(self, options: GlobOptions, protected: Callable[[str], bool]) -> None:
+        self.options = options
+        self.protected = protected
+        self.result = GlobResult()
+        self.regex = glob_to_regex(options.pattern)
+        self.name_filter = re.compile(options.name_regex) if options.name_regex else None
+        self.allow_hidden = options.include_hidden or any(seg.startswith(".") and seg not in (".", "..")
+                                                          for seg in options.pattern.split("/"))
+        self.blocked_names = {name for preset in options.presets for name in EXCLUDE_PRESETS.get(preset, ())}
+        self.excludes = [exclude_to_regex(item) for item in options.exclude]
+        self.deadline = time.monotonic() + options.time_budget_s
+        self.protected_cache: dict[str, bool] = {}
 
-    def consider(path: str, relative: str, kind: str) -> None:
-        if options.types and kind not in options.types:
+    def is_protected(self, path: str) -> bool:
+        if path not in self.protected_cache:
+            self.protected_cache[path] = self.protected(path)
+        return self.protected_cache[path]
+
+    def excluded(self, relative: str) -> bool:
+        return bool(self.excludes) and any(item.match(relative) for item in self.excludes)
+
+    def _within_limits(self, record: dict[str, Any], kind: str) -> bool:
+        """Czas modyfikacji w granicach `newer_than` i `older_than` oraz rozmiar pliku w granicach `min_size` i `max_size`."""
+        options = self.options
+        if options.newer_than is not None and record["mtime"] <= options.newer_than:
+            return False
+        if options.older_than is not None and record["mtime"] >= options.older_than:
+            return False
+        too_small = options.min_size is not None and record["size"] < options.min_size
+        too_large = options.max_size is not None and record["size"] > options.max_size
+        return not (kind == "f" and (too_small or too_large))
+
+    def consider(self, path: str, relative: str, kind: str) -> None:
+        if self.options.types and kind not in self.options.types:
             return
-        if not regex.match(relative):
+        if not self.regex.match(relative) or self.excluded(relative):
             return
-        if excludes and any(item.match(relative) for item in excludes):
-            return
-        if name_filter and not name_filter.search(os.path.basename(path)):
+        if self.name_filter and not self.name_filter.search(os.path.basename(path)):
             return
         record = _entry_record(path, kind)
-        if record is None:
+        if record is None or not self._within_limits(record, kind):
             return
-        if options.newer_than is not None and record["mtime"] <= options.newer_than:
+        if self.is_protected(path):
+            self.result.hidden_by_policy += 1
             return
-        if options.older_than is not None and record["mtime"] >= options.older_than:
-            return
-        if kind == "f" and ((options.min_size is not None and record["size"] < options.min_size)
-                            or (options.max_size is not None and record["size"] > options.max_size)):
-            return
-        if is_protected(path):
-            result.hidden_by_policy += 1
-            return
-        result.entries.append(record)
+        self.result.entries.append(record)
 
+    def visit(self, entry: os.DirEntry[str], relative_dir: str, depth: int) -> tuple[str, str, int] | None:
+        """Jeden wpis katalogu; zwraca podkatalog do dalszego przeglądania (ścieżka, ścieżka względna, głębokość) albo None."""
+        self.result.scanned += 1
+        name = entry.name
+        relative = f"{relative_dir}/{name}" if relative_dir and relative_dir != "." else name
+        try:
+            is_link = entry.is_symlink()
+            is_dir = entry.is_dir(follow_symlinks=False)
+        except OSError:
+            return None
+        if name.startswith(".") and not self.allow_hidden:
+            return None
+        if name in self.blocked_names and is_dir:
+            self.result.excluded_by_preset += 1
+            return None
+        self.consider(entry.path, relative, "l" if is_link else "d" if is_dir else "f")
+        descend = is_dir and not is_link and (not self.options.max_depth or depth + 1 < self.options.max_depth)
+        if not descend or self.excluded(relative):
+            return None
+        if self.is_protected(entry.path):
+            self.result.hidden_by_policy += 1
+            return None
+        return entry.path, relative, depth + 1
+
+    def walk(self, start: str) -> None:
+        """Przeglądanie drzewa od `start` (stos, bez rekurencji) do wyczerpania albo przekroczenia czasu lub liczby wpisów."""
+        root = self.options.root
+        stack = [(start, os.path.relpath(start, root).replace(os.sep, "/") if start != root else "", 0)]
+        while stack:
+            directory, relative_dir, depth = stack.pop()
+            if time.monotonic() > self.deadline or self.result.scanned > self.options.scan_max:
+                self.result.timed_out = True
+                break
+            try:
+                entries = list(os.scandir(directory))
+            except OSError:
+                continue
+            for entry in entries:
+                child = self.visit(entry, relative_dir, depth)
+                if child is not None:
+                    stack.append(child)
+
+
+def glob_search(options: GlobOptions, protected: Callable[[str], bool], file_list: list[str] | None = None) -> GlobResult:
+    """Wpisy pasujące do wzorca. `file_list` (np. z `rg --files`) zastępuje przechodzenie po drzewie (tryb respect_gitignore)."""
+    scan = _GlobScan(options, protected)
     root = options.root
     if file_list is not None:
         for path in file_list:
-            result.scanned += 1
-            relative = os.path.relpath(path, root).replace(os.sep, "/")
-            consider(path, relative, "f")
-        return result
-
-    start = os.path.join(root, static_prefix(pattern)) if static_prefix(pattern) else root
-    if not os.path.isdir(start):
-        return result
-    stack = [(start, os.path.relpath(start, root).replace(os.sep, "/") if start != root else "", 0)]
-    while stack:
-        directory, relative_dir, depth = stack.pop()
-        if time.monotonic() > deadline or result.scanned > options.scan_max:
-            result.timed_out = True
-            break
-        try:
-            entries = list(os.scandir(directory))
-        except OSError:
-            continue
-        for entry in entries:
-            result.scanned += 1
-            name = entry.name
-            relative = f"{relative_dir}/{name}" if relative_dir and relative_dir != "." else name
-            try:
-                is_link = entry.is_symlink()
-                is_dir = entry.is_dir(follow_symlinks=False)
-            except OSError:
-                continue
-            if name.startswith(".") and not allow_hidden:
-                continue
-            if name in blocked_names and is_dir:
-                result.excluded_by_preset += 1
-                continue
-            kind = "l" if is_link else "d" if is_dir else "f"
-            consider(entry.path, relative, kind)
-            if is_dir and not is_link and (not options.max_depth or depth + 1 < options.max_depth):
-                if any(item.match(relative) for item in excludes):
-                    continue
-                if is_protected(entry.path):
-                    result.hidden_by_policy += 1
-                    continue
-                stack.append((entry.path, relative, depth + 1))
-    return result
+            scan.result.scanned += 1
+            scan.consider(path, os.path.relpath(path, root).replace(os.sep, "/"), "f")
+        return scan.result
+    prefix = static_prefix(options.pattern)
+    start = os.path.join(root, prefix) if prefix else root
+    if os.path.isdir(start):
+        scan.walk(start)
+    return scan.result
 
 
-def sort_entries(entries: list[dict], key: str, order: str) -> list[dict]:
+def sort_entries(entries: list[dict[str, Any]], key: str, order: str) -> list[dict[str, Any]]:
     """Sortowanie wpisów; domyślnie mtime malejąco (najnowsze pierwsze), nazwa i rozmiar: nazwa rosnąco, rozmiar malejąco."""
     order = order or ("asc" if key == "name" else "desc")
     reverse = order == "desc"
@@ -277,7 +306,7 @@ def factor_paths(paths: list[str]) -> tuple[str, list[str]]:
 def tree_lines(paths: list[str], root: str, with_counts: bool = True) -> list[str]:
     """Drzewo z wcięciami i licznikami plików w katalogach."""
     counts: dict[str, int] = {}
-    structure: dict = {}
+    structure: dict[str, Any] = {}
     for path in paths:
         relative = os.path.relpath(path, root)
         parts = relative.split(os.sep)
@@ -287,7 +316,7 @@ def tree_lines(paths: list[str], root: str, with_counts: bool = True) -> list[st
             counts["/".join(parts[:index + 1])] = counts.get("/".join(parts[:index + 1]), 0) + 1
     lines: list[str] = []
 
-    def walk(node: dict, prefix: str, depth: int) -> None:
+    def walk(node: dict[str, Any], prefix: str, depth: int) -> None:
         for name in sorted(node, key=lambda n: (not node[n], n)):
             key = f"{prefix}/{name}" if prefix else name
             is_dir = bool(node[name])
@@ -319,7 +348,7 @@ def group_counts(paths: list[str], root: str, mode: str, depth: int = 1) -> list
 @dataclass
 class GrepOptions:
     pattern: str
-    paths: list
+    paths: list[str]
     glob: str = ""
     type: str = ""
     ignore_case: bool = False
@@ -331,67 +360,132 @@ class GrepOptions:
     threads: int = 0
     max_filesize: str = ""
     files_without_match: bool = False
-    exclusion_globs: list = field(default_factory=list)
+    exclusion_globs: list[str] = field(default_factory=list)
     backend: str = "rg"
     timeout_s: float = 60.0
     store_max: int = 20000
     only_matching: bool = False
 
 
+GrepItem = tuple[str, int, str, int]
+
+
 @dataclass
 class GrepResult:
-    files: dict = field(default_factory=dict)   # ścieżka → {"count": n, "items": [(rodzaj, numer, tekst, offset)]}
-    order: list = field(default_factory=list)
+    files: dict[str, dict[str, Any]] = field(default_factory=dict)   # ścieżka → {"count": n, "items": [(rodzaj, numer, tekst, offset)]}
+    order: list[str] = field(default_factory=list)
     files_searched: int = 0
     matches_total: int = 0
     elapsed_ms: int = 0
     stored: int = 0
     timed_out: bool = False
-    without_match: list = field(default_factory=list)
+    without_match: list[str] = field(default_factory=list)
     hidden_by_policy: int = 0
     error: str = ""
 
 
 def build_rg_args(options: GrepOptions) -> list[str]:
     args = ["--no-messages", "--no-config", "--color", "never"]
-    if options.files_without_match:
-        args.append("--files-without-match")
-    else:
-        args.append("--json")
+    args.append("--files-without-match" if options.files_without_match else "--json")
     args += ["-F"] if options.fixed else []
     args += ["-i"] if options.ignore_case else []
     if options.multiline:
         args += ["-U", "--multiline-dotall"]
-    if options.before and not options.files_without_match:
-        args += ["-B", str(options.before)]
-    if options.after and not options.files_without_match:
-        args += ["-A", str(options.after)]
+    args += _context_args(options)
+    args += _limit_args(options)
+    args += _filter_args(options)
+    args += ["-e", options.pattern, "--", *options.paths]
+    return args
+
+
+def _context_args(options: GrepOptions) -> list[str]:
+    if options.files_without_match:
+        return []
+    return (["-B", str(options.before)] if options.before else []) + (["-A", str(options.after)] if options.after else [])
+
+
+def _limit_args(options: GrepOptions) -> list[str]:
+    args: list[str] = []
     if options.max_count:
         args += ["-m", str(options.max_count)]
     if options.threads:
         args += ["--threads", str(options.threads)]
     if options.max_filesize:
         args += ["--max-filesize", options.max_filesize]
-    if options.type:
-        args += ["-t", options.type]
-    if options.glob:
-        for item in re.split(r"\s+", options.glob.strip()):
-            if item:
-                args += ["--glob", item]
-    for item in options.exclusion_globs:
-        args += ["--glob", item]
-    args += ["-e", options.pattern, "--", *options.paths]
     return args
 
 
-def _text_of(node: dict | None) -> str:
+def _filter_args(options: GrepOptions) -> list[str]:
+    args = ["-t", options.type] if options.type else []
+    for item in re.split(r"\s+", options.glob.strip()) if options.glob else []:
+        if item:
+            args += ["--glob", item]
+    for item in options.exclusion_globs:
+        args += ["--glob", item]
+    return args
+
+
+def _text_of(node: dict[str, Any] | None) -> str:
     if not node:
         return ""
     if "text" in node:
-        return node["text"]
+        return str(node["text"])
     if "bytes" in node:
         return base64.b64decode(node["bytes"]).decode("utf-8", "replace")
     return ""
+
+
+def _store_event(result: GrepResult, options: GrepOptions, kind: str, data: dict[str, Any], path: str) -> None:
+    """Dopisuje dopasowanie albo kontekst z jednego zdarzenia JSON `rg` do wyniku (liczniki i przechowywane wiersze)."""
+    entry = result.files.get(path)
+    if entry is None:
+        entry = result.files[path] = {"count": 0, "items": []}
+        result.order.append(path)
+    number = data.get("line_number") or 0
+    text = _text_of(data.get("lines")).rstrip("\n")
+    submatches = data.get("submatches", [])
+    if kind == "match":
+        entry["count"] += max(len(submatches), 1)
+        result.matches_total += max(len(submatches), 1)
+    if result.stored >= options.store_max:
+        return
+    offset = data.get("absolute_offset", 0)
+    if kind == "match" and options.only_matching:
+        for sub in submatches:
+            entry["items"].append(("m", number, _text_of(sub.get("match")), offset + sub.get("start", 0)))
+            result.stored += 1
+        return
+    for index, line in enumerate(text.split("\n") if "\n" in text else [text]):
+        entry["items"].append(("m" if kind == "match" else "c", number + index, line, offset))
+        result.stored += 1
+
+
+def _read_json_stream(stream: IO[bytes], result: GrepResult, options: GrepOptions, blocked: Callable[[str], bool]) -> None:
+    """Zdarzenia JSON `rg` (match, context, summary) składane w wynik; ścieżki chronione są pomijane."""
+    for raw in stream:
+        try:
+            event = json.loads(raw)
+        except ValueError:
+            continue
+        kind, data = event.get("type"), event.get("data", {})
+        if kind in ("match", "context"):
+            path = _text_of(data.get("path"))
+            if not blocked(path):
+                _store_event(result, options, kind, data, path)
+        elif kind == "summary":
+            stats = data.get("stats", {})
+            result.files_searched = stats.get("searches", 0)
+            result.elapsed_ms = int(stats.get("elapsed", {}).get("nanos", 0) / 1e6 + stats.get("elapsed", {}).get("secs", 0) * 1000)
+
+
+def _pipes(process: subprocess.Popen[bytes]) -> tuple[IO[bytes], IO[bytes]]:
+    if process.stdout is None or process.stderr is None:
+        raise OSError("Podproces wyszukiwania nie ma otwartych potoków.")
+    return process.stdout, process.stderr
+
+
+def _grep_environment() -> dict[str, str]:
+    return {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C.UTF-8", "HOME": os.environ.get("HOME", mcp_environment.temp_dir())}
 
 
 def run_grep(options: GrepOptions, protected: Callable[[str], bool]) -> GrepResult:
@@ -400,11 +494,15 @@ def run_grep(options: GrepOptions, protected: Callable[[str], bool]) -> GrepResu
     program = files_ops.find_program(options.backend)
     if not program:
         raise FileNotFoundError(f"Program wyszukiwania {options.backend} jest niedostępny.")
-    environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C.UTF-8", "HOME": os.environ.get("HOME", mcp_environment.temp_dir())}
     started = time.monotonic()
-    process = subprocess.Popen([program, *build_rg_args(options)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment,
-                               stdin=subprocess.DEVNULL, text=False)
-    timer = threading.Timer(options.timeout_s, lambda: (setattr(result, "timed_out", True), process.kill()))
+    process = subprocess.Popen([program, *build_rg_args(options)], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               env=_grep_environment(), stdin=subprocess.DEVNULL, text=False)
+
+    def expire() -> None:
+        result.timed_out = True
+        process.kill()
+
+    timer = threading.Timer(options.timeout_s, expire)
     timer.daemon = True
     timer.start()
     protected_cache: dict[str, bool] = {}
@@ -418,47 +516,13 @@ def run_grep(options: GrepOptions, protected: Callable[[str], bool]) -> GrepResu
         return protected_cache[path]
 
     try:
+        out, err = _pipes(process)
         if options.files_without_match:
-            for raw in process.stdout:
-                path = raw.decode("utf-8", "replace").rstrip("\n")
-                if path and not blocked(path):
-                    result.without_match.append(path)
+            result.without_match = [path for path in (raw.decode("utf-8", "replace").rstrip("\n") for raw in out) if path and not blocked(path)]
         else:
-            for raw in process.stdout:
-                try:
-                    event = json.loads(raw)
-                except ValueError:
-                    continue
-                kind, data = event.get("type"), event.get("data", {})
-                if kind in ("match", "context"):
-                    path = _text_of(data.get("path"))
-                    if blocked(path):
-                        continue
-                    entry = result.files.get(path)
-                    if entry is None:
-                        entry = result.files[path] = {"count": 0, "items": []}
-                        result.order.append(path)
-                    number = data.get("line_number") or 0
-                    text = _text_of(data.get("lines")).rstrip("\n")
-                    if kind == "match":
-                        submatches = data.get("submatches", [])
-                        entry["count"] += max(len(submatches), 1)
-                        result.matches_total += max(len(submatches), 1)
-                    if result.stored < options.store_max:
-                        if kind == "match" and options.only_matching:
-                            for sub in data.get("submatches", []):
-                                entry["items"].append(("m", number, _text_of(sub.get("match")), data.get("absolute_offset", 0) + sub.get("start", 0)))
-                                result.stored += 1
-                        else:
-                            for index, line in enumerate(text.split("\n") if "\n" in text else [text]):
-                                entry["items"].append(("m" if kind == "match" else "c", number + index, line, data.get("absolute_offset", 0)))
-                                result.stored += 1
-                elif kind == "summary":
-                    stats = data.get("stats", {})
-                    result.files_searched = stats.get("searches", 0)
-                    result.elapsed_ms = int(stats.get("elapsed", {}).get("nanos", 0) / 1e6 + stats.get("elapsed", {}).get("secs", 0) * 1000)
-        process.stdout.close()
-        error_text = process.stderr.read().decode("utf-8", "replace").strip()
+            _read_json_stream(out, result, options, blocked)
+        out.close()
+        error_text = err.read().decode("utf-8", "replace").strip()
         code = process.wait()
     finally:
         timer.cancel()
@@ -472,11 +536,12 @@ def run_grep(options: GrepOptions, protected: Callable[[str], bool]) -> GrepResu
     return result
 
 
-def collapse_blocks(items: list[tuple], context: bool) -> list[tuple]:
+def collapse_blocks(items: list[GrepItem], context: bool) -> list[GrepItem]:
     """Elementy jednego pliku z separatorem `--` między nieciągłymi blokami kontekstu."""
     if not context:
         return items
-    result, previous = [], None
+    result: list[GrepItem] = []
+    previous = None
     for item in items:
         if previous is not None and item[1] > previous + 1:
             result.append(("s", 0, "--", 0))
@@ -485,39 +550,53 @@ def collapse_blocks(items: list[tuple], context: bool) -> list[tuple]:
     return result
 
 
-def grep_lines(result: GrepResult, mode: str, style: str, numbers: bool = True, max_columns: int = 0, context: bool = False,
-               dedupe: bool = False, count_by: str = "", enclosing: Callable[[str, int], str] | None = None,
-               sort: str = "") -> list[str]:
-    """Wiersze wyniku wg `output_mode` (content|files_with_matches|count) i stylu (`text`: plik:wiersz:tekst; `compact`: grupy)."""
+class GrepLineOptions(TypedDict, total=False):
+    """Opcje składania wierszy wyniku `grep_lines` (argumenty nazwane)."""
+
+    numbers: bool
+    max_columns: int
+    context: bool
+    dedupe: bool
+    count_by: str
+    enclosing: Callable[[str, int], str] | None
+    sort: str
+
+
+def _ordered_paths(result: GrepResult, sort: str) -> list[str]:
     order = list(result.order)
     if sort == "mtime":
         order.sort(key=lambda p: -(os.stat(p).st_mtime if os.path.exists(p) else 0))
     elif sort == "path":
         order.sort()
-    if count_by:
-        counter: dict[str, int] = {}
-        for path in order:
-            key = (os.path.splitext(path)[1].lower() or "(brak)") if count_by == "ext" else os.path.dirname(path) if count_by == "dir" else path
-            counter[key] = counter.get(key, 0) + result.files[path]["count"]
-        return [f"{key}\t{count}" if style == "compact" else f"{key}:{count}" for key, count in sorted(counter.items(), key=lambda i: (-i[1], i[0]))]
-    if mode == "files_with_matches":
-        return [path for path in order if result.files[path]["count"]]
-    if mode == "count":
-        return [f"{path}\t{result.files[path]['count']}" if style == "compact" else f"{path}:{result.files[path]['count']}"
-                for path in order if result.files[path]["count"]]
-    lines: list[str] = []
-    if dedupe:
-        groups: dict[str, list[str]] = {}
-        for path in order:
-            for kind, number, text, _ in result.files[path]["items"]:
-                if kind == "m":
-                    groups.setdefault(text.strip(), []).append(f"{path}:{number}")
-        for text, where in sorted(groups.items(), key=lambda i: (-len(i[1]), i[0])):
-            shown = ",".join(where[:5]) + (f",+{len(where) - 5}" if len(where) > 5 else "")
-            lines.append(f"{files_ops.truncate_line(text, max_columns)}\t×{len(where)}\t{shown}")
-        return lines
+    return order
+
+
+def _count_rows(result: GrepResult, order: list[str], count_by: str, style: str) -> list[str]:
+    counter: dict[str, int] = {}
     for path in order:
-        items = collapse_blocks(result.files[path]["items"], context)
+        key = (os.path.splitext(path)[1].lower() or "(brak)") if count_by == "ext" else os.path.dirname(path) if count_by == "dir" else path
+        counter[key] = counter.get(key, 0) + result.files[path]["count"]
+    return [f"{key}\t{count}" if style == "compact" else f"{key}:{count}" for key, count in sorted(counter.items(), key=lambda i: (-i[1], i[0]))]
+
+
+def _dedupe_rows(result: GrepResult, order: list[str], max_columns: int) -> list[str]:
+    groups: dict[str, list[str]] = {}
+    for path in order:
+        for kind, number, text, _ in result.files[path]["items"]:
+            if kind == "m":
+                groups.setdefault(text.strip(), []).append(f"{path}:{number}")
+    rows = []
+    for text, where in sorted(groups.items(), key=lambda i: (-len(i[1]), i[0])):
+        shown = ",".join(where[:5]) + (f",+{len(where) - 5}" if len(where) > 5 else "")
+        rows.append(f"{files_ops.truncate_line(text, max_columns)}\t×{len(where)}\t{shown}")
+    return rows
+
+
+def _content_rows(result: GrepResult, order: list[str], style: str, options: GrepLineOptions) -> list[str]:
+    numbers, max_columns, enclosing = options.get("numbers", True), options.get("max_columns", 0), options.get("enclosing")
+    lines: list[str] = []
+    for path in order:
+        items = collapse_blocks(result.files[path]["items"], options.get("context", False))
         if style == "compact":
             lines.append(path)
         for kind, number, text, _ in items:
@@ -525,10 +604,8 @@ def grep_lines(result: GrepResult, mode: str, style: str, numbers: bool = True, 
                 lines.append("--")
                 continue
             body = files_ops.truncate_line(text, max_columns)
-            if enclosing is not None and kind == "m":
-                symbol = enclosing(path, number)
-                if symbol:
-                    body = f"{body}\t@{symbol}"
+            symbol = enclosing(path, number) if enclosing is not None and kind == "m" else ""
+            body = f"{body}\t@{symbol}" if symbol else body
             sep = ":" if kind == "m" else "-"
             if style == "compact":
                 lines.append(f"  {number}{sep}{body}" if numbers else f"  {body}")
@@ -537,7 +614,22 @@ def grep_lines(result: GrepResult, mode: str, style: str, numbers: bool = True, 
     return lines
 
 
-def python_enclosing(cache: dict) -> Callable[[str, int], str]:
+def grep_lines(result: GrepResult, mode: str, style: str, **options: Unpack[GrepLineOptions]) -> list[str]:
+    """Wiersze wyniku wg `output_mode` (content|files_with_matches|count) i stylu (`text`: plik:wiersz:tekst; `compact`: grupy)."""
+    order = _ordered_paths(result, options.get("sort", ""))
+    if options.get("count_by"):
+        return _count_rows(result, order, options["count_by"], style)
+    if mode == "files_with_matches":
+        return [path for path in order if result.files[path]["count"]]
+    if mode == "count":
+        return [f"{path}\t{result.files[path]['count']}" if style == "compact" else f"{path}:{result.files[path]['count']}"
+                for path in order if result.files[path]["count"]]
+    if options.get("dedupe"):
+        return _dedupe_rows(result, order, options.get("max_columns", 0))
+    return _content_rows(result, order, style, options)
+
+
+def python_enclosing(cache: dict[str, Any]) -> Callable[[str, int], str]:
     """Funkcja (ścieżka, wiersz) → nazwa kwalifikowana najgłębszej klasy/funkcji Pythona obejmującej wiersz."""
     import ast
 
@@ -562,26 +654,38 @@ def python_enclosing(cache: dict) -> Callable[[str, int], str]:
 STAT_COLUMNS = ("exists", "type", "size", "mtime", "mode", "account", "symlink", "sha256", "lines", "encoding", "eol", "protected")
 
 
-def stat_entry(path: str, columns: list[str], want_hash: bool = False) -> dict:
+def _file_kind(mode: int) -> str:
+    if stat_module.S_ISLNK(mode):
+        return "l"
+    if stat_module.S_ISDIR(mode):
+        return "d"
+    return "f" if stat_module.S_ISREG(mode) else "o"
+
+
+def _account_name(uid: int) -> str:
+    try:
+        import pwd
+        return pwd.getpwuid(uid).pw_name
+    except (ImportError, KeyError):
+        return str(uid)
+
+
+def stat_entry(path: str, columns: list[str], want_hash: bool = False) -> dict[str, Any]:
     """Metadane jednej ścieżki (bez treści). Pola nieistniejącej ścieżki: tylko `exists: false`."""
-    entry: dict = {"path": path}
+    entry: dict[str, Any] = {"path": path}
     try:
         info = os.lstat(path)
     except OSError:
         entry["exists"] = False
         return entry
     entry["exists"] = True
-    kind = "l" if stat_module.S_ISLNK(info.st_mode) else "d" if stat_module.S_ISDIR(info.st_mode) else "f" if stat_module.S_ISREG(info.st_mode) else "o"
+    kind = _file_kind(info.st_mode)
     entry["type"] = kind
     entry["size"] = info.st_size
     entry["mtime"] = files_ops.iso_utc(info.st_mtime)
     entry["mode"] = oct(stat_module.S_IMODE(info.st_mode))[2:]
     if "account" in columns:
-        try:
-            import pwd
-            entry["account"] = pwd.getpwuid(info.st_uid).pw_name
-        except (ImportError, KeyError):
-            entry["account"] = str(info.st_uid)
+        entry["account"] = _account_name(info.st_uid)
     if "symlink" in columns and kind == "l":
         entry["symlink"] = os.readlink(path)
     if kind == "f" and ({"sha256", "lines", "encoding", "eol"} & set(columns) or want_hash):

@@ -30,7 +30,7 @@ import threading
 import time
 import unicodedata
 from collections.abc import Callable, Collection, Iterable
-from typing import Any, TypedDict, Unpack
+from typing import Any, Literal, TypedDict, Unpack, overload
 
 import activity
 import cache
@@ -217,7 +217,16 @@ def integer_argument(arg: dict[str, Any], name: str, default: int, low: int, hig
     return value
 
 
+@overload
+def boolean_argument(arg: dict[str, Any], name: str, default: bool | None, allow_none: Literal[True]) -> bool | None: ...
+
+
+@overload
+def boolean_argument(arg: dict[str, Any], name: str, default: bool, allow_none: Literal[False] = False) -> bool: ...
+
+
 def boolean_argument(arg: dict[str, Any], name: str, default: bool | None, allow_none: bool = False) -> bool | None:
+    """Wartość logiczna z pola (także napisy true i false); `allow_none` dopuszcza brak wartości."""
     value = arg.get(name, default)
     if isinstance(value, str) and value.strip().lower() in ("true", "false"):
         return value.strip().lower() == "true"

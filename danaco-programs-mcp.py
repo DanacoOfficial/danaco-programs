@@ -139,7 +139,7 @@ def sync_catalog(force: bool = False) -> str:
                 f"--include=/{SKILLS_DIR}/*/SKILL.md", f"--include=/{SKILLS_DIR}/*/references/***"]
     result = subprocess.run(
         ["rsync", "-a", "--delete", "-e", " ".join(SSH), *includes, "--exclude=*", f"{NEXUS}:{NEXUS_CATALOG}/", f"{CATALOG}/"],
-        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300, env=command_env())
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300, env=command_env(), check=False)
     if result.returncode != 0:
         return f"(uwaga: nie udało się odświeżyć katalogu z {NEXUS}: {result.stderr.strip()[-300:]})"
     stamp.touch()
@@ -568,8 +568,8 @@ def run_report(job: RunJob, code: int, stdout: str, stderr: str, fetch_error: st
     stderr_path = save_output(job.results_dir, "output-stderr.txt", stderr)
     fetched_files = sorted(p for p in pathlib.Path(job.results_dir).rglob("*") if p.is_file())
     size = sum(p.stat().st_size for p in fetched_files)
-    parts = [f"Zadanie {job.job} na {NEXUS} ({'lokalnie' if not job.remote else 'zdalnie'}): kod wyjścia {code}, "
-             f"czas {time.time() - job.start:.1f} s."]
+    where = "zdalnie" if job.remote else "lokalnie"
+    parts = [f"Zadanie {job.job} na {NEXUS} ({where}): kod wyjścia {code}, czas {time.time() - job.start:.1f} s."]
     if stdout.strip():
         parts.append("--- stdout ---\n" + truncate(stdout, stdout_path))
     if stderr.strip():
@@ -713,17 +713,18 @@ def vm_details(data: dict, pool: str) -> str:
     command = data.get("command", "danaco-vm")
     limits = m.get("limits") or {}
     resources = m.get("resources") or {}
+    slot_kind = ("każde to jeden sandbox jednego projektu" if m.get("profiles")
+                 else "każde to osobna maszyna na warstwie nad wspólnym wzorcem")
     lines = [f"Maszyna {pool} — {m.get('system', '')}", m.get("description", ""), "",
-             f"Dostęp (konta serwera): `{command} {pool} <operacja>`"
-             + (f" albo wrapper `{m['wrapper']} <operacja>`" if m.get("wrapper") else "")
-             + f". Operacje i przebieg: skill `{m.get('skill')}`.",
-             f"Gniazda: {m.get('slots')} ({'każde to jeden sandbox jednego projektu' if m.get('profiles') else 'każde to osobna maszyna na warstwie nad wspólnym wzorcem'}; "
-             f"rezerwa: {limits.get('reserve', 0)}).",
+             (f"Dostęp (konta serwera): `{command} {pool} <operacja>`"
+              + (f" albo wrapper `{m['wrapper']} <operacja>`" if m.get("wrapper") else "")
+              + f". Operacje i przebieg: skill `{m.get('skill')}`."),
+             f"Gniazda: {m.get('slots')} ({slot_kind}; rezerwa: {limits.get('reserve', 0)}).",
              f"Zasoby maszyny: CPU {resources.get('cpu')}" + (f", RAM do {resources['ram']}" if resources.get("ram") else "") + ".",
              f"Uprawnienia w maszynie (administrator, kończą się na granicy maszyny): {m.get('permissions') or '?'}.",
-             f"Limity: polecenie do {seconds_text(limits.get('command_max_s'))}, przesłanie do "
-             f"{limits.get('upload_max_mb', '?')} MB, wyniki do {limits.get('results_max_mb', '?')} MB"
-             + (f", program (przeslij-program) do {limits['program_max_mb']} MB." if limits.get("program_max_mb") else "."),
+             (f"Limity: polecenie do {seconds_text(limits.get('command_max_s'))}, przesłanie do "
+              f"{limits.get('upload_max_mb', '?')} MB, wyniki do {limits.get('results_max_mb', '?')} MB"
+              + (f", program (przeslij-program) do {limits['program_max_mb']} MB." if limits.get("program_max_mb") else ".")),
              "Role (kolejność w kolejce; gniazd naraz, sesja / bezczynność):"]
     for role, r in (m.get("role_limits") or {}).items():
         lines.append(f"- {role}: {r.get('slots_max')} gn., {seconds_text(r.get('session_max_s'))} / {seconds_text(r.get('idle_s'))}")
@@ -955,8 +956,8 @@ def instructions() -> str:
     if ASSIGNMENT.error:
         lines += ["", f"UWAGA: przydział programów tego profilu jest nieczytelny ({ASSIGNMENT.error}), więc katalog jest pusty."]
     elif ASSIGNMENT.restricts:
-        lines += ["", "Katalog jest ograniczony przydziałem programów tego profilu: poniższy wykaz zawiera tylko programy "
-                  f"z przydziału, a {tool_ref('run')} nie wykona innych."]
+        lines += ["", ("Katalog jest ograniczony przydziałem programów tego profilu: poniższy wykaz zawiera tylko programy "
+                       f"z przydziału, a {tool_ref('run')} nie wykona innych.")]
     lines += ["", f"Kategorie ({len(INDEX.categories)}, razem {len(INDEX.entries)} programów):"]
     lines += [category_line(n, c) for n, c in sorted(INDEX.categories.items())]
     vms = vms_listing(load_vms())

@@ -208,7 +208,7 @@ class SnapshotStore:
         return f"{snapshot}.0"
 
     @staticmethod
-    def _split(cursor: Any) -> tuple[str, int]:
+    def split_cursor(cursor: Any) -> tuple[str, int]:
         match = re.fullmatch(r"([A-Za-z0-9_-]{4,32})\.(\d{1,9})", cursor) if isinstance(cursor, str) else None
         if not match:
             raise CursorExpired("Kursor ma niepoprawną postać; zapytanie należy powtórzyć bez pola cursor.")
@@ -216,7 +216,7 @@ class SnapshotStore:
 
     def get(self, cursor: str, session: str = "") -> dict[str, Any]:
         """Migawka kursora albo CursorExpired (brak, wygasła, inna sesja, zła postać)."""
-        snapshot, _ = self._split(cursor)
+        snapshot, _ = self.split_cursor(cursor)
         with self._lock:
             self._expire()
             record: dict[str, Any] | None = self._items.get(snapshot)
@@ -238,7 +238,7 @@ class SnapshotStore:
     def page(self, cursor: str, size: int, session: str = "") -> tuple[list[Any], str | None, int]:
         """Strona migawki od pozycji zakodowanej w kursorze: (pozycje, kursor następnej strony albo None, liczba pozycji)."""
         record = self.get(cursor, session)
-        snapshot, start = self._split(cursor)
+        snapshot, start = self.split_cursor(cursor)
         end = start + max(1, size)
         items = record["items"]
         return items[start:end], (f"{snapshot}.{end}" if end < len(items) else None), len(items)

@@ -57,7 +57,7 @@ def list_tools(path: Path, structured: bool = False) -> list[dict]:
     return next(json.loads(line) for line in out.splitlines() if json.loads(line)["id"] == 2)["result"]["tools"]
 
 
-class ContractMixin:
+class ContractMixin(unittest.TestCase):
     """Reguły kontraktu jednego narzędzia; `legacy` zwalnia z reguł nowszych."""
 
     def check_tool(self, server: str, tool: dict, legacy: bool) -> None:
