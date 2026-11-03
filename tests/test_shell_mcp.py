@@ -1,0 +1,836 @@
+"""Testy serwera `danaco-shell-mcp` (narzędzia `danaco_shell` i `danaco_shell_job`) na prawdziwym rdzeniu `mcp_core`.
+
+Serwer jest ładowany z pliku, a wywołania idą przez `Server.handle` (jak z `tools/call`); zadania uruchamiają prawdziwe procesy
+bash w katalogu tymczasowym. Część testów uruchamia też serwer jako proces stdio.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+MCP = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MCP))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import activity  # noqa: E402
+import mcp_core as core  # noqa: E402
+import shell_jobs  # noqa: E402
+import test_tool_contract as contract  # noqa: E402
+
+SPEC = importlib.util.spec_from_file_location("danaco_shell_mcp", MCP / "danaco-shell-mcp.py")
+shell = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = shell
+SPEC.loader.exec_module(shell)
+
+DURATION = r"(<0\.1|\d+\.\d)s"
+OWN_VARIABLES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
+KEEP_VARIABLES = ("DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")
+
+
+class ShellCase(unittest.TestCase):
+    """Serwer próbny z emiterem do listy, osobny katalog zadań, wyniki i dziennik w katalogu tymczasowym."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(os.path.realpath(self.tmp.name))
+        (self.root / "protected").mkdir()
+        self.previous_cwd = os.getcwd()
+        os.chdir(self.root)
+        self.env = mock.patch.dict(os.environ, {
+            "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": "sess-shell", "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"),
+            "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"),
+            "DCC_TOOLS_SHELL_JOBS_DIR": str(self.root / "jobs"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full",
+            "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1",
+            "DCC_TOOLS_FILES_PATHS_PROTECTED": str(self.root / "protected"), "DANACO_SESSION": str(self.root / "session-dir")})
+        self.env.start()
+        for name in [n for n in os.environ if n.startswith(OWN_VARIABLES) and n not in KEEP_VARIABLES
+                     and n not in ("DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_SHELL_JOBS_DIR", "DCC_TOOLS_FILES_PATHS_PROTECTED",
+                                   "DCC_TOOLS_CORE_STRUCTURED_OUTPUT")]:
+            os.environ.pop(name)
+        shell._MANAGERS.clear()
+        self.out: list = []
+        self.server = core.Server("danaco-shell-mcp", shell.VERSION, lambda: shell.TOOLS, shell.INSTRUCTIONS, names=list(shell.TOOLS),
+                                  area="SHELL", emit=self.out.append)
+
+    def tearDown(self) -> None:
+        for mgr in list(shell._MANAGERS.values()):
+            for job in mgr.list_jobs():
+                if not job.finished:
+                    mgr.stop(job, "KILL", 0.2)
+        shell._MANAGERS.clear()
+        os.chdir(self.previous_cwd)
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def call(self, name: str, arguments=None) -> dict:
+        outputs = []
+        server = core.Server("danaco-shell-mcp", shell.VERSION, lambda: shell.TOOLS, shell.INSTRUCTIONS, names=list(shell.TOOLS),
+                             area="SHELL", emit=outputs.append)
+        server.handle({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": name, "arguments": arguments or {}}},
+                      sync=True)
+        self.assertEqual(len(outputs), 1)
+        return outputs[0]["result"]
+
+    def run_shell(self, command: str, **arguments) -> dict:
+        return self.call("danaco_shell", dict(arguments, command=command))
+
+    def job(self, **arguments) -> dict:
+        return self.call("danaco_shell_job", arguments)
+
+    def text(self, result: dict) -> str:
+        return result["content"][0]["text"]
+
+    def background(self, command: str, **arguments) -> str:
+        result = self.run_shell(command, background=True, **arguments)
+        self.assertRegex(self.text(result), r"^JOB job-\d+$")
+        return result["structuredContent"]["jobId"]
+
+    def read_pid(self, name: str = "child.pid", seconds: float = 5) -> int:
+        path = self.root / name
+        end = time.time() + seconds
+        while time.time() < end:
+            if path.exists() and path.read_text().strip():
+                return int(path.read_text().strip())
+            time.sleep(0.05)
+        raise AssertionError(f"brak pliku {name}")
+
+    def wait_dead(self, pid: int, seconds: float = 5) -> bool:
+        end = time.time() + seconds
+        while time.time() < end:
+            if not shell_jobs.process_alive(pid):
+                return True
+            time.sleep(0.05)
+        return False
+
+
+class DefinitionTests(contract.ContractMixin, ShellCase):
+    def test_tools_follow_contract_on_every_schema_level(self):
+        for level in ("basic", "standard", "full"):
+            with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": level}):
+                tools = self.server.tools_list()
+                self.assertEqual([t["name"] for t in tools], ["danaco_shell", "danaco_shell_job"])
+                for tool in tools:
+                    with self.subTest(level=level, tool=tool["name"]):
+                        self.check_tool("danaco-shell-mcp", tool, False)
+
+    def test_fields_read_by_hooks_and_guards_keep_their_names_and_types(self):
+        schema = {t["name"]: t["inputSchema"] for t in self.server.tools_list()}["danaco_shell"]
+        self.assertEqual(schema["required"], ["command"])
+        for name, kind in (("command", "string"), ("background", "boolean"), ("timeout_s", "integer"), ("cwd", "string"),
+                           ("stdin", "string"), ("description", "string")):
+            self.assertEqual(schema["properties"][name]["type"], kind, name)
+        self.assertNotIn("commands", schema["properties"])  # tablica poleceń byłaby poza zasięgiem guardów (pole command)
+        self.assertIs(schema["additionalProperties"], False)
+
+    def test_schema_levels_hide_optional_features(self):
+        def names(level, tool="danaco_shell"):
+            with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": level}):
+                return set({t["name"]: t["inputSchema"] for t in self.server.tools_list()}[tool]["properties"])
+        basic, standard, full = names("basic"), names("standard"), names("full")
+        self.assertTrue({"command", "cwd", "timeout_s", "background", "stdin", "env", "max_output_chars", "tail", "merge_stderr",
+                         "description", "verbosity"} <= basic)
+        self.assertFalse({"output", "label", "max_mem_mb", "save_to"} & basic)
+        self.assertTrue({"output", "output_filter", "filter_context", "dedupe_lines", "quiet_on_success", "label", "save_to"} <= standard)
+        self.assertFalse({"max_mem_mb", "max_cpu_s", "nice", "stdin_file"} & standard)
+        self.assertTrue({"max_mem_mb", "max_cpu_s", "nice", "stdin_file", "note", "budget_tokens"} <= full)
+        self.assertTrue({"wait_for", "until", "signal"} <= names("standard", "danaco_shell_job"))
+        self.assertNotIn("older_than_s", names("standard", "danaco_shell_job"))
+
+    def test_real_process_lists_both_tools(self):
+        tools = contract.list_tools(MCP / "danaco-shell-mcp.py")
+        self.assertEqual([t["name"] for t in tools], ["danaco_shell", "danaco_shell_job"])
+        for tool in tools:
+            self.check_tool("danaco-shell-mcp", tool, False)
+
+    def test_descriptions_stay_within_limits_and_name_the_companion_tools(self):
+        by_name = {t["name"]: t for t in self.server.tools_list()}
+        self.assertIn("danaco_shell_job", by_name["danaco_shell"]["description"])
+        self.assertIn("danaco_shell", by_name["danaco_shell_job"]["description"])
+        for tool in by_name.values():
+            self.assertLessEqual(len(tool["description"]), 2000)
+
+    def test_server_is_registered_in_servers_tsv(self):
+        rows = [line.split("\t") for line in (MCP / "servers.tsv").read_text().splitlines() if line and not line.startswith("#")]
+        self.assertIn(["danaco-shell-mcp", "danaco-shell-mcp.py"], rows)
+
+
+class ForegroundTests(ShellCase):
+    def test_success_returns_clean_output_and_structured_content(self):
+        result = self.run_shell("printf 'a\\nb\\n'")
+        self.assertEqual(self.text(result), "a\nb")
+        self.assertFalse(result["isError"])
+        data = result["structuredContent"]
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["exitCode"], 0)
+        self.assertIs(data["timedOut"], False)
+        self.assertIs(data["truncated"], False)
+        self.assertEqual(data["jobId"], "job-1")
+        self.assertEqual(data["cwd"], str(self.root))
+        self.assertEqual(Path(data["stdoutPath"]).read_text(), "a\nb\n")
+        self.assertTrue(Path(data["stderrPath"]).exists())
+        self.assertNotIn("signal", data)
+        self.assertIsInstance(data["durationMs"], int)
+        self.assertEqual(data["outputLines"], 2)
+        self.assertEqual(core.check_against_schema(data, shell.TOOLS["danaco_shell"].output_schema()), [])
+
+    def test_default_response_carries_text_only(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
+            result = self.run_shell("printf 'a\\nb\\n'")
+            failed = self.run_shell("exit 3")
+        self.assertNotIn("structuredContent", result)
+        self.assertEqual(self.text(result), "a\nb")
+        self.assertNotIn("structuredContent", failed)
+        self.assertTrue(failed["isError"])
+        self.assertRegex(self.text(failed), rf"^EXIT 3 {DURATION}$")
+
+    def test_output_files_are_private(self):
+        data = self.run_shell("echo x")["structuredContent"]
+        for key in ("stdoutPath", "stderrPath"):
+            self.assertEqual(os.stat(data[key]).st_mode & 0o777, 0o600)
+        self.assertEqual(os.stat(os.path.dirname(data["stdoutPath"])).st_mode & 0o777, 0o700)
+
+    def test_nonzero_exit_signal_and_timeout_status_lines(self):
+        failed = self.run_shell("echo przed; exit 3")
+        self.assertRegex(self.text(failed), rf"^EXIT 3 {DURATION}\nprzed$")
+        self.assertEqual(failed["structuredContent"]["exitCode"], 3)
+        self.assertEqual(failed["structuredContent"]["activity"]["status"], "error")
+        self.assertTrue(failed["isError"])
+        self.assertIs(failed["structuredContent"]["ok"], False)
+        self.assertEqual(failed["structuredContent"]["jobId"], "job-1")  # dane zostają mimo isError
+        self.assertFalse(self.run_shell("true")["isError"])
+        killed = self.run_shell("kill -9 $$")
+        self.assertTrue(killed["isError"])
+        self.assertRegex(self.text(killed), rf"^SIG KILL {DURATION}$")
+        self.assertEqual(killed["structuredContent"]["signal"], "KILL")
+        self.assertEqual(killed["structuredContent"]["exitCode"], 137)
+        started = time.time()
+        timeout = self.run_shell("sleep 30", timeout_s=1)
+        self.assertEqual(self.text(timeout), "TIMEOUT 1s")
+        self.assertEqual(timeout["structuredContent"]["exitCode"], 124)
+        self.assertIs(timeout["structuredContent"]["timedOut"], True)
+        self.assertTrue(timeout["isError"])
+        self.assertIn(timeout["structuredContent"]["activity"]["status"], ("limit", "error"))
+        self.assertLess(time.time() - started, 15)
+
+    def test_timeout_default_and_maximum_come_from_variables(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_TIMEOUT_DEFAULT_S": "1"}):
+            self.assertEqual(self.text(self.run_shell("sleep 30")), "TIMEOUT 1s")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_TIMEOUT_MAX_S": "5"}):
+            refused = self.run_shell("true", timeout_s=10)
+            self.assertTrue(refused["isError"])
+            self.assertRegex(self.text(refused), r"^ERR invalid_argument: ")
+        self.assertEqual(self.text(self.run_shell("echo ok", timeout_s=86400)), "ok")
+        self.assertIn("86400", json.dumps(shell.TOOLS["danaco_shell"].definition()))
+
+    def test_timeout_kills_the_whole_process_group(self):
+        self.run_shell("sleep 300 & echo $! > child.pid; wait", timeout_s=1)
+        self.assertTrue(self.wait_dead(self.read_pid()), "proces potomny przeżył limit czasu")
+
+    def test_ansi_carriage_returns_and_repeats_are_cleaned_in_text_but_not_in_files(self):
+        command = "printf '\\033[31mczerwony\\033[0m\\nx\\nx\\nx\\npasek 10%%\\rpasek 100%%\\n'"
+        result = self.run_shell(command)
+        self.assertEqual(self.text(result), "czerwony\nx (×3)\npasek 100%")
+        raw = Path(result["structuredContent"]["stdoutPath"]).read_bytes()
+        self.assertIn(b"\x1b[31m", raw)
+        self.assertIn(b"\r", raw)
+        self.assertEqual(self.text(self.run_shell("printf 'x\\nx\\n'", dedupe_lines=False)), "x\nx")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_COLLAPSE_REPEATS": "0"}):
+            self.assertEqual(self.text(self.run_shell("printf 'x\\nx\\n'")), "x\nx")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_COLLAPSE_CR": "0"}):
+            self.assertIn("\r", self.text(self.run_shell("printf 'pasek 10%%\\rpasek 100%%\\n'")))
+
+    def test_truncation_keeps_head_and_tail_with_one_marker_and_full_output_in_files(self):
+        result = self.run_shell("seq 1 5000", max_output_chars=600)
+        lines = self.text(result).split("\n")
+        markers = [x for x in lines if x.startswith("…[+")]
+        self.assertEqual(len(markers), 1)
+        self.assertEqual(lines[0], "1")
+        self.assertEqual(lines[-1], "5000")
+        self.assertLess(lines.index(markers[0]), len(lines) - 1)
+        self.assertIn(result["structuredContent"]["stdoutPath"], markers[0])
+        self.assertIs(result["structuredContent"]["truncated"], True)
+        self.assertEqual(len(Path(result["structuredContent"]["stdoutPath"]).read_text().splitlines()), 5000)
+        head, tail = lines[: lines.index(markers[0])], lines[lines.index(markers[0]) + 1:]
+        self.assertLessEqual(len("\n".join(head + tail)), 600)
+        self.assertLess(len("\n".join(head)), len("\n".join(tail)))  # głowa 3/8 limitu, ogon 5/8
+
+    def test_default_output_limit_comes_from_variable(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_OUTPUT_MAX_CHARS": "300"}):
+            lines = self.text(self.run_shell("seq 1 5000")).split("\n")
+        self.assertLessEqual(len("\n".join(x for x in lines if not x.startswith("…[+"))), 300)
+        self.assertEqual(len([x for x in lines if x.startswith("…[+")]), 1)
+
+    def test_output_modes(self):
+        command = "echo koniec-pierwszy; echo 'Error: zepsute' >&2; echo drugi"
+        self.assertEqual(self.text(self.run_shell(command, output="stderr")), "Error: zepsute")
+        self.assertEqual(self.text(self.run_shell(command, output="errors")), "Error: zepsute")
+        self.assertRegex(self.text(self.run_shell(command, output="none")), rf"^OK {DURATION} 3L$")
+        self.assertEqual(self.text(self.run_shell(command)), "koniec-pierwszy\ndrugi\nError: zepsute")
+        tail = self.text(self.run_shell("seq 1 3000", tail=True, max_output_chars=200))
+        self.assertTrue(tail.startswith("…[+"))
+        self.assertEqual(tail.split("\n")[-1], "3000")
+        summary = self.text(self.run_shell("seq 1 50; echo Error: x", output="summary"))
+        self.assertEqual(summary.split("\n")[-1], "Error: x")
+        self.assertEqual(len(summary.split("\n")), 8)
+
+    def test_summary_failure_reports_error_line_count(self):
+        result = self.run_shell("echo Error: a; echo fatal: b; exit 2", output="summary")
+        self.assertRegex(self.text(result).split("\n")[0], rf"^EXIT 2 {DURATION} errors=2$")
+        self.assertEqual(result["structuredContent"]["errorLines"], 2)
+
+    def test_filter_returns_matching_lines_only(self):
+        result = self.run_shell("printf 'a\\nWAZNE 1\\nb\\nc\\nWAZNE 2\\n'", output_filter="WAZNE")
+        self.assertEqual(self.text(result), "WAZNE 1\nWAZNE 2")
+        self.assertEqual(self.text(self.run_shell("printf 'a\\nWAZNE\\nb\\n'", output_filter="WAZNE", filter_context=1)), "a\nWAZNE\nb")
+        bad = self.run_shell("true", output_filter="(")
+        self.assertRegex(self.text(bad), r"^ERR invalid_argument: ")
+
+    def test_quiet_success_and_quiet_verbosity_confirmations(self):
+        self.assertRegex(self.text(self.run_shell("echo a; echo b", quiet_on_success=True)), rf"^OK {DURATION} 2L$")
+        self.assertRegex(self.text(self.run_shell("echo a; echo b", verbosity="quiet")), rf"^OK {DURATION} 2L$")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_QUIET_ON_SUCCESS": "1"}):
+            self.assertRegex(self.text(self.run_shell("echo a")), rf"^OK {DURATION} 1L$")
+        self.assertRegex(self.text(self.run_shell("true")), rf"^OK {DURATION} 0L$")  # sukces bez wyjścia
+        failed = self.text(self.run_shell("echo wyjście; exit 4", verbosity="quiet"))
+        self.assertRegex(failed, rf"^EXIT 4 {DURATION}\nwyjście$")
+        self.assertRegex(self.text(self.run_shell("echo wyjście; exit 4", quiet_on_success=True)), r"^EXIT 4 ")
+
+    def test_merge_stderr_keeps_event_order(self):
+        command = "echo a; echo b >&2; echo c"
+        self.assertEqual(self.text(self.run_shell(command)), "a\nc\nb")
+        merged = self.run_shell(command, merge_stderr=True)
+        self.assertEqual(self.text(merged), "a\nb\nc")
+        self.assertEqual(merged["structuredContent"]["stdoutPath"], merged["structuredContent"]["stderrPath"])
+
+    def test_stdin_text_and_stdin_file(self):
+        self.assertEqual(self.text(self.run_shell("cat", stdin="z pola stdin\n")), "z pola stdin")
+        (self.root / "input.txt").write_text("z pliku\n")
+        self.assertEqual(self.text(self.run_shell("cat", stdin_file=str(self.root / "input.txt"))), "z pliku")
+        (self.root / "protected" / "key.txt").write_text("tajne")
+        refused = self.run_shell("cat", stdin_file=str(self.root / "protected" / "key.txt"))
+        self.assertTrue(refused["isError"])
+        self.assertRegex(self.text(refused), r"^ERR protected_path: ")
+        self.assertNotIn("tajne", json.dumps(refused))
+        self.assertRegex(self.text(self.run_shell("cat", stdin_file=str(self.root / "missing.txt"))), r"^ERR not_found: ")
+
+    def test_limits_are_applied_through_resource_limits(self):
+        self.assertEqual(self.text(self.run_shell("ulimit -t", max_cpu_s=9)), "9")
+        self.assertEqual(self.text(self.run_shell("ulimit -v", max_mem_mb=2048)), str(2048 * 1024))
+        self.assertEqual(self.text(self.run_shell("nice", nice=6)), "6")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_LIMIT_CPU_S": "11"}):
+            self.assertEqual(self.text(self.run_shell("ulimit -t")), "11")
+
+    def test_limit_variables_are_ceilings_for_call_fields(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_LIMIT_CPU_S": "11", "DCC_TOOLS_SHELL_LIMIT_MEM_MB": "1024"}):
+            self.assertEqual(self.text(self.run_shell("ulimit -t", max_cpu_s=500000)), "11")
+            self.assertEqual(self.text(self.run_shell("ulimit -t", max_cpu_s=5)), "5")
+            self.assertEqual(self.text(self.run_shell("ulimit -v", max_mem_mb=999999)), str(1024 * 1024))
+            self.assertEqual(self.text(self.run_shell("ulimit -v", max_mem_mb=512)), str(512 * 1024))
+        self.assertEqual(shell.capped_limit(0, "DCC_TOOLS_SHELL_LIMIT_CPU_S"), 0)
+        self.assertEqual(shell.capped_limit(7, "DCC_TOOLS_SHELL_LIMIT_CPU_S"), 7)
+
+    def test_runner_failure_reason_reaches_text_and_data(self):
+        shell.manager().python = str(self.root / "no-python")
+        result = self.run_shell("true")
+        self.assertRegex(self.text(result), rf"^EXIT 127 {DURATION} runner: FileNotFoundError")
+        self.assertIn("FileNotFoundError", result["structuredContent"]["runnerError"])
+
+    def test_lost_job_is_reported_as_lost_not_as_exit_none(self):
+        job = shell.shell_jobs.Job(job_id="job-1", directory=str(self.root), session="s", command="x", cwd="/", lost=True,
+                                   started=time.time())
+        self.assertRegex(shell.failure_line(job), rf"^LOST {DURATION}$")
+        self.assertEqual(shell.failure_digest(job, {}), "Proces nadzorujący zniknął bez wyniku")
+        job.result, job.lost = {"exitCode": 127, "runnerError": "FileNotFoundError: brak"}, False
+        self.assertRegex(shell.failure_line(job), rf"^EXIT 127 {DURATION} runner: FileNotFoundError: brak$")
+
+    def test_usage_is_reported_in_data_not_in_text(self):
+        result = self.run_shell("echo x")
+        self.assertGreater(result["structuredContent"]["usage"]["maxrss_kb"], 0)
+        self.assertNotIn("maxrss", self.text(result))
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_USAGE": "0"}):
+            self.assertNotIn("usage", self.run_shell("echo x")["structuredContent"])
+
+    def test_command_is_not_echoed_in_text_or_data(self):
+        marker = "KOMENTARZ_Z_UNIKALNYM_TEKSTEM_12345"
+        result = self.run_shell(f"true # {marker}")
+        self.assertNotIn(marker, self.text(result))
+        self.assertNotIn(marker, json.dumps({k: v for k, v in result["structuredContent"].items() if k != "activity"}))
+        for key in ("command", "stdin", "url"):
+            self.assertNotIn(key, result["structuredContent"])
+
+    def test_missing_or_unknown_arguments_are_rejected(self):
+        for arguments in ({}, {"command": ""}, {"command": "true", "commands": ["a", "b"]}, {"command": "true", "unknown": 1},
+                          {"command": "true", "timeout_s": 0}, {"command": "a\x00b"}):
+            result = self.call("danaco_shell", arguments)
+            with self.subTest(arguments=arguments):
+                self.assertTrue(result["isError"])
+                self.assertRegex(self.text(result), r"^ERR invalid_argument: ")
+
+    def test_save_to_writes_the_full_output_to_the_results_directory(self):
+        result = self.run_shell("seq 1 2000", save_to="seq.txt")
+        data = result["structuredContent"]
+        saved = Path(data["saved_to"])
+        self.assertTrue(saved.is_file())
+        self.assertEqual(len(saved.read_text().splitlines()), 2000)
+        self.assertRegex(self.text(result), r"^OK .+ \d+B")
+
+    def test_parallel_calls_get_distinct_jobs(self):
+        ids, texts = [], []
+
+        def run(index):
+            result = self.run_shell(f"echo {index}")
+            ids.append(result["structuredContent"].get("jobId", f"error: {self.text(result)}"))
+            texts.append(self.text(result))
+
+        for _ in range(8):
+            ids.clear()
+            texts.clear()
+            threads = [threading.Thread(target=run, args=(i,)) for i in range(6)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            self.assertEqual(sorted(texts), [str(i) for i in range(6)], ids)
+            self.assertEqual(len(set(ids)), 6, ids)
+
+    def test_text_passes_the_clean_output_lint_in_every_mode(self):
+        scenarios = (("echo a; echo b", {}), ("exit 2", {}), ("echo x >&2; exit 1", {}), ("seq 1 3000", {"max_output_chars": 500}),
+                     ("sleep 30", {"timeout_s": 1}), ("true", {}), ("kill -9 $$", {}))
+        for command, extra in scenarios:
+            for fmt in ("text", "compact"):
+                for verbosity in ("normal", "quiet"):
+                    result = self.run_shell(command, format=fmt, verbosity=verbosity, **extra)
+                    with self.subTest(command=command, fmt=fmt, verbosity=verbosity):
+                        self.assertEqual(core.lint_text(self.text(result), fmt), [])
+                        self.assertEqual(core.check_against_schema(result["structuredContent"], shell.TOOLS["danaco_shell"].output_schema()), [])
+
+    def test_activity_event_has_digest_and_detail_for_failures(self):
+        ok = self.run_shell("echo a; echo b")["structuredContent"]["activity"]
+        self.assertEqual((ok["tool"], ok["kind"], ok["status"]), ("shell", "exec", "ok"))
+        self.assertEqual(ok["digest"], "Kod 0, 2 wiersze wyjścia")
+        bad = self.run_shell("echo Error: a; echo przyczyna >&2; exit 2")["structuredContent"]["activity"]
+        self.assertEqual(bad["status"], "error")
+        self.assertEqual(bad["digest"], "Kod 2, 2 wiersze wyjścia")
+        self.assertTrue(any("przyczyna" in line for line in bad["detail"]))
+        events = [e for e in activity.iter_events("sess-shell") if e["tool"] == "shell"]
+        self.assertEqual(len(events), 2)
+
+
+class DirectoryAndEnvironmentTests(ShellCase):
+    def test_cd_is_remembered_between_calls_and_reported(self):
+        (self.root / "subdir").mkdir()
+        first = self.run_shell("cd subdir && pwd")
+        self.assertEqual(self.text(first), str(self.root / "subdir"))
+        self.assertEqual(first["structuredContent"]["cwd"], str(self.root / "subdir"))
+        second = self.run_shell("pwd")
+        self.assertEqual(self.text(second), str(self.root / "subdir"))
+        self.assertEqual(second["structuredContent"]["cwd"], str(self.root / "subdir"))
+        third = self.run_shell("cd .. && pwd")
+        self.assertEqual(self.text(third), str(self.root))
+        self.assertEqual(self.text(self.run_shell("pwd")), str(self.root))
+
+    def test_explicit_cwd_applies_to_one_call_only(self):
+        (self.root / "other").mkdir()
+        self.assertEqual(self.text(self.run_shell("pwd", cwd=str(self.root / "other"))), str(self.root / "other"))
+        self.assertEqual(self.text(self.run_shell("pwd")), str(self.root))
+        self.assertEqual(self.text(self.run_shell("pwd", cwd="other")), str(self.root / "other"))  # względny od zapamiętanego
+        missing = self.run_shell("pwd", cwd=str(self.root / "nope"))
+        self.assertRegex(self.text(missing), r"^ERR not_found: ")
+
+    def test_protected_cwd_is_refused_and_never_remembered(self):
+        refused = self.run_shell("pwd", cwd=str(self.root / "protected"))
+        self.assertTrue(refused["isError"])
+        self.assertRegex(self.text(refused), r"^ERR protected_path: ")
+        result = self.run_shell(f"cd {self.root}/protected && pwd")
+        self.assertEqual(self.text(self.run_shell("pwd")), str(self.root))  # katalog chroniony nie został zapamiętany
+        self.assertEqual(result["structuredContent"]["cwd"], str(self.root))
+
+    def test_child_environment_is_system_set_plus_explicit_session_and_tmpdir(self):
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "tajny", "DCC_TOOLS_SHELL_JOBS_MAX": "5", "CLAUDE_CODE_SESSION_ID": "sess-shell",
+                                          "MY_OTHER": "nie", "DANACO_PASSWORD": "tajne"}):
+            names = dict(line.split("=", 1) for line in self.text(self.run_shell("env")).splitlines() if "=" in line)
+        self.assertEqual(names["DANACO_SESSION"], str(self.root / "session-dir"))
+        self.assertEqual(names["TMPDIR"], str(self.root))
+        self.assertIn("PATH", names)
+        self.assertFalse({"GITHUB_TOKEN", "DCC_TOOLS_SHELL_JOBS_MAX", "CLAUDE_CODE_SESSION_ID", "MY_OTHER", "DANACO_PASSWORD",
+                          "DCC_TOOLS_CORE_AUDIT_FILE", "DANACO_CODE_CLI_TOOLS_SHELL_ENABLED"} & set(names))
+        self.assertEqual([n for n in names if n.startswith(("DCC_", "DANACO_")) and n not in ("DANACO_SESSION", "DCC_TOOLS_SHELL_JOB_PROGRESS")], [])
+
+    def test_env_field_accepts_only_listed_names_and_refuses_credentials(self):
+        refused = self.run_shell("true", env={"FREE_NAME": "x"})
+        self.assertRegex(self.text(refused), r"^ERR invalid_argument: .*FREE_NAME.*DCC_TOOLS_SHELL_ENV_ALLOWED")
+        self.assertEqual(self.text(self.run_shell('printf %s "$DANACO_SESSION"', env={"DANACO_SESSION": "nadpisane"})), "nadpisane")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_ENV_ALLOWED": "MY_VAR,MY_API_KEY,MY_TOKEN"}):
+            self.assertEqual(self.text(self.run_shell('printf %s "$MY_VAR"', env={"MY_VAR": "wartość"})), "wartość")
+            for name in ("MY_API_KEY", "MY_TOKEN", "AUTH_X", "DANACO_PASSWORD"):
+                result = self.run_shell("true", env={name: "x"})
+                with self.subTest(name=name):
+                    self.assertTrue(result["isError"])
+                    self.assertRegex(self.text(result), r"^ERR invalid_argument: ")
+            self.assertRegex(self.text(self.run_shell("true", env={"bad name": "x"})), r"^ERR invalid_argument: ")
+            self.assertRegex(self.text(self.run_shell("true", env={"MY_VAR": 5})), r"^ERR invalid_argument: ")
+
+    def test_allowed_names_are_passed_through_from_the_server_environment(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_ENV_ALLOWED": "PASS_ME,LEAK_TOKEN", "PASS_ME": "przeszło", "LEAK_TOKEN": "tajne"}):
+            result = self.run_shell('printf "%s|%s" "$PASS_ME" "$LEAK_TOKEN"')
+        self.assertEqual(self.text(result), "przeszło|")
+
+    def test_foreground_can_be_disabled_for_continuous_work(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_FOREGROUND": "0"}):
+            refused = self.run_shell("echo a")
+            self.assertTrue(refused["isError"])
+            self.assertRegex(self.text(refused), r"^ERR disabled: .*\nhint: .*background=true")
+            self.assertRegex(self.text(self.run_shell("echo a", background=True)), r"^JOB job-\d+$")
+
+    def test_area_head_variable_disables_the_server(self):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_SHELL_ENABLED": "0"}):
+            self.assertRegex(self.text(self.run_shell("echo a")), r"^ERR disabled: ")
+            self.assertRegex(self.text(self.job(action="list")), r"^ERR disabled: ")
+
+    def test_account_filter_refuses_tool_outside_the_list(self):
+        filter_on = {"DANACO_CODE_CLI_MAIN_AGENT_SHELL_TOOLS_FILTER_ENABLED": "1", "DCC_MAIN_AGENT_SHELL_TOOLS_ALLOWED": "danaco_shell_job"}
+        with mock.patch.dict(os.environ, {"DCC_MAIN_AGENT_SHELL_TOOLS_ALLOWED": "danaco_shell_job"}):
+            self.assertEqual(self.text(self.run_shell("echo a")), "a")  # bez głowy grupy filtr nie działa
+        with mock.patch.dict(os.environ, filter_on):
+            self.assertRegex(self.text(self.run_shell("echo a")), r"^ERR disabled: ")
+            self.assertEqual(self.text(self.job(action="list")), "0")
+
+
+class BackgroundJobTests(ShellCase):
+    def test_background_returns_immediately_with_job_id_and_paths(self):
+        started = time.time()
+        result = self.run_shell("sleep 30", background=True, description="długie czekanie")
+        self.assertLess(time.time() - started, 3)
+        self.assertEqual(self.text(result), "JOB job-1")
+        data = result["structuredContent"]
+        self.assertEqual((data["jobId"], data["state"]), ("job-1", "running"))
+        self.assertTrue(Path(data["stdoutPath"]).exists())
+        self.assertEqual(result["structuredContent"]["activity"]["status"], "running")
+        self.assertEqual(self.text(self.run_shell("sleep 30", background=True, verbosity="quiet")), "JOB job-2")
+
+    def test_background_has_no_default_limit_but_honours_explicit_timeout(self):
+        job_id = self.background("sleep 30")
+        meta = shell_jobs.read_json(str(self.root / "jobs" / "sess-shell" / job_id / "meta.json"))
+        self.assertEqual(meta["timeout_s"], 0)
+        limited = self.background("sleep 30", timeout_s=1)
+        status = self.job(action="status", job_id=limited, wait_s=15)
+        self.assertRegex(self.text(status), rf"^FAIL {limited} 124 \d+s$")
+        self.assertIs(status["structuredContent"]["timedOut"], True)
+
+    def test_status_row_follows_the_grammar(self):
+        job_id = self.background("sleep 30")
+        row = self.text(self.job(action="status", job_id=job_id))
+        self.assertRegex(row, rf"^RUN {job_id} - \d+s$")
+        done = self.background("true")
+        self.assertRegex(self.text(self.job(action="status", job_id=done, wait_s=10)), rf"^DONE {done} 0 \d+s$")
+        failed = self.background("exit 5")
+        self.assertRegex(self.text(self.job(action="status", job_id=failed, wait_s=10)), rf"^FAIL {failed} 5 \d+s$")
+
+    def test_status_without_job_id_uses_the_latest_background_job(self):
+        self.background("sleep 30")
+        second = self.background("sleep 30")
+        self.assertIn(second, self.text(self.job(action="status")))
+        self.assertRegex(self.text(self.job(action="status", job_id="job-99")), r"^ERR not_found: ")
+
+    def test_no_background_jobs_gives_not_found_hint(self):
+        result = self.job(action="status")
+        self.assertRegex(self.text(result), r"^ERR not_found: .*\nhint: .*background=true")
+
+    def test_action_is_required_and_validated(self):
+        self.assertRegex(self.text(self.job()), r"^ERR invalid_argument: ")
+        self.assertRegex(self.text(self.job(action="explode")), r"^ERR invalid_argument: ")
+        self.assertRegex(self.text(self.job(action="stop")), r"^ERR invalid_argument: ")
+
+    def test_wait_s_waits_for_exit_and_respects_the_ceiling(self):
+        job_id = self.background("sleep 0.6; echo gotowe")
+        started = time.time()
+        row = self.text(self.job(action="status", job_id=job_id, wait_s=20))
+        self.assertRegex(row, rf"^DONE {job_id} 0 ")
+        self.assertLess(time.time() - started, 10)
+        slow = self.background("sleep 30")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S": "1"}):
+            started = time.time()
+            self.assertRegex(self.text(self.job(action="status", job_id=slow, wait_s=100)), rf"^RUN {slow} ")
+            self.assertLess(time.time() - started, 6)
+
+    def test_output_is_incremental_through_cursor(self):
+        job_id = self.background("echo one; sleep 0.5; echo two; sleep 0.5; echo three; sleep 30")
+        first = self.job(action="output", job_id=job_id, wait_s=10, wait_for="two")
+        self.assertEqual(self.text(first), "two")
+        cursor = first["structuredContent"]["next_cursor"]
+        self.assertRegex(cursor, r"^\d+\.\d+$")
+        second = self.job(action="output", job_id=job_id, cursor=cursor, wait_s=10, wait_for="three")
+        self.assertEqual(self.text(second), "three")
+        third = self.job(action="output", job_id=job_id, cursor=second["structuredContent"]["next_cursor"])
+        self.assertRegex(self.text(third), rf"^RUN {job_id} - \d+s$")  # brak nowego wyjścia: sam wiersz stanu
+        everything = self.job(action="output", job_id=job_id)
+        self.assertEqual(self.text(everything), "one\ntwo\nthree")
+
+    def test_output_wait_returns_on_new_output_and_keeps_partial_lines_back(self):
+        job_id = self.background("printf 'pół'; sleep 0.6; printf ' wiersza\\n'; sleep 30")
+        result = self.job(action="output", job_id=job_id, wait_s=10)
+        self.assertEqual(self.text(result), "pół wiersza")
+
+    def test_finished_job_output_starts_with_the_status_row(self):
+        job_id = self.background("echo a; echo b >&2; exit 2")
+        self.job(action="status", job_id=job_id, wait_s=10)
+        result = self.job(action="output", job_id=job_id)
+        self.assertRegex(self.text(result), rf"^FAIL {job_id} 2 \d+s\na\nb$")
+        self.assertEqual(self.text(self.job(action="output", job_id=job_id, output="stderr")).split("\n")[1:], ["b"])
+
+    def test_output_modes_filter_and_since(self):
+        job_id = self.background("seq 1 40; echo Error: x")
+        self.job(action="status", job_id=job_id, wait_s=10)
+        self.assertEqual(self.text(self.job(action="output", job_id=job_id, output_filter="Error")).split("\n")[1:], ["Error: x"])
+        self.assertEqual(self.text(self.job(action="output", job_id=job_id, output="none")).split("\n"), [self.text(self.job(action="status", job_id=job_id))])
+        summary = self.text(self.job(action="output", job_id=job_id, output="summary"))
+        self.assertRegex(summary.split("\n")[0], r"errors=1$")
+        self.assertEqual(summary.split("\n")[-1], "Error: x")
+        skipped = self.text(self.job(action="output", job_id=job_id, since=len("".join(f"{i}\n" for i in range(1, 38)))))
+        self.assertEqual(skipped.split("\n")[1:], ["38", "39", "40", "Error: x"])
+        bad = self.job(action="output", job_id=job_id, cursor="oops")
+        self.assertTrue(bad["isError"])
+        self.assertRegex(self.text(bad), r"^ERR invalid_argument: ")
+
+    def test_list_shows_rows_labels_and_empty_marker(self):
+        self.assertEqual(self.text(self.job(action="list")), "0")
+        first = self.background("sleep 30", label="build główny")
+        second = self.background("true")
+        self.job(action="status", job_id=second, wait_s=10)
+        self.run_shell("true")  # pierwszy plan nie trafia na listę
+        rows = self.text(self.job(action="list")).split("\n")
+        self.assertEqual(len(rows), 2)
+        self.assertRegex(rows[0], rf'^RUN {first} - \d+s "build główny"$')
+        self.assertRegex(rows[1], rf"^DONE {second} 0 \d+s$")
+        data = self.job(action="list")["structuredContent"]["jobs"]
+        self.assertEqual([j["jobId"] for j in data], [first, second])
+
+    def test_stop_kills_the_whole_group_and_marks_the_job_stopped(self):
+        job_id = self.background("sleep 300 & echo $! > child.pid; sleep 300 & wait")
+        child = self.read_pid()
+        result = self.job(action="stop", job_id=job_id, grace_s=3)
+        self.assertEqual(self.text(result), f"OK stop {job_id}")
+        self.assertEqual(result["structuredContent"]["state"], "stopped")
+        self.assertTrue(self.wait_dead(child), "proces potomny przeżył stop")
+        self.assertRegex(self.text(self.job(action="status", job_id=job_id)), rf"^STOP {job_id} \d+ \d+s$")
+        again = self.job(action="stop", job_id=job_id)
+        self.assertEqual(self.text(again), f"OK stop {job_id}")
+
+    def test_stop_with_kill_signal_and_ignored_term(self):
+        job_id = self.background("trap '' TERM; sleep 300 & echo $! > child.pid; wait")
+        child = self.read_pid()
+        started = time.time()
+        self.job(action="stop", job_id=job_id, grace_s=0.5)
+        self.assertLess(time.time() - started, 10)
+        self.assertTrue(self.wait_dead(child))
+        killed = self.background("sleep 300")
+        self.assertEqual(self.text(self.job(action="stop", job_id=killed, signal="KILL")), f"OK stop {killed}")
+
+    def test_rerun_starts_a_new_job_with_the_same_command_and_label(self):
+        job_id = self.background("echo powtórka", label="powtarzalne")
+        self.job(action="status", job_id=job_id, wait_s=10)
+        result = self.job(action="rerun", job_id=job_id)
+        fresh = result["structuredContent"]["jobId"]
+        self.assertNotEqual(fresh, job_id)
+        self.assertEqual(self.text(result), f"JOB {fresh}")
+        self.assertRegex(self.text(self.job(action="output", job_id=fresh, wait_s=10, until="exit")), rf"^DONE {fresh} 0 \d+s\npowtórka$")
+        meta = shell_jobs.read_json(str(self.root / "jobs" / "sess-shell" / fresh / "meta.json"))
+        self.assertEqual((meta["label"], meta["rerun_of"], meta["background"]), ("powtarzalne", job_id, True))
+        self.assertRegex(self.text(self.job(action="rerun")), r"^ERR invalid_argument: ")
+
+    def test_purge_removes_finished_jobs_only(self):
+        done = self.background("true")
+        running = self.background("sleep 30")
+        self.job(action="status", job_id=done, wait_s=10)
+        self.assertEqual(self.text(self.job(action="purge", older_than_s=3600)), "OK purge 0")
+        self.assertEqual(self.text(self.job(action="purge")), "OK purge 1")
+        self.assertRegex(self.text(self.job(action="status", job_id=done)), r"^ERR not_found: ")
+        self.assertRegex(self.text(self.job(action="status", job_id=running)), rf"^RUN {running} ")
+
+    def test_jobs_max_limits_concurrent_background_jobs(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_JOBS_MAX": "2"}):
+            self.background("sleep 30")
+            self.background("sleep 30")
+            refused = self.run_shell("sleep 30", background=True)
+            self.assertTrue(refused["isError"])
+            self.assertRegex(self.text(refused), r"^ERR limit: .*\nhint: .*action=stop")
+            self.assertEqual(self.text(self.run_shell("echo pierwszy plan")), "pierwszy plan")
+
+    def test_lost_job_is_an_error_result(self):
+        job_id = self.background("sleep 300 & echo $! > child.pid; wait")
+        self.read_pid()
+        job_dir = self.root / "jobs" / "sess-shell" / job_id
+        meta = shell_jobs.read_json(str(job_dir / "meta.json"))
+        os.kill(meta["runner_pid"], 9)
+        os.killpg(shell_jobs.read_json(str(job_dir / "pgid"))["pgid"], 9)
+        for action in ("status", "output"):
+            result = self.job(action=action, job_id=job_id, wait_s=10, until="exit")
+            with self.subTest(action=action):
+                self.assertTrue(result["isError"])
+                self.assertRegex(self.text(result), rf"^FAIL {job_id} - \d+s")
+                self.assertEqual(result["structuredContent"]["state"], "lost")
+        self.assertFalse(self.job(action="list")["isError"])
+
+    def test_rerun_checks_the_stored_input_path(self):
+        job_id = self.background("cat", stdin="dane\n")
+        self.job(action="status", job_id=job_id, wait_s=10)
+        job_dir = self.root / "jobs" / "sess-shell" / job_id
+        meta = shell_jobs.read_json(str(job_dir / "meta.json"))
+        (job_dir / "stdin.txt").unlink()
+        missing = self.job(action="rerun", job_id=job_id)
+        self.assertTrue(missing["isError"])
+        self.assertRegex(self.text(missing), r"^ERR not_found: .*wejścia")
+        secret = self.root / "protected" / "key.txt"
+        secret.write_text("tajne")
+        shell_jobs.write_json(str(job_dir / "meta.json"), dict(meta, stdin_path=str(secret)))
+        denied = self.job(action="rerun", job_id=job_id)
+        self.assertRegex(self.text(denied), r"^ERR protected_path: ")
+        self.assertNotIn("tajne", json.dumps(denied))
+        self.assertEqual(self.text(self.job(action="list")).count("\n"), 0)  # żadne zadanie nie wystartowało po cichu
+
+    def test_runner_error_is_in_job_data_and_schema(self):
+        shell.manager().python = str(self.root / "no-python")
+        job_id = self.background("true")
+        result = self.job(action="status", job_id=job_id)
+        self.assertRegex(self.text(result), rf"^FAIL {job_id} 127 ")
+        self.assertIn("FileNotFoundError", result["structuredContent"]["runnerError"])
+        self.assertIn("runnerError", shell.TOOLS["danaco_shell_job"].output_schema()["properties"])
+        self.assertEqual(core.check_against_schema(result["structuredContent"], shell.TOOLS["danaco_shell_job"].output_schema()), [])
+
+    def test_parallel_background_starts_respect_jobs_max(self):
+        outcomes = []
+
+        def start():
+            outcomes.append(self.text(self.run_shell("sleep 30", background=True)))
+
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_JOBS_MAX": "2"}):
+            threads = [threading.Thread(target=start) for _ in range(8)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertEqual(len([x for x in outcomes if x.startswith("JOB ")]), 2)
+        self.assertEqual(len([x for x in outcomes if x.startswith("ERR limit: ")]), 6)
+
+    def test_rerun_repeats_the_standard_input(self):
+        job_id = self.background("cat", stdin="wejście zadania\n")
+        self.job(action="status", job_id=job_id, wait_s=10)
+        fresh = self.job(action="rerun", job_id=job_id)["structuredContent"]["jobId"]
+        self.assertRegex(self.text(self.job(action="output", job_id=fresh, wait_s=10, until="exit")), rf"^DONE {fresh} 0 \d+s\nwejście zadania$")
+
+    def test_foreground_job_output_is_readable_through_its_id(self):
+        result = self.run_shell("echo z pierwszego planu")
+        read = self.job(action="output", job_id=result["structuredContent"]["jobId"])
+        self.assertRegex(self.text(read), r"^DONE job-1 0 \d+s\nz pierwszego planu$")
+
+    def test_stalled_job_is_labelled_stall(self):
+        job_id = self.background("sleep 30")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_JOBS_STALL_S": "1"}):
+            time.sleep(1.3)
+            result = self.job(action="status", job_id=job_id)
+            self.assertRegex(self.text(result), rf"^STALL {job_id} - ")
+            self.assertIs(result["structuredContent"]["stalled"], True)
+            self.assertGreaterEqual(result["structuredContent"]["idleSeconds"], 1)
+
+    def test_progress_percent_comes_from_the_progress_file_or_output(self):
+        job_id = self.background('echo 40% > "$DCC_TOOLS_SHELL_JOB_PROGRESS"; sleep 30')
+        end = time.time() + 5
+        while time.time() < end and "percent" not in self.job(action="status", job_id=job_id)["structuredContent"]:
+            time.sleep(0.1)
+        self.assertEqual(self.job(action="status", job_id=job_id)["structuredContent"]["percent"], 40.0)
+
+    def test_finish_of_background_job_is_written_to_the_activity_journal(self):
+        job_id = self.background("sleep 0.3", label="budowa")
+        failed = self.background("exit 3")
+        end = time.time() + 10
+        rows = []
+        while time.time() < end:
+            rows = [e for e in activity.iter_events("sess-shell") if e["tool"] == "shell_job"]
+            if len(rows) >= 2:
+                break
+            time.sleep(0.1)
+        digests = {e["ref"]: e for e in rows}
+        self.assertRegex(digests[job_id]["digest"], r"^Zadanie budowa zakończone: kod 0, \d+,\d s$")
+        self.assertEqual(digests[job_id]["status"], "ok")
+        self.assertRegex(digests[failed]["digest"], rf"^Zadanie {failed} zakończone błędem: kod 3, ")
+        self.assertEqual(digests[failed]["status"], "error")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_JOBS_DIGEST": "0"}):
+            quiet = self.background("true")
+            self.job(action="status", job_id=quiet, wait_s=10)
+            time.sleep(0.3)
+            finished = [e for e in activity.iter_events("sess-shell") if e.get("ref") == quiet and "zakończone:" in e["digest"]]
+            self.assertEqual(finished, [])
+
+    def test_jobs_are_private_to_the_session(self):
+        job_id = self.background("sleep 30")
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "other-session"}):
+            self.assertRegex(self.text(self.job(action="status", job_id=job_id)), r"^ERR not_found: ")
+            self.assertEqual(self.text(self.job(action="list")), "0")
+        self.assertRegex(self.text(self.job(action="status", job_id=job_id)), rf"^RUN {job_id} ")
+
+    def test_job_tool_text_passes_the_clean_output_lint(self):
+        job_id = self.background("echo a; sleep 0.2; echo b")
+        calls = ({"action": "status", "job_id": job_id, "wait_s": 10}, {"action": "output", "job_id": job_id},
+                 {"action": "list"}, {"action": "purge"}, {"action": "output", "job_id": "job-77"})
+        for arguments in calls:
+            for fmt in ("text", "compact"):
+                for verbosity in ("normal", "quiet"):
+                    result = self.call("danaco_shell_job", dict(arguments, format=fmt, verbosity=verbosity))
+                    with self.subTest(arguments=arguments, fmt=fmt, verbosity=verbosity):
+                        self.assertEqual(core.lint_text(self.text(result), fmt), [])
+                        self.assertEqual(core.check_against_schema(result["structuredContent"],
+                                                                    shell.TOOLS["danaco_shell_job"].output_schema()), [])
+
+
+class SurvivalAndProtocolTests(ShellCase):
+    def test_background_job_survives_the_end_of_the_server_process(self):
+        env = dict(os.environ, DCC_TOOLS_SHELL_JOBS_DIR=str(self.root / "jobs2"))
+        messages = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+                    {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                     "params": {"name": "danaco_shell", "arguments": {"command": "sleep 1; echo przeżyło > survived.txt", "background": True}}}]
+        done = subprocess.run([sys.executable, str(MCP / "danaco-shell-mcp.py")], input="\n".join(json.dumps(m) for m in messages) + "\n",
+                              capture_output=True, text=True, env=env, timeout=60, cwd=self.root)
+        replies = {json.loads(line)["id"]: json.loads(line) for line in done.stdout.splitlines()}
+        self.assertEqual(replies[2]["result"]["content"][0]["text"], "JOB job-1")
+        end = time.time() + 10
+        while time.time() < end and not (self.root / "survived.txt").exists():
+            time.sleep(0.1)
+        self.assertEqual((self.root / "survived.txt").read_text().strip(), "przeżyło")
+        meta = shell_jobs.read_json(str(self.root / "jobs2" / "sess-shell" / "job-1" / "meta.json"))
+        end = time.time() + 5
+        while time.time() < end and not os.path.exists(str(self.root / "jobs2" / "sess-shell" / "job-1" / "result.json")):
+            time.sleep(0.1)
+        self.assertEqual(shell_jobs.read_json(str(self.root / "jobs2" / "sess-shell" / "job-1" / "result.json"))["exitCode"], 0)
+        self.assertTrue(meta["runner_pid"] > 0)
+
+    def test_stdio_protocol_end_to_end(self):
+        env = dict(os.environ, CLAUDE_CODE_SESSION_ID="sess-stdio", DCC_TOOLS_SHELL_JOBS_DIR=str(self.root / "jobs3"),
+                   GITHUB_TOKEN="nie-powinno-przejść")
+        messages = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+                    {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                    {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "danaco_shell",
+                     "arguments": {"command": "printf 'a\\nb\\n'; env | grep -c TOKEN || true"}}},
+                    {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "danaco_shell", "arguments": {"command": "x", "zle": 1}}},
+                    {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "inne", "arguments": {}}}]
+        done = subprocess.run([sys.executable, str(MCP / "danaco-shell-mcp.py")], input="\n".join(json.dumps(m) for m in messages) + "\n",
+                              capture_output=True, text=True, env=env, timeout=60, cwd=self.root)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        replies = {json.loads(line)["id"]: json.loads(line) for line in done.stdout.splitlines()}
+        self.assertEqual(replies[1]["result"]["serverInfo"]["name"], "danaco-shell-mcp")
+        self.assertEqual(replies[2]["result"]["content"][0]["text"], "a\nb\n0")
+        self.assertTrue(replies[3]["result"]["isError"])
+        self.assertEqual(replies[4]["error"]["code"], -32602)
+
+
+if __name__ == "__main__":
+    unittest.main()
