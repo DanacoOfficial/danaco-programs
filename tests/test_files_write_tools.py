@@ -1,11 +1,11 @@
-"""Testy narzędzi zapisu serwera danaco-files-mcp (P3): danaco_write, danaco_edit, danaco_notebook_edit.
+"""Testy narzędzi zapisu serwera danaco-files-mcp: danaco_write, danaco_edit, danaco_notebook_edit.
 
-Rejestr odczytów (files_state z P2) jest zastąpiony mockiem `FakeState`, a serwer to rzeczywisty `mcp_core.Server` z przechwyconym
-wyjściem, więc testy obejmują schemat, koperty wyników i czysty wynik. Integracja z prawdziwym `files_state` jest pomijana, dopóki
-moduł P2 nie jest dostępny.
+Rejestr odczytów (moduł files_state) jest zastąpiony mockiem `FakeState`, a serwer to rzeczywisty `mcp_core.Server` z przechwyconym
+wyjściem, więc testy obejmują schemat, koperty wyników i czysty wynik. Test z prawdziwym files_state jest pomijany, gdy modułu brak.
 """
 from __future__ import annotations
 
+import errno
 import importlib.util
 import json
 import os
@@ -26,7 +26,7 @@ import files_write_tools as fw  # noqa: E402
 import mcp_core as core  # noqa: E402
 import test_tool_contract as contract  # noqa: E402
 
-SESSION = "sess-p3"
+SESSION = "test-session"
 SHA8 = r"[0-9a-f]{8}"
 
 
@@ -57,12 +57,13 @@ class Base(unittest.TestCase):
         for name in [n for n in os.environ if n.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")) and n not in keep]:
             os.environ.pop(name)
         self.state = FakeState()
-        fw.STATE_OVERRIDE = self.state
+        self.state_patch = mock.patch.object(fw, "files_state", return_value=self.state)
+        self.state_patch.start()
         self.out: list = []
         self.server = self.make_server(self.out)
 
     def tearDown(self) -> None:
-        fw.STATE_OVERRIDE = None
+        self.state_patch.stop()
         self.env.stop()
         self.tmp.cleanup()
 
@@ -109,6 +110,26 @@ class Base(unittest.TestCase):
     def assert_clean(self, result: dict) -> None:
         self.assertEqual(core.lint_text(self.text(result)), [], self.text(result))
 
+    def notebook_file(self, name: str = "n.ipynb", minor: int = 5, read: bool = True) -> str:
+        cells = [
+            {"cell_type": "markdown", "id": "m1", "metadata": {}, "source": ["# Tytuł\n", "opis"]},
+            {"cell_type": "code", "execution_count": 3, "id": "c1", "metadata": {"collapsed": True},
+             "outputs": [{"name": "stdout", "output_type": "stream", "text": ["wynik\n"]},
+                         {"data": {"image/png": "A" * 4096, "text/plain": ["<Figure>"]}, "metadata": {}, "output_type": "display_data"}],
+             "source": ["print('x')\n", "1 + 1"]},
+            {"cell_type": "code", "execution_count": None, "id": "c2", "metadata": {}, "outputs": [], "source": ["y = 2"]},
+        ]
+        if minor < 5:
+            for cell in cells:
+                cell.pop("id")
+        document = {"cells": cells, "metadata": {"kernelspec": {"language": "python", "name": "python3"}, "widgets": {"a": 1}},
+                    "nbformat": 4, "nbformat_minor": minor}
+        path = self.root / name
+        path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        if read:
+            self.mark_read(str(path))
+        return str(path)
+
     def leftovers(self, directory: Path) -> list[str]:
         return [n for n in os.listdir(directory) if n.startswith(".dcc-tmp-")]
 
@@ -154,7 +175,7 @@ class WriteTests(Base):
 
     def test_stale_check_can_be_disabled(self):
         path = self.make("a.txt", "stare", read=False)
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_EDIT_STALE_CHECK": "0"}):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_STALE_CHECK": "0"}):
             self.assertFalse(self.call("danaco_write", {"file_path": path, "content": "nowe"})["isError"])
 
     def test_skip_if_identical_keeps_file_untouched(self):
@@ -218,7 +239,7 @@ class WriteTests(Base):
 
     def test_size_limit(self):
         path = str(self.root / "a.txt")
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_WRITE_MAX_BYTES": "10"}):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_MAX_BYTES": "10"}):
             self.assert_error(self.call("danaco_write", {"file_path": path, "content": "x" * 11}), "too_large")
         self.assertFalse(os.path.exists(path))
 
@@ -251,11 +272,20 @@ class WriteTests(Base):
     def test_backup_of_overwritten_file(self):
         path = self.make("a.txt", "stara treść")
         backups = self.root / "backups"
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_EDIT_BACKUP_DIR": str(backups)}):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_BACKUP_DIR": str(backups)}):
             self.call("danaco_write", {"file_path": path, "content": "nowa", "backup": True})
         copies = list(backups.iterdir())
         self.assertEqual(len(copies), 1)
         self.assertEqual(copies[0].read_text(), "stara treść")
+
+    def test_requested_backup_that_cannot_be_created_aborts_write(self):
+        path = self.make("a.txt", "stara")
+        blocker = self.root / "blocker"
+        blocker.write_text("plik zamiast katalogu")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_BACKUP_DIR": str(blocker / "backups")}):
+            result = self.call("danaco_write", {"file_path": path, "content": "nowa", "backup": True})
+        self.assert_error(result, "invalid_argument")
+        self.assertEqual(Path(path).read_text(), "stara")
 
     def test_final_newline_option(self):
         path = str(self.root / "a.txt")
@@ -540,6 +570,27 @@ class EditTests(Base):
         self.assertTrue(link.is_symlink())
         self.assertEqual(Path(real).read_text(), "aXc")
 
+    def test_unencodable_text_is_invalid_argument(self):
+        path = self.make("a.txt", "zażółć\n".encode("cp1250"))
+        error = self.assert_error(self.edit(path, old_string="zażółć", new_string="→"), "invalid_argument")
+        self.assertIn("cp1250", error["message"])
+        self.assertEqual(Path(path).read_bytes(), "zażółć\n".encode("cp1250"))
+
+    def test_empty_anchor_is_argument_error_also_after_partial_read(self):
+        path = self.make("a.txt", "a\nb\n", read=False)
+        self.mark_read(path, ranges=[[1, 1]])
+        for field in ("insert_after", "insert_before"):
+            result = self.edit(path, new_string="x", **{field: ""})
+            self.assert_error(result, "invalid_argument")
+
+    def test_unreadable_file_is_not_reported_as_missing(self):
+        path = self.make("a.txt", "abc", read=False, mode=0o000)
+        try:
+            error = self.assert_error(self.edit(path, old_string="a", new_string="b"), "invalid_argument")
+        finally:
+            os.chmod(path, 0o600)
+        self.assertIn("prawa odczytu", error["message"])
+
     def test_binary_file_is_refused(self):
         path = self.make("a.bin", b"\x00\x01\x02binary")
         self.assert_error(self.edit(path, old_string="binary", new_string="x"), "binary")
@@ -588,12 +639,12 @@ class EditTests(Base):
 class AtomicityTests(Base):
     def test_failure_between_write_and_replace_keeps_original_and_leaves_no_temporary_file(self):
         path = self.make("a.txt", "oryginał")
-        with mock.patch.object(fw, "_replace", side_effect=OSError("przerwane")):
+        with mock.patch.object(fw.os, "replace", side_effect=OSError("przerwane")):
             result = self.call("danaco_edit", {"file_path": path, "old_string": "oryginał", "new_string": "nowy"})
         self.assertTrue(result["isError"])
         self.assertEqual(Path(path).read_text(), "oryginał")
         self.assertEqual(self.leftovers(self.root), [])
-        with mock.patch.object(fw, "_replace", side_effect=OSError("przerwane")):
+        with mock.patch.object(fw.os, "link", side_effect=OSError(errno.EIO, "przerwane")):
             self.assertTrue(self.call("danaco_write", {"file_path": str(self.root / "created.txt"), "content": "x"})["isError"])
         self.assertFalse((self.root / "created.txt").exists())
         self.assertEqual(self.leftovers(self.root), [])
@@ -610,6 +661,67 @@ class AtomicityTests(Base):
         self.assertEqual(result["structuredContent"]["error"]["code"], "stale")
         self.assertEqual(Path(path).read_text(), "cudza zmiana")
         self.assertEqual(self.leftovers(self.root), [])
+
+    def test_in_place_fallback_detects_external_change(self):
+        path = self.make("a.txt", "abc")
+
+        def intervene(*args, **kwargs):
+            Path(path).write_text("cudza zmiana")
+            return "abcd1234"
+
+        with mock.patch.object(fw.tempfile, "mkstemp", side_effect=PermissionError("brak prawa")), \
+                mock.patch.object(fw, "undo_save", side_effect=intervene):
+            result = self.call("danaco_edit", {"file_path": path, "old_string": "b", "new_string": "X"})
+        self.assert_error(result, "stale")
+        self.assertEqual(Path(path).read_text(), "cudza zmiana")
+
+    def test_in_place_write_failure_keeps_original_content(self):
+        path = self.make("a.txt", "oryginał")
+        with mock.patch.object(fw.tempfile, "mkstemp", side_effect=PermissionError("brak prawa")), \
+                mock.patch.object(fw.os, "pwrite", side_effect=OSError(errno.ENOSPC, "brak miejsca")):
+            result = self.call("danaco_edit", {"file_path": path, "old_string": "oryginał", "new_string": "nowy"})
+        self.assertTrue(result["isError"])
+        self.assertEqual(Path(path).read_text(), "oryginał")
+
+    def test_in_place_write_shorter_content_truncates_tail(self):
+        path = self.make("a.txt", "abcdefgh")
+        with mock.patch.object(fw.tempfile, "mkstemp", side_effect=PermissionError("brak prawa")):
+            self.call("danaco_edit", {"file_path": path, "old_string": "abcdefgh", "new_string": "xy"})
+        self.assertEqual(Path(path).read_text(), "xy")
+
+    def test_new_file_created_in_parallel_is_not_overwritten(self):
+        real_link = os.link
+
+        def racing_link(source, target, *args, **kwargs):
+            Path(target).write_text("utworzony równolegle")
+            return real_link(source, target, *args, **kwargs)
+
+        target = self.root / "created.txt"
+        for fields in ({"content": "moja treść"}, {"content": "moja treść", "mode": "create"}):
+            target.unlink(missing_ok=True)
+            with mock.patch.object(fw.os, "link", side_effect=racing_link):
+                result = self.call("danaco_write", {"file_path": str(target), **fields})
+            self.assert_error(result, "stale")
+            self.assertEqual(target.read_text(), "utworzony równolegle")
+            self.assertEqual(self.leftovers(self.root), [])
+        target.unlink()
+        with mock.patch.object(fw.os, "link", side_effect=racing_link):
+            created = self.call("danaco_edit", {"file_path": str(target), "old_string": "", "new_string": "z edycji"})
+        self.assert_error(created, "stale")
+        self.assertEqual(target.read_text(), "utworzony równolegle")
+
+    def test_new_file_without_hard_link_support_falls_back_to_exclusive_check(self):
+        target = self.root / "created.txt"
+        with mock.patch.object(fw.os, "link", side_effect=OSError(errno.EPERM, "brak obsługi")):
+            self.assertFalse(self.call("danaco_write", {"file_path": str(target), "content": "x"})["isError"])
+        self.assertEqual(target.read_text(), "x")
+
+    def test_hard_linked_file_is_written_in_place_with_warning(self):
+        path = self.make("h.txt", "abc")
+        os.link(path, self.root / "h2.txt")
+        result = self.call("danaco_edit", {"file_path": path, "old_string": "b", "new_string": "X"})
+        self.assertIn("warn: zapis nieatomowy", self.text(result))
+        self.assertEqual((self.root / "h2.txt").read_text(), "aXc")
 
     def test_atomic_write_replaces_inode_not_content_in_place(self):
         path = self.make("a.txt", "abc")
@@ -666,26 +778,6 @@ class ProtectedPathTests(Base):
 
 
 class NotebookTests(Base):
-    def notebook(self, name: str = "n.ipynb", minor: int = 5, read: bool = True) -> str:
-        cells = [
-            {"cell_type": "markdown", "id": "m1", "metadata": {}, "source": ["# Tytuł\n", "opis"]},
-            {"cell_type": "code", "execution_count": 3, "id": "c1", "metadata": {"collapsed": True},
-             "outputs": [{"name": "stdout", "output_type": "stream", "text": ["wynik\n"]},
-                         {"data": {"image/png": "A" * 4096, "text/plain": ["<Figure>"]}, "metadata": {}, "output_type": "display_data"}],
-             "source": ["print('x')\n", "1 + 1"]},
-            {"cell_type": "code", "execution_count": None, "id": "c2", "metadata": {}, "outputs": [], "source": ["y = 2"]},
-        ]
-        if minor < 5:
-            for cell in cells:
-                cell.pop("id")
-        document = {"cells": cells, "metadata": {"kernelspec": {"language": "python", "name": "python3"}, "widgets": {"a": 1}},
-                    "nbformat": 4, "nbformat_minor": minor}
-        path = self.root / name
-        path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        if read:
-            self.mark_read(str(path))
-        return str(path)
-
     def run_action(self, path: str, action: str, **fields) -> dict:
         return self.call("danaco_notebook_edit", {"file_path": path, "action": action, **fields})
 
@@ -693,7 +785,7 @@ class NotebookTests(Base):
         return json.loads(Path(path).read_text(encoding="utf-8"))
 
     def test_read_summarizes_outputs_and_replaces_images_with_marker(self):
-        path = self.notebook(read=False)
+        path = self.notebook_file(read=False)
         text = self.text(self.run_action(path, "read"))
         self.assertIn("[0] markdown m1", text)
         self.assertIn("[1] code c1 exec=3", text)
@@ -703,7 +795,7 @@ class NotebookTests(Base):
         self.assertEqual(self.state.get_read(SESSION, path)["sha256"], fw._sha(Path(path).read_bytes()))
 
     def test_read_outputs_modes_and_json_format(self):
-        path = self.notebook()
+        path = self.notebook_file()
         self.assertNotIn("out:", self.text(self.run_action(path, "read", outputs="none")))
         full = self.text(self.run_action(path, "read", outputs="full"))
         self.assertIn("[image/png 3 KB]", full)
@@ -714,7 +806,7 @@ class NotebookTests(Base):
         self.assertEqual([item["id"] for item in data["items"]], ["m1", "c1", "c2"])
 
     def test_outline_find_ranges_and_source_limit(self):
-        path = self.notebook()
+        path = self.notebook_file()
         outline = self.text(self.run_action(path, "read", view="outline"))
         self.assertEqual(outline.split("\n")[1], "[1] code c1 exec=3 print('x') (2L, 2 out)")
         self.assertEqual(self.text(self.run_action(path, "read", find="y = 2", outputs="none")), "[2] code c2\n  y = 2")
@@ -725,12 +817,12 @@ class NotebookTests(Base):
         self.assertIn("…[+", limited)
 
     def test_unchanged_since_etag(self):
-        path = self.notebook()
+        path = self.notebook_file()
         etag = self.data(self.run_action(path, "read"))["etag"]
         self.assertEqual(self.text(self.run_action(path, "read", unchanged_since=etag)), f"= {etag}")
 
     def test_replace_clears_outputs_and_keeps_metadata_and_format(self):
-        path = self.notebook()
+        path = self.notebook_file()
         result = self.run_action(path, "replace", cell_id="c1", source="z = 5")
         self.assertRegex(self.text(result), rf"^OK replace {SHA8}$")
         document = self.loaded(path)
@@ -742,7 +834,7 @@ class NotebookTests(Base):
         self.assertNotIn("outputs", self.loaded(path)["cells"][1])
 
     def test_cell_insert_delete_move_duplicate(self):
-        path = self.notebook()
+        path = self.notebook_file()
         self.run_action(path, "insert", cell_id="m1", cell_type="markdown", source="nowy opis")
         document = self.loaded(path)
         self.assertEqual([c["cell_type"] for c in document["cells"]], ["markdown", "markdown", "code", "code"])
@@ -760,11 +852,11 @@ class NotebookTests(Base):
         self.assertNotIn("c2", [c["id"] for c in self.loaded(path)["cells"]])
 
     def test_clear_outputs_and_normalize(self):
-        path = self.notebook()
+        path = self.notebook_file()
         self.run_action(path, "clear_outputs", cell_id="c1")
         cell = self.loaded(path)["cells"][1]
         self.assertEqual((cell["outputs"], cell["execution_count"]), ([], None))
-        path2 = self.notebook("m.ipynb")
+        path2 = self.notebook_file("m.ipynb")
         result = self.run_action(path2, "normalize")
         self.assertEqual(self.data(result)["changed_cells"], [1])
         document = self.loaded(path2)
@@ -772,7 +864,7 @@ class NotebookTests(Base):
         self.assertNotIn("widgets", document["metadata"])
 
     def test_export_python_and_markdown(self):
-        path = self.notebook()
+        path = self.notebook_file()
         script = self.text(self.run_action(path, "export"))
         self.assertIn("# %% [markdown] 0\n# # Tytuł\n# opis", script)
         self.assertIn("# %% [code] 1\nprint('x')\n1 + 1", script)
@@ -780,7 +872,7 @@ class NotebookTests(Base):
         self.assertIn("```python\nprint('x')\n1 + 1\n```", markdown)
 
     def test_ops_are_transactional(self):
-        path = self.notebook()
+        path = self.notebook_file()
         before = Path(path).read_bytes()
         failing = self.run_action(path, "ops", ops=[{"action": "delete", "cell_id": "c2"}, {"action": "replace", "cell_id": "brak", "source": "x"}])
         self.assert_error(failing, "invalid_argument")
@@ -792,7 +884,7 @@ class NotebookTests(Base):
         self.assertTrue(self.run_action(path, "ops", ops=[{"action": "export"}])["isError"])
 
     def test_mutation_requires_read_and_detects_change(self):
-        path = self.notebook(read=False)
+        path = self.notebook_file(read=False)
         self.assert_error(self.run_action(path, "delete", cell_id="c2"), "stale")
         self.run_action(path, "read")
         document = self.loaded(path)
@@ -809,22 +901,33 @@ class NotebookTests(Base):
         self.assert_error(self.run_action(self.make("c.ipynb", "nie json"), "read"), "invalid_argument")
         old = self.make("d.ipynb", json.dumps({"nbformat": 3, "metadata": {}, "worksheets": []}))
         self.assertIn("nbformat 4", self.assert_error(self.run_action(old, "read"), "invalid_argument")["message"])
-        path = self.notebook()
+        path = self.notebook_file()
         for fields in ({"action": "replace", "cell_id": "c1"}, {"action": "delete", "index": 9}, {"action": "move", "cell_id": "c1"},
                        {"action": "insert", "cell_id": "c1", "index": 1}, {"action": "clear_outputs", "cell_id": "m1"},
                        {"action": "replace", "cell_id": "c1", "index": 2, "source": "x"}, {"action": "delete", "cell_id": "złe id!"}):
             with self.subTest(fields=fields):
                 self.assertTrue(self.call("danaco_notebook_edit", {"file_path": path, **fields})["isError"])
 
+    def test_byte_order_mark_and_crlf_are_preserved(self):
+        path = self.notebook_file()
+        raw = Path(path).read_bytes()
+        Path(path).write_bytes(b"\xef\xbb\xbf" + raw.replace(b"\n", b"\r\n"))
+        self.mark_read(path)
+        self.run_action(path, "delete", cell_id="c2")
+        saved = Path(path).read_bytes()
+        self.assertTrue(saved.startswith(b"\xef\xbb\xbf{\r\n"))
+        self.assertEqual(saved.count(b"\n"), saved.count(b"\r\n"))
+        self.assertEqual(len(json.loads(saved.decode("utf-8-sig"))["cells"]), 2)
+
     def test_notebook_without_cell_ids_keeps_old_format(self):
-        path = self.notebook(minor=4)
+        path = self.notebook_file(minor=4)
         self.run_action(path, "insert", index=1, source="nowa")
         cells = self.loaded(path)["cells"]
         self.assertTrue(all("id" not in cell for cell in cells))
         self.assertEqual(cells[1]["source"], ["nowa"])
 
     def test_dry_run_and_syntax_check(self):
-        path = self.notebook()
+        path = self.notebook_file()
         before = Path(path).read_bytes()
         result = self.run_action(path, "replace", cell_id="c2", source="def (:\n    %magic\n", dry_run=True, syntax_check=True)
         self.assertRegex(self.text(result), rf"^DRY replace {SHA8}\nwarn: komórka 2: wiersz 1")
@@ -834,16 +937,16 @@ class NotebookTests(Base):
         self.assertNotIn("warn", self.text(magic))
 
     def test_backup_option(self):
-        path = self.notebook()
+        path = self.notebook_file()
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_NOTEBOOK_BACKUP": "1"}):
             self.run_action(path, "delete", cell_id="c2")
         copies = list((self.root / "state" / "backups").iterdir())
         self.assertEqual(len(copies), 1)
 
     def test_atomic_write_failure_keeps_notebook(self):
-        path = self.notebook()
+        path = self.notebook_file()
         before = Path(path).read_bytes()
-        with mock.patch.object(fw, "_replace", side_effect=OSError("przerwane")):
+        with mock.patch.object(fw.os, "replace", side_effect=OSError("przerwane")):
             self.assertTrue(self.run_action(path, "delete", cell_id="c2")["isError"])
         self.assertEqual(Path(path).read_bytes(), before)
         self.assertEqual(self.leftovers(self.root), [])
@@ -851,7 +954,7 @@ class NotebookTests(Base):
 
 class PureLogicTests(unittest.TestCase):
     def ops(self, *pairs, **kwargs):
-        return [fw.Op(old=old, new=new, **kwargs) for old, new in pairs]
+        return [fw.EditOperation(old=old, new=new, **kwargs) for old, new in pairs]
 
     def test_compute_edits_sequential_sees_previous_result(self):
         computed = fw.compute_edits("a b", self.ops(("a", "b"), ("b b", "c")), "sequential", True)
@@ -889,18 +992,20 @@ class PureLogicTests(unittest.TestCase):
 
 
 class IntegrationWithFilesState(Base):
-    @unittest.skipUnless(importlib.util.find_spec("files_state"), "files_state (P2) nie jest dostępny w tym drzewie")
+    @unittest.skipUnless(importlib.util.find_spec("files_state"), "moduł files_state nie jest dostępny w tym drzewie")
     def test_real_registry_roundtrip(self):
         import files_state  # noqa: PLC0415
 
-        fw.STATE_OVERRIDE = None
+        self.state_patch.stop()
+        self.addCleanup(self.state_patch.start)
         path = self.make("a.txt", "abc", read=False)
         files_state.record_read(SESSION, path, fw._sha(b"abc"), os.stat(path).st_mtime)
         self.assertFalse(self.call("danaco_edit", {"file_path": path, "old_string": "b", "new_string": "X"})["isError"])
         self.assertEqual(files_state.get_read(SESSION, path)["sha256"], fw._sha(b"aXc"))
 
     def test_without_registry_overwrite_needs_expect_sha256(self):
-        fw.STATE_OVERRIDE = None
+        self.state_patch.stop()
+        self.addCleanup(self.state_patch.start)
         with mock.patch.dict(sys.modules, {"files_state": None}):
             path = self.make("a.txt", "abc", read=False)
             self.assert_error(self.call("danaco_edit", {"file_path": path, "old_string": "b", "new_string": "X"}), "stale")
@@ -928,6 +1033,12 @@ class SchemaContract(contract.ContractMixin, Base):
         self.assertLessEqual({"file_path", "content"}, set(tools["danaco_write"]))
         self.assertLessEqual({"file_path", "old_string", "new_string", "replace_all"}, set(tools["danaco_edit"]))
 
+    def test_notebook_field_names_differ_from_builtin_by_design(self):
+        properties = {tool.name: tool.definition()["inputSchema"] for tool in fw.build_tools()}["danaco_notebook_edit"]
+        self.assertLessEqual({"file_path", "action", "source", "cell_id", "cell_type"}, set(properties["properties"]))
+        self.assertEqual(properties["required"], ["file_path", "action"])
+        self.assertTrue({"notebook_path", "new_source", "edit_mode"}.isdisjoint(properties["properties"]))
+
     def test_default_level_hides_full_only_fields_and_rejects_them(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "standard"}):
             tools = {tool.name: tool.definition()["inputSchema"]["properties"] for tool in fw.build_tools()}
@@ -948,29 +1059,29 @@ class SchemaContract(contract.ContractMixin, Base):
 
     def test_results_are_clean_in_every_mode(self):
         path = self.make("a.txt", "jeden\ndwa\n")
-        notebook = NotebookTests.notebook(self, "n.ipynb")
-        scenarios = [("danaco_write", {"file_path": path, "content": "jeden\ntrzy\n"}),
-                     ("danaco_edit", {"file_path": path, "old_string": "trzy", "new_string": "cztery"}),
-                     ("danaco_edit", {"file_path": path, "old_string": "nie ma", "new_string": "x"}),
-                     ("danaco_notebook_edit", {"file_path": notebook, "action": "read"}),
-                     ("danaco_notebook_edit", {"file_path": notebook, "action": "clear_outputs"})]
-        for name, arguments in scenarios:
+        notebook = self.notebook_file("n.ipynb")
+        scenarios = [("danaco_write", {"file_path": path, "content": "jeden\ntrzy\n"}, ("text",)),
+                     ("danaco_edit", {"file_path": path, "old_string": "trzy", "new_string": "cztery"}, ("text",)),
+                     ("danaco_edit", {"file_path": path, "old_string": "nie ma", "new_string": "x"}, ("text",)),
+                     ("danaco_notebook_edit", {"file_path": notebook, "action": "read"}, ("text", "compact")),
+                     ("danaco_notebook_edit", {"file_path": notebook, "action": "clear_outputs"}, ("text", "compact"))]
+        for name, arguments, formats in scenarios:
+            output_schema = next(tool for tool in fw.TOOLS if tool.name == name).output_schema()
             for verbosity in ("quiet", "normal"):
-                for fmt in ("text", "compact"):
+                for fmt in formats:
                     with self.subTest(tool=name, verbosity=verbosity, fmt=fmt):
                         args = dict(arguments, verbosity=verbosity)
-                        if name != "danaco_write":
-                            args["format"] = fmt if name == "danaco_notebook_edit" else "text"
-                            if name == "danaco_edit":
-                                args.pop("format")
+                        if name == "danaco_notebook_edit":
+                            args["format"] = fmt
                         result = self.call(name, args)
                         self.mark_read(path)
+                        self.mark_read(notebook)
                         self.assertEqual(core.lint_text(self.text(result), fmt), [], self.text(result))
                         for key in ("content", "old_string", "new_string"):
                             value = arguments.get(key)
                             if isinstance(value, str) and len(value) >= 8:
                                 self.assertNotIn(value, self.text(result))
-                        self.assertEqual(core.check_against_schema(self.data(result), next(t for t in fw.TOOLS if t.name == name).output_schema()), [])
+                        self.assertEqual(core.check_against_schema(self.data(result), output_schema), [])
 
 
 class ConfirmationGrammar(Base):
@@ -991,7 +1102,6 @@ class ConfirmationGrammar(Base):
         lines = text.split("\n")
         self.assertRegex(lines[0], r"^ERR no_match: ")
         self.assertTrue(len(lines) == 1 or (len(lines) == 2 and lines[1].startswith("hint: ") and len(lines[1]) <= 206))
-        self.assertTrue(re.fullmatch(r"[0-9a-f]{64}", fw._sha(b"x")))
 
 
 if __name__ == "__main__":

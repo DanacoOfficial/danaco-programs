@@ -1,18 +1,18 @@
-"""Narzędzia zapisu serwera `danaco-files-mcp` (pakiet P3): `danaco_write`, `danaco_edit`, `danaco_notebook_edit`.
+"""Narzędzia zapisu serwera `danaco-files-mcp`: `danaco_write`, `danaco_edit`, `danaco_notebook_edit`.
 
-Moduł rejestruje się przez listę `TOOLS` (obiekty `mcp_core.ToolSpec`); loader serwera (P2) ładuje go jak `files_read_tools`.
+Moduł rejestruje się przez listę `TOOLS` (obiekty `mcp_core.ToolSpec`); serwer ładuje go przez `tool_specs()` jak `files_read_tools`.
 Tylko biblioteka standardowa. Interfejsy zewnętrzne:
-- `mcp_core` (P0): `ToolSpec`, `ToolResult`, `ToolError`, `setting`, `read_tool_hint`;
-- `mcp_guard` (P0): `check_path(op, path)` przed każdym dotknięciem systemu plików;
-- `files_state` (P2): `record_read(session, path, sha256, mtime)` i `get_read(session, path)` — rejestr odczytów sesji; ładowany
-  leniwie, a gdy go brak (przed scaleniem P2), zapis istniejącego pliku wymaga `expect_sha256`.
+- `mcp_core`: `ToolSpec`, `ToolResult`, `ToolError`, `setting`, `read_tool_hint`;
+- `mcp_guard`: `check_path(op, path)` przed każdym dotknięciem systemu plików;
+- `files_state`: `record_read(session, path, sha256, mtime)` i `get_read(session, path)` — rejestr odczytów sesji; ładowany
+  leniwie, a gdy modułu brak, zapis istniejącego pliku wymaga `expect_sha256`.
 
 Zasady wspólne:
 - zapis atomowy: plik tymczasowy w katalogu docelowym + `os.replace`; zachowane prawa, konto i grupa pliku, atrybuty rozszerzone, EOL i BOM;
 - „plik zmieniony od odczytu”: skrót pliku z rejestru odczytów (albo `expect_sha256`) musi zgadzać się z bieżącym; brak odczytu w sesji
-  → odmowa (`DCC_TOOLS_FILES_EDIT_STALE_CHECK=0` wyłącza); tuż przed podmianą sprawdzana jest niezmienność pliku;
+  → odmowa (`DCC_TOOLS_FILES_STALE_CHECK=0` wyłącza); tuż przed podmianą sprawdzana jest niezmienność pliku;
 - edycja transakcyjna: wszystkie zmiany liczone na buforze w pamięci, na dysk trafia wynik albo nic;
-- wynik zgodny z kontraktem czystego wyniku (§9 specyfikacji): potwierdzenia jednowierszowe, bez echa wejścia.
+- wynik zgodny z kontraktem czystego wyniku : potwierdzenia jednowierszowe, bez echa wejścia.
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ import codecs
 import collections
 import contextlib
 import dataclasses
+import errno
 import difflib
 import hashlib
 import json
@@ -31,7 +32,6 @@ import os
 import re
 import secrets
 import stat
-import sys
 import tempfile
 import threading
 import time
@@ -41,8 +41,6 @@ import xml.etree.ElementTree as ElementTree
 import cache
 import mcp_core as core
 import mcp_guard
-
-sys.dont_write_bytecode = True
 
 AREA = "FILES"
 DEFAULT_MAX_BYTES = 10 * 1024 * 1024
@@ -55,9 +53,7 @@ BYTE_ORDER_MARKS = (
     (codecs.BOM_UTF32_LE, "utf-32-le"), (codecs.BOM_UTF32_BE, "utf-32-be"), (codecs.BOM_UTF16_LE, "utf-16-le"),
     (codecs.BOM_UTF16_BE, "utf-16-be"), (codecs.BOM_UTF8, "utf-8"),
 )
-_UMASK = os.umask(0)
-os.umask(_UMASK)
-_replace = os.replace  # punkt wstrzyknięcia dla testu przerwania między zapisem a podmianą
+LINK_UNSUPPORTED = (errno.EPERM, errno.ENOTSUP, errno.ENOSYS, errno.EMLINK)
 
 
 # ---------------------------------------------------------------- ustawienia, błędy, funkcje wspólne --------------------------
@@ -153,10 +149,10 @@ def _path_lock(path: str):
         yield
 
 
-# ---------------------------------------------------------------- rejestr odczytów (P2) --------------------------------------
+# ---------------------------------------------------------------- rejestr odczytów --------------------------------------
 
 class _NoState:
-    """Zastępnik rejestru odczytów, gdy `files_state` (P2) nie jest dostępny."""
+    """Zastępnik rejestru odczytów, gdy moduł `files_state` nie jest dostępny."""
 
     @staticmethod
     def record_read(*args, **kwargs) -> None:
@@ -167,12 +163,7 @@ class _NoState:
         return None
 
 
-STATE_OVERRIDE = None  # test podstawia mock rejestru
-
-
 def files_state():
-    if STATE_OVERRIDE is not None:
-        return STATE_OVERRIDE
     try:
         import files_state as module  # noqa: PLC0415
     except ImportError:
@@ -199,7 +190,7 @@ def _check_fresh(session: str, path: str, raw: bytes, expect_sha: str) -> dict |
             _fail("stale", "Skrót pliku różni się od expect_sha256: plik został zmieniony.",
                   f"Odczytaj plik ponownie narzędziem {read_hint} i powtórz zmianę.")
         return None
-    if not _opt("EDIT_STALE_CHECK", default=True, kind="bool"):
+    if not _opt("STALE_CHECK", default=True, kind="bool"):
         return None
     entry = files_state().get_read(session, path)
     if entry is None:
@@ -233,8 +224,10 @@ def require_read_lines(entry: dict, text: str, ops: list) -> None:
                     first = last = anchor_line(text, lines, op) + 1
                 except EditProblem:
                     continue
-            else:
+            elif op.at_line is not None:
                 first = last = min(op.at_line, len(lines))
+            else:
+                continue
         else:
             continue
         if not covered(ranges, first, last):
@@ -245,7 +238,7 @@ def require_read_lines(entry: dict, text: str, ops: list) -> None:
 # ---------------------------------------------------------------- odczyt i dekodowanie pliku ---------------------------------
 
 @dataclasses.dataclass
-class Doc:
+class TextDocument:
     """Plik tekstowy: surowe bajty, tekst roboczy (EOL CRLF sprowadzone do LF), kodowanie, BOM i styl końców wierszy."""
 
     raw: bytes
@@ -257,7 +250,12 @@ class Doc:
     def encode(self, work: str) -> bytes:
         """Bajty pliku dla tekstu roboczego: EOL, kodowanie i BOM jak w pliku wejściowym."""
         body = work.replace("\n", "\r\n") if self.eol == "crlf" else work
-        return self.byte_order_mark + body.encode(self.encoding)
+        try:
+            return self.byte_order_mark + body.encode(self.encoding)
+        except UnicodeEncodeError:
+            _fail("invalid_argument", f"Treść zawiera znaki niedostępne w kodowaniu {self.encoding} pliku.",
+                  "Zmień treść albo zapisz plik w utf-8 narzędziem danaco_write z encoding=utf-8.")
+            raise
 
 
 def detect_eol(text: str) -> str:
@@ -301,10 +299,18 @@ def decode_bytes(raw: bytes) -> tuple[str, str, bytes]:
     raise AssertionError  # pragma: no cover
 
 
-def load_doc(raw: bytes) -> Doc:
+def load_doc(raw: bytes) -> TextDocument:
     text, encoding, mark_bytes = decode_bytes(raw)
     eol = detect_eol(text)
-    return Doc(raw, text.replace("\r\n", "\n") if eol == "crlf" else text, encoding, mark_bytes, eol)
+    return TextDocument(raw, text.replace("\r\n", "\n") if eol == "crlf" else text, encoding, mark_bytes, eol)
+
+
+def read_error(error: OSError) -> None:
+    if isinstance(error, PermissionError):
+        _fail("invalid_argument", "Brak prawa odczytu pliku.")
+    if isinstance(error, (FileNotFoundError, NotADirectoryError)):
+        _fail("not_found", "Plik nie istnieje.")
+    _fail("invalid_argument", f"Nie można odczytać pliku: {error.strerror or error.__class__.__name__}.")
 
 
 def read_file(path: str, max_bytes: int) -> tuple[bytes, os.stat_result] | None:
@@ -314,23 +320,28 @@ def read_file(path: str, max_bytes: int) -> tuple[bytes, os.stat_result] | None:
     except FileNotFoundError:
         return None
     except OSError as error:
-        _fail("not_found", f"Nie można odczytać pliku: {error.strerror or error.__class__.__name__}.")
+        read_error(error)
     if stat.S_ISDIR(st.st_mode):
         _fail("invalid_argument", "Ścieżka wskazuje katalog, a nie plik.")
     if not stat.S_ISREG(st.st_mode):
         _fail("invalid_argument", "Ścieżka wskazuje obiekt, który nie jest plikiem zwykłym.")
     if st.st_size > max_bytes:
-        _fail("too_large", f"Plik ma {st.st_size} B i przekracza limit {max_bytes} B (DCC_TOOLS_FILES_WRITE_MAX_BYTES).")
+        _fail("too_large", f"Plik ma {st.st_size} B i przekracza limit {max_bytes} B (DCC_TOOLS_FILES_MAX_BYTES).")
     try:
         with open(path, "rb") as stream:
             return stream.read(), st
     except OSError as error:
-        _fail("not_found", f"Nie można odczytać pliku: {error.strerror or error.__class__.__name__}.")
+        read_error(error)
     return None
 
 
+def check_result_size(size: int) -> None:
+    if size > max_bytes():
+        _fail("too_large", f"Wynik ma {size} B i przekracza limit {max_bytes()} B (DCC_TOOLS_FILES_MAX_BYTES).")
+
+
 def max_bytes() -> int:
-    return int(_opt("WRITE_MAX_BYTES", default=DEFAULT_MAX_BYTES, kind="int"))
+    return int(_opt("MAX_BYTES", default=DEFAULT_MAX_BYTES, kind="int"))
 
 
 def resolve_target(tool: str, file_path: str) -> str:
@@ -370,25 +381,76 @@ def _sync_directory(directory: str) -> None:
         os.close(fd)
 
 
-def atomic_write(path: str, data: bytes, existing: os.stat_result | None, mode: int | None = None) -> tuple[os.stat_result, bool]:
-    """Zapis przez plik tymczasowy w katalogu docelowym i `os.replace`; zwraca (stat nowego pliku, czy zapis był atomowy).
+def process_umask() -> int:
+    """Maska tworzenia plików procesu odczytana bez jej zmiany."""
+    try:
+        with open("/proc/self/status", encoding="ascii") as stream:
+            for line in stream:
+                if line.startswith("Umask:"):
+                    return int(line.split()[1], 8)
+    except (OSError, ValueError):
+        pass
+    return 0o022
 
-    Zachowuje prawa, konto i grupę pliku oraz atrybuty rozszerzone istniejącego pliku. Tuż przed podmianą sprawdza, że plik nie zmienił się
-    od odczytu (mtime, rozmiar, inode). Katalog bez prawa zapisu przy zapisywalnym pliku → zapis w miejscu (nieatomowy)."""
+
+def verify_unchanged(current: os.stat_result, existing: os.stat_result) -> None:
+    if (current.st_mtime_ns, current.st_size, current.st_ino) != (existing.st_mtime_ns, existing.st_size, existing.st_ino):
+        _fail("stale", "Plik zmienił się w trakcie operacji; nic nie zapisano.", "Odczytaj plik ponownie i powtórz zmianę.")
+
+
+def needs_in_place_write(existing: os.stat_result) -> bool:
+    """Podmiana pliku zerwałaby twarde dowiązania albo zmieniłaby konto pliku, którego proces nie może przywrócić."""
+    return existing.st_nlink > 1 or (existing.st_uid != os.geteuid() and os.geteuid() != 0)
+
+
+def write_in_place(path: str, data: bytes, existing: os.stat_result, mode: int | None) -> os.stat_result:
+    """Zapis w istniejącym pliku: kontrola niezmienności na otwartym deskryptorze, zapis od pozycji 0, potem skrócenie."""
+    fd = os.open(path, os.O_RDWR)
+    try:
+        verify_unchanged(os.fstat(fd), existing)
+        view, offset = memoryview(data), 0
+        while offset < len(data):
+            offset += os.pwrite(fd, view[offset:], offset)
+        os.ftruncate(fd, len(data))
+        if mode is not None:
+            os.fchmod(fd, mode)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    return os.stat(path)
+
+
+def publish_new_file(temporary: str, path: str) -> None:
+    """Publikacja nowego pliku przez twarde dowiązanie: błąd, gdy cel już istnieje."""
+    try:
+        os.link(temporary, path)
+    except FileExistsError:
+        _fail("stale", "Plik został utworzony równolegle; nic nie zapisano.", "Odczytaj plik i powtórz zmianę.")
+    except OSError as error:
+        if error.errno not in LINK_UNSUPPORTED:
+            raise
+        if os.path.lexists(path):
+            _fail("stale", "Plik został utworzony równolegle; nic nie zapisano.", "Odczytaj plik i powtórz zmianę.")
+        os.replace(temporary, path)
+        return
+    os.unlink(temporary)
+
+
+def atomic_write(path: str, data: bytes, existing: os.stat_result | None, mode: int | None = None) -> tuple[os.stat_result, bool]:
+    """Zapis przez plik tymczasowy w katalogu docelowym; zwraca (stat nowego pliku, czy zapis był atomowy).
+
+    Istniejący plik jest podmieniany przez `os.replace` z zachowaniem praw, konta i grupy oraz atrybutów rozszerzonych, po kontroli, że nie
+    zmienił się od odczytu (mtime, rozmiar, inode). Nowy plik jest publikowany przez `os.link`, więc zapis kończy się błędem, gdy cel
+    już istnieje. Plik z wieloma twardymi dowiązaniami, plik cudzego konta i katalog bez prawa zapisu dają zapis w miejscu."""
+    if existing is not None and needs_in_place_write(existing):
+        return write_in_place(path, data, existing, mode), False
     directory = os.path.dirname(path) or "."
     try:
         fd, temporary = tempfile.mkstemp(prefix=".dcc-tmp-", dir=directory)
     except PermissionError:
         if existing is None or not os.access(path, os.W_OK):
             raise
-        with open(path, "r+b") as stream:
-            stream.truncate(0)
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
-        if mode is not None:
-            os.chmod(path, mode)
-        return os.stat(path), False
+        return write_in_place(path, data, existing, mode), False
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
@@ -396,24 +458,21 @@ def atomic_write(path: str, data: bytes, existing: os.stat_result | None, mode: 
             os.fsync(stream.fileno())
         if existing is not None:
             _copy_xattrs(path, temporary)
-            try:
+            with contextlib.suppress(OSError):
                 os.chown(temporary, existing.st_uid, existing.st_gid)
-            except OSError:
-                with contextlib.suppress(OSError):
-                    os.chown(temporary, -1, existing.st_gid)
             os.chmod(temporary, stat.S_IMODE(existing.st_mode))
         else:
-            os.chmod(temporary, 0o666 & ~_UMASK)
+            os.chmod(temporary, 0o666 & ~process_umask())
         if mode is not None:
             os.chmod(temporary, mode)
-        if existing is not None:
+        if existing is None:
+            publish_new_file(temporary, path)
+        else:
             try:
-                now = os.stat(path)
+                verify_unchanged(os.stat(path), existing)
             except FileNotFoundError:
-                now = None
-            if now is None or (now.st_mtime_ns, now.st_size, now.st_ino) != (existing.st_mtime_ns, existing.st_size, existing.st_ino):
                 _fail("stale", "Plik zmienił się w trakcie operacji; nic nie zapisano.", "Odczytaj plik ponownie i powtórz zmianę.")
-        _replace(temporary, path)
+            os.replace(temporary, path)
     except BaseException:
         with contextlib.suppress(OSError):
             os.unlink(temporary)
@@ -426,8 +485,8 @@ def state_dir() -> str:
     return _opt("STATE_DIR", default="") or os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools", "files-state")
 
 
-def _safe(name: str) -> str:
-    return re.sub(r"[^A-Za-z0-9_.-]", "_", name or "")[:80] or "sesja"
+def safe_session_name(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", name or "")[:80] or "session"
 
 
 def backup_file(path: str, data: bytes, directory: str) -> str:
@@ -443,10 +502,31 @@ def backup_file(path: str, data: bytes, directory: str) -> str:
         return ""
 
 
+def backup_directory() -> str:
+    return _opt("BACKUP_DIR", default="") or os.path.join(state_dir(), "backups")
+
+
+def commit_write(path: str, raw: bytes | None, data: bytes, existing: os.stat_result | None, session: str, backup: bool,
+                 mode: int | None = None) -> list[str]:
+    """Kopia (gdy żądana), zapis atomowy i rejestracja odczytu; zwraca ostrzeżenia dla wyniku."""
+    if backup and raw is not None and not backup_file(path, raw, backup_directory()):
+        _fail("invalid_argument", "Kopia zapasowa nie powstała; zapis przerwany.", "Sprawdź katalog DCC_TOOLS_FILES_BACKUP_DIR.")
+    written, atomic = atomic_write(path, data, existing, mode)
+    _register(session, path, data, written)
+    return [] if atomic else ["warn: zapis nieatomowy (twarde dowiązania, cudze konto pliku albo katalog bez prawa zapisu)"]
+
+
+def resolve_diff_mode(arg: dict, param: str, dry_run: bool) -> str:
+    """Tryb diffu: pole `diff`, potem zmienna; dry_run bez jawnego pola daje diff unified."""
+    if dry_run and not arg.get("diff"):
+        return "unified"
+    return _opt(param, core.choice_argument(arg, "diff", DIFF_MODES, ""), "stat", choices=DIFF_MODES)
+
+
 # ---------------------------------------------------------------- migawki do cofania (undo) ---------------------------------
 
 def _undo_dir(session: str) -> str:
-    return os.path.join(state_dir(), _safe(session), "undo")
+    return os.path.join(state_dir(), safe_session_name(session), "undo")
 
 
 def undo_save(session: str, path: str, before: bytes | None, after: bytes) -> str:
@@ -597,7 +677,7 @@ class EditProblem(Exception):
 
 
 @dataclasses.dataclass
-class Op:
+class EditOperation:
     """Jedna zmiana: `replace` (old→new), `lines` (zakres wierszy) albo `insert` (względem kotwicy lub numeru wiersza)."""
 
     kind: str = "replace"
@@ -640,7 +720,7 @@ def _ws_pattern(old: str, mode: str) -> str:
     return "\\n".join(parts)
 
 
-def build_pattern(op: Op) -> re.Pattern:
+def build_pattern(op: EditOperation) -> re.Pattern:
     body = op.old if op.regex else _ws_pattern(op.old, op.whitespace)
     if not body:
         raise EditProblem("invalid_argument", "old_string po normalizacji białych znaków jest pusty.")
@@ -700,7 +780,7 @@ def _list_lines(starts: list[int], positions: list[int], limit: int = 6) -> str:
     return ", ".join(numbers) + ("…" if len(positions) > limit else "")
 
 
-def diagnose(text: str, op: Op) -> tuple[str, str]:
+def diagnose(text: str, op: EditOperation) -> tuple[str, str]:
     """Powód braku dopasowania z najbliższym fragmentem pliku (bez powtarzania old_string)."""
     if op.regex:
         return "Wyrażenie regularne nie pasuje do żadnego fragmentu pliku.", "Sprawdź wzorzec; flaga MULTILINE jest włączona."
@@ -770,7 +850,7 @@ def _closest(lines: list[str], old_lines: list[str]):
     return start + 1, end, ratio, number, column, shown
 
 
-def plan_replace(text: str, op: Op) -> list[tuple[int, int, str]]:
+def plan_replace(text: str, op: EditOperation) -> list[tuple[int, int, str]]:
     """Zakresy (początek, koniec, tekst zastępczy) dla zmiany old→new; rzuca EditProblem (brak, niejednoznaczność, asercja)."""
     if op.old == "":
         raise EditProblem("invalid_argument", "old_string nie może być pusty dla istniejącego pliku.",
@@ -822,7 +902,7 @@ def plan_replace(text: str, op: Op) -> list[tuple[int, int, str]]:
     return spans
 
 
-def plan_lines(text: str, op: Op) -> list[tuple[int, int, str]]:
+def plan_lines(text: str, op: EditOperation) -> list[tuple[int, int, str]]:
     first, last = op.line_range or (0, 0)
     total = len(text_lines(text))
     if first < 1 or last > total:
@@ -837,7 +917,7 @@ def plan_lines(text: str, op: Op) -> list[tuple[int, int, str]]:
     return [(begin, end, new)]
 
 
-def anchor_line(text: str, lines: list[str], op: Op) -> int:
+def anchor_line(text: str, lines: list[str], op: EditOperation) -> int:
     """Indeks (od 0) wiersza z kotwicą `insert_after`/`insert_before`; kotwica musi wskazywać jeden wiersz."""
     anchor = op.anchor.strip()
     if op.at_line is None:
@@ -861,7 +941,7 @@ def anchor_line(text: str, lines: list[str], op: Op) -> int:
     return hits[0]
 
 
-def plan_insert(text: str, op: Op) -> list[tuple[int, int, str]]:
+def plan_insert(text: str, op: EditOperation) -> list[tuple[int, int, str]]:
     starts = line_starts(text)
     lines = text_lines(text)
     total = len(lines)
@@ -880,7 +960,7 @@ def plan_insert(text: str, op: Op) -> list[tuple[int, int, str]]:
     return [(position, position, op.new if op.new.endswith("\n") else op.new + "\n")]
 
 
-def plan(text: str, op: Op) -> list[tuple[int, int, str]]:
+def plan(text: str, op: EditOperation) -> list[tuple[int, int, str]]:
     return {"replace": plan_replace, "lines": plan_lines, "insert": plan_insert}[op.kind](text, op)
 
 
@@ -891,13 +971,13 @@ def splice(text: str, spans: list[tuple[int, int, str]]) -> str:
 
 
 @dataclasses.dataclass
-class Computed:
+class AppliedEdits:
     text: str
     counts: list[int]
     skipped: list[int]
 
 
-def plan_or_record(text: str, op: Op, number: int, failures: list, skipped: list) -> list[tuple[int, int, str]] | None:
+def plan_or_record(text: str, op: EditOperation, number: int, failures: list, skipped: list) -> list[tuple[int, int, str]] | None:
     """Zakresy zmiany albo None (niepowodzenie zapisane w `failures`); brak dopasowania przy on_missing=skip daje pustą listę."""
     try:
         return plan(text, op)
@@ -926,7 +1006,7 @@ def raise_failures(failures: list[tuple[int, EditProblem]], total: int, batch: b
     raise core.ToolError(first.code, _clip(prefix + first.message, 400), _clip(first.hint, 200))
 
 
-def compute_edits(work: str, ops: list[Op], apply: str, batch: bool) -> Computed:
+def compute_edits(work: str, ops: list[EditOperation], apply: str, batch: bool) -> AppliedEdits:
     """Stosuje serię zmian na buforze w pamięci; przy jakimkolwiek niepowodzeniu rzuca ToolError (zero zmian na dysku)."""
     failures: list[tuple[int, EditProblem]] = []
     skipped: list[int] = []
@@ -947,7 +1027,7 @@ def compute_edits(work: str, ops: list[Op], apply: str, batch: bool) -> Computed
     if apply == "independent":
         reject_overlaps(planned)
         result = splice(work, [(start, end, replacement) for start, end, replacement, _ in planned])
-    return Computed(result, counts, skipped)
+    return AppliedEdits(result, counts, skipped)
 
 
 # ---------------------------------------------------------------- danaco_write -----------------------------------------------
@@ -967,11 +1047,7 @@ def read_source_text(path: str) -> str:
     return decode_bytes(loaded[0])[0]
 
 
-def backup_directory() -> str:
-    return _opt("EDIT_BACKUP_DIR", default="") or os.path.join(state_dir(), "backups")
-
-
-def convert_eol(text: str, eol: str, existing: Doc | None) -> str:
+def convert_eol(text: str, eol: str, existing: TextDocument | None) -> str:
     """Końce wierszy treści: `lf`, `crlf` albo `keep` (styl istniejącego pliku, gdy używa CRLF)."""
     if eol == "keep" and (existing is None or existing.eol != "crlf"):
         return text
@@ -979,7 +1055,7 @@ def convert_eol(text: str, eol: str, existing: Doc | None) -> str:
     return unified.replace("\n", "\r\n") if eol in ("crlf", "keep") else unified
 
 
-def existing_doc(raw: bytes | None) -> Doc | None:
+def existing_doc(raw: bytes | None) -> TextDocument | None:
     if raw is None:
         return None
     try:
@@ -996,7 +1072,7 @@ class WriteOutcome:
     is_text: bool
 
 
-def build_payload(arg: dict, mode: str, payload: str, current: bytes | None, existing: Doc | None) -> WriteOutcome:
+def build_payload(arg: dict, mode: str, payload: str, current: bytes | None, existing: TextDocument | None) -> WriteOutcome:
     """Bajty pliku po zapisie dla trybu `mode` oraz teksty przed i po (do diffu i walidacji)."""
     encoding = core.choice_argument(arg, "encoding", WRITE_ENCODINGS, "")
     final_newline = core.choice_argument(arg, "final_newline", ("keep", "add", "strip"), "keep")
@@ -1043,9 +1119,7 @@ def write_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
     mode = core.choice_argument(arg, "mode", WRITE_MODES, "overwrite")
     validate = _opt("WRITE_VALIDATE", core.choice_argument(arg, "validate", VALIDATE_MODES, ""), "warn", choices=VALIDATE_MODES)
     dry_run = core.boolean_argument(arg, "dry_run", False)
-    diff_mode = _opt("WRITE_DIFF", core.choice_argument(arg, "diff", DIFF_MODES, ""), "stat", choices=DIFF_MODES)
-    if dry_run and not arg.get("diff"):
-        diff_mode = "unified"
+    diff_mode = resolve_diff_mode(arg, "WRITE_DIFF", dry_run)
     skip_identical = _opt("WRITE_SKIP_IDENTICAL", core.boolean_argument(arg, "skip_if_identical", None, allow_none=True), True, kind="bool")
     make_parents = core.boolean_argument(arg, "mkdir_parents", False)
     keep_backup = _opt("WRITE_BACKUP", core.boolean_argument(arg, "backup", None, allow_none=True), False, kind="bool")
@@ -1066,8 +1140,7 @@ def write_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
             _check_fresh(ctx.session, path, raw, expect_sha)
         existing = existing_doc(raw)
         outcome = build_payload(arg, mode, payload, raw, existing)
-        if len(outcome.new_bytes) > max_bytes():
-            _fail("too_large", f"Wynik ma {len(outcome.new_bytes)} B i przekracza limit {max_bytes()} B (DCC_TOOLS_FILES_WRITE_MAX_BYTES).")
+        check_result_size(len(outcome.new_bytes))
         if outcome.is_text:
             outcome.new_text = load_doc(outcome.new_bytes).text
         warnings = validation_outcome(path, outcome.new_text, validate) if outcome.is_text else []
@@ -1076,12 +1149,7 @@ def write_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
         if not dry_run and not (identical and skip_identical):
             if raw is None:
                 prepare_parent(path, make_parents)
-            elif keep_backup:
-                backup_file(path, raw, backup_directory())
-            written, atomic = atomic_write(path, outcome.new_bytes, existing_stat, permissions)
-            _register(ctx.session, path, outcome.new_bytes, written)
-            if not atomic:
-                warnings.append("warn: zapis nieatomowy (katalog bez prawa zapisu)")
+            warnings += commit_write(path, raw, outcome.new_bytes, existing_stat, ctx.session, keep_backup, permissions)
     return write_result(path, mode, outcome, raw is None, identical and skip_identical, dry_run, added, removed, diff_mode, warnings)
 
 
@@ -1129,15 +1197,13 @@ class EditOptions:
 
 def edit_options(arg: dict) -> EditOptions:
     dry_run = core.boolean_argument(arg, "dry_run", False)
-    diff_mode = _opt("EDIT_DIFF", core.choice_argument(arg, "diff", DIFF_MODES, ""), "stat", choices=DIFF_MODES)
-    if dry_run and not arg.get("diff"):
-        diff_mode = "unified"
+    diff_mode = resolve_diff_mode(arg, "EDIT_DIFF", dry_run)
     context = _opt("EDIT_CONTEXT_LINES", _optional_int(arg, "context_lines", 0, 50), 0, kind="int")
     validate = _opt("EDIT_VALIDATE", core.choice_argument(arg, "validate", VALIDATE_MODES, ""), "warn", choices=VALIDATE_MODES)
     return EditOptions(_hex_argument(arg, "expect_sha256"), dry_run, diff_mode, int(context), validate)
 
 
-def replace_op(source: dict, base: Op) -> Op:
+def replace_op(source: dict, base: EditOperation) -> EditOperation:
     """Zmiana old→new z pól wejścia albo elementu `edits`; `base` niesie wartości domyślne (whitespace, on_missing, whole_word)."""
     old, new = _string(source, "old_string", required=True), _string(source, "new_string", required=True)
     regex = core.boolean_argument(source, "regex", False)
@@ -1150,16 +1216,16 @@ def replace_op(source: dict, base: Op) -> Op:
         raise core.ArgumentError("Pole regex wyklucza whitespace.")
     if old == new and not regex:
         raise core.ArgumentError("Pola old_string i new_string są identyczne.")
-    return Op(kind="replace", old=old, new=new, replace_all=replace_all, expected=_optional_int(source, "expected_count", 1, MAX_MATCHES),
+    return EditOperation(kind="replace", old=old, new=new, replace_all=replace_all, expected=_optional_int(source, "expected_count", 1, MAX_MATCHES),
               occurrence=occurrence, regex=regex, whitespace="exact" if regex else whitespace,
               whole_word=core.boolean_argument(source, "whole_word", base.whole_word),
               on_missing=core.choice_argument(source, "on_missing", ("error", "skip"), base.on_missing))
 
 
-def single_op(arg: dict, base: Op) -> Op:
+def single_op(arg: dict, base: EditOperation) -> EditOperation:
     old, new = _string(arg, "old_string"), _string(arg, "new_string")
     line_range = _int_pair(arg, "line_range")
-    after, before = _string(arg, "insert_after"), _string(arg, "insert_before")
+    after, before = _string(arg, "insert_after", non_blank=True), _string(arg, "insert_before", non_blank=True)
     at_line = _optional_int(arg, "at_line", 1, 10**9)
     insert_mode = after is not None or before is not None or (at_line is not None and old is None and line_range is None)
     if sum([old is not None, line_range is not None, insert_mode]) != 1:
@@ -1169,14 +1235,14 @@ def single_op(arg: dict, base: Op) -> Op:
     if after is not None and before is not None:
         raise core.ArgumentError("Pola insert_after i insert_before wykluczają się.")
     if line_range is not None:
-        return Op(kind="lines", new=new, line_range=line_range, on_missing=base.on_missing)
+        return EditOperation(kind="lines", new=new, line_range=line_range, on_missing=base.on_missing)
     if insert_mode:
-        return Op(kind="insert", new=new, anchor=after if after is not None else before or "", after=before is None, at_line=at_line,
+        return EditOperation(kind="insert", new=new, anchor=after if after is not None else before or "", after=before is None, at_line=at_line,
                   occurrence=_optional_int(arg, "occurrence", 1, MAX_MATCHES), on_missing=base.on_missing)
     return dataclasses.replace(replace_op(arg, base), in_lines=_int_pair(arg, "in_lines"))
 
 
-def batch_ops(edits, base: Op) -> list[Op]:
+def batch_ops(edits, base: EditOperation) -> list[EditOperation]:
     if not _opt("EDIT_BATCH", default=True, kind="bool"):
         raise core.ToolError("disabled", "Pole edits jest wyłączone (DCC_TOOLS_FILES_EDIT_BATCH=0).", "Wykonuj zmiany osobnymi wywołaniami.")
     if not isinstance(edits, list) or not 1 <= len(edits) <= MAX_EDITS:
@@ -1192,10 +1258,10 @@ def batch_ops(edits, base: Op) -> list[Op]:
     return ops
 
 
-def build_ops(arg: dict) -> tuple[list[Op], bool, str]:
+def build_ops(arg: dict) -> tuple[list[EditOperation], bool, str]:
     """(zmiany, czy tryb wsadowy, semantyka serii) z pól wejścia."""
-    whitespace = _opt("EDIT_WS", core.choice_argument(arg, "whitespace", WHITESPACE_MODES, ""), "exact", choices=WHITESPACE_MODES)
-    base = Op(whitespace=whitespace, on_missing=core.choice_argument(arg, "on_missing", ("error", "skip"), "error"),
+    whitespace = _opt("EDIT_WHITESPACE", core.choice_argument(arg, "whitespace", WHITESPACE_MODES, ""), "exact", choices=WHITESPACE_MODES)
+    base = EditOperation(whitespace=whitespace, on_missing=core.choice_argument(arg, "on_missing", ("error", "skip"), "error"),
               whole_word=core.boolean_argument(arg, "whole_word", False))
     apply = core.choice_argument(arg, "apply", ("sequential", "independent"), "sequential")
     if arg.get("edits") is None:
@@ -1206,7 +1272,7 @@ def build_ops(arg: dict) -> tuple[list[Op], bool, str]:
     return batch_ops(arg["edits"], base), True, apply
 
 
-def normalize_line_endings(op: Op) -> Op:
+def normalize_line_endings(op: EditOperation) -> EditOperation:
     if op.regex:
         return op
     return dataclasses.replace(op, old=op.old.replace("\r\n", "\n"), new=op.new.replace("\r\n", "\n"), anchor=op.anchor.replace("\r\n", "\n"))
@@ -1218,7 +1284,7 @@ def edit_confirmation(replacements: int, sha8: str, added: int, removed: int, dr
     return {"quiet": quiet, "compact": f"{quiet} +{added}-{removed}" + (f" undo={undo_id}" if undo_id else "")}
 
 
-def edit_result(path: str, ctx: core.Context, old_text: str, new_text: str, new_bytes: bytes, computed: Computed, options: EditOptions,
+def edit_result(path: str, ctx: core.Context, old_text: str, new_text: str, new_bytes: bytes, computed: AppliedEdits, options: EditOptions,
                 undo_id: str, warnings: list[str]) -> core.ToolResult:
     changed = new_text != old_text
     added, removed = line_stat(old_text, new_text)
@@ -1241,22 +1307,20 @@ def edit_result(path: str, ctx: core.Context, old_text: str, new_text: str, new_
     return core.ToolResult(data=data, confirm=confirm, text=text, digest=digest, control=warnings, target=path)
 
 
-def create_from_edit(ctx: core.Context, path: str, ops: list[Op], batch: bool, options: EditOptions) -> core.ToolResult:
+def create_from_edit(ctx: core.Context, path: str, ops: list[EditOperation], batch: bool, options: EditOptions) -> core.ToolResult:
     """Edycja nieistniejącego pliku z pustym old_string tworzy plik (jak wbudowany Edit)."""
     op = ops[0]
     if batch or op.kind != "replace" or op.old != "" or op.regex:
         _fail("not_found", "Plik nie istnieje.", "Nowy plik utwórz narzędziem danaco_write albo edit z pustym old_string.")
     data = op.new.encode("utf-8")
-    if len(data) > max_bytes():
-        _fail("too_large", f"Wynik ma {len(data)} B i przekracza limit {max_bytes()} B (DCC_TOOLS_FILES_WRITE_MAX_BYTES).")
+    check_result_size(len(data))
     warnings = validation_outcome(path, op.new, options.validate)
     undo_id = ""
     if not options.dry_run:
         prepare_parent(path, False)
         undo_id = undo_save(ctx.session, path, None, data)
-        written, _ = atomic_write(path, data, None)
-        _register(ctx.session, path, data, written)
-    return edit_result(path, ctx, "", op.new, data, Computed(op.new, [1], []), options, undo_id, warnings)
+        warnings += commit_write(path, None, data, None, ctx.session, False)
+    return edit_result(path, ctx, "", op.new, data, AppliedEdits(op.new, [1], []), options, undo_id, warnings)
 
 
 def undo_edit(ctx: core.Context, path: str, undo_id: str) -> core.ToolResult:
@@ -1301,18 +1365,11 @@ def edit_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
         changed = computed.text != doc.text
         warnings = validation_outcome(path, computed.text, options.validate) if changed else []
         new_bytes = doc.encode(computed.text) if changed else raw
-        if len(new_bytes) > max_bytes():
-            _fail("too_large", f"Wynik ma {len(new_bytes)} B i przekracza limit {max_bytes()} B (DCC_TOOLS_FILES_WRITE_MAX_BYTES).")
+        check_result_size(len(new_bytes))
         undo_id = ""
         if changed and not options.dry_run:
-            backup_root = _opt("EDIT_BACKUP_DIR", default="")
-            if backup_root:
-                backup_file(path, raw, backup_root)
             undo_id = undo_save(ctx.session, path, raw, new_bytes)
-            written, atomic = atomic_write(path, new_bytes, existing_stat)
-            _register(ctx.session, path, new_bytes, written)
-            if not atomic:
-                warnings.append("warn: zapis nieatomowy (katalog bez prawa zapisu)")
+            warnings += commit_write(path, raw, new_bytes, existing_stat, ctx.session, bool(_opt("BACKUP_DIR", default="")))
     return edit_result(path, ctx, doc.text, computed.text, new_bytes, computed, options, undo_id, warnings)
 
 
@@ -1388,8 +1445,18 @@ def validate_notebook(notebook) -> list[str]:
     return problems
 
 
-def parse_notebook(raw: bytes) -> tuple[dict, int | None, bool]:
-    """(notebook, wcięcie JSON, czy plik kończy się nowym wierszem); niepoprawna struktura → NotebookError."""
+@dataclasses.dataclass
+class NotebookFormat:
+    """Styl zapisu pliku notebooka, odtwarzany przy zapisie."""
+
+    indent: int | None
+    final_newline: bool
+    byte_order_mark: bool
+    crlf: bool
+
+
+def parse_notebook(raw: bytes) -> tuple[dict, NotebookFormat]:
+    """(notebook, styl zapisu); niepoprawna struktura → NotebookError."""
     try:
         text = raw.decode("utf-8-sig")
         notebook = json.loads(text)
@@ -1400,11 +1467,14 @@ def parse_notebook(raw: bytes) -> tuple[dict, int | None, bool]:
         raise NotebookError("Niepoprawny notebook: " + "; ".join(problems[:3]))
     found = re.search(r"\n( +)\"", text)
     indent = len(found.group(1)) if found else (None if "\n" not in text.strip() else 1)
-    return notebook, indent, text.endswith("\n")
+    return notebook, NotebookFormat(indent, text.endswith("\n"), raw.startswith(codecs.BOM_UTF8), detect_eol(text) == "crlf")
 
 
-def dump_notebook(notebook: dict, indent: int | None, final_newline: bool) -> bytes:
-    return (json.dumps(notebook, indent=indent, ensure_ascii=False) + ("\n" if final_newline else "")).encode("utf-8")
+def dump_notebook(notebook: dict, style: NotebookFormat) -> bytes:
+    text = json.dumps(notebook, indent=style.indent, ensure_ascii=False) + ("\n" if style.final_newline else "")
+    if style.crlf:
+        text = text.replace("\n", "\r\n")
+    return (codecs.BOM_UTF8 if style.byte_order_mark else b"") + text.encode("utf-8")
 
 
 def unique_cell_id(cells: list) -> str:
@@ -1556,21 +1626,21 @@ def count_lines(text: str) -> int:
     return len(text_lines(text))
 
 
-def joined(value) -> str:
+def text_of(value) -> str:
     return "".join(value) if isinstance(value, list) else str(value)
 
 
 def image_marker(mime: str, value) -> str:
-    kib = max(1, round(len(joined(value).strip()) * 3 / 4 / 1024))
+    kib = max(1, round(len(text_of(value).strip()) * 3 / 4 / 1024))
     return f"[{mime} {kib} KB]"
 
 
 def output_summary(output: dict) -> str:
     kind = output.get("output_type")
     if kind == "stream":
-        return f"stream {output.get('name', 'stdout')} {count_lines(joined(output.get('text', '')))}L"
+        return f"stream {output.get('name', 'stdout')} {count_lines(text_of(output.get('text', '')))}L"
     if kind in ("execute_result", "display_data"):
-        parts = [image_marker(mime, value) if mime.startswith("image/") else f"{mime} {count_lines(joined(value))}L"
+        parts = [image_marker(mime, value) if mime.startswith("image/") else f"{mime} {count_lines(text_of(value))}L"
                  for mime, value in output.get("data", {}).items()]
         return f"{kind} " + ", ".join(parts)
     if kind == "error":
@@ -1581,11 +1651,11 @@ def output_summary(output: dict) -> str:
 def output_lines(output: dict) -> list[str]:
     kind = output.get("output_type")
     if kind == "stream":
-        return text_lines(joined(output.get("text", "")))
+        return text_lines(text_of(output.get("text", "")))
     if kind in ("execute_result", "display_data"):
         data = output.get("data", {})
         rows = [image_marker(mime, value) for mime, value in data.items() if mime.startswith("image/")]
-        return text_lines(joined(data.get("text/plain", ""))) + rows
+        return text_lines(text_of(data.get("text/plain", ""))) + rows
     if kind == "error":
         return [f"{output.get('ename', '')}: {output.get('evalue', '')}"]
     return []
@@ -1747,7 +1817,7 @@ def notebook_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
             _fail("not_found", "Notebook nie istnieje.")
         raw, existing_stat = loaded
         try:
-            notebook, indent, final_newline = parse_notebook(raw)
+            notebook, style = parse_notebook(raw)
             if reading:
                 _register(ctx.session, path, raw, existing_stat)
                 return notebook_read(notebook, arg, ctx, ctx.fmt, path) if action == "read" else export_notebook(notebook, export_format, path)
@@ -1760,19 +1830,13 @@ def notebook_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
                 raise NotebookError("Wynik nie jest poprawnym notebookiem: " + "; ".join(problems[:3]))
         except NotebookError as error:
             _fail("invalid_argument", str(error))
-        new_raw = dump_notebook(notebook, indent, final_newline)
-        if len(new_raw) > max_bytes():
-            _fail("too_large", f"Wynik ma {len(new_raw)} B i przekracza limit {max_bytes()} B (DCC_TOOLS_FILES_WRITE_MAX_BYTES).")
+        new_raw = dump_notebook(notebook, style)
+        check_result_size(len(new_raw))
         warnings = []
         if _opt("NOTEBOOK_SYNTAX_CHECK", core.boolean_argument(arg, "syntax_check", None, allow_none=True), False, kind="bool"):
             warnings = syntax_warnings(notebook, changed)
         if not dry_run:
-            if _opt("NOTEBOOK_BACKUP", default=False, kind="bool"):
-                backup_file(path, raw, backup_directory())
-            written, atomic = atomic_write(path, new_raw, existing_stat)
-            _register(ctx.session, path, new_raw, written)
-            if not atomic:
-                warnings.append("warn: zapis nieatomowy (katalog bez prawa zapisu)")
+            warnings += commit_write(path, raw, new_raw, existing_stat, ctx.session, bool(_opt("NOTEBOOK_BACKUP", default=False, kind="bool")))
     sha = _sha(new_raw)
     data = {"sha256": sha, "bytes": len(new_raw), "count": len(notebook["cells"]), "changed_cells": sorted(set(changed)), "dry_run": dry_run}
     digest = f"{'Podgląd zmiany notebooka' if dry_run else 'Zmieniono notebook'}: {action}, komórek {len(notebook['cells'])}, sha {sha[:8]}"
@@ -1786,19 +1850,19 @@ def text_field(description: str) -> dict:
     return {"type": "string", "description": description}
 
 
-def flag(description: str) -> dict:
+def schema_boolean(description: str) -> dict:
     return {"type": "boolean", "description": description}
 
 
-def number(description: str, minimum: int = 0) -> dict:
+def schema_integer(description: str, minimum: int = 0) -> dict:
     return {"type": "integer", "minimum": minimum, "description": description}
 
 
-def choice(values: tuple, description: str) -> dict:
+def schema_enum(values: tuple, description: str) -> dict:
     return {"type": "string", "enum": list(values), "description": description}
 
 
-def pair(description: str, minimum: int = 0) -> dict:
+def schema_pair(description: str, minimum: int = 0) -> dict:
     return {"type": "array", "items": {"type": "integer", "minimum": minimum}, "minItems": 2, "maxItems": 2, "description": description}
 
 
@@ -1845,19 +1909,19 @@ def write_spec() -> core.ToolSpec:
     properties = {
         "file_path": text_field("Ścieżka pliku do zapisu; wymagane."),
         "content": text_field("Treść do zapisania; alternatywa dla content_from. Domyślnie brak."),
-        "mode": choice(WRITE_MODES, "Tryb zapisu: create, overwrite, append albo prepend. Domyślnie overwrite."),
+        "mode": schema_enum(WRITE_MODES, "Tryb zapisu: create, overwrite, append albo prepend. Domyślnie overwrite."),
         "expect_sha256": text_field("Oczekiwany skrót sha256 bieżącego pliku; niezgodny odrzuca zapis. Domyślnie brak."),
-        "mkdir_parents": flag("Utworzenie brakujących katalogów nadrzędnych. Domyślnie false."),
+        "mkdir_parents": schema_boolean("Utworzenie brakujących katalogów nadrzędnych. Domyślnie false."),
         "mode_octal": text_field("Prawa pliku w zapisie ósemkowym, np. 0644. Domyślnie prawa istniejącego pliku."),
-        "eol": choice(("keep", "lf", "crlf"), "Końce wierszy treści: keep, lf albo crlf. Domyślnie keep (styl istniejącego pliku)."),
-        "skip_if_identical": flag("Pominięcie zapisu, gdy treść jest identyczna z plikiem. Domyślnie true."),
+        "eol": schema_enum(("keep", "lf", "crlf"), "Końce wierszy treści: keep, lf albo crlf. Domyślnie keep (styl istniejącego pliku)."),
+        "skip_if_identical": schema_boolean("Pominięcie zapisu, gdy treść jest identyczna z plikiem. Domyślnie true."),
         "content_from": text_field("Ścieżka pliku, z którego pochodzi treść; alternatywa dla content. Domyślnie brak."),
-        "diff": choice(DIFF_MODES, "Diff w wyniku: none, stat albo unified. Domyślnie stat."),
-        "validate": choice(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
-        "dry_run": flag("Podgląd bez zapisu: diff, walidacja i rozmiar. Domyślnie false."),
-        "encoding": choice(WRITE_ENCODINGS, "Kodowanie treści: utf-8, base64, cp1250 albo iso-8859-2. Domyślnie kodowanie istniejącego pliku."),
-        "backup": flag("Kopia nadpisywanego pliku w katalogu kopii. Domyślnie false."),
-        "final_newline": choice(("keep", "add", "strip"), "Końcowy znak nowej linii: keep, add albo strip. Domyślnie keep."),
+        "diff": schema_enum(DIFF_MODES, "Diff w wyniku: none, stat albo unified. Domyślnie stat."),
+        "validate": schema_enum(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
+        "dry_run": schema_boolean("Podgląd bez zapisu: diff, walidacja i rozmiar. Domyślnie false."),
+        "encoding": schema_enum(WRITE_ENCODINGS, "Kodowanie treści: utf-8, base64, cp1250 albo iso-8859-2. Domyślnie kodowanie istniejącego pliku."),
+        "backup": schema_boolean("Kopia nadpisywanego pliku w katalogu kopii. Domyślnie false."),
+        "final_newline": schema_enum(("keep", "add", "strip"), "Końcowy znak nowej linii: keep, add albo strip. Domyślnie keep."),
     }
     levels = {name: "S" for name in ("skip_if_identical", "content_from", "diff", "validate", "dry_run")}
     levels.update({name: "F" for name in ("encoding", "backup", "final_newline")})
@@ -1875,25 +1939,25 @@ def edit_spec(batch: bool) -> core.ToolSpec:
         "file_path": text_field("Ścieżka pliku do edycji; wymagane."),
         "old_string": text_field("Fragment do zastąpienia. Domyślnie brak."),
         "new_string": text_field("Tekst zastępczy; pusty napis usuwa fragment. Domyślnie brak."),
-        "replace_all": flag("Zamiana wszystkich dopasowań old_string. Domyślnie false."),
-        "dry_run": flag("Podgląd diffu bez zapisu. Domyślnie false."),
+        "replace_all": schema_boolean("Zamiana wszystkich dopasowań old_string. Domyślnie false."),
+        "dry_run": schema_boolean("Podgląd diffu bez zapisu. Domyślnie false."),
         "expect_sha256": text_field("Oczekiwany skrót sha256 bieżącego pliku; niezgodny odrzuca zmianę. Domyślnie brak."),
-        "occurrence": number("Numer dopasowania do zamiany, od 1. Domyślnie brak.", 1),
-        "regex": flag("Traktuje old_string jako wyrażenie regularne; new_string może zawierać grupy. Domyślnie false."),
-        "expected_count": number("Wymagana liczba dopasowań; inna liczba odrzuca zmianę. Domyślnie brak.", 1),
-        "diff": choice(DIFF_MODES, "Diff w wyniku: none, stat albo unified. Domyślnie stat."),
-        "context_lines": number("Liczba wierszy kontekstu wokół zmiany w wyniku. Domyślnie 0."),
-        "line_range": pair("Zakres wierszy [od, do] zastępowany przez new_string. Domyślnie brak.", 1),
+        "occurrence": schema_integer("Numer dopasowania do zamiany, od 1. Domyślnie brak.", 1),
+        "regex": schema_boolean("Traktuje old_string jako wyrażenie regularne; new_string może zawierać grupy. Domyślnie false."),
+        "expected_count": schema_integer("Wymagana liczba dopasowań; inna liczba odrzuca zmianę. Domyślnie brak.", 1),
+        "diff": schema_enum(DIFF_MODES, "Diff w wyniku: none, stat albo unified. Domyślnie stat."),
+        "context_lines": schema_integer("Liczba wierszy kontekstu wokół zmiany w wyniku. Domyślnie 0."),
+        "line_range": schema_pair("Zakres wierszy [od, do] zastępowany przez new_string. Domyślnie brak.", 1),
         "insert_after": text_field("Wiersz kotwicy, po którym wstawiany jest new_string. Domyślnie brak."),
         "insert_before": text_field("Wiersz kotwicy, przed którym wstawiany jest new_string. Domyślnie brak."),
-        "at_line": number("Numer wiersza: pozycja wstawienia albo zawężenie kotwicy. Domyślnie brak.", 1),
-        "in_lines": pair("Zakres wierszy [od, do], w którym szukany jest old_string. Domyślnie cały plik.", 1),
-        "whitespace": choice(WHITESPACE_MODES, "Tolerancja białych znaków: exact, trailing, indent albo normalize. Domyślnie exact."),
+        "at_line": schema_integer("Numer wiersza: pozycja wstawienia albo zawężenie kotwicy. Domyślnie brak.", 1),
+        "in_lines": schema_pair("Zakres wierszy [od, do], w którym szukany jest old_string. Domyślnie cały plik.", 1),
+        "whitespace": schema_enum(WHITESPACE_MODES, "Tolerancja białych znaków: exact, trailing, indent albo normalize. Domyślnie exact."),
         "undo": text_field("Identyfikator undo z wyniku edycji; przywraca poprzednią treść. Domyślnie brak."),
-        "on_missing": choice(("error", "skip"), "Zachowanie przy braku dopasowania: error albo skip. Domyślnie error."),
-        "validate": choice(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
-        "apply": choice(("sequential", "independent"), "Semantyka edits: sequential albo independent. Domyślnie sequential."),
-        "whole_word": flag("Dopasowanie wyłącznie całych słów. Domyślnie false."),
+        "on_missing": schema_enum(("error", "skip"), "Zachowanie przy braku dopasowania: error albo skip. Domyślnie error."),
+        "validate": schema_enum(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
+        "apply": schema_enum(("sequential", "independent"), "Semantyka edits: sequential albo independent. Domyślnie sequential."),
+        "whole_word": schema_boolean("Dopasowanie wyłącznie całych słów. Domyślnie false."),
     }
     if batch:
         properties["edits"] = {"type": "array", "minItems": 1, "maxItems": MAX_EDITS, "items": item,
@@ -1914,24 +1978,24 @@ def notebook_spec() -> core.ToolSpec:
                                 "cell_type": {"type": "string", "enum": list(CELL_TYPES)}, "source": {"type": "string"}}}
     properties = {
         "file_path": text_field("Ścieżka notebooka .ipynb; wymagane."),
-        "action": choice(NOTEBOOK_ACTIONS, "Operacja: read, replace, insert, delete, move, copy, clear_outputs, normalize, export albo ops."),
+        "action": schema_enum(NOTEBOOK_ACTIONS, "Operacja: read, replace, insert, delete, move, copy, clear_outputs, normalize, export albo ops."),
         "cell_id": text_field("Identyfikator komórki. Domyślnie brak."),
-        "index": number("Numer komórki od 0; dla insert pozycja nowej komórki. Domyślnie brak."),
-        "new_index": number("Docelowa pozycja komórki dla move i copy. Domyślnie brak (copy wstawia po oryginale)."),
-        "cell_type": choice(CELL_TYPES, "Typ komórki: code, markdown albo raw. Domyślnie code przy insert."),
+        "index": schema_integer("Numer komórki od 0; dla insert pozycja nowej komórki. Domyślnie brak."),
+        "new_index": schema_integer("Docelowa pozycja komórki dla move i copy. Domyślnie brak (copy wstawia po oryginale)."),
+        "cell_type": schema_enum(CELL_TYPES, "Typ komórki: code, markdown albo raw. Domyślnie code przy insert."),
         "source": text_field("Nowa treść komórki. Domyślnie brak."),
-        "view": choice(("full", "outline"), "Widok odczytu: full albo outline (zarys). Domyślnie full."),
-        "index_range": pair("Zakres numerów komórek [od, do] w odczycie. Domyślnie wszystkie."),
+        "view": schema_enum(("full", "outline"), "Widok odczytu: full albo outline (zarys). Domyślnie full."),
+        "index_range": schema_pair("Zakres numerów komórek [od, do] w odczycie. Domyślnie wszystkie."),
         "cell_ids": {"type": "array", "items": {"type": "string"}, "description": "Identyfikatory komórek do odczytu. Domyślnie wszystkie."},
-        "outputs": choice(OUTPUT_MODES, "Wyjścia w odczycie: none, summary, text albo full. Domyślnie summary."),
+        "outputs": schema_enum(OUTPUT_MODES, "Wyjścia w odczycie: none, summary, text albo full. Domyślnie summary."),
         "find": text_field("Tekst wyszukiwany w źródłach komórek przy odczycie. Domyślnie brak."),
-        "source_max_chars": number("Limit znaków źródła komórki w odczycie; 0 bez limitu. Domyślnie 2000."),
+        "source_max_chars": schema_integer("Limit znaków źródła komórki w odczycie; 0 bez limitu. Domyślnie 2000."),
         "ops": {"type": "array", "minItems": 1, "maxItems": MAX_EDITS, "items": operation,
                 "description": "Operacje wykonywane w jednym zapisie, gdy action=ops. Domyślnie brak."},
         "expect_sha256": text_field("Oczekiwany skrót sha256 pliku; niezgodny odrzuca zmianę. Domyślnie brak."),
-        "export_format": choice(("py", "md"), "Format eksportu: py albo md. Domyślnie py."),
-        "syntax_check": flag("Kontrola składni zmienionych komórek code. Domyślnie false."),
-        "dry_run": flag("Podgląd zmiany bez zapisu. Domyślnie false."),
+        "export_format": schema_enum(("py", "md"), "Format eksportu: py albo md. Domyślnie py."),
+        "syntax_check": schema_boolean("Kontrola składni zmienionych komórek code. Domyślnie false."),
+        "dry_run": schema_boolean("Podgląd zmiany bez zapisu. Domyślnie false."),
     }
     levels = {name: "S" for name in ("view", "index_range", "cell_ids", "outputs", "find", "source_max_chars", "ops", "expect_sha256",
                                       "export_format")}
