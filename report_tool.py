@@ -1,0 +1,303 @@
+"""Raport sesji składany po stronie serwera z dziennika aktywności, zadań i wpisów ręcznych, bez udziału modelu.
+
+Zależy od dziennika zdarzeń (activity) i katalogu wyników sesji (results_output). Funkcje build_report,
+build_stats i config_rows są czyste; ReportLog i collect_events wykonują odczyt i zapis plików.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+
+import activity
+import mcp_guard
+import results_output
+import tasks_store as ts
+import tasks_views as tv
+
+sys.dont_write_bytecode = True
+
+KINDS = ("done", "problem", "decision", "next")
+SECTION_TITLES = {"done": "Wykonane", "problem": "Problemy", "decision": "Decyzje", "next": "Następne"}
+SCOPES = ("session", "today", "all")
+TITLE_MAX = 120
+SUMMARY_MAX = 600
+ITEM_TEXT_MAX = 500
+ITEMS_PER_CALL = 50
+DEFAULT_MAX_LINES = 40
+TARGETS_SHOWN = 3
+FAILED_STATUSES = ("error", "denied", "limit")
+WORK_KINDS = ("write", "exec", "net")
+CONFIG_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
+#: Wartości domyślne ustawień rdzenia używanych przez raport (obszar zadań: tasks_store.SETTING_DEFAULTS).
+CORE_SETTING_DEFAULTS = {"REPORT_ENABLED": True, "REPORT_MAX_LINES": DEFAULT_MAX_LINES, "REPORT_AUTOSAVE": True, "ACTIVITY_LEVEL": "all"}
+PATH_SETTINGS = (("DCC_TOOLS_CORE_RESULTS_DIR", "$TMPDIR/danaco-tools/results"), ("DCC_TOOLS_TASKS_DIR", "$DANACO_SESSION/tasks"),
+                 ("DCC_TOOLS_TASKS_NATIVE_DIR", "$CLAUDE_CONFIG_DIR/tasks"))
+HEAD_SETTINGS = ("DANACO_CODE_CLI_TOOLS_TASKS_ENABLED", "DANACO_CODE_CLI_TOOLS_CORE_ENABLED")
+
+
+def config_defaults() -> list[tuple[str, str]]:
+    """Znane zmienne z wartością domyślną; liczby i wartości logiczne w zapisie zmiennych środowiska (1/0)."""
+    def text(value) -> str:
+        return str(int(value)) if isinstance(value, bool) else str(value)
+    known = [(name, "1") for name in HEAD_SETTINGS]
+    known += [(f"DCC_TOOLS_CORE_{key}", text(value)) for key, value in CORE_SETTING_DEFAULTS.items()]
+    known += [(f"DCC_TOOLS_TASKS_{key}", text(value)) for key, value in ts.SETTING_DEFAULTS.items()]
+    return known + list(PATH_SETTINGS)
+
+
+# ---------------------------------------------------------------- wpisy ręczne -------------------------------------------
+
+def reports_dir(session: str) -> str:
+    return os.path.join(results_output.session_dir(session), "reports")
+
+
+def clean_items(items) -> list[dict]:
+    if not isinstance(items, list) or not items:
+        raise ts.StoreError("invalid_argument", "Pole items musi być niepustą listą wpisów {kind, text, ref}.")
+    if len(items) > ITEMS_PER_CALL:
+        raise ts.StoreError("invalid_argument", f"Jedno wywołanie przyjmuje najwyżej {ITEMS_PER_CALL} wpisów.")
+    cleaned = []
+    for item in items:
+        if not isinstance(item, dict) or set(item) - {"kind", "text", "ref"}:
+            raise ts.StoreError("invalid_argument", "Wpis raportu musi być obiektem z polami kind, text i ref.")
+        text = item.get("text")
+        if item.get("kind") not in KINDS or not isinstance(text, str) or not text.strip() or len(text.strip()) > ITEM_TEXT_MAX:
+            raise ts.StoreError("invalid_argument", f"Wpis wymaga kind ({', '.join(KINDS)}) i text do {ITEM_TEXT_MAX} znaków.",
+                              'Przykład: items=[{"kind":"done","text":"Dodano test"}].')
+        ref = item.get("ref", "")
+        if not isinstance(ref, str) or len(ref) > 200:
+            raise ts.StoreError("invalid_argument", "Pole ref wpisu musi być napisem do 200 znaków.")
+        cleaned.append({"kind": item["kind"], "text": " ".join(text.split()), **({"ref": ref.strip()} if ref.strip() else {})})
+    return cleaned
+
+
+class ReportLog:
+    """Wpisy ręczne (items.jsonl, dopisywanie) i nagłówek (meta.json) raportu jednej sesji w jej katalogu reports."""
+
+    def __init__(self, directory: str):
+        self.items_path = os.path.join(directory, "items.jsonl")
+        self.meta_path = os.path.join(directory, "meta.json")
+        self.directory = directory
+
+    def add(self, items: list[dict], now: float) -> int:
+        os.makedirs(self.directory, mode=0o770, exist_ok=True)
+        data = "".join(json.dumps({"ts": ts.iso(now), **item}, ensure_ascii=False, separators=(",", ":")) + "\n" for item in items)
+        fd = os.open(self.items_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o660)
+        try:
+            os.write(fd, data.encode("utf-8"))
+        finally:
+            os.close(fd)
+        return len(items)
+
+    def items(self) -> list[dict]:
+        result = []
+        try:
+            with open(self.items_path, encoding="utf-8") as stream:
+                for line in stream:
+                    try:
+                        result.append(json.loads(line))
+                    except ValueError:
+                        continue
+        except OSError:
+            pass
+        return result
+
+    def set_meta(self, title: str, summary: str) -> None:
+        meta = self.meta()
+        if title:
+            meta["title"] = title
+        if summary:
+            meta["summary"] = summary
+        if meta:
+            ts.atomic_write(self.meta_path, json.dumps(meta, ensure_ascii=False))
+
+    def meta(self) -> dict:
+        try:
+            with open(self.meta_path, encoding="utf-8") as stream:
+                data = json.load(stream)
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+
+# ---------------------------------------------------------------- zakres danych ----------------------------------------------
+
+def scope_start(scope: str, since: str, now: float) -> str:
+    """Dolna granica czasu zdarzeń (ISO UTC) albo pusty napis. Niepoprawne since to błąd wejścia."""
+    parsed = tv.parse_time(since) if since else None
+    if since and parsed is None:
+        raise ts.StoreError("invalid_argument", "Pole since musi mieć postać RRRR-MM-DD albo RRRR-MM-DDTGG:MM[:SS]Z.")
+    floor = parsed
+    if scope == "today":
+        midnight = now - now % 86400
+        floor = max(floor or 0, midnight)
+    return ts.iso(floor) if floor is not None else ""
+
+
+def scope_sessions(scope: str, session: str) -> list[str]:
+    if scope == "session":
+        return [session]
+    try:
+        names = sorted(e.name for e in os.scandir(results_output.results_dir()) if e.is_dir())
+    except OSError:
+        return [session]
+    return names or [session]
+
+
+def collect_events(sessions: list[str], start: str) -> list[dict]:
+    events = [event for name in sessions for event in activity.iter_events(name) if event.get("ts", "") >= start]
+    return sorted(events, key=lambda e: (e.get("ts", ""), e.get("seq", 0)))
+
+
+def collect_items(sessions: list[str], start: str) -> list[dict]:
+    items = [item for name in sessions for item in ReportLog(reports_dir(name)).items() if item.get("ts", "") >= start]
+    return sorted(items, key=lambda i: i.get("ts", ""))
+
+
+# ---------------------------------------------------------------- składanie raportu --------------------------------------------
+
+def _cap(lines: list[str], limit: int) -> list[str]:
+    if limit <= 0 or len(lines) <= limit:
+        return lines
+    return lines[:limit] + [f"… +{len(lines) - limit}"]
+
+
+def _item_lines(items: list[dict], kind: str) -> list[str]:
+    return [i["text"] + (f" [{i['ref']}]" if i.get("ref") else "") for i in items if i.get("kind") == kind]
+
+
+def _work_lines(events: list[dict]) -> list[str]:
+    groups: dict[str, list[str]] = {}
+    for event in events:
+        if event.get("kind") in WORK_KINDS and event.get("status") == "ok":
+            groups.setdefault(event["tool"], []).append(event.get("target", "-"))
+    lines = []
+    for tool, targets in groups.items():
+        unique = list(dict.fromkeys(targets))
+        shown = ", ".join(unique[:TARGETS_SHOWN]) + (f" (+{len(unique) - TARGETS_SHOWN})" if len(unique) > TARGETS_SHOWN else "")
+        lines.append(f"{tool} ×{len(targets)}: {shown}")
+    return lines
+
+
+def _failure_lines(events: list[dict]) -> list[str]:
+    counts: dict[tuple, int] = {}
+    for event in events:
+        if event.get("status") in FAILED_STATUSES:
+            key = (event["tool"], event.get("target", "-"), event.get("digest", ""))
+            counts[key] = counts.get(key, 0) + 1
+    return [f"{tool} {target}: {digest}" + (f" (×{n})" if n > 1 else "") for (tool, target, digest), n in counts.items()]
+
+
+def _task_lines(tasks: list[dict]) -> tuple[list[str], list[str], list[str]]:
+    by_id = {t["id"]: t for t in tasks}
+    done = [f"Zadanie {t['id']}: {t['subject']}" + (f" — {t['done_summary']}" if t.get("done_summary") else "")
+            for t in tv.sort_tasks([t for t in tasks if t["status"] == "completed"], "id")]
+    problems = [f"Zadanie {t['id']} zablokowane: {t['subject']}" + (f" (czeka na {', '.join(tv.unresolved(t, by_id))})"
+                                                                     if tv.unresolved(t, by_id) else "")
+                for t in tv.sort_tasks([t for t in tasks if t["status"] == "blocked"], "id")]
+    pending = [f"W toku {t['id']}: {t['subject']}" for t in tv.sort_tasks([t for t in tasks if t["status"] == "in_progress"], "priority")]
+    pending += [f"Do podjęcia {t['id']}: {t['subject']}" for t in tv.sort_tasks([t for t in tasks if ts.is_ready(t, by_id)], "priority")]
+    return done, problems, pending
+
+
+def build_report(events: list[dict], tasks: list[dict], items: list[dict], meta: dict, max_lines: int = DEFAULT_MAX_LINES) -> dict:
+    """Sekcje done/problem/decision/next. Puste sekcje są pomijane; każda sekcja ma najwyżej max_lines pozycji."""
+    task_done, task_problems, task_next = _task_lines(tasks)
+    sections = {
+        "done": _item_lines(items, "done") + task_done + _work_lines(events),
+        "problem": _item_lines(items, "problem") + _failure_lines(events) + task_problems,
+        "decision": _item_lines(items, "decision"),
+        "next": _item_lines(items, "next") + task_next,
+    }
+    report = {"sections": {k: _cap(v, max_lines) for k, v in sections.items() if v}}
+    for key in ("title", "summary"):
+        if meta.get(key):
+            report[key] = meta[key]
+    report["sources"] = {"events": len(events), "tasks": len(tasks), "items": len(items)}
+    return report
+
+
+def render_report_text(report: dict) -> str:
+    """Tekst zwarty: tytuł, streszczenie i sekcje (nagłówek bez wcięcia, pozycje z wcięciem dwóch spacji)."""
+    lines = [report[k] for k in ("title", "summary") if report.get(k)]
+    for kind in KINDS:
+        if kind in report["sections"]:
+            lines.append(SECTION_TITLES[kind])
+            lines += ["  " + line for line in report["sections"][kind]]
+    return "\n".join(lines) if lines else "0"
+
+
+def render_report_markdown(report: dict, generated: str) -> str:
+    lines = [f"# {report.get('title', 'Raport sesji')}"]
+    if report.get("summary"):
+        lines += ["", report["summary"]]
+    for kind in KINDS:
+        if kind in report["sections"]:
+            lines += ["", f"## {SECTION_TITLES[kind]}"] + [f"- {line}" for line in report["sections"][kind]]
+    src = report["sources"]
+    lines += ["", f"Wygenerowano {generated}; zdarzeń {src['events']}, zadań {src['tasks']}, wpisów {src['items']}."]
+    return "\n".join(lines) + "\n"
+
+
+def render_items_text(items: list[dict], meta: dict) -> str:
+    """Widok akcji show: tytuł, streszczenie i wpisy ręczne wg rodzaju."""
+    report = {"sections": {k: v for k, v in ((kind, _item_lines(items, kind)) for kind in KINDS) if v}, **meta}
+    return render_report_text(report)
+
+
+# ---------------------------------------------------------------- statystyki i konfiguracja -----------------------------------
+
+def build_stats(events: list[dict], tasks: list[dict], items: list[dict]) -> dict:
+    by_status: dict[str, int] = {}
+    by_tool: dict[str, int] = {}
+    for event in events:
+        by_status[event.get("status", "ok")] = by_status.get(event.get("status", "ok"), 0) + 1
+        by_tool[event["tool"]] = by_tool.get(event["tool"], 0) + 1
+    stats = {"events": len(events), "by_status": by_status,
+             "by_tool": dict(sorted(by_tool.items(), key=lambda kv: -kv[1])[:10]),
+             "failed": sum(by_status.get(s, 0) for s in FAILED_STATUSES), "unchanged": by_status.get("unchanged", 0),
+             "elapsed_ms": sum(e.get("elapsed_ms", 0) for e in events), "tasks": tv.counts(tasks),
+             "items": {k: sum(1 for i in items if i.get("kind") == k) for k in KINDS if any(i.get("kind") == k for i in items)}}
+    if events:
+        stats["first"], stats["last"] = events[0].get("ts", ""), events[-1].get("ts", "")
+    return stats
+
+
+def render_stats_text(stats: dict) -> str:
+    if not stats["events"] and not any(stats["tasks"].values()):
+        return "0"
+    values = {"events": stats["events"], "failed": stats["failed"], "unchanged": stats["unchanged"],
+              "elapsed_s": round(stats["elapsed_ms"] / 1000, 1)}
+    lines = [" ".join(f"{name}={value}" for name, value in values.items() if value)]
+    if stats["by_tool"]:
+        lines.append("tools " + " ".join(f"{k}={v}" for k, v in stats["by_tool"].items()))
+    tasks = {k: v for k, v in stats["tasks"].items() if v}
+    if tasks:
+        lines.append("tasks " + " ".join(f"{k}={v}" for k, v in tasks.items()))
+    return "\n".join(line for line in lines if line.strip())
+
+
+def config_rows(environ: dict) -> list[dict]:
+    """Efektywne zmienne DCC_TOOLS_*: znane z domyślną wartością oraz dodatkowe ustawione w środowisku (wartości maskowane)."""
+    rows = []
+    defaults = config_defaults()
+    known = {name for name, _ in defaults}
+    for name, default in defaults:
+        raw = environ.get(name)
+        rows.append({"name": name, "value": masked_value(name, raw) if raw not in (None, "") else default,
+                     "source": "env" if raw not in (None, "") else "default"})
+    for name in sorted(environ):
+        if name.startswith(CONFIG_PREFIXES) and name not in known:
+            rows.append({"name": name, "value": masked_value(name, environ[name]), "source": "env"})
+    return rows
+
+
+def masked_value(name: str, value: str) -> str:
+    """Wartość zmiennej po maskowaniu poświadczeń (maskowanie uwzględnia nazwę zmiennej)."""
+    return mcp_guard.mask(f"{name}={value}").split("=", 1)[1]
+
+
+def render_config_text(rows: list[dict]) -> str:
+    return "\n".join(f"{r['name']}\t{r['value']}\t{r['source']}" for r in rows)
