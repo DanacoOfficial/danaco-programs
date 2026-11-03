@@ -340,7 +340,7 @@ def _change(value) -> str:
 # ---------------------------------------------------------------- plik tablicy tasks.md ---------------------------------------
 
 def board_counter(count: dict) -> str:
-    """Licznik z rejestru wątków (D-15): otwarte (pending + blocked), w toku, zrobione."""
+    """Licznik: otwarte (pending + blocked), w toku, zrobione."""
     return f"otwarte {count['pending'] + count['blocked']} · w toku {count['in_progress']} · zrobione {count['completed']}"
 
 

@@ -14,8 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import activity  # noqa: E402
 import mcp_core as core  # noqa: E402
-import owner_output  # noqa: E402
 import report_tool as rt  # noqa: E402
+import results_output  # noqa: E402
+import tasks_store as ts  # noqa: E402
+import test_activity  # noqa: E402
 import test_tasks_mcp as base  # noqa: E402
 
 NOW = 1_793_000_000.0
@@ -41,7 +43,7 @@ class ItemTests(unittest.TestCase):
                       [{"kind": "done", "text": "x" * 501}], [{"kind": "done", "text": "x", "extra": 1}], ["x"],
                       [{"kind": "done", "text": "x"}] * 51, [{"kind": "done", "text": "x", "ref": 5}]):
             with self.subTest(items=str(items)[:40]):
-                with self.assertRaises(rt.ReportError) as caught:
+                with self.assertRaises(ts.StoreError) as caught:
                     rt.clean_items(items)
                 self.assertEqual(caught.exception.code, "invalid_argument")
 
@@ -56,7 +58,7 @@ class ItemTests(unittest.TestCase):
             log.set_meta("", "Streszczenie")
             self.assertEqual(log.meta(), {"title": "Tytuł", "summary": "Streszczenie"})
             with open(log.items_path, "a", encoding="utf-8") as stream:
-                stream.write("{uszkodzony\n")
+                stream.write("{broken\n")
             self.assertEqual(len(log.items()), 2)
 
 
@@ -148,7 +150,7 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(rt.scope_start("today", "2026-10-26T05:00:00Z", NOW), "2026-10-26T05:00:00Z")
         self.assertEqual(rt.scope_start("today", "2026-10-26T09:00:00Z", NOW), "2026-10-26T09:00:00Z")
         self.assertEqual(rt.scope_start("all", "2026-10-01", NOW), "2026-10-01T00:00:00Z")
-        with self.assertRaises(rt.ReportError):
+        with self.assertRaises(ts.StoreError):
             rt.scope_start("all", "wczoraj", NOW)
 
 
@@ -196,6 +198,13 @@ class ReportServerTests(base.ServerCase):
             report_file.unlink()
             self.assertNotIn("report_file", self.data("danaco_report", {"action": "render"}))
         self.assertFalse(report_file.exists())
+
+    def test_report_file_write_failure_is_reported(self):
+        self.create("Zadanie")
+        with mock.patch.object(ts, "atomic_write", side_effect=OSError(28, "Brak miejsca")):
+            result = self.report(action="render")
+        self.assertIn("warn: raport nie został zapisany: Brak miejsca", result["content"][0]["text"].split("\n"))
+        self.assertNotIn("report_file", result["structuredContent"])
 
     def test_markdown_format_and_unchanged_since_and_save_to(self):
         self.create("Zadanie")
@@ -252,9 +261,9 @@ class ReportServerTests(base.ServerCase):
     def test_activity_rows_are_written_for_report_calls(self):
         self.report(action="add", items=[{"kind": "done", "text": "x"}])
         self.report(action="render")
-        rows = Path(owner_output.session_dir(base.SESSION), "activity.md").read_text(encoding="utf-8").strip().split("\n")
+        rows = Path(results_output.session_dir(base.SESSION), "activity.md").read_text(encoding="utf-8").strip().split("\n")
         self.assertEqual(len(rows), 2)
-        self.assertTrue(all(activity.ROW_RE.match(row) for row in rows), rows)
+        self.assertTrue(all(test_activity.ROW_RE.match(row) for row in rows), rows)
         self.assertIn("report        add — Dodano 1 wpis raportu", rows[0])
 
 

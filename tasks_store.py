@@ -1,7 +1,8 @@
 """Magazyn zadań sesji serwera danaco-tasks-mcp (biblioteka standardowa, bez mcp_core).
 
-Stan sesji to jeden plik JSON. Zmiana wykonuje się w sekcji krytycznej (blokada wątkowa i flock), na świeżo wczytanym stanie,
-a zapis jest atomowy; odczyt nie wymaga blokady. Zależności blockedBy są sprawdzane pod kątem cykli po każdej zmianie.
+Stan sesji to jeden plik JSON. Zmiana wykonuje się w sekcji krytycznej (flock na pliku stan.lock, osobny deskryptor na wywołanie),
+na świeżo wczytanym stanie, a zapis jest atomowy. Odczyt nie wymaga blokady i niczego nie zmienia; plik o niepoprawnym JSON
+jest odkładany na bok wyłącznie w sekcji krytycznej. Zależności blockedBy są sprawdzane pod kątem cykli po każdej zmianie.
 NativeMirror odtwarza zadania w układzie katalogu zadań Code CLI (pliki numer.json, .lock, .highwatermark).
 """
 from __future__ import annotations
@@ -33,9 +34,15 @@ TAG_RE = re.compile(r"^[\w.:/#+@-]{1,40}$")
 ID_RE = re.compile(r"^\d{1,9}$")
 REF_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,30}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?Z?)?$")
-METADATA_BYTES = 8192
-#: Nazwa pola wykonawcy zadania zgodna z wbudowanym TaskUpdate; jedyne miejsce zapisu tej nazwy w kodzie.
+METADATA_MAX_CHARS = 8192
+ASSIGNEE_MAX = 80
+DONE_SUMMARY_MAX = 300
+#: Nazwa pola wykonawcy w interfejsie wbudowanego TaskUpdate. Słownik Danaco zakazuje tego terminu; wyjątek wynika z wymogu
+#: zgodności nazw pól z narzędziami wbudowanymi i jest zapisany w raporcie pakietu. Nazwa występuje w kodzie tylko tutaj.
 ASSIGNEE = "owner"
+#: Wartości domyślne ustawień obszaru zadań: jedno źródło dla serwera i akcji config raportu.
+SETTING_DEFAULTS = {"MAX": 500, "HISTORY_KEEP": 50, "LIST_DONE_DAYS": 7, "LIST_FORMAT": "compact", "AUTO_UNBLOCK": True,
+                    "BOARD_SYNC": True, "DEDUPE": False, "NATIVE_SYNC": True}
 CREATE_KEYS = ("ref", "subject", "description", "activeForm", "status", "priority", "tags", "blockedBy", "blocks", ASSIGNEE,
                "metadata", "done_when", "due", "estimate_min", "parent_id")
 UPDATE_KEYS = ("subject", "description", "activeForm", "status", "priority", "tags", "add_tags", "remove_tags", "addBlockedBy",
@@ -86,7 +93,7 @@ def clean_choice(value: Any, name: str, allowed: tuple, extra: tuple = ()) -> st
 def clean_assignee(value: Any) -> str:
     if isinstance(value, bool) or not isinstance(value, (str, int)):
         raise StoreError("invalid_argument", f"Pole {ASSIGNEE} musi być napisem albo numerem agenta.")
-    return clean_text(str(value), ASSIGNEE, 80)
+    return clean_text(str(value), ASSIGNEE, ASSIGNEE_MAX)
 
 
 def clean_tags(value: Any, name: str = "tags") -> list[str]:
@@ -121,8 +128,8 @@ def clean_id_list(value: Any, name: str, allow_refs: bool = False) -> list[str]:
 def clean_metadata(value: Any) -> dict:
     if not isinstance(value, dict):
         raise StoreError("invalid_argument", "Pole metadata musi być obiektem.")
-    if len(json.dumps(value, ensure_ascii=False)) > METADATA_BYTES:
-        raise StoreError("invalid_argument", f"Pole metadata może mieć najwyżej {METADATA_BYTES} znaków po serializacji.")
+    if len(json.dumps(value, ensure_ascii=False)) > METADATA_MAX_CHARS:
+        raise StoreError("invalid_argument", f"Pole metadata może mieć najwyżej {METADATA_MAX_CHARS} znaków po serializacji.")
     return value
 
 
@@ -169,7 +176,7 @@ def _normalize_field(key: str, value: Any, creating: bool) -> Any:
     if key in ("description",):
         return clean_text(value, key, DESCRIPTION_MAX)
     if key in ("activeForm", "done_when", "done_summary", "comment", "ref"):
-        text = clean_text(value, key, SHORT_MAX if key != "done_summary" else 300)
+        text = clean_text(value, key, SHORT_MAX if key != "done_summary" else DONE_SUMMARY_MAX)
         if key == "ref" and text and not REF_RE.match(text):
             raise StoreError("invalid_argument", "Pole ref musi zaczynać się literą (litery, cyfry, _ . -, do 31 znaków).")
         return text
@@ -244,12 +251,16 @@ def is_ready(task: dict, tasks: dict) -> bool:
                                                    for b in task.get("blockedBy", []))
 
 
-def public(task: dict, tasks: dict, blocks: dict | None = None, history: int = 0) -> dict:
-    """Widok zadania dla narzędzi: bez historii (albo `history` ostatnich wpisów) i z wyliczonym `blocks`."""
+def public(task: dict, tasks: dict, blocks: dict | None = None, history: int | None = 0, keep_revision: bool = False) -> dict:
+    """Widok zadania dla narzędzi z wyliczonym `blocks`.
+
+    history: 0 bez historii, N ostatnich wpisów, None cała historia. Rewizja magazynu `grev` jest pomijana, chyba że keep_revision."""
     blocks = blocks if blocks is not None else blocks_map(tasks)
-    view = {k: v for k, v in task.items() if k != "history"}
+    view = {k: v for k, v in task.items() if k != "history" and (keep_revision or k != "grev")}
     view["blocks"] = blocks.get(task["id"], [])
-    if history:
+    if history is None:
+        view["history"] = list(task.get("history", []))
+    elif history:
         view["history"] = task.get("history", [])[-history:]
     return view
 
@@ -300,8 +311,22 @@ class NativeMirror:
             out["metadata"] = meta
         return out
 
-    def sync(self, tasks: dict, recorded: dict) -> tuple[dict, list[str]]:
-        """Dopisuje zmienione pliki; zwraca (nowy zapis skrótów, ostrzeżenia o plikach cudzych)."""
+    def floor(self) -> int:
+        """Najwyższy numer zajęty w katalogu Code CLI: max(.highwatermark, numery plików); 0, gdy katalog nie istnieje."""
+        top = 0
+        try:
+            with open(os.path.join(self.directory, ".highwatermark"), encoding="utf-8") as stream:
+                top = int(stream.read().strip() or 0)
+        except (OSError, ValueError):
+            pass
+        try:
+            names = os.listdir(self.directory)
+        except OSError:
+            return top
+        return max([top] + [int(n[:-5]) for n in names if n.endswith(".json") and n[:-5].isdigit()])
+
+    def sync(self, tasks: dict, recorded: dict, changed: set) -> tuple[dict, list[str]]:
+        """Dopisuje zmienione pliki; zwraca (nowy zapis skrótów, ostrzeżenia o plikach cudzych zadań zmienionych teraz)."""
         blocks = blocks_map(tasks)
         result: dict[str, str] = {}
         warnings: list[str] = []
@@ -313,7 +338,8 @@ class NativeMirror:
             text = json.dumps(body, ensure_ascii=False, indent=2) + "\n"
             outcome = self._write(tid, text, recorded.get(tid))
             if outcome == "conflict":
-                warnings.append(f"zadanie {tid}: plik w magazynie Code CLI ma cudzą treść, mirror go nie nadpisał")
+                if tid in changed:
+                    warnings.append(f"zadanie {tid}: plik w magazynie Code CLI ma cudzą treść, mirror go nie nadpisał")
                 if tid in recorded:
                     result[tid] = recorded[tid]
             else:
@@ -387,18 +413,27 @@ class TaskStore:
     def _fresh(self) -> dict:
         return {"version": SCHEMA_VERSION, "rev": 0, "next_id": 1, "tasks": {}, "native": {}}
 
-    def _load(self) -> dict:
+    def _load(self, repair: bool = False) -> dict:
+        """Wczytuje stan. Plik o niepoprawnym JSON odkłada na bok tylko przy repair (sekcja krytyczna); błąd odczytu nie zmienia pliku."""
         try:
             with open(self.path, encoding="utf-8") as stream:
                 data = json.load(stream)
         except FileNotFoundError:
             return self._fresh()
-        except (OSError, ValueError):
-            aside = f"{self.path}.uszkodzony-{int(self.clock())}"
-            with contextlib.suppress(OSError):
+        except ValueError:
+            if not repair:
+                raise StoreError("internal", "Plik stanu zadań zawiera niepoprawny JSON; zostanie odłożony przy najbliższej zmianie.",
+                                 "Powtórz wywołanie narzędzia zmieniającego zadania.") from None
+            aside = f"{self.path}.corrupt-{int(self.clock())}"
+            try:
                 os.replace(self.path, aside)
+            except OSError as error:
+                raise StoreError("internal", f"Plik stanu zadań zawiera niepoprawny JSON i nie dało się go odłożyć: {error.strerror}.") from None
             raise StoreError("internal", "Plik stanu zadań był uszkodzony i został odłożony na bok; zadania sesji zaczynają się od nowa.",
                              "Powtórz wywołanie; kopia uszkodzonego pliku leży obok pliku stanu.") from None
+        except OSError as error:
+            raise StoreError("internal", f"Plik stanu zadań jest nieczytelny: {error.strerror or error.__class__.__name__}.",
+                             "Powtórz wywołanie; plik stanu nie został zmieniony.") from None
         if not isinstance(data, dict) or not isinstance(data.get("tasks"), dict):
             raise StoreError("internal", "Plik stanu zadań ma niepoprawną strukturę.")
         for key, value in self._fresh().items():
@@ -421,18 +456,20 @@ class TaskStore:
     def _mutate(self, fn: Callable[[dict, float], Any]) -> tuple[Any, dict]:
         """Sekcja krytyczna: świeży stan → `fn(data, now)` → zapis, gdy `fn` ustawiło `data['_changed']`. Zwraca (wynik, meta)."""
         with self._locked():
-            data = self._load()
+            data = self._load(repair=True)
+            if self.mirror:
+                data["next_id"] = max(data["next_id"], self.mirror.floor() + 1)
             now = self.clock()
             result = fn(data, now)
             warnings: list[str] = []
             if data.pop("_changed", False):
                 data["rev"] += 1
-                for task in data["tasks"].values():
-                    if task.get("grev") == "pending":
-                        task["grev"] = data["rev"]
+                changed = {tid for tid, task in data["tasks"].items() if task.get("grev") == "pending"}
+                for tid in changed:
+                    data["tasks"][tid]["grev"] = data["rev"]
                 if self.mirror:
                     try:
-                        data["native"], warnings = self.mirror.sync(data["tasks"], data.get("native", {}))
+                        data["native"], warnings = self.mirror.sync(data["tasks"], data.get("native", {}), changed)
                     except OSError as error:
                         warnings = [f"mirror w magazynie Code CLI nie powstał: {error.strerror or error.__class__.__name__}"]
                 self._save(data)
@@ -449,7 +486,7 @@ class TaskStore:
         return self._load()["tasks"]
 
     # -- tworzenie
-    def create(self, specs: list[dict], actor: str = "", dedupe: bool = False) -> dict:
+    def create(self, specs: list[dict], dedupe: bool = False) -> dict:
         """Tworzy zadania (wsad: wszystko albo nic; `ref` w `blockedBy`/`blocks`/`parent_id` wskazuje zadanie z tego wsadu).
 
         Zwraca {"created": [id…], "duplicates": [{"ref"?, "id"}], "refs": {ref: id}, "rev", "warnings"}."""
@@ -461,11 +498,11 @@ class TaskStore:
             raise StoreError("invalid_argument", "Wartości ref we wsadzie muszą być unikalne.")
 
         def work(data: dict, now: float) -> dict:
-            return self._create(data, prepared, actor, dedupe, now)
+            return self._create(data, prepared, dedupe, now)
         result, meta = self._mutate(work)
         return {**result, **meta}
 
-    def _create(self, data: dict, prepared: list[dict], actor: str, dedupe: bool, now: float) -> dict:
+    def _create(self, data: dict, prepared: list[dict], dedupe: bool, now: float) -> dict:
         tasks = data["tasks"]
         duplicates: list[dict] = []
         fresh: list[tuple[dict, str]] = []
@@ -491,7 +528,7 @@ class TaskStore:
         if not fresh:
             return {"created": [], "duplicates": duplicates, "refs": mapping}
         for spec, tid in fresh:
-            tasks[tid] = self._new_record(spec, tid, now, actor)
+            tasks[tid] = self._new_record(spec, tid, now)
         for spec, tid in fresh:
             record = tasks[tid]
             record["blockedBy"] = self._resolve(spec.get("blockedBy", []), mapping, tasks, "blockedBy")
@@ -501,18 +538,18 @@ class TaskStore:
             for target in self._resolve(spec.get("blocks", []), mapping, tasks, "blocks"):
                 if tid not in tasks[target]["blockedBy"]:
                     tasks[target]["blockedBy"].append(tid)
-                    self._log(tasks[target], now, actor, {"blockedBy": [f"+{tid}"]}, "")
+                    self._log(tasks[target], now, {"blockedBy": [f"+{tid}"]}, "")
         data["next_id"] = next_id
         self._check_graph(tasks)
         data["_changed"] = True
         return {"created": [tid for _, tid in fresh], "duplicates": duplicates, "refs": mapping}
 
-    def _new_record(self, spec: dict, tid: str, now: float, actor: str) -> dict:
+    def _new_record(self, spec: dict, tid: str, now: float) -> dict:
         status = spec.get("status", "pending")
         record = {"id": tid, "subject": spec["subject"], "description": spec.get("description", ""), "status": status,
                   "priority": spec.get("priority", "normal"), "tags": spec.get("tags", []), "blockedBy": [],
                   "created_at": iso(now), "updated_at": iso(now), "rev": 1, "grev": "pending",
-                  "history": [{"rev": 1, "ts": iso(now), **({"by": actor} if actor else {}), "event": "created"}]}
+                  "history": [{"rev": 1, "ts": iso(now), "event": "created"}]}
         for key in ("activeForm", ASSIGNEE, "done_when", "due", "estimate_min"):
             if spec.get(key) not in (None, ""):
                 record[key] = spec[key]
@@ -536,13 +573,11 @@ class TaskStore:
                              "Podaj numery istniejących zadań albo ref z tego samego wsadu.")
         return resolved
 
-    def _log(self, task: dict, now: float, actor: str, changes: dict, comment: str) -> None:
+    def _log(self, task: dict, now: float, changes: dict, comment: str) -> None:
         task["rev"] += 1
         task["updated_at"] = iso(now)
         task["grev"] = "pending"
         entry = {"rev": task["rev"], "ts": iso(now), "changes": changes}
-        if actor:
-            entry["by"] = actor
         if comment:
             entry["comment"] = comment
         task["history"] = (task.get("history", []) + [entry])[-self.history_keep:]
@@ -557,7 +592,7 @@ class TaskStore:
             raise StoreError("invalid_argument", "Pole parent_id tworzy pętlę zadań nadrzędnych: " + " → ".join(cycle) + ".")
 
     # -- odczyt zadań
-    def get(self, ids: list[str], history: int = 0) -> list[dict]:
+    def get(self, ids: list[str], history: int | None = 0) -> list[dict]:
         tasks = self.tasks()
         blocks = blocks_map(tasks)
         missing = [i for i in ids if i not in tasks]
@@ -566,7 +601,7 @@ class TaskStore:
         return [public(tasks[i], tasks, blocks, history) for i in ids]
 
     # -- zmiana
-    def update(self, ids: list[str], changes: dict, expect_rev: int | None = None, actor: str = "") -> dict:
+    def update(self, ids: list[str], changes: dict, expect_rev: int | None = None) -> dict:
         """Zmienia jedno albo wiele zadań. `status: deleted` usuwa zadanie.
 
         Zwraca {"updated": [{"id", "rev", "fields", "statusChange"?}], "deleted": [id…], "unblocked": [id…], "rev", "warnings"}."""
@@ -581,11 +616,11 @@ class TaskStore:
                 raise StoreError("invalid_argument", "Pole expect_rev dotyczy jednego zadania.")
 
         def work(data: dict, now: float) -> dict:
-            return self._update(data, ids, clean, expect_rev, actor, now)
+            return self._update(data, ids, clean, expect_rev, now)
         result, meta = self._mutate(work)
         return {**result, **meta}
 
-    def _update(self, data: dict, ids: list[str], changes: dict, expect_rev: int | None, actor: str, now: float) -> dict:
+    def _update(self, data: dict, ids: list[str], changes: dict, expect_rev: int | None, now: float) -> dict:
         tasks = data["tasks"]
         missing = [i for i in ids if i not in tasks]
         if missing:
@@ -600,10 +635,10 @@ class TaskStore:
         comment = changes.get("comment", "")
         for tid in dict.fromkeys(ids):
             if changes.get("status") == "deleted":
-                self._delete(data, tid)
+                self._delete(data, tid, now)
                 deleted.append(tid)
                 continue
-            fields, status_change = self._apply(data, tasks[tid], changes, actor, now, comment)
+            fields, status_change = self._apply(data, tasks[tid], changes, now, comment)
             item = {"id": tid, "subject": tasks[tid]["subject"], "rev": tasks[tid]["rev"], "fields": fields}
             if status_change:
                 item["statusChange"] = status_change
@@ -617,24 +652,24 @@ class TaskStore:
             data["_changed"] = True
         return {"updated": report, "deleted": deleted, "unblocked": sorted(unblocked, key=int)}
 
-    def _delete(self, data: dict, tid: str) -> None:
+    def _delete(self, data: dict, tid: str, now: float) -> None:
         tasks = data["tasks"]
         del tasks[tid]
         for task in tasks.values():
             if tid in task.get("blockedBy", []):
                 task["blockedBy"] = [b for b in task["blockedBy"] if b != tid]
-                self._log(task, self.clock(), "", {"blockedBy": [f"-{tid}"]}, f"usunięto zadanie {tid}")
+                self._log(task, now, {"blockedBy": [f"-{tid}"]}, f"usunięto zadanie {tid}")
             if task.get("parent_id") == tid:
                 task.pop("parent_id")
-                self._log(task, self.clock(), "", {"parent_id": [tid, ""]}, f"usunięto zadanie {tid}")
+                self._log(task, now, {"parent_id": [tid, ""]}, f"usunięto zadanie {tid}")
 
-    def _apply(self, data: dict, task: dict, changes: dict, actor: str, now: float, comment: str) -> tuple[list[str], dict | None]:
+    def _apply(self, data: dict, task: dict, changes: dict, now: float, comment: str) -> tuple[list[str], dict | None]:
         tasks = data["tasks"]
         diff: dict[str, list] = {}
         self._scalars(task, changes, diff)
         self._tags(task, changes, diff)
         self._metadata(task, changes, diff)
-        self._dependencies(data, task, changes, diff, actor, now)
+        self._dependencies(data, task, changes, diff, now)
         if "parent_id" in changes:
             parent = changes["parent_id"]
             if parent and parent not in tasks:
@@ -652,7 +687,7 @@ class TaskStore:
             if task["closed_at"] is None:
                 task.pop("closed_at")
         if diff or comment:
-            self._log(task, now, actor, diff, comment)
+            self._log(task, now, diff, comment)
         return sorted(diff), status_change
 
     def _scalars(self, task: dict, changes: dict, diff: dict) -> None:
@@ -698,7 +733,7 @@ class TaskStore:
             else:
                 task.pop("metadata", None)
 
-    def _dependencies(self, data: dict, task: dict, changes: dict, diff: dict, actor: str, now: float) -> None:
+    def _dependencies(self, data: dict, task: dict, changes: dict, diff: dict, now: float) -> None:
         tasks = data["tasks"]
         tid = task["id"]
         for key in ("addBlockedBy", "removeBlockedBy", "addBlocks", "removeBlocks"):
@@ -722,10 +757,10 @@ class TaskStore:
                 raise StoreError("invalid_argument", f"Zadanie {tid} nie może blokować samego siebie.")
             if adding and tid not in other["blockedBy"]:
                 other["blockedBy"].append(tid)
-                self._log(other, now, actor, {"blockedBy": [f"+{tid}"]}, "")
+                self._log(other, now, {"blockedBy": [f"+{tid}"]}, "")
                 diff.setdefault("blocks", []).append(f"+{other_id}")
             elif not adding and tid in other["blockedBy"]:
                 other["blockedBy"] = [b for b in other["blockedBy"] if b != tid]
-                self._log(other, now, actor, {"blockedBy": [f"-{tid}"]}, "")
+                self._log(other, now, {"blockedBy": [f"-{tid}"]}, "")
                 diff.setdefault("blocks", []).append(f"-{other_id}")
 

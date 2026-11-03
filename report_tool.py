@@ -1,6 +1,6 @@
 """Raport sesji składany po stronie serwera z dziennika aktywności, zadań i wpisów ręcznych, bez udziału modelu.
 
-Zależy od dziennika zdarzeń (activity) i katalogu wyników sesji z rdzenia P0. Funkcje build_report,
+Zależy od dziennika zdarzeń (activity) i katalogu wyników sesji (results_output). Funkcje build_report,
 build_stats i config_rows są czyste; ReportLog i collect_events wykonują odczyt i zapis plików.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import time
 
 import activity
 import mcp_guard
-import owner_output
+import results_output
 import tasks_store as ts
 import tasks_views as tv
 
@@ -30,47 +30,45 @@ TARGETS_SHOWN = 3
 FAILED_STATUSES = ("error", "denied", "limit")
 WORK_KINDS = ("write", "exec", "net")
 CONFIG_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
-CONFIG_DEFAULTS = (
-    ("DANACO_CODE_CLI_TOOLS_TASKS_ENABLED", "1"), ("DANACO_CODE_CLI_TOOLS_CORE_ENABLED", "1"),
-    ("DCC_TOOLS_CORE_REPORT_ENABLED", "1"), ("DCC_TOOLS_CORE_REPORT_MAX_LINES", str(DEFAULT_MAX_LINES)),
-    ("DCC_TOOLS_CORE_REPORT_AUTOSAVE", "1"), ("DCC_TOOLS_CORE_OWNER_DIR", "$TMPDIR/danaco-tools/owner"),
-    ("DCC_TOOLS_CORE_ACTIVITY_LEVEL", "all"), ("DCC_TOOLS_TASKS_DIR", "$DANACO_SESSION/tasks"), ("DCC_TOOLS_TASKS_MAX", "500"),
-    ("DCC_TOOLS_TASKS_LIST_FORMAT", "compact"), ("DCC_TOOLS_TASKS_LIST_DONE_DAYS", "7"), ("DCC_TOOLS_TASKS_AUTO_UNBLOCK", "1"),
-    ("DCC_TOOLS_TASKS_HISTORY_KEEP", "50"), ("DCC_TOOLS_TASKS_BOARD_SYNC", "1"), ("DCC_TOOLS_TASKS_DEDUPE", "0"),
-    ("DCC_TOOLS_TASKS_NATIVE_SYNC", "1"), ("DCC_TOOLS_TASKS_NATIVE_DIR", "$CLAUDE_CONFIG_DIR/tasks"),
-)
+#: Wartości domyślne ustawień rdzenia używanych przez raport (obszar zadań: tasks_store.SETTING_DEFAULTS).
+CORE_SETTING_DEFAULTS = {"REPORT_ENABLED": True, "REPORT_MAX_LINES": DEFAULT_MAX_LINES, "REPORT_AUTOSAVE": True, "ACTIVITY_LEVEL": "all"}
+PATH_SETTINGS = (("DCC_TOOLS_CORE_RESULTS_DIR", "$TMPDIR/danaco-tools/results"), ("DCC_TOOLS_TASKS_DIR", "$DANACO_SESSION/tasks"),
+                 ("DCC_TOOLS_TASKS_NATIVE_DIR", "$CLAUDE_CONFIG_DIR/tasks"))
+HEAD_SETTINGS = ("DANACO_CODE_CLI_TOOLS_TASKS_ENABLED", "DANACO_CODE_CLI_TOOLS_CORE_ENABLED")
 
 
-class ReportError(Exception):
-    """Błąd wejścia raportu; code zgodny z mcp_core.ERROR_CODES."""
-
-    def __init__(self, code: str, message: str, hint: str = ""):
-        super().__init__(message)
-        self.code, self.message, self.hint = code, message, hint
+def config_defaults() -> list[tuple[str, str]]:
+    """Znane zmienne z wartością domyślną; liczby i wartości logiczne w zapisie zmiennych środowiska (1/0)."""
+    def text(value) -> str:
+        return str(int(value)) if isinstance(value, bool) else str(value)
+    known = [(name, "1") for name in HEAD_SETTINGS]
+    known += [(f"DCC_TOOLS_CORE_{key}", text(value)) for key, value in CORE_SETTING_DEFAULTS.items()]
+    known += [(f"DCC_TOOLS_TASKS_{key}", text(value)) for key, value in ts.SETTING_DEFAULTS.items()]
+    return known + list(PATH_SETTINGS)
 
 
 # ---------------------------------------------------------------- wpisy ręczne -------------------------------------------
 
 def reports_dir(session: str) -> str:
-    return os.path.join(owner_output.session_dir(session), "reports")
+    return os.path.join(results_output.session_dir(session), "reports")
 
 
 def clean_items(items) -> list[dict]:
     if not isinstance(items, list) or not items:
-        raise ReportError("invalid_argument", "Pole items musi być niepustą listą wpisów {kind, text, ref}.")
+        raise ts.StoreError("invalid_argument", "Pole items musi być niepustą listą wpisów {kind, text, ref}.")
     if len(items) > ITEMS_PER_CALL:
-        raise ReportError("invalid_argument", f"Jedno wywołanie przyjmuje najwyżej {ITEMS_PER_CALL} wpisów.")
+        raise ts.StoreError("invalid_argument", f"Jedno wywołanie przyjmuje najwyżej {ITEMS_PER_CALL} wpisów.")
     cleaned = []
     for item in items:
         if not isinstance(item, dict) or set(item) - {"kind", "text", "ref"}:
-            raise ReportError("invalid_argument", "Wpis raportu musi być obiektem z polami kind, text i ref.")
+            raise ts.StoreError("invalid_argument", "Wpis raportu musi być obiektem z polami kind, text i ref.")
         text = item.get("text")
         if item.get("kind") not in KINDS or not isinstance(text, str) or not text.strip() or len(text.strip()) > ITEM_TEXT_MAX:
-            raise ReportError("invalid_argument", f"Wpis wymaga kind ({', '.join(KINDS)}) i text do {ITEM_TEXT_MAX} znaków.",
+            raise ts.StoreError("invalid_argument", f"Wpis wymaga kind ({', '.join(KINDS)}) i text do {ITEM_TEXT_MAX} znaków.",
                               'Przykład: items=[{"kind":"done","text":"Dodano test"}].')
         ref = item.get("ref", "")
         if not isinstance(ref, str) or len(ref) > 200:
-            raise ReportError("invalid_argument", "Pole ref wpisu musi być napisem do 200 znaków.")
+            raise ts.StoreError("invalid_argument", "Pole ref wpisu musi być napisem do 200 znaków.")
         cleaned.append({"kind": item["kind"], "text": " ".join(text.split()), **({"ref": ref.strip()} if ref.strip() else {})})
     return cleaned
 
@@ -130,7 +128,7 @@ def scope_start(scope: str, since: str, now: float) -> str:
     """Dolna granica czasu zdarzeń (ISO UTC) albo pusty napis. Niepoprawne since to błąd wejścia."""
     parsed = tv.parse_time(since) if since else None
     if since and parsed is None:
-        raise ReportError("invalid_argument", "Pole since musi mieć postać RRRR-MM-DD albo RRRR-MM-DDTGG:MM[:SS]Z.")
+        raise ts.StoreError("invalid_argument", "Pole since musi mieć postać RRRR-MM-DD albo RRRR-MM-DDTGG:MM[:SS]Z.")
     floor = parsed
     if scope == "today":
         midnight = now - now % 86400
@@ -142,7 +140,7 @@ def scope_sessions(scope: str, session: str) -> list[str]:
     if scope == "session":
         return [session]
     try:
-        names = sorted(e.name for e in os.scandir(owner_output.owner_dir()) if e.is_dir())
+        names = sorted(e.name for e in os.scandir(results_output.results_dir()) if e.is_dir())
     except OSError:
         return [session]
     return names or [session]
@@ -284,8 +282,9 @@ def render_stats_text(stats: dict) -> str:
 def config_rows(environ: dict) -> list[dict]:
     """Efektywne zmienne DCC_TOOLS_*: znane z domyślną wartością oraz dodatkowe ustawione w środowisku (wartości maskowane)."""
     rows = []
-    known = {name for name, _ in CONFIG_DEFAULTS}
-    for name, default in CONFIG_DEFAULTS:
+    defaults = config_defaults()
+    known = {name for name, _ in defaults}
+    for name, default in defaults:
         raw = environ.get(name)
         rows.append({"name": name, "value": masked_value(name, raw) if raw not in (None, "") else default,
                      "source": "env" if raw not in (None, "") else "default"})

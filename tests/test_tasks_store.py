@@ -264,12 +264,32 @@ class PersistenceTests(StoreCase):
         self.assertEqual(self.store.get([a])[0]["priority"], "normal")
         self.assertEqual([p for p in os.listdir(self.dir / "state") if p.endswith(".tmp")], [])
 
-    def test_corrupted_state_is_moved_aside(self):
+    def state_names(self) -> list[str]:
+        return sorted(p for p in os.listdir(self.dir / "state") if not p.endswith(".lock"))
+
+    def test_invalid_json_is_moved_aside_only_by_a_mutation(self):
         self.add("a")
-        (self.dir / "state" / "s.json").write_text("{nie json", encoding="utf-8")
-        self.assertEqual(self.error(self.store.get, ["1"]).code, "internal")
-        self.assertTrue(any(".uszkodzony-" in p for p in os.listdir(self.dir / "state")))
+        (self.dir / "state" / "s.json").write_text("{broken", encoding="utf-8")
+        for read in (self.store.snapshot, self.store.tasks, lambda: self.store.get(["1"])):
+            self.assertEqual(self.error(read).code, "internal")
+        self.assertEqual(self.state_names(), ["s.json"])
+        self.assertEqual(self.error(self.store.create, [{"subject": "b"}]).code, "internal")
+        self.assertTrue(any(".corrupt-" in p for p in self.state_names()))
         self.assertEqual(self.store.tasks(), {})
+
+    def test_read_error_never_moves_or_resets_state(self):
+        self.add("a")
+        before = (self.dir / "state" / "s.json").read_bytes()
+        with mock.patch("builtins.open", side_effect=PermissionError(13, "Brak dostępu")):
+            for call in (self.store.snapshot, lambda: self.store.update(["1"], {"priority": "high"}),
+                         lambda: self.store.create([{"subject": "b"}])):
+                error = self.error(call)
+                self.assertEqual(error.code, "internal")
+                self.assertIn("nieczytelny", error.message)
+        self.assertEqual(self.state_names(), ["s.json"])
+        self.assertEqual((self.dir / "state" / "s.json").read_bytes(), before)
+        self.assertEqual(list(self.store.tasks()), ["1"])
+        self.assertEqual(self.add("c"), "2")
 
     def test_concurrent_threads_do_not_corrupt_state(self):
         def worker(index: int) -> None:
@@ -337,14 +357,36 @@ class MirrorTests(StoreCase):
         self.store.update([a], {"status": "deleted"})
         self.assertFalse((self.native / "1.json").exists())
 
+    def overwrite_foreign(self, name: str = "1.json") -> None:
+        (self.native / name).write_text('{"id": "1", "subject": "cudze"}', encoding="utf-8")
+
     def test_foreign_file_is_not_overwritten(self):
-        self.native.mkdir(parents=True)
-        (self.native / "1.json").write_text('{"id": "1", "subject": "cudze"}', encoding="utf-8")
-        outcome = self.store.create([{"subject": "moje"}])
+        self.add("moje")
+        self.overwrite_foreign()
+        outcome = self.store.update(["1"], {"priority": "high"})
         self.assertEqual(self.read("1.json")["subject"], "cudze")
         self.assertIn("cudzą treść", outcome["warnings"][0])
-        self.store.update(["1"], {"priority": "high"})
-        self.assertEqual(self.read("1.json")["subject"], "cudze")
+
+    def test_conflict_warning_only_for_tasks_changed_now(self):
+        self.add("moje")
+        self.overwrite_foreign()
+        self.assertEqual(len(self.store.update(["1"], {"priority": "high"})["warnings"]), 1)
+        self.assertEqual(self.store.update(["1"], {"priority": "high"})["warnings"], [])
+        other = self.store.create([{"subject": "inne"}])
+        self.assertEqual(other["warnings"], [])
+        self.assertEqual(self.store.update([other["created"][0]], {"priority": "high"})["warnings"], [])
+        self.assertEqual(len(self.store.update(["1"], {"priority": "urgent"})["warnings"]), 1)
+
+    def test_numbers_skip_ids_taken_in_code_cli_directory(self):
+        self.native.mkdir(parents=True)
+        (self.native / "7.json").write_text('{"id": "7", "subject": "foreign"}', encoding="utf-8")
+        (self.native / ".highwatermark").write_text("9", encoding="utf-8")
+        first = self.add("a")
+        self.assertEqual(first, "10")
+        self.assertEqual(self.read("10.json")["subject"], "a")
+        (self.native / ".highwatermark").write_text("14", encoding="utf-8")
+        self.assertEqual(self.add("b"), "15")
+        self.assertEqual(self.read("7.json")["subject"], "foreign")
 
     def test_unwritable_directory_gives_warning_not_failure(self):
         blocked = self.dir / "regular-file"
@@ -376,7 +418,7 @@ class ViewTests(unittest.TestCase):
             {"subject": "czwarte", "blockedBy": ["1"], "priority": "urgent", "due": "2026-10-25"},
             {"subject": "piąte", "status": "blocked", "parent_id": "2"},
             {"subject": "szóste", "status": "cancelled"})
-        self.views = [ts.public(t, self.tasks) for t in self.tasks.values()]
+        self.views = [ts.public(t, self.tasks, keep_revision=True) for t in self.tasks.values()]
 
     def pick(self, **kwargs):
         selected, hidden = tv.filter_tasks(self.views, self.tasks, now=NOW, **kwargs)

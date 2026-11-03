@@ -15,14 +15,15 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import activity  # noqa: E402
 import cache  # noqa: E402
 import mcp_core as core  # noqa: E402
-import owner_output  # noqa: E402
 import report_tool as rt  # noqa: E402
+import results_output  # noqa: E402
 import tasks_store as ts  # noqa: E402
 import tasks_views as tv  # noqa: E402
 
 VERSION = "1.0"
 AREA = "TASKS"
 CURSOR_PAGE = 50
+DEFAULTS = ts.SETTING_DEFAULTS
 LIST_PREFERENCES = ("text", "compact", "markdown")
 INSTRUCTIONS = (
     "Narzędzia prowadzą listę zadań bieżącej sesji (danaco_task_create, danaco_task_get, danaco_task_list, danaco_task_update) "
@@ -45,7 +46,7 @@ def tasks_dir() -> str:
 
 def native_dir(session: str) -> str | None:
     """Katalog mirror w układzie Code CLI; None, gdy mirror wyłączony albo brak katalogu konfiguracji lub identyfikatora sesji."""
-    if not core.setting(AREA, "NATIVE_SYNC", default=True, kind="bool") or not os.environ.get("CLAUDE_CODE_SESSION_ID"):
+    if not core.setting(AREA, "NATIVE_SYNC", default=DEFAULTS["NATIVE_SYNC"], kind="bool") or not os.environ.get("CLAUDE_CODE_SESSION_ID"):
         return None
     base = core.setting(AREA, "NATIVE_DIR") or (os.path.join(os.environ["CLAUDE_CONFIG_DIR"], "tasks")
                                                 if os.environ.get("CLAUDE_CONFIG_DIR") else "")
@@ -54,21 +55,24 @@ def native_dir(session: str) -> str | None:
 
 def write_board(session: str, data: dict) -> list[str]:
     """Zapisuje tasks.md w katalogu wyników sesji; zwraca ostrzeżenia."""
-    if not core.setting(AREA, "BOARD_SYNC", default=True, kind="bool"):
+    if not core.setting(AREA, "BOARD_SYNC", default=DEFAULTS["BOARD_SYNC"], kind="bool"):
         return []
     text = tv.render_board_file(data["tasks"], session, data["rev"], time.time())
     try:
-        ts.atomic_write(os.path.join(owner_output.session_dir(session, create=True), "tasks.md"), text)
+        ts.atomic_write(os.path.join(results_output.session_dir(session, create=True), "tasks.md"), text)
     except OSError as error:
         return [f"tablica tasks.md nie została zapisana: {error.strerror or error.__class__.__name__}"]
     return []
 
 
-def make_store(session: str, path: str | None = None) -> ts.TaskStore:
-    path = path or os.path.join(tasks_dir(), owner_output.safe_session(session) + ".json")
-    return ts.TaskStore(path, max_tasks=int(core.setting(AREA, "MAX", default=500, kind="int")),
-                        history_keep=int(core.setting(AREA, "HISTORY_KEEP", default=50, kind="int")), native=native_dir(session),
-                        on_change=lambda data: write_board(session, data))
+def store_path(session: str) -> str:
+    return os.path.join(tasks_dir(), results_output.safe_session(session) + ".json")
+
+
+def make_store(session: str) -> ts.TaskStore:
+    return ts.TaskStore(store_path(session), max_tasks=int(core.setting(AREA, "MAX", default=DEFAULTS["MAX"], kind="int")),
+                        history_keep=int(core.setting(AREA, "HISTORY_KEEP", default=DEFAULTS["HISTORY_KEEP"], kind="int")),
+                        native=native_dir(session), on_change=lambda data: write_board(session, data))
 
 
 def warn_lines(warnings: list[str]) -> list[str]:
@@ -120,7 +124,7 @@ def task_create(arg: dict, ctx: core.Context) -> core.ToolResult:
     specs = build_create_specs(arg)
     explicit = core.boolean_argument(arg, "dedupe", None, allow_none=True)
     store = make_store(ctx.session)
-    outcome = store.create(specs, dedupe=core.setting(AREA, "DEDUPE", explicit, False, kind="bool"))
+    outcome = store.create(specs, dedupe=core.setting(AREA, "DEDUPE", explicit, DEFAULTS["DEDUPE"], kind="bool"))
     ids = outcome["created"] + [d["id"] for d in outcome["duplicates"]]
     views = store.get(ids) if ids else []
     names = [{"id": v["id"], "subject": v["subject"]} for v in views]
@@ -160,9 +164,12 @@ def task_get(arg: dict, ctx: core.Context) -> core.ToolResult:
     ids = task_ids(arg)
     mode = core.choice_argument(arg, "history", ("none", "last", "full"), "last")
     since_rev = whole(arg, "since_rev", 0, 10**9)
-    store = make_store(ctx.session)
-    tasks = store.tasks()
-    views = store.get(ids, history=10**6)
+    tasks = make_store(ctx.session).snapshot()["tasks"]
+    missing = [i for i in ids if i not in tasks]
+    if missing:
+        raise core.ToolError("not_found", f"Nie ma zadań: {', '.join(missing)}.", "Wylistuj zadania narzędziem danaco_task_list.")
+    blocks = ts.blocks_map(tasks)
+    views = [ts.public(tasks[i], tasks, blocks, history=None) for i in ids]
     limit = whole(arg, "description_max_chars", 0)
     with_blockers = flag(arg, "with_blockers")
     cards, entries = [], []
@@ -174,9 +181,7 @@ def task_get(arg: dict, ctx: core.Context) -> core.ToolResult:
         entries.append({**view, "history": history, **({"blockers": blockers} if blockers else {})})
     text, markdown = "\n".join(c[0] for c in cards), "\n\n".join(c[1] for c in cards)
     if len(entries) == 1:
-        # Ten klucz jest zarezerwowany w kopercie wyniku rdzenia (zdarzenie dziennika), więc wykonawca trafia do pola assignee.
-        flat = {("assignee" if k == ts.ASSIGNEE else k): v for k, v in entries[0].items()}
-        data = flatten_fields({**flat, "task": builtin_view(views[0])}, ctx)
+        data = flatten_fields({**entries[0], "task": builtin_view(views[0])}, ctx)
     else:
         data = {"tasks": entries}
     return core.ToolResult(data=data, text=text, markdown=markdown, etag=cache.etag(text), digest="Odczytano zadanie"
@@ -193,7 +198,7 @@ def list_filters(arg: dict, include_done: bool) -> dict:
     return {"status": status, "assignee": str(assignee) if assignee not in (None, "") else "", "tag": arg.get("tag") or "",
             "ready": flag(arg, "ready"), "search": arg.get("search") or "", "overdue": flag(arg, "overdue"),
             "include_done": include_done, "parent_id": str(arg.get("parent_id") or ""),
-            "done_days": int(core.setting(AREA, "LIST_DONE_DAYS", default=7, kind="int")),
+            "done_days": int(core.setting(AREA, "LIST_DONE_DAYS", default=DEFAULTS["LIST_DONE_DAYS"], kind="int")),
             "changed_since": core.integer_argument(arg, "changed_since", 0, 0, 10**9) if changed is not None else None}
 
 
@@ -203,13 +208,11 @@ def list_page(arg: dict, ctx: core.Context, ordered_ids: list[str]) -> tuple[lis
     if ctx.cursor:
         page, nxt, _ = ctx.snapshots.page(ctx.cursor, limit or CURSOR_PAGE, ctx.session)
         return page, nxt or ""
-    if not limit:
-        return ordered_ids[offset:], ""
-    page = ordered_ids[offset:offset + limit]
-    if offset + limit >= len(ordered_ids):
-        return page, ""
-    first = ctx.snapshots.put(ordered_ids, session=ctx.session)
-    return page, f"{first.rsplit('.', 1)[0]}.{offset + limit}"
+    remaining = ordered_ids[offset:]
+    if not limit or len(remaining) <= limit:
+        return remaining, ""
+    page, following, _ = ctx.snapshots.page(ctx.snapshots.put(remaining, session=ctx.session), limit, ctx.session)
+    return page, following or ""
 
 
 def task_list(arg: dict, ctx: core.Context) -> core.ToolResult:
@@ -220,14 +223,14 @@ def task_list(arg: dict, ctx: core.Context) -> core.ToolResult:
     data_in = make_store(ctx.session).snapshot()
     tasks = data_in["tasks"]
     blocks = ts.blocks_map(tasks)
-    views = [ts.public(t, tasks, blocks) for t in tasks.values()]
+    views = [ts.public(t, tasks, blocks, keep_revision=True) for t in tasks.values()]
     index = {v["id"]: v for v in views}
     filters = list_filters(arg, flag(arg, "include_done"))
     selected, hidden = tv.filter_tasks(views, tasks, now=time.time(), **filters)
     selected = tv.sort_tasks(selected, sort, order)
     ids, next_cursor = list_page(arg, ctx, [v["id"] for v in selected]) if view == "list" else ([v["id"] for v in selected], "")
     page = [index[i] for i in ids if i in index]
-    preference = arg.get("format") or core.setting(AREA, "LIST_FORMAT", default="compact", choices=LIST_PREFERENCES)
+    preference = arg.get("format") or core.setting(AREA, "LIST_FORMAT", default=DEFAULTS["LIST_FORMAT"], choices=LIST_PREFERENCES)
     text = tv.render_view(view, page, tasks, preference == "markdown", group_by)
     markdown = tv.render_view(view, page, tasks, True, group_by)
     data: dict = {"total": len(selected), "returned": len(page), "rev": data_in["rev"]}
@@ -276,7 +279,7 @@ def task_update(arg: dict, ctx: core.Context) -> core.ToolResult:
         if outcome["updated"][0].get("statusChange"):
             data["statusChange"] = outcome["updated"][0]["statusChange"]
     control = warn_lines(outcome["warnings"])
-    if outcome["unblocked"] and core.setting(AREA, "AUTO_UNBLOCK", default=True, kind="bool"):
+    if outcome["unblocked"] and core.setting(AREA, "AUTO_UNBLOCK", default=DEFAULTS["AUTO_UNBLOCK"], kind="bool"):
         data["unblocked"] = outcome["unblocked"]
         control.insert(0, "unblocked: " + ",".join(outcome["unblocked"]))
     if len(ids) > 1:
@@ -293,20 +296,12 @@ def task_update(arg: dict, ctx: core.Context) -> core.ToolResult:
 
 # ---------------------------------------------------------------- danaco_report ---------------------------------------------
 
-def report_tasks(scope: str, session: str, start: str) -> list[dict]:
-    if scope == "session":
-        store = make_store(session)
-        tasks = store.tasks()
-        blocks = ts.blocks_map(tasks)
-        found = [ts.public(t, tasks, blocks) for t in tasks.values()]
-    else:
-        found = []
-        try:
-            names = sorted(n for n in os.listdir(tasks_dir()) if n.endswith(".json"))
-        except OSError:
-            names = []
-        for name in names:
-            tasks = ts.TaskStore(os.path.join(tasks_dir(), name)).tasks()
+def report_tasks(sessions: list[str], start: str) -> list[dict]:
+    """Zadania sesji z podanej listy (jeden plik magazynu na sesję w katalogu zadań) zmienione od `start`."""
+    found = []
+    for name in sessions:
+        if os.path.exists(store_path(name)):
+            tasks = ts.TaskStore(store_path(name)).snapshot()["tasks"]
             blocks = ts.blocks_map(tasks)
             found += [ts.public(t, tasks, blocks) for t in tasks.values()]
     return [t for t in found if t.get("updated_at", "") >= start]
@@ -334,27 +329,27 @@ def report_show(ctx: core.Context, sessions: list[str], start: str) -> core.Tool
 
 
 def report_render(ctx: core.Context, sessions: list[str], start: str, scope: str) -> core.ToolResult:
-    report = rt.build_report(rt.collect_events(sessions, start), report_tasks(scope, ctx.session, start), rt.collect_items(sessions, start),
+    report = rt.build_report(rt.collect_events(sessions, start), report_tasks(sessions, start), rt.collect_items(sessions, start),
                              rt.ReportLog(rt.reports_dir(ctx.session)).meta(),
                              int(core.setting("CORE", "REPORT_MAX_LINES", default=rt.DEFAULT_MAX_LINES, kind="int")))
     text = rt.render_report_text(report)
     markdown = rt.render_report_markdown(report, ts.iso(time.time()))
-    data = {**{k: v for k, v in report.items() if k != "sources"}, "sources": report["sources"]}
-    if scope == "session" and core.setting("CORE", "REPORT_AUTOSAVE", default=True, kind="bool"):
+    data = dict(report)
+    control = []
+    if scope == "session" and core.setting("CORE", "REPORT_AUTOSAVE", default=rt.CORE_SETTING_DEFAULTS["REPORT_AUTOSAVE"], kind="bool"):
         path = os.path.join(rt.reports_dir(ctx.session), "report.md")
         try:
             ts.atomic_write(path, markdown)
             data["report_file"] = path
-        except OSError:
-            pass
+        except OSError as error:
+            control = [f"warn: raport nie został zapisany: {error.strerror or error.__class__.__name__}"]
     count = sum(len(v) for v in report["sections"].values())
-    return core.ToolResult(data=data, text=text, markdown=markdown, etag=cache.etag(text), target="render",
+    return core.ToolResult(data=data, text=text, markdown=markdown, etag=cache.etag(text), target="render", control=control,
                            digest=f"Raport: {count} {activity.plural(count, 'pozycja', 'pozycje', 'pozycji')}")
 
 
-def report_stats(ctx: core.Context, sessions: list[str], start: str, scope: str) -> core.ToolResult:
-    tasks = report_tasks(scope, ctx.session, start)
-    stats = rt.build_stats(rt.collect_events(sessions, start), tasks, rt.collect_items(sessions, start))
+def report_stats(sessions: list[str], start: str) -> core.ToolResult:
+    stats = rt.build_stats(rt.collect_events(sessions, start), report_tasks(sessions, start), rt.collect_items(sessions, start))
     text = rt.render_stats_text(stats)
     return core.ToolResult(data={"stats": stats}, text=text, etag=cache.etag(text), target="stats",
                            digest=f"{stats['events']} {activity.plural(stats['events'], 'zdarzenie', 'zdarzenia', 'zdarzeń')}")
@@ -366,23 +361,25 @@ def report_config() -> core.ToolResult:
                            digest=f"{len(rows)} {activity.plural(len(rows), 'zmienna', 'zmienne', 'zmiennych')}")
 
 
+def report_enabled() -> bool:
+    return core.area_enabled("CORE") and core.setting("CORE", "REPORT_ENABLED", default=rt.CORE_SETTING_DEFAULTS["REPORT_ENABLED"],
+                                                       kind="bool")
+
+
 def report(arg: dict, ctx: core.Context) -> core.ToolResult:
-    if not core.area_enabled("CORE") or not core.setting("CORE", "REPORT_ENABLED", default=True, kind="bool"):
+    if not report_enabled():
         raise core.ToolError("disabled", "Raport jest wyłączony (DCC_TOOLS_CORE_REPORT_ENABLED=0 albo DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0).")
     action = core.choice_argument(arg, "action", ("add", "show", "render", "stats", "config"), "", blank_default=False)
     scope = core.choice_argument(arg, "scope", rt.SCOPES, "session")
-    try:
-        if action == "add":
-            return report_add(arg, ctx)
-        if action == "config":
-            return report_config()
-        start = rt.scope_start(scope, arg.get("since") or "", time.time())
-        sessions = rt.scope_sessions(scope, ctx.session)
-        if action == "show":
-            return report_show(ctx, sessions, start)
-        return (report_render if action == "render" else report_stats)(ctx, sessions, start, scope)
-    except rt.ReportError as error:
-        raise core.ToolError(error.code, error.message, error.hint) from None
+    if action == "add":
+        return report_add(arg, ctx)
+    if action == "config":
+        return report_config()
+    start = rt.scope_start(scope, arg.get("since") or "", time.time())
+    sessions = rt.scope_sessions(scope, ctx.session)
+    if action == "show":
+        return report_show(ctx, sessions, start)
+    return report_render(ctx, sessions, start, scope) if action == "render" else report_stats(sessions, start)
 
 
 # ---------------------------------------------------------------- definicje narzędzi ---------------------------------------
@@ -406,9 +403,11 @@ SHARED_FIELDS = {
     "description": text_property("Opis zadania: zakres i kryterium wykonania. Domyślnie brak.", maxLength=ts.DESCRIPTION_MAX),
     "activeForm": text_property("Forma czynna do paska postępu, na przykład Piszę testy. Domyślnie brak.", maxLength=ts.SHORT_MAX),
     "priority": {"type": "string", "enum": list(ts.PRIORITIES), "description": "Priorytet: low, normal, high albo urgent. Domyślnie normal."},
-    "tags": id_list_property("Tagi zadania, najwyżej 20 (litery, cyfry, . : / # + @ -). Domyślnie brak."),
-    ts.ASSIGNEE: text_property("Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.", maxLength=80),
-    "metadata": {"type": "object", "description": "Dane dodatkowe do 8192 znaków; w zmianie null usuwa klucz. Domyślnie brak."},
+    "tags": id_list_property(f"Tagi zadania, najwyżej {ts.TAGS_MAX} (litery, cyfry, . : / # + @ -). Domyślnie brak."),
+    ts.ASSIGNEE: text_property("Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.",
+                               maxLength=ts.ASSIGNEE_MAX),
+    "metadata": {"type": "object",
+                 "description": f"Dane dodatkowe do {ts.METADATA_MAX_CHARS} znaków; w zmianie null usuwa klucz. Domyślnie brak."},
     "done_when": text_property("Kryterium ukończenia widoczne w karcie zadania. Domyślnie brak.", maxLength=ts.SHORT_MAX),
     "due": text_property("Termin w postaci RRRR-MM-DD albo RRRR-MM-DDTGG:MM. Domyślnie brak."),
     "estimate_min": {"type": "integer", "minimum": 0, "description": "Szacunek pracy w minutach. Domyślnie brak."},
@@ -435,16 +434,16 @@ GET_DESCRIPTION = (
 LIST_DESCRIPTION = (
     "Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.\n\n"
     "# Instrukcje\n"
-    f"- Filtry: status (open obejmuje pending, in_progress i blocked), {ts.ASSIGNEE}, tag, ready (pending bez niezakończonych blokad), "
+    "- Filtry: status (open obejmuje pending, in_progress i blocked), wykonawca, tag, ready (pending bez niezakończonych blokad), "
     "search, overdue, changed_since (rewizja z poprzedniej odpowiedzi).\n"
     "- Zakończone starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni są ukryte, chyba że include_done=true albo podano status.\n"
-    f"- Wiersz: numer, status, priorytet, temat oraz pary {ts.ASSIGNEE}, wait, due, tags. Pusty wynik to 0.\n"
+    "- Wiersz: numer, status, priorytet, temat oraz pary wykonawcy, wait (blokady), due i tags. Pusty wynik to 0.\n"
     "- limit i offset dotyczą widoku list; kolejna strona: cursor z odpowiedzi.\n\n"
     "NIE należy wywoływać tego narzędzia po każdej zmianie; wynik zmiany zawiera potrzebne potwierdzenie.")
 UPDATE_DESCRIPTION = (
     "Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie.\n\n"
     "# Instrukcje\n"
-    f"- taskId wskazuje zadanie; ids dokłada kolejne (tylko status, priority, {ts.ASSIGNEE}, tagi i zależności zmienia się masowo).\n"
+    "- taskId wskazuje zadanie; ids dokłada kolejne (masowo zmienia się tylko status, priorytet, wykonawcę, tagi i zależności).\n"
     "- status: pending, in_progress, completed, blocked, cancelled albo deleted (usuwa zadanie i zdejmuje je z zależności).\n"
     "- Zależności: addBlockedBy, removeBlockedBy, addBlocks, removeBlocks; cykl jest odrzucany. Zadania, które po zmianie "
     "mogą ruszyć, wracają w linii unblocked.\n"
@@ -456,7 +455,8 @@ REPORT_DESCRIPTION = (
     "- add: dopisuje wpisy items (kind: done, problem, decision, next) oraz title i summary.\n"
     "- show: wpisy ręczne; render: raport z dziennika, zadań i wpisów (zapisuje też plik reports/report.md sesji); stats: liczby "
     "zdarzeń, błędów i wyników bez zmian; config: efektywne zmienne DCC_TOOLS_*.\n"
-    "- scope: session, today albo all; since zawęża od czasu UTC.\n"
+    "- scope: session, today albo all; since zawęża od czasu UTC. Zadania pochodzą z katalogu DCC_TOOLS_TASKS_DIR: przy domyślnym "
+    "katalogu sesji raport obejmuje zadania tylko bieżącej sesji, a zdarzenia wszystkich sesji z zakresu.\n"
     "- Raport po kompaktowaniu kontekstu pozwala odtworzyć, co już wykonano.\n\n"
     "NIE należy przepisywać raportu ręcznie do odpowiedzi ani wpisywać do niego treści poufnych.")
 
@@ -494,7 +494,7 @@ def tool_definitions() -> dict:
              "description_max_chars": {"type": "integer", "minimum": 0, "description": "Ucina opis do tylu znaków; 0 nie ucina. Domyślnie 0."}},
             ["taskId"], {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
             {"id": {"type": "string"}, "subject": {"type": "string"}, "description": {"type": "string"}, "status": {"type": "string"},
-             "priority": {"type": "string"}, "assignee": {"type": "string"}, "tags": {"type": ["array", "string"]},
+             "priority": {"type": "string"}, ts.ASSIGNEE: {"type": "string"}, "tags": {"type": ["array", "string"]},
              "blockedBy": {"type": ["array", "string"]}, "blocks": {"type": ["array", "string"]}, "rev": {"type": "integer"},
              "history": {"type": ["array", "string"]}, "blockers": {"type": "array"}, "task": {"type": "object"},
              "tasks": {"type": "array"}, "activeForm": {"type": "string"}, "due": {"type": "string"}, "done_when": {"type": "string"},
@@ -544,7 +544,8 @@ def tool_definitions() -> dict:
              "addBlocks": id_list_property("Numery zadań, które mają czekać na to zadanie. Domyślnie brak."),
              "removeBlocks": id_list_property("Numery zadań, które przestają czekać na to zadanie. Domyślnie brak."),
              "comment": text_property("Uzasadnienie zmiany do historii zadania. Domyślnie brak.", maxLength=ts.SHORT_MAX),
-             "done_summary": text_property("Podsumowanie ukończenia do 300 znaków. Domyślnie brak.", maxLength=300),
+             "done_summary": text_property(f"Podsumowanie ukończenia do {ts.DONE_SUMMARY_MAX} znaków. Domyślnie brak.",
+                                           maxLength=ts.DONE_SUMMARY_MAX),
              "expect_rev": {"type": "integer", "minimum": 0, "description": "Oczekiwana rewizja zadania; inna odrzuca zmianę. Domyślnie brak."},
              "done_when": SHARED_FIELDS["done_when"], "due": SHARED_FIELDS["due"], "estimate_min": SHARED_FIELDS["estimate_min"],
              "parent_id": SHARED_FIELDS["parent_id"]},
@@ -556,7 +557,7 @@ def tool_definitions() -> dict:
                             "parent_id": "S", "priority": "S"},
             target=lambda a: str(a.get("taskId") or "-")),
     }
-    if core.area_enabled("CORE") and core.setting("CORE", "REPORT_ENABLED", default=True, kind="bool"):
+    if report_enabled():
         tools["danaco_report"] = core.ToolSpec(
             "danaco_report", report, "Raport sesji", REPORT_DESCRIPTION,
             {"action": {"type": "string", "enum": ["add", "show", "render", "stats", "config"], "description": "Operacja raportu."},

@@ -19,7 +19,7 @@ sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import mcp_core as core  # noqa: E402
-import owner_output  # noqa: E402
+import results_output  # noqa: E402
 import tasks_store as ts  # noqa: E402
 
 ASSIGNEE = ts.ASSIGNEE
@@ -39,12 +39,12 @@ class ServerCase(unittest.TestCase):
         self.root = Path(os.path.realpath(self.tmp.name))
         self.env = mock.patch.dict(os.environ, {
             "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": SESSION, "CLAUDE_CONFIG_DIR": str(self.root / "config"),
-            "DCC_TOOLS_CORE_OWNER_DIR": str(self.root / "owner"), "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"),
+            "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"), "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"),
             "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"), "DCC_TOOLS_TASKS_DIR": str(self.root / "tasks"),
             "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"})
         self.env.start()
         for name in [n for n in os.environ if n.startswith(CONTROL_PREFIXES) and n not in (
-                "DCC_TOOLS_CORE_OWNER_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR", "DCC_TOOLS_TASKS_DIR",
+                "DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR", "DCC_TOOLS_TASKS_DIR",
                 "DCC_TOOLS_CORE_SCHEMA_LEVEL")]:
             os.environ.pop(name)
         os.environ.pop("DANACO_SESSION", None)
@@ -76,7 +76,7 @@ class ServerCase(unittest.TestCase):
         return self.data("danaco_task_create", {"subject": subject, **fields})["created"][0]
 
     def session_file(self, name: str) -> Path:
-        return Path(owner_output.session_dir(SESSION)) / name
+        return Path(results_output.session_dir(SESSION)) / name
 
     def mirror_file(self, name: str) -> Path:
         return self.root / "config" / "tasks" / SESSION / name
@@ -217,7 +217,7 @@ class GetTests(ServerCase):
         self.create("b", blockedBy=["1"])
         result = self.call("danaco_task_get", {"taskId": "2", "fields": ["status", "blockedBy"]})
         self.assertEqual(result["content"][0]["text"], "status=pending blockedBy=1")
-        self.assertEqual({k: v for k, v in result["structuredContent"].items() if k not in ("meta", "owner", "digest")},  # koperta rdzenia
+        self.assertEqual({k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity", "digest")},
                          {"ok": True, "status": "pending", "blockedBy": "1"})
 
     def test_multiple_ids_and_errors(self):
@@ -227,6 +227,16 @@ class GetTests(ServerCase):
         self.assertEqual([line.split("\t")[0] for line in text.split("\n") if "\t" in line], ["1", "2"])
         self.assertTrue(self.text("danaco_task_get", {"taskId": "9"}).startswith("ERR not_found: "))
         self.assertTrue(self.text("danaco_task_get", {}).startswith("ERR invalid_argument: "))
+
+    def test_single_and_multiple_results_use_the_same_assignee_key(self):
+        self.create("a", **{ASSIGNEE: "x"})
+        self.create("b")
+        single = self.data("danaco_task_get", {"taskId": "1"})
+        self.assertEqual(single[ASSIGNEE], "x")
+        self.assertNotIn("grev", single)
+        multiple = self.data("danaco_task_get", {"taskId": "1", "ids": ["2"]})
+        self.assertEqual(multiple["tasks"][0][ASSIGNEE], "x")
+        self.assertNotIn("grev", multiple["tasks"][0])
 
     def test_description_is_trimmed_on_request(self):
         self.create("a", description="x" * 100)
@@ -439,7 +449,7 @@ class BoardFileTests(ServerCase):
         self.assertIn("1 Temat — Utworzono zadanie", rows[0])
         self.assertIn("task_update", rows[1])
         self.assertIn("Zakończone: koniec", rows[1])
-        self.assertEqual(self.out[0]["result"]["structuredContent"]["owner"]["tool"], "task_update")
+        self.assertEqual(self.out[0]["result"]["structuredContent"]["activity"]["tool"], "task_update")
 
 
 class MirrorTests(ServerCase):
@@ -470,11 +480,17 @@ class MirrorTests(ServerCase):
         self.assertFalse((self.root / "config").exists())
 
     def test_foreign_file_gives_warning_line(self):
+        self.create("moje")
+        self.mirror_file("1.json").write_text('{"id":"1","subject":"cudze"}', encoding="utf-8")
+        text = self.text("danaco_task_update", {"taskId": "1", "priority": "high"})
+        self.assertEqual(text.split("\n")[0], "OK 1 r2")
+        self.assertTrue(text.split("\n")[1].startswith("warn: zadanie 1: plik w magazynie Code CLI ma cudzą treść"))
+        self.assertEqual(self.text("danaco_task_create", {"subject": "kolejne"}), "OK 2")
+
+    def test_new_numbers_skip_ids_used_by_code_cli(self):
         self.mirror_file("1.json").parent.mkdir(parents=True)
         self.mirror_file("1.json").write_text('{"id":"1","subject":"cudze"}', encoding="utf-8")
-        text = self.text("danaco_task_create", {"subject": "moje"})
-        self.assertEqual(text.split("\n")[0], "OK 1")
-        self.assertTrue(text.split("\n")[1].startswith("warn: zadanie 1: plik w magazynie Code CLI ma cudzą treść"))
+        self.assertEqual(self.text("danaco_task_create", {"subject": "moje"}), "OK 2")
 
 
 class StateTests(ServerCase):
@@ -515,7 +531,8 @@ class GuardTests(ServerCase):
     def test_area_switch_and_account_filter(self):
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_ENABLED": "0"}):
             self.assertTrue(self.text("danaco_task_list").startswith("ERR disabled: "))
-        with mock.patch.dict(os.environ, {"DCC_MAIN_AGENT_TASKS_TOOLS_ALLOWED": "danaco_task_get,danaco_task_list"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_MAIN_AGENT_TASKS_TOOLS_FILTER_ENABLED": "1",
+                                          "DCC_MAIN_AGENT_TASKS_TOOLS_ALLOWED": "danaco_task_get,danaco_task_list"}):
             self.assertEqual(self.text("danaco_task_list"), "0")
             self.assertTrue(self.text("danaco_task_create", {"subject": "a"}).startswith("ERR disabled: "))
 
@@ -529,7 +546,7 @@ class ProcessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = os.path.realpath(tmp)
             env = {k: v for k, v in os.environ.items() if not k.startswith(CONTROL_PREFIXES)}
-            env.update(TMPDIR=root, CLAUDE_CODE_SESSION_ID="proc-sess", DCC_TOOLS_CORE_OWNER_DIR=f"{root}/owner",
+            env.update(TMPDIR=root, CLAUDE_CODE_SESSION_ID="proc-sess", DCC_TOOLS_CORE_RESULTS_DIR=f"{root}/results",
                        DCC_TOOLS_TASKS_DIR=f"{root}/tasks", DCC_TOOLS_CORE_CACHE_DIR=f"{root}/cache", HOME=root)
             env.pop("CLAUDE_CONFIG_DIR", None)
             def run(*calls) -> dict:
@@ -549,7 +566,7 @@ class ProcessTests(unittest.TestCase):
             self.assertEqual(first[3]["result"]["content"][0]["text"], "OK 1")
             self.assertEqual(first[5]["error"]["code"], -32602)
             self.assertEqual(second[4]["result"]["content"][0]["text"], "1\tpending\tnormal\tz procesu")
-            self.assertTrue(Path(root, "owner", "proc-sess", "tasks.md").exists())
+            self.assertTrue(Path(root, "results", "proc-sess", "tasks.md").exists())
 
 
 if __name__ == "__main__":
