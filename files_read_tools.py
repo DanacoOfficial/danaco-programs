@@ -916,7 +916,7 @@ READ_DESCRIPTION = """Czyta plik tekstowy, obraz, PDF lub notatnik i zwraca tre�
 - Zakres: offset i limit, ranges (pary [od, do]), tail (ostatnie wiersze), around (wzorzec i kontekst), symbol (ciało funkcji lub klasy).
 - Odczyt skrócony: syntax=outline (zarys pliku), header_only (rozmiar, skrót, EOL), json_path dla JSON, paths (do 20 plików naraz).
 - Obraz zwracany jest jako obraz; PDF jako tekst stron (pages, np. 1-5); pdf_mode=image zwraca strony jako obrazy.
-- unchanged_since z poprzednim etagiem daje odpowiedź bez treści, gdy plik się nie zmienił.
+- Pierwszy wiersz wyniku (@ etag=…) niesie etag; unchanged_since z tym etagiem daje odpowiedź bez treści, gdy plik się nie zmienił.
 - Ścieżki chronione (sekrety, klucze) są odrzucane bez ujawnienia zawartości.
 
 NIE należy czytać plików binarnych ani katalogów; do list plików służy danaco_glob, do treści w wielu plikach danaco_grep.
@@ -1098,11 +1098,12 @@ def tool_specs() -> dict:
     stat_properties, stat_result = _stat_schema()
     return {
         "danaco_read": core.ToolSpec("danaco_read", _read_handler, "Odczyt pliku", READ_DESCRIPTION, read_properties, [], READ_ANNOTATIONS,
-                                     read_result, "read", levels=read_levels, target=_first_arg("file_path")),
+                                     read_result, "read", levels=read_levels, target=_first_arg("file_path"), etag_line=True,
+                                     mask_output=True),
         "danaco_glob": core.ToolSpec("danaco_glob", _glob_handler, "Wyszukiwanie plików", GLOB_DESCRIPTION, glob_properties, ["pattern"],
                                      READ_ANNOTATIONS, glob_result, "read", levels=glob_levels, target=_first_arg("pattern")),
         "danaco_grep": core.ToolSpec("danaco_grep", _grep_handler, "Wyszukiwanie w treści", GREP_DESCRIPTION, grep_properties, ["pattern"],
-                                     READ_ANNOTATIONS, grep_result, "read", levels=grep_levels, target=_first_arg("pattern")),
+                                     READ_ANNOTATIONS, grep_result, "read", levels=grep_levels, target=_first_arg("pattern"), mask_output=True),
         "danaco_stat": core.ToolSpec("danaco_stat", _stat_handler, "Metadane ścieżek", STAT_DESCRIPTION, stat_properties, ["paths"],
                                      READ_ANNOTATIONS, stat_result, "read", target=lambda arg: ",".join(arg.get("paths") or [])[:80] or "-"),
     }

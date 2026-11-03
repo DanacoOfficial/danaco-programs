@@ -271,6 +271,7 @@ FETCH_DESCRIPTION = """Pobiera stronę lub dane spod adresu http/https i zwraca 
 - Odpowiedzi JSON zawęża pole json_path; informację o stronie bez treści dają result_format=headers, meta albo method=HEAD.
 - Adresy prywatne, lokalne i metadane chmury są zablokowane, a host jest sprawdzany ponownie po każdym przekierowaniu.
 - Powtórne pobranie tego samego adresu korzysta z pamięci podręcznej (ETag, If-Modified-Since); cache=bypass wymusza pobranie.
+- Pierwszy wiersz wyniku (@ etag=…) niesie etag; unchanged_since z tym etagiem daje odpowiedź bez treści, gdy strona się nie zmieniła.
 - Całą treść do pliku zapisuje save_to.
 - Narzędzie nie pobiera plików binarnych (obrazy, PDF, archiwa); dla nich dostępne są tylko result_format=headers i meta.
 
@@ -288,7 +289,7 @@ def tool_definitions() -> dict:
          "next_offset": {"type": "integer"}, "redirects": {"type": "integer"}, "final_url": {"type": "string"},
          "cache": {"type": "string"}, "truncated_download": {"type": "boolean"}, "outlined": {"type": "boolean"},
          "matches": {"type": "integer"}, "results": {"type": "array"}, "count": {"type": "integer"}},
-        "net", levels=levels, target=lambda a: str(a.get("url") or "-"))}
+        "net", levels=levels, target=lambda a: str(a.get("url") or "-"), etag_line=True, mask_output=True)}
 
 
 def instructions() -> str:

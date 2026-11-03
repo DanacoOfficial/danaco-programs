@@ -878,6 +878,13 @@ class NotebookTests(Base):
         limited = self.text(self.run_action(path, "read", source_max_chars=3, index_range=[1, 1], outputs="none"))
         self.assertIn("…[+", limited)
 
+    def test_read_has_no_trailing_spaces_for_empty_source_lines(self):
+        path = self.notebook_file()
+        self.run_action(path, "replace", cell_id="c2", source="a = 1\n\nb = 2")
+        text = self.text(self.run_action(path, "read", cell_ids=["c2"], outputs="none"))
+        self.assertEqual(text, "[2] code c2\n  a = 1\n\n  b = 2")
+        self.assertEqual([line for line in text.split("\n") if line != line.rstrip()], [])
+
     def test_notebook_markdown_cells_pass_linter(self):
         path = self.notebook_file()
         self.run_action(path, "read")

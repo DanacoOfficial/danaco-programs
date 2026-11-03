@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -78,6 +79,55 @@ class SpecialFileTests(base.FilesCase):
         result = self.call_within_deadline("danaco_stat", {"paths": [fifo], "columns": ["type", "sha256"]})
         self.assertFalse(result["isError"])
         self.assertIn("o", result["content"][0]["text"])
+
+
+class EtagLineTests(base.FilesCase):
+    """Pierwszy wiersz wyniku `danaco_read` w trybie domyślnym niesie etag, więc `unchanged_since` działa bez dodatkowego wywołania."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.path = self.put("a.txt", "one\ntwo\n")
+
+    def raw(self, **extra) -> dict:
+        return self.ok("danaco_read", {"file_path": self.path, **extra})
+
+    def test_default_result_starts_with_the_etag_of_the_result(self):
+        result = self.raw()
+        first_line = result["content"][0]["text"].split("\n")[0]
+        self.assertEqual(first_line, f"@ etag={result['structuredContent']['etag']}")
+        self.assertEqual(base.strip_etag(result["content"][0]["text"]), "1\tone\n2\ttwo")
+
+    def test_etag_from_the_first_line_gives_an_unchanged_answer_and_a_changed_file_gives_content(self):
+        etag = self.raw()["content"][0]["text"].split("\n")[0].split("=", 1)[1]
+        self.assertEqual(self.raw(unchanged_since=etag)["content"][0]["text"], f"= {etag}")
+        Path(self.path).write_text("one\nTWO\n", encoding="utf-8")
+        changed = self.raw(unchanged_since=etag)["content"][0]["text"]
+        self.assertEqual(base.strip_etag(changed), "1\tone\n2\tTWO")
+        self.assertNotEqual(changed.split("\n")[0], f"@ etag={etag}")
+
+    def test_fields_etag_returns_the_etag(self):
+        etag = self.raw()["structuredContent"]["etag"]
+        self.assertEqual(self.raw(fields=["etag"])["content"][0]["text"], f"etag={etag}")
+
+    def test_quiet_and_json_modes_have_no_etag_line_and_verbose_keeps_its_header(self):
+        self.assertFalse(self.raw(verbosity="quiet")["content"][0]["text"].startswith("@ etag="))
+        self.assertFalse(self.raw(format="json")["content"][0]["text"].startswith("@ "))
+        self.assertRegex(self.raw(verbosity="verbose")["content"][0]["text"].split("\n")[0], r"^@ read \d+ms etag=[0-9a-f]{12} cached=0$")
+
+    def test_other_tools_keep_their_plain_text(self):
+        self.assertFalse(self.ok("danaco_glob", {"pattern": "*", "path": str(self.work)})["content"][0]["text"].startswith("@ "))
+
+    def test_batch_read_carries_one_etag_line(self):
+        other = self.put("b.txt", "x\n")
+        text = self.raw(paths=[other])["content"][0]["text"]
+        self.assertEqual(len(re.findall(r"^@ etag=", text, re.MULTILINE)), 1)
+
+    def test_etag_line_does_not_break_the_page_budget(self):
+        path = self.put("long.txt", "".join(f"wiersz numer {i:05d}\n" for i in range(1, 3001)))
+        with mock.patch.dict(os.environ, {"MAX_MCP_OUTPUT_TOKENS": "4000"}):
+            text = self.ok("danaco_read", {"file_path": path})["content"][0]["text"]
+        self.assertLessEqual(len(text), 6400)
+        self.assertRegex(text.split("\n")[-1], r"^…\[\+\d+L, offset=\d+\]$")
 
 
 class GlobTimeFilterPolicyTests(base.FilesCase):

@@ -23,6 +23,7 @@ import mcp_core as core
 
 SERVER_MODULE = load_module("danaco_web_mcp", MCP / "danaco-web-mcp.py", register=True)
 
+ETAG_LINE = re.compile(r"\A@ etag=[0-9a-f]+(\n|\Z)")
 CONTROLLED_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
 KEPT_VARIABLES = ("DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")
 
@@ -68,7 +69,12 @@ class WebServerCase(unittest.TestCase):
         return self.call("danaco_web_fetch", dict(url=self.base + path, **arguments))
 
     def text(self, result: dict) -> str:
-        return result["content"][0]["text"]
+        """Tekst wyniku bez pierwszego wiersza `@ etag=…` (tryb domyślny); sam wiersz sprawdza `raw_text`."""
+        return ETAG_LINE.sub("", self.raw_text(result), count=1)
+
+    @staticmethod
+    def raw_text(result: dict) -> str:
+        return str(result["content"][0]["text"])
 
     def tools(self) -> dict:
         self.out.clear()
@@ -134,6 +140,16 @@ class FetchToolTests(WebServerCase):
         result = self.fetch("/article", unchanged_since=etag)
         self.assertEqual(self.text(result), f"= {etag}")
         self.assertTrue(result["structuredContent"]["unchanged"])
+
+    def test_default_result_starts_with_the_etag_line_that_unchanged_since_accepts(self):
+        first = self.fetch("/article")
+        line = self.raw_text(first).split("\n")[0]
+        self.assertEqual(line, f"@ etag={first['structuredContent']['etag']}")
+        again = self.fetch("/article", unchanged_since=line.split("=", 1)[1])
+        self.assertEqual(self.raw_text(again), f"= {line.split('=', 1)[1]}")
+        self.assertEqual(self.fetch("/article", fields=["etag"])["content"][0]["text"], f"etag={line.split('=', 1)[1]}")
+        self.assertFalse(self.raw_text(self.fetch("/article", verbosity="quiet")).startswith("@ etag="))
+        self.assertTrue(self.raw_text(self.fetch("/article", verbosity="verbose")).startswith("@ web_fetch "))
 
     def test_cache_state_is_reported(self):
         self.fetch("/etag")
@@ -303,7 +319,7 @@ class ProcessTests(WebServerCase):
     def test_local_allowed_variable_reaches_the_process(self):
         reply = self.exchange(DCC_TOOLS_WEB_LOCAL_ALLOWED="1")[2]["result"]
         self.assertFalse(reply["isError"])
-        self.assertEqual(json.loads(reply["content"][0]["text"])["total"], 2)
+        self.assertEqual(json.loads(ETAG_LINE.sub("", reply["content"][0]["text"], count=1))["total"], 2)
 
     def test_loopback_is_blocked_in_the_process_by_default(self):
         reply = self.exchange(DCC_TOOLS_WEB_LOCAL_ALLOWED="0")[2]["result"]

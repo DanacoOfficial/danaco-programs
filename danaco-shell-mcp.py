@@ -83,7 +83,7 @@ def finish_event(job: shell_jobs.Job) -> None:
     else:
         digest = f"Zadanie {name} nie zostało wykonane: {activity.clip(job.runner_error or 'brak kodu wyjścia', 120)}"
     activity.record(activity.make_event(job.session, "danaco_shell_job", "exec", status, job.job_id, digest,
-                                        elapsed_ms=job.duration_ms, ref=job.job_id, exit_code=job.exit_code))
+                                        elapsed_ms=job.duration_ms, ref=job.job_id, corr=job.job_id, exit_code=job.exit_code))
 
 
 def manager() -> shell_jobs.JobManager:
@@ -675,11 +675,11 @@ TOOLS = {
     "danaco_shell": core.ToolSpec(
         "danaco_shell", tool_shell, "Powłoka bash", SHELL_TEXT, SHELL_PROPERTIES, ["command"],
         {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True}, SHELL_RESULT, "exec",
-        levels=SHELL_LEVELS, target=lambda arg: str(arg.get("command") or "-")),
+        levels=SHELL_LEVELS, target=lambda arg: str(arg.get("command") or "-"), mask_output=True),
     "danaco_shell_job": core.ToolSpec(
         "danaco_shell_job", tool_shell_job, "Zadania powłoki w tle", SHELL_JOB_TEXT, SHELL_JOB_PROPERTIES, ["action"],
         {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False}, SHELL_JOB_RESULT, "exec",
-        levels=SHELL_JOB_LEVELS, target=lambda arg: str(arg.get("job_id") or arg.get("action") or "-")),
+        levels=SHELL_JOB_LEVELS, target=lambda arg: str(arg.get("job_id") or arg.get("action") or "-"), mask_output=True),
 }
 
 INSTRUCTIONS = ("Serwer powłoki Danaco: danaco_shell wykonuje polecenia bash na pierwszym planie albo w tle, a danaco_shell_job "

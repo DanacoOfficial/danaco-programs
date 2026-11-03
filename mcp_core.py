@@ -442,11 +442,24 @@ def _render_early(result: ToolResult, env: dict[str, Any], mode: str, verbosity:
     return None
 
 
+def _render_fields(env: dict[str, Any], fields: list[str]) -> str:
+    """Pola wybrane przez `fields` jako `klucz=wartość`: skalary w zapisie `kv_value`, listy i obiekty jako zwarty JSON; `OK`, gdy puste."""
+    parts: list[str] = []
+    for key in dict.fromkeys(field.split(".")[0] for field in fields):
+        value = env.get(key)
+        if key in ("ok", "meta", "activity", "next_cursor") or _empty(value):
+            continue
+        if isinstance(value, (str, int, float, bool)):
+            parts.append(f"{key}={kv_value(value)}")
+        else:
+            parts.append(f"{key}={json.dumps(_without_empty(value), ensure_ascii=False, separators=(',', ':'))}")
+    return " ".join(parts) or "OK"
+
+
 def _render_body(result: ToolResult, env: dict[str, Any], mode: str, verbosity: str, text_mode: str,
                  fields: list[str] | None) -> str:
     if fields:
-        scalars = {k: v for k, v in env.items() if k not in ("ok", "meta", "activity", "etag", "next_cursor")}
-        return render_pairs(scalars, [f.split(".")[0] for f in fields]) or "OK"
+        return _render_fields(env, fields)
     if text_mode == "summary":
         return result.summary or (result.confirm or {}).get("compact") or result.digest or "OK"
     if verbosity == "quiet":
@@ -461,11 +474,11 @@ def render_text(result: ToolResult, env: dict[str, Any], mode: str, verbosity: s
     """Tekst wyniku jako funkcja danych: błąd, „bez zmian”, zapis `save_to`, potwierdzenie albo treść."""
     early = _render_early(result, env, mode, verbosity)
     if early is not None:
-        return early
+        return f"{header}\n{early}" if header and verbosity == "verbose" and result.saved else early
     text = _render_body(result, env, mode, verbosity, text_mode, fields)
     if result.control:
         text = text + "\n" + "\n".join(result.control)
-    if verbosity == "verbose" and header:
+    if header:
         text = header + "\n" + text
     return text
 
@@ -479,6 +492,9 @@ def _lint_findings(text: str, lines: list[str], mode: str) -> list[tuple[str, bo
     """Reguły czystego wyniku w kolejności zgłaszania: (nazwa naruszenia, czy wystąpiło)."""
     return [
         ("puste wiersze na początku lub końcu", text != text.strip("\n") or text.endswith("\n")),
+        ("podwójny pusty wiersz", "\n\n\n" in text),
+        ("znak BOM", "\ufeff" in text),
+        ("ślad wyjątku", any(line.startswith("Traceback (most recent call last)") for line in lines)),
         ("sekwencje ANSI", bool(_ANSI.search(text)) or "\x1b" in text),
         ("linia ozdobna", mode != "markdown" and any(_RULE_LINE.match(line) for line in lines)),
         ("nagłówek Markdown", mode != "markdown" and any(line.startswith("#") for line in lines)),
@@ -649,6 +665,8 @@ class ToolSpec:
     common: list[str] | None = None
     levels: dict[str, str] = dataclasses.field(default_factory=dict)  # poziom pól własnych: B (domyślnie), S albo F
     target: Callable[[dict[str, Any]], str] | None = None
+    etag_line: bool = False  # True: pierwszy wiersz wyniku w trybie domyślnym niesie etag (`@ etag=…`) dla unchanged_since
+    mask_output: bool = False  # True: treść wyniku przechodzi przez wspólny filtr maskujący poświadczenia (`mcp_guard.mask_result`)
 
     @property
     def short(self) -> str:
@@ -821,6 +839,33 @@ def _unexpected_error(caught: Exception) -> dict[str, Any]:
     return error
 
 
+def _mask_value(value: Any, found: list[str]) -> Any:
+    """Maskuje poświadczenia w napisach, listach i słownikach (rekurencyjnie); rodzaje zamaskowanych treści dopisuje do `found`."""
+    if isinstance(value, str):
+        masked, kinds = mcp_guard.mask_result(value)
+        found.extend(kinds)
+        return masked
+    if isinstance(value, list):
+        return [_mask_value(item, found) for item in value]
+    if isinstance(value, dict):
+        return {key: _mask_value(item, found) for key, item in value.items()}
+    return value
+
+
+def _mask_result(tool: str, result: ToolResult) -> None:
+    """Wspólny filtr rdzenia: treść wyniku (tekst, postacie, linie sterujące, treść dosłowna, dane) bez poświadczeń. Zamaskowane
+    rodzaje trafiają do dziennika bezpieczeństwa i do szczegółów zdarzenia w dzienniku aktywności (bez wartości)."""
+    found: list[str] = []
+    for name in ("text", "markdown", "summary", "control", "verbatim", "data"):
+        value = getattr(result, name, None)
+        if value:
+            setattr(result, name, _mask_value(value, found))
+    if found:
+        counts = dict(collections.Counter(found))
+        mcp_guard.audit({"event": "masked", "tool": tool, "kinds": counts})
+        result.detail = [*result.detail, "zamaskowano: " + ", ".join(f"{kind} ×{count}" for kind, count in counts.items())]
+
+
 def _envelope_data(spec: ToolSpec, result: ToolResult, strict: bool) -> dict[str, Any]:
     """Dane wyniku bez pól wejścia powtórzonych w odpowiedzi i bez kluczy koperty zarezerwowanych dla rdzenia."""
     data = {k: v for k, v in (result.data or {}).items()
@@ -849,6 +894,17 @@ def _fit_to_limit(text: str, budget: int, limits_hit: list[str], label: str) -> 
     if cut:
         limits.append("budget_tokens" if budget > 0 and limit == budget_limit else "result_limit")
     return text, limits, cut
+
+
+def _header_line(call: _Call, verbosity: str) -> str:
+    """Wiersz nagłówkowy wyniku: pełny w trybie verbose; w trybie domyślnym tylko etag (`@ etag=…`) dla narzędzi z `etag_line`,
+    z pominięciem wyboru pól (`fields`), który sam zwraca żądane pola, w tym `etag`."""
+    if verbosity == "verbose":
+        etag = f" etag={call.etag}" if call.etag else ""
+        return f"@ {call.spec.short} {call.elapsed}ms{etag} cached={int(call.result.cached)}"
+    if call.spec.etag_line and call.etag and verbosity == "normal" and not (call.ctx and call.ctx.fields):
+        return f"@ etag={call.etag}"
+    return ""
 
 
 class Server:
@@ -1028,6 +1084,8 @@ class Server:
             call.ctx = self._context(spec, arg, call.request_id)
             timer = self._start_timer(call)
             call.result = _as_result(spec.handler(arg, call.ctx))
+            if spec.mask_output and area_enabled("CORE"):
+                _mask_result(spec.name, call.result)
         except ToolError as caught:
             call.error, call.status = {"code": caught.code, "message": caught.message, "hint": caught.hint}, "error"
         except ArgumentError as caught:
@@ -1152,7 +1210,7 @@ class Server:
         verbosity = ctx.verbosity if ctx else "normal"
         mode = ctx.fmt if ctx else "text"
         text_mode = setting("CORE", "TEXT_MODE", default="render", choices=("render", "summary"))
-        header = f"@ {call.spec.short} {call.elapsed}ms" + (f" etag={call.etag}" if call.etag else "") + f" cached={int(result.cached)}"
+        header = _header_line(call, verbosity)
         if result.text is None and isinstance(result.verbatim, str) and result.verbatim:
             result.text = result.verbatim  # sama treść dosłowna jest wynikiem
         text = sanitize(render_text(result, call.env, mode, verbosity, text_mode, ctx.fields if ctx else None, header))

@@ -1908,7 +1908,7 @@ def render_cell(position: int, cell: dict, view: str, outputs: str, source_limit
     lines = [header]
     shown = source if source_limit <= 0 or len(source) <= source_limit else source[:source_limit]
     if source:
-        block = [("  " + line) for line in shown.split("\n")]
+        block = [("  " + line) if line else "" for line in shown.split("\n")]  # puste wiersze bez wcięcia: brak spacji końcowych
         lines.extend(block)
         verbatim.append("\n".join(block))
     if len(shown) < len(source):
