@@ -173,5 +173,36 @@ class RootTreeTests(unittest.TestCase):
                     self.assertEqual(mcp_guard.check_path("read", path), os.path.realpath(path))
 
 
+class RemovedPermissionRulesTests(unittest.TestCase):
+    """Każda reguła odmowy ścieżki usunięta z settings.json profili ma odpowiednik w mcp_guard (fixture: removed-permission-rules.json)."""
+
+    RULES = json.loads((Path(__file__).resolve().parent / "fixtures" / "removed-permission-rules.json").read_text(encoding="utf-8"))
+
+    @staticmethod
+    def sample_path(rule: str) -> str:
+        """Konkretna ścieżka objęta regułą `Read(...)`/`Edit(...)`: `//x` to ścieżka bezwzględna, `**/x` – dowolny katalog."""
+        pattern = rule[rule.index("(") + 1:-1]
+        if pattern.startswith("//"):
+            pattern = pattern[1:]
+        elif pattern.startswith("**/"):
+            pattern = "/srv/project/" + pattern[3:]
+        return pattern.replace("/**", "/probe.txt").replace(".env.*", ".env.local")
+
+    def setUp(self) -> None:
+        patcher = mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_PATHS_PROTECTED": "/root", "DCC_TOOLS_CORE_AUDIT_FILE": os.devnull})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_guard_source_is_secrets_guard(self) -> None:
+        self.assertEqual(mcp_guard.status()["source"], "secrets_guard", mcp_guard.status()["reason"])
+
+    def test_every_removed_deny_rule_is_denied_by_mcp_guard(self) -> None:
+        self.assertGreater(len(self.RULES["path_deny"]), 20)
+        for rule in self.RULES["path_deny"]:
+            path = self.sample_path(rule)
+            with self.subTest(rule=rule, path=path), self.assertRaises(mcp_guard.PolicyDenied):
+                mcp_guard.check_path("read", path)
+
+
 if __name__ == "__main__":
     unittest.main()

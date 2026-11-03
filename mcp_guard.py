@@ -70,7 +70,7 @@ def _load_secrets_guard():
             return None
         saved = list(sys.path)
         try:
-            for directory in directories:
+            for directory in reversed(directories):  # wstawiane na początek: pierwszy katalog z listy musi wygrać
                 for extra in (os.path.join(os.path.dirname(directory), "hooks"), directory):
                     if os.path.isdir(extra) and extra not in sys.path:
                         sys.path.insert(0, extra)
