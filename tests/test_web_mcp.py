@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -254,6 +255,29 @@ class FetchToolTests(WebServerCase):
                     self.assertNotIn("elapsed_ms", self.text(result))
                     self.assertNotIn("cached=", self.text(result))
         self.assertEqual(core.lint_text(self.text(self.fetch("/json", result_format="raw"))), [])
+
+
+class ProcessTests(WebServerCase):
+    """Serwer uruchomiony jako osobny proces stdio: filtr środowiska musi przepuścić zmienne DCC_TOOLS_WEB_*."""
+
+    def exchange(self, **extra_env) -> dict:
+        messages = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+                    {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                     "params": {"name": "danaco_web_fetch", "arguments": {"url": self.base + "/json", "result_format": "raw"}}}]
+        env = dict(os.environ, **extra_env)
+        completed = subprocess.run([sys.executable, str(MCP / "danaco-web-mcp.py")], input="\n".join(json.dumps(m) for m in messages) + "\n",
+                                   text=True, capture_output=True, env=env, timeout=60, check=True)
+        return {reply["id"]: reply for reply in map(json.loads, completed.stdout.splitlines())}
+
+    def test_local_allowed_variable_reaches_the_process(self):
+        reply = self.exchange(DCC_TOOLS_WEB_LOCAL_ALLOWED="1")[2]["result"]
+        self.assertFalse(reply["isError"])
+        self.assertEqual(json.loads(reply["content"][0]["text"])["total"], 2)
+
+    def test_loopback_is_blocked_in_the_process_by_default(self):
+        reply = self.exchange(DCC_TOOLS_WEB_LOCAL_ALLOWED="0")[2]["result"]
+        self.assertTrue(reply["isError"])
+        self.assertRegex(reply["content"][0]["text"], r"^ERR ssrf_blocked: ")
 
 
 class SearchToolTests(WebServerCase):
