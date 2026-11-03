@@ -127,13 +127,21 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaises(cache.CursorExpired):
             self.store.page(cursor, 1, "s2")
 
-    def test_snapshot_limit_evicts_oldest_from_memory_but_disk_still_serves(self):
+    def test_snapshot_limit_evicts_oldest_from_memory_and_disk(self):
         first = self.store.put([1])
         self.store.put([2])
         self.store.put([3])
         self.assertEqual(len(self.store._items), 2)
-        self.assertEqual(self.store.page(first, 1)[0], [1])
+        self.assertEqual(len(list(Path(self.tmp.name).glob("*.json"))), 2)
+        with self.assertRaises(cache.CursorExpired):
+            self.store.page(first, 1)
 
+    def test_expired_snapshot_files_are_removed_from_disk(self):
+        old = self.store.put([1])
+        path = Path(self.tmp.name) / f"{old.split('.')[0]}.json"
+        os.utime(path, (1, 1))
+        self.store.put([2])
+        self.assertFalse(path.exists())
 
 if __name__ == "__main__":
     unittest.main()
