@@ -251,7 +251,7 @@ Kryteria odbioru po wdrożeniu (po `danaco-code-cli-admin render` na obu serwera
   `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy --check` · wynik
   oczekiwany: wiersz `Różnic: 0.` i kod wyjścia 0
 - **Brak rejestracji zakresu user:** to samo polecenie · wynik oczekiwany: brak wierszy
-  `rejestracja zakresu user`
+  `dawna rejestracja zakresu user`
 - **Skrypt na koncie próbnym:**
   `bash /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_deploy.sh` · wynik
   oczekiwany: kod wyjścia 0

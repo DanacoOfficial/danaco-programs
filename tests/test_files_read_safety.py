@@ -291,6 +291,37 @@ class OutputBudgetTests(base.FilesCase):
         self.assertEqual(len(calls), len(rows))
         self.assertLess(len(calls), 200)
 
+    def test_glob_lines_column_renders_only_the_budget_page_without_limit(self):
+        """WYD-1: bez pola limit (domyślnie 1000) odczyt plików obejmuje tylko wiersze mieszczące się w budżecie strony, nie całe okno limitu."""
+        for index in range(400):
+            self.put(f"many/file-with-a-fairly-long-name-{index:04d}.txt", "a\nb\n")
+        calls: list[str] = []
+        original = base.tools._count_lines
+        with mock.patch.object(base.tools, "_count_lines", lambda path, size, limit_kb=1024: (calls.append(path), original(path, size, limit_kb))[1]):
+            first = self.body("danaco_glob", {"pattern": "many/*.txt", "path": str(self.work), "columns": ["lines"], "sort": "name"})
+        rows = [line for line in first.split("\n") if "\t" in line]
+        self.assertLessEqual(len(first), self.limit)
+        self.assertLess(len(rows), 400)
+        self.assertLessEqual(len(calls), len(rows) + 1)
+
+    def test_glob_columns_second_cursor_page_renders_rows_and_reads_only_its_page(self):
+        """WYD-2: druga strona kursora z columns odtwarza render z migawki — wiersze z kolumnami, odczyt tylko dla pokazanych wpisów."""
+        for index in range(30):
+            self.put(f"many/f-{index:02d}.txt", "a\nb\nc\n")
+        first = self.ok("danaco_glob", {"pattern": "many/*.txt", "path": str(self.work), "columns": ["size", "lines"], "limit": 4, "sort": "name"})
+        cursor = first["structuredContent"]["next_cursor"]
+        self.assertTrue(cursor)
+        calls: list[str] = []
+        original = base.tools._count_lines
+        with mock.patch.object(base.tools, "_count_lines", lambda path, size, limit_kb=1024: (calls.append(path), original(path, size, limit_kb))[1]):
+            second = self.body("danaco_glob", {"pattern": "many/*.txt", "path": str(self.work), "columns": ["size", "lines"], "limit": 4, "cursor": cursor})
+        rows = [line for line in second.split("\n") if "\t" in line]
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(len(calls), 4)
+        for row in rows:
+            self.assertRegex(row, r"^/.*/many/f-\d\d\.txt\t6\t3$")
+        self.assertNotIn(core.strip_mark(first["content"][0]["text"]).split("\n")[0], second)
+
 
 if __name__ == "__main__":
     unittest.main()

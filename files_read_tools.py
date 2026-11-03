@@ -96,7 +96,8 @@ def _page_items(ctx, items: list, offset: int, limit: int, label: str, render: _
     """Strona wyniku listowego: (wiersze, linie sterujące, kursor następnej strony).
 
     Kursor z poprzedniej odpowiedzi czyta migawkę bez ponownego przeszukiwania; przy ucięciu powstaje migawka z kursorem.
-    Przy podanym `render` migawka trzyma wpisy, a wiersze powstają tylko dla okna strony — bez renderowania całości dopasowań."""
+    Przy podanym `render` migawka trzyma wpisy, a wiersze powstają jeden po drugim do wyczerpania budżetu strony; poza stroną
+    renderowany jest najwyżej jeden wpis (ten, którego wiersz się nie zmieścił)."""
     start, snapshot_id = max(offset, 0), ""
     meta: dict[str, Any] = {"tool": label}
     if ctx.cursor:
@@ -106,8 +107,7 @@ def _page_items(ctx, items: list, offset: int, limit: int, label: str, render: _
             render = _glob_render(meta["render"])
         snapshot_id, start = ctx.snapshots.split_cursor(ctx.cursor)
     window = items[start:start + limit] if limit > 0 else items[start:]
-    rows = core.scrub([render.fn(item) for item in window]) if render else window
-    shown = rows[:ops.fit_lines(rows, _list_budget())]
+    shown = _render_page(window, render.fn, _list_budget()) if render else window[:ops.fit_lines(window, _list_budget())]
     end = start + len(shown)
     if end >= len(items):
         return shown, [], ""
@@ -116,6 +116,20 @@ def _page_items(ctx, items: list, offset: int, limit: int, label: str, render: _
     snapshot_id = snapshot_id or ctx.snapshots.put(items, meta, ctx.session).split(".")[0]
     cursor = f"{snapshot_id}.{end}"
     return shown, [f"…[+{len(items) - end}L, cursor={cursor}]"], cursor
+
+
+def _render_page(window: list, render_row, max_chars: int) -> list[str]:
+    """Wiersze strony renderowane leniwie: kolejny wpis jest renderowany dopiero, gdy poprzednie zmieściły się w budżecie znaków
+    (ta sama reguła co `files_ops.fit_lines`: separatory liczone, co najmniej jeden wiersz)."""
+    rows: list[str] = []
+    used = 0
+    for item in window:
+        row = core.scrub(render_row(item))
+        used += len(row) + (1 if rows else 0)
+        if used > max_chars and rows:
+            break
+        rows.append(row)
+    return rows
 
 
 def _cursor_page(ctx, limit: int, label: str) -> core.ToolResult:

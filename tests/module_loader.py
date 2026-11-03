@@ -1,5 +1,5 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Ładowanie modułów serwerów o nazwach z myślnikami (danaco-*-mcp.py), niedostępnych dla instrukcji import."""
+"""Ładowanie modułów serwerów o nazwach z myślnikami (danaco-*-mcp.py)."""
 
 import importlib.util
 import sys
