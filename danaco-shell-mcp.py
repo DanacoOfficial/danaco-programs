@@ -294,7 +294,7 @@ def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: 
     if shell_setting("USAGE", default=True, kind="bool") and job.usage:
         data["usage"] = job.usage
     digest_data = dict(data, output_lines=total_lines)
-    result = core.ToolResult(data=data, target=request.command, ref=job.job_id, truncated=out.truncated)
+    result = core.ToolResult(data=data, target=request.command, ref=job.job_id, truncated=out.truncated, verbatim=out.text)
     summary_suffix = f" errors={out.error_count}" if options.mode == "summary" else ""
     if job.state != "done":
         text = failure_line(job) + summary_suffix + ("\n" + out.text if out.text else "")
@@ -312,6 +312,7 @@ def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: 
     else:
         result.confirm["compact"] = ok_line
         result.allow_save = False
+        result.verbatim = ""  # wyjście nie trafia do odpowiedzi, więc nie może zastąpić potwierdzenia
     return result
 
 
@@ -485,7 +486,7 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
     else:
         text = out.text
     result = core.ToolResult(data=data, text=text, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, truncated=out.truncated,
-                             is_error=lost)
+                             is_error=lost, verbatim=out.text)
     result.next_cursor = shell_jobs.format_cursor(out.stdout_offset, out.stderr_offset)
     return result
 

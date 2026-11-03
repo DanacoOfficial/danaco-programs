@@ -193,6 +193,26 @@ class ForegroundTests(ShellCase):
         self.assertTrue(failed["isError"])
         self.assertRegex(self.text(failed), rf"^EXIT 3 {DURATION}$")
 
+    def test_command_output_is_verbatim_for_the_linter(self):
+        heading = "printf '# Nagłówek polecenia\\n=====\\n'"
+        verbatim = "# Nagłówek polecenia\n====="
+        self.assertNotEqual(core.lint_text(verbatim, "text"), [])  # bez verbatim linter zgłasza nagłówek i linię ozdobną
+        for fmt in ("text", "compact"):
+            for command in (heading, heading + "; exit 2"):
+                result = self.run_shell(command, format=fmt)
+                with self.subTest(fmt=fmt, command=command):
+                    self.assertIn(verbatim, self.text(result))
+                    self.assertEqual(core.lint_text(self.text(result), fmt, [verbatim]), [])
+        audit = self.root / "audit.jsonl"
+        self.assertNotIn('"lint"', audit.read_text() if audit.exists() else "")  # rdzeń nie zgłosił naruszenia
+
+    def test_job_output_is_verbatim_for_the_linter(self):
+        job_id = self.background("printf '# Nagłówek zadania\\n'")
+        text = self.text(self.job(action="output", job_id=job_id, wait_s=10, until="exit"))
+        self.assertIn("# Nagłówek zadania", text)
+        audit = self.root / "audit.jsonl"
+        self.assertNotIn('lint', audit.read_text() if audit.exists() else "")
+
     def test_output_files_are_private(self):
         data = self.run_shell("echo x")["structuredContent"]
         for key in ("stdoutPath", "stderrPath"):
