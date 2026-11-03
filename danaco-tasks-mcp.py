@@ -401,7 +401,7 @@ SHARED_FIELDS = {
     "activeForm": text_property("Forma czynna tematu do paska postępu (Piszę testy). Domyślnie brak.", maxLength=ts.SHORT_MAX),
     "priority": {"type": "string", "enum": list(ts.PRIORITIES), "description": "Priorytet: low, normal, high albo urgent. Domyślnie normal."},
     "tags": id_list_property(f"Tagi zadania (najwyżej {ts.TAGS_MAX}; litery, cyfry, . : / # + @ -). Domyślnie brak."),
-    ts.ASSIGNEE: text_property("Owner zadania: numer agenta albo nazwa; pusty napis usuwa owner. Domyślnie brak.",  # nazwy-ok: nazwa parametru owner w opisie narzędzia
+    ts.ASSIGNEE: text_property("Przypisanie zadania: numer agenta albo nazwa adresata; pusty napis usuwa przypisanie. Domyślnie brak.",
                                maxLength=ts.ASSIGNEE_MAX),
     "metadata": {"type": "object",
                  "description": f"Dane dodatkowe (obiekt JSON) do {ts.METADATA_MAX_CHARS} znaków; w zmianie null usuwa klucz. Domyślnie brak."},
@@ -412,7 +412,7 @@ SHARED_FIELDS = {
 }
 
 CREATE_DESCRIPTION = (
-    "Tworzy zadanie albo wsad zadań na liście sesji z zależnościami, priorytetem, tagami i owner; zwraca numer zadania albo listę numerów.\n\n"  # nazwy-ok: nazwa parametru owner w opisie narzędzia
+    "Tworzy zadanie albo wsad zadań na liście sesji z zależnościami, priorytetem, tagami i przypisaniem; zwraca numer zadania albo listę numerów.\n\n"
     "# Instrukcje\n"
     "- Jedno zadanie: subject (z opcjonalnym description). Wsad: tasks; blockedBy, blocks i parent_id elementu wskazują ref z wsadu "
     "albo numer istniejącego zadania.\n"
@@ -432,7 +432,7 @@ LIST_DESCRIPTION = (
     "# Instrukcje\n"
     "- Zadania zamknięte (completed, cancelled) starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni (domyślnie 7) są ukryte; "
     "include_done=true albo jawny status pokazuje je.\n"
-    "- Wiersz: numer, status, priorytet, temat, potem pary klucz=wartość: owner, wait (zadania blokujące), due i tags. Pusty wynik to 0.\n"  # nazwy-ok: nazwa parametru owner w opisie narzędzia
+    "- Wiersz: numer, status, priorytet, temat, potem pary klucz=wartość: przypisanie, wait (zadania blokujące), due i tags. Pusty wynik to 0.\n"
     "- Kolejną stronę widoku list wskazuje offset albo cursor (pole next_cursor danych strukturalnych).\n\n"
     "NIE należy wywoływać po każdej zmianie; wynik danaco_task_create i danaco_task_update zawiera potwierdzenie. "
     "NIE należy używać do odczytu karty zadania; służy do tego danaco_task_get.\n\n"
@@ -524,14 +524,14 @@ def list_spec() -> core.ToolSpec:
             "danaco_task_list", task_list, "Lista zadań", LIST_DESCRIPTION,
             {"status": {"type": "string", "enum": ["pending", "in_progress", "completed", "blocked", "cancelled", "open", "all"],
                         "description": "Filtr statusu: wartość statusu, open (pending, in_progress, blocked) albo all. Domyślnie all."},
-             ts.ASSIGNEE: text_property("Filtr owner: numer agenta albo nazwa. Domyślnie brak."),  # nazwy-ok: nazwa parametru owner w opisie narzędzia
+             ts.ASSIGNEE: text_property("Filtr po przypisaniu zadania: numer agenta albo nazwa adresata. Domyślnie brak."),
              "tag": text_property("Filtr tagu: dokładna nazwa tagu. Domyślnie brak."),
              "view": {"type": "string", "enum": list(tv.VIEWS), "description": "Widok: list, summary, board albo tree. Domyślnie list."},
              "ready": {"type": "boolean", "description": "Zwraca tylko zadania pending bez otwartych zadań blokujących. Domyślnie false."},
              "include_done": {"type": "boolean", "description": "Pokazuje także zadania zamknięte ponad 7 dni temu. Domyślnie false."},
              "sort": {"type": "string", "enum": list(tv.SORTS), "description": "Sortowanie: priority, updated, created albo id. Domyślnie id."},
              "order": {"type": "string", "enum": ["asc", "desc"], "description": "Kierunek sortowania: asc albo desc. Domyślnie asc."},
-             "group_by": {"type": "string", "enum": list(tv.GROUPS), "description": "Grupowanie widoku list: status, owner, tag albo priority. Domyślnie brak."},  # nazwy-ok: nazwa parametru owner w opisie narzędzia
+             "group_by": {"type": "string", "enum": list(tv.GROUPS), "description": "Grupowanie widoku list: status, przypisanie, tag albo priority. Domyślnie brak."},
              "search": text_property("Tekst szukany w temacie, opisie i tagach (bez wielkości liter). Domyślnie brak."),
              "overdue": {"type": "boolean", "description": "Zwraca tylko otwarte zadania po terminie due. Domyślnie false."},
              "changed_since": {"type": "integer", "minimum": 0, "description": "Zwraca zadania zmienione po rewizji magazynu (pole rev wyniku). Domyślnie brak."},
@@ -562,7 +562,7 @@ def update_spec() -> core.ToolSpec:
              "description": {**SHARED_FIELDS["description"], "description": f"Nowy opis (jedno zadanie). {unchanged}"},
              "activeForm": {**SHARED_FIELDS["activeForm"], "description": f"Nowa forma czynna tematu. {unchanged}"},
              "priority": {**SHARED_FIELDS["priority"], "description": f"Priorytet: low, normal, high albo urgent. {unchanged}"},
-             ts.ASSIGNEE: {**SHARED_FIELDS[ts.ASSIGNEE], "description": f"Nowy owner; pusty napis usuwa owner. {unchanged}"},  # nazwy-ok: nazwa parametru owner w opisie narzędzia
+             ts.ASSIGNEE: {**SHARED_FIELDS[ts.ASSIGNEE], "description": f"Nowe przypisanie zadania; pusty napis usuwa przypisanie. {unchanged}"},
              "metadata": {**SHARED_FIELDS["metadata"], "description": f"Dane dodatkowe (obiekt JSON) do {ts.METADATA_MAX_CHARS} znaków; null usuwa klucz. {unchanged}"},
              "tags": {**SHARED_FIELDS["tags"], "description": f"Nowa pełna lista tagów. {unchanged}"},
              "add_tags": id_list_property("Tagi do dopisania. Domyślnie brak."),
