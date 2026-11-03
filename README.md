@@ -138,7 +138,7 @@ Zasady:
 Serwer uruchamia się ponownie z samymi zmiennymi z listy dozwolonej (`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_environment.py`; `CLAUDE_CODE_MCP_ALLOWLIST_ENV=0` zostaje, filtr działa w serwerze), a polecenia `danaco_programs_run` dziedziczą wyłącznie zestaw systemowy. Zmienne niosące poświadczenia (`TOKEN`, `SECRET`, `PASSWORD`, `API_KEY`, `AUTH` w nazwie) nie przechodzą nigdy, w tym `CLAUDE_CODE_MESSAGING_TOKEN`. Wyjątek dotyczy rodziny zmiennych sterujących narzędzi własnych (`DCC_TOOLS_…`, `DANACO_CODE_CLI_TOOLS_…`): fragment blokuje zmienną wyłącznie jako cały człon nazwy rozdzielony `_` (`…_API_KEY`, `…_TOKEN`, `…_PASSWORD`), więc nazwy z liczbą mnogą (`DCC_TOOLS_CORE_BUDGET_TOKENS`) przechodzą; nazwy spoza rodziny (na przykład `DANACO_PASSWORD`, `GITHUB_TOKEN`) podlegają dopasowaniu podciągu.
 
 ### Serwer `danaco-agents-mcp`
-Agent w tle to osobny proces Danaco Code CLI uruchamiany przez bramę API; konto modelu wybiera brama. Lista modeli w polu `model` pochodzi z konfiguracji agentów (`agents.json` w katalogu `/danaco-nexus/danaco-config/danaco-mcp-programs-config` oraz zmienna konta `DCC_BACKGROUND_AGENTS_ALLOWED_MODELS`); serwer przyjmuje nazwę krótką albo pełny identyfikator.
+Agent w tle to osobny proces Danaco Code CLI uruchamiany przez bramę API; konto modelu wybiera brama. Lista modeli w polu `model` pochodzi z konfiguracji agentów (`/danaco-nexus/danaco-config/danaco-server-config/hooks/work-mode/agents.json` oraz zmienna konta `DCC_BACKGROUND_AGENTS_ALLOWED_MODELS`); serwer przyjmuje nazwę krótką albo pełny identyfikator.
 
 #### `danaco_agent_start`
 Uruchamia agenta w tle; agent nie widzi rozmowy, więc `task` jest pełnym zleceniem.
