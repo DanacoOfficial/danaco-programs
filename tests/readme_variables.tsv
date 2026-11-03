@@ -1,0 +1,136 @@
+# Zmienne sterujące narzędzi własnych: nazwa, wartość domyślna, opis. Kolumny rozdziela tabulator.
+# Wartość domyślna i opis są zapisem Markdown wstawianym do README bez zmian.
+DANACO_CODE_CLI_TOOLS_CORE_ENABLED	1	Włącza rdzeń: dziennik aktywności, zdarzenia widoku i raport; `0` wyłącza.
+DANACO_CODE_CLI_TOOLS_FILES_ENABLED	1	Włącza narzędzia plikowe serwera `danaco-files-mcp`; `0` wyłącza (kod `disabled`).
+DANACO_CODE_CLI_TOOLS_SHELL_ENABLED	1	Włącza narzędzia powłoki; `0` wyłącza.
+DANACO_CODE_CLI_TOOLS_TASKS_ENABLED	1	Włącza narzędzia zadań; `0` wyłącza.
+DANACO_CODE_CLI_TOOLS_WEB_ENABLED	1	Włącza narzędzie pobierania stron; `0` wyłącza.
+DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS	14	Liczba dni przechowywania dzienników aktywności; starsze są usuwane (najmniej 1).
+DCC_TOOLS_CORE_ACTIVITY_LEVEL	all	Zakres dziennika aktywności: `off`, `mutations` (zapisy, wykonania, sieć, zadania) albo `all`.
+DCC_TOOLS_CORE_ACTIVITY_VIEW	1	`0` wyłącza zdarzenia widoku (`activity.md`).
+DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK	0	`1` dodaje wiersz zdarzenia jako dodatkowy blok odpowiedzi adresowany do użytkownika.
+DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES	3	Największa liczba wierszy przyczyny pod zdarzeniem błędu w `activity.md`.
+DCC_TOOLS_CORE_ACTIVITY_VIEW_START_AFTER_MS	2000	Po ilu milisekundach długa operacja (`exec`, `net`) zapisuje zdarzenie `running`; `0` wyłącza.
+DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX	120	Największa liczba znaków pola celu w wierszu `activity.md`.
+DCC_TOOLS_CORE_AUDIT_FILE	`$TMPDIR/danaco-tools/audit.jsonl`	Plik dziennika bezpieczeństwa (JSONL, 0600) z decyzjami o ścieżkach.
+DCC_TOOLS_CORE_BUDGET_TOKENS	0	Domyślny pułap tokenów odpowiedzi dla pola `budget_tokens`; `0` wyłącza.
+DCC_TOOLS_CORE_CACHE_DIR	`$TMPDIR/danaco-tools/cache`	Katalog pamięci podręcznej na dysku.
+DCC_TOOLS_CORE_CACHE_MAX_MB	64	Największy rozmiar pamięci podręcznej na dysku w MB.
+DCC_TOOLS_CORE_CHARS_PER_TOKEN	2.0	Przelicznik znaków na token przy obliczaniu progu wyniku.
+DCC_TOOLS_CORE_CLEAN_STRICT	1	Kontrola ramy wyniku (`lint_text`) i usuwanie echa wejścia z danych wyniku; `0` łagodzi kontrolę.
+DCC_TOOLS_CORE_CURSOR_MAX	32	Największa liczba migawek kursora.
+DCC_TOOLS_CORE_CURSOR_TTL_S	300	Czas życia kursora w sekundach; po nim kod `cursor_expired`.
+DCC_TOOLS_CORE_DEDUPE	explicit	Odpowiedź „bez zmian”: `off`, `explicit` (tylko z `unchanged_since`) albo `auto` (także powtórzony wynik w oknie czasu).
+DCC_TOOLS_CORE_DEDUPE_WINDOW_S	600	Okno czasu w sekundach dla `DCC_TOOLS_CORE_DEDUPE=auto`.
+DCC_TOOLS_CORE_DIGEST_MAX_CHARS	280	Największa długość digestu zdarzenia w znakach.
+DCC_TOOLS_CORE_ECHO_INPUT	0	`1` zostawia w danych wyniku echo pól wejścia (`content`, `command`, `url` i podobne), gdy `DCC_TOOLS_CORE_CLEAN_STRICT=0`.
+DCC_TOOLS_CORE_ERRORS	compact	Postać błędu w kopercie: `compact` albo `verbose` (z nazwą klasy wyjątku w polu `detail`).
+DCC_TOOLS_CORE_ETAG_LEN	12	Długość etagu w znakach (od 4 do 64).
+DCC_TOOLS_CORE_FORMAT	text	Domyślna postać tekstu wyniku: `text`, `json`, `markdown` albo `compact`.
+DCC_TOOLS_CORE_GUARDS_DIR	brak	Katalog guardów z modułem `secrets_guard`; bez wartości serwer szuka `<repozytorium>/danaco-server-config/guards`.
+DCC_TOOLS_CORE_META	min	Domyślny zakres bloku `meta`: `none`, `min` albo `full`.
+DCC_TOOLS_CORE_READ_TOOL	mcp__danaco-files-mcp__danaco_read	Nazwa narzędzia odczytu podawana w komunikatach o zapisie nadwyżki wyniku.
+DCC_TOOLS_CORE_REPORT_AUTOSAVE	1	`1` zapisuje raport sesji w katalogu `reports/` przy każdym `danaco_report` z `scope=session`.
+DCC_TOOLS_CORE_REPORT_ENABLED	1	`0` wyłącza narzędzie `danaco_report` (kod `disabled`).
+DCC_TOOLS_CORE_REPORT_MAX_LINES	40	Największa liczba wierszy raportu.
+DCC_TOOLS_CORE_RESULTS_DIR	`$TMPDIR/danaco-tools/activity`	Katalog wyników sesji (rozdział „Katalog wyników”).
+DCC_TOOLS_CORE_RESULT_MARGIN_PCT	20	Margines procentowy odejmowany od progu wyniku (od 0 do 90).
+DCC_TOOLS_CORE_RESULT_MAX_CHARS	10000	Sufit progu wyniku w znakach.
+DCC_TOOLS_CORE_SAVE_PREVIEW_LINES	10	Liczba wierszy podglądu w odpowiedzi po `save_to`.
+DCC_TOOLS_CORE_SAVE_TO_OVERWRITE	0	`1` pozwala `save_to` nadpisywać istniejący plik.
+DCC_TOOLS_CORE_SAVE_TO_ROOTS	brak	Dodatkowe korzenie dla bezwzględnych ścieżek `save_to` (dwukropki).
+DCC_TOOLS_CORE_SAVINGS_STATS	1	Dodaje `saved_tokens_est` do bloku `meta` przy `meta=full`.
+DCC_TOOLS_CORE_SCHEMA_COMPACT	1	`0` wydłuża opisy pól wspólnych o dodatkowe zdanie.
+DCC_TOOLS_CORE_SCHEMA_LEVEL	standard	Poziom schematu: `basic`, `standard` albo `full`.
+DCC_TOOLS_CORE_STRUCTURED_OUTPUT	0	`1` dodaje `structuredContent` do odpowiedzi i `outputSchema` do `tools/list`.
+DCC_TOOLS_CORE_TEXT_MODE	render	Postać tekstu: `render` albo `summary` (skrót zamiast treści).
+DCC_TOOLS_CORE_VERBOSITY	normal	Domyślna szczegółowość wyniku: `quiet`, `normal` albo `verbose`.
+DCC_TOOLS_FILES_BACKUP	0	`1` włącza kopię pliku przed zapisem i edycją.
+DCC_TOOLS_FILES_BACKUP_DIR	`<DCC_TOOLS_FILES_STATE_DIR>/backups`	Katalog kopii plików.
+DCC_TOOLS_FILES_EDIT_BATCH	1	`0` usuwa z `danaco_edit` pole `edits` (edycje wsadowe).
+DCC_TOOLS_FILES_EDIT_CONTEXT_LINES	0	Liczba wierszy kontekstu wokół zmiany w wyniku edycji.
+DCC_TOOLS_FILES_EDIT_DIFF	stat	Domyślny diff w wyniku edycji: `none`, `stat` albo `unified`.
+DCC_TOOLS_FILES_EDIT_UNDO_KEEP	20	Liczba migawek cofania (`undo`) zachowywanych na sesję.
+DCC_TOOLS_FILES_EDIT_VALIDATE	warn	Kontrola składni po edycji: `off`, `warn` albo `reject`.
+DCC_TOOLS_FILES_EDIT_WHITESPACE	exact	Tolerancja białych znaków w `old_string`: `exact`, `trailing`, `indent` albo `normalize`.
+DCC_TOOLS_FILES_GLOB_EXCLUDE_DEFAULT	vcs	Zestawy wykluczeń `danaco_glob` (`vcs`, `deps`, `build`, `cache`; lista rozdzielona przecinkami).
+DCC_TOOLS_FILES_GLOB_MAX_RESULTS	1000	Domyślna liczba wpisów `danaco_glob`.
+DCC_TOOLS_FILES_GLOB_TIMEOUT_S	30	Limit czasu przeszukiwania `danaco_glob` w sekundach.
+DCC_TOOLS_FILES_GREP_BACKEND	rg	Program wyszukiwania `danaco_grep` (ripgrep).
+DCC_TOOLS_FILES_GREP_COUNT_FIRST_MAX	50	Liczba trafień, powyżej której tryb `adaptive` zwraca liczniki.
+DCC_TOOLS_FILES_GREP_MAX_FILESIZE	10M	Największy plik przeszukiwany przez `danaco_grep`.
+DCC_TOOLS_FILES_GREP_MAX_LINE_CHARS	500	Największa długość wiersza wyniku `danaco_grep` (przy braku `max_columns`).
+DCC_TOOLS_FILES_GREP_MAX_MATCHES	1000	Domyślne `head_limit` w `danaco_grep`.
+DCC_TOOLS_FILES_GREP_THREADS	0	Liczba wątków `rg`; `0` oznacza automatycznie.
+DCC_TOOLS_FILES_GREP_TIMEOUT_S	60	Limit czasu `danaco_grep` w sekundach.
+DCC_TOOLS_FILES_MAX_BYTES	10485760	Największy rozmiar pliku i wyniku operacji zapisu w bajtach (kod `too_large`).
+DCC_TOOLS_FILES_NOTEBOOK_OUTPUTS	summary	Domyślne wyjścia w odczycie notebooka: `none`, `summary`, `text` albo `full`.
+DCC_TOOLS_FILES_NOTEBOOK_SOURCE_MAX_CHARS	2000	Limit znaków źródła komórki w odczycie notebooka; `0` bez limitu.
+DCC_TOOLS_FILES_NOTEBOOK_SYNTAX_CHECK	0	`1` włącza kontrolę składni zmienionych komórek `code`.
+DCC_TOOLS_FILES_PATHS_PROTECTED	brak	Dodatkowe chronione ścieżki (dwukropki); uzupełniają listę z `secrets_guard`.
+DCC_TOOLS_FILES_READ_ENCODING_FALLBACK	utf-8,cp1250,iso-8859-2	Kolejność kodowań próbowanych przy odczycie, gdy plik nie jest w UTF-8.
+DCC_TOOLS_FILES_READ_FULL_MAX_BYTES	67108864	Największy plik czytany w całości w bajtach.
+DCC_TOOLS_FILES_READ_IMAGE_MAX_BYTES	3500000	Największy rozmiar obrazu przekazywanego w bloku `image` w bajtach.
+DCC_TOOLS_FILES_READ_IMAGE_MAX_DIM	2000	Największy wymiar obrazu w pikselach przed zmniejszeniem.
+DCC_TOOLS_FILES_READ_IMAGE_MODE	block	Obraz w odczycie: `block` (blok `image`) albo `describe` (opis tekstowy).
+DCC_TOOLS_FILES_READ_MAX_CHARS	10000	Największa liczba znaków odpowiedzi `danaco_read` (do 10000).
+DCC_TOOLS_FILES_READ_MAX_COLUMNS	4000	Największa długość wiersza w `danaco_read`.
+DCC_TOOLS_FILES_READ_MAX_LINES	2000	Domyślna liczba wierszy `danaco_read`.
+DCC_TOOLS_FILES_READ_NUMBERS	1	Numerowanie wierszy w `danaco_read`; `0` wyłącza.
+DCC_TOOLS_FILES_READ_OUTLINE_THRESHOLD	0	Liczba wierszy, powyżej której odczyt bez zakresu zwraca zarys; `0` wyłącza.
+DCC_TOOLS_FILES_READ_PDF_IMAGE_PAGES	3	Największa liczba stron PDF zwracanych jako obrazy.
+DCC_TOOLS_FILES_READ_PDF_MAX_PAGES	20	Największa liczba stron PDF w jednym odczycie.
+DCC_TOOLS_FILES_READ_SNAPSHOT_MAX_KB	256	Największy rozmiar migawki odczytu (dla `diff_since`) w KB.
+DCC_TOOLS_FILES_ROOTS_ALLOWED	brak	Korzenie, w których wolno zapisywać (dwukropki lub przecinki); brak wartości oznacza brak ograniczenia.
+DCC_TOOLS_FILES_STALE_CHECK	1	Odrzucanie zapisu pliku zmienionego od odczytu (kod `stale`); `0` wyłącza.
+DCC_TOOLS_FILES_STATE_DIR	`$TMPDIR/danaco-tools/files-state`	Katalog stanu: migawki odczytów, cofanie i kopie.
+DCC_TOOLS_FILES_WRITE_DIFF	stat	Domyślny diff w wyniku `danaco_write`: `none`, `stat` albo `unified`.
+DCC_TOOLS_FILES_WRITE_SKIP_IDENTICAL	1	Pomijanie zapisu, gdy treść jest identyczna z plikiem.
+DCC_TOOLS_FILES_WRITE_VALIDATE	warn	Kontrola składni przy zapisie: `off`, `warn` albo `reject`.
+DCC_TOOLS_SHELL_COLLAPSE_CR	1	Zwijanie nadpisań wiersza znakiem powrotu karetki w wyjściu.
+DCC_TOOLS_SHELL_COLLAPSE_REPEATS	1	Zwijanie kolejnych identycznych wierszy wyjścia do postaci `wiersz (×N)`.
+DCC_TOOLS_SHELL_ENV_ALLOWED	DANACO_SESSION,TMPDIR	Zmienne środowiska, które pole `env` może ustawić poleceniu.
+DCC_TOOLS_SHELL_FOREGROUND	1	`0` odrzuca polecenia na pierwszym planie (dozwolone tylko `background=true`).
+DCC_TOOLS_SHELL_JOBS_DIGEST	1	Zapis zdarzeń zadań w tle w dzienniku aktywności.
+DCC_TOOLS_SHELL_JOBS_DIR	`$TMPDIR/danaco-tools/shell-jobs`	Katalog zadań w tle (wyjście, stan, postęp).
+DCC_TOOLS_SHELL_JOBS_KEEP_DAYS	2	Liczba dni przechowywania zakończonych zadań w tle.
+DCC_TOOLS_SHELL_JOBS_MAX	8	Największa liczba jednocześnie działających zadań w tle (najmniej 1).
+DCC_TOOLS_SHELL_JOBS_STALL_S	300	Liczba sekund bez wyjścia, po której zadanie w tle ma etykietę stanu `STALL`; `0` wyłącza.
+DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S	120	Sufit pola `wait_s` w `danaco_shell_job` w sekundach.
+DCC_TOOLS_SHELL_JOB_PROGRESS	brak	Zmienna ustawiana przez serwer w środowisku zadania w tle; wskazuje plik, do którego zadanie zapisuje postęp (wiersz z liczbą i znakiem %). Serwer jej nie czyta.
+DCC_TOOLS_SHELL_LIMIT_CPU_S	0	Sufit pola `max_cpu_s` w sekundach; `0` bez sufitu.
+DCC_TOOLS_SHELL_LIMIT_MEM_MB	0	Sufit pola `max_mem_mb` w MB; `0` bez sufitu.
+DCC_TOOLS_SHELL_OUTPUT_HEAD_RATIO	0.375	Udział głowy w wyjściu ucinanym w trybie `head_tail` (od 0.05 do 0.95).
+DCC_TOOLS_SHELL_OUTPUT_MAX_CHARS	4000	Domyślne `max_output_chars` (do 10000).
+DCC_TOOLS_SHELL_OUTPUT_MODE	auto	Domyślny tryb wyjścia: `auto`, `head_tail`, `head`, `tail`, `stderr`, `errors`, `summary` albo `none`.
+DCC_TOOLS_SHELL_QUIET_ON_SUCCESS	0	`1` zwraca przy kodzie 0 tylko wiersz `OK`.
+DCC_TOOLS_SHELL_STRIP_ANSI	1	Usuwanie sekwencji ANSI z wyjścia.
+DCC_TOOLS_SHELL_TIMEOUT_DEFAULT_S	120	Domyślny limit czasu polecenia na pierwszym planie w sekundach.
+DCC_TOOLS_SHELL_TIMEOUT_MAX_S	86400	Sufit pola `timeout_s` w sekundach.
+DCC_TOOLS_SHELL_USAGE	1	Dołączanie zużycia procesora i pamięci zadania w tle do wyniku.
+DCC_TOOLS_TASKS_AUTO_UNBLOCK	1	Automatyczne zdejmowanie blokady z zadań, których blokady zostały zakończone.
+DCC_TOOLS_TASKS_BOARD_SYNC	1	Zapis tablicy `tasks.md` w katalogu wyników przy każdej zmianie.
+DCC_TOOLS_TASKS_DEDUPE	0	Domyślna wartość pola `dedupe` przy tworzeniu zadań.
+DCC_TOOLS_TASKS_DIR	`$DANACO_SESSION/tasks`, a bez sesji `$TMPDIR/danaco-tools/tasks`	Katalog magazynu zadań (plik JSON na sesję).
+DCC_TOOLS_TASKS_HISTORY_KEEP	50	Liczba wpisów historii zachowywanych na zadanie.
+DCC_TOOLS_TASKS_LIST_DONE_DAYS	7	Liczba dni, przez które zakończone zadania są widoczne na liście.
+DCC_TOOLS_TASKS_LIST_FORMAT	compact	Domyślny format listy zadań.
+DCC_TOOLS_TASKS_MAX	500	Największa liczba zadań w sesji (kod `limit`).
+DCC_TOOLS_TASKS_NATIVE_DIR	`$CLAUDE_CONFIG_DIR/tasks`	Katalog mirror zadań w układzie Code CLI.
+DCC_TOOLS_TASKS_NATIVE_SYNC	1	Zapis mirror zadań w układzie Code CLI (wymaga `CLAUDE_CODE_SESSION_ID`).
+DCC_TOOLS_WEB_FETCH_BATCH	0	`1` włącza pobieranie wsadowe.
+DCC_TOOLS_WEB_FETCH_BATCH_MAX	8	Największa liczba adresów we wsadzie.
+DCC_TOOLS_WEB_FETCH_CACHE_TTL_S	900	Czas życia pamięci podręcznej pobrań w sekundach; `0` wyłącza.
+DCC_TOOLS_WEB_FETCH_COMPRESSION	1	Żądanie skompresowanych odpowiedzi (gzip).
+DCC_TOOLS_WEB_FETCH_IMAGES	alt	Domyślna obsługa obrazów: `drop` albo `alt`.
+DCC_TOOLS_WEB_FETCH_LINKS	inline	Domyślna obsługa odnośników: `inline`, `list` albo `none`.
+DCC_TOOLS_WEB_FETCH_MAIN_ONLY	1	Domyślnie tylko treść główna strony.
+DCC_TOOLS_WEB_FETCH_MAX_BYTES	2097152	Największy pobierany rozmiar z jednego adresu po dekompresji w bajtach.
+DCC_TOOLS_WEB_FETCH_OUTLINE_THRESHOLD	0	Liczba bajtów, powyżej której strona bez zakresu zwraca zarys; `0` wyłącza.
+DCC_TOOLS_WEB_FETCH_PAGE_BYTES	9500	Domyślny rozmiar fragmentu wyniku (`max_bytes`) w bajtach.
+DCC_TOOLS_WEB_FETCH_RETRIES	1	Liczba powtórzeń po błędzie sieci, 429 i 5xx.
+DCC_TOOLS_WEB_FETCH_REVALIDATE	1	Warunkowe żądania GET przy odświeżaniu pamięci podręcznej.
+DCC_TOOLS_WEB_FETCH_TIMEOUT_S	30	Limit czasu pobrania w sekundach.
+DCC_TOOLS_WEB_FETCH_USER_AGENT	DanacoAgent/1.0	Nagłówek `User-Agent` żądań.
+DCC_TOOLS_WEB_HOSTS_DENIED	brak	Odrzucane nazwy hostów, domeny, adresy i sieci CIDR (kod `ssrf_blocked`).
+DCC_TOOLS_WEB_LOCAL_ALLOWED	0	`1` zdejmuje kontrolę adresów lokalnych i prywatnych; `HOSTS_DENIED` działa nadal.
