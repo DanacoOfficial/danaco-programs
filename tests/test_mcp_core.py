@@ -897,6 +897,96 @@ class TextOnlyOutputTests(ServerCase):
         self.assertEqual(self.records()[0]["data"]["lines"], 2)
 
 
+class VerbatimContentTests(ServerCase):
+    """Lint sprawdza ramę dodaną przez narzędzie; treść dosłowna (strona, dokument, plik) jest pomijana."""
+
+    DOCUMENT = "# Tytuł strony\n\nAkapit.\n\n## Sekcja\n\n- punkt\n---\nkoniec"
+
+    def lint_events(self) -> list[dict]:
+        path = self.root / "audit.jsonl"
+        if not path.exists():
+            return []
+        return [e for e in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if e.get("event") == "lint"]
+
+    def run_text(self, result: core.ToolResult) -> str:
+        spec = core.ToolSpec("danaco_read", lambda arg, ctx: result, "Odczyt", "Czyta.\n\n# Instrukcje\n- Test.\n\nNIE należy.", {}, [],
+                             {"readOnlyHint": True})
+        server = core.Server("s", "1", lambda: {"danaco_read": spec}, "i", area="FILES", emit=self.out.append)
+        server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "danaco_read", "arguments": {}}}, sync=True)
+        return self.out[-1]["result"]["content"][0]["text"]
+
+    def test_document_headings_pass_but_tool_added_heading_is_rejected(self):
+        self.assertEqual(core.lint_text(self.DOCUMENT, "text", [self.DOCUMENT]), [])
+        self.assertTrue(core.lint_text(self.DOCUMENT), "bez oznaczenia treść dosłowna jest sprawdzana")
+        framed = "# Nagłówek narzędzia\n" + self.DOCUMENT
+        problems = core.lint_text(framed, "text", [self.DOCUMENT])
+        self.assertIn("nagłówek Markdown", problems)
+        self.assertEqual(core.lint_text("Sukces\n" + self.DOCUMENT, "text", self.DOCUMENT), ["fraza-wypełniacz"])
+
+    def test_server_does_not_report_verbatim_content_but_reports_frame(self):
+        self.assertEqual(self.run_text(core.ToolResult(text=self.DOCUMENT, verbatim=self.DOCUMENT)), self.DOCUMENT)
+        self.assertEqual(self.lint_events(), [])
+        text = self.run_text(core.ToolResult(text="# Wynik narzędzia\n" + self.DOCUMENT, verbatim=[self.DOCUMENT]))
+        self.assertTrue(text.startswith("# Wynik narzędzia"))
+        self.assertEqual(self.lint_events()[0]["violations"], ["nagłówek Markdown"])
+
+    def test_verbatim_alone_becomes_the_text(self):
+        self.assertEqual(self.run_text(core.ToolResult(verbatim=self.DOCUMENT)), self.DOCUMENT)
+        self.assertEqual(self.lint_events(), [])
+
+    def test_content_not_marked_verbatim_is_still_reported(self):
+        self.run_text(core.ToolResult(text=self.DOCUMENT))
+        self.assertIn("nagłówek Markdown", self.lint_events()[0]["violations"])
+
+    def test_markdown_format_default_is_not_affected_for_documents(self):
+        spec = core.ToolSpec("danaco_read", lambda arg, ctx: core.ToolResult(text=self.DOCUMENT, verbatim=self.DOCUMENT), "Odczyt",
+                             "Czyta.\n\n# Instrukcje\n- Test.\n\nNIE należy.", {}, [], {"readOnlyHint": True})
+        server = core.Server("s", "1", lambda: {"danaco_read": spec}, "i", area="FILES", emit=self.out.append)
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_FORMAT": "markdown"}):
+            server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "danaco_read", "arguments": {}}}, sync=True)
+        self.assertEqual(self.out[-1]["result"]["content"][0]["text"], self.DOCUMENT)
+        self.assertEqual(self.lint_events(), [])
+
+
+class ProgramsSearchTextTests(unittest.TestCase):
+    """Wynik wyszukiwania nie powtarza zapytania i przechodzi lint."""
+
+    def call(self, name: str, arguments: dict) -> tuple[str, list[dict]]:
+        import tools_list_snapshot as snapshot  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "exchange").mkdir()
+            env = dict(os.environ, HOME=str(root), TMPDIR=str(root), DANACO_PROGRAMS_MODE="local", DANACO_CATALOG=str(snapshot.build_catalog(root)),
+                       DANACO_EXCHANGE_DIR=str(root / "exchange"), DCC_TOOLS_CORE_AUDIT_FILE=str(root / "audit.jsonl"), MAX_MCP_OUTPUT_TOKENS="25000")
+            env.pop("DANACO_ASSIGNMENT", None)
+            request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}}
+            out = subprocess.run([sys.executable, str(MCP / "danaco-programs-mcp.py")], input=json.dumps(request) + "\n", text=True,
+                                 capture_output=True, env=env, timeout=60, check=True).stdout
+            audit = root / "audit.jsonl"
+            events = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines()] if audit.exists() else []
+            return json.loads(out)["result"]["content"][0]["text"], [e for e in events if e.get("event") == "lint"]
+
+    def test_search_result_has_no_query_echo(self):
+        text, lints = self.call("danaco_programs_search", {"query": "filtruje"})
+        self.assertNotIn("filtruje JSON”", text.splitlines()[0])
+        self.assertNotIn("„filtruje", text)
+        self.assertRegex(text.splitlines()[0], r"^Wyników: \d+; ")
+        self.assertIn("- jq", text)
+        self.assertEqual(lints, [])
+
+    def test_empty_search_result_has_no_query_echo(self):
+        text, lints = self.call("danaco_programs_search", {"query": "zzzniema"})
+        self.assertTrue(text.startswith("Brak wyników. "))
+        self.assertNotIn("zzzniema", text)
+        self.assertEqual(lints, [])
+
+    def test_catalog_and_machine_lists_pass_lint(self):
+        for name, arguments in (("danaco_programs_catalog", {}), ("danaco_programs_catalog", {"category": "data"}), ("danaco_vm_catalog", {})):
+            with self.subTest(tool=name, arguments=arguments):
+                self.assertEqual(self.call(name, arguments)[1], [])
+
+
 class ProgramsOverflowMessageTests(unittest.TestCase):
     """Komunikat przelewu w danaco-programs-mcp podaje nazwę narzędzia odczytu z DCC_TOOLS_CORE_READ_TOOL."""
 
