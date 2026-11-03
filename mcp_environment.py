@@ -73,7 +73,7 @@ def server_environment(source: dict[str, str] | None = None) -> dict[str, str]:
     return {k: v for k, v in env.items() if k != MARKER and _allowed(k, SERVER_NAMES, SERVER_PREFIXES)}
 
 
-def command_environment(source: dict[str, str] | None = None, **extra: str) -> dict[str, str]:
+def command_environment(source: dict[str, str] | None = None, /, **extra: str) -> dict[str, str]:
     """Środowisko polecenia `run` albo procesu pomocniczego: zestaw systemowy i zmienne `extra`."""
     env = os.environ if source is None else source
     result = {k: v for k, v in env.items() if _allowed(k, COMMAND_NAMES, COMMAND_PREFIXES)}

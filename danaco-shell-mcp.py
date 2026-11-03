@@ -92,7 +92,7 @@ def manager() -> shell_jobs.JobManager:
     with _MANAGERS_LOCK:
         mgr = _MANAGERS.get((session, directory))
         created = mgr is None
-        if created:
+        if mgr is None:
             mgr = shell_jobs.JobManager(directory, session, on_finish=finish_event)
             _MANAGERS[(session, directory)] = mgr
     mgr.jobs_max = max(1, int(shell_setting("JOBS_MAX", default=8, kind="int")))
@@ -288,6 +288,35 @@ def remember_end_cwd(mgr: shell_jobs.JobManager, job: shell_jobs.Job, start_cwd:
     return end_cwd
 
 
+def foreground_data(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: ShellRequest, out: shell_jobs.Output) -> dict:
+    """Dane wyniku polecenia na pierwszym planie (kod, sygnał, błąd runnera, zużycie zasobów i ścieżki wyjścia)."""
+    data = {"timedOut": job.timed_out, "durationMs": job.duration_ms, "cwd": remember_end_cwd(mgr, job, request.cwd),
+            "stdoutPath": job.stdout_path, "stderrPath": job.stderr_path, "truncated": out.truncated, "jobId": job.job_id,
+            "state": job.state, "outputLines": out.stdout_lines + out.stderr_lines}
+    if job.exit_code is not None:
+        data["exitCode"] = job.exit_code
+    if job.signal_name:
+        data["signal"] = job.signal_name
+    if job.runner_error:
+        data["runnerError"] = job.runner_error
+    if out.error_count and request.options.mode == "summary":
+        data["errorLines"] = out.error_count
+    if shell_setting("USAGE", default=True, kind="bool") and job.usage:
+        data["usage"] = job.usage
+    return data
+
+
+def failed_foreground_result(job: shell_jobs.Job, result: core.ToolResult, out: shell_jobs.Output, suffix: str, digest_data: dict) -> core.ToolResult:
+    """Wynik polecenia zakończonego niepowodzeniem: pierwszy wiersz TIMEOUT, SIG, LOST albo EXIT, potem wyjście."""
+    text = failure_line(job) + suffix + ("\n" + out.text if out.text else "")
+    result.text, result.confirm = text, {"quiet": text, "compact": text}
+    result.status = journal_status(job)
+    result.is_error = True
+    result.detail = [x for x in out.text.split("\n") if x.strip()][-3:] or [failure_line(job)]
+    result.digest = failure_digest(job, digest_data)
+    return result
+
+
 def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: ShellRequest) -> core.ToolResult:
     mgr.wait_done(job, request.timeout_s + 30)  # limit czasu pilnuje runner; zapas dla zabicia grupy
     if not job.finished:
@@ -295,30 +324,12 @@ def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: 
     options = request.options
     out = shell_jobs.compose_output(job.stdout_path, job.stderr_path, job.merge_stderr, options, final=True)
     total_lines = out.stdout_lines + out.stderr_lines
-    data = {"timedOut": job.timed_out, "durationMs": job.duration_ms, "cwd": remember_end_cwd(mgr, job, request.cwd),
-            "stdoutPath": job.stdout_path, "stderrPath": job.stderr_path, "truncated": out.truncated, "jobId": job.job_id,
-            "state": job.state, "outputLines": total_lines}
-    if job.exit_code is not None:
-        data["exitCode"] = job.exit_code
-    if job.signal_name:
-        data["signal"] = job.signal_name
-    if job.runner_error:
-        data["runnerError"] = job.runner_error
-    if out.error_count and options.mode == "summary":
-        data["errorLines"] = out.error_count
-    if shell_setting("USAGE", default=True, kind="bool") and job.usage:
-        data["usage"] = job.usage
+    data = foreground_data(mgr, job, request, out)
     digest_data = dict(data, output_lines=total_lines)
     result = core.ToolResult(data=data, target=request.command, ref=job.job_id, truncated=out.truncated, verbatim=out.text)
     summary_suffix = f" errors={out.error_count}" if options.mode == "summary" else ""
     if job.state != "done":
-        text = failure_line(job) + summary_suffix + ("\n" + out.text if out.text else "")
-        result.text, result.confirm = text, {"quiet": text, "compact": text}
-        result.status = journal_status(job)
-        result.is_error = True
-        result.detail = [x for x in out.text.split("\n") if x.strip()][-3:] or [failure_line(job)]
-        result.digest = failure_digest(job, digest_data)
-        return result
+        return failed_foreground_result(job, result, out, summary_suffix, digest_data)
     ok_line = f"OK {shell_jobs.format_duration_compact(job.duration_ms)} {total_lines}L{summary_suffix}"
     result.digest = activity.digest_for("shell", digest_data)
     result.confirm = {"quiet": ok_line}
@@ -415,69 +426,77 @@ def wait_for_event(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict, o
     return pattern, offsets
 
 
-def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
-    action = core.choice_argument(arg, "action", ACTIONS, "")
-    if not action:
-        raise core.ArgumentError(f"Pole action jest wymagane: {', '.join(ACTIONS)}.")
-    mgr = manager()
-    if action == "list":
-        jobs = mgr.list_jobs(background_only=True)
-        rows = []
-        for job in jobs:
-            row = status_row(mgr, job)
-            rows.append(row + (f" {core.kv_value(job.label)}" if job.label else ""))
-        listed = ("jobId", "label", "state", "ageSeconds", "idleSeconds", "exitCode", "stalled", "percent")
-        data = {"jobs": [{k: v for k, v in job_data(mgr, job).items() if k in listed} for job in jobs]}
-        count = len(jobs)
-        return core.ToolResult(data=data, text="\n".join(rows) if rows else "0",
-                               digest=f"{count} {activity.plural(count, 'zadanie', 'zadania', 'zadań')} w tle", target="list")
-    if action == "purge":
-        older = core.integer_argument(arg, "older_than_s", 0, 0, 10**9)
-        removed = mgr.purge(older)
-        line = f"OK purge {removed}"
-        return core.ToolResult(data={"purged": removed}, confirm={"quiet": line, "compact": line}, allow_save=False,
-                               digest=f"Usunięto {removed} {activity.plural(removed, 'zadanie', 'zadania', 'zadań')}", target="purge")
-    job = find_job(mgr, arg, required=action in ("stop", "rerun"))
-    if action == "stop":
-        signal_name = core.choice_argument(arg, "signal", tuple(shell_jobs.SIGNAL_NAMES), "TERM")
-        was_running = not job.finished
-        mgr.stop(job, signal_name, core.number_argument(arg, "grace_s", shell_jobs.TERM_GRACE_S, 0, 60, integer=False))
-        line = f"OK stop {job.job_id}"
-        data = job_data(mgr, job)
-        return core.ToolResult(data=data, confirm={"quiet": line, "compact": line}, allow_save=False, target=job.job_id, ref=job.job_id,
-                               digest=f"Zatrzymano zadanie {job.job_id}" if was_running else f"Zadanie {job.job_id} już zakończone")
-    if action == "rerun":
-        if not os.path.isdir(job.cwd):
-            raise core.ToolError("not_found", "Katalog roboczy zadania już nie istnieje.", "Uruchom polecenie od nowa: danaco_shell.")
-        cwd = job.cwd
-        mcp_guard.check_path("read", cwd, tool="danaco_shell_job")
-        stdin_file = None
-        if job.stdin_path:
-            stdin_file = mcp_guard.check_path("read", job.stdin_path, tool="danaco_shell_job")
-            if not os.path.isfile(stdin_file):
-                raise core.ToolError("not_found", "Plik wejścia zadania już nie istnieje, więc rerun nie odtworzy wejścia.",
-                                     "Uruchom polecenie od nowa: danaco_shell z polem stdin.")
-        try:
-            fresh = mgr.start(job.command, cwd=cwd, env=child_environment(job.extra_env), timeout_s=job.timeout_s,
-                              stdin_file=stdin_file, merge_stderr=job.merge_stderr, label=job.label, limits=job.limits,
-                              background=True, extra_env=job.extra_env, rerun_of=job.job_id)
-        except shell_jobs.JobLimit as error:
-            raise core.ToolError("limit", str(error), "Zatrzymaj zbędne zadanie: action=stop albo poczekaj.") from None
-        line = f"JOB {fresh.job_id}"
-        return core.ToolResult(data={"jobId": fresh.job_id, "state": "running", "stdoutPath": fresh.stdout_path,
-                                     "stderrPath": fresh.stderr_path, "cwd": cwd}, confirm={"quiet": line, "compact": line},
-                               allow_save=False, status="running", target=fresh.job_id, ref=fresh.job_id,
-                               digest=f"Ponowiono zadanie {job.job_id} jako {fresh.job_id}")
-    # status i output: opcjonalne czekanie, potem odczyt
+def list_jobs_result(mgr: shell_jobs.JobManager) -> core.ToolResult:
+    jobs = mgr.list_jobs(background_only=True)
+    rows = []
+    for job in jobs:
+        row = status_row(mgr, job)
+        rows.append(row + (f" {core.kv_value(job.label)}" if job.label else ""))
+    listed = ("jobId", "label", "state", "ageSeconds", "idleSeconds", "exitCode", "stalled", "percent")
+    data = {"jobs": [{k: v for k, v in job_data(mgr, job).items() if k in listed} for job in jobs]}
+    count = len(jobs)
+    return core.ToolResult(data=data, text="\n".join(rows) if rows else "0",
+                           digest=f"{count} {activity.plural(count, 'zadanie', 'zadania', 'zadań')} w tle", target="list")
+
+
+def purge_jobs_result(mgr: shell_jobs.JobManager, arg: dict) -> core.ToolResult:
+    older = core.integer_argument(arg, "older_than_s", 0, 0, 10**9)
+    removed = mgr.purge(older)
+    line = f"OK purge {removed}"
+    return core.ToolResult(data={"purged": removed}, confirm={"quiet": line, "compact": line}, allow_save=False,
+                           digest=f"Usunięto {removed} {activity.plural(removed, 'zadanie', 'zadania', 'zadań')}", target="purge")
+
+
+def stop_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict) -> core.ToolResult:
+    signal_name = core.choice_argument(arg, "signal", tuple(shell_jobs.SIGNAL_NAMES), "TERM")
+    was_running = not job.finished
+    mgr.stop(job, signal_name, core.number_argument(arg, "grace_s", shell_jobs.TERM_GRACE_S, 0, 60, integer=False))
+    line = f"OK stop {job.job_id}"
+    data = job_data(mgr, job)
+    return core.ToolResult(data=data, confirm={"quiet": line, "compact": line}, allow_save=False, target=job.job_id, ref=job.job_id,
+                           digest=f"Zatrzymano zadanie {job.job_id}" if was_running else f"Zadanie {job.job_id} już zakończone")
+
+
+def rerun_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job) -> core.ToolResult:
+    """Powtórzenie zadania w tle z tym samym poleceniem, katalogiem i wejściem; katalog i wejście przechodzą `mcp_guard`."""
+    if not os.path.isdir(job.cwd):
+        raise core.ToolError("not_found", "Katalog roboczy zadania już nie istnieje.", "Uruchom polecenie od nowa: danaco_shell.")
+    cwd = job.cwd
+    mcp_guard.check_path("read", cwd, tool="danaco_shell_job")
+    stdin_file = None
+    if job.stdin_path:
+        stdin_file = mcp_guard.check_path("read", job.stdin_path, tool="danaco_shell_job")
+        if not os.path.isfile(stdin_file):
+            raise core.ToolError("not_found", "Plik wejścia zadania już nie istnieje, więc rerun nie odtworzy wejścia.",
+                                 "Uruchom polecenie od nowa: danaco_shell z polem stdin.")
+    try:
+        fresh = mgr.start(job.command, cwd=cwd, env=child_environment(job.extra_env), timeout_s=job.timeout_s,
+                          stdin_file=stdin_file, merge_stderr=job.merge_stderr, label=job.label, limits=job.limits,
+                          background=True, extra_env=job.extra_env, rerun_of=job.job_id)
+    except shell_jobs.JobLimit as error:
+        raise core.ToolError("limit", str(error), "Zatrzymaj zbędne zadanie: action=stop albo poczekaj.") from None
+    line = f"JOB {fresh.job_id}"
+    return core.ToolResult(data={"jobId": fresh.job_id, "state": "running", "stdoutPath": fresh.stdout_path,
+                                 "stderrPath": fresh.stderr_path, "cwd": cwd}, confirm={"quiet": line, "compact": line},
+                           allow_save=False, status="running", target=fresh.job_id, ref=fresh.job_id,
+                           digest=f"Ponowiono zadanie {job.job_id} jako {fresh.job_id}")
+
+
+def read_offsets(arg: dict) -> tuple[int, int]:
+    """Przesunięcia strumieni, od których czytać: z `cursor` (poprzednia odpowiedź) albo z `since`."""
     try:
         if arg.get("cursor"):
-            offsets = shell_jobs.parse_cursor(str(arg["cursor"]))
-        else:
-            since = core.integer_argument(arg, "since", 0, 0, 10**12)
-            offsets = (since, since)
+            return shell_jobs.parse_cursor(str(arg["cursor"]))
+        since = core.integer_argument(arg, "since", 0, 0, 10**12)
     except ValueError:
         raise core.ToolError("invalid_argument", "Kursor ma postać <liczba>.<liczba> zwróconą przez poprzedni odczyt.",
                              "Pomiń cursor, aby czytać od początku.") from None
+    return since, since
+
+
+def read_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict, ctx: core.Context, action: str) -> core.ToolResult:
+    """Akcje status i output: opcjonalne czekanie na zdarzenie, potem odczyt stanu albo przyrostu wyjścia."""
+    offsets = read_offsets(arg)
     pattern, offsets = wait_for_event(mgr, job, arg, offsets, "exit" if action == "status" else "any")
     mgr.refresh(job)
     data = job_data(mgr, job)
@@ -485,8 +504,7 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
     lost = job.state == "lost"
     if action == "status":
         return core.ToolResult(data=data, text=row, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, is_error=lost)
-    filter_pattern = pattern or regex_argument(arg, "output_filter")
-    options = output_options(arg, pattern=filter_pattern)
+    options = output_options(arg, pattern=pattern or regex_argument(arg, "output_filter"))
     if ctx.save_to:
         options.limit = UNLIMITED_CHARS
     out = shell_jobs.compose_output(job.stdout_path, job.stderr_path, job.merge_stderr, options, offsets=offsets, final=job.finished)
@@ -494,10 +512,8 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
     if out.error_count and options.mode == "summary":
         data["errorLines"] = out.error_count
     if job.finished or not out.text.strip():
-        parts = [row]
-        if options.mode == "summary":
-            parts[0] += f" errors={out.error_count}"
-        text = "\n".join(parts + ([out.text] if out.text.strip() else []))
+        head = row + (f" errors={out.error_count}" if options.mode == "summary" else "")
+        text = "\n".join([head] + ([out.text] if out.text.strip() else []))
     else:
         text = out.text
     result = core.ToolResult(data=data, text=text, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, truncated=out.truncated,
@@ -506,21 +522,38 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
     return result
 
 
+def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
+    action = core.choice_argument(arg, "action", ACTIONS, "")
+    if not action:
+        raise core.ArgumentError(f"Pole action jest wymagane: {', '.join(ACTIONS)}.")
+    mgr = manager()
+    if action == "list":
+        return list_jobs_result(mgr)
+    if action == "purge":
+        return purge_jobs_result(mgr, arg)
+    job = find_job(mgr, arg, required=action in ("stop", "rerun"))
+    if action == "stop":
+        return stop_job_result(mgr, job, arg)
+    if action == "rerun":
+        return rerun_job_result(mgr, job)
+    return read_job_result(mgr, job, arg, ctx, action)
+
+
 # Definicje narzędzi
 
-SHELL_TEXT = """Wykonuje polecenie bash na hoście sesji: na pierwszym planie z limitem czasu albo w tle (zamiennik Bash).
+SHELL_TEXT = """Wykonuje polecenie bash na hoście sesji: na pierwszym planie z limitem czasu albo w tle.
 
 # Instrukcje
-- Polecenie podaj w polu `command`. Katalog roboczy jest pamiętany między wywołaniami (`cd` działa), pole `cwd` wskazuje inny.
+- Polecenie należy podać w polu `command`. Katalog roboczy jest pamiętany między wywołaniami (`cd` działa), pole `cwd` wskazuje inny.
 - `timeout_s` wynosi domyślnie 120 s i najwyżej 86400 s; po przekroczeniu cała grupa procesów jest zabijana, a kod wyjścia to 124.
-- Polecenia długie uruchamiaj z `background` równym true: wynik to od razu `jobId`, a przebieg obsługuje danaco_shell_job.
+- Polecenia długie należy uruchamiać z `background` równym true: wynik to od razu `jobId`, a przebieg obsługuje danaco_shell_job.
 - Pełne wyjście leży w plikach `stdoutPath` i `stderrPath` (0600); odpowiedź zawiera głowę i ogon do `max_output_chars`.
 - Kod różny od 0 jest zgłoszony pierwszym wierszem: EXIT, SIG, LOST albo TIMEOUT. Kod 0 daje samo wyjście (OK przy `quiet_on_success`).
-- Zadanie w tle może zapisywać postęp (np. 40%) do pliku z zmiennej DCC_TOOLS_SHELL_JOB_PROGRESS; widać go w polu `percent`.
+- Zadanie w tle może zapisywać postęp (np. 40%) do pliku ze zmiennej DCC_TOOLS_SHELL_JOB_PROGRESS; widać go w polu `percent`.
 - Wyjście ogranicza `output` (errors, stderr, summary, none) i `output_filter`; kolory, paski postępu i powtórzenia są zwijane.
 - Programy katalogu Danaco z plikami wejściowymi i wyjściowymi uruchamia danaco_programs_run.
 
-NIE należy wpisywać poświadczeń w poleceniu ani w `env`. NIGDY nie uruchamiaj poleceń interaktywnych, które czekają na terminal.
+NIE należy wpisywać poświadczeń w poleceniu ani w `env`. NIGDY nie należy uruchamiać poleceń interaktywnych, które czekają na terminal.
 
 Przykład: command „pytest -q”, cwd „/ścieżka/projektu”, timeout_s 600; w tle: command „make build”, background true."""
 
@@ -531,7 +564,7 @@ SHELL_JOB_TEXT = """Obsługuje zadania w tle uruchomione przez danaco_shell: sta
 - `output` zwraca nowe wyjście od `cursor` (z poprzedniej odpowiedzi, pole next_cursor) albo od bajtu `since`.
 - `wait_s` czeka do `DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S` (120 s) na koniec zadania lub nowe wyjście; `wait_for` czeka na wiersz pasujący do wzorca, szukając od `cursor` albo `since`.
 - `stop` zabija całą grupę procesów (TERM, po `grace_s` KILL); `rerun` powtarza polecenie z tym samym katalogiem i wejściem jako nowe zadanie; `purge` usuwa zakończone.
-- Postęp zadania pokazuje pole `percent` (wiersz z liczbą i znakiem % w pliku z zmiennej DCC_TOOLS_SHELL_JOB_PROGRESS albo w wyjściu).
+- Postęp zadania pokazuje pole `percent` (wiersz z liczbą i znakiem % w pliku ze zmiennej DCC_TOOLS_SHELL_JOB_PROGRESS albo w wyjściu).
 - Stan podaje wiersz: RUN, DONE, FAIL, STOP albo STALL (brak wyjścia dłużej niż 300 s), kod wyjścia i wiek w sekundach.
 - Zadania są własne dla sesji; zakończone są sprzątane po `DCC_TOOLS_SHELL_JOBS_KEEP_DAYS` dobach.
 
@@ -585,14 +618,14 @@ SHELL_JOB_PROPERTIES = {
     "job_id": {"type": "string", "description": "Identyfikator zadania (job-N). Domyślnie ostatnie zadanie w tle."},
     "since": {"type": "integer", "minimum": 0,
               "description": "Bajt, od którego czytać oba strumienie; przyrostowo służy cursor. Domyślnie 0."},
-    "wait_s": {"type": "integer", "minimum": 0, "maximum": 86400,
+    "wait_s": {"type": "integer", "minimum": 0, "maximum": 120,
                "description": "Sekundy oczekiwania na zdarzenie, z sufitem 120. Domyślnie 0, a z wait_for lub until 120."},
     "max_output_chars": {"type": "integer", "minimum": 0, "maximum": 10000,
                          "description": "Najwyższa liczba znaków wyjścia w odpowiedzi. Domyślnie 4000."},
     "wait_for": {"type": "string", "maxLength": 500,
                  "description": "Wyrażenie regularne; czeka na wiersz pasujący od cursor lub since i zwraca pasujące. Domyślnie brak."},
     "until": {"type": "string", "enum": list(UNTIL),
-              "description": "Czego czekać: exit, output albo any. Domyślnie any (status czeka na koniec zadania)."},
+              "description": "Na co czekać: exit, output albo any. Domyślnie any (status czeka na koniec zadania)."},
     "output": {"type": "string", "enum": list(OUTPUT_MODES),
                "description": "Tryb wyjścia: auto, head_tail, head, tail, stderr, errors, summary albo none. Domyślnie auto."},
     "output_filter": {"type": "string", "maxLength": 500,

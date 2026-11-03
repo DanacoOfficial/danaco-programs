@@ -18,7 +18,7 @@ import secrets
 import sys
 import time
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TypedDict, Unpack
 
 sys.dont_write_bytecode = True
 
@@ -172,33 +172,41 @@ def normalize(spec: dict, keys: tuple, creating: bool) -> dict:
     return out
 
 
+def _clean_ref(value: Any, key: str) -> str:
+    text = clean_text(value, key, SHORT_MAX)
+    if text and not REF_RE.match(text):
+        raise StoreError("invalid_argument", "Pole ref musi zaczynać się literą (litery, cyfry, _ . -, do 31 znaków).")
+    return text
+
+
+#: Walidatory pól niezależne od trybu (tworzenie albo zmiana): klucz -> funkcja (wartość, nazwa pola).
+FIELD_CLEANERS: dict[str, Callable[[Any, str], Any]] = {
+    "subject": lambda value, key: clean_text(value, key, SUBJECT_MAX, required=True),
+    "description": lambda value, key: clean_text(value, key, DESCRIPTION_MAX),
+    "activeForm": lambda value, key: clean_text(value, key, SHORT_MAX),
+    "done_when": lambda value, key: clean_text(value, key, SHORT_MAX),
+    "comment": lambda value, key: clean_text(value, key, SHORT_MAX),
+    "done_summary": lambda value, key: clean_text(value, key, DONE_SUMMARY_MAX),
+    "ref": _clean_ref,
+    "priority": lambda value, key: clean_choice(value, key, PRIORITIES),
+    ASSIGNEE: lambda value, key: clean_assignee(value),
+    "tags": clean_tags,
+    "add_tags": clean_tags,
+    "remove_tags": clean_tags,
+    "metadata": lambda value, key: clean_metadata(value),
+    "due": lambda value, key: clean_due(value),
+    "estimate_min": lambda value, key: clean_estimate(value),
+}
+ID_LIST_KEYS = ("blockedBy", "blocks", "addBlockedBy", "removeBlockedBy", "addBlocks", "removeBlocks")
+
+
 def _normalize_field(key: str, value: Any, creating: bool) -> Any:
-    if key == "subject":
-        return clean_text(value, key, SUBJECT_MAX, required=True)
-    if key in ("description",):
-        return clean_text(value, key, DESCRIPTION_MAX)
-    if key in ("activeForm", "done_when", "done_summary", "comment", "ref"):
-        text = clean_text(value, key, SHORT_MAX if key != "done_summary" else DONE_SUMMARY_MAX)
-        if key == "ref" and text and not REF_RE.match(text):
-            raise StoreError("invalid_argument", "Pole ref musi zaczynać się literą (litery, cyfry, _ . -, do 31 znaków).")
-        return text
     if key == "status":
         return clean_choice(value, key, STATUSES, () if creating else ("deleted",))
-    if key == "priority":
-        return clean_choice(value, key, PRIORITIES)
-    if key == ASSIGNEE:
-        return clean_assignee(value)
-    if key in ("tags", "add_tags", "remove_tags"):
-        return clean_tags(value, key)
-    if key in ("blockedBy", "blocks", "addBlockedBy", "removeBlockedBy", "addBlocks", "removeBlocks"):
+    if key in ID_LIST_KEYS:
         return clean_id_list(value, key, allow_refs=creating)
-    if key == "metadata":
-        return clean_metadata(value)
-    if key == "due":
-        return clean_due(value)
-    if key == "estimate_min":
-        return clean_estimate(value)
-    return clean_parent(value)
+    cleaner = FIELD_CLEANERS.get(key)
+    return cleaner(value, key) if cleaner else clean_parent(value)
 
 
 # ---------------------------------------------------------------- graf zależności -------------------------------------------
@@ -397,19 +405,33 @@ class NativeMirror:
 
 # ---------------------------------------------------------------- magazyn ---------------------------------------------------
 
+Clock = Callable[[], float]
+ChangeHook = Callable[[dict], list[str]]
+
+
+class StoreOptions(TypedDict, total=False):
+    """Opcje `TaskStore` (argumenty nazwane)."""
+
+    max_tasks: int
+    history_keep: int
+    native: str | None
+    clock: Clock
+    on_change: ChangeHook | None
+
+
 class TaskStore:
     """Magazyn zadań jednej sesji.
 
     native: katalog mirror w formacie Code CLI albo None; on_change: wywoływane pod blokadą po każdym zapisie
     z pełnym stanem, zwraca ostrzeżenia (tablica tasks.md)."""
 
-    def __init__(self, path: str, max_tasks: int = 500, history_keep: int = 50, native: str | None = None,
-                 clock: Callable[[], float] = time.time, on_change: Callable[[dict], list[str]] | None = None):
+    def __init__(self, path: str, **options: Unpack[StoreOptions]) -> None:
         self.path, self.lock_path = path, path + ".lock"
-        self.max_tasks, self.history_keep = max(1, max_tasks), max(1, history_keep)
+        self.max_tasks, self.history_keep = max(1, options.get("max_tasks", 500)), max(1, options.get("history_keep", 50))
+        native = options.get("native")
         self.mirror = NativeMirror(native) if native else None
-        self.clock = clock
-        self.on_change = on_change
+        self.clock = options.get("clock", time.time)
+        self.on_change = options.get("on_change")
 
     # -- odczyt i zapis pliku
     def _fresh(self) -> dict:
@@ -505,13 +527,15 @@ class TaskStore:
         result, meta = self._mutate(work)
         return {**result, **meta}
 
-    def _create(self, data: dict, prepared: list[dict], dedupe: bool, now: float) -> dict:
-        tasks = data["tasks"]
+    @staticmethod
+    def _assign_ids(tasks: dict, prepared: list[dict], dedupe: bool,
+                    next_id: int) -> tuple[list[tuple[dict, str]], list[dict], dict[str, str], int]:
+        """Przydziela numery nowym zadaniom wsadu; przy `dedupe` temat równy otwartemu zadaniu daje duplikat zamiast nowego zadania.
+        Zwraca (nowe zadania z numerami, duplikaty, mapę ref → numer, następny wolny numer)."""
         duplicates: list[dict] = []
         fresh: list[tuple[dict, str]] = []
         seen = {" ".join(t["subject"].casefold().split()): tid for tid, t in tasks.items() if t["status"] in OPEN}
         mapping: dict[str, str] = {}
-        next_id = data["next_id"]
         for spec in prepared:
             key = " ".join(spec["subject"].casefold().split())
             if dedupe and key in seen:
@@ -525,6 +549,23 @@ class TaskStore:
             fresh.append((spec, tid))
             if spec.get("ref"):
                 mapping[spec["ref"]] = tid
+        return fresh, duplicates, mapping, next_id
+
+    def _link_new(self, tasks: dict, fresh: list[tuple[dict, str]], mapping: dict[str, str], now: float) -> None:
+        """Zależności nowych zadań: `blockedBy`, `parent_id` i `blocks` (odwrócone w `blockedBy` zadań docelowych)."""
+        for spec, tid in fresh:
+            record = tasks[tid]
+            record["blockedBy"] = self._resolve(spec.get("blockedBy", []), mapping, tasks, "blockedBy")
+            if spec.get("parent_id"):
+                record["parent_id"] = self._resolve([spec["parent_id"]], mapping, tasks, "parent_id")[0]
+            for target in self._resolve(spec.get("blocks", []), mapping, tasks, "blocks"):
+                if tid not in tasks[target]["blockedBy"]:
+                    tasks[target]["blockedBy"].append(tid)
+                    self._log(tasks[target], now, {"blockedBy": [f"+{tid}"]}, "")
+
+    def _create(self, data: dict, prepared: list[dict], dedupe: bool, now: float) -> dict:
+        tasks = data["tasks"]
+        fresh, duplicates, mapping, next_id = self._assign_ids(tasks, prepared, dedupe, data["next_id"])
         if len(tasks) + len(fresh) > self.max_tasks:
             raise StoreError("limit", f"Sesja ma już {len(tasks)} zadań, a limit wynosi {self.max_tasks} (DCC_TOOLS_TASKS_MAX).",
                              "Usuń zbędne zadania (status deleted) albo zwiększ limit.")
@@ -532,16 +573,7 @@ class TaskStore:
             return {"created": [], "duplicates": duplicates, "refs": mapping}
         for spec, tid in fresh:
             tasks[tid] = self._new_record(spec, tid, now)
-        for spec, tid in fresh:
-            record = tasks[tid]
-            record["blockedBy"] = self._resolve(spec.get("blockedBy", []), mapping, tasks, "blockedBy")
-            if spec.get("parent_id"):
-                parent = self._resolve([spec["parent_id"]], mapping, tasks, "parent_id")[0]
-                record["parent_id"] = parent
-            for target in self._resolve(spec.get("blocks", []), mapping, tasks, "blocks"):
-                if tid not in tasks[target]["blockedBy"]:
-                    tasks[target]["blockedBy"].append(tid)
-                    self._log(tasks[target], now, {"blockedBy": [f"+{tid}"]}, "")
+        self._link_new(tasks, fresh, mapping, now)
         data["next_id"] = next_id
         self._check_graph(tasks)
         data["_changed"] = True
@@ -623,14 +655,25 @@ class TaskStore:
         result, meta = self._mutate(work)
         return {**result, **meta}
 
-    def _update(self, data: dict, ids: list[str], changes: dict, expect_rev: int | None, now: float) -> dict:
-        tasks = data["tasks"]
+    @staticmethod
+    def _check_targets(tasks: dict, ids: list[str], expect_rev: int | None) -> None:
+        """Wszystkie zadania muszą istnieć, a rewizja pierwszego zadania zgadzać się z `expect_rev`."""
         missing = [i for i in ids if i not in tasks]
         if missing:
             raise StoreError("not_found", f"Nie ma zadań: {', '.join(missing)}.", "Wylistuj zadania narzędziem danaco_task_list.")
         if expect_rev is not None and tasks[ids[0]]["rev"] != expect_rev:
             raise StoreError("stale", f"Zadanie {ids[0]} ma rewizję {tasks[ids[0]]['rev']}, a oczekiwano {expect_rev}.",
                              "Odczytaj zadanie ponownie (danaco_task_get) i powtórz zmianę.")
+
+    @staticmethod
+    def _unblocked(tasks: dict, waiting_on: dict[str, set[str]], newly: set[str]) -> list[str]:
+        """Zadania `pending` i `blocked`, które czekały na zadania zakończone w tej zmianie i nie mają już otwartych blokad."""
+        return [t for t, task in tasks.items() if task["status"] in ("pending", "blocked") and waiting_on[t] & newly
+                and all(tasks.get(b, {}).get("status", "completed") in RESOLVED for b in task["blockedBy"])]
+
+    def _update(self, data: dict, ids: list[str], changes: dict, expect_rev: int | None, now: float) -> dict:
+        tasks = data["tasks"]
+        self._check_targets(tasks, ids, expect_rev)
         resolved_before = {t for t, task in tasks.items() if task["status"] in RESOLVED}
         waiting_on = {t: set(task["blockedBy"]) for t, task in tasks.items()}
         report: list[dict] = []
@@ -647,10 +690,8 @@ class TaskStore:
                 item["statusChange"] = status_change
             report.append(item)
         self._check_graph(tasks)
-        resolved_now = {t for t, task in tasks.items() if task["status"] in RESOLVED} | set(deleted)
-        newly = resolved_now - resolved_before
-        unblocked = [t for t, task in tasks.items() if task["status"] in ("pending", "blocked") and waiting_on[t] & newly
-                     and all(tasks.get(b, {}).get("status", "completed") in RESOLVED for b in task["blockedBy"])]
+        newly = ({t for t, task in tasks.items() if task["status"] in RESOLVED} | set(deleted)) - resolved_before
+        unblocked = self._unblocked(tasks, waiting_on, newly)
         if deleted or any(r["fields"] for r in report) or any(t["grev"] == "pending" for t in tasks.values()):
             data["_changed"] = True
         return {"updated": report, "deleted": deleted, "unblocked": sorted(unblocked, key=int)}
@@ -736,21 +777,29 @@ class TaskStore:
             else:
                 task.pop("metadata", None)
 
-    def _dependencies(self, data: dict, task: dict, changes: dict, diff: dict, now: float) -> None:
-        tasks = data["tasks"]
-        tid = task["id"]
-        for key in ("addBlockedBy", "removeBlockedBy", "addBlocks", "removeBlocks"):
+    @staticmethod
+    def _check_known(tasks: dict, changes: dict) -> None:
+        """Pola `add*` muszą wskazywać istniejące zadania (usunięcie nieistniejącego powiązania jest dozwolone)."""
+        for key in ("addBlockedBy", "addBlocks"):
             unknown = [i for i in changes.get(key, []) if i not in tasks]
-            if unknown and not key.startswith("remove"):
+            if unknown:
                 raise StoreError("not_found", f"Pole {key} wskazuje nieistniejące zadania: {', '.join(unknown)}.")
+
+    @staticmethod
+    def _blocked_by(task: dict, changes: dict, diff: dict) -> None:
+        """Lista blokad zadania po `addBlockedBy` i `removeBlockedBy`; zadanie nie może czekać na siebie."""
         before = list(task.get("blockedBy", []))
         blocked = [b for b in before if b not in changes.get("removeBlockedBy", [])]
         blocked += [b for b in changes.get("addBlockedBy", []) if b not in blocked]
-        if tid in blocked:
-            raise StoreError("invalid_argument", f"Zadanie {tid} nie może czekać samo na siebie.")
+        if task["id"] in blocked:
+            raise StoreError("invalid_argument", f"Zadanie {task['id']} nie może czekać samo na siebie.")
         if blocked != before:
             task["blockedBy"] = blocked
             diff["blockedBy"] = [f"+{b}" for b in blocked if b not in before] + [f"-{b}" for b in before if b not in blocked]
+
+    def _blocks(self, tasks: dict, task: dict, changes: dict, diff: dict, now: float) -> None:
+        """`addBlocks` i `removeBlocks`: zmiana listy blokad zadań docelowych (odwrotność `blockedBy`)."""
+        tid = task["id"]
         for other_id in changes.get("addBlocks", []) + changes.get("removeBlocks", []):
             other = tasks.get(other_id)
             if other is None:
@@ -767,3 +816,7 @@ class TaskStore:
                 self._log(other, now, {"blockedBy": [f"-{tid}"]}, "")
                 diff.setdefault("blocks", []).append(f"-{other_id}")
 
+    def _dependencies(self, data: dict, task: dict, changes: dict, diff: dict, now: float) -> None:
+        self._check_known(data["tasks"], changes)
+        self._blocked_by(task, changes, diff)
+        self._blocks(data["tasks"], task, changes, diff, now)

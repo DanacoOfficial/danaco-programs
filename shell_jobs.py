@@ -6,6 +6,7 @@ więc zadanie przeżywa serwer MCP. Stan wynika z plików katalogu zadania: runn
 """
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import json
 import os
@@ -17,6 +18,8 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
+from typing import Any, Required, TypedDict, Unpack
 
 sys.dont_write_bytecode = True
 
@@ -409,7 +412,7 @@ def _decode_status(status: int) -> tuple[int, str]:
     return os.WEXITSTATUS(status), ""
 
 
-def _wait_child(pid: int, pidfd: int | None, timeout: float | None):
+def _wait_child(pid: int, pidfd: int | None, timeout: float | None) -> tuple[int, Any] | None:
     """(status, rusage) po zakończeniu dziecka albo None po upływie `timeout`; zbiera zombie przez `wait4` (zużycie zasobów)."""
     if pidfd is not None:
         ready, _, _ = select.select([pidfd], [], [], timeout)
@@ -440,47 +443,60 @@ def _limits_applier(limits: dict):
     return apply
 
 
+def _spawn(spec: dict[str, Any]) -> subprocess.Popen[bytes]:
+    """Uruchamia polecenie z `spec.json` w nowej sesji, z wyjściem w plikach zadania i opcjonalnymi limitami zasobów."""
+    stdout_fd = os.open(spec["stdout"], os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    stderr_fd = stdout_fd if spec.get("merge") else os.open(spec["stderr"], os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    stdin_fd = os.open(spec["stdin"], os.O_RDONLY) if spec.get("stdin") else os.open(os.devnull, os.O_RDONLY)
+    limits = spec.get("limits") or {}
+    # Runner jest procesem jednowątkowym, więc preexec_fn (limity zasobów przed exec) nie grozi zakleszczeniem po fork.
+    return subprocess.Popen(["bash", "-c", spec["script"]], cwd=spec.get("cwd") or None, stdin=stdin_fd, stdout=stdout_fd,  # noqa: PLW1509
+                            stderr=stderr_fd, start_new_session=True, close_fds=True,
+                            preexec_fn=_limits_applier(limits) if any(limits.values()) else None)
+
+
+def _forward_signals(pgid: int, flags: dict[str, bool]) -> None:
+    """Sygnały TERM, INT i HUP dla runnera są przekazywane grupie procesów polecenia (zadanie zostaje oznaczone jako przerwane)."""
+    def forward(number: int, _frame: Any) -> None:
+        flags["interrupted"] = True
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(pgid, number)
+
+    for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(number, forward)
+
+
+def _await_child(child: subprocess.Popen[bytes], timeout: float | None, result: dict[str, Any]) -> tuple[int, Any]:
+    """Czeka na koniec polecenia; po limicie czasu TERM dla grupy, po TERM_GRACE_S KILL (`result["timedOut"]`)."""
+    try:
+        pidfd: int | None = os.pidfd_open(child.pid)
+    except (AttributeError, OSError):
+        pidfd = None
+    waited = _wait_child(child.pid, pidfd, timeout)
+    if waited is None:
+        result["timedOut"] = True
+        _kill_group(child.pid, signal.SIGTERM)
+        waited = _wait_child(child.pid, pidfd, TERM_GRACE_S)
+        if waited is None:
+            _kill_group(child.pid, signal.SIGKILL)
+            waited = _wait_child(child.pid, pidfd, None)
+    if waited is None:
+        raise OSError("Oczekiwanie na zakończenie polecenia nie zwróciło wyniku.")
+    return waited
+
+
 def runner_main(directory: str) -> int:
     """Proces nadzorujący zadanie: uruchamia polecenie w osobnej sesji, pilnuje limitu czasu, zapisuje `result.json`."""
     spec = read_json(os.path.join(directory, "spec.json")) or {}
     started = time.time()
     result: dict = {"exitCode": 127, "signal": "", "timedOut": False, "stopped": False, "usage": {}}
-    pgid = 0
     flags = {"interrupted": False}
     try:
-        stdout_fd = os.open(spec["stdout"], os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-        stderr_fd = stdout_fd if spec.get("merge") else os.open(spec["stderr"], os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-        stdin_fd = os.open(spec["stdin"], os.O_RDONLY) if spec.get("stdin") else os.open(os.devnull, os.O_RDONLY)
-        limits = spec.get("limits") or {}
-        child = subprocess.Popen(["bash", "-c", spec["script"]], cwd=spec.get("cwd") or None, stdin=stdin_fd, stdout=stdout_fd,
-                                 stderr=stderr_fd, start_new_session=True, close_fds=True,
-                                 preexec_fn=_limits_applier(limits) if any(limits.values()) else None)
+        child = _spawn(spec)
         pgid = child.pid
         write_json(os.path.join(directory, "pgid"), {"pgid": pgid})
-
-        def forward(number, _frame):
-            flags["interrupted"] = True
-            try:
-                os.killpg(pgid, number)
-            except ProcessLookupError:
-                pass
-
-        for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-            signal.signal(number, forward)
-        try:
-            pidfd = os.pidfd_open(child.pid)
-        except (AttributeError, OSError):
-            pidfd = None
-        timeout = spec.get("timeout_s") or None
-        waited = _wait_child(child.pid, pidfd, timeout)
-        if waited is None:  # limit czasu: TERM dla grupy, po TERM_GRACE_S KILL
-            result["timedOut"] = True
-            _kill_group(pgid, signal.SIGTERM)
-            waited = _wait_child(child.pid, pidfd, TERM_GRACE_S)
-            if waited is None:
-                _kill_group(pgid, signal.SIGKILL)
-                waited = _wait_child(child.pid, pidfd, None)
-        status, usage = waited
+        _forward_signals(pgid, flags)
+        status, usage = _await_child(child, spec.get("timeout_s") or None, result)
         code, name = _decode_status(status)
         child.returncode = code
         result.update(exitCode=TIMEOUT_EXIT if result["timedOut"] else code, signal=name,
@@ -489,7 +505,7 @@ def runner_main(directory: str) -> int:
         result["stopped"] = stopped or (flags["interrupted"] and not result["timedOut"])
         if result["timedOut"] or result["stopped"]:
             _kill_group(pgid, signal.SIGKILL)  # potomki, które przeżyły TERM
-    except Exception as error:  # runner nie może zginąć bez wyniku
+    except Exception as error:  # noqa: BLE001 — runner nie może zginąć bez wyniku: każdy błąd trafia do result.json
         result.update(exitCode=127, runnerError=f"{error.__class__.__name__}: {error}")
     ended = time.time()
     result.update(ended=ended, durationMs=int((ended - started) * 1000))
@@ -614,15 +630,41 @@ def job_from_directory(directory: str) -> Job | None:
     return job
 
 
+class ManagerOptions(TypedDict, total=False):
+    """Opcje `JobManager` (argumenty nazwane)."""
+
+    jobs_max: int
+    keep_days: float
+    stall_s: int
+    python: str | None
+    on_finish: Callable[[Job], None] | None
+
+
+class StartOptions(TypedDict, total=False):
+    """Argumenty nazwane `JobManager.start`; `cwd` i `env` są wymagane."""
+
+    cwd: Required[str]
+    env: Required[dict[str, str]]
+    timeout_s: int
+    stdin_text: str | None
+    stdin_file: str | None
+    merge_stderr: bool
+    label: str
+    limits: dict[str, int] | None
+    background: bool
+    track_cwd: bool
+    extra_env: dict[str, str] | None
+    rerun_of: str
+
+
 class JobManager:
     """Zadania jednej sesji w jej podkatalogu katalogu zadań; bezpieczne wątkowo (identyfikator przydziela atomowy `mkdir`)."""
 
-    def __init__(self, jobs_dir: str, session: str, *, jobs_max: int = 8, keep_days: float = 2, stall_s: int = 300,
-                 python: str | None = None, on_finish=None):
+    def __init__(self, jobs_dir: str, session: str, **options: Unpack[ManagerOptions]) -> None:
         self.jobs_dir, self.session = jobs_dir, session
-        self.jobs_max, self.keep_days, self.stall_s = jobs_max, keep_days, stall_s
-        self.python = python or sys.executable
-        self.on_finish = on_finish
+        self.jobs_max, self.keep_days, self.stall_s = options.get("jobs_max", 8), options.get("keep_days", 2), options.get("stall_s", 300)
+        self.python = options.get("python") or sys.executable
+        self.on_finish = options.get("on_finish")
         self.session_dir = os.path.join(jobs_dir, safe_name(session))
         self._events: dict[str, threading.Event] = {}
         self._lock = threading.Lock()
@@ -666,30 +708,42 @@ class JobManager:
     def running_background(self) -> list[Job]:
         return [j for j in self.list_jobs(background_only=True) if not j.finished]
 
-    def start(self, command: str, *, cwd: str, env: dict, timeout_s: int = 0, stdin_text: str | None = None,
-              stdin_file: str | None = None, merge_stderr: bool = False, label: str = "", limits: dict | None = None,
-              background: bool = False, track_cwd: bool = False, extra_env: dict | None = None, rerun_of: str = "") -> Job:
-        """Uruchamia zadanie (runner w tle) i zwraca je bez czekania. `JobLimit` przy przekroczeniu liczby zadań w tle.
-        Zadanie w tle jest rezerwowane pod blokadą (zapis meta.json bez PID), więc równoległe starty nie przekroczą limitu."""
+    def _reserve(self, command: str, options: StartOptions) -> Job:
+        """Przydziela katalog i identyfikator zadania i zapisuje `meta.json` bez PID pod blokadą (limit zadań w tle)."""
+        background = options.get("background", False)
         with self._lock:
             if background and len(self.running_background()) >= self.jobs_max:
                 raise JobLimit(f"Działa już {self.jobs_max} zadań w tle (limit DCC_TOOLS_SHELL_JOBS_MAX).")
             job_id, directory = self._allocate()
-            stdin_path = os.path.join(directory, "stdin.txt") if stdin_text is not None else (stdin_file or "")
-            job = Job(job_id=job_id, directory=directory, session=self.session, command=command, cwd=cwd, label=label,
-                      background=background, started=time.time(), timeout_s=timeout_s, merge_stderr=merge_stderr,
-                      limits=dict(limits or {}), extra_env=dict(extra_env or {}), rerun_of=rerun_of, track_cwd=track_cwd,
-                      stdin_path=stdin_path)
+            stdin_path = os.path.join(directory, "stdin.txt") if options.get("stdin_text") is not None else (options.get("stdin_file") or "")
+            job = Job(job_id=job_id, directory=directory, session=self.session, command=command, cwd=options["cwd"],
+                      label=options.get("label", ""), background=background, started=time.time(),
+                      timeout_s=options.get("timeout_s", 0), merge_stderr=options.get("merge_stderr", False),
+                      limits=dict(options.get("limits") or {}), extra_env=dict(options.get("extra_env") or {}),
+                      rerun_of=options.get("rerun_of", ""), track_cwd=options.get("track_cwd", False), stdin_path=stdin_path)
             write_json(os.path.join(directory, "meta.json"), job.to_meta())
+        return job
+
+    def _write_spec(self, job: Job, options: StartOptions) -> None:
+        """Pliki wyjścia, wejście z `stdin_text` i `spec.json` dla runnera."""
         for name in ("stdout.txt", "stderr.txt", "progress"):
-            os.close(os.open(os.path.join(directory, name), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600))
+            os.close(os.open(os.path.join(job.directory, name), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600))
+        stdin_text = options.get("stdin_text")
         if stdin_text is not None:
-            atomic_write(stdin_path, stdin_text)
-        script = with_cwd_tracking(command, f"{self.cwd_state_path}.{job_id}") if track_cwd else command
-        write_json(os.path.join(directory, "spec.json"), {
-            "script": script, "cwd": cwd, "timeout_s": timeout_s, "stdout": job.stdout_path,
-            "stderr": os.path.join(directory, "stderr.txt"), "merge": merge_stderr, "stdin": stdin_path, "limits": job.limits})
-        child_env = dict(env)
+            atomic_write(job.stdin_path, stdin_text)
+        script = with_cwd_tracking(job.command, f"{self.cwd_state_path}.{job.job_id}") if job.track_cwd else job.command
+        write_json(os.path.join(job.directory, "spec.json"), {
+            "script": script, "cwd": job.cwd, "timeout_s": job.timeout_s, "stdout": job.stdout_path,
+            "stderr": os.path.join(job.directory, "stderr.txt"), "merge": job.merge_stderr, "stdin": job.stdin_path,
+            "limits": job.limits})
+
+    def start(self, command: str, **options: Unpack[StartOptions]) -> Job:
+        """Uruchamia zadanie (runner w tle) i zwraca je bez czekania. `JobLimit` przy przekroczeniu liczby zadań w tle.
+        Zadanie w tle jest rezerwowane pod blokadą (zapis meta.json bez PID), więc równoległe starty nie przekroczą limitu."""
+        job = self._reserve(command, options)
+        directory = job.directory
+        self._write_spec(job, options)
+        child_env = dict(options["env"])
         child_env[PROGRESS_VARIABLE] = job.progress_path
         runner_log = os.open(os.path.join(directory, "runner.log"), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         try:
@@ -707,19 +761,17 @@ class JobManager:
         job.runner_pid, job.runner_start = proc.pid, process_start(proc.pid)
         write_json(os.path.join(directory, "meta.json"), job.to_meta())
         event = threading.Event()
-        self._events[job_id] = event
+        self._events[job.job_id] = event
         threading.Thread(target=self._await_runner, args=(proc, job, event), daemon=True).start()
         return job
 
-    def _await_runner(self, proc: subprocess.Popen, job: Job, event: threading.Event) -> None:
+    def _await_runner(self, proc: subprocess.Popen[bytes], job: Job, event: threading.Event) -> None:
         proc.wait()
         self.refresh(job)
         event.set()
         if self.on_finish is not None:
-            try:
+            with contextlib.suppress(Exception):  # błąd wywołania zwrotnego (dowolnego rodzaju) nie może zatrzymać obsługi zadania
                 self.on_finish(job)
-            except Exception:  # błąd wywołania zwrotnego nie może zatrzymać obsługi zadania
-                pass
 
     def consume_cwd(self, job: Job) -> str:
         """Katalog końcowy polecenia z pliku stanu (`pwd -P` w pułapce EXIT) albo pusty napis; plik jest usuwany."""
@@ -787,6 +839,18 @@ class JobManager:
             else:
                 time.sleep(min(remaining, 0.1))
 
+    @staticmethod
+    def _poll(job: Job, positions: list[int], paths: list[str], pattern: re.Pattern[str] | None) -> tuple[bool, tuple[int, ...]]:
+        """Jeden odczyt nowego wyjścia (przesuwa `positions`): (czy jest zdarzenie, przesunięcia początku odczytu)."""
+        begin = tuple(positions)
+        chunks = []
+        for index, path in enumerate(paths):
+            chunk, positions[index] = read_chunk(path, positions[index], READ_CAP, job.finished)
+            chunks.append(clean_text(chunk, repeats=False))
+        if pattern is not None:
+            return any(pattern.search(line) for chunk in chunks for line in chunk.split("\n")), begin
+        return any(chunk.strip() for chunk in chunks), begin
+
     def wait_event(self, job: Job, offsets: tuple[int, int], *, timeout: float, until: str = "any",
                    pattern: re.Pattern[str] | None = None) -> tuple[int, int]:
         """Czeka na koniec zadania, na nowe wyjście (`until` = output albo any) albo na wiersz pasujący do wzorca.
@@ -799,14 +863,9 @@ class JobManager:
         while True:
             self.refresh(job)
             if pattern is not None or until in ("output", "any"):
-                begin, chunks = tuple(positions), []
-                for index, path in enumerate(paths):
-                    chunk, positions[index] = read_chunk(path, positions[index], READ_CAP, job.finished)
-                    chunks.append(clean_text(chunk, repeats=False))
-                if pattern is not None and any(pattern.search(line) for chunk in chunks for line in chunk.split("\n")):
-                    return begin
-                if pattern is None and any(chunk.strip() for chunk in chunks):
-                    return offsets
+                found, begin = self._poll(job, positions, paths, pattern)
+                if found:
+                    return (begin[0], begin[1]) if pattern is not None else offsets
             if job.finished:
                 return offsets
             remaining = end - time.monotonic()
@@ -858,6 +917,22 @@ class JobManager:
                 removed += 1
         return removed
 
+    def _prune_entry(self, path: str, name: str, limit: float) -> int:
+        """Usuwa jeden wpis katalogu sesji starszy niż `limit`: pliki pomocnicze oraz zakończone albo uszkodzone zadania; zwraca liczbę usuniętych zadań."""
+        if not re.fullmatch(r"job-\d+", name):
+            if os.path.isfile(path) and os.stat(path).st_mtime < limit:
+                os.unlink(path)
+            return 0
+        job = job_from_directory(path)
+        if job is None:
+            expired = file_mtime(path) < limit
+        else:
+            self.refresh(job)
+            expired = job.finished and (job.ended or file_mtime(path)) < limit
+        if expired:
+            shutil.rmtree(path, ignore_errors=True)
+        return int(expired)
+
     def prune_old(self) -> int:
         """Sprzątanie po `keep_days`: usuwa zakończone zadania wszystkich sesji z tego katalogu (własne katalogi konta)."""
         if self.keep_days <= 0:
@@ -873,21 +948,7 @@ class JobManager:
                 if not os.path.isdir(session_path) or os.stat(session_path).st_uid != os.geteuid():
                     continue
                 for name in os.listdir(session_path):
-                    path = os.path.join(session_path, name)
-                    if not re.fullmatch(r"job-\d+", name):
-                        if os.path.isfile(path) and os.stat(path).st_mtime < limit:
-                            os.unlink(path)
-                        continue
-                    job = job_from_directory(path)
-                    if job is None:
-                        if file_mtime(path) < limit:
-                            shutil.rmtree(path, ignore_errors=True)
-                            removed += 1
-                        continue
-                    self.refresh(job)
-                    if job.finished and (job.ended or file_mtime(path)) < limit:
-                        shutil.rmtree(path, ignore_errors=True)
-                        removed += 1
+                    removed += self._prune_entry(os.path.join(session_path, name), name, limit)
                 if session_name != safe_name(self.session) and not os.listdir(session_path):
                     os.rmdir(session_path)
             except OSError:

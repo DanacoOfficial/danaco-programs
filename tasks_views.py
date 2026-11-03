@@ -9,6 +9,8 @@ import calendar
 import re
 import sys
 import time
+from collections.abc import Callable
+from typing import Any, TypedDict, Unpack
 
 import tasks_store as ts
 
@@ -50,33 +52,55 @@ def unresolved(task: dict, by_id: dict) -> list[str]:
     return [b for b in task.get("blockedBy", []) if by_id.get(b, {}).get("status", "completed") not in ts.RESOLVED]
 
 
-def filter_tasks(items: list[dict], by_id: dict, *, status: str = "", assignee: str = "", tag: str = "", ready: bool = False,
-                 search: str = "", overdue: bool = False, include_done: bool = True, done_days: int = 7,
-                 changed_since: int | None = None, parent_id: str = "", now: float | None = None) -> tuple[list[dict], int]:
+class TaskFilter(TypedDict, total=False):
+    """Warunki `filter_tasks` (argumenty nazwane); brak warunku oznacza brak ograniczenia."""
+
+    status: str
+    assignee: str
+    tag: str
+    ready: bool
+    search: str
+    overdue: bool
+    include_done: bool
+    done_days: int
+    changed_since: int | None
+    parent_id: str
+    now: float | None
+
+
+def _matches_fields(task: dict, criteria: TaskFilter, statuses: tuple[str, ...]) -> bool:
+    """Warunki na polach zadania: status, wykonawca, tag, zadanie nadrzędne i rewizja magazynu."""
+    assignee, tag, parent_id, changed_since = (criteria.get("assignee", ""), criteria.get("tag", ""), criteria.get("parent_id", ""),
+                                               criteria.get("changed_since"))
+    return not (
+        (statuses and task["status"] not in statuses)
+        or (assignee and str(task.get(ASSIGNEE, "")) != assignee)
+        or (tag and tag not in task.get("tags", []))
+        or (parent_id and task.get("parent_id") != parent_id)
+        or (changed_since is not None and not (isinstance(task.get("grev"), int) and task["grev"] > changed_since)))
+
+
+def _matches_content(task: dict, by_id: dict, criteria: TaskFilter, now: float) -> bool:
+    """Warunki wyliczane: gotowość do podjęcia, szukany tekst i przekroczony termin."""
+    needle = criteria.get("search", "").casefold().strip()
+    text = f"{task['subject']} {task.get('description', '')} {' '.join(task.get('tags', []))}".casefold()
+    return not ((criteria.get("ready") and not ts.is_ready(task, by_id))
+                or (needle and needle not in text)
+                or (criteria.get("overdue") and not _is_overdue(task, now)))
+
+
+def filter_tasks(items: list[dict], by_id: dict, **criteria: Unpack[TaskFilter]) -> tuple[list[dict], int]:
     """Zadania spełniające wszystkie podane warunki oraz liczba ukrytych starych ukończonych (gdy `include_done` fałszywe)."""
+    now = criteria.get("now")
     now = time.time() if now is None else now
-    needle = search.casefold().strip()
-    statuses = _statuses(status)
+    statuses = _statuses(criteria.get("status", ""))
+    hide_old = not criteria.get("include_done", True) and not statuses
     hidden = 0
     result = []
     for task in items:
-        if statuses and task["status"] not in statuses:
+        if not _matches_fields(task, criteria, statuses) or not _matches_content(task, by_id, criteria, now):
             continue
-        if assignee and str(task.get(ASSIGNEE, "")) != assignee:
-            continue
-        if tag and tag not in task.get("tags", []):
-            continue
-        if parent_id and task.get("parent_id") != parent_id:
-            continue
-        if changed_since is not None and not (isinstance(task.get("grev"), int) and task["grev"] > changed_since):
-            continue
-        if ready and not ts.is_ready(task, by_id):
-            continue
-        if needle and needle not in f"{task['subject']} {task.get('description', '')} {' '.join(task.get('tags', []))}".casefold():
-            continue
-        if overdue and not _is_overdue(task, now):
-            continue
-        if not include_done and not statuses and _old_done(task, now, done_days):
+        if hide_old and _old_done(task, now, criteria.get("done_days", 7)):
             hidden += 1
             continue
         result.append(task)
@@ -109,7 +133,7 @@ def _old_done(task: dict, now: float, done_days: int) -> bool:
 
 def sort_tasks(items: list[dict], sort: str = "id", order: str = "asc") -> list[dict]:
     """Sortowanie wg `priority` (pilne najpierw), `updated`, `created` albo `id`; remis rozstrzyga numer zadania."""
-    keys = {
+    keys: dict[str, Callable[[dict], Any]] = {
         "priority": lambda t: (ts.PRIORITY_RANK.get(t.get("priority", "normal"), 2), int(t["id"])),
         "updated": lambda t: (t.get("updated_at", ""), int(t["id"])),
         "created": lambda t: (t.get("created_at", ""), int(t["id"])),
@@ -306,6 +330,17 @@ def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, mar
     title = f"## {task['id']}. {task['subject']}" if markdown else "\t".join((task["id"], task["status"], task.get("priority", "normal"),
                                                                               task["subject"]))
     lines = [title + (f" [{task['status']}, {task.get('priority', 'normal')}]" if markdown else "")] + ([line] if line else [])
+    lines += _card_notes(task, description)
+    for blocker in blockers or []:
+        lines.append(f"blocker {blocker['id']} {blocker['status']} {blocker['subject']}")
+    for entry in history or []:
+        lines.append(history_line(entry))
+    return "\n".join(lines)
+
+
+def _card_notes(task: dict, description: str) -> list[str]:
+    """Wiersze karty po wierszu pól: forma czynna, kryterium ukończenia, opis i podsumowanie ukończenia (tylko niepuste)."""
+    lines = []
     if task.get("activeForm"):
         lines.append(f"activeForm={kv(task['activeForm'])}")
     if task.get("done_when"):
@@ -314,11 +349,7 @@ def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, mar
         lines.append(description)
     if task.get("done_summary"):
         lines.append(f"done_summary={kv(task['done_summary'])}")
-    for blocker in blockers or []:
-        lines.append(f"blocker {blocker['id']} {blocker['status']} {blocker['subject']}")
-    for entry in history or []:
-        lines.append(history_line(entry))
-    return "\n".join(lines)
+    return lines
 
 
 def history_line(entry: dict) -> str:

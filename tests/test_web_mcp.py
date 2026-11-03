@@ -112,8 +112,8 @@ class SchemaTests(WebServerCase):
         os.environ["DCC_TOOLS_WEB_FETCH_PAGE_BYTES"] = "5000"
         os.environ["DCC_TOOLS_WEB_FETCH_RETRIES"] = "3"
         properties = self.tools()["danaco_web_fetch"]["inputSchema"]["properties"]
-        self.assertIn("Domyślnie 5000 (DCC_TOOLS_WEB_FETCH_PAGE_BYTES)", properties["max_bytes"]["description"])
-        self.assertIn("Domyślnie 3 (DCC_TOOLS_WEB_FETCH_RETRIES)", properties["retries"]["description"])
+        self.assertIn("Domyślnie 5000.", properties["max_bytes"]["description"])
+        self.assertIn("Domyślnie 3.", properties["retries"]["description"])
 
     def test_batch_field_is_hidden_by_default_and_gated(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_WEB_FETCH_BATCH": "1", "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
