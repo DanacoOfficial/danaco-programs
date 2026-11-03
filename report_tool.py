@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-import time
+from typing import Any
 
 import activity
 import mcp_guard
@@ -192,13 +192,20 @@ def _failure_lines(events: list[dict]) -> list[str]:
     return [f"{tool} {target}: {digest}" + (f" (×{n})" if n > 1 else "") for (tool, target, digest), n in counts.items()]
 
 
+def _done_line(task: dict) -> str:
+    summary = f" — {task['done_summary']}" if task.get("done_summary") else ""
+    return f"Zadanie {task['id']}: {task['subject']}{summary}"
+
+
+def _blocked_line(task: dict, by_id: dict) -> str:
+    waiting = tv.unresolved(task, by_id)
+    return f"Zadanie {task['id']} zablokowane: {task['subject']}" + (f" (czeka na {', '.join(waiting)})" if waiting else "")
+
+
 def _task_lines(tasks: list[dict]) -> tuple[list[str], list[str], list[str]]:
     by_id = {t["id"]: t for t in tasks}
-    done = [f"Zadanie {t['id']}: {t['subject']}" + (f" — {t['done_summary']}" if t.get("done_summary") else "")
-            for t in tv.sort_tasks([t for t in tasks if t["status"] == "completed"], "id")]
-    problems = [f"Zadanie {t['id']} zablokowane: {t['subject']}" + (f" (czeka na {', '.join(tv.unresolved(t, by_id))})"
-                                                                     if tv.unresolved(t, by_id) else "")
-                for t in tv.sort_tasks([t for t in tasks if t["status"] == "blocked"], "id")]
+    done = [_done_line(t) for t in tv.sort_tasks([t for t in tasks if t["status"] == "completed"], "id")]
+    problems = [_blocked_line(t, by_id) for t in tv.sort_tasks([t for t in tasks if t["status"] == "blocked"], "id")]
     pending = [f"W toku {t['id']}: {t['subject']}" for t in tv.sort_tasks([t for t in tasks if t["status"] == "in_progress"], "priority")]
     pending += [f"Do podjęcia {t['id']}: {t['subject']}" for t in tv.sort_tasks([t for t in tasks if ts.is_ready(t, by_id)], "priority")]
     return done, problems, pending
@@ -216,7 +223,7 @@ def build_report(events: list[dict], tasks: list[dict], items: list[dict], meta:
         "decision": _item_lines(items, "decision"),
         "next": _item_lines(items, "next") + task_next,
     }
-    report = {"sections": {k: _cap(v, max_lines) for k, v in sections.items() if v}}
+    report: dict[str, Any] = {"sections": {k: _cap(v, max_lines) for k, v in sections.items() if v}}
     for key in ("title", "summary"):
         if meta.get(key):
             report[key] = meta[key]

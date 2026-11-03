@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Serwer MCP (stdio) katalogu programów Danaco: /danaco-nexus/danaco-programs na danaco-nexus.
 
-Źródła: registry/<kategoria>.json (wpisy narzędzi) i skills/<nazwa>/SKILL.md (pełne instrukcje); do zamknięcia zmiany
+Źródła: pliki <kategoria>.json katalogu registry (wpisy narzędzi) i pliki SKILL.md katalogu skills (pełne instrukcje); do zamknięcia zmiany
 nazw serwer czyta też dawne `rejestr/` i `skille/` (nowa nazwa ma pierwszeństwo). Model dostaje krótką listę przy
 wyszukiwaniu, a pełny opis dopiero przez `describe`.
 
@@ -13,7 +13,7 @@ w ustawieniach; alias zostaje do zamknięcia zmiany nazw.
 Tryby (DANACO_PROGRAMS_MODE: local | remote, dawne wartości lokalny | zdalny; domyślnie po nazwie hosta):
 - local (danaco-nexus): katalog z dysku, programy w PATH, `run` liczy lokalnie;
 - remote (pozostałe serwery): katalog kopiowany z nexusa (rsync), `run` wysyła pliki na nexusa,
-  liczy TAM jako to samo konto (klucz techniczny, Host danaco-nexus w ~/.ssh/config) i ściąga wyniki.
+  liczy TAM jako to samo konto (klucz techniczny, Host danaco-nexus w pliku config klienta SSH) i ściąga wyniki.
 Przydział programów (DANACO_ASSIGNMENT, patrz assignment.py): serwer pokazuje i uruchamia
 tylko programy z przydziału miejsca; bez tej zmiennej widzi cały katalog.
 Tylko biblioteka standardowa - działa na każdym serwerze z /usr/bin/python3.
@@ -32,7 +32,9 @@ import threading
 import time
 
 import assignment
+import programs_run
 from assignment import category_key, fold
+from programs_run import save_output, truncate
 
 NEXUS = os.environ.get("DANACO_NEXUS_HOST", "danaco-nexus")
 MODE_NAMES = {"lokalny": "local", "zdalny": "remote"}
@@ -58,7 +60,6 @@ CATEGORIES_NAMES = ("categories.json", "dzialy.json")
 ALIASES_NAMES = ("aliases.json", "aliasy.json")
 EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cache/system/programs-jobs")  # inna wartość tylko do prób; na nexusie: /danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output} (pliki maszynowe, poza skrzynką danaco-cloud)
 MAX_SKILL = 60000  # znaków SKILL.md zwracanych przez `describe`
-MAX_OUTPUT = 4000  # znaków stdout/stderr zwracanych przez `run` (reszta w plikach wyjscie-*.txt katalogu wyników)
 # Przy niskim MAX_MCP_OUTPUT_TOKENS sesji główną odpowiedź pozostałych narzędzi (wykaz kategorii, karta, skill) chroni własny
 # limit wyniku narzędzia (anthropic/maxResultSizeChars); samo `run` zostaje pod globalnym limitem klienta.
 RESULT_SIZE_CHARS = 100000
@@ -400,48 +401,9 @@ def tool_categories(arg: dict) -> str:
     return "\n".join(lines)
 
 
-def truncate(text: str, full_path: str = "") -> str:
-    """Wyjście polecenia w odpowiedzi `run`: do MAX_OUTPUT znaków (początek i koniec), z ścieżką pliku z pełnym wyjściem."""
-    if len(text) <= MAX_OUTPUT:
-        return text
-    head = MAX_OUTPUT * 3 // 8
-    tail = MAX_OUTPUT - head
-    where = f"; pełne wyjście: {full_path}" if full_path else ""
-    return f"{text[:head]}\n[… ucięto {len(text) - MAX_OUTPUT} znaków{where}]\n{text[-tail:]}"
-
-
-def save_output(results_dir: str, name: str, text: str) -> str:
-    """Zapisuje pełne wyjście polecenia w katalogu wyników, gdy przekracza limit odpowiedzi; zwraca ścieżkę albo pusty napis."""
-    if len(text) <= MAX_OUTPUT:
-        return ""
-    path = os.path.join(results_dir, name)
-    try:
-        with open(path, "w", encoding="utf-8", errors="replace") as file:
-            file.write(text)
-    except OSError:
-        return ""
-    return path
-
-
-_NEXUS_ACCOUNT: str | None = None
-
-
 def nexus_account() -> str | None:
-    """Nazwa konta, jako które pracujemy na nexusie (katalog wymiany należy do niego); lokalnie - bieżące konto."""
-    global _NEXUS_ACCOUNT
-    if _NEXUS_ACCOUNT:
-        return _NEXUS_ACCOUNT
-    if LOCAL:
-        import pwd
-        _NEXUS_ACCOUNT = pwd.getpwuid(os.getuid()).pw_name
-        return _NEXUS_ACCOUNT
-    try:
-        result = subprocess.run(SSH + [NEXUS, "id -un"], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
-        if result.returncode == 0 and result.stdout.strip():
-            _NEXUS_ACCOUNT = result.stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        pass
-    return _NEXUS_ACCOUNT
+    """Konto, jako które pracujemy na nexusie (katalog wymiany należy do niego)."""
+    return programs_run.nexus_account(LOCAL, SSH, NEXUS)
 
 
 def tool_run(arg: dict) -> str:

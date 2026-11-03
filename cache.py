@@ -21,6 +21,7 @@ import secrets
 import sys
 import threading
 import time
+from typing import Any
 
 import mcp_environment
 
@@ -31,7 +32,7 @@ def etag_length() -> int:
     return max(4, min(64, mcp_environment.env_int("DCC_TOOLS_CORE_ETAG_LEN", 12)))
 
 
-def etag(content, length: int | None = None) -> str:
+def etag(content: Any, length: int | None = None) -> str:
     """Skrót treści: bytes, str albo struktura JSON (serializowana deterministycznie)."""
     if isinstance(content, str):
         raw = content.encode("utf-8")
@@ -42,12 +43,12 @@ def etag(content, length: int | None = None) -> str:
     return hashlib.sha256(raw).hexdigest()[: length or etag_length()]
 
 
-def is_unchanged(unchanged_since, current: str) -> bool:
+def is_unchanged(unchanged_since: Any, current: str) -> bool:
     """Czy skrót podany przez wywołującego zgadza się ze skrótem bieżącej treści."""
     return isinstance(unchanged_since, str) and bool(unchanged_since.strip()) and unchanged_since.strip() == current
 
 
-def file_validator(path: str) -> tuple:
+def file_validator(path: str) -> tuple[Any, ...]:
     """Walidator wpisu pliku: (ścieżka, inode, mtime_ns, rozmiar); pusta krotka, gdy plik nie istnieje."""
     try:
         info = os.stat(path)
@@ -57,7 +58,7 @@ def file_validator(path: str) -> tuple:
 
 
 def cache_dir() -> str:
-    return os.environ.get("DCC_TOOLS_CORE_CACHE_DIR") or os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools", "cache")
+    return os.environ.get("DCC_TOOLS_CORE_CACHE_DIR") or os.path.join(mcp_environment.temp_dir(), "danaco-tools", "cache")
 
 
 def _private_dir(path: str) -> bool:
@@ -75,7 +76,7 @@ class ContentCache:
         self.memory_bytes = memory_bytes
         self.directory = directory
         self.disk_bytes = disk_bytes if disk_bytes is not None else mcp_environment.env_int("DCC_TOOLS_CORE_CACHE_MAX_MB", 64) * 1024 * 1024
-        self._items: collections.OrderedDict[str, tuple] = collections.OrderedDict()
+        self._items: collections.OrderedDict[str, tuple[tuple[Any, ...], str]] = collections.OrderedDict()
         self._size = 0
         self._lock = threading.Lock()
 
@@ -83,7 +84,7 @@ class ContentCache:
         directory = self.directory if self.directory is not None else cache_dir()
         return os.path.join(directory, hashlib.sha256(key.encode("utf-8")).hexdigest()[:40] + ".json") if directory else None
 
-    def get(self, key: str, validator=()):
+    def get(self, key: str, validator: tuple[Any, ...] | list[Any] = ()) -> str | None:
         """Wartość wpisu albo None (brak, inny walidator). Trafienie z dysku trafia też do pamięci."""
         with self._lock:
             item = self._items.get(key)
@@ -106,10 +107,11 @@ class ContentCache:
             os.utime(path, None)
         except OSError:
             pass
-        self._remember(key, tuple(record["validator"]), record["value"])
-        return record["value"]
+        value: str = record["value"]
+        self._remember(key, tuple(record["validator"]), value)
+        return value
 
-    def put(self, key: str, value: str, validator=()) -> None:
+    def put(self, key: str, value: str, validator: tuple[Any, ...] | list[Any] = ()) -> None:
         self._remember(key, tuple(validator), value)
         path = self._disk_path(key)
         if not path or not _private_dir(os.path.dirname(path)):
@@ -129,7 +131,7 @@ class ContentCache:
                 except OSError:
                     pass
 
-    def _remember(self, key: str, validator: tuple, value: str) -> None:
+    def _remember(self, key: str, validator: tuple[Any, ...], value: str) -> None:
         with self._lock:
             if key in self._items:
                 self._drop(key)
@@ -178,14 +180,14 @@ class SnapshotStore:
         self.ttl_s = ttl_s if ttl_s is not None else mcp_environment.env_int("DCC_TOOLS_CORE_CURSOR_TTL_S", 300)
         self.max_snapshots = max_snapshots if max_snapshots is not None else mcp_environment.env_int("DCC_TOOLS_CORE_CURSOR_MAX", 32)
         self.directory = directory
-        self._items: collections.OrderedDict[str, dict] = collections.OrderedDict()
+        self._items: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
         self._lock = threading.Lock()
 
     def _path(self, cursor: str) -> str | None:
         directory = self.directory if self.directory is not None else os.path.join(cache_dir(), "cursors")
         return os.path.join(directory, f"{cursor}.json") if directory else None
 
-    def put(self, items: list, meta: dict | None = None, session: str = "") -> str:
+    def put(self, items: list[Any], meta: dict[str, Any] | None = None, session: str = "") -> str:
         """Zapisuje migawkę i zwraca kursor pierwszej strony (`<id>.0`); kolejne strony daje `page`."""
         snapshot = secrets.token_urlsafe(9)
         record = {"items": list(items), "meta": dict(meta or {}), "session": session, "created": time.time()}
@@ -206,21 +208,23 @@ class SnapshotStore:
         return f"{snapshot}.0"
 
     @staticmethod
-    def _split(cursor) -> tuple[str, int]:
+    def split_cursor(cursor: Any) -> tuple[str, int]:
         match = re.fullmatch(r"([A-Za-z0-9_-]{4,32})\.(\d{1,9})", cursor) if isinstance(cursor, str) else None
         if not match:
             raise CursorExpired("Kursor ma niepoprawną postać; zapytanie należy powtórzyć bez pola cursor.")
         return match.group(1), int(match.group(2))
 
-    def get(self, cursor: str, session: str = "") -> dict:
+    def get(self, cursor: str, session: str = "") -> dict[str, Any]:
         """Migawka kursora albo CursorExpired (brak, wygasła, inna sesja, zła postać)."""
-        snapshot, _ = self._split(cursor)
+        snapshot, _ = self.split_cursor(cursor)
         with self._lock:
             self._expire()
-            record = self._items.get(snapshot)
+            record: dict[str, Any] | None = self._items.get(snapshot)
         if record is None:
             path = self._path(snapshot)
             try:
+                if path is None:
+                    raise TypeError("brak katalogu migawek")
                 with open(path, encoding="utf-8") as stream:
                     record = json.load(stream)
             except (OSError, ValueError, TypeError):
@@ -231,10 +235,10 @@ class SnapshotStore:
             raise CursorExpired("Kursor wygasł albo nie istnieje; zapytanie należy powtórzyć bez pola cursor.")
         return record
 
-    def page(self, cursor: str, size: int, session: str = "") -> tuple[list, str | None, int]:
+    def page(self, cursor: str, size: int, session: str = "") -> tuple[list[Any], str | None, int]:
         """Strona migawki od pozycji zakodowanej w kursorze: (pozycje, kursor następnej strony albo None, liczba pozycji)."""
         record = self.get(cursor, session)
-        snapshot, start = self._split(cursor)
+        snapshot, start = self.split_cursor(cursor)
         end = start + max(1, size)
         items = record["items"]
         return items[start:end], (f"{snapshot}.{end}" if end < len(items) else None), len(items)

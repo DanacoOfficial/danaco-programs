@@ -20,10 +20,11 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import cache  # noqa: E402
-import mcp_core as core  # noqa: E402
-import test_mcp_core as fixtures  # noqa: E402
-import tools_list_snapshot as snapshot  # noqa: E402
+import test_mcp_core as fixtures
+import tools_list_snapshot as snapshot
+
+import cache
+import mcp_core as core
 
 LEGACY_SERVERS = {"danaco-programs-mcp", "danaco-agents-mcp"}
 SENTENCE = re.compile(r"^[A-ZĄĆĘŁŃÓŚŹŻ].*[.)]$")
@@ -56,7 +57,7 @@ def list_tools(path: Path, structured: bool = False) -> list[dict]:
     return next(json.loads(line) for line in out.splitlines() if json.loads(line)["id"] == 2)["result"]["tools"]
 
 
-class ContractMixin:
+class ContractMixin(unittest.TestCase):
     """Reguły kontraktu jednego narzędzia; `legacy` zwalnia z reguł nowszych."""
 
     def check_tool(self, server: str, tool: dict, legacy: bool) -> None:
@@ -94,7 +95,7 @@ class ContractMixin:
                 self.assertEqual(output["required"], ["ok"], name)
                 self.assertTrue({"ok", "meta", "digest", "saved_to", "unchanged", "etag", "next_cursor", "error"} <= set(output["properties"]))
         if not legacy:
-            self.assertEqual(len(re.findall(r"^# Instrukcje", description, re.M)), 1, name)
+            self.assertEqual(len(re.findall(r"^# Instrukcje", description, re.MULTILINE)), 1, name)
 
 
 class RegisteredServersContract(ContractMixin, unittest.TestCase):

@@ -27,6 +27,7 @@ import threading
 import time
 import urllib.parse
 import zlib
+from typing import Any, NamedTuple, TypedDict, Unpack
 
 DEFAULT_USER_AGENT = "DanacoAgent/1.0"
 DEFAULT_ACCEPT = "text/html,application/xhtml+xml,application/json;q=0.9,text/plain;q=0.8,*/*;q=0.5"
@@ -59,7 +60,7 @@ class FetchConfig:
     timeout_s: float = 30.0                  # DCC_TOOLS_WEB_FETCH_TIMEOUT_S
     cache_ttl_s: int = 900                   # DCC_TOOLS_WEB_FETCH_CACHE_TTL_S, 0 wyłącza pamięć podręczną
     allow_local: bool = False                # DCC_TOOLS_WEB_LOCAL_ALLOWED
-    hosts_denied: tuple = ()                 # DCC_TOOLS_WEB_HOSTS_DENIED: nazwy, domeny, adresy i sieci CIDR
+    hosts_denied: tuple[str, ...] = ()       # DCC_TOOLS_WEB_HOSTS_DENIED: nazwy, domeny, adresy i sieci CIDR
     revalidate: bool = True                  # DCC_TOOLS_WEB_FETCH_REVALIDATE
     retries: int = 1                         # DCC_TOOLS_WEB_FETCH_RETRIES
     compression: bool = True                 # DCC_TOOLS_WEB_FETCH_COMPRESSION
@@ -74,11 +75,11 @@ class Response:
     status: int
     reason: str
     url: str                                  # adres końcowy po przekierowaniach
-    headers: dict                             # nazwy małymi literami; powtórzone łączone przecinkiem
-    raw_headers: list
+    headers: dict[str, str]                   # nazwy małymi literami; powtórzone łączone przecinkiem
+    raw_headers: list[tuple[str, str]]
     body: bytes
     truncated: bool = False                   # pobieranie przerwane limitem max_bytes
-    redirects: list = dataclasses.field(default_factory=list)   # [(status, adres)]
+    redirects: list[tuple[int, str]] = dataclasses.field(default_factory=list)   # [(status, adres)]
     cache: str = "miss"                       # miss | hit | revalidated | bypass
     elapsed_ms: int = 0
     version: str = "1.1"
@@ -96,7 +97,8 @@ class Target:
 _QUOTE_SAFE = "/%:@!$&'()*+,;=~-._[]"
 
 
-def parse_url(url: str) -> Target:
+def _split_url(url: Any) -> tuple[urllib.parse.SplitResult, int | None]:
+    """Adres po kontroli długości, znaków sterujących, schematu, hosta i danych uwierzytelniających oraz jego port."""
     if not isinstance(url, str) or not url.strip():
         raise WebError("invalid_argument", "Pole url jest wymagane.", 'Podaj pełny adres, np. url="https://example.org/".')
     url = url.strip()
@@ -104,9 +106,8 @@ def parse_url(url: str) -> Target:
         raise WebError("invalid_argument", "Adres jest dłuższy niż 8192 znaki.")
     if re.search(r"[\x00-\x1f\x7f]", url):
         raise WebError("invalid_argument", "Adres zawiera znaki sterujące.")
-    url = url.replace(" ", "%20")
     try:
-        parts = urllib.parse.urlsplit(url)
+        parts = urllib.parse.urlsplit(url.replace(" ", "%20"))
         port = parts.port
     except ValueError:
         raise WebError("invalid_argument", "Adres jest niepoprawny.") from None
@@ -116,14 +117,24 @@ def parse_url(url: str) -> Target:
         raise WebError("invalid_argument", "Adres nie zawiera nazwy hosta.")
     if parts.username is not None or parts.password is not None:
         raise WebError("invalid_argument", "Adres z danymi uwierzytelniającymi jest niedozwolony.")
-    scheme = parts.scheme.lower()
-    host = parts.hostname.rstrip(".").lower()
+    return parts, port
+
+
+def _ascii_host(hostname: str) -> str:
+    """Nazwa hosta małymi literami, bez końcowej kropki, w postaci ASCII (IDNA)."""
+    host = hostname.rstrip(".").lower()
     if not host:
         raise WebError("invalid_argument", "Adres nie zawiera nazwy hosta.")
     try:
-        host = host.encode("idna").decode("ascii")
+        return host.encode("idna").decode("ascii")
     except UnicodeError:
         raise WebError("invalid_argument", "Nazwa hosta jest niepoprawna.") from None
+
+
+def parse_url(url: str) -> Target:
+    parts, port = _split_url(url)
+    scheme = parts.scheme.lower()
+    host = _ascii_host(parts.hostname or "")
     if port is None:
         port = 443 if scheme == "https" else 80
     path = urllib.parse.quote(parts.path or "/", safe=_QUOTE_SAFE)
@@ -231,14 +242,32 @@ def _getaddrinfo(host: str, port: int, timeout: float) -> list:
     return ips
 
 
-def resolve_host(host: str, port: int, cfg: FetchConfig, timeout: float | None = None) -> list:
-    """Adresy IP hosta zatwierdzone przez politykę sieci (lista niepusta) albo WebError."""
-    host = host.rstrip(".").lower()
+def _check_host_name(host: str, cfg: FetchConfig) -> None:
+    """Nazwa hosta nie może być na liście odrzuconych ani wskazywać metadanych chmury albo hosta lokalnego."""
     denied = cfg.hosts_denied
     if denied and _denied_match(host, [], tuple(d for d in denied if not _is_network(d))):
         raise WebError("ssrf_blocked", "Host jest na liście odrzuconych (DCC_TOOLS_WEB_HOSTS_DENIED).", NO_BYPASS_HINT)
     if not cfg.allow_local and (host in METADATA_HOSTS or host == "localhost" or host.endswith(".localhost")):
         raise WebError("ssrf_blocked", "Adres docelowy jest zablokowany przez politykę sieci.", NO_BYPASS_HINT)
+
+
+def _check_addresses(host: str, ips: list[str], cfg: FetchConfig) -> None:
+    """Adresy IP hosta nie mogą należeć do sieci odrzuconych ani być niepubliczne (chyba że `allow_local`)."""
+    denied = cfg.hosts_denied
+    if denied and _denied_match(host, ips, tuple(d for d in denied if _is_network(d))):
+        raise WebError("ssrf_blocked", "Adres hosta jest na liście odrzuconych (DCC_TOOLS_WEB_HOSTS_DENIED).", NO_BYPASS_HINT)
+    if cfg.allow_local:
+        return
+    for ip in ips:
+        reason = blocked_reason(ip)
+        if reason:
+            raise WebError("ssrf_blocked", f"Adres docelowy jest zablokowany przez politykę sieci ({reason}).", NO_BYPASS_HINT)
+
+
+def resolve_host(host: str, port: int, cfg: FetchConfig, timeout: float | None = None) -> list[str]:
+    """Adresy IP hosta zatwierdzone przez politykę sieci (lista niepusta) albo WebError."""
+    host = host.rstrip(".").lower()
+    _check_host_name(host, cfg)
     try:
         ipaddress.ip_address(host)
         ips = [host]
@@ -246,13 +275,7 @@ def resolve_host(host: str, port: int, cfg: FetchConfig, timeout: float | None =
         ips = _getaddrinfo(host, port, timeout if timeout is not None else cfg.timeout_s)
     if not ips:
         raise WebError("network", "Nie rozwiązano nazwy hosta.")
-    if denied and _denied_match(host, ips, tuple(d for d in denied if _is_network(d))):
-        raise WebError("ssrf_blocked", "Adres hosta jest na liście odrzuconych (DCC_TOOLS_WEB_HOSTS_DENIED).", NO_BYPASS_HINT)
-    if not cfg.allow_local:
-        for ip in ips:
-            reason = blocked_reason(ip)
-            if reason:
-                raise WebError("ssrf_blocked", f"Adres docelowy jest zablokowany przez politykę sieci ({reason}).", NO_BYPASS_HINT)
+    _check_addresses(host, ips, cfg)
     return ips
 
 
@@ -346,7 +369,7 @@ class DiskCache:
         base = os.path.join(self.directory, key)
         return base + ".json", base + ".bin"
 
-    def get(self, key: str):
+    def get(self, key: str) -> tuple[dict[str, Any], bytes] | None:
         if not self.usable:
             return None
         meta_path, body_path = self._paths(key)
@@ -440,108 +463,145 @@ def _decoder(encoding: str):
     raise WebError("binary", f"Nieobsługiwane kodowanie treści ({encoding}).")
 
 
-def _read_body(resp: http.client.HTTPResponse, encoding: str, limit: int, deadline: float) -> tuple:
+def _read_chunk(resp: http.client.HTTPResponse, deadline: float) -> tuple[bytes, bool]:
+    """(porcja treści, czy odpowiedź urwano z częściową treścią); przekroczenie czasu i przerwane połączenie to WebError."""
+    if time.monotonic() > deadline:
+        raise WebError("network", "Przekroczono czas pobierania.", retryable=True)
+    try:
+        return resp.read(65536), False
+    except TimeoutError:
+        raise WebError("network", "Przekroczono czas pobierania.", retryable=True) from None
+    except (http.client.HTTPException, OSError) as error:
+        if isinstance(error, http.client.IncompleteRead) and error.partial:
+            return error.partial, True
+        raise WebError("network", "Połączenie przerwane w trakcie pobierania.", retryable=True) from None
+
+
+def _feed(decoder: Any, chunk: bytes, out: bytearray, limit: int) -> bool:
+    """Dopisuje porcję do `out` (z dekompresją, najwyżej `limit` + 1 bajtów); False, gdy dekompresja zawiodła po odczycie części treści."""
+    if decoder is None:
+        out += chunk[: limit + 1 - len(out)]
+        return True
+    data = chunk
+    try:
+        while data and len(out) <= limit:
+            out += decoder.decompress(data, limit - len(out) + 1)
+            data = decoder.unconsumed_tail
+    except zlib.error:
+        if out:
+            return False
+        raise WebError("binary", "Treść ma niepoprawną kompresję.") from None
+    return True
+
+
+def _read_body(resp: http.client.HTTPResponse, encoding: str, limit: int, deadline: float) -> tuple[bytes, bool]:
     """(treść po dekompresji, czy ucięto limitem). Limit dotyczy bajtów po dekompresji (ochrona przed bombą kompresji)."""
     decoder = _decoder(encoding)
     out = bytearray()
-    truncated = False
     while True:
-        if time.monotonic() > deadline:
-            raise WebError("network", "Przekroczono czas pobierania.", retryable=True)
-        try:
-            chunk = resp.read(65536)
-        except TimeoutError:
-            raise WebError("network", "Przekroczono czas pobierania.", retryable=True) from None
-        except (http.client.HTTPException, OSError) as error:
-            if isinstance(error, http.client.IncompleteRead) and error.partial:
-                chunk = error.partial
-                if decoder is None:
-                    out += chunk[: limit + 1 - len(out)]
-                break
-            raise WebError("network", "Połączenie przerwane w trakcie pobierania.", retryable=True) from None
-        if not chunk:
+        chunk, interrupted = _read_chunk(resp, deadline)
+        if interrupted:
+            if decoder is None:
+                out += chunk[: limit + 1 - len(out)]
             break
-        if decoder is None:
-            out += chunk[: limit + 1 - len(out)]
-        else:
-            data = chunk
-            try:
-                while data and len(out) <= limit:
-                    out += decoder.decompress(data, limit - len(out) + 1)
-                    data = decoder.unconsumed_tail
-            except zlib.error:
-                if out:
-                    break
-                raise WebError("binary", "Treść ma niepoprawną kompresję.") from None
-        if len(out) > limit:
+        if not chunk or not _feed(decoder, chunk, out, limit) or len(out) > limit:
             break
     if decoder is not None and len(out) <= limit:
         with contextlib.suppress(zlib.error):
             out += decoder.flush()[: limit + 1 - len(out)]
-    if len(out) > limit:
-        truncated = True
+    truncated = len(out) > limit
+    if truncated:
         del out[limit:]
     return bytes(out), truncated
 
 
-def _single_request(target: Target, ips: list, method: str, headers: dict, timeout: float, deadline: float, max_bytes: int,
-                    read_redirect_body: bool) -> Response:
+@dataclasses.dataclass
+class RequestPlan:
+    """Parametry żądania wspólne dla wszystkich kroków przekierowań: metoda, nagłówki, limity i nagłówki warunkowego GET."""
+
+    method: str
+    headers: dict[str, str]
+    follow: bool
+    timeout: float
+    max_bytes: int
+    conditional: dict[str, str]
+    deadline: float = 0.0
+
+
+def _open_connection(target: Target, ips: list[str], timeout: float) -> http.client.HTTPConnection:
     if target.scheme == "https":
-        conn = PinnedHTTPSConnection(target.host, target.port, ips, timeout, ssl_context())
-    else:
-        conn = PinnedHTTPConnection(target.host, target.port, ips, timeout)
+        return PinnedHTTPSConnection(target.host, target.port, ips, timeout, ssl_context())
+    return PinnedHTTPConnection(target.host, target.port, ips, timeout)
+
+
+def _send_request(conn: http.client.HTTPConnection, plan: RequestPlan, target: Target, headers: dict[str, str]) -> http.client.HTTPResponse:
+    """Wysyła żądanie i czyta nagłówki odpowiedzi; błędy sieci i TLS to WebError."""
+    try:
+        conn.request(plan.method, target.path_query, headers=headers)
+        return conn.getresponse()
+    except WebError:
+        raise
+    except TimeoutError:
+        raise WebError("network", "Przekroczono czas oczekiwania na odpowiedź.", retryable=True) from None
+    except ssl.SSLError as error:
+        raise WebError("network", f"Błąd TLS ({error.reason or 'połączenie przerwane'}).") from None
+    except (http.client.HTTPException, OSError) as error:
+        raise WebError("network", f"Błąd połączenia ({error.__class__.__name__}).", retryable=True) from None
+
+
+def _merge_headers(raw: list[tuple[str, str]]) -> dict[str, str]:
+    """Nagłówki odpowiedzi (nazwy małymi literami); powtórzone łączone przecinkiem, `set-cookie` znakiem nowej linii."""
+    merged: dict[str, str] = {}
+    for name, value in raw:
+        lowered = name.lower()
+        separator = "\n" if lowered == "set-cookie" else ", "
+        merged[lowered] = value if lowered not in merged else merged[lowered] + separator + value
+    return merged
+
+
+def _single_request(target: Target, ips: list[str], headers: dict[str, str], plan: RequestPlan) -> Response:
+    conn = _open_connection(target, ips, plan.timeout)
     started = time.monotonic()
     try:
-        try:
-            conn.request(method, target.path_query, headers=headers)
-            resp = conn.getresponse()
-        except WebError:
-            raise
-        except TimeoutError:
-            raise WebError("network", "Przekroczono czas oczekiwania na odpowiedź.", retryable=True) from None
-        except ssl.SSLError as error:
-            raise WebError("network", f"Błąd TLS ({error.reason or 'połączenie przerwane'}).") from None
-        except (http.client.HTTPException, OSError) as error:
-            raise WebError("network", f"Błąd połączenia ({error.__class__.__name__}).", retryable=True) from None
+        resp = _send_request(conn, plan, target, headers)
         raw = resp.getheaders()
-        merged: dict = {}
-        for name, value in raw:
-            lowered = name.lower()
-            separator = "\n" if lowered == "set-cookie" else ", "
-            merged[lowered] = value if lowered not in merged else merged[lowered] + separator + value
+        merged = _merge_headers(raw)
         body, truncated = b"", False
         redirecting = resp.status in REDIRECT_STATUSES and "location" in merged
-        has_body = method != "HEAD" and resp.status not in (204, 304) and not (redirecting and not read_redirect_body)
+        has_body = plan.method != "HEAD" and resp.status not in (204, 304) and not (redirecting and plan.follow)
         if has_body:
-            body, truncated = _read_body(resp, merged.get("content-encoding", ""), max_bytes, deadline)
+            body, truncated = _read_body(resp, merged.get("content-encoding", ""), plan.max_bytes, plan.deadline)
         return Response(resp.status, resp.reason or "", target.url, merged, raw, body, truncated, [], "miss",
                         int((time.monotonic() - started) * 1000), {10: "1.0", 11: "1.1"}.get(resp.version, "1.1"))
     finally:
         conn.close()
 
 
-def _request_chain(url: str, method: str, headers: dict, cfg: FetchConfig, follow: bool, timeout: float, max_bytes: int,
-                   conditional: dict, first_ips: list | None = None) -> Response:
+def _chain_headers(cfg: FetchConfig, custom: dict[str, str], conditional: dict[str, str] | None) -> dict[str, str]:
+    """Nagłówki jednego kroku: domyślne, pole `headers` (nazwy w zapisie Capitalized-Words) i nagłówki warunkowe pierwszego kroku."""
+    request_headers = {
+        "User-Agent": cfg.user_agent, "Accept": DEFAULT_ACCEPT, "Connection": "close",
+        "Accept-Encoding": "gzip, deflate" if cfg.compression else "identity"}
+    for name, value in custom.items():
+        request_headers["-".join(part.capitalize() for part in name.split("-"))] = value
+    request_headers.update(conditional or {})
+    return request_headers
+
+
+def _request_chain(url: str, plan: RequestPlan, cfg: FetchConfig, first_ips: list[str] | None = None) -> Response:
     """Żądanie z ręcznym przekierowywaniem; adres i host są sprawdzane od nowa po każdym przekierowaniu."""
-    deadline = time.monotonic() + timeout
+    plan.deadline = time.monotonic() + plan.timeout
     current = parse_url(url)
-    redirects: list = []
-    base_headers = dict(headers)
+    redirects: list[tuple[int, str]] = []
+    base_headers = dict(plan.headers)
     for hop in range(cfg.max_redirects + 1):
-        ips = first_ips if (hop == 0 and first_ips) else resolve_host(current.host, current.port, cfg, timeout)
-        request_headers = {
-            "User-Agent": cfg.user_agent, "Accept": DEFAULT_ACCEPT, "Connection": "close",
-            "Accept-Encoding": "gzip, deflate" if cfg.compression else "identity"}
-        for name, value in base_headers.items():
-            request_headers["-".join(part.capitalize() for part in name.split("-"))] = value
-        if hop == 0:
-            request_headers.update(conditional)
-        resp = _single_request(current, ips, method, request_headers, timeout, deadline, max_bytes, not follow)
+        ips = first_ips if (hop == 0 and first_ips) else resolve_host(current.host, current.port, cfg, plan.timeout)
+        resp = _single_request(current, ips, _chain_headers(cfg, base_headers, plan.conditional if hop == 0 else None), plan)
         resp.redirects = redirects
         if resp.status not in REDIRECT_STATUSES or not resp.headers.get("location"):
             resp.url = current.url
             return resp
-        if not follow:
+        if not plan.follow:
             return resp
         if hop >= cfg.max_redirects:
             break
@@ -553,47 +613,53 @@ def _request_chain(url: str, method: str, headers: dict, cfg: FetchConfig, follo
     raise WebError("loop", f"Przekroczono limit przekierowań ({cfg.max_redirects}).")
 
 
-def fetch(url: str, *, method: str = "GET", headers=None, cfg: FetchConfig | None = None, cache_mode: str = "use",
-          follow_redirects: bool = True, timeout: float | None = None, max_bytes: int | None = None,
-          retries: int | None = None) -> Response:
-    """Pobiera adres z ochroną SSRF, pamięcią podręczną (TTL, warunkowy GET) i powtórzeniami."""
-    cfg = cfg or FetchConfig()
-    if method not in ("GET", "HEAD"):
-        raise WebError("invalid_argument", "Metoda musi być GET albo HEAD.")
-    if cache_mode not in ("use", "revalidate", "bypass", "only"):
-        raise WebError("invalid_argument", "Pole cache przyjmuje wartości: use, revalidate, bypass, only.")
-    custom = sanitize_headers(headers)
-    timeout = float(timeout if timeout is not None else cfg.timeout_s)
-    limit = max(1, min(int(max_bytes if max_bytes is not None else cfg.max_bytes), cfg.max_bytes))
-    target = parse_url(url)
-    first_ips = resolve_host(target.host, target.port, cfg, timeout)   # polityka sieci dotyczy też trafień z pamięci podręcznej
-    store = DiskCache(cfg.cache_dir, cfg.cache_max_bytes) if cfg.cache_dir and cfg.cache_ttl_s > 0 else None
-    use_cache = bool(store and store.usable and method == "GET" and not custom and cache_mode != "bypass")
-    key = cache_key(method, target.url, cfg.allow_local)
-    entry = store.get(key) if use_cache else None
-    conditional: dict = {}
-    now = time.time()
-    if entry:
-        meta, body = entry
-        if not meta.get("truncated") or int(meta.get("limit", 0)) >= limit:
-            age = now - float(meta.get("fetched_at", 0))
-            if cache_mode == "only" or (cache_mode == "use" and age <= float(meta.get("ttl", cfg.cache_ttl_s))):
-                return _from_cache(meta, body, "hit")
-            if cfg.revalidate:
-                if meta.get("etag"):
-                    conditional["If-None-Match"] = meta["etag"]
-                if meta.get("last_modified"):
-                    conditional["If-Modified-Since"] = meta["last_modified"]
-        else:
-            entry = None
-    if cache_mode == "only" and not entry:
-        raise WebError("not_found", "Brak adresu w pamięci podręcznej.", 'Użyj cache="use" albo cache="bypass".')
-    attempts = 1 + max(0, int(cfg.retries if retries is None else retries))
+class FetchOptions(TypedDict, total=False):
+    """Opcje `fetch` (argumenty nazwane)."""
+
+    method: str
+    headers: Any
+    cfg: FetchConfig | None
+    cache_mode: str
+    follow_redirects: bool
+    timeout: float | None
+    max_bytes: int | None
+    retries: int | None
+
+
+class CacheQuery(NamedTuple):
+    """Warunki użycia wpisu pamięci podręcznej: tryb `cache`, limit bajtów żądania i chwila odniesienia."""
+
+    mode: str
+    limit: int
+    now: float
+
+
+def _cached_entry(entry: tuple[dict[str, Any], bytes] | None, cfg: FetchConfig, query: CacheQuery,
+                  conditional: dict[str, str]) -> tuple[tuple[dict[str, Any], bytes] | None, Response | None]:
+    """(użyteczny wpis pamięci podręcznej, odpowiedź z pamięci podręcznej albo None); uzupełnia nagłówki warunkowego GET."""
+    if not entry:
+        return None, None
+    meta, body = entry
+    if meta.get("truncated") and int(meta.get("limit", 0)) < query.limit:
+        return None, None
+    age = query.now - float(meta.get("fetched_at", 0))
+    if query.mode == "only" or (query.mode == "use" and age <= float(meta.get("ttl", cfg.cache_ttl_s))):
+        return entry, _from_cache(meta, body, "hit")
+    if cfg.revalidate:
+        if meta.get("etag"):
+            conditional["If-None-Match"] = meta["etag"]
+        if meta.get("last_modified"):
+            conditional["If-Modified-Since"] = meta["last_modified"]
+    return entry, None
+
+
+def _request_with_retries(url: str, plan: RequestPlan, cfg: FetchConfig, first_ips: list[str], retries: int) -> Response:
+    """Żądanie z powtórzeniami po błędach przejściowych i odpowiedziach z `RETRY_STATUSES` (odstęp rośnie wykładniczo)."""
+    attempts = 1 + max(0, retries)
     resp: Response | None = None
     for attempt in range(attempts):
         try:
-            resp = _request_chain(url, method, custom, cfg, follow_redirects, timeout, limit, conditional,
-                                  first_ips if attempt == 0 else None)
+            resp = _request_chain(url, plan, cfg, first_ips if attempt == 0 else None)
         except WebError as error:
             if error.retryable and attempt + 1 < attempts:
                 time.sleep(min(2.0, 0.5 * (2 ** attempt)))
@@ -606,29 +672,89 @@ def fetch(url: str, *, method: str = "GET", headers=None, cfg: FetchConfig | Non
         break
     if resp is None:
         raise WebError("internal", "Nie uzyskano odpowiedzi.")
-    if resp.status == 304 and entry:
-        meta, body = entry
-        meta = dict(meta, fetched_at=now)
-        store.touch(key, meta)
-        return _from_cache(meta, body, "revalidated", resp.redirects)
-    resp.cache = "miss" if use_cache else "bypass"
-    if use_cache and resp.status == 200:
-        control = _cache_control(resp.headers)
-        if "no-store" not in control:
-            ttl = cfg.cache_ttl_s
-            if "no-cache" in control:
-                ttl = 0
-            elif control.get("max-age", "").isdigit():
-                ttl = min(ttl, int(control["max-age"]))
-            store.put(key, {"fetched_at": now, "ttl": ttl, "status": resp.status, "reason": resp.reason, "url": resp.url,
-                            "headers": {k: v for k, v in resp.headers.items() if k != "set-cookie"},
-                            "raw_headers": [list(h) for h in resp.raw_headers if h[0].lower() != "set-cookie"],
-                            "etag": resp.headers.get("etag", ""), "last_modified": resp.headers.get("last-modified", ""),
-                            "truncated": resp.truncated, "limit": limit, "version": resp.version}, resp.body)
     return resp
 
 
-def _from_cache(meta: dict, body: bytes, state: str, redirects: list | None = None) -> Response:
+def _cache_ttl(resp: Response, default: int) -> int | None:
+    """Czas ważności wpisu według `Cache-Control` odpowiedzi; None, gdy odpowiedź zabrania zapisu (`no-store`)."""
+    control = _cache_control(resp.headers)
+    if "no-store" in control:
+        return None
+    if "no-cache" in control:
+        return 0
+    return min(default, int(control["max-age"])) if control.get("max-age", "").isdigit() else default
+
+
+def _store_response(store: DiskCache, key: str, resp: Response, cfg: FetchConfig, limit: int, now: float) -> None:
+    ttl = _cache_ttl(resp, cfg.cache_ttl_s)
+    if ttl is None:
+        return
+    store.put(key, {"fetched_at": now, "ttl": ttl, "status": resp.status, "reason": resp.reason, "url": resp.url,
+                    "headers": {k: v for k, v in resp.headers.items() if k != "set-cookie"},
+                    "raw_headers": [list(h) for h in resp.raw_headers if h[0].lower() != "set-cookie"],
+                    "etag": resp.headers.get("etag", ""), "last_modified": resp.headers.get("last-modified", ""),
+                    "truncated": resp.truncated, "limit": limit, "version": resp.version}, resp.body)
+
+
+def _check_modes(method: str, cache_mode: str) -> tuple[str, str]:
+    if method not in ("GET", "HEAD"):
+        raise WebError("invalid_argument", "Metoda musi być GET albo HEAD.")
+    if cache_mode not in ("use", "revalidate", "bypass", "only"):
+        raise WebError("invalid_argument", "Pole cache przyjmuje wartości: use, revalidate, bypass, only.")
+    return method, cache_mode
+
+
+def _effective_limits(options: FetchOptions, cfg: FetchConfig) -> tuple[float, int]:
+    """(limit czasu w sekundach, limit bajtów) z opcji żądania i konfiguracji; limit bajtów nie przekracza konfiguracji."""
+    timeout_value, max_bytes_value = options.get("timeout"), options.get("max_bytes")
+    timeout = float(timeout_value if timeout_value is not None else cfg.timeout_s)
+    return timeout, max(1, min(int(max_bytes_value if max_bytes_value is not None else cfg.max_bytes), cfg.max_bytes))
+
+
+def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
+    """Pobiera adres z ochroną SSRF, pamięcią podręczną (TTL, warunkowy GET) i powtórzeniami."""
+    cfg = options.get("cfg") or FetchConfig()
+    method, cache_mode = _check_modes(options.get("method", "GET"), options.get("cache_mode", "use"))
+    custom = sanitize_headers(options.get("headers"))
+    timeout, limit = _effective_limits(options, cfg)
+    retries_value = options.get("retries")
+    target = parse_url(url)
+    first_ips = resolve_host(target.host, target.port, cfg, timeout)   # polityka sieci dotyczy też trafień z pamięci podręcznej
+    store = _active_store(cfg, method, bool(custom), cache_mode)
+    key = cache_key(method, target.url, cfg.allow_local)
+    conditional: dict[str, str] = {}
+    query = CacheQuery(cache_mode, limit, time.time())
+    entry, hit = _cached_entry(store.get(key) if store else None, cfg, query, conditional)
+    if hit:
+        return hit
+    if cache_mode == "only" and not entry:
+        raise WebError("not_found", "Brak adresu w pamięci podręcznej.", 'Użyj cache="use" albo cache="bypass".')
+    plan = RequestPlan(method, custom, options.get("follow_redirects", True), timeout, limit, conditional)
+    resp = _request_with_retries(url, plan, cfg, first_ips, int(cfg.retries if retries_value is None else retries_value))
+    if resp.status == 304 and entry and store:
+        meta = dict(entry[0], fetched_at=query.now)
+        store.touch(key, meta)
+        return _from_cache(meta, entry[1], "revalidated", resp.redirects)
+    return _record_miss(resp, store, key, cfg, query)
+
+
+def _active_store(cfg: FetchConfig, method: str, has_custom_headers: bool, cache_mode: str) -> DiskCache | None:
+    """Pamięć podręczna dla tego żądania albo None (wyłączona, niedostępna, metoda inna niż GET, własne nagłówki, `cache=bypass`)."""
+    if not cfg.cache_dir or cfg.cache_ttl_s <= 0:
+        return None
+    store = DiskCache(cfg.cache_dir, cfg.cache_max_bytes)
+    return store if store.usable and method == "GET" and not has_custom_headers and cache_mode != "bypass" else None
+
+
+def _record_miss(resp: Response, store: DiskCache | None, key: str, cfg: FetchConfig, query: CacheQuery) -> Response:
+    """Oznacza odpowiedź jako `miss` (pamięć podręczna użyta) albo `bypass`; zapisuje ją, gdy to status 200."""
+    resp.cache = "miss" if store else "bypass"
+    if store and resp.status == 200:
+        _store_response(store, key, resp, cfg, query.limit, query.now)
+    return resp
+
+
+def _from_cache(meta: dict[str, Any], body: bytes, state: str, redirects: list[tuple[int, str]] | None = None) -> Response:
     return Response(int(meta.get("status", 200)), meta.get("reason", ""), meta.get("url", ""), dict(meta.get("headers", {})),
                     [tuple(h) for h in meta.get("raw_headers", [])], body, bool(meta.get("truncated")), redirects or [], state, 0,
                     meta.get("version", "1.1"))

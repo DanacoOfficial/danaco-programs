@@ -2,7 +2,6 @@
 mirror w formacie Code CLI, filtry, widoki, stronicowanie, równoległość i proces serwera po stdio."""
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import re
@@ -18,14 +17,14 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import mcp_core as core  # noqa: E402
-import results_output  # noqa: E402
-import tasks_store as ts  # noqa: E402
+from module_loader import load_module
+
+import mcp_core as core
+import results_output
+import tasks_store as ts
 
 ASSIGNEE = ts.ASSIGNEE
-SPEC = importlib.util.spec_from_file_location("danaco_tasks_mcp", MCP / "danaco-tasks-mcp.py")
-SERVER_MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(SERVER_MODULE)
+SERVER_MODULE = load_module("danaco_tasks_mcp", MCP / "danaco-tasks-mcp.py")
 
 SESSION = "sess-tasks"
 CONTROL_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
@@ -123,7 +122,8 @@ class ContractTests(ServerCase):
         self.assertIn("status", props)
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "standard"}):
             self.assertIn("view", self.tools()["danaco_task_list"]["inputSchema"]["properties"])
-            self.assertNotIn("search", self.tools()["danaco_task_list"]["inputSchema"]["properties"])
+            self.assertIn("search", self.tools()["danaco_task_list"]["inputSchema"]["properties"])
+            self.assertNotIn("description_max_chars", self.tools()["danaco_task_get"]["inputSchema"]["properties"])
             self.create("a")
             result = self.call("danaco_task_get", {"taskId": "1", "description_max_chars": 5})
             self.assertEqual(result["structuredContent"]["error"]["code"], "invalid_argument")

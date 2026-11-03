@@ -14,7 +14,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import activity  # noqa: E402
+import activity
 
 ROW_RE = re.compile(r"^\d{2}:\d{2}:\d{2}Z (?:OK {8}|BEZ ZMIAN |BŁĄD {6}|ODMOWA {4}|LIMIT {5}|W TOKU {4}|KOD(?: \d+)? *|ZATRZYMANO) "
                     r"[a-z_]+ *\S.* — .+$")

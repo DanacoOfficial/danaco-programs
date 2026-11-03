@@ -17,11 +17,12 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import cache  # noqa: E402
-import mcp_core as core  # noqa: E402
-import mcp_environment  # noqa: E402
-import mcp_guard  # noqa: E402
-from test_activity import ROW_RE  # noqa: E402
+from test_activity import ROW_RE
+
+import cache
+import mcp_core as core
+import mcp_environment
+import mcp_guard
 
 BODY = "wiersz pierwszy\nwiersz drugi"
 
@@ -499,7 +500,7 @@ class ToolSpecResultTests(ServerCase):
 
     def test_pagination_via_cursor_snapshots(self):
         cursor = self.server.snapshots.put(list("abcde"))
-        items, nxt, total = self.server.snapshots.page(cursor, 2)
+        items, _next, total = self.server.snapshots.page(cursor, 2)
         self.assertEqual((items, total), (["a", "b"], 5))
 
 
@@ -559,7 +560,7 @@ class ErrorTests(ServerCase):
 
     def test_area_disabled_and_account_filter(self):
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_FILES_ENABLED": "0"}):
-            error, text = self.err("/a")
+            error, _ = self.err("/a")
             self.assertEqual(error["code"], "disabled")
         with mock.patch.dict(os.environ, {"DCC_MAIN_AGENT_FILES_TOOLS_ALLOWED": "danaco_glob", "DANACO_CODE_CLI_MAIN_AGENT_FILES_TOOLS_FILTER_ENABLED": "1"}):
             error, _ = self.err("/a")
@@ -588,7 +589,6 @@ class ActivityIntegrationTests(ServerCase):
         self.result("danaco_read", {"file_path": "missing"})
         self.result("danaco_read", {"file_path": "protected"})
         self.result("danaco_read", {"file_path": "/a", "unchanged_since": cache.etag(BODY)})
-        self.result("danaco_write", {"file_path": "/a", "content": "x", "note": "Zapis próbny"}) if False else None
         self.assertEqual([e["status"] for e in self.events()], ["error", "denied", "unchanged"])
         self.assertEqual(self.events()[1]["digest"], "Ścieżka chroniona")
 
@@ -684,7 +684,7 @@ class InterfaceTests(ServerCase):
     def test_blocks_are_not_attached_to_unchanged_or_saved_answers(self):
         image = {"type": "image", "data": "aGVq", "mimeType": "image/png"}
         etag = cache.etag("opis")
-        handler = lambda arg, ctx: core.ToolResult(text="opis", etag=etag, blocks=[image])  # noqa: E731
+        handler = lambda arg, ctx: core.ToolResult(text="opis", etag=etag, blocks=[image])
         server = self.spec_server(handler)
 
         def call(arguments: dict) -> list:
@@ -756,7 +756,7 @@ class InterfaceTests(ServerCase):
             self.assertEqual(self.text("danaco_shell", {"command": "x", "fields": ["exitCode"]}), "exitCode=0")
 
     def test_dedupe_memory_is_bounded_and_expires(self):
-        server = core.Server("s", "1", lambda: {}, "i")
+        server = core.Server("s", "1", dict, "i")
         for number in range(core.SEEN_LIMIT + 50):
             server._remember_seen(("t", str(number)), "e", 600)
         self.assertEqual(len(server._seen), core.SEEN_LIMIT)
@@ -952,7 +952,7 @@ class ProgramsSearchTextTests(unittest.TestCase):
     """Wynik wyszukiwania nie powtarza zapytania i przechodzi lint."""
 
     def call(self, name: str, arguments: dict) -> tuple[str, list[dict]]:
-        import tools_list_snapshot as snapshot  # noqa: PLC0415
+        import tools_list_snapshot as snapshot
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -992,7 +992,7 @@ class ProgramsOverflowMessageTests(unittest.TestCase):
 
     def run_describe(self, extra_env: dict) -> str:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import tools_list_snapshot as snapshot  # noqa: PLC0415
+        import tools_list_snapshot as snapshot
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

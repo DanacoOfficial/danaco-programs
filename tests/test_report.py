@@ -12,13 +12,13 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import activity  # noqa: E402
-import mcp_core as core  # noqa: E402
-import report_tool as rt  # noqa: E402
-import results_output  # noqa: E402
-import tasks_store as ts  # noqa: E402
-import test_activity  # noqa: E402
-import test_tasks_mcp as base  # noqa: E402
+import test_activity
+import test_tasks_mcp as base
+
+import mcp_core as core
+import report_tool as rt
+import results_output
+import tasks_store as ts
 
 NOW = 1_793_000_000.0
 

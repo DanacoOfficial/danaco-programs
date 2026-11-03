@@ -26,6 +26,8 @@ import tempfile
 import threading
 import time
 
+import mcp_environment
+
 MAX_ENTRIES = 5000
 MAX_SNAPSHOTS = 200
 _LOCK = threading.RLock()
@@ -33,7 +35,7 @@ _MEMORY: dict[str, dict] = {}
 
 
 def state_dir() -> str:
-    return os.environ.get("DCC_TOOLS_FILES_STATE_DIR", "").strip() or os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools",
+    return os.environ.get("DCC_TOOLS_FILES_STATE_DIR", "").strip() or os.path.join(mcp_environment.temp_dir(), "danaco-tools",
                                                                                    "files-state")
 
 

@@ -25,6 +25,8 @@ import os
 import sys
 import threading
 import time
+from collections.abc import Callable, Iterator
+from typing import Any, TypedDict, Unpack
 
 import mcp_environment
 import mcp_guard
@@ -55,7 +57,7 @@ def view_enabled() -> bool:
         and os.environ.get("DCC_TOOLS_CORE_ACTIVITY_VIEW", "1").strip() != "0" and activity_level() != "off"
 
 
-def plural(count: int, one: str, few: str, many: str) -> str:
+def plural(count: float, one: str, few: str, many: str) -> str:
     """Odmiana polska: 1 plik, 2 pliki, 5 plików, 22 pliki, 12 plików."""
     if count == 1:
         return one
@@ -78,7 +80,7 @@ def format_duration(milliseconds: float) -> str:
     seconds = milliseconds / 1000
     if seconds < 60:
         return f"{seconds:.1f}".replace(".", ",") + " s"
-    minutes, rest = divmod(int(round(seconds)), 60)
+    minutes, rest = divmod(round(seconds), 60)
     if minutes < 60:
         return f"{minutes} min {rest} s"
     hours, minutes = divmod(minutes, 60)
@@ -93,24 +95,25 @@ def digest_limit() -> int:
     return mcp_environment.env_int("DCC_TOOLS_CORE_DIGEST_MAX_CHARS", 280)
 
 
-def _first_number(data: dict, *keys: str):
+def _first_number(data: dict[str, Any], *keys: str) -> float | None:
     for key in keys:
-        if isinstance(data.get(key), (int, float)) and not isinstance(data.get(key), bool):
-            return data[key]
+        value = data.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return value
     return None
 
 
-def _delta(data: dict) -> str:
+def _delta(data: dict[str, Any]) -> str:
     added, removed = _first_number(data, "added", "lines_added"), _first_number(data, "removed", "lines_removed")
     return f" (+{added} −{removed})" if added is not None and removed is not None else ""
 
 
-def _sha(data: dict) -> str:
+def _sha(data: dict[str, Any]) -> str:
     sha = data.get("sha8") or (data.get("sha256") or "")[:8]
     return f", sha {sha}" if sha else ""
 
 
-def _lines_read(data: dict):
+def _lines_read(data: dict[str, Any]) -> str | None:
     count = _first_number(data, "lines", "lines_total")
     if count is None:
         return None
@@ -118,7 +121,7 @@ def _lines_read(data: dict):
     return f"Odczytano {count} {plural(count, 'wiersz', 'wiersze', 'wierszy')}{span}"
 
 
-def _grep(data: dict):
+def _grep(data: dict[str, Any]) -> str | None:
     matches, files = _first_number(data, "matches_total", "matches"), _first_number(data, "files_matched", "files")
     if matches is None:
         return None
@@ -126,24 +129,24 @@ def _grep(data: dict):
     return f"{matches} {plural(matches, 'trafienie', 'trafienia', 'trafień')}{where}"
 
 
-def _count(noun: tuple[str, str, str]):
-    def build(data: dict):
+def _count(noun: tuple[str, str, str]) -> Callable[[dict[str, Any]], str | None]:
+    def build(data: dict[str, Any]) -> str | None:
         count = _first_number(data, "total", "count")
         return None if count is None else f"{count} {plural(count, *noun)}"
     return build
 
 
-def _bytes_written(data: dict):
+def _bytes_written(data: dict[str, Any]) -> str | None:
     size = _first_number(data, "bytes")
     return None if size is None else f"Zapisano {size} B{_delta(data)}{_sha(data)}"
 
 
-def _edited(data: dict):
+def _edited(data: dict[str, Any]) -> str | None:
     count = _first_number(data, "replacements")
     return None if count is None else f"Edytowano: {count} {plural(count, 'zamiana', 'zamiany', 'zamian')}{_delta(data)}{_sha(data)}"
 
 
-def _shell(data: dict):
+def _shell(data: dict[str, Any]) -> str | None:
     code = _first_number(data, "exitCode", "exit_code")
     if code is None:
         return None
@@ -151,7 +154,7 @@ def _shell(data: dict):
     return f"Kod {code}" + (f", {lines} {plural(lines, 'wiersz', 'wiersze', 'wierszy')} wyjścia" if lines is not None else "")
 
 
-def _web(data: dict):
+def _web(data: dict[str, Any]) -> str | None:
     size = _first_number(data, "bytes")
     if size is None:
         return None
@@ -160,7 +163,7 @@ def _web(data: dict):
 
 
 #: Szablony digestu po polsku per nazwa skrócona narzędzia (bez prefiksu `danaco_`); zwracają None, gdy brak danych.
-DIGESTS = {
+DIGESTS: dict[str, Callable[[dict[str, Any]], str | None]] = {
     "read": _lines_read, "grep": _grep, "glob": _count(("plik", "pliki", "plików")), "write": _bytes_written, "edit": _edited,
     "notebook_edit": lambda d: f"Notatnik: {d['action']}{_sha(d)}" if d.get("action") else None, "shell": _shell,
     "shell_job": lambda d: f"Zadanie {d['state']}" + (f": kod {d['exitCode']}" if d.get("exitCode") is not None else "")
@@ -172,14 +175,15 @@ UNCHANGED_DIGESTS = {"read": "Plik bez zmian od odczytu", "glob": "Wynik bez zmi
                      "web_fetch": "Strona bez zmian"}
 
 
-def digest_for(tool: str, data: dict, status: str = "ok", note: str = "") -> str:
+def digest_for(tool: str, data: dict[str, Any], status: str = "ok", note: str = "") -> str:
     """Jedno zdanie po polsku bez treści plików i bez powtarzania celu; zamaskowane i przycięte do DIGEST_MAX_CHARS."""
-    short = tool[7:] if tool.startswith("danaco_") else tool
+    short = tool.removeprefix("danaco_")
+    text: str
     if status == "unchanged":
         text = UNCHANGED_DIGESTS.get(short, "Bez zmian")
     elif status in ("error", "denied", "limit"):
-        error = data.get("error") or {}
-        text = {"protected_path": "Ścieżka chroniona"}.get(error.get("code"), "") or error.get("message") or "Operacja nie powiodła się"
+        error: dict[str, Any] = data.get("error") or {}
+        text = {"protected_path": "Ścieżka chroniona"}.get(str(error.get("code") or ""), "") or error.get("message") or "Operacja nie powiodła się"
     else:
         template = DIGESTS.get(short)
         text = (template(data) if template else None) or data.get("digest") or "Wykonano"
@@ -188,24 +192,48 @@ def digest_for(tool: str, data: dict, status: str = "ok", note: str = "") -> str
     return clip(mcp_guard.mask(text), digest_limit())
 
 
-def make_event(session: str, tool: str, kind: str, status: str, target: str = "", digest: str = "", *, phase: str = "end",
-               elapsed_ms: int | None = None, ref: str = "", corr: str = "", parent: str = "", note: str = "",
-               detail: list[str] | None = None, agent: int | None = None, exit_code: int | None = None) -> dict:
+class EventOptions(TypedDict, total=False):
+    """Pola zdarzenia podawane jako argumenty nazwane `make_event`."""
+
+    phase: str
+    elapsed_ms: int | None
+    ref: str
+    corr: str
+    parent: str
+    note: str
+    detail: list[str] | None
+    agent: int | None
+    exit_code: int | None
+
+
+def _exit_code(status: str, exit_code: int | None) -> int | None:
+    return exit_code if status == "exited" and isinstance(exit_code, int) else None
+
+
+def _detail_rows(detail: list[str] | None, status: str) -> list[str]:
+    if not detail or status not in DETAIL_STATUSES:
+        return []
+    limit = mcp_environment.env_int("DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES", 3)
+    return [clip(mcp_guard.mask(line), ROW_LIMIT - 4) for line in detail[: max(0, limit)]]
+
+
+def make_event(session: str, tool: str, kind: str, status: str, target: str = "", digest: str = "",
+               **options: Unpack[EventOptions]) -> dict[str, Any]:
     """Zdarzenie strumienia bez `seq` (nadawany przy zapisie); pola puste pomijane. `exit_code` dotyczy statusu `exited`."""
     event_status = status if status in STATUS_LABELS else "ok"
-    event = {"v": FORMAT_VERSION, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session": session,
-             "agent": agent, "tool": tool[7:] if tool.startswith("danaco_") else tool, "kind": kind if kind in KINDS else "read",
-             "phase": phase, "status": event_status, "target": short_target(target),
-             "digest": clip(mcp_guard.mask(digest), digest_limit()), "elapsed_ms": elapsed_ms, "ref": ref or None,
-             "corr": corr or None, "parent": parent or None, "note": clip(note, 160) or None,
-             "exit_code": exit_code if event_status == "exited" and isinstance(exit_code, int) else None}
-    limit = mcp_environment.env_int("DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES", 3)
-    if detail and event["status"] in DETAIL_STATUSES:
-        event["detail"] = [clip(mcp_guard.mask(line), ROW_LIMIT - 4) for line in detail[: max(0, limit)]]
+    event: dict[str, Any] = {
+        "v": FORMAT_VERSION, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session": session,
+        "agent": options.get("agent"), "tool": tool.removeprefix("danaco_"), "kind": kind if kind in KINDS else "read",
+        "phase": options.get("phase", "end"), "status": event_status, "target": short_target(target),
+        "digest": clip(mcp_guard.mask(digest), digest_limit()), "elapsed_ms": options.get("elapsed_ms"),
+        "ref": options.get("ref") or None, "corr": options.get("corr") or None, "parent": options.get("parent") or None,
+        "note": clip(options.get("note", ""), 160) or None, "exit_code": _exit_code(event_status, options.get("exit_code")),
+        "detail": _detail_rows(options.get("detail"), event_status),
+    }
     return {k: v for k, v in event.items() if v not in (None, "", [])}
 
 
-def format_row(event: dict) -> str:
+def format_row(event: dict[str, Any]) -> str:
     """Wiersz czytelny (bez końcowego \\n) z ewentualnymi wierszami `detail`, ≤ 200 znaków każdy."""
     clock = event.get("ts", "")[11:19] or "00:00:00"
     label = STATUS_LABELS.get(event.get("status", "ok"), "OK")
@@ -245,7 +273,7 @@ def _append(path: str, data: bytes) -> None:
         os.close(fd)
 
 
-def _fit(event: dict) -> bytes:
+def _fit(event: dict[str, Any]) -> bytes:
     """Wiersz JSON ≤ 1000 B: skraca kolejno digest, target, ref i note, odrzuca detail; w ostateczności zdarzenie minimalne."""
     for _ in range(60):
         line = (json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
@@ -264,14 +292,14 @@ def _fit(event: dict) -> bytes:
     return (json.dumps(minimal, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
 
 
-def should_record(event: dict, level: str | None = None) -> bool:
+def should_record(event: dict[str, Any], level: str | None = None) -> bool:
     level = level or activity_level()
     if level == "off" or not view_enabled():
         return False
     return level == "all" or event.get("kind") in MUTATING or event.get("status") in ("denied", "error", "limit")
 
 
-def record(event: dict, force: bool = False) -> dict:
+def record(event: dict[str, Any], force: bool = False) -> dict[str, Any]:
     """Nadaje `seq`, dopisuje do activity.jsonl i activity.md sesji; zwraca zdarzenie (z `seq`). Błędy zapisu są połykane."""
     if not (force or should_record(event)):
         return event
@@ -292,7 +320,7 @@ STRUCTURED_FILE = "structured.jsonl"
 STRING_LIMIT = 4000
 
 
-def _masked(value):
+def _masked(value: Any) -> Any:
     """Kopia struktury z zamaskowanymi poświadczeniami i przyciętymi długimi napisami."""
     if isinstance(value, str):
         return clip_text(mcp_guard.mask(value))
@@ -307,7 +335,7 @@ def clip_text(text: str) -> str:
     return text if len(text) <= STRING_LIMIT else text[:STRING_LIMIT] + f"…[+{len(text) - STRING_LIMIT} znaków]"
 
 
-def record_structured(session: str, request_id: str, tool: str, envelope: dict, status: str = "ok", seq: int | None = None) -> None:
+def record_structured(session: str, request_id: str, tool: str, envelope: dict[str, Any], status: str = "ok", seq: int | None = None) -> None:
     """Dopisuje pełną kopertę wyniku (dane strukturalne) do structured.jsonl sesji; rekord niesie identyfikator żądania JSON-RPC
     i nazwę narzędzia, więc panel albo klient wiąże go z wywołaniem. Przy wyłączonym dzienniku (ACTIVITY_LEVEL=off albo głowa
     rdzenia równa 0) rekord nie powstaje. Błędy zapisu są połykane."""
@@ -343,7 +371,7 @@ def prune_once() -> None:
         pass
 
 
-def iter_events(session: str):
+def iter_events(session: str) -> Iterator[dict[str, Any]]:
     """Zdarzenia sesji z activity.jsonl w kolejności zapisu (dla `danaco_report`); uszkodzone wiersze pomijane."""
     path = os.path.join(results_output.session_dir(session), "activity.jsonl")
     try:

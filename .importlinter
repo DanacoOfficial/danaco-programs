@@ -1,0 +1,110 @@
+[importlinter]
+root_packages =
+    mcp_core
+    mcp_guard
+    mcp_environment
+    cache
+    activity
+    results_output
+    files_state
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    web_http
+    web_render
+
+# Moduły narzędzi nie importują się wzajemnie poza rdzeniem (mcp_core, mcp_guard, cache, activity,
+# results_output, mcp_environment, files_state). Grupa zadań obejmuje report_tool, bo raport jest
+# składany z magazynu zadań i działa w tym samym serwerze (danaco-tasks-mcp).
+
+[importlinter:contract:pliki]
+name = Narzedzia plikow nie importuja innych narzedzi
+type = forbidden
+source_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+forbidden_modules =
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    web_http
+    web_render
+
+[importlinter:contract:powloka]
+name = Narzedzia powloki nie importuja innych narzedzi
+type = forbidden
+source_modules =
+    shell_jobs
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    tasks_store
+    tasks_views
+    report_tool
+    web_http
+    web_render
+
+[importlinter:contract:zadania]
+name = Narzedzia zadan i raportu nie importuja innych narzedzi
+type = forbidden
+source_modules =
+    tasks_store
+    tasks_views
+    report_tool
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    web_http
+    web_render
+
+[importlinter:contract:siec]
+name = Narzedzia sieci nie importuja innych narzedzi
+type = forbidden
+source_modules =
+    web_http
+    web_render
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+
+[importlinter:contract:rdzen]
+name = Rdzen nie importuje narzedzi
+type = forbidden
+source_modules =
+    mcp_core
+    mcp_guard
+    mcp_environment
+    cache
+    activity
+    results_output
+    files_state
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    web_http
+    web_render

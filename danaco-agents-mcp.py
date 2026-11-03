@@ -16,8 +16,8 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import background_agents as A  # noqa: E402
-import mcp_core as core  # noqa: E402
+import background_agents as A
+import mcp_core as core
 
 VERSION = "3.0"
 TOOL_NAMES = {"start": "danaco_agent_start", "result": "danaco_agent_result", "send": "danaco_agent_send",
@@ -90,7 +90,7 @@ def tool_start(arg: dict) -> str:
 def result_data(dane: dict, text: str) -> dict:
     """Wynik strukturalny `danaco_agent_result`, zgodny z RESULT_OUTPUT_SCHEMA."""
     path = os.path.join(A.agent_dir(dane["sesja"], dane["nr"]), "wynik.txt")
-    return {"number": int(dane["nr"]), "state": STATE_NAMES.get(dane.get("stan"), "error"), "type": dane.get("typ") or "",
+    return {"number": int(dane["nr"]), "state": STATE_NAMES.get(str(dane.get("stan")), "error"), "type": dane.get("typ") or "",
             "model": dane.get("model") or "", "description": dane.get("opis") or "", "duration": A.duration(dane),
             "costUsd": float(dane.get("koszt_laczny_usd") or 0.0), "resultPath": path if os.path.isfile(path) else None,
             "message": text}
@@ -129,7 +129,7 @@ def tool_list(arg: dict) -> str:
     lines = [f"Agenci tej sesji ({len(agents)}, filtr {state}); wynik agenta: {tool_ref('result')}."]
     for a in agents:
         path = os.path.join(A.agent_dir(a["sesja"], a["nr"]), "wynik.txt")
-        lines.append(f"- #{a['nr']} {STATE_NAMES.get(a.get('stan'), a.get('stan'))}: {A.D.shorten(a.get('opis') or a.get('zadanie'), 120)}"
+        lines.append(f"- #{a['nr']} {STATE_NAMES.get(str(a.get('stan')), a.get('stan'))}: {A.D.shorten(a.get('opis') or a.get('zadanie'), 120)}"
                      f" | typ {a.get('typ') or '-'} | model {a.get('model') or '-'} | czas {A.duration(a)}"
                      f" | koszt {float(a.get('koszt_laczny_usd') or 0.0):.2f} USD"
                      + (f" | wynik: {path}" if os.path.isfile(path) else ""))
@@ -143,7 +143,7 @@ START_TEXT = """Uruchamia agenta w tle jako osobny proces Danaco Code CLI na kon
 - Należy użyć do niezależnej pracy równoległej albo długiej, której wynik nie jest potrzebny w bieżącym kroku.
 - Wynik podaje numer agenta, typ, model, katalog roboczy i zakres zapisu. Po zakończeniu tury przychodzi zdarzenie systemowe „[danaco-agent] #N”; wynik odbiera {result}.
 - Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (odczyt bez zmian), wykonawca (wydzielona część zadania do końca), planowanie (plan bez zmian), weryfikator (sprawdzenie wyniku bez zmian), orkiestrator (prowadzi we własnej sesji podagentów i przepływy pracy).
-- Pole `role` nadaje wartości domyślne z roles.json; `write_scope` to jedyne katalogi zapisu agenta i musi być rozłączny z zakresami pracujących agentów; `worktree` daje osobne drzewo git na osobnej gałęzi.
+- Pole `role` nadaje wartości domyślne wybranej roli; `write_scope` to jedyne katalogi zapisu agenta i musi być rozłączny z zakresami pracujących agentów; `worktree` daje osobne drzewo git na osobnej gałęzi.
 
 NIE należy używać tego narzędzia do krótkiego odczytu albo jednego polecenia ani do pracy wymagającej kontekstu rozmowy. Agent w tle nie uruchamia kolejnych agentów; na serwerze pracuje łącznie najwyżej 1000 agentów w tle.
 
@@ -155,7 +155,6 @@ RESULT_TEXT = """Zwraca stan i wynik agenta w tle tej sesji; wynik skrócony do 
 - Należy użyć po zdarzeniu „[danaco-agent] #N” albo przed decyzją zależną od wyniku agenta.
 - Pole `wait_s` czeka do końca bieżącej tury agenta, najwyżej podaną liczbę sekund.
 - Pole `full` równe true zwraca wynik do granicy odpowiedzi narzędzia; całość zawsze leży w pliku z pola `resultPath`.
-- Wynik strukturalny podaje `state`: starting, working, ready, finished, error albo stopped.
 
 NIE należy odpytywać tego narzędzia cyklicznie; zdarzenie o końcu tury przychodzi samo. Wykaz wszystkich agentów sesji daje {list}.
 
@@ -226,7 +225,7 @@ def tool_definitions() -> dict:
             "type": {"type": "string", "enum": sorted(config["miejsca"]),
                      "description": "Typ agenta i jego uprawnienia. Domyślnie typ z roli, bez roli typ domyślny konta."},
             "role": {"type": "string", "enum": ["researcher", "executor", "controller", "debugger"],
-                     "description": "Rola w zespole z wartościami domyślnymi z roles.json. Domyślnie brak roli."},
+                     "description": "Rola w zespole z własnymi wartościami domyślnymi. Domyślnie brak roli."},
             "model": {"type": "string", "maxLength": 200,
                       "description": "Model agenta: nazwa krótka albo pełny identyfikator z listy dozwolonej "
                                      f"({', '.join(models) or 'lista konta'}). Domyślnie model domyślny konta albo typu.",

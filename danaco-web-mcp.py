@@ -18,11 +18,11 @@ from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import cache  # noqa: E402
-import mcp_core as core  # noqa: E402
-import mcp_guard  # noqa: E402
-import web_http  # noqa: E402
-import web_render  # noqa: E402
+import cache
+import mcp_core as core
+import mcp_guard
+import web_http
+import web_render
 
 VERSION = "1.1.0"
 AREA = "WEB"
@@ -119,8 +119,8 @@ def _fetch_one(url: str, request: FetchRequest, cfg: web_http.FetchConfig) -> tu
         raise to_tool_error(error) from None
 
 
-def fetch_handler(arg: dict, ctx) -> core.ToolResult:
-    url = core.text_argument(arg, "url", required=True, high=8192)
+def _fetch_mode(arg: dict) -> tuple[str, str, bool]:
+    """(metoda, postać wyniku, tylko treść główna); HEAD dopuszcza wyłącznie postacie headers i meta."""
     method = core.choice_argument(arg, "method", ("GET", "HEAD"), "GET")
     fmt = core.choice_argument(arg, "result_format", web_render.RESULT_FORMATS, "headers" if method == "HEAD" else "markdown")
     if method == "HEAD" and fmt not in ("headers", "meta"):
@@ -128,15 +128,28 @@ def fetch_handler(arg: dict, ctx) -> core.ToolResult:
     main_only = core.boolean_argument(arg, "main_only", None, allow_none=True)
     if main_only is None:
         main_only = bool(_setting("FETCH_MAIN_ONLY", True, "bool"))
-    cfg = fetch_config()
-    max_bytes = core.integer_argument(arg, "max_bytes", page_default(), 200, page_limit())
-    offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
-    request = FetchRequest(
+    return method, fmt, main_only
+
+
+def _fetch_request(arg: dict, cfg: web_http.FetchConfig, mode: tuple[str, str, bool]) -> FetchRequest:
+    """Parametry pobrania z pól wywołania (opcje renderowania, limity czasu i prób, przekierowania, pamięć podręczna)."""
+    method, fmt, main_only = mode
+    return FetchRequest(
         method=method, options=_options(arg, fmt, main_only), headers=arg.get("headers"),
         timeout=core.number_argument(arg, "timeout_s", cfg.timeout_s, 1, 300, integer=False) if "timeout_s" in arg else None,
         follow=core.boolean_argument(arg, "follow_redirects", True),
         cache_mode=core.choice_argument(arg, "cache", ("use", "revalidate", "bypass", "only"), "use"),
         retries=core.integer_argument(arg, "retries", cfg.retries, 0, 5) if "retries" in arg else None)
+
+
+def fetch_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
+    url = core.text_argument(arg, "url", required=True, high=8192)
+    mode = _fetch_mode(arg)
+    cfg = fetch_config()
+    max_bytes = core.integer_argument(arg, "max_bytes", page_default(), 200, page_limit())
+    offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
+    request = _fetch_request(arg, cfg, mode)
+    fmt = mode[1]
     extra = arg.get("urls")
     if extra is not None:
         if not batch_enabled():
@@ -225,15 +238,15 @@ def _fetch_properties() -> tuple:
         "outline_first": {"type": "boolean", "description": "Dla długiej strony zwraca zarys z nagłówkami zamiast treści. Domyślnie false."},
         "max_bytes": {"type": "integer", "minimum": 200, "maximum": page_limit(),
                       "description": f"Największy fragment wyniku w bajtach UTF-8; resztę czyta się przez offset. "
-                                     f"Domyślnie {page_default()} (DCC_TOOLS_WEB_FETCH_PAGE_BYTES)."},
+                                     f"Domyślnie {page_default()}."},
         "offset": {"type": "integer", "minimum": 0, "description": "Początek fragmentu wyniku w bajtach UTF-8. Domyślnie 0."},
         "timeout_s": {"type": "number", "minimum": 1, "maximum": 300,
-                      "description": "Limit czasu pobrania w sekundach. Domyślnie 30 (DCC_TOOLS_WEB_FETCH_TIMEOUT_S)."},
+                      "description": "Limit czasu pobrania w sekundach. Domyślnie 30."},
         "follow_redirects": {"type": "boolean", "description": "Podążanie za przekierowaniami z ponowną kontrolą hosta. Domyślnie true."},
         "cache": {"type": "string", "enum": ["use", "revalidate", "bypass", "only"],
                   "description": "Pamięć podręczna: use, revalidate (zawsze warunkowe GET), bypass albo only. Domyślnie use."},
         "retries": {"type": "integer", "minimum": 0, "maximum": 5,
-                    "description": f"Liczba powtórzeń po błędzie sieci, 429 i 5xx. Domyślnie {retries} (DCC_TOOLS_WEB_FETCH_RETRIES)."},
+                    "description": f"Liczba powtórzeń po błędzie sieci, 429 i 5xx. Domyślnie {retries}."},
         "links_filter": _string("Wyrażenie regularne zawężające odnośniki przy result_format=links. Domyślnie brak."),
         "same_host": {"type": "boolean", "description": "Przy result_format=links tylko odnośniki do tego samego hosta. Domyślnie false."},
         "charset": _string("Wymuszone kodowanie znaków odpowiedzi, np. iso-8859-2. Domyślnie wykrywane."),
@@ -252,15 +265,17 @@ def _fetch_properties() -> tuple:
 FETCH_DESCRIPTION = """Pobiera stronę lub dane spod adresu http/https i zwraca treść jako markdown, tekst, nagłówki HTTP, odnośniki albo metadane.
 
 # Instrukcje
-- Podaj pełny adres w polu url; wynik to sama treść strony, bez streszczenia modelem.
-- Artykuły czytaj z main_only (usuwa nawigację, stopki i skrypty); długą stronę czytaj fragmentami przez offset i max_bytes albo zawęź polem section lub find.
-- Odpowiedzi JSON zawężaj polem json_path; informację o stronie bez treści dają result_format=headers, meta albo method=HEAD.
+- Należy podać pełny adres w polu url; wynik to sama treść strony, bez streszczenia modelem.
+- Artykuły należy czytać z main_only (usuwa nawigację, stopki i skrypty); długą stronę fragmentami przez offset i max_bytes albo zawęzić polem section lub find.
+- Odpowiedzi JSON zawęża pole json_path; informację o stronie bez treści dają result_format=headers, meta albo method=HEAD.
 - Adresy prywatne, lokalne i metadane chmury są zablokowane, a host jest sprawdzany ponownie po każdym przekierowaniu.
 - Powtórne pobranie tego samego adresu korzysta z pamięci podręcznej (ETag, If-Modified-Since); cache=bypass wymusza pobranie.
 - Całą treść do pliku zapisuje save_to.
+- Narzędzie nie pobiera plików binarnych (obrazy, PDF, archiwa); dla nich dostępne są tylko result_format=headers i meta.
 
 NIE należy próbować obejść blokady adresów ani przesyłać haseł i tokenów w polu headers; dozwolone są tylko nagłówki Accept, Accept-Language, Cache-Control, If-None-Match, If-Modified-Since, Range, Referer i User-Agent.
-NIGDY nie pobiera plików binarnych (obrazy, PDF, archiwa); dla nich dostępne są tylko result_format=headers i meta."""
+
+Przykład: url „https://example.org/”, result_format „markdown”, section „Instalacja”."""
 
 
 def tool_definitions() -> dict:

@@ -16,15 +16,17 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import files_write_tools as fw  # noqa: E402
-import mcp_core as core  # noqa: E402
-import test_tool_contract as contract  # noqa: E402
+import test_tool_contract as contract
+
+import files_write_tools as fw
+import mcp_core as core
 
 SESSION = "test-session"
 SHA8 = r"[0-9a-f]{8}"
@@ -118,7 +120,7 @@ class Base(unittest.TestCase):
         self.assertEqual(core.lint_text(self.text(result)), [], self.text(result))
 
     def notebook_file(self, name: str = "n.ipynb", minor: int = 5, read: bool = True) -> str:
-        cells = [
+        cells: list[dict[str, Any]] = [
             {"cell_type": "markdown", "id": "m1", "metadata": {}, "source": ["# Tytuł\n", "opis"]},
             {"cell_type": "code", "execution_count": 3, "id": "c1", "metadata": {"collapsed": True},
              "outputs": [{"name": "stdout", "output_type": "stream", "text": ["wynik\n"]},
@@ -1127,7 +1129,7 @@ class PureLogicTests(unittest.TestCase):
 class IntegrationWithFilesState(Base):
     @unittest.skipUnless(importlib.util.find_spec("files_state"), "moduł files_state nie jest dostępny w tym drzewie")
     def test_real_registry_roundtrip(self):
-        import files_state  # noqa: PLC0415
+        import files_state
 
         self.use_real_registry()
         path = self.make("a.txt", "abc", read=False)
@@ -1137,7 +1139,7 @@ class IntegrationWithFilesState(Base):
 
     @unittest.skipUnless(importlib.util.find_spec("files_read_tools"), "moduł files_read_tools nie jest dostępny w tym drzewie")
     def test_partial_read_by_read_tool_limits_line_based_edits(self):
-        import files_read_tools  # noqa: PLC0415
+        import files_read_tools
 
         self.use_real_registry()
         tools = {**files_read_tools.tool_specs(), **fw.tool_specs()}

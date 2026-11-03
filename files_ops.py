@@ -22,6 +22,9 @@ import struct
 import subprocess
 import tempfile
 import time
+from typing import Any
+
+import mcp_environment
 
 CHUNK = 1024 * 1024
 HEAD_BYTES = 8192
@@ -53,8 +56,9 @@ def run_program(name: str, args: list[str], timeout: float = 60, stdin: bytes | 
     program = find_program(name)
     if not program:
         return -1, b"", f"program {name} niedostępny"
-    environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C.UTF-8", "HOME": os.environ.get("HOME", "/tmp"),
-                   "TMPDIR": os.environ.get("TMPDIR", "/tmp")}
+    temp_root = mcp_environment.temp_dir()
+    environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C.UTF-8", "HOME": os.environ.get("HOME", temp_root),
+                   "TMPDIR": temp_root}
     try:
         done = subprocess.run([program, *args], input=stdin, capture_output=True, timeout=timeout, env=environment, check=False)
         return done.returncode, done.stdout, done.stderr.decode("utf-8", "replace")[:2000]
@@ -140,33 +144,39 @@ def looks_binary(head: bytes) -> bool:
     return odd / len(head) > 0.30
 
 
+BINARY_SIGNATURES = (
+    (b"PK\x03\x04", "archiwum ZIP lub dokument pakowany"), (b"\x1f\x8b", "archiwum gzip"), (b"\x7fELF", "plik wykonywalny ELF"),
+    (b"SQLite format 3", "baza SQLite"), (b"BZh", "archiwum bzip2"), (b"\xfd7zXZ", "archiwum xz"),
+    (b"7z\xbc\xaf", "archiwum 7z"), (b"OggS", "dźwięk Ogg"), (b"ID3", "dźwięk MP3"), (b"fLaC", "dźwięk FLAC"),
+)
+
+
+def _image_mime(path: str, head: bytes) -> str:
+    """Typ MIME obrazu rozpoznany po sygnaturze (BMP i ICO także po rozszerzeniu); pusty napis, gdy to nie obraz."""
+    lowered = path.lower()
+    signatures = (
+        (head.startswith(b"\x89PNG\r\n\x1a\n"), IMAGE_MIME["png"]),
+        (head.startswith(b"\xff\xd8\xff"), IMAGE_MIME["jpeg"]),
+        (head.startswith((b"GIF87a", b"GIF89a")), IMAGE_MIME["gif"]),
+        (head[:4] == b"RIFF" and head[8:12] == b"WEBP", IMAGE_MIME["webp"]),
+        (head.startswith(b"BM") and len(head) > 14 and lowered.endswith(".bmp"), CONVERTIBLE["bmp"]),
+        (head[:4] in (b"II*\x00", b"MM\x00*"), CONVERTIBLE["tiff"]),
+        (head.startswith(b"\x00\x00\x01\x00") and lowered.endswith(".ico"), CONVERTIBLE["ico"]),
+    )
+    return next((mime for matched, mime in signatures if matched), "")
+
+
 def classify(path: str, head: bytes) -> tuple[str, str]:
     """(rodzaj, szczegół): ('image', mime), ('pdf', ''), ('notebook', ''), ('binary', opis), ('text', '')."""
-    if head.startswith(b"\x89PNG\r\n\x1a\n"):
-        return "image", IMAGE_MIME["png"]
-    if head.startswith(b"\xff\xd8\xff"):
-        return "image", IMAGE_MIME["jpeg"]
-    if head.startswith((b"GIF87a", b"GIF89a")):
-        return "image", IMAGE_MIME["gif"]
-    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
-        return "image", IMAGE_MIME["webp"]
-    if head.startswith(b"BM") and len(head) > 14 and path.lower().endswith(".bmp"):
-        return "image", CONVERTIBLE["bmp"]
-    if head[:4] in (b"II*\x00", b"MM\x00*"):
-        return "image", CONVERTIBLE["tiff"]
-    if head.startswith(b"\x00\x00\x01\x00") and path.lower().endswith(".ico"):
-        return "image", CONVERTIBLE["ico"]
+    mime = _image_mime(path, head)
+    if mime:
+        return "image", mime
     if head.lstrip()[:5] == b"%PDF-":
         return "pdf", ""
     if path.lower().endswith(".ipynb") and not looks_binary(head):
         return "notebook", ""
     if looks_binary(head):
-        for magic, label in ((b"PK\x03\x04", "archiwum ZIP lub dokument pakowany"), (b"\x1f\x8b", "archiwum gzip"), (b"\x7fELF", "plik wykonywalny ELF"),
-                             (b"SQLite format 3", "baza SQLite"), (b"BZh", "archiwum bzip2"), (b"\xfd7zXZ", "archiwum xz"),
-                             (b"7z\xbc\xaf", "archiwum 7z"), (b"OggS", "dźwięk Ogg"), (b"ID3", "dźwięk MP3"), (b"fLaC", "dźwięk FLAC")):
-            if head.startswith(magic):
-                return "binary", label
-        return "binary", "dane binarne"
+        return "binary", next((label for magic, label in BINARY_SIGNATURES if head.startswith(magic)), "dane binarne")
     return "text", ""
 
 
@@ -308,7 +318,7 @@ def _python_nodes(tree) -> list[tuple[int, int, int, str, str, str]]:
     return found
 
 
-def python_outline(text: str) -> list[tuple[int, int, int, str]]:
+def python_outline(text: str) -> list[tuple[int, int | None, int, str]]:
     """(początek, koniec, głębokość, podpis); SyntaxError przechodzi do wywołującego."""
     return [(s, e, d, sig) for s, e, d, _, sig, _ in _python_nodes(ast.parse(text))]
 
@@ -320,7 +330,7 @@ _REGEX_OUTLINE = re.compile(
 
 
 def regex_outline(lines: list[str]) -> list[tuple[int, int | None, int, str]]:
-    result = []
+    result: list[tuple[int, int | None, int, str]] = []
     for number, line in enumerate(lines, 1):
         if _REGEX_OUTLINE.match(line):
             indent = (len(line) - len(line.lstrip())) // 4
@@ -329,7 +339,8 @@ def regex_outline(lines: list[str]) -> list[tuple[int, int | None, int, str]]:
 
 
 def markdown_outline(lines: list[str]) -> list[tuple[int, int | None, int, str]]:
-    result, fenced = [], False
+    result: list[tuple[int, int | None, int, str]] = []
+    fenced = False
     for number, line in enumerate(lines, 1):
         if line.lstrip().startswith(("```", "~~~")):
             fenced = not fenced
@@ -447,19 +458,21 @@ def block_end(lines: list[str], start: int) -> int:
     return end
 
 
+def _symbol_candidates(path: str, text: str, lines: list[str]) -> list[tuple[int, int, str]]:
+    """(początek, koniec, nazwa kwalifikowana) symboli pliku: z AST dla Pythona, z Universal Ctags dla pozostałych."""
+    if os.path.splitext(path)[1].lower() in (".py", ".pyi"):
+        return [(start, end, qualified) for start, end, _, _, _, qualified in _python_nodes(ast.parse(text))]
+    candidates: list[tuple[int, int, str]] = []
+    for tag in ctags_symbols(path) or []:
+        qualified = f"{tag['scope']}.{tag['name']}" if tag.get("scope") else tag["name"]
+        start = tag["line"]
+        candidates.append((start, tag.get("end") or block_end(lines, start), qualified))
+    return candidates
+
+
 def find_symbol(path: str, text: str, lines: list[str], name: str) -> tuple[int, int]:
     """Zakres wierszy (początek, koniec) symbolu `Klasa.metoda` lub `funkcja`; LookupError z listą bliskich nazw."""
-    suffix = os.path.splitext(path)[1].lower()
-    candidates: list[tuple[int, int, str]] = []
-    if suffix in (".py", ".pyi"):
-        for start, end, _, _, _, qualified in _python_nodes(ast.parse(text)):
-            candidates.append((start, end, qualified))
-    else:
-        tags = ctags_symbols(path) or []
-        for tag in tags:
-            qualified = f"{tag['scope']}.{tag['name']}" if tag.get("scope") else tag["name"]
-            start = tag["line"]
-            candidates.append((start, tag.get("end") or block_end(lines, start), qualified))
+    candidates = _symbol_candidates(path, text, lines)
     exact = [c for c in candidates if c[2] == name] or [c for c in candidates if c[2].split(".")[-1] == name]
     if exact:
         return exact[0][0], exact[0][1]
@@ -476,7 +489,7 @@ def json_select(data, path: str):
     path = path.strip()
     if path in ("", "$"):
         return data
-    path = path[1:] if path.startswith("$") else path
+    path = path.removeprefix("$")
     walked = "$"
     while position < len(path):
         match = _JSON_TOKEN.match(path, position)
@@ -508,55 +521,58 @@ def json_limit_depth(value, depth: int):
     return value
 
 
+def _webp_size(raw: bytes) -> tuple[int, int] | None:
+    kind = raw[12:16]
+    if kind == b"VP8X":
+        return 1 + int.from_bytes(raw[24:27], "little"), 1 + int.from_bytes(raw[27:30], "little")
+    if kind == b"VP8L":
+        bits = int.from_bytes(raw[21:25], "little")
+        return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    if kind == b"VP8 ":
+        width, height = struct.unpack("<HH", raw[26:30])
+        return width & 0x3FFF, height & 0x3FFF
+    return None
+
+
+def _jpeg_size(raw: bytes) -> tuple[int, int] | None:
+    """Wymiary z pierwszego znacznika ramki (SOFn) w strumieniu JPEG."""
+    position = 2
+    while position + 9 < len(raw):
+        if raw[position] != 0xFF:
+            position += 1
+            continue
+        marker = raw[position + 1]
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            position += 2
+            continue
+        length = struct.unpack(">H", raw[position + 2:position + 4])[0]
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height, width = struct.unpack(">HH", raw[position + 5:position + 9])
+            return width, height
+        position += 2 + length
+    return None
+
+
 def image_size(raw: bytes) -> tuple[int, int] | None:
     """(szerokość, wysokość) dla PNG, GIF, JPEG i WebP; None, gdy nierozpoznane."""
     try:
         if raw.startswith(b"\x89PNG\r\n\x1a\n"):
-            return struct.unpack(">II", raw[16:24])
-        if raw.startswith((b"GIF87a", b"GIF89a")):
-            return struct.unpack("<HH", raw[6:10])
-        if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
-            kind = raw[12:16]
-            if kind == b"VP8X":
-                return 1 + int.from_bytes(raw[24:27], "little"), 1 + int.from_bytes(raw[27:30], "little")
-            if kind == b"VP8L":
-                bits = int.from_bytes(raw[21:25], "little")
-                return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
-            if kind == b"VP8 ":
-                return struct.unpack("<HH", raw[26:30])[0] & 0x3FFF, struct.unpack("<HH", raw[26:30])[1] & 0x3FFF
-        if raw.startswith(b"\xff\xd8"):
-            position = 2
-            while position + 9 < len(raw):
-                if raw[position] != 0xFF:
-                    position += 1
-                    continue
-                marker = raw[position + 1]
-                if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
-                    position += 2
-                    continue
-                length = struct.unpack(">H", raw[position + 2:position + 4])[0]
-                if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
-                    height, width = struct.unpack(">HH", raw[position + 5:position + 9])
-                    return width, height
-                position += 2 + length
+            width, height = struct.unpack(">II", raw[16:24])
+        elif raw.startswith((b"GIF87a", b"GIF89a")):
+            width, height = struct.unpack("<HH", raw[6:10])
+        elif raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+            return _webp_size(raw)
+        elif raw.startswith(b"\xff\xd8"):
+            return _jpeg_size(raw)
+        else:
+            return None
     except (struct.error, IndexError):
         return None
-    return None
+    return width, height
 
 
-def prepare_image(path: str, mime: str, max_bytes: int, max_dim: int) -> dict:
-    """Obraz gotowy do bloku `image`: {data, mime, width, height, converted} albo {error}. Obraz poza limitami lub w formacie
-    spoza PNG/JPEG/GIF/WebP jest przeskalowany/przekonwertowany programem `magick` (katalog programów)."""
-    with open(path, "rb") as stream:
-        raw = stream.read(max_bytes + 1)
-    size = image_size(raw) if mime in IMAGE_MIME.values() else None
-    fits = size is not None and max(size) <= max_dim and len(raw) <= max_bytes
-    if fits:
-        return {"data": raw, "mime": mime, "width": size[0], "height": size[1], "converted": False}
-    converter = "magick" if find_program("magick") else "convert" if find_program("convert") else ""
-    if not converter:
-        return {"error": "Obraz przekracza limity albo ma format spoza PNG/JPEG/GIF/WebP, a program magick jest niedostępny.",
-                "width": size[0] if size else 0, "height": size[1] if size else 0}
+def _convert_image(path: str, mime: str, max_bytes: int, max_dim: int, converter: str) -> dict[str, Any]:
+    """Zmniejsza obraz programem `magick` (do 4 prób, za każdym razem o 30 % mniejszy bok); {data, mime, width, height, ...} albo {error}."""
     target_png = mime == IMAGE_MIME["png"]
     dim = max_dim
     for _ in range(4):
@@ -564,23 +580,40 @@ def prepare_image(path: str, mime: str, max_bytes: int, max_dim: int) -> dict:
                                                                                                     "-quality", "85", "jpeg:-"]))
         code, out, error = run_program(converter, args, timeout=60)
         if code != 0 or not out:
-            return {"error": f"Konwersja obrazu nie powiodła się: {error or 'brak danych'}.", "width": size[0] if size else 0,
-                    "height": size[1] if size else 0}
+            return {"error": f"Konwersja obrazu nie powiodła się: {error or 'brak danych'}."}
         if len(out) <= max_bytes:
-            result_mime = IMAGE_MIME["png"] if target_png else IMAGE_MIME["jpeg"]
             dims = image_size(out) or (0, 0)
-            return {"data": out, "mime": result_mime, "width": dims[0], "height": dims[1], "converted": True,
-                    "original": f"{size[0]}x{size[1]}" if size else ""}
+            return {"data": out, "mime": IMAGE_MIME["png"] if target_png else IMAGE_MIME["jpeg"], "width": dims[0], "height": dims[1],
+                    "converted": True}
         dim = int(dim * 0.7)
         target_png = False
-    return {"error": "Obraz po skalowaniu nadal przekracza limit rozmiaru.", "width": size[0] if size else 0, "height": size[1] if size else 0}
+    return {"error": "Obraz po skalowaniu nadal przekracza limit rozmiaru."}
+
+
+def prepare_image(path: str, mime: str, max_bytes: int, max_dim: int) -> dict[str, Any]:
+    """Obraz gotowy do bloku `image`: {data, mime, width, height, converted} albo {error}. Obraz poza limitami lub w formacie
+    spoza PNG/JPEG/GIF/WebP jest przeskalowany/przekonwertowany programem `magick` (katalog programów)."""
+    with open(path, "rb") as stream:
+        raw = stream.read(max_bytes + 1)
+    size = image_size(raw) if mime in IMAGE_MIME.values() else None
+    width, height = size if size else (0, 0)
+    if size is not None and max(size) <= max_dim and len(raw) <= max_bytes:
+        return {"data": raw, "mime": mime, "width": width, "height": height, "converted": False}
+    converter = "magick" if find_program("magick") else "convert" if find_program("convert") else ""
+    if not converter:
+        return {"error": "Obraz przekracza limity albo ma format spoza PNG/JPEG/GIF/WebP, a program magick jest niedostępny.",
+                "width": width, "height": height}
+    converted = _convert_image(path, mime, max_bytes, max_dim, converter)
+    if "error" in converted:
+        return {**converted, "width": width, "height": height}
+    return {**converted, "original": f"{width}x{height}" if size else ""}
 
 
 def pdf_page_count(path: str) -> int:
     code, out, _ = run_program("pdfinfo", [path], timeout=30)
     if code != 0:
         return 0
-    match = re.search(r"^Pages:\s+(\d+)", out.decode("utf-8", "replace"), re.M)
+    match = re.search(r"^Pages:\s+(\d+)", out.decode("utf-8", "replace"), re.MULTILINE)
     return int(match.group(1)) if match else 0
 
 

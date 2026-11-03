@@ -1,6 +1,6 @@
 """Testy serwera MCP danaco-programs-mcp (JSON-RPC po stdio) na tymczasowym katalogu programów.
 
-Uruchomienie: python3 tests/test_server.py. Serwer startuje w trybie local z katalogiem wymiany w katalogu
+Uruchomienie: pytest z plikiem test_server.py. Serwer startuje w trybie local z katalogiem wymiany w katalogu
 tymczasowym, więc testy nie dotykają /danaco-nexus.
 """
 from __future__ import annotations
@@ -11,7 +11,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 
@@ -177,7 +176,7 @@ class ServerTests(unittest.TestCase):
         self.assertIn("Treść jq-skill.", full)
         self.assertNotIn("--- SKILL:", short)
         card = short.split("\n[opis skrócony")[0]
-        header, body = card.split("\n", 2)[2], card
+        header = card.split("\n", 2)[2]
         self.assertLessEqual(len(header), 1500)
         self.assertIn("[opis skrócony do 1500 znaków; pełny wpis:", short)
         self.assertNotIn("Test działania", short)
@@ -189,7 +188,7 @@ class ServerTests(unittest.TestCase):
         match = re.search(r"całość: (\S+) \(odczytaj plik narzędziem Read\)", text)
         self.assertIsNotNone(match, text[-300:])
         self.assertEqual(len(Path(match.group(1)).read_text(encoding="utf-8")), len("Wiersz skilla.\n" * 3000) + len(
-            f"---\nname: duzy-skill\ndescription: opis duzy-skill\n---\n"))
+            "---\nname: duzy-skill\ndescription: opis duzy-skill\n---\n"))
 
     def test_search_describe_list_categories(self):
         r = self.session([(S, {"query": "json"}), (D, {"name": "jq"}), (C, {"category": "data"}),

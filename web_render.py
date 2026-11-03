@@ -7,6 +7,7 @@ import html.parser
 import json
 import re
 import urllib.parse
+from typing import Any
 
 from web_http import Response, WebError
 
@@ -15,7 +16,7 @@ MAX_DEPTH = 120          # głębokość drzewa HTML; głębsze elementy są sp�
 MAX_NODES = 150000       # liczba elementów drzewa HTML
 MAX_MATCH_CHARS = 50000  # część bloku przeszukiwana wyrażeniem find
 
-_META_CHARSET = re.compile(rb"""<meta[^>]+charset\s*=\s*["']?\s*([A-Za-z0-9_.:-]+)|<\?xml[^>]+encoding\s*=\s*["']([A-Za-z0-9_.:-]+)""", re.I)
+_META_CHARSET = re.compile(rb"""<meta[^>]+charset\s*=\s*["']?\s*([A-Za-z0-9_.:-]+)|<\?xml[^>]+encoding\s*=\s*["']([A-Za-z0-9_.:-]+)""", re.IGNORECASE)
 
 
 def decode_body(body: bytes, content_type: str = "", forced: str = "") -> tuple:
@@ -27,7 +28,7 @@ def decode_body(body: bytes, content_type: str = "", forced: str = "") -> tuple:
         candidates.append("utf-8-sig")
     elif body.startswith((b"\xff\xfe", b"\xfe\xff")):
         candidates.append("utf-16")
-    match = re.search(r"charset\s*=\s*[\"']?([A-Za-z0-9_.:-]+)", content_type or "", re.I)
+    match = re.search(r"charset\s*=\s*[\"']?([A-Za-z0-9_.:-]+)", content_type or "", re.IGNORECASE)
     if match:
         candidates.append(match.group(1))
     found = _META_CHARSET.search(body[:4096])
@@ -70,28 +71,46 @@ def classify(content_type: str, body: bytes) -> str:
     return "binary"
 
 
-VOID_TAGS = frozenset("area base br col embed hr img input link meta param source track wbr".split())
-SKIP_TAGS = frozenset("script style noscript template svg iframe object canvas select datalist math audio video".split())
+VOID_TAGS = frozenset((
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr",
+))
+SKIP_TAGS = frozenset((
+    "script", "style", "noscript", "template", "svg", "iframe", "object", "canvas", "select", "datalist", "math", "audio",
+    "video",
+))
 HEADINGS = frozenset(("h1", "h2", "h3", "h4", "h5", "h6"))
-BLOCK_TAGS = frozenset("""address article aside body details dd div dl dt fieldset figcaption figure footer form header main nav
- p section summary center caption thead tbody tfoot tr legend hgroup menu dir""".split())
-CLOSES_P = frozenset("""address article aside blockquote details div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6
- header hr main nav ol p pre section table ul""".split())
-INLINE_TAGS = frozenset("a span b i em strong code small sub sup abbr time mark u s del ins label".split())
+BLOCK_TAGS = frozenset((
+    "address", "article", "aside", "body", "details", "dd", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer",
+    "form", "header", "main", "nav", "p", "section", "summary", "center", "caption", "thead", "tbody", "tfoot", "tr", "legend",
+    "hgroup", "menu", "dir",
+))
+CLOSES_P = frozenset((
+    "address", "article", "aside", "blockquote", "details", "div", "dl", "fieldset", "figcaption", "figure", "footer", "form",
+    "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre", "section", "table", "ul",
+))
+INLINE_TAGS = frozenset((
+    "a", "span", "b", "i", "em", "strong", "code", "small", "sub", "sup", "abbr", "time", "mark", "u", "s", "del", "ins",
+    "label",
+))
 BOILER_TAGS = frozenset(("nav", "aside", "footer", "dialog", "menu"))
 BOILER_ROLES = frozenset(("navigation", "banner", "contentinfo", "complementary", "search", "dialog", "alertdialog"))
-BOILER_TOKENS = frozenset("""nav navbar navigation menu sidebar footer cookie cookies consent gdpr banner breadcrumb breadcrumbs
- share sharing social related comments comment advert ads ad promo popup modal newsletter subscribe skip toolbar masthead
- pagination""".split())
-_HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)
+BOILER_TOKENS = frozenset((
+    "nav", "navbar", "navigation", "menu", "sidebar", "footer", "cookie", "cookies", "consent", "gdpr", "banner", "breadcrumb",
+    "breadcrumbs", "share", "sharing", "social", "related", "comments", "comment", "advert", "ads", "ad", "promo", "popup",
+    "modal", "newsletter", "subscribe", "skip", "toolbar", "masthead", "pagination",
+))
+INLINE_MARKS = {"strong": "**", "b": "**", "em": "*", "i": "*", "code": "`"}
+IGNORED_TAGS = frozenset(("input", "button", "textarea", "option", "optgroup", "head", "script", "style"))
+_HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.IGNORECASE)
 _WS = re.compile(r"\s+")
 
 
 class Node:
-    __slots__ = ("tag", "attrs", "children", "parent")
+    __slots__ = ("attrs", "children", "parent", "tag")
 
-    def __init__(self, tag: str, attrs: dict, parent: "Node | None"):
-        self.tag, self.attrs, self.children, self.parent = tag, attrs, [], parent
+    def __init__(self, tag: str, attrs: dict, parent: Node | None):
+        self.tag, self.attrs, self.parent = tag, attrs, parent
+        self.children: list[Node | str] = []
 
 
 class Document:
@@ -118,6 +137,40 @@ class _Builder(html.parser.HTMLParser):
         self.title_parts: list = []
         self.nodes = 0
 
+    def _meta_tag(self, attributes: dict[str, str]) -> None:
+        doc = self.doc
+        name = (attributes.get("name") or attributes.get("property") or attributes.get("itemprop") or "").lower()
+        content = attributes.get("content", "").strip()
+        if name and content and name not in doc.meta:
+            doc.meta[name] = content
+        if attributes.get("charset"):
+            doc.meta.setdefault("charset", attributes["charset"])
+
+    def _link_tag(self, attributes: dict[str, str]) -> None:
+        doc = self.doc
+        rel = attributes.get("rel", "").lower()
+        if "canonical" in rel and not doc.canonical:
+            doc.canonical = attributes.get("href", "")
+        elif "alternate" in rel and attributes.get("href") and len(doc.alternates) < 10:
+            doc.alternates.append((attributes.get("type", ""), attributes.get("title", ""), attributes["href"]))
+
+    def _head_tag(self, tag: str, attributes: dict[str, str]) -> bool:
+        """Znaczniki html, head, title, base, meta i link zapisują dane dokumentu zamiast węzłów; True, gdy obsłużono znacznik."""
+        doc = self.doc
+        if tag == "html":
+            doc.lang = attributes.get("lang", doc.lang)
+        elif tag == "title":
+            self.in_title = True
+        elif tag == "base":
+            doc.base = attributes.get("href", doc.base)
+        elif tag == "meta":
+            self._meta_tag(attributes)
+        elif tag == "link":
+            self._link_tag(attributes)
+        elif tag != "head":
+            return False
+        return True
+
     def handle_starttag(self, tag, attrs):
         if self.skip:
             if tag == self.skip and tag not in VOID_TAGS:
@@ -125,31 +178,7 @@ class _Builder(html.parser.HTMLParser):
             return
         attributes = {k.lower(): (v or "") for k, v in attrs}
         doc = self.doc
-        if tag == "html":
-            doc.lang = attributes.get("lang", doc.lang)
-            return
-        if tag == "head":
-            return
-        if tag == "title":
-            self.in_title = True
-            return
-        if tag == "base":
-            doc.base = attributes.get("href", doc.base)
-            return
-        if tag == "meta":
-            name = (attributes.get("name") or attributes.get("property") or attributes.get("itemprop") or "").lower()
-            content = attributes.get("content", "").strip()
-            if name and content and name not in doc.meta:
-                doc.meta[name] = content
-            if attributes.get("charset"):
-                doc.meta.setdefault("charset", attributes["charset"])
-            return
-        if tag == "link":
-            rel = attributes.get("rel", "").lower()
-            if "canonical" in rel and not doc.canonical:
-                doc.canonical = attributes.get("href", "")
-            elif "alternate" in rel and attributes.get("href") and len(doc.alternates) < 10:
-                doc.alternates.append((attributes.get("type", ""), attributes.get("title", ""), attributes["href"]))
+        if self._head_tag(tag, attributes):
             return
         if tag in SKIP_TAGS:
             self.skip, self.skip_count = tag, 1
@@ -260,7 +289,7 @@ def remove_boilerplate(root: Node, boilerplate: bool) -> None:
     total = max(1, _text_of(root, memo)[0])
 
     def clean(node: Node) -> None:
-        kept = []
+        kept: list[Node | str] = []
         for child in node.children:
             if isinstance(child, str):
                 kept.append(child)
@@ -349,18 +378,36 @@ class Block:
         return "#" * self.level + " " + self.text if self.level and markdown else self.text
 
 
+def _table_rows(table: Node) -> tuple[list[Node], bool]:
+    """Wiersze `tr` tabeli (bez wchodzenia w tabele zagnieżdżone) i znacznik, czy tabela ma zagnieżdżoną tabelę."""
+    rows: list[Node] = []
+    nested = False
+    for child in table.children:
+        if not isinstance(child, Node):
+            continue
+        if child.tag == "table":
+            nested = True
+        elif child.tag == "tr":
+            rows.append(child)
+        else:
+            inner_rows, inner_nested = _table_rows(child)
+            rows.extend(inner_rows)
+            nested = nested or inner_nested
+    return rows, nested
+
+
 class Renderer:
     """Drzewo HTML na listę bloków (nagłówki, akapity, listy, tabele, kod) z odnośnikami i obrazami wg trybów."""
 
-    def __init__(self, base: str, markdown: bool, links: str = "inline", images: str = "alt", shared: "Renderer | None" = None):
+    def __init__(self, base: str, markdown: bool, links: str = "inline", images: str = "alt", shared: Renderer | None = None):
         self.base, self.markdown, self.links_mode, self.images_mode = base, markdown, links, images
-        self.blocks: list = []
-        self.buf: list = []
-        self.links = shared.links if shared else []
-        self.notes = shared.notes if shared else []
+        self.blocks: list[Block] = []
+        self.buf: list[str] = []
+        self.links: list[tuple[str, str]] = shared.links if shared else []
+        self.notes: list[str] = shared.notes if shared else []
         self.no_links = 0
 
-    def sub(self) -> "Renderer":
+    def sub(self) -> Renderer:
         child = Renderer(self.base, self.markdown, self.links_mode, self.images_mode, shared=self)
         child.no_links = self.no_links
         return child
@@ -389,53 +436,53 @@ class Renderer:
             else:
                 self.element(child)
 
-    def element(self, el: Node) -> None:
+    def heading(self, el: Node) -> None:
+        self.flush()
+        self.no_links += 1
+        self.walk(el)
+        self.no_links -= 1
+        self.flush(int(el.tag[1]))
+
+    def quote(self, el: Node) -> None:
+        inner = self.sub()
+        inner.walk(el)
+        inner.flush()
+        quoted = "\n\n".join(b.render(self.markdown) for b in inner.blocks)
+        if quoted:
+            prefix = "> " if self.markdown else "  "
+            self.blocks.append(Block(0, "\n".join(prefix + line if line else prefix.rstrip() for line in quoted.split("\n"))))
+
+    def block_element(self, el: Node) -> bool:
+        """Elementy blokowe (nagłówki, kod, listy, tabele, cytaty, kontenery); False, gdy element jest śródwierszowy."""
         tag = el.tag
         if tag in HEADINGS:
-            self.flush()
-            self.no_links += 1
-            self.walk(el)
-            self.no_links -= 1
-            self.flush(int(tag[1]))
+            self.heading(el)
         elif tag == "br":
             self.buf.append("\n")
         elif tag == "hr":
             self.flush()
-        elif tag == "pre":
-            self.flush()
-            self.pre(el)
-        elif tag in ("ul", "ol"):
-            self.flush()
-            self.listing(el)
-        elif tag == "table":
-            self.flush()
-            self.table(el)
-        elif tag == "blockquote":
-            self.flush()
-            inner = self.sub()
-            inner.walk(el)
-            inner.flush()
-            quoted = "\n\n".join(b.render(self.markdown) for b in inner.blocks)
-            if quoted:
-                prefix = "> " if self.markdown else "  "
-                self.blocks.append(Block(0, "\n".join(prefix + line if line else prefix.rstrip() for line in quoted.split("\n"))))
         elif tag in BLOCK_TAGS:
             self.flush()
             self.walk(el)
             self.flush()
-        elif tag == "a":
+        elif tag in ("pre", "ul", "ol", "table", "blockquote"):
+            self.flush()
+            {"pre": self.pre, "ul": self.listing, "ol": self.listing, "table": self.table, "blockquote": self.quote}[tag](el)
+        else:
+            return False
+        return True
+
+    def element(self, el: Node) -> None:
+        tag = el.tag
+        if self.block_element(el):
+            return
+        if tag == "a":
             self.anchor(el)
         elif tag == "img":
             self.image(el)
-        elif tag in ("strong", "b") and self.markdown:
-            self.wrap(el, "**")
-        elif tag in ("em", "i") and self.markdown:
-            self.wrap(el, "*")
-        elif tag == "code" and self.markdown:
-            self.wrap(el, "`")
-        elif tag in ("input", "button", "textarea", "option", "optgroup", "head", "script", "style"):
-            return
-        else:
+        elif self.markdown and tag in INLINE_MARKS:
+            self.wrap(el, INLINE_MARKS[tag])
+        elif tag not in IGNORED_TAGS:
             self.walk(el)
 
     def wrap(self, el: Node, mark: str) -> None:
@@ -543,23 +590,14 @@ class Renderer:
         if items:
             self.blocks.append(Block(0, "\n".join(items)))
 
+    def cell_text(self, cell: Node) -> str:
+        inner = self.sub()
+        inner.walk(cell)
+        inner.flush()
+        return " ".join(b.text.replace("\n", " ") for b in inner.blocks).replace("|", "\\|")
+
     def table(self, el: Node) -> None:
-        rows = []
-        nested = False
-
-        def collect(node: Node) -> None:
-            nonlocal nested
-            for child in node.children:
-                if not isinstance(child, Node):
-                    continue
-                if child.tag == "table":
-                    nested = True
-                elif child.tag == "tr":
-                    rows.append(child)
-                else:
-                    collect(child)
-
-        collect(el)
+        rows, nested = _table_rows(el)
         caption = next((c for c in el.children if isinstance(c, Node) and c.tag == "caption"), None)
         if caption is not None:
             self.walk(caption)
@@ -567,22 +605,24 @@ class Renderer:
         cells = [[c for c in row.children if isinstance(c, Node) and c.tag in ("td", "th")] for row in rows]
         width = max((len(r) for r in cells), default=0)
         if nested or width <= 1:
-            for row in cells:
-                for cell in row:
-                    self.walk(cell)
-                    self.flush()
+            self._flatten_cells(cells)
             return
-        grid = []
-        for row in cells:
-            texts = []
-            for cell in row:
-                inner = self.sub()
-                inner.walk(cell)
-                inner.flush()
-                texts.append(" ".join(b.text.replace("\n", " ") for b in inner.blocks).replace("|", "\\|"))
-            grid.append(texts + [""] * (width - len(texts)))
-        if not grid:
-            return
+        grid = [self._padded_texts(row, width) for row in cells]
+        if grid:
+            self._add_grid(grid, width)
+
+    def _flatten_cells(self, cells: list[list[Node]]) -> None:
+        """Komórki tabeli zagnieżdżonej albo jednokolumnowej jako zwykłe bloki, jedna po drugiej."""
+        for cell in (cell for row in cells for cell in row):
+            self.walk(cell)
+            self.flush()
+
+    def _padded_texts(self, row: list[Node], width: int) -> list[str]:
+        texts = [self.cell_text(cell) for cell in row]
+        return texts + [""] * (width - len(texts))
+
+    def _add_grid(self, grid: list[list[str]], width: int) -> None:
+        """Blok tabeli: w Markdown z wierszem nagłówka i separatorem, w tekście wiersze rozdzielone kreską pionową."""
         if self.markdown:
             lines = ["| " + " | ".join(grid[0]) + " |", "| " + " | ".join(["---"] * width) + " |"]
             lines += ["| " + " | ".join(row) + " |" for row in grid[1:]]
@@ -680,11 +720,26 @@ def pick_matches(blocks: list, pattern: str, context: int) -> tuple:
 _PATH_TOKEN = re.compile(r"""\[(?:(-?\d+)|(\*)|"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\]|([^.\[\]]+)""")
 
 
-def json_select(data, path: str):
+def _path_step(values: list[Any], match: re.Match[str]) -> list[Any]:
+    """Wartości wskazane jednym członem ścieżki (`[*]`, `[n]` albo klucz) dla każdej z bieżących wartości."""
+    index, star, dq, sq, name = match.groups()
+    key = name if name is not None else (dq if dq is not None else sq)
+    selected: list[Any] = []
+    for value in values:
+        if star:
+            selected.extend(value if isinstance(value, list) else list(value.values()) if isinstance(value, dict) else [])
+        elif index is not None:
+            if isinstance(value, list) and -len(value) <= int(index) < len(value):
+                selected.append(value[int(index)])
+        elif isinstance(value, dict) and key in value:
+            selected.append(value[key])
+    return selected
+
+
+def json_select(data: Any, path: str) -> Any:
     """Wycinek JSON: `a.b[0].c`, `items[*].name`, `["klucz z kropką"]`; opcjonalny początek `$`."""
     text = path.strip()
-    if text.startswith("$"):
-        text = text[1:]
+    text = text.removeprefix("$")
     text = text.lstrip(".")
     values = [data]
     position = 0
@@ -696,19 +751,7 @@ def json_select(data, path: str):
         if not match:
             raise WebError("invalid_argument", f"Ścieżka json_path jest niepoprawna w pozycji {position + 1}.")
         position = match.end()
-        index, star, dq, sq, name = match.groups()
-        nxt: list = []
-        for value in values:
-            if star:
-                nxt.extend(value if isinstance(value, list) else list(value.values()) if isinstance(value, dict) else [])
-            elif index is not None:
-                if isinstance(value, list) and -len(value) <= int(index) < len(value):
-                    nxt.append(value[int(index)])
-            else:
-                key = name if name is not None else (dq if dq is not None else sq)
-                if isinstance(value, dict) and key in value:
-                    nxt.append(value[key])
-        values = nxt
+        values = _path_step(values, match)
         if not values:
             raise WebError("no_match", "Ścieżka json_path nie wskazuje żadnej wartości.")
     return values if "*" in text else values[0]
@@ -822,43 +865,41 @@ def _render_json(resp: Response, options: RenderOptions, text: str, data, charse
     return Rendered(out, kind="json", charset=charset)
 
 
-def _render_html(resp: Response, options: RenderOptions, text: str, charset: str) -> Rendered:
-    fmt = options.result_format
-    doc = parse_html(text)
-    title = doc.title or doc.meta.get("og:title", "")
+def _html_meta(resp: Response, doc: Document, title: str, charset: str) -> str:
+    """Tekst wyniku `meta` dla HTML: nagłówki odpowiedzi oraz znaczniki tytułu, opisu, kanonicznego adresu i alternatyw."""
     base = resp.url
-    if fmt == "raw":
-        return Rendered(text.replace("\r\n", "\n"), title, "html", charset)
-    if fmt == "meta":
-        meta = _basic_meta(resp, charset)
-        extra = {"title": title, "lang": doc.lang, "canonical": doc.canonical and urllib.parse.urljoin(base, doc.canonical),
-                 "description": doc.meta.get("description") or doc.meta.get("og:description", ""),
-                 "robots": doc.meta.get("robots", ""), "author": doc.meta.get("author", ""),
-                 "published": doc.meta.get("article:published_time", ""), "site": doc.meta.get("og:site_name", ""),
-                 "og_type": doc.meta.get("og:type", ""), "image": doc.meta.get("og:image", "")}
-        meta.update({k: v for k, v in extra.items() if v})
-        for number, (link_type, name, href) in enumerate(doc.alternates[:5], 1):
-            meta[f"alternate_{number}"] = f"{name or link_type} {urllib.parse.urljoin(base, href)}".strip()
-        return Rendered(_meta_text(meta), title, "html", charset)
-    if fmt == "links":
-        _, links = html_blocks(doc, base, False, False, "none", "drop")
-        host = urllib.parse.urlsplit(base).hostname
-        regex = compile_pattern(options.links_filter) if options.links_filter else None
-        seen: set = set()
-        rows = []
-        for label, url in links:
-            if url in seen or (regex and not (regex.search(url) or regex.search(label))):
-                continue
-            if options.same_host and urllib.parse.urlsplit(url).hostname != host:
-                continue
-            seen.add(url)
-            rows.append(f"{label}\t{url}")
-        return Rendered("\n".join(rows) if rows else "0", title, "html", charset, matches=len(rows))
-    if fmt == "headings":
-        blocks, _ = html_blocks(doc, base, False, False, "none", "drop")
-        rows = [f"{b.level}\t{b.text}" for b in blocks if b.level]
-        return Rendered("\n".join(rows) if rows else "0", title, "html", charset, matches=len(rows))
-    markdown = fmt == "markdown"
+    meta = _basic_meta(resp, charset)
+    extra = {"title": title, "lang": doc.lang, "canonical": doc.canonical and urllib.parse.urljoin(base, doc.canonical),
+             "description": doc.meta.get("description") or doc.meta.get("og:description", ""),
+             "robots": doc.meta.get("robots", ""), "author": doc.meta.get("author", ""),
+             "published": doc.meta.get("article:published_time", ""), "site": doc.meta.get("og:site_name", ""),
+             "og_type": doc.meta.get("og:type", ""), "image": doc.meta.get("og:image", "")}
+    meta.update({k: v for k, v in extra.items() if v})
+    for number, (link_type, name, href) in enumerate(doc.alternates[:5], 1):
+        meta[f"alternate_{number}"] = f"{name or link_type} {urllib.parse.urljoin(base, href)}".strip()
+    return _meta_text(meta)
+
+
+def _html_links(doc: Document, base: str, options: RenderOptions) -> list[str]:
+    """Wiersze `etykieta<TAB>adres` odnośników strony bez powtórzeń, z filtrem `links_filter` i `same_host`."""
+    _, links = html_blocks(doc, base, False, False, "none", "drop")
+    host = urllib.parse.urlsplit(base).hostname
+    regex = compile_pattern(options.links_filter) if options.links_filter else None
+    seen: set[str] = set()
+    rows = []
+    for label, url in links:
+        if url in seen or (regex and not (regex.search(url) or regex.search(label))):
+            continue
+        if options.same_host and urllib.parse.urlsplit(url).hostname != host:
+            continue
+        seen.add(url)
+        rows.append(f"{label}\t{url}")
+    return rows
+
+
+def _html_content(doc: Document, base: str, options: RenderOptions, title: str, charset: str) -> Rendered:
+    """Treść HTML jako markdown albo tekst z wyborem sekcji (`section`), fragmentów (`find`) i zarysem dużej strony."""
+    markdown = options.result_format == "markdown"
     blocks, _ = html_blocks(doc, base, options.main_only, markdown, options.links, options.images)
     matches = 0
     if options.section:
@@ -872,6 +913,25 @@ def _render_html(resp: Response, options: RenderOptions, text: str, charset: str
             and len(out) > options.outline_threshold:
         return Rendered(_outline(blocks, title, len(out)), title, "html", charset, outlined=True)
     return Rendered(out if out.strip() else "0", title, "html", charset, matches=matches)
+
+
+def _render_html(resp: Response, options: RenderOptions, text: str, charset: str) -> Rendered:
+    fmt = options.result_format
+    doc = parse_html(text)
+    title = doc.title or doc.meta.get("og:title", "")
+    base = resp.url
+    if fmt == "raw":
+        return Rendered(text.replace("\r\n", "\n"), title, "html", charset)
+    if fmt == "meta":
+        return Rendered(_html_meta(resp, doc, title, charset), title, "html", charset)
+    if fmt == "links":
+        rows = _html_links(doc, base, options)
+        return Rendered("\n".join(rows) if rows else "0", title, "html", charset, matches=len(rows))
+    if fmt == "headings":
+        blocks, _ = html_blocks(doc, base, False, False, "none", "drop")
+        rows = [f"{b.level}\t{b.text}" for b in blocks if b.level]
+        return Rendered("\n".join(rows) if rows else "0", title, "html", charset, matches=len(rows))
+    return _html_content(doc, base, options, title, charset)
 
 
 def _render_plain(resp: Response, options: RenderOptions, text: str, kind: str, charset: str) -> Rendered:
@@ -914,7 +974,7 @@ def paginate(text: str, offset: int, max_bytes: int) -> tuple:
     Odcięcie następuje na granicy znaku, a gdy to możliwe na końcu wiersza; offset i max_bytes liczone są w bajtach."""
     data = text.encode("utf-8")
     total = len(data)
-    if offset < 0 or (offset >= total and total > 0 and offset > 0):
+    if offset < 0 or (offset >= total > 0 and offset > 0):
         raise WebError("invalid_argument", f"Pole offset wykracza poza wynik ({total} B).")
     start = offset
     while start < total and (data[start] & 0xC0) == 0x80:
