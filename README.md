@@ -520,7 +520,7 @@ Pobiera stronę lub dane spod adresu http/https i zwraca treść jako markdown, 
 | `save_to` | `string` | nie | brak | standard | Plik zapisu wyniku; w odpowiedzi tylko ścieżka i podgląd. |
 
 ### Serwer `danaco-tasks-mcp`
-Zadania sesji (magazyn JSON w katalogu `DCC_TOOLS_TASKS_DIR`, tablica `tasks.md` w katalogu wyników) i raport sesji. Nazwy pól wejścia zadań są zgodne z narzędziami wbudowanymi `TaskCreate`, `TaskGet`, `TaskList` i `TaskUpdate`.
+Zadania sesji (magazyn JSON w katalogu `DCC_TOOLS_TASKS_DIR`, tablica `tasks.md` w katalogu wyników) i raport sesji. Nazwy pól wejścia zadań są zgodne z wbudowanymi narzędziami zadań Code CLI (tworzenie, odczyt, lista i aktualizacja zadania).
 
 #### `danaco_task_create`
 Tworzy zadanie albo wsad zadań (pole `tasks`) na liście sesji z zależnościami, priorytetem, tagami i wykonawcą. Wsad jest atomowy: błąd w jednym zadaniu nie tworzy żadnego; zależność tworząca cykl jest odrzucana.
@@ -689,7 +689,7 @@ Lista zamknięta w `ERROR_CODES` (`/danaco-nexus/danaco-config/danaco-mcp-progra
 | `internal` | wyłącznie nieprzewidziany wyjątek narzędzia |
 
 ### Próg wyniku i zapis nadwyżki
-Code CLI odrzuca wynik dłuższy niż limit `MAX_MCP_OUTPUT_TOKENS`, więc rdzeń sam zapisuje nadwyżkę do pliku. Próg w znakach = `MAX_MCP_OUTPUT_TOKENS` (bez zmiennej 25000) × `DCC_TOOLS_CORE_CHARS_PER_TOKEN` (2,0) × (100 − `DCC_TOOLS_CORE_RESULT_MARGIN_PCT`)/100 (20), nie więcej niż `DCC_TOOLS_CORE_RESULT_MAX_CHARS` (10000) i nie mniej niż 500; dla `MAX_MCP_OUTPUT_TOKENS=4000` próg wynosi 6400 znaków. Wynik `danaco_programs_run` zwraca stdout i stderr po najwyżej 4000 znaków. Plik z nadwyżką ma prawa 0600 i jest usuwany po 2 dobach; komunikat o ucięciu podaje nazwę narzędzia odczytu z `DCC_TOOLS_CORE_READ_TOOL` (domyślnie `Read`).
+Code CLI odrzuca wynik dłuższy niż limit `MAX_MCP_OUTPUT_TOKENS`, więc rdzeń sam zapisuje nadwyżkę do pliku. Próg w znakach = `MAX_MCP_OUTPUT_TOKENS` (bez zmiennej 25000) × `DCC_TOOLS_CORE_CHARS_PER_TOKEN` (2,0) × (100 − `DCC_TOOLS_CORE_RESULT_MARGIN_PCT`)/100 (20), nie więcej niż `DCC_TOOLS_CORE_RESULT_MAX_CHARS` (10000) i nie mniej niż 500; dla `MAX_MCP_OUTPUT_TOKENS=4000` próg wynosi 6400 znaków. Wynik `danaco_programs_run` zwraca stdout i stderr po najwyżej 4000 znaków. Plik z nadwyżką ma prawa 0600 i jest usuwany po 2 dobach; komunikat o ucięciu podaje nazwę narzędzia odczytu z `DCC_TOOLS_CORE_READ_TOOL` (domyślnie `mcp__danaco-files-mcp__danaco_read`).
 
 ## Katalog wyników
 Zmienna `DCC_TOOLS_CORE_RESULTS_DIR` (domyślnie `$TMPDIR/danaco-tools/activity`) wskazuje katalog wyników czytany przez Danaco Official. Dla każdej sesji powstaje w nim katalog `<sesja>/` (znaki spoza `A-Za-z0-9._-` zastępuje `_`; sesja bez identyfikatora: `bez-sesji`) o układzie:
