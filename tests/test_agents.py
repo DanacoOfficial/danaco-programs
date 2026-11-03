@@ -54,7 +54,7 @@ class McpServerTests(unittest.TestCase):
         lines += [{"jsonrpc": "2.0", "id": 10 + i, "method": "tools/call", "params": {"name": n, "arguments": a}}
                   for i, (n, a) in enumerate(calls)]
         wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input="\n".join(json.dumps(m) for m in lines) + "\n",
-                               capture_output=True, text=True, env=env or {"PATH": os.environ["PATH"]}, check=True, timeout=60)
+                               capture_output=True, text=True, env=env or {"PATH": os.environ["PATH"], "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1"}, check=True, timeout=60)
         return sorted((json.loads(w) for w in wynik.stdout.splitlines()), key=lambda r: r["id"])
 
     def test_tools_follow_code_cli_tool_pattern(self) -> None:
