@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy activity.py: digest po polsku, wiersz czytelny, dziennik activity.jsonl i activity.md (O_APPEND, seq, retencja)."""
 from __future__ import annotations
 

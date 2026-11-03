@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zrzut odpowiedzi serwera MCP (initialize, ping, tools/list, błędy protokołu) do porównania bajt w bajt przed i po zmianie.
 
 Użycie: python3 tools_list_snapshot.py <serwer: agents|programs> <bezwzględna ścieżka pliku wyjściowego>

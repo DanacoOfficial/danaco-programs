@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer MCP `danaco-web-mcp` (stdio) z narzędziem `danaco_web_fetch`.
 
 Transport HTTP i ochrona SSRF są w `web_http.py`, zamiana odpowiedzi na tekst w `web_render.py`; ten plik zawiera schemat

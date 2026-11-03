@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy polityki ścieżek `mcp_guard` pod kątem mutacji: odmowa przy błędzie (fail-closed), katalog roboczy przekazywany do
 `secrets_guard`, ścieżki względne w zmiennej chronionej, ładowanie guardu, dziennik decyzji i reguły wykluczeń."""
 from __future__ import annotations

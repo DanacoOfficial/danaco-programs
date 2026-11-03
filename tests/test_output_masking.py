@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Wspólny filtr rdzenia maskujący poświadczenia w wynikach `danaco_read`, `danaco_grep`, `danaco_shell`, `danaco_shell_job`
 i `danaco_web_fetch` (zapis `[ZAMASKOWANO: <rodzaj>]`, wpis w dzienniku bezpieczeństwa i w szczegółach zdarzenia)."""
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Lista dozwolona zmiennych środowiska serwerów MCP i ich poleceń."""
 from __future__ import annotations
 

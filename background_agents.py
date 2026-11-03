@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Agenci w tle Danaco Official (F2.1): podagenci jako osobne procesy Code CLI zamiast wbudowanego narzędzia `Agent`.
 
 Moduł jest wspólny dla trzech użytkowników:

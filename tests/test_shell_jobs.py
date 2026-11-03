@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy jednostkowe `shell_jobs.py` — działają bez `mcp_core` (moduł zadań powłoki, czyszczenie wyjścia, tryby wyjścia).
 
 Zadania uruchamiają prawdziwe procesy (`bash`, runner `shell_jobs.py run`) w katalogu tymczasowym; po każdym teście

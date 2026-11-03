@@ -1,4 +1,5 @@
 #!/bin/bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Test deploy/danaco-mcp-deploy na katalogu próbnym (--account-config): zgodne wpisy launch.json, brak wpisu, dawna rejestracja
 # zakresu user zgłoszona i usuwana, dawne opcje odrzucone (kod 2), nieznany serwer odrzucony.
 set -euo pipefail

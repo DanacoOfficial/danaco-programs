@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Luki testów `files_ops` wskazane przez testy mutacyjne: uruchamianie programów, wyszukiwanie programów, dekodowanie, rozpoznawanie
 typów i wymiarów obrazów, konwersja obrazów, odczyt PDF, wycinek JSON i notatniki."""
 from __future__ import annotations

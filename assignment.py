@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Przydział programów profilu: które programy katalogu widzi i może uruchomić serwer MCP danaco-programs-mcp.
 
 Plik przydziału (JSON) składa `danaco-code-cli` z sekcji `programs` pliku `tools.json` profilu i podaje serwerowi

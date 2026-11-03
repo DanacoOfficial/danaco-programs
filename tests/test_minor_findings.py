@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy drobnych ustaleń przeglądu kodu: typy pól wyszukiwania, limit rozwinięć klamer, `stat` dowiązań, wynik wsadu bez sukcesu,
 kontrola pliku po otwarciu, lista zapasowa bez `secrets_guard`, numery przypisów i wybór bloków w renderze strony."""
 from __future__ import annotations

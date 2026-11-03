@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy serwera MCP danaco-programs-mcp (JSON-RPC po stdio) na tymczasowym katalogu programów.
 
 Uruchomienie: pytest z plikiem test_server.py. Serwer startuje w trybie local z katalogiem wymiany w katalogu

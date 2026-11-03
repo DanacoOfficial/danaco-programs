@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy czekania `danaco_shell_job` ograniczonego jawnym sufitem oraz powtórzenia zadania (`rerun`) przechodzącego tę samą walidację
 argumentów i ten sam `mcp_guard` co nowe wywołanie `danaco_shell`."""
 from __future__ import annotations

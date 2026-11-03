@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Magazyn zadań sesji serwera danaco-tasks-mcp (biblioteka standardowa, bez mcp_core).
 
 Stan sesji to jeden plik JSON. Zmiana wykonuje się w sekcji krytycznej (flock na pliku stan.lock, osobny deskryptor na wywołanie),

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy serwera danaco-tasks-mcp: kontrakt narzędzi, zgodność pól z wbudowanymi Task*, czysty wynik, tablica tasks.md,
 mirror w formacie Code CLI, filtry, widoki, stronicowanie, równoległość i proces serwera po stdio."""
 from __future__ import annotations

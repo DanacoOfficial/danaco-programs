@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Wyszukiwanie plików i treści dla `danaco_glob`, `danaco_grep` i `danaco_stat` (czysta logika, tylko biblioteka standardowa
 oraz `rg` jako podproces; bez `mcp_core` i bez `mcp_guard`).
 

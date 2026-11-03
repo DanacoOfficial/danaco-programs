@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Gałęzie rdzenia `mcp_core` pomijane przez pozostałe testy: ustawienia, przelew do pliku, wybór pól zagnieżdżonych, wynik
 w postaciach skróconych, błędne argumenty, zapis odpowiedzi ze znakami zastępczymi i pętla `serve` w procesie testu."""
 from __future__ import annotations

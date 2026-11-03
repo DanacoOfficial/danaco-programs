@@ -1,4 +1,5 @@
 #!/bin/bash
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 # Kontroluje serwery MCP z servers.tsv wobec plików uruchomienia profili głównych kont Danaco Code CLI (launch.json, sekcja
 # mcp_servers) i usuwa dawne rejestracje zakresu user (wpis mcpServers w .claude.json katalogu konfiguracji konta).
 # Serwery MCP trafiają do sesji wyłącznie z launch.json (render profilu, launcher --mcp-config); zapis do katalogu

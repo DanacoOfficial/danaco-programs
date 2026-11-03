@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zamiana odpowiedzi HTTP na tekst wyniku `danaco_web_fetch`: dekodowanie, HTML na markdown albo tekst, wybór treści głównej,
 sekcji i fragmentów, wycinek JSON, stronicowanie. Tylko biblioteka standardowa."""
 from __future__ import annotations

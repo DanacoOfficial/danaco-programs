@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Warstwa 2 ochrony własnych narzędzi MCP: ścieżki chronione, maskowanie wyjścia i dziennik decyzji.
 
 Hook (warstwa 1) zostaje, ale nie jest jedyną ochroną: każde narzędzie, które dotyka systemu plików, woła `check_path(op, path)`

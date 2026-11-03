@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Kontrola oznaczeń modelu i środowiska: wyniki narzędzi, metadane, pliki wyników, zapis na polecenie, agenci w tle i pliki kodu.
 
 Brzmienia kanoniczne są stałymi `mcp_core.MARK_FULL`, `MARK_SHORT` i `MARK_MODEL`; test nie zapisuje ich osobno poza kontrolą
@@ -183,6 +184,36 @@ class WrittenFileMarkingTests(Base):
         result = self.call("danaco_notebook_edit", {"file_path": path, "action": "replace", "index": 2, "source": "z = 3"})
         self.assertFalse(result["isError"], self.text(result))
         self.assertEqual(json.loads(Path(path).read_text(encoding="utf-8"))["metadata"]["danaco"], core.DANACO_META)
+
+
+class CodeFileMarkTests(unittest.TestCase):
+    """Każdy plik kodu narzędzi MCP, skryptów hooków trybów pracy i plików guard dotkniętych przez kandydata ma oznaczenie PEŁNE
+    w pierwszych trzech wierszach (po shebangu); dowiązania symboliczne są sprawdzane przez plik docelowy."""
+
+    REPOSITORY = MCP.parent
+    GUARDS = ("config_guard.py", "disk_guard.py", "guard.py", "secrets_guard.py")
+
+    def code_files(self) -> list[Path]:
+        files = [p for p in MCP.rglob("*") if p.is_file() and not p.is_symlink() and "__pycache__" not in p.parts
+                 and (p.suffix in (".py", ".sh") or p.name == "danaco-mcp-deploy")]
+        scripts = self.REPOSITORY / "danaco-server-config" / "hooks" / "work-mode" / "scripts"
+        files += [p for p in scripts.glob("*.py") if not p.is_symlink()]
+        files += [self.REPOSITORY / "danaco-server-config" / "guards" / name for name in self.GUARDS]
+        return sorted(files)
+
+    def test_every_code_file_has_the_full_mark_in_the_first_three_lines(self) -> None:
+        files = self.code_files()
+        self.assertGreater(len(files), 100)
+        missing = [str(p.relative_to(self.REPOSITORY)) for p in files
+                   if LITERAL_FULL not in "\n".join(p.read_text(encoding="utf-8").splitlines()[:3])]
+        self.assertEqual(missing, [])
+
+    def test_the_mark_comes_right_after_the_shebang_and_is_present_once(self) -> None:
+        for path in self.code_files():
+            with self.subTest(path=path.name):
+                lines = path.read_text(encoding="utf-8").splitlines()
+                self.assertEqual(lines[1 if lines[0].startswith("#!") else 0], f"# {LITERAL_FULL}")
+                self.assertEqual(sum(line == f"# {LITERAL_FULL}" for line in lines), 1)
 
 
 if __name__ == "__main__":

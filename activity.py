@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Digest po polsku i dziennik aktywności narzędzi MCP — jedno źródło formatu strumienia zdarzeń dla widoku verbose.
 
 Jedno zdarzenie = jedno wywołanie narzędzia (albo początek długiej operacji). To samo zdarzenie jest wpisem `activity.jsonl`,

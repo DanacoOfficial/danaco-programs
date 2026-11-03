@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy serwera `danaco-files-mcp`: loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`,
 rejestr odczytów, obrona ścieżek chronionych (w tym `..` i dowiązania symboliczne), obrazy i PDF oraz czysty wynik.
 

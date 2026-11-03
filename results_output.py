@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Katalog wyników narzędzi dla Danaco Official (zmienna `DCC_TOOLS_CORE_RESULTS_DIR`) i zapis wyniku do pliku (`save_to`).
 
 Układ katalogu wyników: katalog sesji z plikami `activity.jsonl`, `activity.md`, `tasks.md` oraz podkatalogami `reports/` i

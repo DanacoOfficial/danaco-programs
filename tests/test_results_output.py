@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy results_output.py: katalog wyników, save_to (ścieżki względne i bezwzględne, kolizje, dowiązania, mcp_guard)."""
 from __future__ import annotations
 

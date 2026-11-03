@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Narzędzia zapisu serwera `danaco-files-mcp`: `danaco_write`, `danaco_edit`, `danaco_notebook_edit`.
 
 Moduł rejestruje się przez listę `TOOLS` (obiekty `mcp_core.ToolSpec`); serwer ładuje go przez `tool_specs()` jak `files_read_tools`.

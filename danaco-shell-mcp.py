@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer MCP danaco-shell-mcp: powłoka bash (danaco_shell) i zadania w tle (danaco_shell_job).
 
 Działa na rdzeniu mcp_core; logikę zadań dostarcza shell_jobs. Nazwy pól command, background i timeout_s odczytują hooki,

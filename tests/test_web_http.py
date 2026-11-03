@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy modułu web_http: ochrona SSRF, połączenie z zatwierdzonym adresem IP, przekierowania, pamięć podręczna, dekompresja,
 TLS. Testy nie wymagają rdzenia MCP ani dostępu do sieci."""
 from __future__ import annotations

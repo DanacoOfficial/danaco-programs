@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Teksty dla modelu (opisy narzędzi, opisy pól, instrukcje serwerów, komunikaty rdzenia) nie zawierają nazw narzędzi wbudowanych
 Code CLI (Read, Write, Edit, Bash, Glob, Grep, WebFetch, Task*); odesłania prowadzą do narzędzi własnych."""
 from __future__ import annotations

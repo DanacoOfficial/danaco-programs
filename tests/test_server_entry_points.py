@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Punkty wejścia serwera plików i filtr środowiska procesu: rejestracja narzędzi z dwóch modułów, `main`, `tools_list` oraz
 ponowne uruchomienie z samymi zmiennymi dozwolonymi."""
 from __future__ import annotations

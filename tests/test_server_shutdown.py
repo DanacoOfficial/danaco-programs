@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy zamykania serwera po końcu wejścia i odporności pętli JSON-RPC na komunikaty niebędące obiektami."""
 from __future__ import annotations
 

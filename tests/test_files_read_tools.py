@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy czystej logiki narzędzi odczytu plików: `files_ops`, `files_search`, `files_state`.
 
 Żaden test w tym pliku nie importuje `mcp_core` ani `mcp_guard` — ochrona ścieżek jest wstrzykiwana jako funkcja, więc logika

@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy gałęzi runnera zadań powłoki (`shell_jobs.runner_main` i funkcje pomocnicze) wykonywane w procesie testu.
 
 Runner na co dzień działa w osobnym procesie, którego nie mierzy pokrycie; te testy wywołują jego funkcje bezpośrednio:

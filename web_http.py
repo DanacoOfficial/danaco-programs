@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Transport HTTP narzędzia `danaco_web_fetch`: ochrona SSRF, połączenia z zatwierdzonym adresem IP, przekierowania, pamięć
 podręczna z warunkowym GET, dekompresja z limitem. Tylko biblioteka standardowa; moduł nie zależy od `mcp_core`.
 

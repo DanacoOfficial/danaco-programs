@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Wspólny rdzeń serwerów MCP Danaco (stdio, JSON-RPC 2.0, tylko biblioteka standardowa).
 
 Rdzeń zastępuje powielony kod `danaco-agents-mcp.py` i `danaco-programs-mcp.py` (protokół, wątek na wywołanie, `OUTPUT_LOCK`,

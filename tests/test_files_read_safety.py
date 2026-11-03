@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy bezpieczeństwa i odporności narzędzi odczytu: pliki nieregularne, filtry czasu przez politykę ścieżek, nazwy plików spoza UTF-8
 oraz budżety wyników wyliczane z `MAX_MCP_OUTPUT_TOKENS`."""
 from __future__ import annotations

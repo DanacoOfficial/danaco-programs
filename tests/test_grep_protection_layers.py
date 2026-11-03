@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Warstwy ochrony wyniku `danaco_grep` (filtr wyniku i wykluczenie w poleceniu `rg`): znacznik z drzewa chronionego nie może
 pojawić się w wyniku, a wyłączenie obu warstw musi to ujawnić (test sprawdza własną czułość)."""
 from __future__ import annotations

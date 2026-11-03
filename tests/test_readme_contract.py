@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zgodność `README.md` katalogu z kodem: narzędzia, parametry, zmienne sterujące, kody błędów i stany dziennika.
 
 Źródła prawdy: odpowiedź `tools/list` każdego serwera z `servers.tsv` (poziomy schematu `basic`, `standard`, `full`), kod `*.py`

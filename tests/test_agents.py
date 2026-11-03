@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy agentów w tle (F2.1): serwer MCP `danaco-agents-mcp`, stan i widoki w `background_agents.py`, polecenia i zakazy w hooku trybów pracy.
 
 Uruchomienie: pytest z plikiem test_agents.py. Stan agentów leży w katalogu tymczasowym (podmiana `baza`), proces w tle i Code CLI nie są

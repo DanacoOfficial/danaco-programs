@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Pamięć podręczna rdzenia MCP: skrót treści (`etag`), odpowiedź „bez zmian” i migawki stronicowania (`cursor`).
 
 - `etag(content)` = pierwsze `DCC_TOOLS_CORE_ETAG_LEN` (12) znaków sha256 treści; `is_unchanged(unchanged_since, etag)` rozstrzyga

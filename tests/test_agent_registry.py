@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy rejestru agentów w tle (`agent_registry.py`) i jego użycia w `background_agents.py`: pułap łączny wszystkich sesji,
 guard głębokości, dane podglądu dla aplikacji desktop, skracanie wyniku oraz środowisko serwera `danaco-agents-mcp`.
 

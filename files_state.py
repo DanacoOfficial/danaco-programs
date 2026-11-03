@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Rejestr odczytów sesji dla narzędzi plikowych `danaco-files-mcp`: podstawa kontroli „plik zmieniony od odczytu”.
 
 Interfejs używany przez narzędzia zapisu (`danaco_edit`, `danaco_write`):

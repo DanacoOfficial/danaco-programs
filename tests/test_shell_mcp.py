@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy serwera `danaco-shell-mcp` (narzędzia `danaco_shell` i `danaco_shell_job`) na prawdziwym rdzeniu `mcp_core`.
 
 Serwer jest ładowany z pliku, a wywołania idą przez `Server.handle` (jak z `tools/call`); zadania uruchamiają prawdziwe procesy

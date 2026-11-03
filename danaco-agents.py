@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer MCP (stdio) `danaco-agents`: podagenci Danaco Official jako osobne procesy Code CLI (F2.1, decyzje D4, D5, D15).
 
 Narzędzia: `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`. Cała logika jest w `background_agents.py`

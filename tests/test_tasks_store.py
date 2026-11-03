@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy magazynu zadań (tasks_store) i widoków (tasks_views): bez mcp_core."""
 from __future__ import annotations
 

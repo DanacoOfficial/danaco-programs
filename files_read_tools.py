@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Narzędzia odczytu serwera `danaco-files-mcp`: `danaco_read`, `danaco_glob`, `danaco_grep` i `danaco_stat`.
 
 Moduł łączy logikę z `files_ops.py`, `files_search.py` i `files_state.py` z rdzeniem `mcp_core.py` oraz guardem `mcp_guard.py`.

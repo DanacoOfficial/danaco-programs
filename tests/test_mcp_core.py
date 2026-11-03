@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy mcp_core: protokół, argumenty, przelew, ustawienia, ToolSpec (pola wspólne, poziomy schematu, koperta, render,
 etag/unchanged, save_to, fields, budżet, błędy zwarte, dziennik aktywności) oraz filtr środowiska zmiennych sterujących."""
 from __future__ import annotations

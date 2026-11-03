@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zadania powłoki serwera danaco-shell-mcp: uruchamianie, stan, grupa procesów, limity i czyszczenie wyjścia.
 
 Tylko biblioteka standardowa, bez mcp_core. Moduł jest też procesem nadzorującym zadanie: shell_jobs.py run KATALOG.

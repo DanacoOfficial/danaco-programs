@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer MCP (stdio) danaco-tasks-mcp: zadania sesji (danaco_task_create, _get, _list, _update) i raport sesji (danaco_report).
 
 Stan zadań: tasks_store.py, widoki: tasks_views.py, raport: report_tool.py; protokół, pola wspólne i dziennik aktywności: mcp_core.py.

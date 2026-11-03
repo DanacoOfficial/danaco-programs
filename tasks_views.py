@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Widoki zadań serwera danaco-tasks-mcp: filtrowanie, sortowanie, widoki list|summary|board|tree, karta zadania i plik tablicy.
 
 Moduł nie zależy od mcp_core. Tekst jest funkcją danych: wiersze rozdzielone tabulatorem, grupy z wcięciem dwóch spacji,

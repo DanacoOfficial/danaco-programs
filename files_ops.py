@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Operacje na plikach wspólne dla narzędzi `danaco-files-mcp` (czysta logika, tylko biblioteka standardowa, bez `mcp_core`).
 
 Zakres: skan pliku (sha256, końce wierszy, BOM), wykrywanie typu (tekst, binarka, obraz, PDF, notatnik), dekodowanie ze znanymi

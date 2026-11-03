@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy mcp_guard: check_path (.., dowiązania, ścieżki względne), filter_paths, mask, dziennik decyzji, źródło listy chronionej."""
 from __future__ import annotations
 

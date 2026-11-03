@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy serwera danaco-web-mcp: schemat, wywołania na lokalnym serwerze HTTP, mapowanie błędów, save_to, stronicowanie,
 proces stdio. Wymagają modułu mcp_core; bez niego testy są pomijane."""
 from __future__ import annotations

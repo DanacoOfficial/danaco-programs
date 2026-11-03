@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Wspólne zasoby testów narzędzia danaco_web_fetch: strony próbne, lokalny serwer HTTP i klasa bazowa testów."""
 from __future__ import annotations
 

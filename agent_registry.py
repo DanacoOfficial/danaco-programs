@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Rejestr agentów w tle: wszystkie sesje i konta serwera, pułap łączny oraz dane podglądu dla aplikacji desktop.
 
 Rejestr leży w `/<serwer>/danaco-cache/system/background-agents/` (katalog 1777: każde konto zapisuje wyłącznie własne wpisy;

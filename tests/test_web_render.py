@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy modułu web_render: dekodowanie, konwersja HTML na markdown i tekst, wybór treści głównej, sekcji i fragmentów, JSON,
 stronicowanie. Dane pochodzą z lokalnego serwera HTTP."""
 from __future__ import annotations

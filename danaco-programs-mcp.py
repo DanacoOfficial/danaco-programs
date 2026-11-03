@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer MCP (stdio) katalogu programów Danaco: /danaco-nexus/danaco-programs na danaco-nexus.
 
 Źródła: /danaco-nexus/danaco-programs/catalog/registry/<kategoria>.json (wpisy narzędzi), /danaco-nexus/danaco-programs/catalog/skills/<nazwa>/SKILL.md (pełne instrukcje), categories.json, aliases.json,

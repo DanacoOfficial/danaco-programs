@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Kontrakt importów z pliku .importlinter, sprawdzany bez lint-imports.
 
 lint-imports 2.15 odrzuca moduły płaskie (root_packages przyjmuje tylko katalogi z __init__.py), dlatego ten sam kontrakt

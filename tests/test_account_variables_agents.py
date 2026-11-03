@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zmienne pliku konta (wykaz danaco-code-cli-config/variables/code-cli-variables.json) w serwerze agentów w tle: agent główny zarządza agentami
 w tle i orkiestratorem.
 

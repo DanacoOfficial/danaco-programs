@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy cache.py: etag, odpowiedź „bez zmian” (unchanged_since), LRU pamięci i dysku, migawki kursora."""
 from __future__ import annotations
 

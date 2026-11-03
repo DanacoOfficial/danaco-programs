@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy narzędzi zapisu serwera danaco-files-mcp: danaco_write, danaco_edit, danaco_notebook_edit.
 
 Rejestr odczytów (moduł files_state) jest zastąpiony mockiem `FakeState`, a serwer to rzeczywisty `mcp_core.Server` z przechwyconym

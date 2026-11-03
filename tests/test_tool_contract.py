@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Test kontraktu narzędzi MCP: reguły opisu i schematu dla każdego serwera z servers.tsv (tools/list z procesu serwera) oraz
 dla narzędzi nowego typu na wszystkich poziomach schematu; test akceptacyjny „brak nalotu” (tekst wyniku bez ozdobników, powtórzeń wejścia i metadanych).
 

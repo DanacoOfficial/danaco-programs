@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer MCP „danaco-files-mcp”: własne narzędzia plikowe Danaco (stdio, JSON-RPC 2.0, tylko biblioteka standardowa).
 
 Protokół, filtr konta, pola wspólne i render wyniku zapewnia `mcp_core.py`; narzędzia pochodzą z modułów z listy `TOOL_MODULES`.

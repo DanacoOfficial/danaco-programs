@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy parametrów zespołu w `background_agents.py` (PA §A4.13, faza A8): role, effort, max_turns, budget_usd, write_scope, worktree.
 
 Uruchomienie: python3 tests/test_team_agents.py. Stan agentów, sesji i hooka leży w katalogach tymczasowych; Code CLI nie jest

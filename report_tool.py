@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Raport sesji składany po stronie serwera z dziennika aktywności, zadań i wpisów ręcznych, bez udziału modelu.
 
 Zależy od dziennika zdarzeń (activity) i katalogu wyników sesji (results_output). Funkcje build_report,

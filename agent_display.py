@@ -1,3 +1,4 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Układ komunikatów serwera agentów w tle: funkcje pomocnicze widoku (cel, zadanie, wiadomość, konto z limitem, liczniki agentów).
 
 Moduł nie zna stanu agentów ani procesu w tle: dostaje dane i ścieżki jako argumenty, więc `background_agents.py` (odpowiedzi
