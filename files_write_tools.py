@@ -1423,7 +1423,7 @@ def split_source(text: str) -> list[str]:
     return re.findall(r"[^\n]*\n|[^\n]+", text)
 
 
-def validate_cell(position: int, cell, minor: int, seen: set) -> list[str]:
+def validate_cell(position: int, cell) -> list[str]:
     if not isinstance(cell, dict):
         return [f"komórka {position} nie jest obiektem"]
     problems = []
@@ -1440,19 +1440,47 @@ def validate_cell(position: int, cell, minor: int, seen: set) -> list[str]:
             problems.append(f"komórka {position}: brak outputs")
         if "execution_count" not in cell:
             problems.append(f"komórka {position}: brak execution_count")
-    if minor >= 5:
-        identifier = cell.get("id")
-        if not isinstance(identifier, str) or not CELL_ID.match(identifier):
-            problems.append(f"komórka {position}: brak poprawnego id (nbformat_minor >= 5)")
-        elif identifier in seen:
-            problems.append(f"komórka {position}: id powtórzone")
-        else:
-            seen.add(identifier)
     return problems
 
 
-def validate_notebook(notebook) -> list[str]:
-    """Lista problemów struktury nbformat 4 (pusta = poprawny)."""
+def faulty_id_positions(cells: list, minor: int) -> list[int]:
+    """Pozycje komórek bez poprawnego albo z powtórzonym id (nbformat_minor >= 5); pierwsze wystąpienie id jest poprawne."""
+    if minor < 5:
+        return []
+    seen: set = set()
+    faulty = []
+    for position, cell in enumerate(cells):
+        identifier = cell.get("id") if isinstance(cell, dict) else None
+        if isinstance(identifier, str) and CELL_ID.match(identifier) and identifier not in seen:
+            seen.add(identifier)
+        else:
+            faulty.append(position)
+    return faulty
+
+
+def assign_cell_ids(notebook: dict) -> int:
+    """Nadaje nowe id komórkom bez poprawnego albo z powtórzonym id; zwraca liczbę nadanych."""
+    cells = notebook["cells"]
+    faulty = faulty_id_positions(cells, notebook["nbformat_minor"])
+    for position in faulty:
+        cell = cells[position]
+        identifier = unique_cell_id(cells)
+        if "id" in cell:
+            cell["id"] = identifier
+            continue
+        ordered: dict = {}
+        for key, value in cell.items():
+            if "id" not in ordered and key > "id":
+                ordered["id"] = identifier
+            ordered[key] = value
+        ordered.setdefault("id", identifier)
+        cell.clear()
+        cell.update(ordered)
+    return len(faulty)
+
+
+def validate_notebook(notebook, check_ids: bool = True) -> list[str]:
+    """Lista problemów struktury nbformat 4 (pusta = poprawny); check_ids=False pomija naprawialne id komórek."""
     if not isinstance(notebook, dict):
         return ["korzeń nie jest obiektem"]
     problems = []
@@ -1465,10 +1493,12 @@ def validate_notebook(notebook) -> list[str]:
     cells = notebook.get("cells")
     if not isinstance(cells, list):
         return problems + ["brak listy cells"]
-    seen: set = set()
     minor = notebook.get("nbformat_minor") if isinstance(notebook.get("nbformat_minor"), int) else 0
     for position, cell in enumerate(cells):
-        problems.extend(validate_cell(position, cell, minor, seen))
+        problems.extend(validate_cell(position, cell))
+    if check_ids:
+        problems.extend(f"komórka {position}: brak poprawnego albo unikalnego id (nbformat_minor >= 5)"
+                        for position in faulty_id_positions(cells, minor))
     return problems
 
 
@@ -1489,7 +1519,7 @@ def parse_notebook(raw: bytes) -> tuple[dict, NotebookFormat]:
         notebook = json.loads(text)
     except (UnicodeDecodeError, ValueError) as error:
         raise NotebookError(f"Plik nie jest poprawnym JSON w utf-8: {error}") from None
-    problems = validate_notebook(notebook)
+    problems = validate_notebook(notebook, check_ids=False)
     if problems:
         raise NotebookError("Niepoprawny notebook: " + "; ".join(problems[:3]))
     found = re.search(r"\n( +)\"", text)
@@ -1854,8 +1884,16 @@ def notebook_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
             notebook, style = parse_notebook(raw)
             if reading:
                 _register(ctx.session, path, raw, existing_stat)
-                return notebook_read(notebook, arg, ctx, ctx.fmt, path) if action == "read" else export_notebook(notebook, export_format, path)
+                if action == "export":
+                    return export_notebook(notebook, export_format, path)
+                result = notebook_read(notebook, arg, ctx, ctx.fmt, path)
+                missing = len(faulty_id_positions(notebook["cells"], notebook["nbformat_minor"]))
+                if missing:
+                    result.data["ids_missing"] = missing
+                    result.control.append(f"warn: komórki bez poprawnego id: {missing}; zapis albo normalize nada id")
+                return result
             _check_fresh(ctx.session, path, raw, expect_sha)
+            assigned = assign_cell_ids(notebook)
             changed: list[int] = []
             for spec in specs:
                 changed.extend(NOTEBOOK_OPS[spec["action"]](notebook, spec))
@@ -1866,13 +1904,15 @@ def notebook_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
             _fail("invalid_argument", str(error))
         new_raw = dump_notebook(notebook, style)
         check_result_size(len(new_raw))
-        warnings = []
+        warnings = [f"warn: nadano id komórek: {assigned}" + (" (podgląd, bez zapisu)" if dry_run else "")] if assigned else []
         if _opt("NOTEBOOK_SYNTAX_CHECK", core.boolean_argument(arg, "syntax_check", None, allow_none=True), False, kind="bool"):
-            warnings = syntax_warnings(notebook, changed)
+            warnings += syntax_warnings(notebook, changed)
         if not dry_run:
             warnings += commit_write(path, raw, new_raw, existing_stat, ctx.session, backup_requested(arg))
     sha = _sha(new_raw)
     data = {"sha256": sha, "bytes": len(new_raw), "count": len(notebook["cells"]), "changed_cells": sorted(set(changed)), "dry_run": dry_run}
+    if assigned:
+        data["ids_assigned"] = assigned
     digest = f"{'Podgląd zmiany notebooka' if dry_run else 'Zmieniono notebook'}: {action}, komórek {len(notebook['cells'])}, sha {sha[:8]}"
     return core.ToolResult(data=data, confirm=notebook_confirmation(action, len(specs), sha[:8], dry_run), digest=digest, control=warnings,
                            target=path, allow_save=False)
@@ -1926,6 +1966,7 @@ NOTEBOOK_DESCRIPTION = """Odczytuje i zmienia notebook Jupyter (nbformat 4): kom
 - Komórkę wskazuje cell_id albo index (numeracja od 0); insert wstawia po komórce cell_id albo na pozycji index.
 - read zwraca źródła i podsumowanie wyjść (obrazy jako znacznik rozmiaru); view=outline daje zarys, find szuka tekstu w komórkach.
 - Zmiana wymaga wcześniejszego odczytu notebooka w sesji (action=read) albo zgodnego expect_sha256.
+- Komórki bez poprawnego albo z powtórzonym id (nbformat_minor >= 5) dostają nowe id przy każdym zapisie i przy normalize; read tylko ostrzega.
 - NIE uruchamiaj komórek tym narzędziem; NIGDY nie zmieniaj notebooka w ścieżce chronionej."""
 
 WRITE_RESULT = {"sha256": {"type": "string"}, "bytes": {"type": "integer"}, "lines": {"type": "integer"}, "added": {"type": "integer"},
@@ -1935,7 +1976,7 @@ EDIT_RESULT = {**WRITE_RESULT, "replacements": {"type": "integer"}, "skipped": {
                "undo_id": {"type": "string"}, "undone": {"type": "boolean"}}
 NOTEBOOK_RESULT = {"sha256": {"type": "string"}, "bytes": {"type": "integer"}, "count": {"type": "integer"}, "shown": {"type": "integer"},
                    "changed_cells": {"type": "array", "items": {"type": "integer"}}, "items": {"type": "array", "items": {"type": "object"}},
-                   "dry_run": {"type": "boolean"}}
+                   "dry_run": {"type": "boolean"}, "ids_assigned": {"type": "integer"}, "ids_missing": {"type": "integer"}}
 WRITE_ANNOTATIONS = {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False}
 
 

@@ -992,6 +992,73 @@ class NotebookTests(Base):
         self.assertTrue(all("id" not in cell for cell in cells))
         self.assertEqual(cells[1]["source"], ["nowa"])
 
+    def notebook_without_ids(self, name: str = "n.ipynb", keep: tuple = ()) -> str:
+        path = self.notebook_file(name, read=False)
+        document = self.loaded(path)
+        for cell in document["cells"]:
+            if cell["id"] not in keep:
+                cell.pop("id")
+        Path(path).write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        self.mark_read(path)
+        return path
+
+    def test_insert_assigns_missing_cell_ids_and_keeps_the_rest_byte_for_byte(self):
+        path = self.notebook_without_ids()
+        original = Path(path).read_bytes()
+        result = self.run_action(path, "insert", index=3, source="nowa")
+        self.assertFalse(result["isError"], self.text(result))
+        self.assertIn("warn: nadano id komórek: 3", self.text(result))
+        self.assertEqual(self.data(result)["ids_assigned"], 3)
+        document = self.loaded(path)
+        identifiers = [cell["id"] for cell in document["cells"]]
+        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{8}", item) for item in identifiers), identifiers)
+        self.assertEqual(len(set(identifiers)), 4)
+        self.assertEqual(document["cells"][3]["source"], ["nowa"])
+        self.assertEqual(list(document["cells"][1]), ["cell_type", "execution_count", "id", "metadata", "outputs", "source"])
+        for cell in document["cells"]:
+            cell.pop("id")
+        document["cells"].pop(3)
+        self.assertEqual((json.dumps(document, indent=1, ensure_ascii=False) + "\n").encode("utf-8"), original)
+
+    def test_normalize_assigns_ids_and_replaces_invalid_or_duplicate_ones(self):
+        path = self.notebook_without_ids(keep=("m1",))
+        document = self.loaded(path)
+        document["cells"][1]["id"] = "zły id!"
+        document["cells"][2]["id"] = "m1"
+        Path(path).write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
+        self.mark_read(path)
+        result = self.run_action(path, "normalize")
+        self.assertFalse(result["isError"], self.text(result))
+        self.assertIn("warn: nadano id komórek: 2", self.text(result))
+        identifiers = [cell["id"] for cell in self.loaded(path)["cells"]]
+        self.assertEqual(identifiers[0], "m1")
+        self.assertEqual(len(set(identifiers)), 3)
+        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{8}", item) for item in identifiers[1:]), identifiers)
+        again = self.run_action(path, "normalize")
+        self.assertNotIn("warn", self.text(again))
+
+    def test_read_warns_about_missing_ids_without_changing_the_file(self):
+        path = self.notebook_without_ids()
+        before = Path(path).read_bytes()
+        result = self.run_action(path, "read")
+        self.assertFalse(result["isError"], self.text(result))
+        self.assertIn("warn: komórki bez poprawnego id: 3", self.text(result))
+        self.assertEqual(self.data(result)["ids_missing"], 3)
+        self.assertEqual(Path(path).read_bytes(), before)
+
+    def test_dry_run_reports_ids_without_writing(self):
+        path = self.notebook_without_ids()
+        before = Path(path).read_bytes()
+        result = self.run_action(path, "delete", index=2, dry_run=True)
+        self.assertIn("warn: nadano id komórek: 3 (podgląd, bez zapisu)", self.text(result))
+        self.assertEqual(Path(path).read_bytes(), before)
+
+    def test_structural_errors_stay_invalid_argument_without_ids(self):
+        no_cells = self.make("e.ipynb", json.dumps({"nbformat": 4, "nbformat_minor": 5, "metadata": {}}))
+        self.assertIn("cells", self.assert_error(self.run_action(no_cells, "normalize"), "invalid_argument")["message"])
+        wrong = self.make("f.ipynb", json.dumps({"nbformat": 3, "nbformat_minor": 5, "metadata": {}, "cells": []}))
+        self.assertIn("nbformat 4", self.assert_error(self.run_action(wrong, "insert", index=0), "invalid_argument")["message"])
+
     def test_dry_run_and_syntax_check(self):
         path = self.notebook_file()
         before = Path(path).read_bytes()
