@@ -25,6 +25,8 @@ import sys
 import threading
 import time
 
+import mcp_environment
+
 sys.dont_write_bytecode = True
 
 MASK = "[ZAMASKOWANO]"
@@ -105,7 +107,7 @@ def audit(event: dict) -> None:
     """Dopisuje zdarzenie do dziennika bezpieczeństwa (JSONL, O_APPEND, 0600); nigdy nie rzuca; bez treści plików."""
     try:
         record = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                  "session": os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}", **event}
+                  "session": mcp_environment.session_id(), **event}
         line = (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
         path = audit_file()
         os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
@@ -213,8 +215,9 @@ def partition_paths(paths, cwd: str | None = None) -> tuple[list[str], int]:
 
 
 def exclusion_globs(root: str) -> list[str]:
-    """Wzorce `!…` dla `rg --glob`: chronione wpisy z DCC_TOOLS_FILES_PATHS_PROTECTED leżące w `root` i człony domyślne."""
-    patterns = [f"!**/{name}/**" for name in (".gnupg", ".ssh", ".sekrety")]
+    """Wzorce `!…` dla `rg --glob`: chronione wpisy z DCC_TOOLS_FILES_PATHS_PROTECTED leżące w `root` i człony według tej samej reguły co `is_protected`."""
+    segments = ALWAYS_SEGMENTS if _load_secrets_guard() else FALLBACK_SEGMENTS
+    patterns = [f"!**/{name}/**" for name in segments]
     base = os.path.realpath(root)
     for item in _protected_roots():
         if _is_under(item, base) and item != base:

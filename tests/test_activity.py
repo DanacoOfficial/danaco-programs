@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -15,15 +16,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import activity  # noqa: E402
 
+ROW_RE = re.compile(r"^\d{2}:\d{2}:\d{2}Z (?:OK {7}|BEZ ZMIAN|BŁĄD {5}|ODMOWA {3}|LIMIT {4}|W TOKU {3}) [a-z_]+ *\S.* — .+$")
+
 
 class ActivityTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(os.path.realpath(self.tmp.name))
-        self.env = mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_OWNER_DIR": str(self.root / "out"),
+        self.env = mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "out"),
                                                 "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl")})
         self.env.start()
-        for name in ("DCC_TOOLS_CORE_ACTIVITY_LEVEL", "DCC_TOOLS_CORE_OWNER_VIEW", "DANACO_CODE_CLI_TOOLS_CORE_ENABLED",
+        for name in ("DCC_TOOLS_CORE_ACTIVITY_LEVEL", "DCC_TOOLS_CORE_ACTIVITY_VIEW", "DANACO_CODE_CLI_TOOLS_CORE_ENABLED",
                      "DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS"):
             os.environ.pop(name, None)
         activity._PRUNED["done"] = True
@@ -65,10 +68,10 @@ class ActivityTests(unittest.TestCase):
         event = activity.make_event("s1", "danaco_edit", "write", "ok", "src/a.py", "Edytowano: 2 zamiany", elapsed_ms=200)
         row = activity.format_row(dict(event, ts="2026-11-03T05:12:01Z"))
         self.assertEqual(row, "05:12:01Z OK        edit          src/a.py — Edytowano: 2 zamiany [0,2 s]")
-        self.assertRegex(row, activity.ROW_RE)
+        self.assertRegex(row, ROW_RE)
         for status, label in activity.STATUS_LABELS.items():
             line = activity.format_row(dict(event, status=status, ts="2026-11-03T05:12:01Z"))
-            self.assertRegex(line, activity.ROW_RE, status)
+            self.assertRegex(line, ROW_RE, status)
             self.assertEqual(line[10:19], f"{label:<9}")
 
     def test_row_limited_to_200_chars_with_detail_only_for_failures(self):
@@ -90,8 +93,20 @@ class ActivityTests(unittest.TestCase):
         self.assertTrue(all(e["v"] == 1 and e["tool"] == "read" and e["kind"] == "read" for e in events))
         rows = markdown.read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(rows), 3)
-        self.assertTrue(all(activity.ROW_RE.match(r) for r in rows))
+        self.assertTrue(all(ROW_RE.match(r) for r in rows))
         self.assertEqual(jsonl.stat().st_mode & 0o007, 0)
+
+    def test_web_digest_uses_bytes_below_one_kilobyte(self):
+        self.assertEqual(activity.digest_for("danaco_web_fetch", {"bytes": 312, "http_status": 200}), "Pobrano 312 B (200)")
+        self.assertEqual(activity.digest_for("danaco_web_fetch", {"bytes": 0}), "Pobrano 0 B")
+        self.assertEqual(activity.digest_for("danaco_web_fetch", {"bytes": 38000}), "Pobrano 37 KB")
+
+    def test_event_with_long_ref_stays_valid_json_within_limit(self):
+        activity.record(activity.make_event("s1", "danaco_read", "read", "ok", "t", "d", ref="/ścieżka/" + "ż" * 2000, note="n" * 150))
+        raw = self.session_files()[0].read_bytes()
+        self.assertLessEqual(len(raw), 1000)
+        self.assertEqual(json.loads(raw)["tool"], "read")
+        self.assertEqual(len(list(activity.iter_events("s1"))), 1)
 
     def test_json_line_limited_to_1000_bytes(self):
         activity.record(activity.make_event("s1", "danaco_shell", "exec", "error", "t" * 300, "d" * 300,
@@ -108,7 +123,7 @@ class ActivityTests(unittest.TestCase):
             self.assertEqual([activity.should_record(e) for e in (read, write, denied)], [False, True, True])
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_ACTIVITY_LEVEL": "off"}):
             self.assertEqual([activity.should_record(e) for e in (read, write, denied)], [False, False, False])
-        self.assertTrue(activity.should_record(read))  # domyślnie all (§9)
+        self.assertTrue(activity.should_record(read))  # domyślnie wszystkie zdarzenia
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_ENABLED": "0"}):
             self.assertFalse(activity.should_record(write))
 
