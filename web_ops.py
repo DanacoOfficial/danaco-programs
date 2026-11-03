@@ -15,6 +15,7 @@ Ochrona SSRF (kolejność działania dla KAŻDEGO adresu: pierwszego i po każdy
 """
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import hashlib
 import html.parser
@@ -422,7 +423,7 @@ class DiskCache:
 
 
 def cache_key(method: str, url: str, allow_local: bool) -> str:
-    return hashlib.sha256(f"{method}\0{url}\0{int(allow_local)}\0{DEFAULT_ACCEPT}".encode("utf-8")).hexdigest()[:40]
+    return hashlib.sha256(f"{method}\0{url}\0{int(allow_local)}\0{DEFAULT_ACCEPT}".encode()).hexdigest()[:40]
 
 
 def _cache_control(headers: dict) -> dict:
@@ -501,10 +502,8 @@ def _read_body(resp: http.client.HTTPResponse, encoding: str, limit: int, deadli
         if len(out) > limit:
             break
     if decoder is not None and len(out) <= limit:
-        try:
+        with contextlib.suppress(zlib.error):
             out += decoder.flush()[: limit + 1 - len(out)]
-        except zlib.error:
-            pass
     if len(out) > limit:
         truncated = True
         del out[limit:]
@@ -886,9 +885,9 @@ def _text_of(node: Node, memo: dict) -> tuple:
             if node.tag == "a":
                 links += size
         else:
-            t, l = _text_of(child, memo)
-            total += t
-            links += t if node.tag == "a" else l
+            child_total, child_links = _text_of(child, memo)
+            total += child_total
+            links += child_total if node.tag == "a" else child_links
     memo[id(node)] = (total, links)
     return total, links
 
@@ -916,9 +915,8 @@ def prune(root: Node, boilerplate: bool) -> None:
                 continue
             drop = _is_hidden(child)
             if not drop and boilerplate and child.tag not in ("html", "body", "main", "article"):
-                if child.tag in BOILER_TAGS or child.attrs.get("role", "").lower() in BOILER_ROLES:
-                    drop = True
-                elif child.tag == "form" and _has_inputs(child):
+                if (child.tag in BOILER_TAGS or child.attrs.get("role", "").lower() in BOILER_ROLES
+                        or (child.tag == "form" and _has_inputs(child))):
                     drop = True
                 elif _tokens(child.attrs.get("class", "") + " " + child.attrs.get("id", "")) & BOILER_TOKENS:
                     drop = _text_of(child, memo)[0] <= total * 0.5
@@ -1264,7 +1262,7 @@ def html_blocks(doc: Document, base: str, main_only: bool, markdown: bool, links
     blocks = renderer.finish()
     if main_only and root is not (doc.body or doc.root):
         inside = _find_all(root, lambda n: n.tag == "h1")
-        if not inside and not (root.tag == "h1"):
+        if not inside and root.tag != "h1":
             outside = _find_all(doc.body or doc.root, lambda n: n.tag == "h1")
             if outside:
                 head = Renderer(base, markdown, "none", images)
@@ -1495,7 +1493,7 @@ def render_response(resp: Response, options: RenderOptions) -> Rendered:
             meta["content_type"] = resp.headers.get("content-type", "")
             meta.update({k: v for k, v in interesting.items() if v})
             for kind_, name, href in doc.alternates[:5]:
-                meta[f"alternate"] = f"{name or kind_} {urllib.parse.urljoin(base, href)}".strip()
+                meta["alternate"] = f"{name or kind_} {urllib.parse.urljoin(base, href)}".strip()
             return Rendered("\n".join(f"{k}: {v}" for k, v in meta.items()), title, kind, charset)
         if fmt == "links":
             _, links = html_blocks(doc, base, False, False, "none", "drop")

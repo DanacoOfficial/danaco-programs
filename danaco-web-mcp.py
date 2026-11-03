@@ -22,10 +22,12 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 import web_ops  # noqa: E402
-import mcp_core as core  # noqa: E402  P0-INTEGRACJA
-import mcp_guard  # noqa: E402  P0-INTEGRACJA
 
-try:  # P0-INTEGRACJA: pamięć podręczna rdzenia (etag i katalog); bez niej własny skrót
+# P0-INTEGRACJA: moduły rdzenia
+import mcp_core as core  # noqa: E402
+import mcp_guard  # noqa: E402
+
+try:  # etag i katalog pamięci podręcznej rdzenia; bez modułu działa własny skrót
     import cache as core_cache  # noqa: E402
 except ImportError:  # pragma: no cover
     core_cache = None

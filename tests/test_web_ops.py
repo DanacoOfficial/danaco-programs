@@ -182,9 +182,9 @@ class BlockedAddressTests(unittest.TestCase):
                 self.assertEqual(caught.exception.code, "ssrf_blocked")
 
     def test_public_name_resolving_to_private_address_is_blocked(self):
-        with mock.patch.object(web_ops, "_getaddrinfo", return_value=["93.184.216.34", "10.0.0.5"]):
-            with self.assertRaises(web_ops.WebError) as caught:
-                web_ops.resolve_host("mixed.test", 80, web_ops.FetchConfig())
+        with mock.patch.object(web_ops, "_getaddrinfo", return_value=["93.184.216.34", "10.0.0.5"]), \
+                self.assertRaises(web_ops.WebError) as caught:
+            web_ops.resolve_host("mixed.test", 80, web_ops.FetchConfig())
         self.assertEqual(caught.exception.code, "ssrf_blocked")
 
     def test_local_allowed_lifts_address_check(self):
@@ -261,18 +261,18 @@ class PinnedConnectionTests(ServerCase):
         resolver, calls = self.fake_resolver({"public.test": ["93.184.216.34"], "internal.test": ["10.0.0.5"]})
         recorded: list = []
         cfg = web_ops.FetchConfig(cache_ttl_s=0, retries=0)
-        with mock.patch.object(web_ops, "_getaddrinfo", resolver), self.patch_connect(recorded):
-            with self.assertRaises(web_ops.WebError) as caught:
-                web_ops.fetch("http://public.test/to-internal", cfg=cfg)
+        with mock.patch.object(web_ops, "_getaddrinfo", resolver), self.patch_connect(recorded), \
+                self.assertRaises(web_ops.WebError) as caught:
+            web_ops.fetch("http://public.test/to-internal", cfg=cfg)
         self.assertEqual(caught.exception.code, "ssrf_blocked")
         self.assertEqual(calls, ["public.test", "internal.test"])
         self.assertEqual(len(recorded), 1, "połączenie tylko z pierwszym hostem")
 
     def test_redirect_to_metadata_address_is_blocked(self):
         resolver, _ = self.fake_resolver({"public.test": ["93.184.216.34"]})
-        with mock.patch.object(web_ops, "_getaddrinfo", resolver), self.patch_connect([]):
-            with self.assertRaises(web_ops.WebError) as caught:
-                web_ops.fetch("http://public.test/to-metadata", cfg=web_ops.FetchConfig(cache_ttl_s=0, retries=0))
+        with mock.patch.object(web_ops, "_getaddrinfo", resolver), self.patch_connect([]), \
+                self.assertRaises(web_ops.WebError) as caught:
+            web_ops.fetch("http://public.test/to-metadata", cfg=web_ops.FetchConfig(cache_ttl_s=0, retries=0))
         self.assertEqual(caught.exception.code, "ssrf_blocked")
 
     def test_cache_hit_still_applies_host_policy(self):
@@ -318,8 +318,8 @@ class FetchTests(ServerCase):
     def test_charset_detection(self):
         self.assertIn("zażółć gęślą jaźń", self.render("/latin2", result_format="text").text)
         self.assertEqual(web_ops.decode_body("zażółć".encode("cp1250"))[1], "cp1250")
-        self.assertEqual(web_ops.decode_body("zażółć".encode("utf-8"))[1], "utf-8")
-        self.assertEqual(web_ops.decode_body("zażółć".encode("utf-8"), forced="iso-8859-2")[1], "iso-8859-2")
+        self.assertEqual(web_ops.decode_body("zażółć".encode())[1], "utf-8")
+        self.assertEqual(web_ops.decode_body("zażółć".encode(), forced="iso-8859-2")[1], "iso-8859-2")
 
     def test_timeout(self):
         with self.assertRaises(web_ops.WebError) as caught:
