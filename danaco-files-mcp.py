@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Serwer MCP „danaco-files-mcp”: własne narzędzia plikowe Danaco (stdio, JSON-RPC 2.0, tylko biblioteka standardowa).
 
-Cienki loader: protokół, filtr konta, pola wspólne i render wyniku zapewnia `mcp_core.py`; narzędzia pochodzą z modułów z listy
-`TOOL_MODULES`. Każdy moduł udostępnia `tool_specs() -> {nazwa: ToolSpec}`. Moduł zapisu (`files_write_tools`, pakiet P3) może
-nie istnieć — wtedy serwer udostępnia tylko narzędzia odczytu (`danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`).
+Protokół, filtr konta, pola wspólne i render wyniku zapewnia `mcp_core.py`; narzędzia pochodzą z modułów z listy `TOOL_MODULES`.
+Każdy moduł udostępnia `tool_specs() -> {nazwa: ToolSpec}`. Moduł `files_write_tools` jest opcjonalny: gdy go brak, serwer
+udostępnia wyłącznie narzędzia odczytu.
 
-Obrazy i strony PDF jako obrazy: narzędzie odczytu dokłada blok `image` MCP przez `files_read_tools.push_block`; ten loader dołącza go
-do odpowiedzi wywołania (rdzeń zwraca dziś wyłącznie blok tekstowy — zgłoszone w raporcie pakietu P2 jako brakujący interfejs rdzenia
-`ToolResult.blocks`; po jego dodaniu podklasa poniżej staje się zbędna).
+Blok `image` dołączany jest do odpowiedzi wywołania z bufora `files_read_tools.take_blocks`, o ile odpowiedź nie jest błędem,
+nie jest odpowiedzią „bez zmian” i nie została zapisana przez `save_to`.
 
 Zmienne: `DANACO_CODE_CLI_TOOLS_FILES_ENABLED` (głowa grupy; 0 = obszar wyłączony) i członkowie `DCC_TOOLS_FILES_*`.
 """
@@ -17,11 +16,12 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
+import files_read_tools  # noqa: E402
 import mcp_core as core  # noqa: E402
 
 VERSION = "1.0.0"
 TOOL_MODULES = ["files_read_tools", "files_write_tools"]
-OPTIONAL_MODULES = {"files_write_tools"}  # do czasu pakietu P3
+OPTIONAL_MODULES = {"files_write_tools"}
 INSTRUCTIONS = (
     "Narzędzia plikowe Danaco. Do odczytu plików (tekst, obrazy, PDF, notatniki) służy danaco_read, do szukania plików po nazwie "
     "danaco_glob, do szukania treści danaco_grep, do metadanych wielu ścieżek danaco_stat. Pola wejścia są zgodne z wbudowanymi "
@@ -57,12 +57,9 @@ class FilesServer(core.Server):
 
     def _build_response(self, *args, **kwargs) -> dict:
         response = super()._build_response(*args, **kwargs)
-        try:
-            import files_read_tools
-            blocks = files_read_tools.take_blocks()
-        except ImportError:
-            blocks = []
-        if blocks and not response.get("isError"):
+        blocks = files_read_tools.take_blocks()
+        data = response.get("structuredContent", {})
+        if blocks and not response.get("isError") and not data.get("unchanged") and "saved_to" not in data:
             response["content"].extend(blocks)
         return response
 

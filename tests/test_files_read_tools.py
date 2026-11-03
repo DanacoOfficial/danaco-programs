@@ -1,4 +1,4 @@
-"""Testy czystej logiki narzędzi odczytu plików (pakiet P2): `files_ops`, `files_search`, `files_state`.
+"""Testy czystej logiki narzędzi odczytu plików: `files_ops`, `files_search`, `files_state`.
 
 Żaden test w tym pliku nie importuje `mcp_core` ani `mcp_guard` — ochrona ścieżek jest wstrzykiwana jako funkcja, więc logika
 działa i jest sprawdzana niezależnie od rdzenia. Testy integracji z serwerem: `test_files_mcp.py`.
@@ -288,7 +288,7 @@ class StateTests(TempCase):
     def test_registry_survives_new_process_memory_and_normalises_paths(self):
         path = self.write("d/a.txt", "x")
         state.record_read("s2", path, "cd" * 32, 1.0)
-        state.forget("s2")  # symulacja nowego procesu: pamięć pusta, odczyt z pliku
+        state._MEMORY.clear()  # nowy proces: pamięć pusta, odczyt z pliku
         self.assertEqual(state.get_read("s2", os.path.join(self.root, "d", "..", "d", "a.txt"))["sha256"], "cd" * 32)
 
     def test_symlink_and_target_share_one_entry(self):
@@ -298,12 +298,32 @@ class StateTests(TempCase):
         state.record_read("s3", str(link), "ef" * 32, 2.0)
         self.assertEqual(state.get_read("s3", target)["sha256"], "ef" * 32)
 
-    def test_is_stale_three_states(self):
+    def test_partial_reads_accumulate_ranges_for_the_same_hash(self):
         path = self.write("a.txt", "x")
-        self.assertIsNone(state.is_stale("s4", path, "aa", 1.0))
-        state.record_read("s4", path, "aa", 1.0)
-        self.assertFalse(state.is_stale("s4", path, "aa", 1.0))
-        self.assertTrue(state.is_stale("s4", path, "bb", 2.0))
+        state.record_read("s4", path, "aa", 1.0, partial=True, ranges=[[5, 8], [1, 2]])
+        self.assertEqual(state.get_read("s4", path)["ranges"], [[1, 2], [5, 8]])
+        state.record_read("s4", path, "aa", 1.0, partial=True, ranges=[[3, 4], [9, 9]])
+        self.assertEqual(state.get_read("s4", path)["ranges"], [[1, 9]])
+        state.record_read("s4", path, "aa", 1.0, partial=True, ranges=[])
+        self.assertEqual(state.get_read("s4", path)["ranges"], [[1, 9]])
+
+    def test_full_read_is_not_downgraded_and_new_hash_resets_ranges(self):
+        path = self.write("a.txt", "x")
+        state.record_read("s7", path, "aa", 1.0)
+        state.record_read("s7", path, "aa", 1.0, partial=True, ranges=[[1, 2]])
+        entry = state.get_read("s7", path)
+        self.assertEqual((entry["partial"], entry["ranges"]), (False, None))
+        state.record_read("s7", path, "bb", 2.0, partial=True, ranges=[[4, 5]])
+        entry = state.get_read("s7", path)
+        self.assertEqual((entry["sha256"], entry["partial"], entry["ranges"]), ("bb", True, [[4, 5]]))
+        state.record_read("s7", path, "cc", 3.0)
+        self.assertEqual(state.get_read("s7", path)["ranges"], None)
+
+    def test_ranges_survive_restart_of_the_process(self):
+        path = self.write("a.txt", "x")
+        state.record_read("s8", path, "aa", 1.0, partial=True, ranges=[[2, 3]])
+        state._MEMORY.clear()
+        self.assertEqual(state.get_read("s8", path)["ranges"], [[2, 3]])
 
     def test_registry_file_is_private_and_bounded(self):
         path = self.write("a.txt", "x")
@@ -324,6 +344,18 @@ class StateTests(TempCase):
         self.assertFalse(state.save_snapshot("s6", path, "bb", "x" * 2000, 1024))
         self.assertFalse(state.save_snapshot("s6", path, "bb", "x", 0))
         self.assertEqual(state.load_snapshot("s6", path), ("aa", "treść"))
+
+    def test_snapshots_are_limited_per_session_dropping_the_oldest(self):
+        paths = [self.write(f"f{index}.txt", "x") for index in range(5)]
+        with mock.patch.object(state, "MAX_SNAPSHOTS", 3):
+            for index, path in enumerate(paths):
+                state.save_snapshot("s9", path, "aa", "t", 1024)
+                stamp = 1000 + index
+                os.utime(state._snapshot_path("s9", path), (stamp, stamp))
+            state.save_snapshot("s9", self.write("last.txt", "x"), "aa", "t", 1024)
+        remaining = list((self.root / "state" / "s9" / "snapshots").iterdir())
+        self.assertEqual(len(remaining), 3)
+        self.assertIsNone(state.load_snapshot("s9", paths[0]))
 
 
 class GlobTests(TempCase):

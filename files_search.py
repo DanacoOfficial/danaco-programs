@@ -28,8 +28,6 @@ EXCLUDE_PRESETS = {
 }
 
 
-# ---------------------------------------------------------------- wartości pomocnicze -------------------------------------
-
 def parse_time_spec(spec: str, now: float | None = None) -> float:
     """Moment graniczny: data ISO (`2026-11-01`, `2026-11-01T10:00:00Z`), względny (`30m`, `2h`, `7d`, `2w`) albo plik wzorcowy."""
     spec = spec.strip()
@@ -130,8 +128,6 @@ def static_prefix(pattern: str) -> str:
         kept.append(segment)
     return "/".join(kept[:-1]) if kept and len(kept) == len(pattern.split("/")) else "/".join(kept)
 
-
-# ---------------------------------------------------------------- glob -----------------------------------------------------
 
 @dataclass
 class GlobOptions:
@@ -318,8 +314,6 @@ def group_counts(paths: list[str], root: str, mode: str, depth: int = 1) -> list
         counter[key] = counter.get(key, 0) + 1
     return sorted(counter.items(), key=lambda item: (-item[1], item[0]))
 
-
-# ---------------------------------------------------------------- grep (rg) ------------------------------------------------
 
 @dataclass
 class GrepOptions:
@@ -563,8 +557,6 @@ def python_enclosing(cache: dict) -> Callable[[str, int], str]:
 
     return lookup
 
-
-# ---------------------------------------------------------------- stat -----------------------------------------------------
 
 STAT_COLUMNS = ("exists", "type", "size", "mtime", "mode", "account", "symlink", "sha256", "lines", "encoding", "eol", "protected")
 

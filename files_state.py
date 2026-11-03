@@ -1,13 +1,18 @@
-"""Rejestr odczytów sesji dla narzędzi plikowych (`danaco-files-mcp`): podstawa kontroli „plik zmieniony od odczytu”.
+"""Rejestr odczytów sesji dla narzędzi plikowych `danaco-files-mcp`: podstawa kontroli „plik zmieniony od odczytu”.
 
-Interfejs międzypakietowy (plan §2 pkt 11), z którego korzysta P3 (`danaco_edit`, `danaco_write`):
-- `record_read(session, path, sha256, mtime)` — zapisuje, że w sesji odczytano plik o danym skrócie i czasie modyfikacji;
-- `get_read(session, path)` — zwraca ostatni zapis `{"sha256", "mtime", "size", "partial", "time"}` albo None.
+Interfejs używany przez narzędzia zapisu (`danaco_edit`, `danaco_write`):
+- `record_read(session, path, sha256, mtime, size=None, partial=False, ranges=None)` zapisuje odczyt pliku w sesji;
+- `get_read(session, path)` zwraca ostatni zapis `{"sha256", "mtime", "size", "partial", "ranges", "time"}` albo None.
 
-Moduł jest czystą logiką (tylko biblioteka standardowa, bez `mcp_core`), więc jego testy działają bez rdzenia. Stan: pamięć procesu
-oraz plik JSON na sesję w `DCC_TOOLS_FILES_STATE_DIR` (domyślnie `$TMPDIR/danaco-tools/files-state`), zapisywany atomowo pod
-`flock`, więc kilka procesów MCP tej samej sesji widzi te same odczyty. Dodatkowo migawki treści (`save_snapshot`/`load_snapshot`)
-dla odczytu różnicowego `diff_since`.
+`sha256` dotyczy całego pliku. Odczyt częściowy (`partial=True`) niesie `ranges`: scaloną listę par `[od, do]` numerów wierszy
+(od 1, włącznie), które model faktycznie zobaczył; pusta lista oznacza odczyt bez wierszy (zarys, nagłówek, obraz). Kolejne odczyty
+częściowe tego samego skrótu sumują zakresy, a odczyt pełny nie jest obniżany przez późniejszy częściowy. Zmiana skrótu zaczyna
+rejestr pliku od nowa.
+
+Moduł nie importuje `mcp_core`. Stan: pamięć procesu oraz plik JSON na sesję w `DCC_TOOLS_FILES_STATE_DIR` (domyślnie
+`$TMPDIR/danaco-tools/files-state`), zapisywany atomowo pod `flock`, więc kilka procesów tej samej sesji widzi te same odczyty.
+Rejestr trzyma najwyżej `MAX_ENTRIES` plików na sesję. Migawki treści dla `diff_since` (`save_snapshot`, `load_snapshot`) są
+ograniczone do `MAX_SNAPSHOTS` na sesję; przy przekroczeniu usuwane są najstarsze.
 """
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ import threading
 import time
 
 MAX_ENTRIES = 5000
+MAX_SNAPSHOTS = 200
 _LOCK = threading.RLock()
 _MEMORY: dict[str, dict] = {}
 
@@ -32,7 +38,7 @@ def state_dir() -> str:
 
 
 def _safe(session: str) -> str:
-    return re.sub(r"[^A-Za-z0-9_.-]", "_", session or "")[:80] or "sesja"
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", session or "")[:80] or "session"
 
 
 def _session_dir(session: str) -> str:
@@ -61,8 +67,7 @@ def _read_disk(session: str) -> dict:
 
 
 def _atomic_write(path: str, text: str) -> None:
-    directory = os.path.dirname(path)
-    fd, temporary = tempfile.mkstemp(prefix=".tmp-", dir=directory)
+    fd, temporary = tempfile.mkstemp(prefix=".tmp-", dir=os.path.dirname(path))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             stream.write(text)
@@ -74,13 +79,38 @@ def _atomic_write(path: str, text: str) -> None:
         raise
 
 
-def record_read(session: str, path: str, sha256: str, mtime: float, size: int | None = None, partial: bool = False) -> None:
-    """Zapisuje odczyt pliku w sesji. `sha256` dotyczy całego pliku (także przy odczycie częściowym `partial=True`)."""
-    entry = {"sha256": sha256, "mtime": mtime, "size": size, "partial": bool(partial), "time": time.time()}
+def merge_spans(spans) -> list[list[int]]:
+    """Scala pary `[od, do]` (nakładające się i sąsiadujące łączy) i sortuje je rosnąco."""
+    merged: list[list[int]] = []
+    for low, high in sorted((int(a), int(b)) for a, b in spans):
+        if merged and low <= merged[-1][1] + 1:
+            merged[-1][1] = max(merged[-1][1], high)
+        else:
+            merged.append([low, high])
+    return merged
+
+
+def _combined(previous: dict | None, sha256: str, partial: bool, ranges) -> tuple[bool, list[list[int]] | None]:
+    if not partial:
+        return False, None
+    new_spans = [list(span) for span in (ranges or [])]
+    if previous and previous.get("sha256") == sha256:
+        if not previous.get("partial"):
+            return False, None
+        new_spans += previous.get("ranges") or []
+    return True, merge_spans(new_spans)
+
+
+def record_read(session: str, path: str, sha256: str, mtime: float, size: int | None = None, partial: bool = False,
+                ranges=None) -> None:
+    """Zapisuje odczyt pliku w sesji; `ranges` (pary `[od, do]`) dotyczy odczytu częściowego."""
     key = _key(path)
     with _LOCK:
-        _MEMORY.setdefault(session, {})[key] = entry
         directory = _session_dir(session)
+        entry = {"sha256": sha256, "mtime": mtime, "size": size, "time": time.time()}
+        previous = get_read(session, path)
+        entry["partial"], entry["ranges"] = _combined(previous, sha256, partial, ranges)
+        _MEMORY.setdefault(session, {})[key] = entry
         if not _ensure(directory):
             return
         try:
@@ -96,7 +126,7 @@ def record_read(session: str, path: str, sha256: str, mtime: float, size: int | 
                 finally:
                     fcntl.flock(lock, fcntl.LOCK_UN)
         except OSError:
-            pass  # rejestr w pamięci procesu zostaje; brak zapisu na dysk nie przerywa odczytu
+            return  # rejestr w pamięci procesu zostaje; brak zapisu na dysk nie przerywa odczytu
 
 
 def get_read(session: str, path: str) -> dict | None:
@@ -110,27 +140,21 @@ def get_read(session: str, path: str) -> dict | None:
     return dict(entry) if entry else None
 
 
-def forget(session: str, path: str | None = None) -> None:
-    """Usuwa wpis (albo całą sesję) z pamięci; wpisy na dysku nie są kasowane (wygasają razem z katalogiem stanu)."""
-    with _LOCK:
-        if path is None:
-            _MEMORY.pop(session, None)
-        else:
-            _MEMORY.get(session, {}).pop(_key(path), None)
+def _snapshot_dir(session: str) -> str:
+    return os.path.join(_session_dir(session), "snapshots")
 
-
-def is_stale(session: str, path: str, sha256: str, mtime: float) -> bool | None:
-    """True: plik różni się od ostatniego odczytu; False: zgodny; None: brak odczytu w sesji (do użycia przez P3)."""
-    entry = get_read(session, path)
-    if entry is None:
-        return None
-    return entry["sha256"] != sha256
-
-
-# ---------------------------------------------------------------- migawki treści (diff_since) -----------------------------
 
 def _snapshot_path(session: str, path: str) -> str:
-    return os.path.join(_session_dir(session), "snapshots", hashlib.sha256(_key(path).encode("utf-8", "replace")).hexdigest()[:24])
+    return os.path.join(_snapshot_dir(session), hashlib.sha256(_key(path).encode("utf-8", "replace")).hexdigest()[:24])
+
+
+def _prune_snapshots(directory: str) -> None:
+    entries = []
+    with contextlib.suppress(OSError):
+        entries = [(os.stat(item.path).st_mtime, item.path) for item in os.scandir(directory) if item.is_file()]
+    for _, path in sorted(entries)[: max(len(entries) - MAX_SNAPSHOTS, 0)]:
+        with contextlib.suppress(OSError):
+            os.unlink(path)
 
 
 def save_snapshot(session: str, path: str, sha256: str, text: str, max_bytes: int) -> bool:
@@ -142,9 +166,10 @@ def save_snapshot(session: str, path: str, sha256: str, text: str, max_bytes: in
         return False
     try:
         _atomic_write(target, json.dumps({"sha256": sha256, "text": text}, ensure_ascii=False))
-        return True
     except OSError:
         return False
+    _prune_snapshots(os.path.dirname(target))
+    return True
 
 
 def load_snapshot(session: str, path: str) -> tuple[str, str] | None:

@@ -1,4 +1,4 @@
-"""Testy serwera `danaco-files-mcp` (pakiet P2): loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`,
+"""Testy serwera `danaco-files-mcp`: loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`,
 rejestr odczytów, obrona ścieżek chronionych (w tym `..` i dowiązania symboliczne), obrazy i PDF oraz czysty wynik.
 
 Serwer działa w procesie testu na rdzeniu `mcp_core` (odpowiedzi trafiają do listy) oraz jako podproces stdio.
@@ -28,13 +28,15 @@ import files_state as state  # noqa: E402
 import mcp_core as core  # noqa: E402
 import test_mcp_core as fixtures  # noqa: E402
 import test_tool_contract as contract  # noqa: E402
-from test_files_read_tools import PdfTests, png_bytes  # noqa: E402
+import test_files_read_tools as read_tests  # noqa: E402
 
 LOADER_SPEC = importlib.util.spec_from_file_location("danaco_files_mcp_loader", MCP / "danaco-files-mcp.py")
 loader = importlib.util.module_from_spec(LOADER_SPEC)
 LOADER_SPEC.loader.exec_module(loader)
 
+READ_TOOLS = {"danaco_read", "danaco_glob", "danaco_grep", "danaco_stat"}
 HAVE_RG = bool(ops.find_program("rg"))
+png_bytes = read_tests.png_bytes
 SECRET = "SECRET-CONTENT-OF-KEY"
 SESSION = "sess-files"
 
@@ -86,7 +88,7 @@ class LoaderAndContractTests(unittest.TestCase):
         rows = [line.split("\t") for line in (MCP / "servers.tsv").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
         self.assertIn(["danaco-files-mcp", "danaco-files-mcp.py"], rows)
         loader._LOADED = None
-        self.assertEqual(sorted(loader.load_tools()), ["danaco_glob", "danaco_grep", "danaco_read", "danaco_stat"])
+        self.assertLessEqual(READ_TOOLS, set(loader.load_tools()))
 
     def test_missing_write_module_is_tolerated_but_other_import_errors_are_not(self):
         real_import = loader.importlib.import_module
@@ -143,7 +145,7 @@ class LoaderAndContractTests(unittest.TestCase):
                               text=True, capture_output=True, env=environment, timeout=60, check=True)
         replies = {json.loads(line)["id"]: json.loads(line) for line in done.stdout.splitlines()}
         self.assertEqual(replies[1]["result"]["serverInfo"]["name"], "danaco-files-mcp")
-        self.assertEqual({t["name"] for t in replies[2]["result"]["tools"]}, {"danaco_read", "danaco_glob", "danaco_grep", "danaco_stat"})
+        self.assertLessEqual(READ_TOOLS, {t["name"] for t in replies[2]["result"]["tools"]})
         self.assertIn("servers.tsv", replies[3]["result"]["content"][0]["text"])
 
 
@@ -154,7 +156,7 @@ class ProcessImageTests(unittest.TestCase):
             image.write_bytes(png_bytes(5, 3))
             request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "danaco_read", "arguments": {"file_path": str(image)}}}
             environment = {name: value for name, value in os.environ.items() if not name.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_"))}
-            environment.update(TMPDIR=directory, DCC_TOOLS_CORE_OWNER_DIR=str(Path(directory) / "out"))
+            environment.update(TMPDIR=directory)
             done = subprocess.run([sys.executable, str(MCP / "danaco-files-mcp.py")], input=json.dumps(request) + "\n", text=True,
                                   capture_output=True, env=environment, timeout=60, check=True)
         content = json.loads(done.stdout.splitlines()[0])["result"]["content"]
@@ -637,7 +639,7 @@ class ImageToolTests(FilesCase):
         raw = png_bytes(6, 4)
         result = self.ok("danaco_read", {"file_path": self.put("a.png", raw)})
         blocks = result["content"]
-        self.assertEqual(blocks[0], {"type": "text", "text": "obraz 6x4 image/png"})
+        self.assertEqual(blocks[0], {"type": "text", "text": "obraz"})
         self.assertEqual((blocks[1]["type"], blocks[1]["mimeType"]), ("image", "image/png"))
         self.assertEqual(base64.b64decode(blocks[1]["data"]), raw)
         self.assertEqual((result["structuredContent"]["width"], result["structuredContent"]["height"]), (6, 4))
@@ -674,7 +676,7 @@ class PdfToolTests(FilesCase):
         super().setUp()
         if not ops.find_program("pdftotext") or not ops.find_program("pdfinfo"):
             self.skipTest("pdftotext/pdfinfo niedostępne")
-        self.pdf = self.put("a.pdf", PdfTests.PDF)
+        self.pdf = self.put("a.pdf", read_tests.PdfTests.PDF)
 
     def test_text_pages_with_markers_and_pages_argument(self):
         text = self.body("danaco_read", {"file_path": self.pdf})
@@ -696,7 +698,7 @@ class PdfToolTests(FilesCase):
         self.assertTrue(base64.b64decode(images[0]["data"]).startswith(b"\x89PNG"))
 
     def test_pdf_without_text_layer_hints_image_mode(self):
-        empty = PdfTests.PDF.replace(b"Strona pierwsza", b"").replace(b"Strona druga", b"")
+        empty = read_tests.PdfTests.PDF.replace(b"Strona pierwsza", b"").replace(b"Strona druga", b"")
         text = self.body("danaco_read", {"file_path": self.put("scan.pdf", empty), "pages": "1"})
         self.assertIn("hint: PDF bez warstwy tekstu", text)
 
@@ -742,6 +744,114 @@ class CleanOutputTests(FilesCase):
         with mock.patch.dict(os.environ, {"DCC_MAIN_AGENT_FILES_TOOLS_ALLOWED": "danaco_glob"}):
             self.assertEqual(self.error_code("danaco_read", {"file_path": path}), "disabled")
             self.ok("danaco_glob", {"pattern": "*", "path": str(self.work)})
+
+
+class ReadRegistryTests(FilesCase):
+    """Zakresy odczytu częściowego w rejestrze (podstawa odrzucania edycji poza odczytanymi wierszami)."""
+
+    def ranges(self, path: str):
+        entry = state.get_read(SESSION, path)
+        return entry["partial"], entry["ranges"]
+
+    def test_window_ranges_tail_and_symbol_are_recorded(self):
+        path = self.put("r.py", "".join(f"line{i}\n" for i in range(1, 21)))
+        self.ok("danaco_read", {"file_path": path, "offset": 3, "limit": 4})
+        self.assertEqual(self.ranges(path), (True, [[3, 6]]))
+        self.ok("danaco_read", {"file_path": path, "ranges": [[10, 12], [18, 20]]})
+        self.assertEqual(self.ranges(path), (True, [[3, 6], [10, 12], [18, 20]]))
+        self.ok("danaco_read", {"file_path": path, "tail": 2})
+        self.assertEqual(self.ranges(path)[1], [[3, 6], [10, 12], [18, 20]])
+        self.ok("danaco_read", {"file_path": path, "ranges": [[7, 9], [13, 17]]})
+        self.assertEqual(self.ranges(path), (True, [[3, 20]]))
+
+    def test_full_read_clears_ranges_and_outline_adds_none(self):
+        path = self.put("r.py", "def a(): pass\ndef b(): pass\n")
+        self.ok("danaco_read", {"file_path": path, "syntax": "outline"})
+        self.assertEqual(self.ranges(path), (True, []))
+        self.ok("danaco_read", {"file_path": path})
+        self.assertEqual(self.ranges(path), (False, None))
+
+    def test_only_lines_shown_after_truncation_are_recorded(self):
+        path = self.put("long.txt", "".join(f"line number {i:04d} " + "x" * 40 + "\n" for i in range(1, 400)))
+        shown = int(self.ok("danaco_read", {"file_path": path, "max_chars": 1000})["structuredContent"]["next_offset"]) - 1
+        self.assertEqual(self.ranges(path), (True, [[1, shown]]))
+
+    def test_new_content_starts_a_new_range_set(self):
+        path = self.put("r.txt", "a\nb\nc\n")
+        self.ok("danaco_read", {"file_path": path, "limit": 1})
+        Path(path).write_text("a\nB\nc\n", encoding="utf-8")
+        self.ok("danaco_read", {"file_path": path, "offset": 3})
+        self.assertEqual(self.ranges(path), (True, [[3, 3]]))
+
+
+class ReviewFixTests(FilesCase):
+    """Regresje po przeglądzie jakości: obsługa błędów, walidacja pól, migawki i bloki obrazów."""
+
+    def test_unreadable_file_in_known_does_not_abort_the_batch(self):
+        locked, readable = self.put("locked.txt", "secret-free\n"), self.put("ok.txt", "fine\n")
+        os.chmod(locked, 0)
+        if os.access(locked, os.R_OK):
+            self.skipTest("proces ma prawo odczytu mimo chmod 0")
+        self.addCleanup(lambda: os.path.exists(locked) and os.chmod(locked, 0o600))
+        result = self.ok("danaco_read", {"file_path": locked, "paths": [readable], "known": {locked: "abcdef123456"}})
+        text = result["content"][0]["text"]
+        self.assertIn("ERR not_found", text)
+        self.assertIn("1\tfine", text)
+
+    @unittest.skipUnless(HAVE_RG, "rg niedostępny")
+    def test_replace_with_invalid_template_is_an_argument_error(self):
+        self.put("a.txt", "target\n")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
+            self.assertEqual(self.error_code("danaco_grep", {"pattern": "target", "path": str(self.work), "output_mode": "content",
+                                                              "replace": r"\q"}), "invalid_argument")
+
+    def test_around_context_and_json_depth_are_validated(self):
+        path = self.put("a.json", '{"a": {"b": 1}}')
+        for context in (None, -1, "x"):
+            with self.subTest(context=context):
+                self.assertEqual(self.error_code("danaco_read", {"file_path": path, "around": {"pattern": "a", "context": context}}), "invalid_argument")
+        text = self.result("danaco_read", {"file_path": path, "json_depth": "abc"})["content"][0]["text"]
+        self.assertNotIn("nie jest poprawnym JSON", text)
+        self.assertEqual(self.error_code("danaco_read", {"file_path": path, "json_depth": "abc"}), "invalid_argument")
+
+    def test_diff_since_last_compares_with_the_latest_read_of_any_kind(self):
+        path = self.put("d.txt", "a\nb\nc\n")
+        self.ok("danaco_read", {"file_path": path})
+        Path(path).write_text("a\nB\nc\n", encoding="utf-8")
+        self.ok("danaco_read", {"file_path": path, "ranges": [[1, 1]]})
+        sha = hashlib.sha256(b"a\nB\nc\n").hexdigest()
+        self.assertEqual(self.body("danaco_read", {"file_path": path, "diff_since": "last"}), f"= {sha[:8]}")
+
+    def test_glob_json_entries_only_for_plain_lists(self):
+        self.put("a/x.py", "x")
+        self.put("b/y.py", "y")
+        arguments = {"pattern": "**/*.py", "path": str(self.work), "format": "json"}
+        self.assertEqual(len(json.loads(self.body("danaco_glob", arguments))["entries"]), 2)
+        for extra in ({"group_by": "dir"}, {"view": "tree"}, {"path_style": "factored"}):
+            with self.subTest(extra=extra):
+                self.assertNotIn("entries", json.loads(self.body("danaco_glob", {**arguments, **extra})))
+
+    def test_glob_columns_error_lists_every_accepted_value(self):
+        result = self.result("danaco_glob", {"pattern": "*", "path": str(self.work), "columns": ["nope"]})
+        self.assertIn("path, size, mtime, mode, type, lines", result["content"][0]["text"])
+
+    def test_image_block_is_dropped_for_unchanged_and_save_to_answers(self):
+        path = self.put("a.png", png_bytes(4, 4))
+        etag = self.ok("danaco_read", {"file_path": path})["structuredContent"]["etag"]
+        unchanged = self.ok("danaco_read", {"file_path": path, "unchanged_since": etag})
+        self.assertEqual([block["type"] for block in unchanged["content"]], ["text"])
+        saved = self.ok("danaco_read", {"file_path": path, "save_to": "image-note.txt"})
+        self.assertEqual([block["type"] for block in saved["content"]], ["text"])
+        self.assertEqual(len(self.ok("danaco_read", {"file_path": path})["content"]), 2)
+
+    def test_pdf_image_mode_reports_omitted_pages_with_a_continuation_range(self):
+        if not (ops.find_program("pdftoppm") and ops.find_program("pdfinfo")):
+            self.skipTest("narzędzia PDF niedostępne")
+        path = self.put("a.pdf", read_tests.PdfTests.PDF)
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_PDF_IMAGE_PAGES": "1"}):
+            result = self.ok("danaco_read", {"file_path": path, "pdf_mode": "image"})
+        self.assertEqual(result["content"][0]["text"], 'strony 1-1\n…[+1 stron, pages="2-2"]')
+        self.assertEqual(len(result["content"]), 2)
 
 
 if __name__ == "__main__":

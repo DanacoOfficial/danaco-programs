@@ -12,6 +12,7 @@ from __future__ import annotations
 import ast
 import codecs
 import csv
+import difflib
 import hashlib
 import json
 import os
@@ -32,8 +33,6 @@ BOMS = ((codecs.BOM_UTF32_LE, "utf-32", "utf-32le"), (codecs.BOM_UTF32_BE, "utf-
 IMAGE_MIME = {"png": "image/png", "jpeg": "image/jpeg", "gif": "image/gif", "webp": "image/webp"}
 CONVERTIBLE = {"bmp": "image/bmp", "tiff": "image/tiff", "ico": "image/x-icon"}
 
-
-# ---------------------------------------------------------------- programy katalogu ---------------------------------------
 
 def find_program(name: str) -> str:
     """Ścieżka programu: PATH, potem katalog programów Danaco, `/usr/local/bin`, `/usr/bin`; pusty napis, gdy brak."""
@@ -64,8 +63,6 @@ def run_program(name: str, args: list[str], timeout: float = 60, stdin: bytes | 
     except OSError as error:
         return -1, b"", f"program {name}: {error}"
 
-
-# ---------------------------------------------------------------- skan pliku -----------------------------------------------
 
 def scan_file(path: str) -> dict:
     """Jeden przebieg po pliku: sha256, rozmiar, mtime, liczniki końców wierszy i początek (do wykrycia typu)."""
@@ -109,8 +106,6 @@ def eol_name(crlf: int, lf: int, cr: int) -> str:
 def iso_utc(timestamp: float) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(timestamp))
 
-
-# ---------------------------------------------------------------- typ pliku ------------------------------------------------
 
 def detect_byte_order_mark(head: bytes) -> tuple[str, str]:
     """(kodek Pythona, nazwa kodowania) dla BOM; ('', '') gdy brak."""
@@ -175,8 +170,6 @@ def classify(path: str, head: bytes) -> tuple[str, str]:
     return "text", ""
 
 
-# ---------------------------------------------------------------- dekodowanie i wiersze -----------------------------------
-
 def decode_bytes(raw: bytes, encoding: str = "", fallback=DEFAULT_ENCODINGS) -> tuple[str, str, bool]:
     """(tekst, nazwa kodowania, czy był BOM). Jawne `encoding` ma pierwszeństwo (błędne bajty → U+FFFD); w przeciwnym razie
     BOM, a potem kolejne kodowania z `fallback`. Nazwa nieznana → LookupError."""
@@ -186,7 +179,7 @@ def decode_bytes(raw: bytes, encoding: str = "", fallback=DEFAULT_ENCODINGS) -> 
     if encoding:
         codecs.lookup(encoding)
         text = raw.decode(encoding, "replace")
-        return text.lstrip("﻿") if encoding.lower().replace("_", "-") in ("utf-8", "utf8") else text, encoding.lower(), bool(codec)
+        return text.lstrip("\ufeff") if encoding.lower().replace("_", "-") in ("utf-8", "utf8") else text, encoding.lower(), bool(codec)
     for candidate in fallback:
         try:
             return raw.decode(candidate), candidate.lower(), False
@@ -212,7 +205,7 @@ def truncate_line(line: str, max_columns: int) -> str:
 
 
 def number_lines(numbered: list[tuple[int, str]], numbers: bool = True, indent: str = "") -> list[str]:
-    """Wiersze w postaci `<numer>\\t<tekst>` (K13) albo samego tekstu."""
+    """Wiersze w postaci `<numer>\\t<tekst>` albo samego tekstu."""
     return [f"{indent}{number}\t{text}" if numbers else f"{indent}{text}" for number, text in numbered]
 
 
@@ -225,8 +218,6 @@ def fit_lines(lines: list[str], max_chars: int) -> int:
             return max(index, 1)
     return len(lines)
 
-
-# ---------------------------------------------------------------- zakresy --------------------------------------------------
 
 def parse_ranges(ranges, total: int, maximum: int = 50) -> list[tuple[int, int]]:
     """Lista [od, do] (1-based, włącznie) → scalone, posortowane zakresy w granicach pliku. ValueError z komunikatem."""
@@ -289,17 +280,12 @@ def parse_pages(spec: str, total: int, maximum: int) -> list[int]:
     return result
 
 
-# ---------------------------------------------------------------- zarys i symbole ------------------------------------------
-
 def _python_signature(node) -> str:
     if isinstance(node, ast.ClassDef):
         bases = ", ".join(ast.unparse(base) for base in node.bases)
         return f"class {node.name}({bases})" if bases else f"class {node.name}"
     prefix = "async def" if isinstance(node, ast.AsyncFunctionDef) else "def"
-    try:
-        arguments = ast.unparse(node.args)
-    except Exception:  # noqa: BLE001 — niepełne drzewo nie przerywa zarysu
-        arguments = "…"
+    arguments = ast.unparse(node.args)
     if len(arguments) > 80:
         arguments = arguments[:77] + "…"
     return f"{prefix} {node.name}({arguments})"
@@ -481,8 +467,6 @@ def find_symbol(path: str, text: str, lines: list[str], name: str) -> tuple[int,
     raise LookupError(f"Symbol {name} nie istnieje w pliku." + (f" Podobne: {', '.join(near)}." if near else ""))
 
 
-# ---------------------------------------------------------------- JSON po ścieżce ------------------------------------------
-
 _JSON_TOKEN = re.compile(r"\.?([^.\[\]]+)|\[(\d+)\]|\[\"([^\"]*)\"\]|\['([^']*)'\]")
 
 
@@ -524,8 +508,6 @@ def json_limit_depth(value, depth: int):
     return value
 
 
-# ---------------------------------------------------------------- obrazy ---------------------------------------------------
-
 def image_size(raw: bytes) -> tuple[int, int] | None:
     """(szerokość, wysokość) dla PNG, GIF, JPEG i WebP; None, gdy nierozpoznane."""
     try:
@@ -566,7 +548,7 @@ def prepare_image(path: str, mime: str, max_bytes: int, max_dim: int) -> dict:
     """Obraz gotowy do bloku `image`: {data, mime, width, height, converted} albo {error}. Obraz poza limitami lub w formacie
     spoza PNG/JPEG/GIF/WebP jest przeskalowany/przekonwertowany programem `magick` (katalog programów)."""
     with open(path, "rb") as stream:
-        raw = stream.read(max(max_bytes * 8, 64 * 1024 * 1024))
+        raw = stream.read(max_bytes + 1)
     size = image_size(raw) if mime in IMAGE_MIME.values() else None
     fits = size is not None and max(size) <= max_dim and len(raw) <= max_bytes
     if fits:
@@ -593,8 +575,6 @@ def prepare_image(path: str, mime: str, max_bytes: int, max_dim: int) -> dict:
         target_png = False
     return {"error": "Obraz po skalowaniu nadal przekracza limit rozmiaru.", "width": size[0] if size else 0, "height": size[1] if size else 0}
 
-
-# ---------------------------------------------------------------- PDF ------------------------------------------------------
 
 def pdf_page_count(path: str) -> int:
     code, out, _ = run_program("pdfinfo", [path], timeout=30)
@@ -628,8 +608,6 @@ def pdf_render(path: str, page: int, dpi: int = 100) -> bytes:
             return b""
 
 
-# ---------------------------------------------------------------- notatniki ------------------------------------------------
-
 def notebook_lines(text: str) -> list[str]:
     """Komórki notatnika .ipynb jako wiersze tekstu: nagłówek komórki, źródło, liczba wyjść (bez zawartości wyjść i obrazów)."""
     data = json.loads(text)
@@ -648,8 +626,5 @@ def notebook_lines(text: str) -> list[str]:
     return rows
 
 
-# ---------------------------------------------------------------- różnice --------------------------------------------------
-
 def unified_diff(old: str, new: str, label: str) -> list[str]:
-    import difflib
     return list(difflib.unified_diff(old.split("\n"), new.split("\n"), f"a/{label}", f"b/{label}", lineterm="", n=2))
