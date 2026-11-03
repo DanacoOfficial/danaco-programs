@@ -5,9 +5,6 @@ Protokół, filtr konta, pola wspólne i render wyniku zapewnia `mcp_core.py`; n
 Każdy moduł udostępnia `tool_specs() -> {nazwa: ToolSpec}`. Moduł `files_write_tools` jest opcjonalny: gdy go brak, serwer
 udostępnia wyłącznie narzędzia odczytu.
 
-Blok `image` dołączany jest do odpowiedzi wywołania z bufora `files_read_tools.take_blocks`, o ile odpowiedź nie jest błędem,
-nie jest odpowiedzią „bez zmian” i nie została zapisana przez `save_to`.
-
 Zmienne: `DANACO_CODE_CLI_TOOLS_FILES_ENABLED` (głowa grupy; 0 = obszar wyłączony) i członkowie `DCC_TOOLS_FILES_*`.
 """
 import importlib
@@ -16,7 +13,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import files_read_tools  # noqa: E402
 import mcp_core as core  # noqa: E402
 
 VERSION = "1.0.0"
@@ -52,19 +48,7 @@ def load_tools() -> dict:
     return tools
 
 
-class FilesServer(core.Server):
-    """Serwer plików: dołącza bloki dodatkowe (obrazy) zgromadzone przez narzędzie w bieżącym wątku wywołania."""
-
-    def _build_response(self, *args, **kwargs) -> dict:
-        response = super()._build_response(*args, **kwargs)
-        blocks = files_read_tools.take_blocks()
-        data = response.get("structuredContent", {})
-        if blocks and not response.get("isError") and not data.get("unchanged") and "saved_to" not in data:
-            response["content"].extend(blocks)
-        return response
-
-
-SERVER = FilesServer("danaco-files-mcp", VERSION, load_tools, INSTRUCTIONS, area="FILES")
+SERVER = core.Server("danaco-files-mcp", VERSION, load_tools, INSTRUCTIONS, area="FILES")
 
 
 def tools_list() -> list[dict]:

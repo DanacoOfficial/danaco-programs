@@ -15,7 +15,6 @@ import base64
 import json
 import os
 import re
-import threading
 from dataclasses import dataclass, field
 
 import cache
@@ -32,20 +31,6 @@ MAX_GREP_PATHS = 200
 GLOB_COLUMNS = ("path", "size", "mtime", "mode", "type", "lines")
 CONTROL_RESERVE = 80
 LIST_BUDGET = 9500
-_PENDING = threading.local()
-
-
-def push_block(block: dict) -> None:
-    """Dodaje blok `content` (np. obraz MCP) do odpowiedzi bieżącego wywołania; dołącza go loader serwera."""
-    if not hasattr(_PENDING, "blocks"):
-        _PENDING.blocks = []
-    _PENDING.blocks.append(block)
-
-
-def take_blocks() -> list[dict]:
-    blocks = getattr(_PENDING, "blocks", [])
-    _PENDING.blocks = []
-    return blocks
 
 
 def prop(kind: str, text: str, default: str, **extra) -> dict:
@@ -324,6 +309,10 @@ def _record(ctx, real: str, scan: dict, partial: bool, ranges=None) -> None:
     files_state.record_read(ctx.session, real, scan["sha256"], scan["mtime"], scan["size"], partial, ranges)
 
 
+def _image_block(data: bytes, mime: str) -> dict:
+    return {"type": "image", "data": base64.b64encode(data).decode("ascii"), "mimeType": mime}
+
+
 def _read_image(ctx, real: str, scan: dict, mime: str) -> dict:
     mode = ctx.setting("READ_IMAGE_MODE", None, "block", choices=("block", "describe"))
     with open(real, "rb") as stream:
@@ -337,23 +326,23 @@ def _read_image(ctx, real: str, scan: dict, mime: str) -> dict:
     if prepared.get("error"):
         raise core.ToolError("too_large", prepared["error"], "Zmniejsz obraz programem magick albo ustaw DCC_TOOLS_FILES_READ_IMAGE_MODE=describe.")
     meta.update(width=prepared["width"], height=prepared["height"], mime=prepared["mime"], converted=prepared["converted"])
-    push_block({"type": "image", "data": base64.b64encode(prepared["data"]).decode("ascii"), "mimeType": prepared["mime"]})
-    return {"meta": meta, "out": ["obraz"], "control": []}
+    return {"meta": meta, "out": ["obraz"], "control": [], "blocks": [_image_block(prepared["data"], prepared["mime"])]}
 
 
 def _pdf_pages_as_images(ctx, real: str, scan: dict, meta: dict, pages: list[int]) -> dict:
     limit = _setting_int(ctx, "READ_PDF_IMAGE_PAGES", None, 3)
+    blocks = []
     for page in pages[:limit]:
         data = ops.pdf_render(real, page, 100)
         if not data:
             raise core.ToolError("internal", f"Nie udało się wyrenderować strony {page} (pdftoppm).")
-        push_block({"type": "image", "data": base64.b64encode(data).decode("ascii"), "mimeType": "image/png"})
+        blocks.append(_image_block(data, "image/png"))
     shown = min(limit, len(pages))
     omitted = len(pages) - shown
     _record(ctx, real, scan, partial=True, ranges=[])
     meta["pages_shown"] = shown
     return {"meta": meta, "out": [f"strony {pages[0]}-{pages[shown - 1]}"],
-            "control": [f'…[+{omitted} stron, pages="{pages[shown]}-{pages[-1]}"]'] if omitted > 0 else []}
+            "control": [f'…[+{omitted} stron, pages="{pages[shown]}-{pages[-1]}"]'] if omitted > 0 else [], "blocks": blocks}
 
 
 def _read_pdf(ctx, arg: dict, real: str, scan: dict, budget: int) -> dict:
@@ -428,6 +417,12 @@ def _header_line(meta: dict) -> str:
     return core.render_pairs({**fields, "sha256": meta["sha256"][:8]})
 
 
+def _blocks_wanted(ctx, etag: str) -> bool:
+    """Bloki obrazów nie towarzyszą odpowiedzi „bez zmian” ani wynikowi zapisanemu przez `save_to`."""
+    unchanged = ctx.setting("DEDUPE", None, "explicit", choices=("off", "explicit", "auto")) != "off" and cache.is_unchanged(ctx.unchanged_since, etag)
+    return not ctx.save_to and not unchanged
+
+
 def _read_single(arg: dict, ctx, requested: str, max_chars: int) -> core.ToolResult:
     done = _read_one(ctx, arg, requested, max_chars - CONTROL_RESERVE)
     meta = dict(done["meta"])
@@ -442,7 +437,9 @@ def _read_single(arg: dict, ctx, requested: str, max_chars: int) -> core.ToolRes
         stored = core.store_overflow("read", "\n".join(overflow))
         if stored:
             data["overflow_file"] = stored
-    return core.ToolResult(data=data, text=text, control=done["control"], etag=cache.etag(f"{text}\0{meta['sha256'][:12]}"),
+    etag = cache.etag(f"{text}\0{meta['sha256'][:12]}")
+    blocks = done.get("blocks", []) if _blocks_wanted(ctx, etag) else []
+    return core.ToolResult(data=data, text=text, control=done["control"], etag=etag, blocks=blocks,
                            truncated=bool(meta.get("truncated")), target=done["path"], ref=done["path"])
 
 
@@ -452,6 +449,7 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
     per_file = max(400, max_chars // len(requested)) - CONTROL_RESERVE
     groups: list[str] = []
     entries: list[dict] = []
+    blocks: list[dict] = []
     denied = 0
     for original in requested:
         entry: dict = {"path": original}
@@ -472,6 +470,7 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
             entry.update(path=done["path"], **meta)
             groups += ["  " + _header_line(meta)] if done.get("header") else done["out"]
             groups += ["  " + line for line in done["control"]]
+            blocks += done.get("blocks", [])
         except guard.PolicyDenied:
             denied += 1
             entry["error"] = "protected_path"
@@ -483,6 +482,7 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
     text = "\n".join(groups)
     read_count = sum(1 for entry in entries if "error" not in entry)
     return core.ToolResult(data={"files": entries, "files_read": read_count}, text=text, etag=cache.etag(text), hidden_by_policy=denied,
+                           blocks=blocks if _blocks_wanted(ctx, cache.etag(text)) else [],
                            target=f"{len(requested)} plików", digest=f"Odczytano {read_count} z {len(requested)} plików.",
                            status="ok" if read_count else "error")
 

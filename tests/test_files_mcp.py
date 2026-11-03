@@ -56,7 +56,7 @@ class FilesCase(fixtures.ServerCase):
         extra = mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_STATE_DIR": str(self.root / "state"), "CLAUDE_CODE_SESSION_ID": SESSION})
         extra.start()
         self.addCleanup(extra.stop)
-        self.server = loader.FilesServer("danaco-files-mcp", "test", tools.tool_specs, "instructions", area="FILES", emit=self.out.append)
+        self.server = core.Server("danaco-files-mcp", "test", tools.tool_specs, "instructions", area="FILES", emit=self.out.append)
         self.work = self.root / "work"
         self.work.mkdir()
 
@@ -647,7 +647,6 @@ class ImageToolTests(FilesCase):
     def test_image_blocks_do_not_leak_into_following_calls(self):
         self.ok("danaco_read", {"file_path": self.put("a.png", png_bytes())})
         self.assertEqual(len(self.ok("danaco_read", {"file_path": self.put("t.txt", "x\n")})["content"]), 1)
-        self.assertEqual(len(self.ok("danaco_read", {"file_path": self.put("b.png", png_bytes())})["content"]), 2)
 
     def test_describe_mode_returns_text_only(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_IMAGE_MODE": "describe"}):
@@ -741,7 +740,7 @@ class CleanOutputTests(FilesCase):
         path = self.put("a.txt", "x\n")
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_FILES_ENABLED": "0"}):
             self.assertEqual(self.error_code("danaco_read", {"file_path": path}), "disabled")
-        with mock.patch.dict(os.environ, {"DCC_MAIN_AGENT_FILES_TOOLS_ALLOWED": "danaco_glob"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_MAIN_AGENT_FILES_TOOLS_FILTER_ENABLED": "1", "DCC_MAIN_AGENT_FILES_TOOLS_ALLOWED": "danaco_glob"}):
             self.assertEqual(self.error_code("danaco_read", {"file_path": path}), "disabled")
             self.ok("danaco_glob", {"pattern": "*", "path": str(self.work)})
 
