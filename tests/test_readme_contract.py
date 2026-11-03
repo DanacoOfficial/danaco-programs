@@ -40,6 +40,7 @@ NOT_VARIABLES = {"LC_ALL", "GET", "HEAD", "POST", "TERM", "INT", "HUP", "KILL", 
                  "WEB", "TASKS"}
 NOT_VARIABLE_PREFIXES = ("CLAUDE_", "DANACO_", "DCC_")
 NOT_VARIABLE_NAMES: set[str] = set()
+NAMING_MARK = re.compile(r"\s*<!-- nazwy-ok -->\s*$")  # oznaczenie walidatora nazewnictwa na końcu wiersza tabeli
 FIXED_SCHEMA_SERVERS = ("danaco-programs-mcp.py", "danaco-agents-mcp.py")  # schemat niezależny od poziomu schematu
 README_HEADS = ("Parametr", "Typ", "Wymagane", "Domyślna", "Poziom", "Opis")
 
@@ -134,7 +135,7 @@ def readme_tables() -> dict[str, list[str]]:
             elif line.startswith("#"):
                 current = None
             elif current and line.startswith("| `"):
-                result[current].append(line)
+                result[current].append(NAMING_MARK.sub("", line))
     return result
 
 

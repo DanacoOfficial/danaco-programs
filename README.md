@@ -535,7 +535,7 @@ Tworzy zadanie albo wsad zadań (pole `tasks`) na liście sesji z zależnościam
 | `tags` | `array[string]` | nie | brak | basic | Tagi zadania, najwyżej 20 (litery, cyfry, . : / # + @ -). |
 | `blockedBy` | `array[string]` | nie | brak | basic | Numery zadań, na które to zadanie czeka. |
 | `blocks` | `array[string]` | nie | brak | basic | Numery zadań, które czekają na to zadanie. |
-| `owner` | `string ≤80 zn.` | nie | brak | basic | Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. |
+| `owner` | `string ≤80 zn.` | nie | brak | basic | Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. | <!-- nazwy-ok -->
 | `metadata` | `object` | nie | brak | basic | Dane dodatkowe do 8192 znaków; w zmianie null usuwa klucz. |
 | `ref` | `string ≤31 zn.` | nie | brak | standard | Lokalna nazwa zadania we wsadzie, zaczyna się literą. |
 | `tasks` | `array[object] ≤200` | nie | brak | standard | Wsad zadań z polami jak w trybie pojedynczym. |
@@ -572,14 +572,14 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
 | Parametr | Typ | Wymagane | Domyślna | Poziom | Opis |
 |---|---|---|---|---|---|
 | `status` | `enum pending/in_progress/completed/blocked/cancelled/open/all` | nie | all | basic | Filtr statusu; open to pending, in_progress i blocked. |
-| `owner` | `string` | nie | brak | basic | Filtr wykonawcy: numer agenta albo nazwa. |
+| `owner` | `string` | nie | brak | basic | Filtr wykonawcy: numer agenta albo nazwa. | <!-- nazwy-ok -->
 | `tag` | `string` | nie | brak | basic | Filtr tagu. |
 | `view` | `enum list/summary/board/tree` | nie | list | standard | Widok: list, summary, board albo tree. |
 | `ready` | `boolean` | nie | false | standard | Czy tylko zadania pending bez niezakończonych blokad. |
 | `include_done` | `boolean` | nie | false | standard | Czy pokazać także dawno zakończone zadania. |
 | `sort` | `enum priority/updated/created/id` | nie | id | standard | Sortowanie: priority, updated, created albo id. |
 | `order` | `enum asc/desc` | nie | asc | standard | Kierunek sortowania. |
-| `group_by` | `enum status/owner/tag/priority` | nie | brak | standard | Grupowanie widoku list. |
+| `group_by` | `enum status/owner/tag/priority` | nie | brak | standard | Grupowanie widoku list. | <!-- nazwy-ok -->
 | `search` | `string` | nie | brak | full | Fragment tematu, opisu albo tagu. |
 | `overdue` | `boolean` | nie | false | full | Czy tylko otwarte zadania po terminie. |
 | `changed_since` | `integer 0…` | nie | brak | standard | Tylko zadania zmienione po tej rewizji magazynu. |
@@ -607,7 +607,7 @@ Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie 
 | `description` | `string ≤20000 zn.` | nie | brak | basic | Opis zadania: zakres i kryterium wykonania. |
 | `activeForm` | `string ≤400 zn.` | nie | brak | basic | Forma czynna do paska postępu, na przykład Piszę testy. |
 | `priority` | `enum low/normal/high/urgent` | nie | normal | standard | Priorytet: low, normal, high albo urgent. |
-| `owner` | `string ≤80 zn.` | nie | brak | basic | Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. |
+| `owner` | `string ≤80 zn.` | nie | brak | basic | Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. | <!-- nazwy-ok -->
 | `metadata` | `object` | nie | brak | basic | Dane dodatkowe do 8192 znaków; w zmianie null usuwa klucz. |
 | `tags` | `array[string]` | nie | brak | basic | Tagi zadania, najwyżej 20 (litery, cyfry, . : / # + @ -). |
 | `add_tags` | `array[string]` | nie | brak | standard | Tagi do dopisania. |
@@ -862,8 +862,8 @@ Tabela zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czyta
 | `DCC_TOOLS_TASKS_LIST_DONE_DAYS` | 7 | Liczba dni, przez które zakończone zadania są widoczne na liście. |
 | `DCC_TOOLS_TASKS_LIST_FORMAT` | compact | Domyślny format listy zadań. |
 | `DCC_TOOLS_TASKS_MAX` | 500 | Największa liczba zadań w sesji (kod `limit`). |
-| `DCC_TOOLS_TASKS_NATIVE_DIR` | `$CLAUDE_CONFIG_DIR/tasks` | Katalog lustra zadań w układzie Code CLI. |
-| `DCC_TOOLS_TASKS_NATIVE_SYNC` | 1 | Zapis lustra zadań w układzie Code CLI (wymaga `CLAUDE_CODE_SESSION_ID`). |
+| `DCC_TOOLS_TASKS_NATIVE_DIR` | `$CLAUDE_CONFIG_DIR/tasks` | Katalog mirror zadań w układzie Code CLI. |
+| `DCC_TOOLS_TASKS_NATIVE_SYNC` | 1 | Zapis mirror zadań w układzie Code CLI (wymaga `CLAUDE_CODE_SESSION_ID`). |
 | `DCC_TOOLS_WEB_FETCH_BATCH` | 0 | `1` włącza pobieranie wsadowe. |
 | `DCC_TOOLS_WEB_FETCH_BATCH_MAX` | 8 | Największa liczba adresów we wsadzie. |
 | `DCC_TOOLS_WEB_FETCH_CACHE_TTL_S` | 900 | Czas życia pamięci podręcznej pobrań w sekundach; `0` wyłącza. |
@@ -907,8 +907,8 @@ Serwery z `servers.tsv` trafiają do sesji wyłącznie z pliku uruchomienia prof
 
 | Wywołanie | Działanie | Kod wyjścia |
 |---|---|---|
-| `deploy/danaco-mcp-deploy --check` | porównanie bez zmian; zgłasza różnice i dawne rejestracje zakresu user w `.claude.json` katalogu konfiguracji konta | `0` bez różnic, `1` przy różnicach |
-| `sudo deploy/danaco-mcp-deploy` | usuwa dawne rejestracje zakresu user na bieżącym serwerze | `0` po wykonaniu, `1` bez uprawnień roota |
+| `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy --check` | porównanie bez zmian; zgłasza różnice i dawne rejestracje zakresu user w `.claude.json` katalogu konfiguracji konta | `0` bez różnic, `1` przy różnicach |
+| `sudo /danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` | usuwa dawne rejestracje zakresu user na bieżącym serwerze | `0` po wykonaniu, `1` bez uprawnień roota |
 | `--server danaco-nexus\|danaco-server` | wskazuje serwer (domyślnie nazwa hosta) | `64` dla innej nazwy |
 | `--accounts "K1 K2"` | konta profili głównych (domyślnie `danaco-official danaco-agent`) | — |
 | `--account-config KATALOG` | katalog próbny z plikami `launch.json` i `.claude.json` zamiast kont (bez roota) | — |
@@ -916,19 +916,21 @@ Serwery z `servers.tsv` trafiają do sesji wyłącznie z pliku uruchomienia prof
 Nazwa serwera daje prefiks narzędzi `mcp__<serwer>__…`. Kolejny serwer dopisuje się wierszem `nazwa<TAB>plik` w `servers.tsv`.
 
 ## Testy
-Testy leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests` (opis: `tests/README.md`). Polecenie wszystkich testów (pytest 9, Python 3.13), wykonywane w katalogu `/danaco-nexus/danaco-config/danaco-mcp-programs-config`:
+Testy leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests` (opis: `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md`). Polecenie wszystkich testów (pytest 9, Python 3.13):
 
 ```bash
+cd /danaco-nexus/danaco-config/danaco-mcp-programs-config
 PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider tests
 ```
 
 Kod wyjścia `0` oznacza komplet zaliczony. Test zgodności tego dokumentu z kodem:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider tests/test_readme_contract.py
+cd /danaco-nexus/danaco-config/danaco-mcp-programs-config
+PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py
 ```
 
-Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`) nazwy 25 narzędzi i wiersz po wierszu tabele parametrów, z kodem katalogu listę 134 zmiennych, z `mcp_core.ERROR_CODES` listę kodów błędów, a z `activity.STATUS_LABELS` stany dziennika. Po zmianie schematu narzędzia tabelę generuje polecenie `DCC_README_DUMP=1 pytest -q -s -k dump tests/test_readme_contract.py` (wypisuje tabele na standardowe wyjście).
+Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`) nazwy 25 narzędzi i wiersz po wierszu tabele parametrów, z kodem katalogu listę 134 zmiennych, z `mcp_core.ERROR_CODES` listę kodów błędów, a z `activity.STATUS_LABELS` stany dziennika. Po zmianie schematu narzędzia tabelę generuje polecenie `DCC_README_DUMP=1 pytest -q -s -k dump /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py` (wypisuje tabele na standardowe wyjście).
 
 ## Kto korzysta
 Sesje Danaco Code CLI kont `danaco-official` i `danaco-agent` na obu serwerach; profile Danaco Code CLI (`danaco-code-cli-config`, sekcje `mcp_servers` i `programs`); hook `danaco-programs-hook` (zalicza `danaco_programs_describe` i `danaco_vm_catalog` z polem `pool`); hook trybów pracy (`/danaco-nexus/danaco-config/danaco-server-config/hooks/work-mode`, importuje `background_agents.py`); aplikacja desktop (odczyt `preview.json` i katalogu wyników); `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy`; kontrola dryfu `danaco-config-drift-check`.
