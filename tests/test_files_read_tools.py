@@ -178,6 +178,16 @@ class OutlineTests(TempCase):
         self.assertIn(method, ("ctags", "wzorce"))
         self.assertTrue(rows)
 
+    @unittest.skipUnless(ops.find_program("ctags"), "ctags niedostępny")
+    def test_ctags_outline_and_symbol_for_other_languages(self):
+        source = "function alpha() {\n  return 1;\n}\n\nclass Beta {\n  gamma() {\n    return 2;\n  }\n}\n"
+        path = self.write("x.js", source)
+        rows, method = ops.outline_for(path, source, source.split("\n"))
+        self.assertEqual(method, "ctags")
+        self.assertTrue(any("alpha" in label for _, _, _, label in rows))
+        self.assertEqual(ops.find_symbol(path, source, source.split("\n"), "alpha"), (1, 3))
+        self.assertEqual(ops.find_symbol(path, source, source.split("\n"), "Beta.gamma")[0], 6)
+
     def test_block_end_by_braces_and_indent(self):
         braces = ["fn a() {", "  if x {", "  }", "}", "fn b() {}"]
         self.assertEqual(ops.block_end(braces, 1), 4)
