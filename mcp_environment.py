@@ -19,8 +19,30 @@ COMMAND_PREFIXES = ("LC_",)
 BLOCKED_FRAGMENTS = ("TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "API_KEY", "APIKEY", "PRIVATE_KEY", "AUTH")
 
 
+#: Rodzina zmiennych sterujących własnych narzędzi (decyzja właściciela D-1): ich nazwy są naturalne i mogą zawierać człon
+#: z BLOCKED_FRAGMENTS (np. DCC_TOOLS_CORE_BUDGET_TOKENS, DCC_TOOLS_FILES_SECRETS_PATHS). Dla tych nazw fragment blokuje
+#: zmienną tylko jako CAŁY człon rozdzielony `_` (TOKEN, API_KEY, PASSWORD…); liczba mnoga (TOKENS, SECRETS) i człony
+#: będące częścią dłuższego słowa nie blokują. Realne poświadczenia w tej rodzinie (…_API_KEY, …_TOKEN, …_PASSWORD) nadal
+#: odpadają, a nazwy spoza rodziny (np. DANACO_PASSWORD, GITHUB_TOKEN) podlegają dotychczasowemu dopasowaniu podciągu.
+FAMILY_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
+
+
+def _blocked(name: str) -> bool:
+    """Czy nazwa niesie poświadczenie: podciąg z BLOCKED_FRAGMENTS, a w rodzinie FAMILY_PREFIXES tylko cały człon nazwy."""
+    upper = name.upper()
+    if not name.startswith(FAMILY_PREFIXES):
+        return any(fragment in upper for fragment in BLOCKED_FRAGMENTS)
+    segments = upper.split("_")
+    for fragment in BLOCKED_FRAGMENTS:
+        parts = fragment.split("_")
+        width = len(parts)
+        if any(segments[i:i + width] == parts for i in range(len(segments) - width + 1)):
+            return True
+    return False
+
+
 def _allowed(name: str, names: frozenset[str], prefixes: tuple[str, ...]) -> bool:
-    if any(fragment in name.upper() for fragment in BLOCKED_FRAGMENTS):
+    if _blocked(name):
         return False
     return name in names or name.startswith(prefixes)
 
