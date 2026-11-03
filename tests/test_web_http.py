@@ -169,7 +169,7 @@ class FetchTests(fixtures.ServerCase):
     def test_redirect_limit(self):
         with self.assertRaises(web_http.WebError) as caught:
             self.get("/loop")
-        self.assertEqual(caught.exception.code, "limit")
+        self.assertEqual(caught.exception.code, "loop")
         self.assertEqual(len(Handler.hits), self.cfg.max_redirects + 1)
 
     def test_gzip_and_deflate_bomb_limit(self):
@@ -181,16 +181,21 @@ class FetchTests(fixtures.ServerCase):
     def test_timeout(self):
         with self.assertRaises(web_http.WebError) as caught:
             self.get("/slow", timeout=0.5)
-        self.assertEqual(caught.exception.code, "timeout")
+        self.assertEqual(caught.exception.code, "network")
 
-    def test_connection_refused_is_reported_as_internal(self):
+    def test_connection_refused_is_reported_as_network_error(self):
         free = socket.socket()
         free.bind(("127.0.0.1", 0))
         port = free.getsockname()[1]
         free.close()
         with self.assertRaises(web_http.WebError) as caught:
             web_http.fetch(f"http://127.0.0.1:{port}/", cfg=self.cfg)
-        self.assertEqual(caught.exception.code, "internal")
+        self.assertEqual(caught.exception.code, "network")
+
+    def test_unresolvable_host_is_a_network_error(self):
+        with self.assertRaises(web_http.WebError) as caught:
+            web_http.fetch("http://no-such-host.invalid/", cfg=self.cfg)
+        self.assertEqual(caught.exception.code, "network")
 
     def test_retry_after_server_error(self):
         resp = self.get("/flaky", retries=1)
@@ -362,6 +367,7 @@ class TlsTests(unittest.TestCase):
         with self.assertRaises(web_http.WebError) as caught:
             self.fetch("other.test")
         self.assertIn("TLS", caught.exception.message)
+        self.assertEqual(caught.exception.code, "network")
 
 
 if __name__ == "__main__":

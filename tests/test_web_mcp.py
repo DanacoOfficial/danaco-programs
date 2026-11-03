@@ -187,7 +187,7 @@ class FetchToolTests(WebServerCase):
 
     def test_http_status_mapping(self):
         expectations = {404: "not_found", 410: "not_found", 429: "limit", 503: "limit", 504: "timeout", 500: "internal",
-                        401: "disabled", 403: "disabled"}
+                        401: "permission", 403: "permission"}
         for status, code in expectations.items():
             with self.subTest(status=status):
                 result = self.fetch(f"/status/{status}")

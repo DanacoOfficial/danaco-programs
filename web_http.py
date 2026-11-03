@@ -45,8 +45,8 @@ NAT64_NETWORK = ipaddress.ip_network("64:ff9b::/96")
 
 
 class WebError(Exception):
-    """Błąd operacji sieciowej. `code` pochodzi z listy kodów rdzenia: invalid_argument, ssrf_blocked, not_found, timeout,
-    limit, binary, no_match, internal."""
+    """Błąd operacji sieciowej. `code` pochodzi z listy kodów rdzenia: invalid_argument, ssrf_blocked, not_found, network,
+    loop, binary, no_match, internal."""
 
     def __init__(self, code: str, message: str, hint: str = "", retryable: bool = False):
         super().__init__(message)
@@ -220,9 +220,9 @@ def _getaddrinfo(host: str, port: int, timeout: float) -> list:
     worker.start()
     worker.join(timeout)
     if worker.is_alive():
-        raise WebError("timeout", "Przekroczono czas rozwiązywania nazwy hosta.", retryable=True)
+        raise WebError("network", "Przekroczono czas rozwiązywania nazwy hosta.", retryable=True)
     if "e" in box:
-        raise WebError("not_found", "Nie rozwiązano nazwy hosta.")
+        raise WebError("network", "Nie rozwiązano nazwy hosta.")
     ips: list = []
     for info in box["v"]:
         ip = info[4][0].split("%")[0]
@@ -245,7 +245,7 @@ def resolve_host(host: str, port: int, cfg: FetchConfig, timeout: float | None =
     except ValueError:
         ips = _getaddrinfo(host, port, timeout if timeout is not None else cfg.timeout_s)
     if not ips:
-        raise WebError("not_found", "Nie rozwiązano nazwy hosta.")
+        raise WebError("network", "Nie rozwiązano nazwy hosta.")
     if denied and _denied_match(host, ips, tuple(d for d in denied if _is_network(d))):
         raise WebError("ssrf_blocked", "Adres hosta jest na liście odrzuconych (DCC_TOOLS_WEB_HOSTS_DENIED).", NO_BYPASS_HINT)
     if not cfg.allow_local:
@@ -278,8 +278,8 @@ def _connect_any(ips: list, port: int, timeout: float) -> socket.socket:
         except OSError as error:
             last = error
     if isinstance(last, TimeoutError):
-        raise WebError("timeout", "Przekroczono czas nawiązywania połączenia.", retryable=True)
-    raise WebError("internal", f"Brak połączenia z hostem ({getattr(last, 'strerror', None) or 'błąd sieci'}).", retryable=True)
+        raise WebError("network", "Przekroczono czas nawiązywania połączenia.", retryable=True)
+    raise WebError("network", f"Brak połączenia z hostem ({getattr(last, 'strerror', None) or 'błąd sieci'}).", retryable=True)
 
 
 class PinnedHTTPConnection(http.client.HTTPConnection):
@@ -306,7 +306,7 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
             self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
         except ssl.SSLError as error:
             sock.close()
-            raise WebError("internal", f"Błąd TLS ({error.reason or 'nieudane uzgadnianie'}).") from None
+            raise WebError("network", f"Błąd TLS ({error.reason or 'nieudane uzgadnianie'}).") from None
         except OSError:
             sock.close()
             raise
@@ -447,18 +447,18 @@ def _read_body(resp: http.client.HTTPResponse, encoding: str, limit: int, deadli
     truncated = False
     while True:
         if time.monotonic() > deadline:
-            raise WebError("timeout", "Przekroczono czas pobierania.", retryable=True)
+            raise WebError("network", "Przekroczono czas pobierania.", retryable=True)
         try:
             chunk = resp.read(65536)
         except TimeoutError:
-            raise WebError("timeout", "Przekroczono czas pobierania.", retryable=True) from None
+            raise WebError("network", "Przekroczono czas pobierania.", retryable=True) from None
         except (http.client.HTTPException, OSError) as error:
             if isinstance(error, http.client.IncompleteRead) and error.partial:
                 chunk = error.partial
                 if decoder is None:
                     out += chunk[: limit + 1 - len(out)]
                 break
-            raise WebError("internal", "Połączenie przerwane w trakcie pobierania.", retryable=True) from None
+            raise WebError("network", "Połączenie przerwane w trakcie pobierania.", retryable=True) from None
         if not chunk:
             break
         if decoder is None:
@@ -498,11 +498,11 @@ def _single_request(target: Target, ips: list, method: str, headers: dict, timeo
         except WebError:
             raise
         except TimeoutError:
-            raise WebError("timeout", "Przekroczono czas oczekiwania na odpowiedź.", retryable=True) from None
+            raise WebError("network", "Przekroczono czas oczekiwania na odpowiedź.", retryable=True) from None
         except ssl.SSLError as error:
-            raise WebError("internal", f"Błąd TLS ({error.reason or 'połączenie przerwane'}).") from None
+            raise WebError("network", f"Błąd TLS ({error.reason or 'połączenie przerwane'}).") from None
         except (http.client.HTTPException, OSError) as error:
-            raise WebError("internal", f"Błąd połączenia ({error.__class__.__name__}).", retryable=True) from None
+            raise WebError("network", f"Błąd połączenia ({error.__class__.__name__}).", retryable=True) from None
         raw = resp.getheaders()
         merged: dict = {}
         for name, value in raw:
@@ -550,7 +550,7 @@ def _request_chain(url: str, method: str, headers: dict, cfg: FetchConfig, follo
         if (nxt.host, nxt.scheme) != (current.host, current.scheme):
             base_headers = {k: v for k, v in base_headers.items() if k not in ("referer", "range")}
         current = nxt
-    raise WebError("limit", f"Przekroczono limit przekierowań ({cfg.max_redirects}).")
+    raise WebError("loop", f"Przekroczono limit przekierowań ({cfg.max_redirects}).")
 
 
 def fetch(url: str, *, method: str = "GET", headers=None, cfg: FetchConfig | None = None, cache_mode: str = "use",

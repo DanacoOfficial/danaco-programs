@@ -84,7 +84,7 @@ def http_error(resp: web_http.Response) -> core.ToolError | None:
     if status in (429, 503):
         return core.ToolError("limit", reason, "Serwer ogranicza żądania; ponów później.")
     if status in (401, 403):
-        return core.ToolError("disabled", reason, "Serwer odmawia dostępu; narzędzie nie przesyła danych logowania.")
+        return core.ToolError("permission", reason, "Serwer odmawia dostępu; narzędzie nie przesyła danych logowania.")
     return core.ToolError("internal", reason, "Status i nagłówki: result_format=headers.")
 
 
