@@ -2183,7 +2183,7 @@ def edit_spec(batch: bool) -> core.ToolSpec:
         "undo": text_field("Identyfikator undo z wyniku edycji; przywraca poprzednią treść. Domyślnie brak."),
         "on_missing": schema_enum(("error", "skip"), "Zachowanie przy braku dopasowania: error albo skip. Domyślnie error."),
         "validate": schema_enum(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
-        "apply": schema_enum(("sequential", "independent"), "Semantyka edits: sequential (zmiany po kolei) albo independent (wszystkie na tekście wyjściowym). Domyślnie sequential."),
+        "apply": schema_enum(("sequential", "independent"), "Semantyka edits: sequential (po kolei) albo independent (na tekście wyjściowym). Domyślnie sequential."),
         "whole_word": schema_boolean("Dopasowuje wyłącznie całe słowa. Domyślnie false."),
         "backup": schema_boolean("Zapisuje kopię pliku przed zmianą w katalogu kopii. Domyślnie false."),
     }

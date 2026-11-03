@@ -219,7 +219,7 @@ def tool_definitions() -> dict:
     return {
         TOOL_NAMES["start"]: (tool_start, "Uruchomienie agenta w tle", START_TEXT.format(**refs), schema({
             "task": {"type": "string", "minLength": 20, "maxLength": 100000,
-                     "description": "Pełne zadanie: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik, 20–100000 znaków. "
+                     "description": "Pełne zadanie: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik."
                                     "Domyślnie brak (wymagany)."},
             "description": {"type": "string", "maxLength": 120,
                             "description": "Krótki opis celu do wykazu agentów. Domyślnie początek task."},
@@ -236,7 +236,7 @@ def tool_definitions() -> dict:
             "directory": {"type": "string", "maxLength": 4096,
                           "description": "Katalog roboczy agenta jako ścieżka bezwzględna. Domyślnie katalog roboczy tej sesji."},
             "max_turns": {"type": "integer", "minimum": 0, "maximum": A.MAX_TURNS, "default": 0,
-                          "description": "Limit tur agenta, 0–1000. Domyślnie 0 (wartość z roli, bez roli brak limitu)."},
+                          "description": "Limit tur agenta. Domyślnie 0 (wartość z roli, bez roli brak limitu)."},
             "budget_usd": {"type": "number", "minimum": 0, "maximum": A.MAX_BUDGET_USD, "default": 0,
                            "description": "Budżet w USD łącznie ze wznowieniami; po przekroczeniu agent zostaje zatrzymany. "
                                           "Domyślnie 0 (wartość z roli)."},
@@ -250,7 +250,7 @@ def tool_definitions() -> dict:
         TOOL_NAMES["result"]: (tool_result, "Wynik agenta w tle", RESULT_TEXT.format(**refs), schema({
             "number": NUMBER,
             "wait_s": {"type": "integer", "minimum": 0, "maximum": 1800, "default": 0,
-                       "description": "Najdłuższy czas oczekiwania na koniec bieżącej tury agenta w sekundach. Domyślnie 0."},
+                       "description": "Najdłuższy czas oczekiwania na koniec bieżącej tury agenta (s). Domyślnie 0."},
             "full": {"type": "boolean", "default": False,
                      "description": "Zwraca wynik do granicy wyniku narzędzia zamiast skróconego. Domyślnie false."}},
             ["number"]), READ_ONLY, RESULT_OUTPUT_SCHEMA),
