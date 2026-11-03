@@ -26,7 +26,7 @@ LIST_FIELDS = ("id", "subject", "status", "priority", ASSIGNEE, "tags", "blocked
 
 
 def kv(value) -> str:
-    """Wartość pary `klucz=wartość`: cudzysłów przy spacji, tabulatorze, `=` i `"` (jak K3)."""
+    """Wartość pary `klucz=wartość`: cudzysłów przy spacji, tabulatorze, `=` i `"`."""
     text = str(value)
     if not text or re.search(r"[\s=\"]", text):
         return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
@@ -44,8 +44,6 @@ def parse_time(text: str) -> float | None:
     except (ValueError, OverflowError):
         return None
 
-
-# ---------------------------------------------------------------- filtrowanie i sortowanie ---------------------------------
 
 def unresolved(task: dict, by_id: dict) -> list[str]:
     """Blokady zadania, które nie są jeszcze zakończone ani anulowane."""
@@ -159,8 +157,6 @@ def group_tasks(items: list[dict], group_by: str) -> list[tuple[str, list[dict]]
     return list(groups.items())
 
 
-# ---------------------------------------------------------------- dane (structuredContent) ----------------------------------
-
 def lean(task: dict) -> dict:
     """Widok zadania w danych listy: bez opisu i historii."""
     return {k: task[k] for k in LIST_FIELDS if task.get(k) not in (None, "", [])}
@@ -184,8 +180,6 @@ def summary_data(items: list[dict], by_id: dict) -> dict:
     return {"total": len(items), "counts": {k: v for k, v in count.items() if v}, "progress": progress(count),
             "ready": [t["id"] for t in sort_tasks(items, "priority") if ts.is_ready(t, by_id)]}
 
-
-# ---------------------------------------------------------------- tekst: wiersze --------------------------------------------
 
 def row(task: dict, by_id: dict, indent: str = "", with_status: bool = True) -> str:
     """Wiersz zadania: `id<TAB>status<TAB>priority<TAB>temat` + pary wykonawca/wait/due/tags (tylko niepuste)."""
@@ -314,8 +308,6 @@ def render_view(view: str, items: list[dict], by_id: dict, markdown: bool, group
     return render_markdown_list(items, by_id) if markdown else render_list(items, by_id, group_by)
 
 
-# ---------------------------------------------------------------- karta zadania ---------------------------------------------
-
 def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, markdown: bool = False, history: list | None = None,
                 description_max: int = 0) -> str:
     """Karta jednego zadania: temat, pary pól, opis, blokady z ich stanem i historia (ostatnie wpisy)."""
@@ -367,8 +359,6 @@ def _change(value) -> str:
         return f"{value[0]}→{value[1]}"
     return ",".join(str(v) for v in value) if isinstance(value, list) else str(value)
 
-
-# ---------------------------------------------------------------- plik tablicy tasks.md ---------------------------------------
 
 def board_counter(count: dict) -> str:
     """Licznik: otwarte (pending + blocked), w toku, zrobione."""

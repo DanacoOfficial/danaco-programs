@@ -833,6 +833,19 @@ class ProtectedPathTests(Base):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_PATHS_PROTECTED": str(blocked)}):
             self.assert_error(self.call("danaco_write", {"file_path": str(blocked / "a.txt"), "content": "x"}), "protected_path")
 
+    def test_destination_field_is_unknown_to_the_write_tools_and_writes_nothing(self):
+        target = str(self.root / "out.txt")
+        hidden = str(self.secret_dir / "key")
+        for name, arguments in (("danaco_write", {"file_path": target, "content": "x"}),
+                                ("danaco_edit", {"file_path": target, "old_string": "", "new_string": "x"}),
+                                ("danaco_notebook_edit", {"file_path": target, "action": "read"})):
+            with self.subTest(tool=name):
+                result = self.call(name, {**arguments, "destination": hidden})
+                self.assertTrue(result["isError"])
+                self.assertIn("destination", self.text(result))
+        self.assertFalse(Path(target).exists())
+        self.assertFalse(Path(hidden).exists())
+
     def test_denial_does_not_reveal_existence(self):
         message = self.assert_error(self.call("danaco_edit", {"file_path": str(self.secret_dir / "missing"), "old_string": "a",
                                                               "new_string": "b"}), "protected_path")["message"]

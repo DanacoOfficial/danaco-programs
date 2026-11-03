@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import collections
 import dataclasses
+import errno
 import json
 import os
 import pathlib
@@ -43,6 +44,7 @@ sys.dont_write_bytecode = True
 RESULT_LIMIT = 10000  # domyślny sufit znaków wyniku (DCC_TOOLS_CORE_RESULT_MAX_CHARS); reszta w pliku
 OVERFLOW_KEEP_S = 2 * 86400
 SHUTDOWN_GRACE_S = 5.0  # czas oczekiwania na trwające wywołania po zamknięciu wejścia
+MAX_PARALLEL_CALLS = 64  # najwyżej tyle wywołań narzędzi naraz (wątek na wywołanie)
 READ_TOOL = "mcp__danaco-files-mcp__danaco_read"  # domyślna nazwa narzędzia odczytu w komunikatach (DCC_TOOLS_CORE_READ_TOOL)
 DEFAULT_OVERFLOW_DIR = "danaco-tools-results"
 OUTPUT_LOCK = threading.Lock()
@@ -70,8 +72,6 @@ class ToolError(Exception):
         super().__init__(message)
         self.code, self.message, self.hint = code if code in ERROR_CODES else "internal", message, hint
 
-
-# ---------------------------------------------------------------- ustawienia -----------------------------------------------
 
 _TRUE_WORDS = ("1", "true", "yes", "tak", "on")
 _FALSE_WORDS = ("0", "false", "no", "nie", "off")
@@ -162,8 +162,6 @@ def read_tool_hint() -> str:
     return os.environ.get("DCC_TOOLS_CORE_READ_TOOL", "").strip() or READ_TOOL
 
 
-# ---------------------------------------------------------------- schemat i argumenty -------------------------------------
-
 def schema(properties: dict[str, Any], required: list[str] | None = None, *, always_required: bool = False,
            required_first: bool = True) -> dict[str, Any]:
     """Schemat wejścia narzędzia: jeden obiekt bez pól spoza `properties`.
@@ -249,8 +247,6 @@ def choice_argument(arg: dict[str, Any], name: str, allowed: Collection[Any], de
     return str(value)
 
 
-# ---------------------------------------------------------------- wynik: przelew do pliku ---------------------------------
-
 def overflow_dir(directory_name: str = DEFAULT_OVERFLOW_DIR) -> pathlib.Path:
     base = os.environ.get("TMPDIR") or str(pathlib.Path.home() / ".cache")
     directory = pathlib.Path(base) / directory_name
@@ -317,8 +313,6 @@ def finalize_text(text: str, limit: int, label: str = "result") -> tuple[str, bo
     path = store_overflow(label, text)
     return f"{cut}\n…[+{omitted}L, plik={path}]" if path else f"{cut}\n…[+{omitted}L]", True, path
 
-
-# ---------------------------------------------------------------- czysty wynik: render i lint -----------------------------
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
@@ -520,8 +514,6 @@ def lint_text(text: str, mode: str = "text", verbatim: Iterable[str] | str = ())
         text = "\n".join(lines)
     return [message for message, found in _lint_findings(text, lines, mode) if found]
 
-
-# ---------------------------------------------------------------- pola wspólne i ToolSpec ---------------------------------
 
 _ALL = None
 COMMON_MATRIX: dict[str, set[str] | None] = {
@@ -778,8 +770,6 @@ def select_fields(env: dict[str, Any], fields: list[str], allowed: dict[str, Any
     return result
 
 
-# ---------------------------------------------------------------- serwer ---------------------------------------------------
-
 class ServerOptions(TypedDict, total=False):
     """Opcjonalne ustawienia `Server` (argumenty nazwane)."""
 
@@ -829,10 +819,28 @@ def _as_result(produced: Any) -> ToolResult:
     return result
 
 
+_DISK_FULL_ERRORS = (errno.ENOSPC, errno.EDQUOT, errno.EROFS)
+
+
+def _predictable_failure(caught: Exception) -> tuple[str, str, str] | None:
+    """(kod, komunikat, podpowiedź) dla niepowodzeń przewidywalnych w narzędziach plikowych: brak uprawnień, brak miejsca na dysku
+    (także limit przydziału i system plików tylko do odczytu) oraz zbyt głębokie zagnieżdżenie danych; None dla innych wyjątków."""
+    if isinstance(caught, PermissionError):
+        return "permission", "Brak uprawnień systemu plików do wykonania operacji.", "Sprawdź prawa do pliku i katalogu."
+    if isinstance(caught, OSError) and caught.errno in _DISK_FULL_ERRORS:
+        return "limit", "Brak miejsca na dysku, przekroczony przydział albo system plików tylko do odczytu.", "Zwolnij miejsce i powtórz wywołanie."
+    if isinstance(caught, RecursionError):
+        return "invalid_argument", "Dane są zagnieżdżone zbyt głęboko, aby je przetworzyć.", "Użyj płytszej struktury albo mniejszego pliku."
+    return None
+
+
 def _unexpected_error(caught: Exception) -> dict[str, Any]:
     code = getattr(caught, "code", "")
+    predictable = _predictable_failure(caught)
     if code in ERROR_CODES:
         error = {"code": code, "message": str(caught), "hint": getattr(caught, "hint", "")}
+    elif predictable is not None:
+        error = dict(zip(("code", "message", "hint"), predictable, strict=True))
     else:
         error = {"code": "internal", "message": f"{caught.__class__.__name__}: {caught}", "hint": ""}
     error["detail"] = caught.__class__.__name__
@@ -1076,7 +1084,7 @@ class Server:
 
     def _call_spec(self, id_: Any, spec: ToolSpec, arg: dict[str, Any]) -> None:
         started = time.time()
-        call = _Call(spec, arg, str(id_), session_id(), secrets.token_hex(4))
+        call = _Call(spec, arg if isinstance(arg, dict) else {}, str(id_), session_id(), secrets.token_hex(4))  # błąd argumentów zgłasza _check_arguments
         timer: threading.Timer | None = None
         try:
             self._check_arguments(spec, arg)
@@ -1309,6 +1317,9 @@ class Server:
         # Osobny wątek: jedna sesja z kilkoma agentami nie czeka na cudzy długi czas wywołania.
         thread = threading.Thread(target=self.call_tool, args=(id_, name, arguments), daemon=True)
         TOOL_THREADS[:] = [t for t in TOOL_THREADS if t.is_alive()]
+        if len(TOOL_THREADS) >= MAX_PARALLEL_CALLS:
+            self.error_result(id_, f"ERR limit: Zbyt wiele równoległych wywołań ({MAX_PARALLEL_CALLS}).\nhint: Należy poczekać na zakończenie poprzednich.")
+            return
         TOOL_THREADS.append(thread)
         thread.start()
 

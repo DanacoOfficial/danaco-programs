@@ -24,6 +24,7 @@ import struct
 import subprocess
 import tempfile
 import time
+from collections.abc import Callable
 from typing import Any, BinaryIO
 
 import mcp_environment
@@ -35,6 +36,8 @@ PROGRAM_DIRS = ("/danaco-nexus/danaco-programs/bin", "/usr/local/bin", "/usr/bin
 BOMS = ((codecs.BOM_UTF32_LE, "utf-32", "utf-32le"), (codecs.BOM_UTF32_BE, "utf-32", "utf-32be"),
         (codecs.BOM_UTF8, "utf-8-sig", "utf-8"), (codecs.BOM_UTF16_LE, "utf-16", "utf-16le"),
         (codecs.BOM_UTF16_BE, "utf-16", "utf-16be"))
+#: Limity zasobów konwersji obrazu (`magick`): pamięć i dysk pomocniczy, przed plikiem wejściowym.
+IMAGE_RESOURCE_LIMITS = ("-limit", "memory", "512MiB", "-limit", "disk", "2GiB")
 IMAGE_MIME = {"png": "image/png", "jpeg": "image/jpeg", "gif": "image/gif", "webp": "image/webp"}
 CONVERTIBLE = {"bmp": "image/bmp", "tiff": "image/tiff", "ico": "image/x-icon"}
 
@@ -74,21 +77,35 @@ class NotRegularFileError(OSError):
     """Ścieżka wskazuje obiekt inny niż plik zwykły (potok FIFO, urządzenie, gniazdo, katalog)."""
 
 
-def open_regular(path: str) -> BinaryIO:
-    """Plik zwykły otwarty do odczytu bez blokowania na potokach; obiekt inny niż plik zwykły daje NotRegularFileError.
+def opened_path(descriptor: int) -> str:
+    """Ścieżka pliku otwartego pod deskryptorem (`/proc/self/fd`); pusty napis, gdy system jej nie udostępnia."""
+    try:
+        return os.readlink(f"/proc/self/fd/{descriptor}").removesuffix(" (deleted)")
+    except OSError:
+        return ""
 
-    Typ sprawdza `fstat` na otwartym deskryptorze, więc podmiana pliku po wcześniejszej kontroli nie omija sprawdzenia."""
-    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+
+def open_regular(path: str, verify: Callable[[str], None] | None = None) -> BinaryIO:
+    """Plik zwykły otwarty do odczytu bez blokowania na potokach i bez podążania za dowiązaniem w ostatnim członie; obiekt inny niż
+    plik zwykły daje NotRegularFileError.
+
+    Typ sprawdza `fstat` na otwartym deskryptorze, więc podmiana pliku po wcześniejszej kontroli nie omija sprawdzenia. `verify`
+    dostaje ścieżkę faktycznie otwartego pliku (po otwarciu) i zgłasza wyjątek, gdy odczyt nie jest dozwolony: zamyka okno
+    między kontrolą polityki a otwarciem."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC | os.O_NOFOLLOW)
     try:
         if not stat.S_ISREG(os.fstat(descriptor).st_mode):
             raise NotRegularFileError(errno.EINVAL, "to nie jest plik zwykły", path)
+        actual = opened_path(descriptor) if verify is not None else ""
+        if verify is not None and actual:
+            verify(actual)
         return os.fdopen(descriptor, "rb")
     except BaseException:
         os.close(descriptor)
         raise
 
 
-def scan_file(path: str) -> dict:
+def scan_file(path: str, verify: Callable[[str], None] | None = None) -> dict:
     """Jeden przebieg po pliku zwykłym: sha256, rozmiar, mtime, liczniki końców wierszy i początek (do wykrycia typu)."""
     digest = hashlib.sha256()
     crlf = lf = cr = 0
@@ -96,7 +113,7 @@ def scan_file(path: str) -> dict:
     previous_cr = False
     size = 0
     last = b""
-    with open_regular(path) as stream:
+    with open_regular(path, verify) as stream:
         info = os.fstat(stream.fileno())
         while True:
             chunk = stream.read(CHUNK)
@@ -596,8 +613,8 @@ def _convert_image(path: str, mime: str, max_bytes: int, max_dim: int, converter
     target_png = mime == IMAGE_MIME["png"]
     dim = max_dim
     for _ in range(4):
-        args = ([path + "[0]", "-resize", f"{dim}x{dim}>", "-strip"] + (["png:-"] if target_png else ["-background", "white", "-flatten",
-                                                                                                    "-quality", "85", "jpeg:-"]))
+        args = (list(IMAGE_RESOURCE_LIMITS) + [path + "[0]", "-resize", f"{dim}x{dim}>", "-strip"]
+                + (["png:-"] if target_png else ["-background", "white", "-flatten", "-quality", "85", "jpeg:-"]))
         code, out, error = run_program(converter, args, timeout=60)
         if code != 0 or not out:
             return {"error": f"Konwersja obrazu nie powiodła się: {error or 'brak danych'}."}

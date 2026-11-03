@@ -111,7 +111,7 @@ class GuardTests(unittest.TestCase):
 
     def test_exclusion_globs_cover_protected_inside_root(self):
         patterns = mcp_guard.exclusion_globs(str(self.root))
-        self.assertIn("!private/**", patterns)
+        self.assertIn("!**/private/**", patterns)
         self.assertIn("!**/.gnupg/**", patterns)
         saved = dict(mcp_guard._STATE)
         try:  # lista awaryjna ukrywa te same człony, które blokuje is_protected

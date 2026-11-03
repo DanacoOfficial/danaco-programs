@@ -40,7 +40,7 @@ METADATA_MAX_CHARS = 8192
 ASSIGNEE_MAX = 80
 DONE_SUMMARY_MAX = 300
 #: Nazwa pola wykonawcy w interfejsie wbudowanego TaskUpdate. Słownik Danaco zakazuje tego terminu; wyjątek wynika z wymogu
-#: zgodności nazw pól z narzędziami wbudowanymi i jest zapisany w raporcie pakietu. Nazwa występuje w kodzie tylko tutaj.
+#: zgodności nazw pól z narzędziami wbudowanymi. Nazwa występuje w kodzie tylko tutaj.
 ASSIGNEE = "owner"
 #: Wartości domyślne ustawień obszaru zadań: jedno źródło dla serwera i akcji config raportu.
 SETTING_DEFAULTS = {"MAX": 500, "HISTORY_KEEP": 50, "LIST_DONE_DAYS": 7, "LIST_FORMAT": "compact", "AUTO_UNBLOCK": True,
@@ -73,8 +73,6 @@ def iso(timestamp: float) -> str:
 def sha8(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
 
-
-# ---------------------------------------------------------------- walidacja pól ---------------------------------------------
 
 def clean_text(value: Any, name: str, high: int, required: bool = False) -> str:
     if value is None:
@@ -214,8 +212,6 @@ def _normalize_field(key: str, value: Any, creating: bool) -> Any:
     return cleaner(value, key) if cleaner else clean_parent(value)
 
 
-# ---------------------------------------------------------------- graf zależności -------------------------------------------
-
 def find_cycle(deps: dict[str, list[str]]) -> list[str] | None:
     """Cykl w grafie `zadanie → jego blokady` jako lista [a, b, …, a] albo None (DFS iteracyjny, kolory)."""
     state: dict[str, int] = {}
@@ -280,8 +276,6 @@ def public(task: dict, tasks: dict, blocks: dict | None = None, history: int | N
     return view
 
 
-# ---------------------------------------------------------------- zapis atomowy ---------------------------------------------
-
 def atomic_write(path: str, text: str, mode: int = 0o660) -> None:
     """Zapis przez plik tymczasowy w tym samym katalogu, `fsync` i `os.replace`; błąd nie zostawia pliku częściowego."""
     os.makedirs(os.path.dirname(path), mode=0o770, exist_ok=True)
@@ -298,8 +292,6 @@ def atomic_write(path: str, text: str, mode: int = 0o660) -> None:
             os.unlink(temp)
         raise
 
-
-# ---------------------------------------------------------------- mirror w formacie Code CLI --------------------------------
 
 class NativeMirror:
     """Mirror zadań w układzie magazynu Code CLI (pliki numer.json, `.lock`, `.highwatermark`)."""
@@ -407,8 +399,6 @@ class NativeMirror:
         if top > current:
             atomic_write(mark, str(top), 0o644)
 
-
-# ---------------------------------------------------------------- magazyn ---------------------------------------------------
 
 Clock = Callable[[], float]
 ChangeHook = Callable[[dict], list[str]]

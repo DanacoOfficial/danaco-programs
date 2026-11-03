@@ -79,7 +79,7 @@ Dane podglądu dla aplikacji desktop: `preview.json` (0640, grupa `danaco-offici
 Podłączenie serwerów: serwery z `servers.tsv` trafiają do sesji wyłącznie z pliku uruchomienia profilu (`launch.json`, sekcja `mcp_servers`, render profilu w `danaco-code-cli-config`; launcher podaje je przez `--mcp-config`). `deploy/danaco-mcp-deploy --check` porównuje pliki uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `servers.tsv` i zgłasza dawne rejestracje zakresu user w `.claude.json` katalogu konfiguracji konta; bez `--check` usuwa te rejestracje. Nazwa serwera daje prefiks narzędzi `mcp__danaco-programs-mcp__…` i `mcp__danaco-agents-mcp__…`. Kolejne serwery dopisuje się wierszem `nazwa<TAB>plik` w `servers.tsv`.
 
 ## Rdzeń wspólny (`mcp_core.py`) i warstwa ochrony (`mcp_guard.py`)
-Oba serwery tego katalogu (`danaco-programs-mcp`, `danaco-agents-mcp`) działają na jednym rdzeniu, tylko z biblioteką standardową, w płaskim układzie plików tego katalogu (`sys.path.insert(0, dirname(realpath(__file__)))`):
+Wszystkie serwery z `servers.tsv` (`danaco-programs-mcp`, `danaco-agents-mcp`, `danaco-files-mcp`, `danaco-shell-mcp`, `danaco-web-mcp`, `danaco-tasks-mcp`) działają na jednym rdzeniu, tylko z biblioteką standardową, w płaskim układzie plików tego katalogu (`sys.path.insert(0, dirname(realpath(__file__)))`):
 
 | Moduł | Rola |
 |---|---|

@@ -271,7 +271,7 @@ def _load_text(ctx, arg: dict, real: str, scan: dict, kind: str) -> tuple[str, l
     fallback = tuple(item for item in re.split(r"[,\s]+", ctx.setting("READ_ENCODING_FALLBACK", None, ",".join(ops.DEFAULT_ENCODINGS)) or "")
                      if item) or ops.DEFAULT_ENCODINGS
     encoding = (arg.get("encoding") or "").strip()
-    with ops.open_regular(real) as stream:
+    with ops.open_regular(real, _verify_opened) as stream:
         raw = stream.read()
     try:
         text, name, has_mark = ops.decode_bytes(raw, encoding, fallback)
@@ -365,7 +365,7 @@ def _image_block(data: bytes, mime: str) -> dict:
 
 def _read_image(ctx, real: str, scan: dict, mime: str) -> dict:
     mode = ctx.setting("READ_IMAGE_MODE", None, "block", choices=("block", "describe"))
-    with ops.open_regular(real) as stream:
+    with ops.open_regular(real, _verify_opened) as stream:
         width, height = ops.image_size(stream.read(65536)) or (0, 0)
     meta = {**_base_meta(scan, "image"), "mime": mime, "width": width, "height": height}
     _record(ctx, real, scan, partial=True, ranges=[])
@@ -452,9 +452,16 @@ def _not_regular(requested: str) -> core.ToolError:
                           "Odczyt dotyczy plików zwykłych; metadane daje danaco_stat.")
 
 
+def _verify_opened(path: str) -> None:
+    """Ścieżka faktycznie otwartego pliku musi nadal spełniać politykę (ochrona przed podmianą dowiązania po kontroli)."""
+    if guard.is_protected(path):
+        guard.audit({"event": "path", "tool": "danaco_read", "op": "read", "decision": "deny", "reason": "changed_after_check"})
+        raise guard.PolicyDenied()
+
+
 def _scan(real: str, requested: str) -> dict:
     try:
-        return ops.scan_file(real)
+        return ops.scan_file(real, _verify_opened)
     except ops.NotRegularFileError:
         raise _not_regular(requested) from None
     except OSError as error:
@@ -550,7 +557,7 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
                            hidden_by_policy=denied,
                            blocks=blocks,
                            target=f"{len(requested)} plików", digest=f"Odczytano {read_count} z {len(requested)} plików.",
-                           status="ok" if read_count else "error")
+                           status="ok" if read_count else "error", is_error=read_count == 0)
 
 
 def _read_handler(arg: dict, ctx) -> core.ToolResult:
@@ -680,6 +687,8 @@ def _glob_search(options: search.GlobOptions, root: str) -> search.GlobResult:
         return search.glob_search(options, guard.is_protected, listed)
     except re.error as error:
         raise core.ArgumentError(f"Pole name_regex jest niepoprawne: {error}.") from None
+    except ValueError as error:
+        raise core.ArgumentError(str(error)) from None
 
 
 def _glob_data(found: search.GlobResult, entries: list[dict]) -> dict[str, Any]:
@@ -893,7 +902,8 @@ def _stat_handler(arg: dict, ctx) -> core.ToolResult:
             rows.append(f"{original}\tprotected")
             guard.audit({"event": "path", "tool": "danaco_stat", "op": "stat", "decision": "deny"})
             continue
-        entry = search.stat_entry(_guarded(original, "stat", "danaco_stat"), columns, want_hash or original in known)
+        _guarded(original, "stat", "danaco_stat")
+        entry = search.stat_entry(guard.canonical(original)[0], columns, want_hash or original in known)  # lstat: dowiązanie jest typu l
         entry["path"] = original
         entries.append(entry)
         rows.append(_stat_row(entry, columns, want_hash, known))

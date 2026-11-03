@@ -405,6 +405,7 @@ class Renderer:
         self.buf: list[str] = []
         self.links: list[tuple[str, str]] = shared.links if shared else []
         self.notes: list[str] = shared.notes if shared else []
+        self.note_numbers: dict[str, int] = shared.note_numbers if shared else {}
         self.no_links = 0
 
     def sub(self) -> Renderer:
@@ -522,9 +523,11 @@ class Renderer:
         if self.links_mode == "none" or self.no_links:
             self.buf.append(inner)
         elif self.links_mode == "list":
-            if url not in self.notes:
+            number = self.note_numbers.get(url)
+            if number is None:
                 self.notes.append(url)
-            self.buf.append(f"{label}[{self.notes.index(url) + 1}]")
+                number = self.note_numbers[url] = len(self.notes)
+            self.buf.append(f"{label}[{number}]")
         else:
             self.buf.append(f"[{label}]({url})" if self.markdown else f"{label} ({url})")
 
@@ -701,12 +704,10 @@ def pick_matches(blocks: list, pattern: str, context: int) -> tuple:
     """(bloki pasujące z kontekstem ±context, liczba trafień); grupy rozdziela blok '…'."""
     regex = compile_pattern(pattern)
     hits = [i for i, block in enumerate(blocks) if regex.search(block.text[:MAX_MATCH_CHARS])]
-    keep: list = []
+    wanted: set[int] = set()
     for i in hits:
-        for j in range(max(0, i - context), min(len(blocks), i + context + 1)):
-            if j not in keep:
-                keep.append(j)
-    keep.sort()
+        wanted.update(range(max(0, i - context), min(len(blocks), i + context + 1)))
+    keep = sorted(wanted)
     result: list = []
     previous = None
     for j in keep:

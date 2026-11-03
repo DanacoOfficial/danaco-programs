@@ -10,7 +10,8 @@ Lista ścieżek chronionych:
    `hook_messages`). Ścieżki wyszukiwania są przywracane po imporcie.
 2. `DCC_TOOLS_FILES_PATHS_PROTECTED` — dodatkowe ścieżki (lista rozdzielona dwukropkami); zawsze uzupełnia punkt 1.
 3. Katalogi `.gnupg` zawsze; gdy `secrets_guard` nie da się zaimportować (fallback), także `.sekrety` i `.ssh` jako człony
-   ścieżki. Fallback jest jawny: `status()` zwraca `source: "fallback"` z przyczyną, a pierwszy wpis dziennika to zdarzenie
+   ścieżki, pliki środowiska (`.env`, `.env.*` poza szablonami, `*.env`), drzewo `/root` oraz `/etc/shadow` i `/etc/gshadow`.
+   Fallback jest jawny: `status()` zwraca `source: "fallback"` z przyczyną, a pierwszy wpis dziennika to zdarzenie
    `guard_source`.
 Ścieżka jest rozwiązywana (`~`, ścieżka względna wobec katalogu roboczego, `..`, `realpath` dla dowiązań symbolicznych) i
 sprawdzana w postaci leksykalnej oraz rozwiązanej. Maskowanie wyjścia (`mask`) jest heurystyką i nie zastępuje blokady ścieżek.
@@ -162,6 +163,17 @@ def _segment_hit(path: str, segments: tuple[str, ...]) -> bool:
     return any(part in segments for part in path.split("/"))
 
 
+ENV_TEMPLATE_SUFFIXES = (".example", ".sample", ".template", ".dist", ".tpl")
+FALLBACK_TREES = ("/root", "/etc/shadow", "/etc/gshadow")
+
+
+def _fallback_hit(path: str) -> bool:
+    """Lista zapasowa bez `secrets_guard`: pliki środowiska (`.env`, `.env.*` poza szablonami, `*.env`), `/root` i hasła systemowe."""
+    name = os.path.basename(path)
+    env_file = name == ".env" or name.endswith(".env") or (name.startswith(".env.") and not name.endswith(ENV_TEMPLATE_SUFFIXES))
+    return env_file or any(path == tree or path.startswith(tree + "/") or (tree.startswith("/etc/") and path.startswith(tree)) for tree in FALLBACK_TREES)
+
+
 def is_protected(path: str, cwd: str | None = None) -> bool:
     """Czy ścieżka (po kanonizacji i rozwiązaniu dowiązań) jest chroniona."""
     try:
@@ -174,6 +186,8 @@ def is_protected(path: str, cwd: str | None = None) -> bool:
     if any(_is_under(item, root) for item in candidates for root in roots):
         return True
     if any(_segment_hit(item, ALWAYS_SEGMENTS if module else FALLBACK_SEGMENTS) for item in candidates):
+        return True
+    if module is None and any(_fallback_hit(item) for item in candidates):
         return True
     if module is not None:
         with _LOCK:
@@ -221,13 +235,16 @@ def partition_paths(paths: Iterable[str], cwd: str | None = None) -> tuple[list[
 
 
 def exclusion_globs(root: str) -> list[str]:
-    """Wzorce `!…` dla `rg --glob`: chronione wpisy z DCC_TOOLS_FILES_PATHS_PROTECTED leżące w `root` i człony według tej samej reguły co `is_protected`."""
+    """Wzorce `!…` dla `rg --glob`: chronione wpisy z DCC_TOOLS_FILES_PATHS_PROTECTED leżące w `root` i człony według tej samej reguły co `is_protected`.
+
+    `rg` liczy wzorce względne od katalogu roboczego procesu, nie od przeszukiwanego katalogu, więc wpisy mają postać `!**/<ścieżka
+    względna do root>/**` (niezależną od katalogu roboczego; może też ukryć jednakowo nazwany katalog w innym miejscu drzewa)."""
     segments = ALWAYS_SEGMENTS if _load_secrets_guard() else FALLBACK_SEGMENTS
     patterns = [f"!**/{name}/**" for name in segments]
     base = os.path.realpath(root)
     for item in _protected_roots():
         if _is_under(item, base) and item != base:
-            patterns.append("!" + os.path.relpath(item, base) + "/**")
+            patterns.append("!**/" + os.path.relpath(item, base) + "/**")
     return patterns
 
 
