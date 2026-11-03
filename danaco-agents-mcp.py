@@ -136,27 +136,27 @@ def tool_list(arg: dict) -> str:
     return "\n".join(lines)
 
 
-START_TEXT = """Uruchamia agenta w tle jako osobny proces Danaco Code CLI na koncie tej sesji; agent nie widzi rozmowy.
+START_TEXT = """Uruchamia agenta w tle jako osobny proces Danaco Code CLI na koncie tej sesji; agent nie widzi rozmowy; zwraca numer agenta.
 
 # Instrukcje
-- Zadanie musi być samowystarczalne: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik.
-- Należy użyć do niezależnej pracy równoległej albo długiej, której wynik nie jest potrzebny w bieżącym kroku.
-- Wynik podaje numer agenta, typ, model, katalog roboczy i zakres zapisu. Po zakończeniu tury przychodzi zdarzenie systemowe „[danaco-agent] #N”; wynik odbiera {result}.
-- Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (odczyt bez zmian), wykonawca (wydzielona część zadania do końca), planowanie (plan bez zmian), weryfikator (sprawdzenie wyniku bez zmian), orkiestrator (prowadzi we własnej sesji podagentów i przepływy pracy).
-- Pole `role` nadaje wartości domyślne wybranej roli; `write_scope` to jedyne katalogi zapisu agenta i musi być rozłączny z zakresami pracujących agentów; `worktree` daje osobne drzewo git na osobnej gałęzi.
+- task musi być samowystarczalne: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik.
+- Narzędzie obsługuje pracę niezależną, równoległą albo długą, której wynik nie jest potrzebny w bieżącym kroku.
+- Wynik zawiera numer agenta, typ, model, katalog roboczy i zakres zapisu. Po zakończeniu tury przychodzi zdarzenie systemowe „[danaco-agent] #N”; wynik zwraca {result}.
+- Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (odczyt bez zmian), wykonawca (wydzielona część zadania do końca), weryfikator (sprawdzenie wyniku bez zmian), orkiestrator (prowadzi we własnej sesji podagentów i przepływy pracy); pozostała wartość enum tworzy plan bez zmian plików.
+- `role` ustawia wartości domyślne roli; `write_scope` to jedyne katalogi zapisu agenta, rozłączne z zakresami pracujących agentów; `worktree` daje osobne drzewo git na osobnej gałęzi.
 
-NIE należy używać tego narzędzia do krótkiego odczytu albo jednego polecenia ani do pracy wymagającej kontekstu rozmowy. Agent w tle nie uruchamia kolejnych agentów; na serwerze pracuje łącznie najwyżej 1000 agentów w tle.
+NIE należy używać do krótkiego odczytu ani jednego polecenia; służą do tego `danaco_read` i `danaco_shell`. NIE należy używać do pracy wymagającej kontekstu rozmowy. Agent w tle nie uruchamia kolejnych agentów; na serwerze pracuje łącznie najwyżej 1000 agentów w tle.
 
 Przykład: task „Sprawdź testy w /ścieżka/projekt; nie zmieniaj plików; wynik zapisz w /ścieżka/raport.md”, type „rozpoznanie”."""
 
-RESULT_TEXT = """Zwraca stan i wynik agenta w tle tej sesji; wynik skrócony do 40 wierszy i 4000 znaków, pełny w pliku.
+RESULT_TEXT = """Zwraca stan i wynik agenta w tle tej sesji; wynik jest skrócony do 40 wierszy i 4000 znaków, pełny leży w pliku.
 
 # Instrukcje
 - Należy użyć po zdarzeniu „[danaco-agent] #N” albo przed decyzją zależną od wyniku agenta.
-- Pole `wait_s` czeka do końca bieżącej tury agenta, najwyżej podaną liczbę sekund.
-- Pole `full` równe true zwraca wynik do granicy odpowiedzi narzędzia; całość zawsze leży w pliku z pola `resultPath`.
+- `wait_s` czeka do końca bieżącej tury agenta, najwyżej podaną liczbę sekund.
+- `full` równe true zwraca wynik do granicy wyniku narzędzia; całość leży w pliku z pola `resultPath`.
 
-NIE należy odpytywać tego narzędzia cyklicznie; zdarzenie o końcu tury przychodzi samo. Wykaz wszystkich agentów sesji daje {list}.
+NIE należy odpytywać cyklicznie; zdarzenie o końcu tury przychodzi samo. NIE należy używać do wykazu agentów; służy do tego {list}.
 
 Przykłady: number 3; number 3, wait_s 600."""
 
@@ -165,19 +165,19 @@ SEND_TEXT = """Przesyła wiadomość agentowi w tle tej sesji: działający dost
 # Instrukcje
 - Należy użyć do decyzji, o którą agent prosi, korekty zadania albo kolejnego etapu tej samej pracy.
 - Wznowienie zakończonego agenta działa w tej samej sesji Code CLI (`--resume`) i zachowuje jego kontekst.
-- Wynik podaje stan agenta i informację, czy wiadomość czeka na krok, czy wznowiła agenta.
+- Wynik zawiera stan agenta i informację, czy wiadomość czeka na krok, czy wznowiła agenta.
 
-NIE należy używać tego narzędzia do nowej, niezależnej pracy; służy do tego {start}.
+NIE należy używać do nowej, niezależnej pracy; służy do tego {start}.
 
 Przykład: number 3, text „Zastosuj wariant B i zakończ raportem.”"""
 
-STOP_TEXT = """Zatrzymuje agenta w tle tej sesji: kończy jego proces i zachowuje sesję do wznowienia.
+STOP_TEXT = """Zatrzymuje agenta w tle tej sesji: kończy proces agenta i zachowuje sesję do wznowienia.
 
 # Instrukcje
 - Należy użyć, gdy praca agenta jest zbędna, wykracza poza zadanie albo przekracza budżet.
 - Zatrzymanego agenta wznawia {send}; ponowne zatrzymanie zwraca ten sam stan.
 
-NIE należy zatrzymywać agenta w celu odczytu wyniku; wynik daje {result}.
+NIE należy zatrzymywać agenta, aby odczytać wynik; służy do tego {result}.
 
 Przykład: number 3."""
 
@@ -185,14 +185,14 @@ LIST_TEXT = """Zwraca wykaz agentów w tle uruchomionych przez tę sesję: numer
 
 # Instrukcje
 - Należy użyć po wznowieniu sesji, przed uruchomieniem kolejnego agenta (zakresy zapisu) albo gdy numer agenta jest nieznany.
-- Pole `state` filtruje wykaz: all, working, finished (gotowy albo zakończony), failed albo stopped.
+- `state` filtruje wykaz: all, working, finished (gotowy albo zakończony), failed albo stopped.
 
-NIE należy używać tego narzędzia do wyniku jednego agenta; służy do tego {result}.
+NIE należy używać do wyniku jednego agenta; służy do tego {result}.
 
 Przykłady: bez argumentów; state „working”."""
 
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
-NUMBER = {"type": "integer", "minimum": 1, "description": "Numer agenta w tej sesji z wyniku uruchomienia albo wykazu agentów.",
+NUMBER = {"type": "integer", "minimum": 1, "description": "Numer agenta w tej sesji z wyniku uruchomienia albo wykazu. Domyślnie brak (wymagany).",
           "examples": [3]}
 RESULT_OUTPUT_SCHEMA = {
     "type": "object",
@@ -219,43 +219,45 @@ def tool_definitions() -> dict:
     return {
         TOOL_NAMES["start"]: (tool_start, "Uruchomienie agenta w tle", START_TEXT.format(**refs), schema({
             "task": {"type": "string", "minLength": 20, "maxLength": 100000,
-                     "description": "Pełne zadanie: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik."},
+                     "description": "Pełne zadanie: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik, 20–100000 znaków. "
+                                    "Domyślnie brak (wymagany)."},
             "description": {"type": "string", "maxLength": 120,
-                            "description": "Krótki opis celu do wykazu agentów. Domyślnie początek zadania."},
+                            "description": "Krótki opis celu do wykazu agentów. Domyślnie początek task."},
             "type": {"type": "string", "enum": sorted(config["miejsca"]),
                      "description": "Typ agenta i jego uprawnienia. Domyślnie typ z roli, bez roli typ domyślny konta."},
             "role": {"type": "string", "enum": ["researcher", "executor", "controller", "debugger"],
-                     "description": "Rola w zespole z własnymi wartościami domyślnymi. Domyślnie brak roli."},
+                     "description": "Rola ustawiająca wartości domyślne pozostałych pól. Domyślnie brak roli."},
             "model": {"type": "string", "maxLength": 200,
-                      "description": "Model agenta: nazwa krótka albo pełny identyfikator z listy dozwolonej "
-                                     f"({', '.join(models) or 'lista konta'}). Domyślnie model domyślny konta albo typu.",
+                      "description": "Model agenta: nazwa krótka albo pełny identyfikator z listy konta "
+                                     f"({', '.join(models) or 'lista konta'}). Domyślnie model roli, konta albo typu.",
                       **({"examples": models[:1]} if models else {})},
             "effort": {"type": "string", "enum": list(A.EFFORTY),
-                       "description": "Wysiłek modelu. Domyślnie wartość z roli albo profilu."},
+                       "description": "Wysiłek modelu: low, medium, high, xhigh albo max. Domyślnie wartość z roli albo konta."},
             "directory": {"type": "string", "maxLength": 4096,
-                          "description": "Katalog roboczy agenta jako ścieżka bezwzględna. Domyślnie katalog tej sesji."},
+                          "description": "Katalog roboczy agenta jako ścieżka bezwzględna. Domyślnie katalog roboczy tej sesji."},
             "max_turns": {"type": "integer", "minimum": 0, "maximum": A.MAX_TURNS, "default": 0,
-                          "description": "Limit tur jednego uruchomienia. Domyślnie 0, czyli wartość z roli albo brak limitu."},
+                          "description": "Limit tur jednego uruchomienia, 0–1000. Domyślnie 0 (wartość z roli, bez roli brak limitu)."},
             "budget_usd": {"type": "number", "minimum": 0, "maximum": A.MAX_BUDGET_USD, "default": 0,
                            "description": "Budżet w USD łącznie ze wznowieniami; po przekroczeniu agent zostaje zatrzymany. "
-                                          "Domyślnie 0, czyli wartość z roli."},
+                                          "Domyślnie 0 (wartość z roli)."},
             "write_scope": {"type": "array", "maxItems": A.MAX_SCOPE_DIRS, "items": {"type": "string", "minLength": 1},
                             "description": "Jedyne katalogi zapisu agenta, rozłączne z zakresami pracujących agentów. "
                                            "Domyślnie zakres z roli albo konta."},
             "worktree": {"type": "boolean",
-                         "description": "Czy agent dostaje własny git worktree na osobnej gałęzi. Domyślnie wartość z roli "
-                                        "(executor: true)."}}, ["task"]),
+                         "description": "Przydziela agentowi własny git worktree na osobnej gałęzi. Domyślnie wartość z roli "
+                                        "(executor i debugger: true)."}}, ["task"]),
             {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True}, None),
         TOOL_NAMES["result"]: (tool_result, "Wynik agenta w tle", RESULT_TEXT.format(**refs), schema({
             "number": NUMBER,
             "wait_s": {"type": "integer", "minimum": 0, "maximum": 1800, "default": 0,
                        "description": "Najdłuższy czas oczekiwania na koniec bieżącej tury agenta w sekundach. Domyślnie 0."},
             "full": {"type": "boolean", "default": False,
-                     "description": "Czy zwrócić wynik do granicy odpowiedzi narzędzia. Domyślnie false, czyli wynik skrócony."}},
+                     "description": "Zwraca wynik do granicy wyniku narzędzia zamiast skróconego. Domyślnie false."}},
             ["number"]), READ_ONLY, RESULT_OUTPUT_SCHEMA),
         TOOL_NAMES["send"]: (tool_send, "Wiadomość do agenta w tle", SEND_TEXT.format(**refs), schema({
             "number": NUMBER,
-            "text": {"type": "string", "minLength": 1, "maxLength": 50000, "description": "Treść wiadomości dla agenta."}},
+            "text": {"type": "string", "minLength": 1, "maxLength": 50000,
+                     "description": "Treść wiadomości dla agenta. Domyślnie brak (wymagany)."}},
             ["number", "text"]), {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False,
                                   "openWorldHint": False}, None),
         TOOL_NAMES["stop"]: (tool_stop, "Zatrzymanie agenta w tle", STOP_TEXT.format(**refs), schema({"number": NUMBER}, ["number"]),
@@ -263,7 +265,7 @@ def tool_definitions() -> dict:
                              None),
         TOOL_NAMES["list"]: (tool_list, "Wykaz agentów w tle", LIST_TEXT.format(**refs), schema({
             "state": {"type": "string", "enum": list(LIST_FILTERS), "default": "all",
-                      "description": "Filtr stanu agentów. Domyślnie all."}}), READ_ONLY, None),
+                      "description": "Filtr stanu agentów: all, working, finished, failed albo stopped. Domyślnie all."}}), READ_ONLY, None),
     }
 
 

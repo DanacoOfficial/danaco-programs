@@ -817,63 +817,63 @@ def tool_vm_catalog(arg: dict) -> str:
 SEARCH_TEXT = """Wyszukuje programy i skille katalogu Danaco według zadania, tematu albo nazwy; obejmuje wyłącznie programy z przydziału profilu.
 
 # Instrukcje
-- Należy użyć, gdy nie wiadomo, którym programem wykonać zadanie, np. „usuń tło ze zdjęcia”, „kodowanie av1”, „audyt wcag”.
+- query zawiera zadanie, temat albo nazwę po polsku lub angielsku: „usuń tło ze zdjęcia”, „kodowanie av1”, „audyt wcag”.
 - Wynik to lista do `limit` pozycji od najlepiej dopasowanej: nazwa, kategoria, oznaczenie „[skill opcjonalny]” i jedno zdanie przeznaczenia.
-- Pole `category` zawęża wyszukiwanie do jednej kategorii, a pole `kind` do programów albo skilli.
+- `category` zawęża wyszukiwanie do jednej kategorii, `kind` do programów albo skilli.
 - Przed użyciem znalezionego programu należy odczytać jego kartę narzędziem {describe}.
 
-NIE należy używać tego narzędzia, gdy nazwa programu jest znana; użyj {describe}. Przegląd całej dziedziny daje {catalog} z polem `category`.
+NIE należy używać, gdy nazwa programu jest znana; służy do tego {describe}. Przegląd całej kategorii zwraca {catalog} z `category`.
 
 Przykłady: query „ocr pdf”; query „wideo av1”, kind „programs”; query „ikony”, category „graphics”."""
 
-CATALOG_TEXT = """Przegląda katalog programów Danaco: bez pola `category` zwraca wykaz kategorii, z polem `category` wszystkie programy tej kategorii.
+CATALOG_TEXT = """Przegląda katalog programów Danaco: bez `category` zwraca wykaz kategorii, z `category` wszystkie programy tej kategorii.
 
 # Instrukcje
-- Wykaz kategorii podaje nazwę, liczbę programów i opis każdej kategorii objętej przydziałem profilu.
-- Wykaz kategorii programów podaje nazwę programu, oznaczenie „[skill opcjonalny]” i jedno zdanie przeznaczenia.
-- Należy użyć przed wyborem programu w nieznanej dziedzinie oraz przed uznaniem, że programu brak albo że trzeba go zainstalować.
-- Wykaz dłuższy niż granica odpowiedzi trafia do pliku, a odpowiedź podaje jego ścieżkę.
+- Wykaz kategorii zawiera nazwę, liczbę programów i opis każdej kategorii z przydziału profilu.
+- Wykaz programów kategorii zawiera nazwę programu, oznaczenie „[skill opcjonalny]” i jedno zdanie przeznaczenia.
+- Należy użyć przed wyborem programu w nieznanej dziedzinie oraz przed uznaniem, że programu brak.
+- Wykaz dłuższy niż granica wyniku trafia do pliku, a wynik zawiera jego ścieżkę.
 
-NIE należy używać tego narzędzia do wyszukiwania programu według zadania; służy do tego {search}.
+NIE należy używać do wyszukiwania programu według zadania; służy do tego {search}.
 
 Przykłady: bez argumentów (wykaz kategorii); category „video”."""
 
 DESCRIBE_TEXT = """Zwraca kartę programu katalogu Danaco i jego skill: ścieżkę, wersję, opis szczegółowy oraz SKILL.md z przykładami i pułapkami.
 
 # Instrukcje
-- Odczytanie karty ze skillem jest obowiązkowe przed pierwszym użyciem programu w sesji, w `danaco_shell` i w {run}; bez tego hook blokuje polecenie.
+- Odczyt karty ze skillem jest obowiązkowy przed pierwszym użyciem programu w sesji, w `danaco_shell` i w {run}; bez niego hook blokuje polecenie.
 - Programy oznaczone „[skill opcjonalny]” nie wymagają karty.
-- Skill wspólny kilku programów wystarczy odczytać raz; dla kolejnych programów z tym skillem wystarczy `include_skill` równe false.
-- Nazwa wrappera jest rozwijana do programu docelowego, co odpowiedź zaznacza.
-- Nazwa samego skilla (np. skilla maszyny) zwraca ten skill.
-- Treść dłuższa niż granica odpowiedzi trafia do pliku, a odpowiedź podaje ścieżkę do odczytu narzędziem `danaco_read`.
+- Skill wspólny kilku programów wystarczy odczytać raz; dla kolejnych programów z tym skillem `include_skill` wynosi false.
+- Nazwa wrappera jest rozwijana do programu docelowego, co wynik zaznacza.
+- Nazwa samego skilla, także skilla maszyny, zwraca ten skill.
+- Treść dłuższa niż granica wyniku trafia do pliku, a wynik zawiera ścieżkę do odczytu narzędziem `danaco_read`.
 
-NIE należy używać tego narzędzia do szukania programu; służy do tego {search}.
+NIE należy używać do szukania programu; służy do tego {search}.
 
 Przykłady: name „ffmpeg9”; name „rg”, include_skill false."""
 
-RUN_TEXT = """Wykonuje polecenie bash z programami katalogu Danaco na danaco-nexus; z danaco-server przesyła pliki i liczy na danaco-nexus.
+RUN_TEXT = """Wykonuje polecenie bash z programami katalogu Danaco na danaco-nexus; z danaco-server przesyła pliki wejściowe na danaco-nexus i zwraca wyniki.
 
 # Instrukcje
 - Pliki z `files` trafiają do $INPUT_DIR, polecenie wykonuje się w $OUTPUT_DIR, a zawartość $OUTPUT_DIR wraca do `results_dir`.
-- Należy użyć do programów katalogu, w szczególności do obliczeń długich i ciężkich: render, kodowanie, OCR, modele.
+- Narzędzie obsługuje programy katalogu, także obliczenia długie i ciężkie: render, kodowanie, OCR, modele.
 - Przed użyciem każdego programu z polecenia należy odczytać jego kartę narzędziem {describe}.
-- Wynik podaje kod wyjścia, czas, stdout i stderr skrócone do granicy odpowiedzi oraz wykaz pobranych plików; pełne wyjście leży w plikach output-stdout.txt i output-stderr.txt w `results_dir`.
-- Polecenie z programem spoza przydziału profilu albo brak pliku z `files` kończy wywołanie komunikatem błędu, bez uruchomienia polecenia.
+- Wynik zawiera kod wyjścia, czas, stdout i stderr skrócone do granicy wyniku oraz wykaz pobranych plików; pełne wyjście leży w plikach output-stdout.txt i output-stderr.txt w `results_dir`.
+- Polecenie z programem spoza przydziału profilu albo brak pliku z `files` kończy wywołanie komunikatem błędu bez uruchomienia polecenia.
 
-NIGDY nie należy używać tego narzędzia do zwykłych poleceń systemu sesji (ls, git, edycja plików); służy do tego narzędzie `danaco_shell`. NIE należy wysyłać programów spoza przydziału profilu; narzędzie je odrzuca.
+NIE należy używać do zwykłych poleceń systemu sesji (ls, git, edycja plików); służy do tego `danaco_shell`. NIE należy wysyłać programów spoza przydziału profilu; narzędzie je odrzuca.
 
 Przykład: command „ffmpeg9 -i "$INPUT_DIR/film.mov" -c:v libsvtav1 film.mkv”, files [„/ścieżka/film.mov”]."""
 
-VM_CATALOG_TEXT = """Zwraca wykaz maszyn wirtualnych Danaco albo, z polem `pool`, szczegóły jednej puli wraz ze skillem maszyny.
+VM_CATALOG_TEXT = """Zwraca wykaz maszyn wirtualnych Danaco albo, z `pool`, szczegóły jednej puli wraz ze skillem maszyny.
 
 # Instrukcje
 - Bez `pool`: zasady wspólne (czysty wzorzec, zniknięcie po stop, kolejka priorytetów) i jeden wiersz na pulę: system, gniazda, skill.
 - Z `pool`: dostęp, zasoby, uprawnienia, limity ról, programy we wzorcu i braki oraz skill maszyny.
-- Odczytanie skilla maszyny jest obowiązkowe przed startem i każdą operacją poza status; bez tego hook blokuje polecenie.
+- Odczyt skilla maszyny jest obowiązkowy przed startem i każdą operacją poza status; bez niego hook blokuje polecenie.
 - Należy użyć przed pracą na Windows, Androidzie, Linuksie z rootem albo w sandboksie design-studio.
 
-NIE należy używać tego narzędzia do operacji na maszynie; służy do tego polecenie danaco-vm <pula> <operacja> w `danaco_shell`.
+NIE należy używać do operacji na maszynie; służy do tego polecenie danaco-vm <pula> <operacja> w `danaco_shell`.
 
 Przykłady: bez argumentów; pool „windows”; pool „design-studio”, include_skill false."""
 
@@ -905,52 +905,55 @@ def tool_definitions() -> dict:
     categories = sorted(INDEX.categories)
     vms = load_vms()
     pools = [*(vms.get("vms") or {}), *(vms.get("groups") or {})]
-    category_field = {"type": "string", "description": "Kategoria katalogu, do której należy zawęzić wynik. Domyślnie wszystkie "
+    category_field = {"type": "string", "description": "Kategoria katalogu, do której zawęża się wynik. Domyślnie wszystkie "
                                                        "kategorie przydziału profilu.", "examples": ["video"]}
     if categories:
         category_field["enum"] = categories
-    pool_field = {"type": "string", "description": "Pula maszyn albo wspólna nazwa pul do szczegółowego opisu. Domyślnie brak; "
-                                                   "wtedy narzędzie zwraca wykaz wszystkich maszyn.", "examples": ["windows"]}
+    pool_field = {"type": "string", "description": "Pula maszyn albo wspólna nazwa pul do opisu szczegółowego. Domyślnie brak "
+                                                   "(wykaz wszystkich maszyn).", "examples": ["windows"]}
     if pools:
         pool_field["enum"] = pools
     return {
         TOOL_NAMES["search"]: (tool_search, "Wyszukiwanie programów Danaco", SEARCH_TEXT.format(**refs), schema({
             "query": {"type": "string", "minLength": 2, "maxLength": 200,
-                      "description": "Słowa kluczowe zadania, tematu albo nazwy po polsku lub angielsku.",
+                      "description": "Słowa kluczowe zadania, tematu albo nazwy po polsku lub angielsku. "
+                                     "Domyślnie brak (wymagany).",
                       "examples": ["usuń tło ze zdjęcia"]},
             "category": category_field,
             "kind": {"type": "string", "enum": ["all", "programs", "skills"], "default": "all",
-                     "description": "Rodzaj wyników: wszystkie, tylko programy albo tylko skille. Domyślnie all."},
+                     "description": "Rodzaj wyników: all (programy i skille), programs albo skills. Domyślnie all."},
             "limit": {"type": "integer", "minimum": 1, "maximum": 60, "default": 15,
                       "description": "Najwyższa liczba pozycji wyniku. Domyślnie 15."}}, ["query"]), READ_ONLY, None),
         TOOL_NAMES["catalog"]: (tool_catalog, "Katalog programów Danaco", CATALOG_TEXT.format(**refs), schema({
-            "category": {**category_field, "description": "Kategoria do otwarcia. Domyślnie brak; wtedy narzędzie zwraca "
-                                                          "wykaz kategorii."}}), READ_ONLY, None),
+            "category": {**category_field, "description": "Kategoria do otwarcia; bez niej wynikiem jest wykaz kategorii. "
+                                                          "Domyślnie brak."}}), READ_ONLY, None),
         TOOL_NAMES["describe"]: (tool_describe, "Karta programu i skill", DESCRIBE_TEXT.format(**refs), schema({
             "name": {"type": "string", "minLength": 1, "maxLength": 120,
-                     "description": "Dokładna nazwa programu, wrappera albo skilla z wyniku wyszukiwania albo katalogu.",
+                     "description": "Dokładna nazwa programu, wrappera albo skilla z wyniku wyszukiwania lub katalogu. "
+                                    "Domyślnie brak (wymagany).",
                      "examples": ["ffmpeg9"]},
             "include_skill": {"type": "boolean", "default": True,
-                              "description": "Czy dołączyć treść SKILL.md. Domyślnie true; wartość false wystarcza, gdy skill "
-                                             "wspólny został odczytany wcześniej w tej sesji."}}, ["name"]), READ_ONLY, None),
+                              "description": "Dołącza treść SKILL.md; wartość false wystarcza dla skilla wspólnego odczytanego "
+                                             "w tej sesji. Domyślnie true."}}, ["name"]), READ_ONLY, None),
         TOOL_NAMES["run"]: (tool_run, "Uruchomienie programów na danaco-nexus", RUN_TEXT.format(**refs), schema({
             "command": {"type": "string", "minLength": 1, "maxLength": 20000,
-                        "description": "Polecenie bash wykonywane w $OUTPUT_DIR; pliki wejściowe są w $INPUT_DIR.",
+                        "description": "Polecenie bash wykonywane w $OUTPUT_DIR; pliki wejściowe leżą w $INPUT_DIR. "
+                                       "Domyślnie brak (wymagany).",
                         "examples": ["ffmpeg9 -i \"$INPUT_DIR/film.mov\" -c:v libsvtav1 film.mkv"]},
             "files": {"type": "array", "maxItems": 100, "items": {"type": "string", "minLength": 1},
-                      "description": "Ścieżki plików albo katalogów wysyłanych do $INPUT_DIR. Domyślnie brak plików."},
+                      "description": "Pliki lub katalogi wysyłane do $INPUT_DIR. Domyślnie brak plików."},
             "results_dir": {"type": "string", "maxLength": 4096,
                             "description": "Katalog, do którego wraca zawartość $OUTPUT_DIR. Domyślnie "
-                                           "nexus-results/<zadanie> w bieżącym katalogu roboczym."},
+                                           "nexus-results/<nazwa job> w katalogu roboczym."},
             "timeout_s": {"type": "integer", "minimum": 10, "maximum": 86400, "default": 3600,
-                          "description": "Limit czasu polecenia w sekundach. Domyślnie 3600."},
+                          "description": "Timeout polecenia w sekundach. Domyślnie 3600."},
             "keep_job": {"type": "boolean", "default": False,
-                         "description": "Czy zostawić katalog zadania na danaco-nexus po pobraniu wyników. Domyślnie false."}},
+                         "description": "Zostawia katalog job na danaco-nexus po pobraniu wyników. Domyślnie false."}},
             ["command"]), RUN_ANNOTATIONS, RUN_OUTPUT_SCHEMA),
         TOOL_NAMES["vm_catalog"]: (tool_vm_catalog, "Maszyny wirtualne Danaco", VM_CATALOG_TEXT.format(**refs), schema({
             "pool": pool_field,
             "include_skill": {"type": "boolean", "default": True,
-                              "description": "Czy dołączyć skill maszyny. Domyślnie true. Działa tylko z polem pool."}}),
+                              "description": "Dołącza skill maszyny; działa tylko z pool. Domyślnie true."}}),
             READ_ONLY, None),
     }
 
