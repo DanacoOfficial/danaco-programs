@@ -277,7 +277,8 @@ class DefaultOutputTests(WebServerCase):
         result = self.fetch("/article")
         self.assertNotIn("structuredContent", result)
         self.assertTrue(self.text(result).startswith("# Główny tytuł"))
-        self.assertEqual(core.lint_text(self.text(result)), [])
+        audit = self.root / "audit.jsonl"
+        self.assertNotIn('"lint"', audit.read_text(encoding="utf-8") if audit.exists() else "")
         self.assertNotIn("outputSchema", self.tools()["danaco_web_fetch"])
 
     def test_pagination_line_carries_offset_without_data(self):

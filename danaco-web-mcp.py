@@ -162,8 +162,8 @@ def fetch_handler(arg: dict, ctx) -> core.ToolResult:
             "truncated_download": resp.truncated, "outlined": rendered.outlined, "matches": rendered.matches}
     if resp.redirects:
         data["final_url"] = resp.url
-    return core.ToolResult(data=data, text=text, etag=cache.etag(text), control=control, truncated=bool(next_offset) or resp.truncated,
-                           cached=resp.cache in ("hit", "revalidated"), target=url)
+    return core.ToolResult(data=data, text=text, verbatim=text, etag=cache.etag(text), control=control,
+                           truncated=bool(next_offset) or resp.truncated, cached=resp.cache in ("hit", "revalidated"), target=url)
 
 
 def _batch(first: str, extra, request: FetchRequest, cfg: web_http.FetchConfig, max_bytes: int) -> core.ToolResult:
@@ -189,7 +189,8 @@ def _batch(first: str, extra, request: FetchRequest, cfg: web_http.FetchConfig, 
         outcomes = list(pool.map(run, urls))
     text = "\n\n".join(f"{address}\n{body}" for address, _, body, _ in outcomes)
     rows = [{"url": address, "http_status": status, **({"error": code} if code else {})} for address, status, _, code in outcomes]
-    return core.ToolResult(data={"results": rows, "count": len(rows)}, text=text, etag=cache.etag(text), target=first)
+    return core.ToolResult(data={"results": rows, "count": len(rows)}, text=text, verbatim=[body for _, _, body, _ in outcomes],
+                           etag=cache.etag(text), target=first)
 
 
 def page_limit() -> int:
