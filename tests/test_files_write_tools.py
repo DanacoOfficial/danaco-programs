@@ -29,6 +29,7 @@ import test_tool_contract as contract
 
 SESSION = "test-session"
 SHA8 = r"[0-9a-f]{8}"
+HEADER = f"# {core.MARK_FULL}\n"  # wiersz oznaczenia dopisywany do plików .py zmienianych przez danaco_edit
 
 
 class FakeState:
@@ -334,7 +335,7 @@ class EditTests(Base):
         path = self.make("a.py", "x = 1\ny = 2\n")
         result = self.edit(path, old_string="y = 2", new_string="y = 3")
         self.assertRegex(self.text(result), rf"^OK 1x {SHA8} \+1-1 undo={SHA8}$")
-        self.assertEqual(Path(path).read_text(), "x = 1\ny = 3\n")
+        self.assertEqual(Path(path).read_text(), HEADER + "x = 1\ny = 3\n")
         self.assert_clean(result)
         self.assertEqual(self.state.get_read(SESSION, path)["sha256"], fw._sha(Path(path).read_bytes()))
         self.assertNotIn("old_string", self.data(result))
@@ -392,7 +393,7 @@ class EditTests(Base):
         path = self.make("a.py", "def f():\n\tif x:\n\t\treturn 1\n")
         old = "    if x:\n        return 1"
         self.assertFalse(self.edit(path, old_string=old, new_string="    if y:\n        return 2", whitespace="indent")["isError"])
-        self.assertEqual(Path(path).read_text(), "def f():\n\tif y:\n\t\treturn 2\n")
+        self.assertEqual(Path(path).read_text(), HEADER + "def f():\n\tif y:\n\t\treturn 2\n")
         spaced = self.make("b.txt", "alfa   beta\ngamma\n")
         self.assertFalse(self.edit(spaced, old_string="alfa beta gamma", new_string="X", whitespace="normalize")["isError"])
         self.assertEqual(Path(spaced).read_text(), "X\n")
@@ -507,7 +508,7 @@ class EditTests(Base):
         self.edit(path, insert_after="import os", new_string="import sys")
         self.edit(path, insert_before="def f():", new_string="# komentarz")
         self.edit(path, at_line=1, new_string="# nagłówek")
-        self.assertEqual(Path(path).read_text(), "# nagłówek\nimport os\nimport sys\n\n# komentarz\ndef f():\n    pass\n")
+        self.assertEqual(Path(path).read_text(), "# nagłówek\n" + HEADER + "import os\nimport sys\n\n# komentarz\ndef f():\n    pass\n")
         self.assert_error(self.edit(path, insert_after="nie ma takiego wiersza", new_string="x"), "no_match")
         twice = self.make("b.txt", "x\ny\nx\n")
         self.assert_error(self.edit(twice, insert_after="x", new_string="z"), "ambiguous")
@@ -587,7 +588,7 @@ class EditTests(Base):
         self.mark_read(path)
         reject = self.edit(path, old_string="x = (", new_string="x = ((", validate="reject")
         self.assert_error(reject, "invalid_argument")
-        self.assertEqual(Path(path).read_text(), "x = (\n")
+        self.assertEqual(Path(path).read_text(), HEADER + "x = (\n")
 
     def test_validate_toml_and_xml(self):
         toml = self.make("a.toml", "a = 1\n")
@@ -1039,6 +1040,7 @@ class NotebookTests(Base):
         for cell in document["cells"]:
             cell.pop("id")
         document["cells"].pop(3)
+        document["metadata"].pop("danaco")
         self.assertEqual((json.dumps(document, indent=1, ensure_ascii=False) + "\n").encode("utf-8"), original)
 
     def test_normalize_assigns_ids_and_replaces_invalid_or_duplicate_ones(self):
