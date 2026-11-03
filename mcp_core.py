@@ -494,7 +494,7 @@ class ToolResult:
     target: str = ""                 # cel w skrócie do wiersza strumienia
     ref: str = ""
     detail: list = dataclasses.field(default_factory=list)
-    status: str = ""                 # wymusza status zdarzenia (ok, unchanged, error, denied, limit, running)
+    status: str = ""                 # wymusza status zdarzenia (ok, unchanged, error, denied, limit, running, exited, stopped)
     hint: str = ""
     saved: dict | None = None        # wypełnia rdzeń przy save_to
     allow_save: bool = True          # False: wynik nie nadaje się do save_to (np. potwierdzenie)
@@ -920,7 +920,8 @@ class Server:
             env["meta"] = self._meta(spec, ctx, result, elapsed, truncated, etag, limits, text, session, request_id)
         event = activity.make_event(session, spec.name, spec.kind, status, result.target or (spec.target(arg) if spec.target else _default_target(arg)),
                                     digest, elapsed_ms=elapsed, ref=result.ref or env.get("saved_to", ""), corr=corr,
-                                    note=ctx.note if ctx else "", detail=result.detail or ([error["message"]] if error else None))
+                                    note=ctx.note if ctx else "", detail=result.detail or ([error["message"]] if error else None),
+                                    exit_code=(result.data or {}).get("exitCode") if status == "exited" else None)
         if activity.view_enabled():
             event = activity.record(event)
             env["activity"] = event

@@ -27,7 +27,9 @@ ITEM_TEXT_MAX = 500
 ITEMS_PER_CALL = 50
 DEFAULT_MAX_LINES = 40
 TARGETS_SHOWN = 3
-FAILED_STATUSES = ("error", "denied", "limit")
+PROBLEM_STATUSES = ("error", "denied", "limit", "exited")
+#: Liczniki `stats`: pole wyniku → statusy zdarzeń, które zlicza (zatrzymanie na żądanie nie jest problemem raportu).
+STATS_GROUPS = {"errors": ("error", "limit"), "denied": ("denied",), "exited": ("exited",), "stopped": ("stopped",)}
 WORK_KINDS = ("write", "exec", "net")
 CONFIG_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
 #: Wartości domyślne ustawień rdzenia używanych przez raport (obszar zadań: tasks_store.SETTING_DEFAULTS).
@@ -184,7 +186,7 @@ def _work_lines(events: list[dict]) -> list[str]:
 def _failure_lines(events: list[dict]) -> list[str]:
     counts: dict[tuple, int] = {}
     for event in events:
-        if event.get("status") in FAILED_STATUSES:
+        if event.get("status") in PROBLEM_STATUSES:
             key = (event["tool"], event.get("target", "-"), event.get("digest", ""))
             counts[key] = counts.get(key, 0) + 1
     return [f"{tool} {target}: {digest}" + (f" (×{n})" if n > 1 else "") for (tool, target, digest), n in counts.items()]
@@ -260,7 +262,8 @@ def build_stats(events: list[dict], tasks: list[dict], items: list[dict]) -> dic
         by_tool[event["tool"]] = by_tool.get(event["tool"], 0) + 1
     stats = {"events": len(events), "by_status": by_status,
              "by_tool": dict(sorted(by_tool.items(), key=lambda kv: -kv[1])[:10]),
-             "failed": sum(by_status.get(s, 0) for s in FAILED_STATUSES), "unchanged": by_status.get("unchanged", 0),
+             **{name: sum(by_status.get(s, 0) for s in statuses) for name, statuses in STATS_GROUPS.items()},
+             "unchanged": by_status.get("unchanged", 0),
              "elapsed_ms": sum(e.get("elapsed_ms", 0) for e in events), "tasks": tv.counts(tasks),
              "items": {k: sum(1 for i in items if i.get("kind") == k) for k in KINDS if any(i.get("kind") == k for i in items)}}
     if events:
@@ -271,7 +274,7 @@ def build_stats(events: list[dict], tasks: list[dict], items: list[dict]) -> dic
 def render_stats_text(stats: dict) -> str:
     if not stats["events"] and not any(stats["tasks"].values()):
         return "0"
-    values = {"events": stats["events"], "failed": stats["failed"], "unchanged": stats["unchanged"],
+    values = {"events": stats["events"], **{name: stats[name] for name in STATS_GROUPS}, "unchanged": stats["unchanged"],
               "elapsed_s": round(stats["elapsed_ms"] / 1000, 1)}
     lines = [" ".join(f"{name}={value}" for name, value in values.items() if value)]
     if stats["by_tool"]:
