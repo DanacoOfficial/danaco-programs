@@ -1,5 +1,5 @@
-"""Testy serwera danaco-web-mcp: schematy, rejestr warunkowy wyszukiwarki, wywołania narzędzi na lokalnym serwerze HTTP, mapowanie
-błędów, zapis save_to, stronicowanie, klucz z pliku. Wymagają rdzenia mcp_core (pakiet P0); bez niego testy są pomijane."""
+"""Testy serwera danaco-web-mcp: schemat, wywołania na lokalnym serwerze HTTP, mapowanie błędów, save_to, stronicowanie,
+proces stdio. Wymagają modułu mcp_core; bez niego testy są pomijane."""
 from __future__ import annotations
 
 import importlib.util
@@ -21,7 +21,7 @@ try:
 except ImportError:
     core = None
 
-import test_web_ops as fixtures  # noqa: E402
+import web_fixtures as fixtures  # noqa: E402
 
 SERVER_MODULE = None
 if core is not None:
@@ -29,8 +29,11 @@ if core is not None:
     SERVER_MODULE = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(SERVER_MODULE)
 
+CONTROLLED_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
+KEPT_VARIABLES = ("DCC_TOOLS_CORE_OWNER_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")
 
-@unittest.skipUnless(core is not None, "brak rdzenia mcp_core (pakiet P0)")
+
+@unittest.skipUnless(core is not None, "brak modułu mcp_core")
 class WebServerCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -50,8 +53,7 @@ class WebServerCase(unittest.TestCase):
             "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache")})
         patcher.start()
         self.addCleanup(patcher.stop)
-        for name in [n for n in os.environ if n.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_"))
-                     and n not in ("DCC_TOOLS_CORE_OWNER_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")]:
+        for name in [n for n in os.environ if n.startswith(CONTROLLED_PREFIXES) and n not in KEPT_VARIABLES]:
             os.environ.pop(name)
         os.environ["DCC_TOOLS_WEB_LOCAL_ALLOWED"] = "1"
         os.environ["DCC_TOOLS_WEB_FETCH_RETRIES"] = "0"
@@ -79,13 +81,9 @@ class WebServerCase(unittest.TestCase):
 
 
 class SchemaTests(WebServerCase):
-    def test_only_fetch_is_registered_without_backend(self):
+    def test_only_fetch_is_registered(self):
         self.assertEqual(list(self.tools()), ["danaco_web_fetch"])
-
-    def test_search_registered_only_with_backend(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_WEB_SEARCH_BACKEND": "fake"}):
-            self.assertEqual(list(self.tools()), ["danaco_web_fetch", "danaco_web_search"])
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_WEB_SEARCH_BACKEND": "  "}):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_WEB_SEARCH_BACKEND": "any"}):
             self.assertEqual(list(self.tools()), ["danaco_web_fetch"])
 
     def test_fetch_schema(self):
@@ -106,6 +104,13 @@ class SchemaTests(WebServerCase):
             self.assertRegex(definition["description"], r"^[A-ZĄĆĘŁŃÓŚŹŻ].*[.)]$", field)
             if field != "url":
                 self.assertIn("Domyślnie", definition["description"], field)
+
+    def test_defaults_in_descriptions_follow_settings(self):
+        os.environ["DCC_TOOLS_WEB_FETCH_PAGE_BYTES"] = "5000"
+        os.environ["DCC_TOOLS_WEB_FETCH_RETRIES"] = "3"
+        properties = self.tools()["danaco_web_fetch"]["inputSchema"]["properties"]
+        self.assertIn("Domyślnie 5000 (DCC_TOOLS_WEB_FETCH_PAGE_BYTES)", properties["max_bytes"]["description"])
+        self.assertIn("Domyślnie 3 (DCC_TOOLS_WEB_FETCH_RETRIES)", properties["retries"]["description"])
 
     def test_batch_field_is_hidden_by_default_and_gated(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_WEB_FETCH_BATCH": "1", "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
@@ -143,8 +148,8 @@ class FetchToolTests(WebServerCase):
         first = self.fetch("/long", max_bytes=600, result_format="text")
         lines = self.text(first).split("\n")
         next_offset = first["structuredContent"]["next_offset"]
-        self.assertRegex(lines[-1], rf"^…\[\+\d+L, offset={next_offset}, plik=\S+\]$")
-        full_file = Path(lines[-1].rsplit("plik=", 1)[1].rstrip("]"))
+        self.assertRegex(lines[-1], rf"^…\[\+\d+L, offset={next_offset}, file=\S+\]$")
+        full_file = Path(lines[-1].rsplit("file=", 1)[1].rstrip("]"))
         self.assertIn("Akapit numer 399", full_file.read_text(encoding="utf-8"))
         second = self.fetch("/long", max_bytes=600, result_format="text", offset=next_offset)
         self.assertNotEqual(self.text(second).split("\n")[0], lines[0])
@@ -168,7 +173,7 @@ class FetchToolTests(WebServerCase):
         self.assertTrue(str(saved).startswith(str(self.root / "out")))
 
     def test_save_to_outside_allowed_roots_is_rejected(self):
-        result = self.fetch("/article", save_to="/etc/passwd-kopia")
+        result = self.fetch("/article", save_to="/etc/passwd-copy")
         self.assertTrue(result["isError"])
         self.assertIn("ERR invalid_argument", self.text(result))
 
@@ -180,7 +185,8 @@ class FetchToolTests(WebServerCase):
         self.assertFalse(protected.exists())
 
     def test_http_status_mapping(self):
-        expectations = {404: "not_found", 410: "not_found", 429: "limit", 503: "limit", 504: "timeout", 500: "internal", 403: "internal"}
+        expectations = {404: "not_found", 410: "not_found", 429: "limit", 503: "limit", 504: "timeout", 500: "internal",
+                        401: "disabled", 403: "disabled"}
         for status, code in expectations.items():
             with self.subTest(status=status):
                 result = self.fetch(f"/status/{status}")
@@ -278,107 +284,6 @@ class ProcessTests(WebServerCase):
         reply = self.exchange(DCC_TOOLS_WEB_LOCAL_ALLOWED="0")[2]["result"]
         self.assertTrue(reply["isError"])
         self.assertRegex(reply["content"][0]["text"], r"^ERR ssrf_blocked: ")
-
-
-class SearchToolTests(WebServerCase):
-    def setUp(self):
-        super().setUp()
-        os.environ["DCC_TOOLS_WEB_SEARCH_BACKEND"] = "fake"
-        self.requests: list = []
-        self.configs: list = []
-
-        def backend(request, config):
-            self.requests.append(request)
-            self.configs.append(config)
-            return [{"title": "A", "url": "https://a.example.org/x", "snippet": "opis  A\nwiersz", "date": "2026-01-01", "source": "a"},
-                    {"title": "B", "url": "https://sub.b.example.com/y", "snippet": "opis B"},
-                    {"title": "C", "url": "https://c.example.net/z", "snippet": "opis C"},
-                    {"title": "bez adresu", "url": ""}]
-
-        patcher = mock.patch.dict(SERVER_MODULE.SEARCH_BACKENDS, {"fake": backend})
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def search(self, **arguments) -> dict:
-        return self.call("danaco_web_search", arguments)
-
-    def test_results_are_listed_without_echo_of_query(self):
-        result = self.search(query="zapytanie testowe")
-        lines = self.text(result).split("\n")
-        self.assertEqual(lines[0], "A\thttps://a.example.org/x\topis A wiersz")
-        self.assertEqual(len(lines), 3)
-        self.assertNotIn("zapytanie testowe", self.text(result))
-        self.assertEqual(result["structuredContent"]["count"], 3)
-        self.assertEqual(self.requests[0]["query"], "zapytanie testowe")
-
-    def test_limit_and_domain_filters(self):
-        self.assertEqual(self.search(query="q", limit=1)["structuredContent"]["count"], 1)
-        allowed = self.search(query="q", allowed_domains=["example.com"])
-        self.assertEqual([r["url"] for r in allowed["structuredContent"]["results"]], ["https://sub.b.example.com/y"])
-        blocked = self.search(query="q", blocked_domains=["a.example.org", "example.com"])
-        self.assertEqual([r["url"] for r in blocked["structuredContent"]["results"]], ["https://c.example.net/z"])
-        self.assertEqual(self.text(self.search(query="q", allowed_domains=["nie.ma"])), "0")
-
-    def test_limit_is_capped_by_setting(self):
-        os.environ["DCC_TOOLS_WEB_SEARCH_LIMIT_MAX"] = "2"
-        self.assertRegex(self.text(self.search(query="q", limit=5)), r"^ERR invalid_argument: ")
-        self.assertEqual(self.search(query="q", limit=2)["structuredContent"]["count"], 2)
-
-    def test_unknown_backend_is_reported(self):
-        os.environ["DCC_TOOLS_WEB_SEARCH_BACKEND"] = "nieznany"
-        self.assertRegex(self.text(self.search(query="q")), r"^ERR disabled: ")
-
-    def test_key_is_read_from_private_file_only(self):
-        key_file = self.root / "search.key"
-        key_file.write_text("tajny-klucz\n", encoding="utf-8")
-        key_file.chmod(0o600)
-        os.environ["DCC_TOOLS_WEB_SEARCH_KEY_FILE"] = str(key_file)
-        os.environ["DCC_TOOLS_WEB_SEARCH_ENDPOINT"] = "http://127.0.0.1:1/"
-        result = self.search(query="q")
-        self.assertEqual(self.configs[-1]["key"], "tajny-klucz")
-        self.assertEqual(self.configs[-1]["endpoint"], "http://127.0.0.1:1/")
-        self.assertNotIn("tajny-klucz", json.dumps(result))
-
-    def test_key_file_with_loose_mode_or_symlink_is_refused(self):
-        key_file = self.root / "search.key"
-        key_file.write_text("tajny-klucz", encoding="utf-8")
-        key_file.chmod(0o644)
-        os.environ["DCC_TOOLS_WEB_SEARCH_KEY_FILE"] = str(key_file)
-        self.assertRegex(self.text(self.search(query="q")), r"^ERR disabled: .*0600")
-        key_file.chmod(0o600)
-        link = self.root / "link.key"
-        link.symlink_to(key_file)
-        os.environ["DCC_TOOLS_WEB_SEARCH_KEY_FILE"] = str(link)
-        self.assertRegex(self.text(self.search(query="q")), r"^ERR disabled: ")
-        os.environ["DCC_TOOLS_WEB_SEARCH_KEY_FILE"] = str(self.root / "missing.key")
-        self.assertRegex(self.text(self.search(query="q")), r"^ERR disabled: ")
-        self.assertEqual(self.requests, [])
-
-    def test_key_is_never_taken_from_environment(self):
-        for name in ("DCC_TOOLS_WEB_SEARCH_API_KEY", "DCC_TOOLS_WEB_SEARCH_KEY", "SEARCH_API_KEY"):
-            os.environ[name] = "ze-zmiennej"
-        self.search(query="q")
-        self.assertEqual(self.configs[-1]["key"], "")
-
-    def test_fetch_top_appends_page_content(self):
-        def backend(request, config):
-            return [{"title": "Lokalna", "url": self.base + "/etag", "snippet": "s"}]
-
-        with mock.patch.dict(SERVER_MODULE.SEARCH_BACKENDS, {"fake": backend}):
-            text = self.text(self.search(query="q", fetch_top=1))
-        self.assertIn(f"{self.base}/etag\nTreść z ETag", text)
-
-    def test_backend_fetch_helper_is_exempt_from_address_check(self):
-        os.environ["DCC_TOOLS_WEB_LOCAL_ALLOWED"] = "0"
-        captured = {}
-
-        def backend(request, config):
-            captured["body"] = config["fetch"](self.base + "/json").body
-            return []
-
-        with mock.patch.dict(SERVER_MODULE.SEARCH_BACKENDS, {"fake": backend}):
-            self.search(query="q")
-        self.assertIn(b"items", captured["body"])
 
 
 if __name__ == "__main__":
