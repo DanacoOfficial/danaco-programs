@@ -535,7 +535,7 @@ Tworzy zadanie albo wsad zadań (pole `tasks`) na liście sesji z zależnościam
 | `tags` | `array[string]` | nie | brak | basic | Tagi zadania, najwyżej 20 (litery, cyfry, . : / # + @ -). |
 | `blockedBy` | `array[string]` | nie | brak | basic | Numery zadań, na które to zadanie czeka. |
 | `blocks` | `array[string]` | nie | brak | basic | Numery zadań, które czekają na to zadanie. |
-| `owner` | `string ≤80 zn.` | nie | brak | basic | Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. |
+| `owner` | `string ≤80 zn.` | nie | brak | basic | Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. | <!-- nazwy-ok -->
 | `metadata` | `object` | nie | brak | basic | Dane dodatkowe do 8192 znaków; w zmianie null usuwa klucz. |
 | `ref` | `string ≤31 zn.` | nie | brak | standard | Lokalna nazwa zadania we wsadzie, zaczyna się literą. |
 | `tasks` | `array[object] ≤200` | nie | brak | standard | Wsad zadań z polami jak w trybie pojedynczym. |
@@ -572,14 +572,14 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
 | Parametr | Typ | Wymagane | Domyślna | Poziom | Opis |
 |---|---|---|---|---|---|
 | `status` | `enum pending/in_progress/completed/blocked/cancelled/open/all` | nie | all | basic | Filtr statusu; open to pending, in_progress i blocked. |
-| `owner` | `string` | nie | brak | basic | Filtr przypisania: numer agenta albo nazwa. |
+| `owner` | `string` | nie | brak | basic | Filtr przypisania: numer agenta albo nazwa. | <!-- nazwy-ok -->
 | `tag` | `string` | nie | brak | basic | Filtr tagu. |
 | `view` | `enum list/summary/board/tree` | nie | list | standard | Widok: list, summary, board albo tree. |
 | `ready` | `boolean` | nie | false | standard | Czy tylko zadania pending bez niezakończonych blokad. |
 | `include_done` | `boolean` | nie | false | standard | Czy pokazać także dawno zakończone zadania. |
 | `sort` | `enum priority/updated/created/id` | nie | id | standard | Sortowanie: priority, updated, created albo id. |
 | `order` | `enum asc/desc` | nie | asc | standard | Kierunek sortowania. |
-| `group_by` | `enum status/owner/tag/priority` | nie | brak | standard | Grupowanie widoku list. |
+| `group_by` | `enum status/owner/tag/priority` | nie | brak | standard | Grupowanie widoku list. | <!-- nazwy-ok -->
 | `search` | `string` | nie | brak | standard | Fragment tematu, opisu albo tagu. |
 | `overdue` | `boolean` | nie | false | standard | Czy tylko otwarte zadania po terminie. |
 | `changed_since` | `integer 0…` | nie | brak | standard | Tylko zadania zmienione po tej rewizji magazynu. |
@@ -607,7 +607,7 @@ Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie 
 | `description` | `string ≤20000 zn.` | nie | brak | basic | Opis zadania: zakres i kryterium wykonania. |
 | `activeForm` | `string ≤400 zn.` | nie | brak | basic | Forma czynna do paska postępu, na przykład Piszę testy. |
 | `priority` | `enum low/normal/high/urgent` | nie | bez zmiany | standard | Priorytet: low, normal, high albo urgent. |
-| `owner` | `string ≤80 zn.` | nie | brak | basic | Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. |
+| `owner` | `string ≤80 zn.` | nie | brak | basic | Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. | <!-- nazwy-ok -->
 | `metadata` | `object` | nie | brak | basic | Dane dodatkowe do 8192 znaków; w zmianie null usuwa klucz. |
 | `tags` | `array[string]` | nie | brak | basic | Tagi zadania, najwyżej 20 (litery, cyfry, . : / # + @ -). |
 | `add_tags` | `array[string]` | nie | brak | standard | Tagi do dopisania. |
