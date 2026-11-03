@@ -29,7 +29,8 @@ import sys
 import threading
 import time
 import unicodedata
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import activity
 import cache
@@ -338,7 +339,7 @@ def render_json(data: dict) -> str:
     return json.dumps(clean(data), ensure_ascii=False, separators=(",", ":"))
 
 
-def render_text(result: "ToolResult", env: dict, mode: str, verbosity: str, text_mode: str, fields: list | None,
+def render_text(result: ToolResult, env: dict, mode: str, verbosity: str, text_mode: str, fields: list | None,
                 header: str = "") -> str:
     """Tekst wyniku jako funkcja danych: błąd, „bez zmian”, zapis `save_to`, potwierdzenie albo treść."""
     error = env.get("error")
@@ -470,7 +471,7 @@ def schema_level() -> str:
 
 
 def short_name(name: str) -> str:
-    return name[7:] if name.startswith("danaco_") else name
+    return name.removeprefix("danaco_")
 
 
 @dataclasses.dataclass
@@ -507,8 +508,8 @@ class ToolResult:
 class Context:
     """Kontekst wywołania przekazywany obsłudze narzędzia nowego typu."""
 
-    server: "Server"
-    spec: "ToolSpec"
+    server: Server
+    spec: ToolSpec
     session: str
     request_id: str
     verbosity: str
@@ -1009,7 +1010,7 @@ class Server:
             for item in (message if isinstance(message, list) else [message]):
                 self.handle(item)
         # Koniec wejścia nie gubi odpowiedzi narzędzi: wątki demoniczne zginęłyby razem z procesem.
-        for thread in list(TOOL_THREADS):
+        for thread in tuple(TOOL_THREADS):
             thread.join()
 
 

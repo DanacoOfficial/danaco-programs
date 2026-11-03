@@ -476,7 +476,7 @@ def json_select(data, path: str):
     path = path.strip()
     if path in ("", "$"):
         return data
-    path = path[1:] if path.startswith("$") else path
+    path = path.removeprefix("$")
     walked = "$"
     while position < len(path):
         match = _JSON_TOKEN.match(path, position)
@@ -580,7 +580,7 @@ def pdf_page_count(path: str) -> int:
     code, out, _ = run_program("pdfinfo", [path], timeout=30)
     if code != 0:
         return 0
-    match = re.search(r"^Pages:\s+(\d+)", out.decode("utf-8", "replace"), re.M)
+    match = re.search(r"^Pages:\s+(\d+)", out.decode("utf-8", "replace"), re.MULTILINE)
     return int(match.group(1)) if match else 0
 
 

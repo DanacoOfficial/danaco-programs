@@ -228,7 +228,7 @@ def error_lines(text: str) -> list[str]:
     return [line for line in text.split("\n") if ERROR_RE.search(line)]
 
 
-def filter_text(text: str, pattern: "re.Pattern[str]", context: int = 0, max_lines: int = 2000) -> str:
+def filter_text(text: str, pattern: re.Pattern[str], context: int = 0, max_lines: int = 2000) -> str:
     """Wiersze pasujące do wzorca z kontekstem; odcinki rozdziela wiersz `--`."""
     lines = text.split("\n")
     keep: set[int] = set()
@@ -301,7 +301,7 @@ class OutputOptions:
     mode: str = "auto"              # auto|head_tail|head|tail|stderr|errors|summary|none
     limit: int = 4000
     head_ratio: float = 0.375
-    pattern: "re.Pattern[str] | None" = None
+    pattern: re.Pattern[str] | None = None
     context: int = 0
     ansi: bool = True
     cr: bool = True
@@ -788,7 +788,7 @@ class JobManager:
                 time.sleep(min(remaining, 0.1))
 
     def wait_event(self, job: Job, offsets: tuple[int, int], *, timeout: float, until: str = "any",
-                   pattern: "re.Pattern[str] | None" = None) -> tuple[int, int]:
+                   pattern: re.Pattern[str] | None = None) -> tuple[int, int]:
         """Czeka na koniec zadania, na nowe wyjście (`until` = output albo any) albo na wiersz pasujący do wzorca.
         Każdy bajt jest czytany raz: przesunięcia lokalne rosną po każdym odczycie. Zwraca przesunięcia, od których
         warto czytać wynik: początek porcji z trafieniem albo przesunięcia wejściowe."""

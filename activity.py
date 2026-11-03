@@ -78,7 +78,7 @@ def format_duration(milliseconds: float) -> str:
     seconds = milliseconds / 1000
     if seconds < 60:
         return f"{seconds:.1f}".replace(".", ",") + " s"
-    minutes, rest = divmod(int(round(seconds)), 60)
+    minutes, rest = divmod(round(seconds), 60)
     if minutes < 60:
         return f"{minutes} min {rest} s"
     hours, minutes = divmod(minutes, 60)
@@ -174,7 +174,7 @@ UNCHANGED_DIGESTS = {"read": "Plik bez zmian od odczytu", "glob": "Wynik bez zmi
 
 def digest_for(tool: str, data: dict, status: str = "ok", note: str = "") -> str:
     """Jedno zdanie po polsku bez treści plików i bez powtarzania celu; zamaskowane i przycięte do DIGEST_MAX_CHARS."""
-    short = tool[7:] if tool.startswith("danaco_") else tool
+    short = tool.removeprefix("danaco_")
     if status == "unchanged":
         text = UNCHANGED_DIGESTS.get(short, "Bez zmian")
     elif status in ("error", "denied", "limit"):
@@ -194,7 +194,7 @@ def make_event(session: str, tool: str, kind: str, status: str, target: str = ""
     """Zdarzenie strumienia bez `seq` (nadawany przy zapisie); pola puste pomijane. `exit_code` dotyczy statusu `exited`."""
     event_status = status if status in STATUS_LABELS else "ok"
     event = {"v": FORMAT_VERSION, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session": session,
-             "agent": agent, "tool": tool[7:] if tool.startswith("danaco_") else tool, "kind": kind if kind in KINDS else "read",
+             "agent": agent, "tool": tool.removeprefix("danaco_"), "kind": kind if kind in KINDS else "read",
              "phase": phase, "status": event_status, "target": short_target(target),
              "digest": clip(mcp_guard.mask(digest), digest_limit()), "elapsed_ms": elapsed_ms, "ref": ref or None,
              "corr": corr or None, "parent": parent or None, "note": clip(note, 160) or None,

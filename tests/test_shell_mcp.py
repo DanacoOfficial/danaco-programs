@@ -8,7 +8,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -22,10 +21,11 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import activity  # noqa: E402
-import mcp_core as core  # noqa: E402
-import shell_jobs  # noqa: E402
-import test_tool_contract as contract  # noqa: E402
+import test_tool_contract as contract
+
+import activity
+import mcp_core as core
+import shell_jobs
 
 SPEC = importlib.util.spec_from_file_location("danaco_shell_mcp", MCP / "danaco-shell-mcp.py")
 shell = importlib.util.module_from_spec(SPEC)

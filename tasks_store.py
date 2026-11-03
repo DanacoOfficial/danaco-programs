@@ -10,13 +10,15 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import hashlib
+import itertools
 import json
 import os
 import re
 import secrets
 import sys
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 sys.dont_write_bytecode = True
 
@@ -232,7 +234,7 @@ def find_cycle(deps: dict[str, list[str]]) -> list[str] | None:
 
 
 def cycle_message(cycle: list[str]) -> str:
-    steps = ", ".join(f"{a} czeka na {b}" for a, b in zip(cycle, cycle[1:]))
+    steps = ", ".join(f"{a} czeka na {b}" for a, b in itertools.pairwise(cycle))
     return f"Zależności tworzą cykl ({' → '.join(cycle)}): {steps}."
 
 

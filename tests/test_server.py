@@ -11,7 +11,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 
@@ -189,7 +188,7 @@ class ServerTests(unittest.TestCase):
         match = re.search(r"całość: (\S+) \(odczytaj plik narzędziem Read\)", text)
         self.assertIsNotNone(match, text[-300:])
         self.assertEqual(len(Path(match.group(1)).read_text(encoding="utf-8")), len("Wiersz skilla.\n" * 3000) + len(
-            f"---\nname: duzy-skill\ndescription: opis duzy-skill\n---\n"))
+            "---\nname: duzy-skill\ndescription: opis duzy-skill\n---\n"))
 
     def test_search_describe_list_categories(self):
         r = self.session([(S, {"query": "json"}), (D, {"name": "jq"}), (C, {"category": "data"}),

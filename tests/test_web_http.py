@@ -19,8 +19,9 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import web_fixtures as fixtures  # noqa: E402
-import web_http  # noqa: E402
+import web_fixtures as fixtures
+
+import web_http
 
 Handler = fixtures.Handler
 

@@ -74,7 +74,7 @@ def _load_secrets_guard():
                 for extra in (os.path.join(os.path.dirname(directory), "hooks"), directory):
                     if os.path.isdir(extra) and extra not in sys.path:
                         sys.path.insert(0, extra)
-            import secrets_guard  # noqa: PLC0415
+            import secrets_guard
 
             _STATE["module"], _STATE["source"] = secrets_guard, getattr(secrets_guard, "__file__", directories[0])
         except Exception as error:  # brak uprawnień, uszkodzony moduł albo brak hook_messages
@@ -225,14 +225,14 @@ def exclusion_globs(root: str) -> list[str]:
     return patterns
 
 
-_BLOCK = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)", re.S)
+_BLOCK = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)", re.DOTALL)
 _AUTH_HEADER = re.compile(r"(?im)^(\s*(?:proxy-)?authorization\s*:\s*)(?:(?:bearer|basic|token|digest)\s+)?\S+.*$")
 _BEARER = re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}")
 _FRAGMENT = r"[A-Za-z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|PRIVATE_KEY|AUTH(?:ORIZATION)?(?![A-Za-z]))[A-Za-z0-9_]*"
-_PAIR = re.compile(r"(?P<name>\b" + _FRAGMENT + r")(?P<sep>[\"']?\s*[=:]\s*)(?P<value>\"[^\"\n]*\"|'[^'\n]*'|[^\s\"',;]+)", re.I)
+_PAIR = re.compile(r"(?P<name>\b" + _FRAGMENT + r")(?P<sep>[\"']?\s*[=:]\s*)(?P<value>\"[^\"\n]*\"|'[^'\n]*'|[^\s\"',;]+)", re.IGNORECASE)
 _KNOWN = re.compile(r"\b(?:eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{5,}|gh[pousr]_[A-Za-z0-9]{20,}|"
                     r"github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,})")
-_PATH_SUFFIX = re.compile(r"(?:_FILE|_PATH|_PATHS|_DIR|_PLIK|_SCIEZKA|_KATALOG|_TOKENS|_SECRETS)(?:_[A-Z]+)?$", re.I)
+_PATH_SUFFIX = re.compile(r"(?:_FILE|_PATH|_PATHS|_DIR|_PLIK|_SCIEZKA|_KATALOG|_TOKENS|_SECRETS)(?:_[A-Z]+)?$", re.IGNORECASE)
 _MIN_VALUE = 8
 
 

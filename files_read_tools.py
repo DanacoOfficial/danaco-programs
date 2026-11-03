@@ -654,7 +654,7 @@ def _grep_options(arg: dict, ctx, roots: list[str], mode: str) -> search.GrepOpt
 
 
 def _apply_replace(found: search.GrepResult, options: search.GrepOptions, replacement: str) -> None:
-    flags = (re.I if options.ignore_case else 0) | (re.S | re.M if options.multiline else 0)
+    flags = (re.IGNORECASE if options.ignore_case else 0) | (re.DOTALL | re.MULTILINE if options.multiline else 0)
     try:
         expression = re.compile(re.escape(options.pattern) if options.fixed else options.pattern, flags)
     except re.error as error:

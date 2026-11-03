@@ -22,7 +22,7 @@ try:
 except ImportError:
     core = None
 
-import web_fixtures as fixtures  # noqa: E402
+import web_fixtures as fixtures
 
 SERVER_MODULE = None
 if core is not None:

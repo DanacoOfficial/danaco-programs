@@ -34,10 +34,10 @@ import time
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import assignment  # noqa: E402
-import mcp_core as core  # noqa: E402
-import mcp_environment  # noqa: E402
-from assignment import category_key, fold  # noqa: E402
+import assignment
+import mcp_core as core
+import mcp_environment
+from assignment import category_key, fold
 
 NEXUS = os.environ.get("DANACO_NEXUS_HOST", "danaco-nexus")
 MODE = (os.environ.get("DANACO_PROGRAMS_MODE") or "").lower() or ("local" if socket.gethostname() == NEXUS else "remote")

@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+
 REASON_RETIRED = "profile pomocnicze dawnego konta usunięte 17.10.2026 (decyzja Danaco Official: jedna konfiguracja na użytkownika); funkcja do przebudowy"
 from pathlib import Path
 
@@ -21,14 +22,14 @@ HOOK_SCRIPTS = ROOT / "danaco-server-config" / "hooks" / "work-mode" / "scripts"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(MCP), str(HOOK_SCRIPTS)]
 
-import agent_display as D  # noqa: E402
-import agent_registry as RG  # noqa: E402
-import background_agents as A  # noqa: E402
-import commands as P  # noqa: E402
-import event_handler as H  # noqa: E402
-import rules as R  # noqa: E402
-import state as S  # noqa: E402
+import commands as P
+import event_handler as H
+import rules as R
+import state as S
 
+import agent_display as D
+import agent_registry as RG
+import background_agents as A
 
 
 class McpServerTests(unittest.TestCase):

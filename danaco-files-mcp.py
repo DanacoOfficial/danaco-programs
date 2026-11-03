@@ -13,7 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import mcp_core as core  # noqa: E402
+import mcp_core as core
 
 VERSION = "1.0.0"
 TOOL_MODULES = ["files_read_tools", "files_write_tools"]

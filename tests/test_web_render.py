@@ -9,9 +9,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import web_fixtures as fixtures  # noqa: E402
-import web_http  # noqa: E402
-import web_render  # noqa: E402
+import web_fixtures as fixtures
+
+import web_http
+import web_render
 
 
 class HtmlRenderTests(fixtures.ServerCase):

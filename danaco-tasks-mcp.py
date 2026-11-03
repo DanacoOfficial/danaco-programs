@@ -12,13 +12,13 @@ import time
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import activity  # noqa: E402
-import cache  # noqa: E402
-import mcp_core as core  # noqa: E402
-import report_tool as rt  # noqa: E402
-import results_output  # noqa: E402
-import tasks_store as ts  # noqa: E402
-import tasks_views as tv  # noqa: E402
+import activity
+import cache
+import mcp_core as core
+import report_tool as rt
+import results_output
+import tasks_store as ts
+import tasks_views as tv
 
 VERSION = "1.0"
 AREA = "TASKS"

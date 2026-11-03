@@ -19,9 +19,9 @@ from unittest import mock
 MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 
-import files_ops as ops  # noqa: E402
-import files_search as search  # noqa: E402
-import files_state as state  # noqa: E402
+import files_ops as ops
+import files_search as search
+import files_state as state
 
 
 def png_bytes(width: int = 3, height: int = 2) -> bytes:

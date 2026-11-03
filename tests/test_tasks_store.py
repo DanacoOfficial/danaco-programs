@@ -14,8 +14,8 @@ from unittest import mock
 MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 
-import tasks_store as ts  # noqa: E402
-import tasks_views as tv  # noqa: E402
+import tasks_store as ts
+import tasks_views as tv
 
 NOW = 1_793_000_000.0  # 2026-10-26T07:33:20Z
 NOW_ISO = "2026-10-26T07:33:20Z"

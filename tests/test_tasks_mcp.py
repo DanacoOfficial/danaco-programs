@@ -18,9 +18,9 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import mcp_core as core  # noqa: E402
-import results_output  # noqa: E402
-import tasks_store as ts  # noqa: E402
+import mcp_core as core
+import results_output
+import tasks_store as ts
 
 ASSIGNEE = ts.ASSIGNEE
 SPEC = importlib.util.spec_from_file_location("danaco_tasks_mcp", MCP / "danaco-tasks-mcp.py")

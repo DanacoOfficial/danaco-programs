@@ -17,11 +17,12 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import cache  # noqa: E402
-import mcp_core as core  # noqa: E402
-import mcp_environment  # noqa: E402
-import mcp_guard  # noqa: E402
-from test_activity import ROW_RE  # noqa: E402
+from test_activity import ROW_RE
+
+import cache
+import mcp_core as core
+import mcp_environment
+import mcp_guard
 
 BODY = "wiersz pierwszy\nwiersz drugi"
 
@@ -684,7 +685,7 @@ class InterfaceTests(ServerCase):
     def test_blocks_are_not_attached_to_unchanged_or_saved_answers(self):
         image = {"type": "image", "data": "aGVq", "mimeType": "image/png"}
         etag = cache.etag("opis")
-        handler = lambda arg, ctx: core.ToolResult(text="opis", etag=etag, blocks=[image])  # noqa: E731
+        handler = lambda arg, ctx: core.ToolResult(text="opis", etag=etag, blocks=[image])
         server = self.spec_server(handler)
 
         def call(arguments: dict) -> list:
@@ -756,7 +757,7 @@ class InterfaceTests(ServerCase):
             self.assertEqual(self.text("danaco_shell", {"command": "x", "fields": ["exitCode"]}), "exitCode=0")
 
     def test_dedupe_memory_is_bounded_and_expires(self):
-        server = core.Server("s", "1", lambda: {}, "i")
+        server = core.Server("s", "1", dict, "i")
         for number in range(core.SEEN_LIMIT + 50):
             server._remember_seen(("t", str(number)), "e", 600)
         self.assertEqual(len(server._seen), core.SEEN_LIMIT)
@@ -952,7 +953,7 @@ class ProgramsSearchTextTests(unittest.TestCase):
     """Wynik wyszukiwania nie powtarza zapytania i przechodzi lint."""
 
     def call(self, name: str, arguments: dict) -> tuple[str, list[dict]]:
-        import tools_list_snapshot as snapshot  # noqa: PLC0415
+        import tools_list_snapshot as snapshot
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -992,7 +993,7 @@ class ProgramsOverflowMessageTests(unittest.TestCase):
 
     def run_describe(self, extra_env: dict) -> str:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import tools_list_snapshot as snapshot  # noqa: PLC0415
+        import tools_list_snapshot as snapshot
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

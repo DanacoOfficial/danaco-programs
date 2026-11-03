@@ -22,13 +22,14 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import files_ops as ops  # noqa: E402
-import files_read_tools as tools  # noqa: E402
-import files_state as state  # noqa: E402
-import mcp_core as core  # noqa: E402
-import test_mcp_core as fixtures  # noqa: E402
-import test_tool_contract as contract  # noqa: E402
-import test_files_read_tools as read_tests  # noqa: E402
+import test_files_read_tools as read_tests
+import test_mcp_core as fixtures
+import test_tool_contract as contract
+
+import files_ops as ops
+import files_read_tools as tools
+import files_state as state
+import mcp_core as core
 
 LOADER_SPEC = importlib.util.spec_from_file_location("danaco_files_mcp_loader", MCP / "danaco-files-mcp.py")
 loader = importlib.util.module_from_spec(LOADER_SPEC)

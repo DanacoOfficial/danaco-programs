@@ -16,8 +16,8 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import background_agents as A  # noqa: E402
-import mcp_core as core  # noqa: E402
+import background_agents as A
+import mcp_core as core
 
 VERSION = "3.0"
 TOOL_NAMES = {"start": "danaco_agent_start", "result": "danaco_agent_result", "send": "danaco_agent_send",

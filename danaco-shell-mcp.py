@@ -17,11 +17,11 @@ import threading
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-import activity  # noqa: E402
-import mcp_core as core  # noqa: E402
-import mcp_environment  # noqa: E402
-import mcp_guard  # noqa: E402
-import shell_jobs  # noqa: E402
+import activity
+import mcp_core as core
+import mcp_environment
+import mcp_guard
+import shell_jobs
 
 VERSION = "1.0.0"
 AREA = "SHELL"

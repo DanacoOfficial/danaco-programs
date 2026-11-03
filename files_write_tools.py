@@ -26,9 +26,10 @@ import codecs
 import collections
 import contextlib
 import dataclasses
-import errno
 import difflib
+import errno
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -37,8 +38,9 @@ import stat
 import tempfile
 import threading
 import time
+from xml.etree import ElementTree
+
 import tomllib
-import xml.etree.ElementTree as ElementTree
 
 import cache
 import mcp_core as core
@@ -167,7 +169,7 @@ class _NoState:
 
 def files_state():
     try:
-        import files_state as module  # noqa: PLC0415
+        import files_state as module
     except ImportError:
         return _NoState
     return module
@@ -898,9 +900,7 @@ def plan_replace(text: str, op: EditOperation) -> list[tuple[int, int, str]]:
         if op.occurrence > count:
             raise EditProblem("no_match", f"occurrence={op.occurrence}, a dopasowań jest {count}.", "Podaj occurrence z zakresu 1…" + str(count) + ".")
         chosen = [matches[op.occurrence - 1]]
-    elif op.replace_all or op.expected is not None:
-        chosen = matches
-    elif count == 1:
+    elif op.replace_all or op.expected is not None or count == 1:
         chosen = matches
     else:
         raise EditProblem("ambiguous", f"Znaleziono {count} dopasowań (wiersze {_list_lines(starts, [m.start() for m in matches])}).",
@@ -1014,7 +1014,7 @@ def plan_or_record(text: str, op: EditOperation, number: int, failures: list, sk
 
 def reject_overlaps(planned: list[tuple[int, int, str, int]]) -> None:
     ordered = sorted(planned, key=lambda s: (s[0], s[1]))
-    for previous, current in zip(ordered, ordered[1:]):
+    for previous, current in itertools.pairwise(ordered):
         if current[0] < previous[1]:
             _fail("invalid_argument", f"Zmiany {previous[3] + 1} i {current[3] + 1} nakładają się na ten sam fragment (apply=independent).",
                   "Użyj apply=sequential albo rozłącznych fragmentów.")

@@ -16,8 +16,8 @@ from pathlib import Path
 MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 
-import web_http  # noqa: E402
-import web_render  # noqa: E402
+import web_http
+import web_render
 
 ARTICLE = """<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Tytuł strony</title>
 <meta name="description" content="Opis strony"><meta property="og:site_name" content="Serwis"><link rel="canonical" href="/kanon">

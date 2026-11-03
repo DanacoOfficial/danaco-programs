@@ -15,7 +15,7 @@ MAX_DEPTH = 120          # głębokość drzewa HTML; głębsze elementy są sp�
 MAX_NODES = 150000       # liczba elementów drzewa HTML
 MAX_MATCH_CHARS = 50000  # część bloku przeszukiwana wyrażeniem find
 
-_META_CHARSET = re.compile(rb"""<meta[^>]+charset\s*=\s*["']?\s*([A-Za-z0-9_.:-]+)|<\?xml[^>]+encoding\s*=\s*["']([A-Za-z0-9_.:-]+)""", re.I)
+_META_CHARSET = re.compile(rb"""<meta[^>]+charset\s*=\s*["']?\s*([A-Za-z0-9_.:-]+)|<\?xml[^>]+encoding\s*=\s*["']([A-Za-z0-9_.:-]+)""", re.IGNORECASE)
 
 
 def decode_body(body: bytes, content_type: str = "", forced: str = "") -> tuple:
@@ -27,7 +27,7 @@ def decode_body(body: bytes, content_type: str = "", forced: str = "") -> tuple:
         candidates.append("utf-8-sig")
     elif body.startswith((b"\xff\xfe", b"\xfe\xff")):
         candidates.append("utf-16")
-    match = re.search(r"charset\s*=\s*[\"']?([A-Za-z0-9_.:-]+)", content_type or "", re.I)
+    match = re.search(r"charset\s*=\s*[\"']?([A-Za-z0-9_.:-]+)", content_type or "", re.IGNORECASE)
     if match:
         candidates.append(match.group(1))
     found = _META_CHARSET.search(body[:4096])
@@ -70,27 +70,42 @@ def classify(content_type: str, body: bytes) -> str:
     return "binary"
 
 
-VOID_TAGS = frozenset("area base br col embed hr img input link meta param source track wbr".split())
-SKIP_TAGS = frozenset("script style noscript template svg iframe object canvas select datalist math audio video".split())
+VOID_TAGS = frozenset((
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr",
+))
+SKIP_TAGS = frozenset((
+    "script", "style", "noscript", "template", "svg", "iframe", "object", "canvas", "select", "datalist", "math", "audio",
+    "video",
+))
 HEADINGS = frozenset(("h1", "h2", "h3", "h4", "h5", "h6"))
-BLOCK_TAGS = frozenset("""address article aside body details dd div dl dt fieldset figcaption figure footer form header main nav
- p section summary center caption thead tbody tfoot tr legend hgroup menu dir""".split())
-CLOSES_P = frozenset("""address article aside blockquote details div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6
- header hr main nav ol p pre section table ul""".split())
-INLINE_TAGS = frozenset("a span b i em strong code small sub sup abbr time mark u s del ins label".split())
+BLOCK_TAGS = frozenset((
+    "address", "article", "aside", "body", "details", "dd", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer",
+    "form", "header", "main", "nav", "p", "section", "summary", "center", "caption", "thead", "tbody", "tfoot", "tr", "legend",
+    "hgroup", "menu", "dir",
+))
+CLOSES_P = frozenset((
+    "address", "article", "aside", "blockquote", "details", "div", "dl", "fieldset", "figcaption", "figure", "footer", "form",
+    "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre", "section", "table", "ul",
+))
+INLINE_TAGS = frozenset((
+    "a", "span", "b", "i", "em", "strong", "code", "small", "sub", "sup", "abbr", "time", "mark", "u", "s", "del", "ins",
+    "label",
+))
 BOILER_TAGS = frozenset(("nav", "aside", "footer", "dialog", "menu"))
 BOILER_ROLES = frozenset(("navigation", "banner", "contentinfo", "complementary", "search", "dialog", "alertdialog"))
-BOILER_TOKENS = frozenset("""nav navbar navigation menu sidebar footer cookie cookies consent gdpr banner breadcrumb breadcrumbs
- share sharing social related comments comment advert ads ad promo popup modal newsletter subscribe skip toolbar masthead
- pagination""".split())
-_HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)
+BOILER_TOKENS = frozenset((
+    "nav", "navbar", "navigation", "menu", "sidebar", "footer", "cookie", "cookies", "consent", "gdpr", "banner", "breadcrumb",
+    "breadcrumbs", "share", "sharing", "social", "related", "comments", "comment", "advert", "ads", "ad", "promo", "popup",
+    "modal", "newsletter", "subscribe", "skip", "toolbar", "masthead", "pagination",
+))
+_HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.IGNORECASE)
 _WS = re.compile(r"\s+")
 
 
 class Node:
-    __slots__ = ("tag", "attrs", "children", "parent")
+    __slots__ = ("attrs", "children", "parent", "tag")
 
-    def __init__(self, tag: str, attrs: dict, parent: "Node | None"):
+    def __init__(self, tag: str, attrs: dict, parent: Node | None):
         self.tag, self.attrs, self.children, self.parent = tag, attrs, [], parent
 
 
@@ -352,7 +367,7 @@ class Block:
 class Renderer:
     """Drzewo HTML na listę bloków (nagłówki, akapity, listy, tabele, kod) z odnośnikami i obrazami wg trybów."""
 
-    def __init__(self, base: str, markdown: bool, links: str = "inline", images: str = "alt", shared: "Renderer | None" = None):
+    def __init__(self, base: str, markdown: bool, links: str = "inline", images: str = "alt", shared: Renderer | None = None):
         self.base, self.markdown, self.links_mode, self.images_mode = base, markdown, links, images
         self.blocks: list = []
         self.buf: list = []
@@ -360,7 +375,7 @@ class Renderer:
         self.notes = shared.notes if shared else []
         self.no_links = 0
 
-    def sub(self) -> "Renderer":
+    def sub(self) -> Renderer:
         child = Renderer(self.base, self.markdown, self.links_mode, self.images_mode, shared=self)
         child.no_links = self.no_links
         return child
@@ -683,8 +698,7 @@ _PATH_TOKEN = re.compile(r"""\[(?:(-?\d+)|(\*)|"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\
 def json_select(data, path: str):
     """Wycinek JSON: `a.b[0].c`, `items[*].name`, `["klucz z kropką"]`; opcjonalny początek `$`."""
     text = path.strip()
-    if text.startswith("$"):
-        text = text[1:]
+    text = text.removeprefix("$")
     text = text.lstrip(".")
     values = [data]
     position = 0
@@ -914,7 +928,7 @@ def paginate(text: str, offset: int, max_bytes: int) -> tuple:
     Odcięcie następuje na granicy znaku, a gdy to możliwe na końcu wiersza; offset i max_bytes liczone są w bajtach."""
     data = text.encode("utf-8")
     total = len(data)
-    if offset < 0 or (offset >= total and total > 0 and offset > 0):
+    if offset < 0 or (offset >= total > 0 and offset > 0):
         raise WebError("invalid_argument", f"Pole offset wykracza poza wynik ({total} B).")
     start = offset
     while start < total and (data[start] & 0xC0) == 0x80:

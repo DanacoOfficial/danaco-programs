@@ -18,7 +18,7 @@ from unittest import mock
 MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 
-import shell_jobs as sj  # noqa: E402
+import shell_jobs as sj
 
 BASE_ENV = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C"}
 
@@ -119,7 +119,7 @@ class StreamTests(unittest.TestCase):
         self.write("pierwszy\ndrugi\nnieskoń".encode())
         text, offset = sj.read_chunk(self.path, 0, 1000, final=False)
         self.assertEqual(text, "pierwszy\ndrugi\n")
-        self.write("czony\n".encode(), "ab")
+        self.write(b"czony\n", "ab")
         text, offset2 = sj.read_chunk(self.path, offset, 1000, final=False)
         self.assertEqual(text, "nieskończony\n")
         self.assertEqual(offset2, os.path.getsize(self.path))
