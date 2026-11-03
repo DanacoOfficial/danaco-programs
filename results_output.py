@@ -99,7 +99,9 @@ def save_text(text: str, save_to: str, session: str, tool: str = "", preview_lin
     """Zapisuje `text` i zwraca {saved_to, bytes, sha8, lines, preview}; podgląd = pierwsze wiersze (całość przy verbose)."""
     target = resolve_save_target(save_to, session, tool)
     overwrite = os.environ.get("DCC_TOOLS_CORE_SAVE_TO_OVERWRITE", "0").strip() == "1"
-    data = text.encode("utf-8")
+    import mcp_core  # import w funkcji: rdzeń importuje ten moduł (cykl)
+    stamped = text if text.startswith(mcp_core.MARK_SHORT) else mcp_core.MARK_FULL + "\n" + text  # pierwszy wiersz pliku wyniku
+    data = stamped.encode("utf-8")
     fd, written = _create(target, overwrite)
     try:
         with os.fdopen(fd, "wb") as stream:

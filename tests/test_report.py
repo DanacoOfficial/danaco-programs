@@ -172,12 +172,12 @@ class ReportServerTests(base.ServerCase):
         return self.call("danaco_report", arguments)
 
     def report_text(self, **arguments) -> str:
-        return self.report(**arguments)["content"][0]["text"]
+        return core.strip_mark(self.report(**arguments)["content"][0]["text"])
 
     def test_add_show_and_meta(self):
         result = self.report(action="add", title="Raport P6", summary="Stan prac",
                              items=[{"kind": "done", "text": "Dodano serwer"}, {"kind": "decision", "text": "Zostaje mirror", "ref": "D-6"}])
-        self.assertEqual(result["content"][0]["text"], "OK 2")
+        self.assertEqual(core.strip_mark(result["content"][0]["text"]), "OK 2")
         self.assertEqual(result["structuredContent"]["added"], 2)
         self.assertEqual(self.report_text(action="show").split("\n"),
                          ["Raport P6", "Stan prac", "Wykonane", "  Dodano serwer", "Decyzje", "  Zostaje mirror [D-6]"])
@@ -192,13 +192,13 @@ class ReportServerTests(base.ServerCase):
         self.call("danaco_task_get", {"taskId": "99"})
         self.report(action="add", items=[{"kind": "decision", "text": "Zostaje mirror"}])
         result = self.report(action="render")
-        lines = result["content"][0]["text"].split("\n")
+        lines = core.strip_mark(result["content"][0]["text"]).split("\n")
         self.assertEqual(lines[0], "Wykonane")
         self.assertIn("  Zadanie 1: Napisz testy — testy zielone", lines)
         self.assertIn("  task_get 99: Nie ma zadań: 99.", lines)
         self.assertIn("  Do podjęcia 2: Wdrożenie", lines)
         self.assertIn("  Zostaje mirror", lines)
-        self.assertEqual(core.lint_text(result["content"][0]["text"]), [])
+        self.assertEqual(core.lint_text(core.strip_mark(result["content"][0]["text"])), [])
         self.assertEqual(result["structuredContent"]["sources"]["tasks"], 2)
 
     def test_render_writes_markdown_file_for_session_scope(self):
@@ -206,7 +206,7 @@ class ReportServerTests(base.ServerCase):
         data = self.data("danaco_report", {"action": "render"})
         report_file = Path(data["report_file"])
         self.assertEqual(report_file, self.session_file("reports") / "report.md")
-        self.assertTrue(report_file.read_text(encoding="utf-8").startswith("# Raport sesji\n"))
+        self.assertTrue(report_file.read_text(encoding="utf-8").splitlines()[1] == "# Raport sesji")
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_REPORT_AUTOSAVE": "0"}):
             report_file.unlink()
             self.assertNotIn("report_file", self.data("danaco_report", {"action": "render"}))
@@ -219,7 +219,7 @@ class ReportServerTests(base.ServerCase):
         (Path(os.environ["DCC_TOOLS_TASKS_DIR"]) / "other-session.json").write_text("{broken", encoding="utf-8")
         for action in ("render", "stats"):
             result = self.report(action=action, scope="all")
-            lines = result["content"][0]["text"].split("\n")
+            lines = core.strip_mark(result["content"][0]["text"]).split("\n")
             skipped = [line for line in lines if "Pominięto zadania sesji" in line]
             with self.subTest(action=action):
                 self.assertFalse(result["isError"])
@@ -239,7 +239,7 @@ class ReportServerTests(base.ServerCase):
         self.create("Zadanie")
         with mock.patch.object(ts, "atomic_write", side_effect=OSError(28, "Brak miejsca")):
             result = self.report(action="render")
-        self.assertIn("warn: raport nie został zapisany: Brak miejsca", result["content"][0]["text"].split("\n"))
+        self.assertIn("warn: raport nie został zapisany: Brak miejsca", core.strip_mark(result["content"][0]["text"]).split("\n"))
         self.assertNotIn("report_file", result["structuredContent"])
 
     def test_markdown_format_and_unchanged_since_and_save_to(self):
@@ -249,7 +249,7 @@ class ReportServerTests(base.ServerCase):
         etag = first["structuredContent"]["etag"]
         self.assertEqual(self.report_text(action="render", unchanged_since=etag), f"= {etag}")
         saved = self.report(action="render", save_to="raport.txt")
-        self.assertTrue(saved["content"][0]["text"].startswith("OK "))
+        self.assertTrue(core.strip_mark(saved["content"][0]["text"]).startswith("OK "))
         self.assertIn("Do podjęcia 1: Zadanie", Path(saved["structuredContent"]["saved_to"]).read_text(encoding="utf-8"))
 
     def test_stats_counts_real_calls(self):
@@ -297,7 +297,7 @@ class ReportServerTests(base.ServerCase):
     def test_activity_rows_are_written_for_report_calls(self):
         self.report(action="add", items=[{"kind": "done", "text": "x"}])
         self.report(action="render")
-        rows = Path(results_output.session_dir(base.SESSION), "activity.md").read_text(encoding="utf-8").strip().split("\n")
+        rows = Path(results_output.session_dir(base.SESSION), "activity.md").read_text(encoding="utf-8").strip().split("\n")[1:]
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(test_activity.ROW_RE.match(row) for row in rows), rows)
         self.assertIn("report        add — Dodano 1 wpis raportu", rows[0])

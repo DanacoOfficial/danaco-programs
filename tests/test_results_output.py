@@ -10,6 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import mcp_core
 import mcp_guard
 import results_output
 
@@ -36,8 +37,8 @@ class SaveToTests(unittest.TestCase):
         result = results_output.save_text("a\nb\nc\n", "report/result.txt", "session-1", "danaco_grep")
         expected = self.results / "session-1" / "files" / "report" / "result.txt"
         self.assertEqual(result["saved_to"], str(expected))
-        self.assertEqual(expected.read_text(encoding="utf-8"), "a\nb\nc\n")
-        self.assertEqual((result["bytes"], result["lines"], len(result["sha8"])), (6, 3, 8))
+        self.assertEqual(expected.read_text(encoding="utf-8").partition("\n")[2], "a\nb\nc\n")
+        self.assertEqual((result["bytes"], result["lines"], len(result["sha8"])), (len((mcp_core.MARK_FULL + "\n").encode()) + 6, 3, 8))
         self.assertEqual(expected.stat().st_mode & 0o660, expected.stat().st_mode & 0o777 & 0o660)
         self.assertEqual(expected.stat().st_mode & 0o007, 0)
 
@@ -56,7 +57,7 @@ class SaveToTests(unittest.TestCase):
         self.assertEqual([Path(p).name for p in (first, second, third)], ["x.txt", "x-2.txt", "x-3.txt"])
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SAVE_TO_OVERWRITE": "1"}):
             again = results_output.save_text("new", "x.txt", "s")["saved_to"]
-        self.assertEqual((again, Path(first).read_text(encoding="utf-8")), (first, "new"))
+        self.assertEqual((again, Path(first).read_text(encoding="utf-8").partition("\n")[2]), (first, "new"))
         self.assertEqual(sorted(p.name for p in Path(first).parent.iterdir()), ["x-2.txt", "x-3.txt", "x.txt"])
 
     def test_relative_traversal_rejected(self):

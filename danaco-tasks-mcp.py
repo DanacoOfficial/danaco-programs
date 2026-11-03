@@ -334,7 +334,7 @@ def report_render(ctx: core.Context, sessions: list[str], start: str, scope: str
     if scope == "session" and core.setting("CORE", "REPORT_AUTOSAVE", default=rt.CORE_SETTING_DEFAULTS["REPORT_AUTOSAVE"], kind="bool"):
         path = os.path.join(rt.reports_dir(ctx.session), "report.md")
         try:
-            ts.atomic_write(path, markdown)
+            ts.atomic_write(path, rt.mark_markdown(markdown))
             data["report_file"] = path
         except OSError as error:
             control = [f"warn: raport nie został zapisany: {error.strerror or error.__class__.__name__}"]

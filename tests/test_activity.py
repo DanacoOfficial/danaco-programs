@@ -109,6 +109,7 @@ class ActivityTests(unittest.TestCase):
         self.assertEqual([e["seq"] for e in events], [1, 2, 3])
         self.assertTrue(all(e["v"] == 1 and e["tool"] == "read" and e["kind"] == "read" for e in events))
         rows = markdown.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(rows.pop(0), "Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official")
         self.assertEqual(len(rows), 3)
         self.assertTrue(all(ROW_RE.match(r) for r in rows))
         self.assertEqual(jsonl.stat().st_mode & 0o007, 0)

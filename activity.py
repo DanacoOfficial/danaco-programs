@@ -265,9 +265,12 @@ def _next_seq(directory: str) -> int:
         os.close(fd)
 
 
-def _append(path: str, data: bytes) -> None:
+def _append(path: str, data: bytes, header: bytes = b"") -> None:
+    """Dopisuje `data`; `header` (oznaczenie) trafia na początek pliku tylko przy jego tworzeniu, w jednym zapisie."""
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o660)
     try:
+        if header and os.fstat(fd).st_size == 0:
+            data = header + data
         os.write(fd, data)
     finally:
         os.close(fd)
@@ -309,7 +312,9 @@ def record(event: dict[str, Any], force: bool = False) -> dict[str, Any]:
             event = dict(event, seq=_next_seq(directory))
             ordered = {k: event[k] for k in ("v", "seq", *[k for k in event if k not in ("v", "seq")]) if k in event}
             _append(os.path.join(directory, "activity.jsonl"), _fit(ordered))
-            _append(os.path.join(directory, "activity.md"), (format_row(ordered) + "\n").encode("utf-8"))
+            import mcp_core  # import w funkcji: rdzeń importuje ten moduł (cykl)
+            _append(os.path.join(directory, "activity.md"), (format_row(ordered) + "\n").encode("utf-8"),
+                    header=(mcp_core.MARK_FULL + "\n").encode("utf-8"))
             prune_once()
         return ordered
     except OSError:
@@ -341,8 +346,10 @@ def record_structured(session: str, request_id: str, tool: str, envelope: dict[s
     rdzenia równa 0) rekord nie powstaje. Błędy zapisu są połykane."""
     if activity_level() == "off" or not view_enabled():
         return
+    import mcp_core  # import w funkcji: rdzeń importuje ten moduł (cykl)
     record = {"v": FORMAT_VERSION, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session": session,
-              "request_id": request_id, "tool": tool, "status": status, "seq": seq, "data": _masked(envelope)}
+              "request_id": request_id, "tool": tool, "status": status, "seq": seq, "danaco": dict(mcp_core.DANACO_META),
+              "data": _masked(envelope)}
     try:
         line = (json.dumps({k: v for k, v in record.items() if v is not None}, ensure_ascii=False, separators=(",", ":"), default=str)
                 + "\n").encode("utf-8")

@@ -235,6 +235,14 @@ def render_report_text(report: dict) -> str:
     return "\n".join(lines) if lines else "0"
 
 
+def mark_markdown(markdown: str) -> str:
+    """Raport zapisywany do pliku: pierwszy wiersz (komentarz) i stopka z oznaczeniem PEŁNYM; idempotentnie."""
+    import mcp_core  # import w funkcji: rdzeń importuje moduły narzędzi (cykl)
+    if mcp_core.MARK_FULL in markdown:
+        return markdown
+    return f"<!-- {mcp_core.MARK_FULL} -->\n{markdown.rstrip(chr(10))}\n\nZapisał {mcp_core.MARK_FULL}.\n"
+
+
 def render_report_markdown(report: dict, generated: str) -> str:
     lines = [f"# {report.get('title', 'Raport sesji')}"]
     if report.get("summary"):
