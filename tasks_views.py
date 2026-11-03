@@ -1,0 +1,382 @@
+"""Widoki zadań serwera danaco-tasks-mcp: filtrowanie, sortowanie, widoki list|summary|board|tree, karta zadania i plik tablicy.
+
+Moduł nie zależy od mcp_core. Tekst jest funkcją danych: wiersze rozdzielone tabulatorem, grupy z wcięciem dwóch spacji,
+Markdown tylko w trybie markdown. Plik tasks.md zawiera licznik otwarte / w toku / zrobione.
+"""
+from __future__ import annotations
+
+import calendar
+import re
+import sys
+import time
+
+import tasks_store as ts
+
+sys.dont_write_bytecode = True
+
+VIEWS = ("list", "summary", "board", "tree")
+SORTS = ("priority", "updated", "created", "id")
+GROUPS = ("status", "owner", "tag", "priority")
+BOARD_ORDER = ("in_progress", "pending", "blocked", "completed", "cancelled")
+LIST_FIELDS = ("id", "subject", "status", "priority", "owner", "tags", "blockedBy", "blocks", "parent_id", "due", "activeForm",
+               "done_when", "estimate_min", "updated_at")
+
+
+def kv(value) -> str:
+    """Wartość pary `klucz=wartość`: cudzysłów przy spacji, tabulatorze, `=` i `"` (jak K3)."""
+    text = str(value)
+    if not text or re.search(r"[\s=\"]", text):
+        return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+    return text
+
+
+def parse_time(text: str) -> float | None:
+    """Czas UTC z `RRRR-MM-DD[THH:MM[:SS]][Z]` jako sekundy epoki; None dla pustego/niepoprawnego."""
+    match = re.match(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?Z?$", text or "")
+    if not match:
+        return None
+    parts = [int(g) if g else 0 for g in match.groups()]
+    try:
+        return float(calendar.timegm((parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], 0, 0, 0)))
+    except (ValueError, OverflowError):
+        return None
+
+
+# ---------------------------------------------------------------- filtrowanie i sortowanie ---------------------------------
+
+def unresolved(task: dict, by_id: dict) -> list[str]:
+    """Blokady zadania, które nie są jeszcze zakończone ani anulowane."""
+    return [b for b in task.get("blockedBy", []) if by_id.get(b, {}).get("status", "completed") not in ts.RESOLVED]
+
+
+def filter_tasks(items: list[dict], by_id: dict, *, status: str = "", owner: str = "", tag: str = "", ready: bool = False,
+                 search: str = "", overdue: bool = False, include_done: bool = True, done_days: int = 7,
+                 changed_since: int | None = None, parent_id: str = "", now: float | None = None) -> tuple[list[dict], int]:
+    """Zadania spełniające wszystkie podane warunki oraz liczba ukrytych starych ukończonych (gdy `include_done` fałszywe)."""
+    now = time.time() if now is None else now
+    needle = search.casefold().strip()
+    statuses = _statuses(status)
+    hidden = 0
+    result = []
+    for task in items:
+        if statuses and task["status"] not in statuses:
+            continue
+        if owner and str(task.get("owner", "")) != owner:
+            continue
+        if tag and tag not in task.get("tags", []):
+            continue
+        if parent_id and task.get("parent_id") != parent_id:
+            continue
+        if changed_since is not None and not (isinstance(task.get("grev"), int) and task["grev"] > changed_since):
+            continue
+        if ready and not ts.is_ready(task, by_id):
+            continue
+        if needle and needle not in f"{task['subject']} {task.get('description', '')} {' '.join(task.get('tags', []))}".casefold():
+            continue
+        if overdue and not _is_overdue(task, now):
+            continue
+        if not include_done and not statuses and _old_done(task, now, done_days):
+            hidden += 1
+            continue
+        result.append(task)
+    return result, hidden
+
+
+def _statuses(status: str) -> tuple:
+    if status == "open":
+        return ts.OPEN
+    if status in ("", "all"):
+        return ()
+    return (status,)
+
+
+def _is_overdue(task: dict, now: float) -> bool:
+    due = parse_time(task.get("due", ""))
+    if due is None:
+        return False
+    if len(task.get("due", "")) == 10:  # sama data: termin upływa z końcem doby
+        due += 86400
+    return task["status"] in ts.OPEN and due < now
+
+
+def _old_done(task: dict, now: float, done_days: int) -> bool:
+    if task["status"] not in ts.RESOLVED or done_days <= 0:
+        return False
+    closed = parse_time(task.get("closed_at", ""))
+    return closed is not None and now - closed > done_days * 86400
+
+
+def sort_tasks(items: list[dict], sort: str = "id", order: str = "asc") -> list[dict]:
+    """Sortowanie wg `priority` (pilne najpierw), `updated`, `created` albo `id`; remis rozstrzyga numer zadania."""
+    keys = {
+        "priority": lambda t: (ts.PRIORITY_RANK.get(t.get("priority", "normal"), 2), int(t["id"])),
+        "updated": lambda t: (t.get("updated_at", ""), int(t["id"])),
+        "created": lambda t: (t.get("created_at", ""), int(t["id"])),
+        "id": lambda t: int(t["id"]),
+    }
+    return sorted(items, key=keys[sort], reverse=order == "desc")
+
+
+def group_tasks(items: list[dict], group_by: str) -> list[tuple[str, list[dict]]]:
+    """Grupy w kolejności pierwszego wystąpienia (status — w kolejności tablicy)."""
+    groups: dict[str, list[dict]] = {}
+    for task in items:
+        if group_by == "tag":
+            keys = task.get("tags") or ["-"]
+        elif group_by == "status":
+            keys = [task["status"]]
+        else:
+            keys = [str(task.get(group_by) or "-")]
+        for key in keys:
+            groups.setdefault(key, []).append(task)
+    if group_by == "status":
+        return [(s, groups[s]) for s in BOARD_ORDER if s in groups]
+    return list(groups.items())
+
+
+# ---------------------------------------------------------------- dane (structuredContent) ----------------------------------
+
+def lean(task: dict) -> dict:
+    """Widok zadania w danych listy: bez opisu i historii."""
+    return {k: task[k] for k in LIST_FIELDS if task.get(k) not in (None, "", [])}
+
+
+def counts(items: list[dict]) -> dict:
+    result = {status: 0 for status in ts.STATUSES}
+    for task in items:
+        result[task["status"]] += 1
+    return result
+
+
+def progress(count: dict) -> int:
+    """Postęp w procentach: zakończone / (wszystkie bez anulowanych)."""
+    total = sum(count.values()) - count.get("cancelled", 0)
+    return round(100 * count.get("completed", 0) / total) if total else 0
+
+
+def summary_data(items: list[dict], by_id: dict) -> dict:
+    count = counts(items)
+    return {"total": len(items), "counts": {k: v for k, v in count.items() if v}, "progress": progress(count),
+            "ready": [t["id"] for t in sort_tasks(items, "priority") if ts.is_ready(t, by_id)]}
+
+
+# ---------------------------------------------------------------- tekst: wiersze --------------------------------------------
+
+def row(task: dict, by_id: dict, indent: str = "", with_status: bool = True) -> str:
+    """Wiersz zadania: `id<TAB>status<TAB>priority<TAB>temat` + pary owner/wait/due/tags (tylko niepuste)."""
+    cells = [task["id"]]
+    if with_status:
+        cells.append(task["status"])
+        cells.append(task.get("priority", "normal"))
+    text = "\t".join(cells + [task["subject"].replace("\n", " ")])
+    extra = []
+    if task.get("owner"):
+        extra.append(f"owner={kv(task['owner'])}")
+    waiting = unresolved(task, by_id)
+    if waiting:
+        extra.append("wait=" + ",".join(waiting))
+    if task.get("due"):
+        extra.append(f"due={kv(task['due'])}")
+    if task.get("tags"):
+        extra.append("tags=" + ",".join(task["tags"]))
+    return indent + text + ("\t" + " ".join(extra) if extra else "")
+
+
+def render_list(items: list[dict], by_id: dict, group_by: str = "") -> str:
+    if not items:
+        return "0"
+    if not group_by:
+        return "\n".join(row(t, by_id) for t in items)
+    lines: list[str] = []
+    for name, members in group_tasks(items, group_by):
+        lines.append(name)
+        lines += [row(t, by_id, "  ", with_status=group_by != "status") for t in members]
+    return "\n".join(lines)
+
+
+def render_summary(data: dict) -> str:
+    if not data["total"]:
+        return "0"
+    pairs = [f"total={data['total']}"] + [f"{k}={v}" for k, v in data["counts"].items()] + [f"progress={data['progress']}%"]
+    lines = [" ".join(pairs)]
+    if data["ready"]:
+        lines.append("ready=" + ",".join(data["ready"]))
+    return "\n".join(lines)
+
+
+def render_board(items: list[dict], by_id: dict) -> str:
+    if not items:
+        return "0"
+    lines: list[str] = []
+    for name, members in group_tasks(items, "status"):
+        lines.append(f"{name} {len(members)}")
+        lines += [row(t, by_id, "  ", with_status=False) for t in sort_tasks(members, "priority")]
+    return "\n".join(lines)
+
+
+def tree_order(items: list[dict]) -> list[tuple[int, dict]]:
+    """Zadania w kolejności drzewa `parent_id` jako (głębokość, zadanie); sieroty (rodzic poza wynikiem) są korzeniami."""
+    present = {t["id"] for t in items}
+    children: dict[str, list[dict]] = {}
+    roots: list[dict] = []
+    for task in sort_tasks(items, "id"):
+        parent = task.get("parent_id")
+        if parent and parent in present:
+            children.setdefault(parent, []).append(task)
+        else:
+            roots.append(task)
+    ordered: list[tuple[int, dict]] = []
+    stack = [(0, t) for t in reversed(roots)]
+    while stack:
+        depth, task = stack.pop()
+        ordered.append((depth, task))
+        stack += [(depth + 1, c) for c in reversed(children.get(task["id"], []))]
+    return ordered
+
+
+def render_tree(items: list[dict], by_id: dict) -> str:
+    if not items:
+        return "0"
+    return "\n".join(row(t, by_id, "  " * depth) for depth, t in tree_order(items))
+
+
+def render_markdown_list(items: list[dict], by_id: dict) -> str:
+    if not items:
+        return "Brak zadań."
+    lines = ["| id | status | priorytet | wykonawca | temat | czeka na |", "|---|---|---|---|---|---|"]
+    for t in items:
+        cells = [t["id"], t["status"], t.get("priority", "normal"), str(t.get("owner", "")), t["subject"].replace("|", "\\|"),
+                 ", ".join(unresolved(t, by_id))]
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def render_markdown_board(items: list[dict], by_id: dict) -> str:
+    if not items:
+        return "Brak zadań."
+    lines: list[str] = []
+    for name, members in group_tasks(items, "status"):
+        lines.append(f"## {name} ({len(members)})")
+        lines += [f"- {t['id']}. {t['subject']}" + (f" ({t['owner']})" if t.get("owner") else "") for t in sort_tasks(members, "priority")]
+    return "\n".join(lines)
+
+
+def render_markdown_tree(items: list[dict], by_id: dict) -> str:
+    if not items:
+        return "Brak zadań."
+    return "\n".join("  " * depth + f"- {t['id']}. [{t['status']}] {t['subject']}" for depth, t in tree_order(items))
+
+
+def render_markdown_summary(data: dict) -> str:
+    if not data["total"]:
+        return "Brak zadań."
+    lines = [f"Zadań: {data['total']}, postęp {data['progress']}%", "", "| status | liczba |", "|---|---|"]
+    lines += [f"| {k} | {v} |" for k, v in data["counts"].items()]
+    if data["ready"]:
+        lines += ["", "Do podjęcia: " + ", ".join(data["ready"])]
+    return "\n".join(lines)
+
+
+def render_view(view: str, items: list[dict], by_id: dict, markdown: bool, group_by: str = "") -> str:
+    """Tekst widoku `list|summary|board|tree` w postaci zwartej albo Markdown."""
+    if view == "summary":
+        data = summary_data(items, by_id)
+        return render_markdown_summary(data) if markdown else render_summary(data)
+    if view == "board":
+        return render_markdown_board(items, by_id) if markdown else render_board(items, by_id)
+    if view == "tree":
+        return render_markdown_tree(items, by_id) if markdown else render_tree(items, by_id)
+    return render_markdown_list(items, by_id) if markdown else render_list(items, by_id, group_by)
+
+
+# ---------------------------------------------------------------- karta zadania ---------------------------------------------
+
+def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, markdown: bool = False, history: list | None = None,
+                description_max: int = 0) -> str:
+    """Karta jednego zadania: temat, pary pól, opis, blokady z ich stanem i historia (ostatnie wpisy)."""
+    pairs = [("owner", task.get("owner")), ("tags", ",".join(task.get("tags", []))),
+             ("blockedBy", ",".join(task.get("blockedBy", []))), ("blocks", ",".join(task.get("blocks", []))),
+             ("parent", task.get("parent_id")), ("due", task.get("due")), ("estimate_min", task.get("estimate_min")),
+             ("rev", task.get("rev"))]
+    line = " ".join(f"{k}={kv(v)}" for k, v in pairs if v not in (None, ""))
+    description = task.get("description", "")
+    if description_max and len(description) > description_max:
+        description = description[:description_max].rstrip() + "…"
+    title = f"## {task['id']}. {task['subject']}" if markdown else "\t".join((task["id"], task["status"], task.get("priority", "normal"),
+                                                                              task["subject"]))
+    lines = [title + (f" [{task['status']}, {task.get('priority', 'normal')}]" if markdown else "")] + ([line] if line else [])
+    if task.get("activeForm"):
+        lines.append(f"activeForm={kv(task['activeForm'])}")
+    if task.get("done_when"):
+        lines.append(f"done_when={kv(task['done_when'])}")
+    if description:
+        lines.append(description)
+    if task.get("done_summary"):
+        lines.append(f"done_summary={kv(task['done_summary'])}")
+    for blocker in blockers or []:
+        lines.append(f"blocker {blocker['id']} {blocker['status']} {blocker['subject']}")
+    for entry in history or []:
+        lines.append(history_line(entry))
+    return "\n".join(lines)
+
+
+def history_line(entry: dict) -> str:
+    changes = entry.get("changes") or {}
+    if entry.get("event"):
+        body = entry["event"]
+    else:
+        body = " ".join(f"{field}:{_change(value)}" for field, value in changes.items())
+    comment = f" — {entry['comment']}" if entry.get("comment") else ""
+    return f"r{entry['rev']} {entry['ts']} {body}{comment}".rstrip()
+
+
+def _change(value) -> str:
+    if isinstance(value, list) and len(value) == 2 and not any(isinstance(v, str) and v[:1] in "+-" for v in value):
+        return f"{value[0]}→{value[1]}"
+    return ",".join(str(v) for v in value) if isinstance(value, list) else str(value)
+
+
+# ---------------------------------------------------------------- plik tablicy tasks.md ---------------------------------------
+
+def board_counter(count: dict) -> str:
+    """Licznik z rejestru wątków (D-15): otwarte (pending + blocked), w toku, zrobione."""
+    return f"otwarte {count['pending'] + count['blocked']} · w toku {count['in_progress']} · zrobione {count['completed']}"
+
+
+def render_board_file(tasks: dict, session: str, rev: int, now: float) -> str:
+    """Zawartość `tasks.md` w katalogu wyników sesji: licznik na górze i sekcje wg statusu (Markdown, po polsku)."""
+    items = sort_tasks(list(tasks.values()), "priority")
+    by_id = tasks
+    count = counts(items)
+    lines = [f"# Zadania sesji {session}", f"Aktualizacja: {ts.iso(now)} · rewizja {rev}",
+             f"Licznik: **{board_counter(count)}** · zablokowane {count['blocked']} · anulowane {count['cancelled']} · postęp {progress(count)}%"]
+    titles = {"in_progress": "W toku", "pending": "Otwarte", "blocked": "Zablokowane", "completed": "Zrobione", "cancelled": "Anulowane"}
+    for status in BOARD_ORDER:
+        members = [t for t in items if t["status"] == status]
+        if not members:
+            continue
+        lines += ["", f"## {titles[status]} ({len(members)})"]
+        for task in members:
+            lines.append(_board_line(task, by_id))
+    if not items:
+        lines += ["", "Brak zadań."]
+    return "\n".join(lines) + "\n"
+
+
+def _board_line(task: dict, by_id: dict) -> str:
+    mark = "x" if task["status"] == "completed" else "-" if task["status"] == "cancelled" else " "
+    notes = []
+    if task.get("owner"):
+        notes.append(f"wykonawca {task['owner']}")
+    if task.get("priority", "normal") != "normal":
+        notes.append(f"priorytet {task['priority']}")
+    if task.get("due"):
+        notes.append(f"termin {task['due']}")
+    waiting = unresolved(task, by_id)
+    if waiting:
+        notes.append("czeka na " + ", ".join(waiting))
+    if task.get("tags"):
+        notes.append("tagi " + ", ".join(task["tags"]))
+    if task.get("done_summary"):
+        notes.append(task["done_summary"])
+    return f"- [{mark}] **{task['id']}** {task['subject']}" + (" — " + " · ".join(notes) if notes else "")
