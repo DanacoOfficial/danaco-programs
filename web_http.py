@@ -598,9 +598,9 @@ def _single_request(target: Target, ips: list[str], headers: dict[str, str], pla
     """Jedno żądanie w granicach łącznego limitu czasu: połączenie, nagłówki i treść; wątek nadzorczy przerywa zawieszone połączenie."""
     remaining = _remaining(plan)
     conn = _open_connection(target, ips, remaining)
-    watchdog = threading.Timer(remaining, _abort_connection, args=(conn, plan))
-    watchdog.daemon = True
-    watchdog.start()
+    abort_timer = threading.Timer(remaining, _abort_connection, args=(conn, plan))
+    abort_timer.daemon = True
+    abort_timer.start()
     started = time.monotonic()
     try:
         resp = _send_request(conn, plan, target, headers)
@@ -614,7 +614,7 @@ def _single_request(target: Target, ips: list[str], headers: dict[str, str], pla
         return Response(resp.status, resp.reason or "", target.url, merged, raw, body, truncated, [], "miss",
                         int((time.monotonic() - started) * 1000), {10: "1.0", 11: "1.1"}.get(resp.version, "1.1"))
     finally:
-        watchdog.cancel()
+        abort_timer.cancel()
         conn.close()
 
 

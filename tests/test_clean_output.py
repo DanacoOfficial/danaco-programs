@@ -22,7 +22,7 @@ class LintRuleTests(unittest.TestCase):
     def test_frame_defects_are_reported(self):
         cases = {
             "podwójny pusty wiersz": "OK abc12345 59B +2-0\n\n\nx",
-            "ślad wyjątku": "ERR internal: x\nTraceback (most recent call last):\n  File \"a.py\", line 1",
+            "ślad wyjątku": "ERR internal: x\nTraceback (most recent call last):\n  File \"a.py\", line 1",  # nazwy-ok: literał nagłówka śladu wyjątku Pythona, musi odpowiadać wyjściu interpretera
             "znak BOM": "\ufeffOK 1",
             "nagłówek Markdown": "OK\n# \nx",
             "spacje końcowe": "OK \nx",
@@ -38,7 +38,7 @@ class LintRuleTests(unittest.TestCase):
                 self.assertEqual(core.lint_text(text), [])
 
     def test_verbatim_fragments_are_exempt(self):
-        text = "1\tTraceback (most recent call last):\n\n\n2\tx"
+        text = "1\tTraceback (most recent call last):\n\n\n2\tx"  # nazwy-ok: literał nagłówka śladu wyjątku Pythona, musi odpowiadać wyjściu interpretera
         self.assertEqual(core.lint_text(text, "text", [text]), [])
 
 

@@ -488,7 +488,7 @@ def _lint_findings(text: str, lines: list[str], mode: str) -> list[tuple[str, bo
         ("puste wiersze na początku lub końcu", text != text.strip("\n") or text.endswith("\n")),
         ("podwójny pusty wiersz", "\n\n\n" in text),
         ("znak BOM", "\ufeff" in text),
-        ("ślad wyjątku", any(line.startswith("Traceback (most recent call last)") for line in lines)),
+        ("ślad wyjątku", any(line.startswith("Traceback (most recent call last)") for line in lines)),  # nazwy-ok: literał nagłówka śladu wyjątku Pythona, musi odpowiadać wyjściu interpretera
         ("sekwencje ANSI", bool(_ANSI.search(text)) or "\x1b" in text),
         ("linia ozdobna", mode != "markdown" and any(_RULE_LINE.match(line) for line in lines)),
         ("nagłówek Markdown", mode != "markdown" and any(line.startswith("#") for line in lines)),

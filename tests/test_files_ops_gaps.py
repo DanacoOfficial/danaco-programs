@@ -62,7 +62,7 @@ class ProgramTests(unittest.TestCase):
 
     def test_run_program_passes_stdin_and_a_minimal_environment(self):
         script = write_script(self.dir, "env-dump", 'cat; echo "|$LC_ALL|$TMPDIR|$HOME|${SECRET_PROBE-unset}"')
-        with mock.patch.dict(os.environ, {"SECRET_PROBE": "value", "HOME": "/home/probe"}), mock.patch.object(ops.mcp_environment, "temp_dir", return_value="/tmp/probe"):
+        with mock.patch.dict(os.environ, {"SECRET_PROBE": "value", "HOME": "/home/probe"}), mock.patch.object(ops.mcp_environment, "temp_dir", return_value="/tmp/probe"):  # nosec B108 - wartość zwracana przez mock temp_dir, nie operacja na pliku
             code, out, _ = ops.run_program(script, [], stdin="wejście".encode())
         self.assertEqual((code, out.decode("utf-8")), (0, "wejście|C.UTF-8|/tmp/probe|/home/probe|unset\n"))
 
