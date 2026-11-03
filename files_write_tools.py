@@ -11,6 +11,8 @@ Zasady wspólne:
 - zapis atomowy: plik tymczasowy w katalogu docelowym + `os.replace`; zachowane prawa, konto i grupa pliku, atrybuty rozszerzone, EOL i BOM;
 - „plik zmieniony od odczytu”: skrót pliku z rejestru odczytów (albo `expect_sha256`) musi zgadzać się z bieżącym; brak odczytu w sesji
   → odmowa (`DCC_TOOLS_FILES_STALE_CHECK=0` wyłącza); tuż przed podmianą sprawdzana jest niezmienność pliku;
+- kopia zapasowa: pole `backup` (wspólne dla wszystkich trzech narzędzi) albo zmienna `DCC_TOOLS_FILES_BACKUP`; katalog kopii
+  `DCC_TOOLS_FILES_BACKUP_DIR` (domyślnie podkatalog katalogu stanu); żądana kopia, która nie powstała, przerywa zapis;
 - edycja transakcyjna: wszystkie zmiany liczone na buforze w pamięci, na dysk trafia wynik albo nic;
 - wynik zgodny z kontraktem czystego wyniku : potwierdzenia jednowierszowe, bez echa wejścia.
 """
@@ -307,7 +309,7 @@ def load_doc(raw: bytes) -> TextDocument:
 
 def read_error(error: OSError) -> None:
     if isinstance(error, PermissionError):
-        _fail("invalid_argument", "Brak prawa odczytu pliku.")
+        _fail("permission", "Brak prawa odczytu pliku.")
     if isinstance(error, (FileNotFoundError, NotADirectoryError)):
         _fail("not_found", "Plik nie istnieje.")
     _fail("invalid_argument", f"Nie można odczytać pliku: {error.strerror or error.__class__.__name__}.")
@@ -393,6 +395,15 @@ def process_umask() -> int:
     return 0o022
 
 
+@contextlib.contextmanager
+def permission_errors(action: str):
+    """PermissionError operacji `action` jako ToolError z kodem `permission` (bez surowego komunikatu Pythona)."""
+    try:
+        yield
+    except PermissionError:
+        _fail("permission", f"Brak uprawnień: {action}.", "Sprawdź prawa pliku i katalogu albo użyj innej ścieżki.")
+
+
 def verify_unchanged(current: os.stat_result, existing: os.stat_result) -> None:
     if (current.st_mtime_ns, current.st_size, current.st_ino) != (existing.st_mtime_ns, existing.st_size, existing.st_ino):
         _fail("stale", "Plik zmienił się w trakcie operacji; nic nie zapisano.", "Odczytaj plik ponownie i powtórz zmianę.")
@@ -404,16 +415,18 @@ def needs_in_place_write(existing: os.stat_result) -> bool:
 
 
 def write_in_place(path: str, data: bytes, existing: os.stat_result, mode: int | None) -> os.stat_result:
-    """Zapis w istniejącym pliku: kontrola niezmienności na otwartym deskryptorze, zapis od pozycji 0, potem skrócenie."""
-    fd = os.open(path, os.O_RDWR)
+    """Zapis w istniejącym pliku: kontrola niezmienności i zmiana praw przed zapisem treści, potem zapis od pozycji 0 i skrócenie."""
+    with permission_errors("zapis do pliku"):
+        fd = os.open(path, os.O_RDWR)
     try:
         verify_unchanged(os.fstat(fd), existing)
+        if mode is not None:
+            with permission_errors("zmiana praw pliku"):
+                os.fchmod(fd, mode)
         view, offset = memoryview(data), 0
         while offset < len(data):
             offset += os.pwrite(fd, view[offset:], offset)
         os.ftruncate(fd, len(data))
-        if mode is not None:
-            os.fchmod(fd, mode)
         os.fsync(fd)
     finally:
         os.close(fd)
@@ -437,6 +450,11 @@ def publish_new_file(temporary: str, path: str) -> None:
 
 
 def atomic_write(path: str, data: bytes, existing: os.stat_result | None, mode: int | None = None) -> tuple[os.stat_result, bool]:
+    with permission_errors("zapis pliku w tym katalogu"):
+        return write_file(path, data, existing, mode)
+
+
+def write_file(path: str, data: bytes, existing: os.stat_result | None, mode: int | None) -> tuple[os.stat_result, bool]:
     """Zapis przez plik tymczasowy w katalogu docelowym; zwraca (stat nowego pliku, czy zapis był atomowy).
 
     Istniejący plik jest podmieniany przez `os.replace` z zachowaniem praw, konta i grupy oraz atrybutów rozszerzonych, po kontroli, że nie
@@ -504,6 +522,11 @@ def backup_file(path: str, data: bytes, directory: str) -> str:
 
 def backup_directory() -> str:
     return _opt("BACKUP_DIR", default="") or os.path.join(state_dir(), "backups")
+
+
+def backup_requested(arg: dict) -> bool:
+    """Jedna polityka kopii dla wszystkich narzędzi: pole `backup`, a bez niego zmienna DCC_TOOLS_FILES_BACKUP (domyślnie false)."""
+    return bool(_opt("BACKUP", core.boolean_argument(arg, "backup", None, allow_none=True), False, kind="bool"))
 
 
 def commit_write(path: str, raw: bytes | None, data: bytes, existing: os.stat_result | None, session: str, backup: bool,
@@ -1122,7 +1145,7 @@ def write_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
     diff_mode = resolve_diff_mode(arg, "WRITE_DIFF", dry_run)
     skip_identical = _opt("WRITE_SKIP_IDENTICAL", core.boolean_argument(arg, "skip_if_identical", None, allow_none=True), True, kind="bool")
     make_parents = core.boolean_argument(arg, "mkdir_parents", False)
-    keep_backup = _opt("WRITE_BACKUP", core.boolean_argument(arg, "backup", None, allow_none=True), False, kind="bool")
+    keep_backup = backup_requested(arg)
     permissions, expect_sha = _octal(arg), _hex_argument(arg, "expect_sha256")
     content, source = _string(arg, "content"), _string(arg, "content_from")
     if (content is None) == (source is None):
@@ -1133,7 +1156,7 @@ def write_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
         current = read_file(path, max_bytes())
         raw, existing_stat = current if current else (None, None)
         if raw is not None and mode == "create":
-            _fail("invalid_argument", "Plik już istnieje (mode=create).", "Użyj mode=overwrite po odczycie pliku albo danaco_edit.")
+            _fail("exists", "Plik już istnieje (mode=create).", "Użyj mode=overwrite po odczycie pliku albo danaco_edit.")
         if raw is None and expect_sha:
             _fail("stale", "Plik nie istnieje, a podano expect_sha256.", "Pomiń expect_sha256 przy tworzeniu pliku.")
         if raw is not None and (mode == "overwrite" or expect_sha):
@@ -1159,7 +1182,8 @@ def prepare_parent(path: str, make_parents: bool) -> None:
         return
     if not make_parents:
         _fail("not_found", "Katalog nadrzędny nie istnieje.", "Ustaw mkdir_parents=true.")
-    os.makedirs(parent, exist_ok=True)
+    with permission_errors("tworzenie katalogu"):
+        os.makedirs(parent, exist_ok=True)
 
 
 def write_result(path: str, mode: str, outcome: WriteOutcome, created: bool, identical: bool, dry_run: bool, added: int, removed: int,
@@ -1369,7 +1393,7 @@ def edit_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
         undo_id = ""
         if changed and not options.dry_run:
             undo_id = undo_save(ctx.session, path, raw, new_bytes)
-            warnings += commit_write(path, raw, new_bytes, existing_stat, ctx.session, bool(_opt("BACKUP_DIR", default="")))
+            warnings += commit_write(path, raw, new_bytes, existing_stat, ctx.session, backup_requested(arg))
     return edit_result(path, ctx, doc.text, computed.text, new_bytes, computed, options, undo_id, warnings)
 
 
@@ -1836,7 +1860,7 @@ def notebook_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
         if _opt("NOTEBOOK_SYNTAX_CHECK", core.boolean_argument(arg, "syntax_check", None, allow_none=True), False, kind="bool"):
             warnings = syntax_warnings(notebook, changed)
         if not dry_run:
-            warnings += commit_write(path, raw, new_raw, existing_stat, ctx.session, bool(_opt("NOTEBOOK_BACKUP", default=False, kind="bool")))
+            warnings += commit_write(path, raw, new_raw, existing_stat, ctx.session, backup_requested(arg))
     sha = _sha(new_raw)
     data = {"sha256": sha, "bytes": len(new_raw), "count": len(notebook["cells"]), "changed_cells": sorted(set(changed)), "dry_run": dry_run}
     digest = f"{'Podgląd zmiany notebooka' if dry_run else 'Zmieniono notebook'}: {action}, komórek {len(notebook['cells'])}, sha {sha[:8]}"
@@ -1958,13 +1982,14 @@ def edit_spec(batch: bool) -> core.ToolSpec:
         "validate": schema_enum(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
         "apply": schema_enum(("sequential", "independent"), "Semantyka edits: sequential albo independent. Domyślnie sequential."),
         "whole_word": schema_boolean("Dopasowanie wyłącznie całych słów. Domyślnie false."),
+        "backup": schema_boolean("Kopia pliku przed zmianą w katalogu kopii. Domyślnie false."),
     }
     if batch:
         properties["edits"] = {"type": "array", "minItems": 1, "maxItems": MAX_EDITS, "items": item,
                                "description": "Lista zmian wykonywanych transakcyjnie: wszystkie albo żadna. Domyślnie brak."}
     levels = {name: "S" for name in ("diff", "context_lines", "line_range", "insert_after", "insert_before", "at_line", "in_lines",
                                       "whitespace", "undo", "on_missing", "validate")}
-    levels.update({"apply": "F", "whole_word": "F"})
+    levels.update({"apply": "F", "whole_word": "F", "backup": "F"})
     description = EDIT_DESCRIPTION.format(batch="edits, " if batch else "",
                                           batch_line="- edits wykonuje serię zmian transakcyjnie: wszystko albo nic; błąd wskazuje, która zmiana nie pasuje.\n" if batch else "")
     return core.ToolSpec("danaco_edit", edit_handler, "Edycja pliku", description, properties, ["file_path"], WRITE_ANNOTATIONS,
@@ -1996,10 +2021,11 @@ def notebook_spec() -> core.ToolSpec:
         "export_format": schema_enum(("py", "md"), "Format eksportu: py albo md. Domyślnie py."),
         "syntax_check": schema_boolean("Kontrola składni zmienionych komórek code. Domyślnie false."),
         "dry_run": schema_boolean("Podgląd zmiany bez zapisu. Domyślnie false."),
+        "backup": schema_boolean("Kopia notebooka przed zmianą w katalogu kopii. Domyślnie false."),
     }
     levels = {name: "S" for name in ("view", "index_range", "cell_ids", "outputs", "find", "source_max_chars", "ops", "expect_sha256",
                                       "export_format")}
-    levels.update({"syntax_check": "F", "dry_run": "F"})
+    levels.update({"syntax_check": "F", "dry_run": "F", "backup": "F"})
     return core.ToolSpec("danaco_notebook_edit", notebook_handler, "Notebook Jupyter", NOTEBOOK_DESCRIPTION, properties,
                          ["file_path", "action"], WRITE_ANNOTATIONS, NOTEBOOK_RESULT, "write", levels=levels)
 

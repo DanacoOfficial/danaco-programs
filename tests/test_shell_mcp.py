@@ -50,10 +50,12 @@ class ShellCase(unittest.TestCase):
             "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": "sess-shell", "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"),
             "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"),
             "DCC_TOOLS_SHELL_JOBS_DIR": str(self.root / "jobs"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full",
+            "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1",
             "DCC_TOOLS_FILES_PATHS_PROTECTED": str(self.root / "protected"), "DANACO_SESSION": str(self.root / "session-dir")})
         self.env.start()
         for name in [n for n in os.environ if n.startswith(OWN_VARIABLES) and n not in KEEP_VARIABLES
-                     and n not in ("DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_SHELL_JOBS_DIR", "DCC_TOOLS_FILES_PATHS_PROTECTED")]:
+                     and n not in ("DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_SHELL_JOBS_DIR", "DCC_TOOLS_FILES_PATHS_PROTECTED",
+                                   "DCC_TOOLS_CORE_STRUCTURED_OUTPUT")]:
             os.environ.pop(name)
         shell._MANAGERS.clear()
         self.out: list = []
@@ -180,6 +182,16 @@ class ForegroundTests(ShellCase):
         self.assertIsInstance(data["durationMs"], int)
         self.assertEqual(data["outputLines"], 2)
         self.assertEqual(core.check_against_schema(data, shell.TOOLS["danaco_shell"].output_schema()), [])
+
+    def test_default_response_carries_text_only(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
+            result = self.run_shell("printf 'a\\nb\\n'")
+            failed = self.run_shell("exit 3")
+        self.assertNotIn("structuredContent", result)
+        self.assertEqual(self.text(result), "a\nb")
+        self.assertNotIn("structuredContent", failed)
+        self.assertTrue(failed["isError"])
+        self.assertRegex(self.text(failed), rf"^EXIT 3 {DURATION}$")
 
     def test_output_files_are_private(self):
         data = self.run_shell("echo x")["structuredContent"]
@@ -668,6 +680,32 @@ class BackgroundJobTests(ShellCase):
                 self.assertRegex(self.text(result), rf"^FAIL {job_id} - \d+s")
                 self.assertEqual(result["structuredContent"]["state"], "lost")
         self.assertFalse(self.job(action="list")["isError"])
+
+    def test_rerun_checks_the_stored_input_path(self):
+        job_id = self.background("cat", stdin="dane\n")
+        self.job(action="status", job_id=job_id, wait_s=10)
+        job_dir = self.root / "jobs" / "sess-shell" / job_id
+        meta = shell_jobs.read_json(str(job_dir / "meta.json"))
+        (job_dir / "stdin.txt").unlink()
+        missing = self.job(action="rerun", job_id=job_id)
+        self.assertTrue(missing["isError"])
+        self.assertRegex(self.text(missing), r"^ERR not_found: .*wejścia")
+        secret = self.root / "protected" / "key.txt"
+        secret.write_text("tajne")
+        shell_jobs.write_json(str(job_dir / "meta.json"), dict(meta, stdin_path=str(secret)))
+        denied = self.job(action="rerun", job_id=job_id)
+        self.assertRegex(self.text(denied), r"^ERR protected_path: ")
+        self.assertNotIn("tajne", json.dumps(denied))
+        self.assertEqual(self.text(self.job(action="list")).count("\n"), 0)  # żadne zadanie nie wystartowało po cichu
+
+    def test_runner_error_is_in_job_data_and_schema(self):
+        shell.manager().python = str(self.root / "no-python")
+        job_id = self.background("true")
+        result = self.job(action="status", job_id=job_id)
+        self.assertRegex(self.text(result), rf"^FAIL {job_id} 127 ")
+        self.assertIn("FileNotFoundError", result["structuredContent"]["runnerError"])
+        self.assertIn("runnerError", shell.TOOLS["danaco_shell_job"].output_schema()["properties"])
+        self.assertEqual(core.check_against_schema(result["structuredContent"], shell.TOOLS["danaco_shell_job"].output_schema()), [])
 
     def test_parallel_background_starts_respect_jobs_max(self):
         outcomes = []

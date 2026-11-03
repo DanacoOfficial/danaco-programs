@@ -28,7 +28,8 @@ VERSION = "1.1.0"
 AREA = "WEB"
 FETCH = "danaco_web_fetch"
 DEFAULT_PAGE_BYTES = 9500
-MAX_PAGE_BYTES = 9700  # strona wraz z linią sterującą mieści się w limicie wyniku rdzenia (10000 znaków)
+MAX_PAGE_BYTES = 9700
+PAGE_MARGIN = 300  # miejsce na linię sterującą w limicie wyniku rdzenia
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}
 
 
@@ -128,7 +129,7 @@ def fetch_handler(arg: dict, ctx) -> core.ToolResult:
     if main_only is None:
         main_only = bool(_setting("FETCH_MAIN_ONLY", True, "bool"))
     cfg = fetch_config()
-    max_bytes = core.integer_argument(arg, "max_bytes", page_default(), 200, MAX_PAGE_BYTES)
+    max_bytes = core.integer_argument(arg, "max_bytes", page_default(), 200, page_limit())
     offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
     request = FetchRequest(
         method=method, options=_options(arg, fmt, main_only), headers=arg.get("headers"),
@@ -191,8 +192,13 @@ def _batch(first: str, extra, request: FetchRequest, cfg: web_http.FetchConfig, 
     return core.ToolResult(data={"results": rows, "count": len(rows)}, text=text, etag=cache.etag(text), target=first)
 
 
+def page_limit() -> int:
+    """Największa strona: limit wyniku rdzenia pomniejszony o miejsce na linię sterującą."""
+    return max(200, min(MAX_PAGE_BYTES, core.result_limit() - PAGE_MARGIN))
+
+
 def page_default() -> int:
-    return min(MAX_PAGE_BYTES, int(_setting("FETCH_PAGE_BYTES", DEFAULT_PAGE_BYTES, "int")))
+    return min(page_limit(), int(_setting("FETCH_PAGE_BYTES", DEFAULT_PAGE_BYTES, "int")))
 
 
 def _string(description: str) -> dict:
@@ -216,7 +222,7 @@ def _fetch_properties() -> tuple:
                          "description": "Liczba akapitów kontekstu wokół trafienia find. Domyślnie 1."},
         "json_path": _string("Wycinek odpowiedzi JSON, np. items[0].name albo data[*].id. Domyślnie cała odpowiedź."),
         "outline_first": {"type": "boolean", "description": "Dla długiej strony zwraca zarys z nagłówkami zamiast treści. Domyślnie false."},
-        "max_bytes": {"type": "integer", "minimum": 200, "maximum": MAX_PAGE_BYTES,
+        "max_bytes": {"type": "integer", "minimum": 200, "maximum": page_limit(),
                       "description": f"Największy fragment wyniku w bajtach UTF-8; resztę czyta się przez offset. "
                                      f"Domyślnie {page_default()} (DCC_TOOLS_WEB_FETCH_PAGE_BYTES)."},
         "offset": {"type": "integer", "minimum": 0, "description": "Początek fragmentu wyniku w bajtach UTF-8. Domyślnie 0."},

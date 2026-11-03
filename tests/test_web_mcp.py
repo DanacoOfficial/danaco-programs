@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -58,6 +59,7 @@ class WebServerCase(unittest.TestCase):
             os.environ.pop(name)
         os.environ["DCC_TOOLS_WEB_LOCAL_ALLOWED"] = "1"
         os.environ["DCC_TOOLS_WEB_FETCH_RETRIES"] = "0"
+        os.environ["DCC_TOOLS_CORE_STRUCTURED_OUTPUT"] = "1"  # testy danych czytają kopertę; tryb domyślny: DefaultOutputTests
         self.out: list = []
         self.server = core.Server("danaco-web-mcp", SERVER_MODULE.VERSION, SERVER_MODULE.tool_definitions, SERVER_MODULE.instructions,
                                   area="WEB", emit=self.out.append)
@@ -262,6 +264,34 @@ class FetchToolTests(WebServerCase):
                     self.assertNotIn("elapsed_ms", self.text(result))
                     self.assertNotIn("cached=", self.text(result))
         self.assertEqual(core.lint_text(self.text(self.fetch("/json", result_format="raw"))), [])
+
+
+class DefaultOutputTests(WebServerCase):
+    """Domyślnie wynik nie ma structuredContent, a tools/list nie deklaruje outputSchema."""
+
+    def setUp(self):
+        super().setUp()
+        os.environ.pop("DCC_TOOLS_CORE_STRUCTURED_OUTPUT")
+
+    def test_result_is_plain_text_without_structured_content(self):
+        result = self.fetch("/article")
+        self.assertNotIn("structuredContent", result)
+        self.assertTrue(self.text(result).startswith("# Główny tytuł"))
+        self.assertEqual(core.lint_text(self.text(result)), [])
+        self.assertNotIn("outputSchema", self.tools()["danaco_web_fetch"])
+
+    def test_pagination_line_carries_offset_without_data(self):
+        result = self.fetch("/long", max_bytes=600, result_format="text")
+        self.assertNotIn("structuredContent", result)
+        match = re.search(r"offset=(\d+)", self.text(result).split("\n")[-1])
+        self.assertTrue(match)
+        second = self.fetch("/long", max_bytes=600, result_format="text", offset=int(match.group(1)))
+        self.assertNotEqual(self.text(second).split("\n")[0], self.text(result).split("\n")[0])
+
+    def test_errors_keep_text_form(self):
+        result = self.fetch("/status/404")
+        self.assertTrue(result["isError"])
+        self.assertRegex(self.text(result), r"^ERR not_found: HTTP 404")
 
 
 class ProcessTests(WebServerCase):

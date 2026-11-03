@@ -199,6 +199,29 @@ class ReportServerTests(base.ServerCase):
             self.assertNotIn("report_file", self.data("danaco_report", {"action": "render"}))
         self.assertFalse(report_file.exists())
 
+    def test_unreadable_task_file_of_another_session_is_skipped_with_one_line(self):
+        self.create("w tej sesji")
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "other-session"}):
+            self.create("w drugiej")
+        (Path(os.environ["DCC_TOOLS_TASKS_DIR"]) / "other-session.json").write_text("{broken", encoding="utf-8")
+        for action in ("render", "stats"):
+            result = self.report(action=action, scope="all")
+            lines = result["content"][0]["text"].split("\n")
+            skipped = [line for line in lines if "Pominięto zadania sesji" in line]
+            with self.subTest(action=action):
+                self.assertFalse(result["isError"])
+                self.assertNotIn("error", result["structuredContent"])
+                self.assertEqual(len(skipped), 1)
+                self.assertIn("other-session (Plik stanu zadań zawiera niepoprawny JSON", skipped[0])
+        self.assertIn("Do podjęcia 1: w tej sesji", self.report_text(action="render", scope="all"))
+
+    def test_unreadable_file_is_skipped_by_report_tasks(self):
+        self.create("Zadanie")
+        with mock.patch("builtins.open", side_effect=PermissionError(13, "Brak dostępu")):
+            tasks, notes = base.SERVER_MODULE.report_tasks([base.SESSION], "")
+        self.assertEqual(tasks, [])
+        self.assertTrue(notes[0].startswith(f"Pominięto zadania sesji: {base.SESSION} (Plik stanu zadań jest nieczytelny"))
+
     def test_report_file_write_failure_is_reported(self):
         self.create("Zadanie")
         with mock.patch.object(ts, "atomic_write", side_effect=OSError(28, "Brak miejsca")):

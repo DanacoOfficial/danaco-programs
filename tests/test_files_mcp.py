@@ -702,6 +702,42 @@ class PdfToolTests(FilesCase):
         self.assertIn("hint: PDF bez warstwy tekstu", text)
 
 
+class PlainTextResultTests(FilesCase):
+    """Domyślny tryb rdzenia: odpowiedź bez `structuredContent`, model dostaje sam tekst."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        patcher = mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_read_glob_and_stat_return_only_text(self):
+        path = self.put("a.txt", "one\ntwo\n")
+        for name, arguments, expected in (("danaco_read", {"file_path": path}, "1\tone\n2\ttwo"),
+                                          ("danaco_glob", {"pattern": "*", "path": str(self.work)}, path)):
+            result = self.ok(name, arguments)
+            self.assertNotIn("structuredContent", result)
+            self.assertEqual(result["content"][0]["text"], expected)
+        self.assertNotIn("structuredContent", self.ok("danaco_stat", {"paths": [path]}))
+
+    def test_registry_and_errors_work_without_structured_content(self):
+        path = self.put("a.txt", "one\n")
+        self.ok("danaco_read", {"file_path": path})
+        self.assertEqual(state.get_read(SESSION, path)["sha256"], hashlib.sha256(b"one\n").hexdigest())
+        result = self.result("danaco_read", {"file_path": str(self.work / "missing-file.txt")})
+        self.assertTrue(result["isError"])
+        self.assertTrue(result["content"][0]["text"].startswith("ERR not_found: "))
+
+    def test_second_identical_png_read_with_auto_dedupe_has_no_image_block(self):
+        path = self.put("a.png", png_bytes(4, 4))
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_DEDUPE": "auto"}):
+            first = self.ok("danaco_read", {"file_path": path})
+            second = self.ok("danaco_read", {"file_path": path})
+        self.assertEqual([block["type"] for block in first["content"]], ["text", "image"])
+        self.assertEqual([block["type"] for block in second["content"]], ["text"])
+        self.assertRegex(second["content"][0]["text"], r"^= [0-9a-f]{12}")
+
+
 class CleanOutputTests(FilesCase):
     """Czysty wynik (D-12): brak nalotu w trybach text i compact oraz verbosity normal i quiet, dwa kanały danych."""
 

@@ -423,7 +423,8 @@ class TaskStore:
         except ValueError:
             if not repair:
                 raise StoreError("internal", "Plik stanu zadań zawiera niepoprawny JSON; zostanie odłożony przy najbliższej zmianie.",
-                                 "Powtórz wywołanie narzędzia zmieniającego zadania.") from None
+                                 "Plik zostanie odłożony przy najbliższej zmianie zadań tej sesji (danaco_task_create lub danaco_task_update); "
+                                 "odczyt go nie naprawia.") from None
             aside = f"{self.path}.corrupt-{int(self.clock())}"
             try:
                 os.replace(self.path, aside)

@@ -91,11 +91,6 @@ def manager() -> shell_jobs.JobManager:
 
 # Środowisko i katalog roboczy
 
-def is_credential_name(name: str) -> bool:
-    """Jedyne miejsce zależne od niepublicznej kontroli nazw z mcp_environment."""
-    return mcp_environment._blocked(name)
-
-
 def env_allowed_names() -> list[str]:
     return shell_setting("ENV_ALLOWED", default=["DANACO_SESSION", "TMPDIR"], kind="list")
 
@@ -108,7 +103,7 @@ def child_environment(extra: dict | None = None) -> dict:
         explicit["DANACO_SESSION"] = os.environ["DANACO_SESSION"]
     env = mcp_environment.command_environment(**explicit)
     for name in env_allowed_names():
-        if name in os.environ and not is_credential_name(name):
+        if name in os.environ and not mcp_environment.is_credential_name(name):
             env[name] = os.environ[name]
     env.update(extra or {})
     return env
@@ -126,7 +121,7 @@ def env_argument(arg: dict) -> dict:
     for name, item in value.items():
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
             raise core.ArgumentError("Nazwa zmiennej w polu env musi mieć postać [A-Za-z_][A-Za-z0-9_]*.")
-        if is_credential_name(name):
+        if mcp_environment.is_credential_name(name):
             raise core.ToolError("invalid_argument", f"Zmienna {name} niesie poświadczenie i nie może trafić do polecenia.",
                                  "Poświadczenia podaje się plikiem o prawach 0600 odczytywanym przez polecenie, nie zmienną.")
         if name not in allowed:
@@ -379,6 +374,8 @@ def job_data(mgr: shell_jobs.JobManager, job: shell_jobs.Job) -> dict:
             data["usage"] = job.usage
     if percent is not None:
         data["percent"] = percent
+    if job.runner_error:
+        data["runnerError"] = job.runner_error
     return {k: v for k, v in data.items() if v not in ("", None)}
 
 
@@ -438,7 +435,12 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
             raise core.ToolError("not_found", "Katalog roboczy zadania już nie istnieje.", "Uruchom polecenie od nowa: danaco_shell.")
         cwd = job.cwd
         mcp_guard.check_path("read", cwd, tool="danaco_shell_job")
-        stdin_file = job.stdin_path if job.stdin_path and os.path.isfile(job.stdin_path) else None
+        stdin_file = None
+        if job.stdin_path:
+            stdin_file = mcp_guard.check_path("read", job.stdin_path, tool="danaco_shell_job")
+            if not os.path.isfile(stdin_file):
+                raise core.ToolError("not_found", "Plik wejścia zadania już nie istnieje, więc rerun nie odtworzy wejścia.",
+                                     "Uruchom polecenie od nowa: danaco_shell z polem stdin.")
         try:
             fresh = mgr.start(job.command, cwd=cwd, env=child_environment(job.extra_env), timeout_s=job.timeout_s,
                               stdin_file=stdin_file, merge_stderr=job.merge_stderr, label=job.label, limits=job.limits,
@@ -599,7 +601,7 @@ SHELL_JOB_RESULT = {
     "stalled": {"type": "boolean"}, "percent": {"type": "number"}, "cwd": {"type": "string"}, "stdoutPath": {"type": "string"},
     "stderrPath": {"type": "string"}, "progressPath": {"type": "string"}, "durationMs": {"type": "integer"},
     "truncated": {"type": "boolean"}, "outputLines": {"type": "integer"}, "errorLines": {"type": "integer"},
-    "usage": {"type": "object"}, "jobs": {"type": "array", "items": {"type": "object"}}, "purged": {"type": "integer"}}
+    "runnerError": {"type": "string"}, "usage": {"type": "object"}, "jobs": {"type": "array", "items": {"type": "object"}}, "purged": {"type": "integer"}}
 
 TOOLS = {
     "danaco_shell": core.ToolSpec(

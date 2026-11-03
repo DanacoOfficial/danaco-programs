@@ -622,6 +622,17 @@ class WaitEventTests(JobCase):
         self.assertLess(seconds, 8)
         self.assertGreater(returned[0], 0)  # trafienie w późniejszej porcji, nie w pierwszych 2 KiB
 
+    def test_streams_are_matched_separately_by_line(self):
+        job = self.run_job("printf 'partial'; echo ERR_LINE >&2; sleep 30", wait=0, background=True)
+        _, seconds = self.elapsed(job, timeout=10, pattern=re.compile("^ERR_LINE$"))
+        self.assertLess(seconds, 8)
+        self.assertFalse(job.finished)
+
+    def test_pattern_does_not_match_across_the_stream_boundary(self):
+        job = self.run_job("printf 'tail-of-stdout'; echo head-of-stderr >&2; sleep 30", wait=0, background=True)
+        _, seconds = self.elapsed(job, timeout=1.5, pattern=re.compile("stdouthead"))
+        self.assertGreaterEqual(seconds, 1.4)
+
     def test_wait_until_exit_and_timeout(self):
         job = self.run_job("sleep 0.3", wait=0, background=True)
         self.elapsed(job, timeout=10, until="exit")

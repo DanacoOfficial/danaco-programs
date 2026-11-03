@@ -296,15 +296,23 @@ def task_update(arg: dict, ctx: core.Context) -> core.ToolResult:
 
 # ---------------------------------------------------------------- danaco_report ---------------------------------------------
 
-def report_tasks(sessions: list[str], start: str) -> list[dict]:
-    """Zadania sesji z podanej listy (jeden plik magazynu na sesję w katalogu zadań) zmienione od `start`."""
-    found = []
+def report_tasks(sessions: list[str], start: str) -> tuple[list[dict], list[str]]:
+    """Zadania sesji z podanej listy (jeden plik magazynu na sesję) zmienione od `start` i wiersz o pominiętych sesjach.
+
+    Plik nieczytelny albo z niepoprawnym JSON jest pomijany; powód trafia do zwracanej listy."""
+    found, skipped = [], []
     for name in sessions:
-        if os.path.exists(store_path(name)):
+        if not os.path.exists(store_path(name)):
+            continue
+        try:
             tasks = ts.TaskStore(store_path(name)).snapshot()["tasks"]
-            blocks = ts.blocks_map(tasks)
-            found += [ts.public(t, tasks, blocks) for t in tasks.values()]
-    return [t for t in found if t.get("updated_at", "") >= start]
+        except ts.StoreError as error:
+            skipped.append(f"{name} ({error.message.rstrip('.')})")
+            continue
+        blocks = ts.blocks_map(tasks)
+        found += [ts.public(t, tasks, blocks) for t in tasks.values()]
+    notes = [f"Pominięto zadania sesji: {', '.join(skipped)}"] if skipped else []
+    return [t for t in found if t.get("updated_at", "") >= start], notes
 
 
 def report_add(arg: dict, ctx: core.Context) -> core.ToolResult:
@@ -329,9 +337,10 @@ def report_show(ctx: core.Context, sessions: list[str], start: str) -> core.Tool
 
 
 def report_render(ctx: core.Context, sessions: list[str], start: str, scope: str) -> core.ToolResult:
-    report = rt.build_report(rt.collect_events(sessions, start), report_tasks(sessions, start), rt.collect_items(sessions, start),
+    tasks, notes = report_tasks(sessions, start)
+    report = rt.build_report(rt.collect_events(sessions, start), tasks, rt.collect_items(sessions, start),
                              rt.ReportLog(rt.reports_dir(ctx.session)).meta(),
-                             int(core.setting("CORE", "REPORT_MAX_LINES", default=rt.DEFAULT_MAX_LINES, kind="int")))
+                             int(core.setting("CORE", "REPORT_MAX_LINES", default=rt.DEFAULT_MAX_LINES, kind="int")), notes)
     text = rt.render_report_text(report)
     markdown = rt.render_report_markdown(report, ts.iso(time.time()))
     data = dict(report)
@@ -349,8 +358,12 @@ def report_render(ctx: core.Context, sessions: list[str], start: str, scope: str
 
 
 def report_stats(sessions: list[str], start: str) -> core.ToolResult:
-    stats = rt.build_stats(rt.collect_events(sessions, start), report_tasks(sessions, start), rt.collect_items(sessions, start))
+    tasks, notes = report_tasks(sessions, start)
+    stats = rt.build_stats(rt.collect_events(sessions, start), tasks, rt.collect_items(sessions, start))
     text = rt.render_stats_text(stats)
+    if notes:
+        stats["notes"] = notes
+        text = "\n".join(([] if text == "0" else [text]) + notes)
     return core.ToolResult(data={"stats": stats}, text=text, etag=cache.etag(text), target="stats",
                            digest=f"{stats['events']} {activity.plural(stats['events'], 'zdarzenie', 'zdarzenia', 'zdarzeń')}")
 

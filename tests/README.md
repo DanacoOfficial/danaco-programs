@@ -4,7 +4,7 @@
 Testy serwera `danaco-programs-mcp.py` (JSON-RPC po stdio, na tymczasowym katalogu programów), serwera `danaco-agents-mcp.py`, rejestru agentów w tle (`agent_registry.py`) i skryptu `deploy/danaco-mcp-deploy` (konto próbne).
 
 ## Kto korzysta
-Administrator przed wdrożeniem obszaru `danaco-mcp-programs-config`: `python3 tests/test_server.py`, `python3 tests/test_agents.py`, `python3 tests/test_account_variables_agents.py`, `python3 tests/test_agent_registry.py`, `tests/test_deploy.sh`; testy rdzenia: `pytest tests/test_mcp_core.py tests/test_mcp_guard.py tests/test_cache.py tests/test_activity.py tests/test_results_output.py tests/test_tool_contract.py`.
+Administrator przed wdrożeniem obszaru `danaco-mcp-programs-config`: `python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_server.py`, `python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_agents.py`, `python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_account_variables_agents.py`, `python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_agent_registry.py`, `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_deploy.sh`; testy rdzenia: `pytest /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_mcp_core.py /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_mcp_guard.py /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_cache.py /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_activity.py /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_results_output.py /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_tool_contract.py`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

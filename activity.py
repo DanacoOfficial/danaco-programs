@@ -279,6 +279,42 @@ def record(event: dict, force: bool = False) -> dict:
         return event
 
 
+STRUCTURED_FILE = "structured.jsonl"
+STRING_LIMIT = 4000
+
+
+def _masked(value):
+    """Kopia struktury z zamaskowanymi poświadczeniami i przyciętymi długimi napisami."""
+    if isinstance(value, str):
+        return clip_text(mcp_guard.mask(value))
+    if isinstance(value, dict):
+        return {str(k): _masked(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_masked(v) for v in value]
+    return value
+
+
+def clip_text(text: str) -> str:
+    return text if len(text) <= STRING_LIMIT else text[:STRING_LIMIT] + f"…[+{len(text) - STRING_LIMIT} znaków]"
+
+
+def record_structured(session: str, request_id: str, tool: str, envelope: dict, status: str = "ok", seq: int | None = None) -> None:
+    """Dopisuje pełną kopertę wyniku (dane strukturalne) do structured.jsonl sesji; rekord niesie identyfikator żądania JSON-RPC
+    i nazwę narzędzia, więc panel albo klient wiąże go z wywołaniem. Przy wyłączonym dzienniku (ACTIVITY_LEVEL=off albo głowa
+    rdzenia równa 0) rekord nie powstaje. Błędy zapisu są połykane."""
+    if activity_level() == "off" or not view_enabled():
+        return
+    record = {"v": FORMAT_VERSION, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session": session,
+              "request_id": request_id, "tool": tool, "status": status, "seq": seq, "data": _masked(envelope)}
+    try:
+        line = (json.dumps({k: v for k, v in record.items() if v is not None}, ensure_ascii=False, separators=(",", ":"), default=str)
+                + "\n").encode("utf-8")
+        with _LOCK:
+            _append(os.path.join(results_output.session_dir(session, create=True), STRUCTURED_FILE), line)
+    except OSError:
+        pass
+
+
 def prune_once() -> None:
     """Raz na proces: usuwa dzienniki aktywności starsze niż KEEP_DAYS (tylko pliki dziennika, nie wyniki `save_to`)."""
     if _PRUNED["done"]:
@@ -289,7 +325,7 @@ def prune_once() -> None:
         for entry in os.scandir(results_output.results_dir()):
             log = os.path.join(entry.path, "activity.jsonl")
             if entry.is_dir() and os.path.isfile(log) and os.path.getmtime(log) < cutoff:
-                for name in ("activity.jsonl", "activity.md", "seq"):
+                for name in ("activity.jsonl", "activity.md", STRUCTURED_FILE, "seq"):
                     try:
                         os.unlink(os.path.join(entry.path, name))
                     except FileNotFoundError:

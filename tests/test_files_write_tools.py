@@ -50,10 +50,11 @@ class Base(unittest.TestCase):
         self.env = mock.patch.dict(os.environ, {
             "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": SESSION, "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"),
             "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"),
-            "DCC_TOOLS_FILES_STATE_DIR": str(self.root / "state"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"})
+            "DCC_TOOLS_FILES_STATE_DIR": str(self.root / "state"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full",
+            "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1"})
         self.env.start()
         keep = ("DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR", "DCC_TOOLS_FILES_STATE_DIR",
-                "DCC_TOOLS_CORE_SCHEMA_LEVEL")
+                "DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_CORE_STRUCTURED_OUTPUT")
         for name in [n for n in os.environ if n.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")) and n not in keep]:
             os.environ.pop(name)
         self.state = FakeState()
@@ -157,7 +158,7 @@ class WriteTests(Base):
     def test_create_mode_rejects_existing_file(self):
         path = self.make("a.txt", "stare")
         result = self.call("danaco_write", {"file_path": path, "content": "nowe", "mode": "create"})
-        self.assert_error(result, "invalid_argument")
+        self.assert_error(result, "exists")
         self.assertEqual(Path(path).read_text(), "stare")
 
     def test_overwrite_requires_read_and_detects_change_since_read(self):
@@ -292,6 +293,21 @@ class WriteTests(Base):
             result = self.call("danaco_write", {"file_path": path, "content": "nowa", "backup": True})
         self.assert_error(result, "invalid_argument")
         self.assertEqual(Path(path).read_text(), "stara")
+
+    def test_backup_policy_is_the_same_for_every_tool(self):
+        path = self.make("a.txt", "stara")
+        notebook = self.notebook_file()
+        backups = self.root / "backups"
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_BACKUP_DIR": str(backups)}):
+            self.call("danaco_edit", {"file_path": path, "old_string": "stara", "new_string": "nowa"})
+            self.assertFalse(backups.exists())
+            self.call("danaco_edit", {"file_path": path, "old_string": "nowa", "new_string": "trzecia", "backup": True})
+            self.call("danaco_notebook_edit", {"file_path": notebook, "action": "delete", "cell_id": "c2", "backup": True})
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_BACKUP_DIR": str(backups), "DCC_TOOLS_FILES_BACKUP": "1"}):
+            self.mark_read(path)
+            self.call("danaco_write", {"file_path": path, "content": "czwarta"})
+        names = sorted(item.name.split(".")[0] for item in backups.iterdir())
+        self.assertEqual(names, ["a", "a", "n"])
 
     def test_final_newline_option(self):
         path = str(self.root / "a.txt")
@@ -592,7 +608,7 @@ class EditTests(Base):
     def test_unreadable_file_is_not_reported_as_missing(self):
         path = self.make("a.txt", "abc", read=False, mode=0o000)
         try:
-            error = self.assert_error(self.edit(path, old_string="a", new_string="b"), "invalid_argument")
+            error = self.assert_error(self.edit(path, old_string="a", new_string="b"), "permission")
         finally:
             os.chmod(path, 0o600)
         self.assertIn("prawa odczytu", error["message"])
@@ -721,6 +737,28 @@ class AtomicityTests(Base):
         with mock.patch.object(fw.os, "link", side_effect=OSError(errno.EPERM, "brak obsługi")):
             self.assertFalse(self.call("danaco_write", {"file_path": str(target), "content": "x"})["isError"])
         self.assertEqual(target.read_text(), "x")
+
+    def test_mode_change_refused_on_foreign_file_leaves_content_untouched(self):
+        path = self.make("a.txt", "oryginał")
+        with mock.patch.object(fw, "needs_in_place_write", return_value=True), \
+                mock.patch.object(fw.os, "fchmod", side_effect=PermissionError(errno.EPERM, "Operation not permitted")):
+            result = self.call("danaco_write", {"file_path": path, "content": "nowa", "mode_octal": "0600"})
+        error = self.assert_error(result, "permission")
+        self.assertNotIn("Errno", error["message"])
+        self.assertEqual(Path(path).read_text(), "oryginał")
+
+    def test_permission_errors_have_polish_message_and_code(self):
+        path = self.make("a.txt", "oryginał", mode=0o444)
+        with mock.patch.object(fw, "needs_in_place_write", return_value=True):
+            opening = self.call("danaco_edit", {"file_path": path, "old_string": "oryginał", "new_string": "nowy"})
+        with mock.patch.object(fw.tempfile, "mkstemp", side_effect=PermissionError(errno.EACCES, "Permission denied")):
+            directory = self.call("danaco_write", {"file_path": str(self.root / "created.txt"), "content": "x"})
+        for result in (opening, directory):
+            error = self.assert_error(result, "permission")
+            self.assertTrue(error["message"].startswith("Brak uprawnień"), error["message"])
+            self.assertNotIn("Errno", error["message"])
+        self.assertEqual(Path(path).read_text(), "oryginał")
+        self.assertFalse((self.root / "created.txt").exists())
 
     def test_hard_linked_file_is_written_in_place_with_warning(self):
         path = self.make("h.txt", "abc")
@@ -944,7 +982,7 @@ class NotebookTests(Base):
 
     def test_backup_option(self):
         path = self.notebook_file()
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_NOTEBOOK_BACKUP": "1"}):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_BACKUP": "1"}):
             self.run_action(path, "delete", cell_id="c2")
         copies = list((self.root / "state" / "backups").iterdir())
         self.assertEqual(len(copies), 1)
@@ -1053,6 +1091,7 @@ class SchemaContract(contract.ContractMixin, Base):
         self.assertLessEqual({"file_path", "old_string", "new_string", "replace_all"}, set(tools["danaco_edit"]))
 
     def test_notebook_field_names_differ_from_builtin_by_design(self):
+        """Decyzja T-1 pkt 6: pola danaco_notebook_edit to file_path, source, action (wyjątek od D-11)."""
         properties = {tool.name: tool.definition()["inputSchema"] for tool in fw.build_tools()}["danaco_notebook_edit"]
         self.assertLessEqual({"file_path", "action", "source", "cell_id", "cell_type"}, set(properties["properties"]))
         self.assertEqual(properties["required"], ["file_path", "action"])
@@ -1071,6 +1110,16 @@ class SchemaContract(contract.ContractMixin, Base):
         specs = fw.tool_specs()
         self.assertEqual(sorted(specs), ["danaco_edit", "danaco_notebook_edit", "danaco_write"])
         self.assertTrue(all(isinstance(spec, core.ToolSpec) for spec in specs.values()))
+
+    def test_model_receives_only_text_by_default(self):
+        path = self.make("a.txt", "abc")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
+            result = self.call("danaco_edit", {"file_path": path, "old_string": "b", "new_string": "X"})
+            failure = self.call("danaco_edit", {"file_path": path, "old_string": "brak", "new_string": "X"})
+        self.assertNotIn("structuredContent", result)
+        self.assertRegex(self.text(result), rf"^OK 1x {SHA8} \+1-1 undo={SHA8}$")
+        self.assertTrue(failure["isError"])
+        self.assertTrue(self.text(failure).startswith("ERR no_match: "))
 
     def test_registry_exposes_three_tools(self):
         self.assertEqual([tool.name for tool in fw.TOOLS], ["danaco_write", "danaco_edit", "danaco_notebook_edit"])
