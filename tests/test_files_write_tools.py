@@ -50,10 +50,11 @@ class Base(unittest.TestCase):
         self.env = mock.patch.dict(os.environ, {
             "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": SESSION, "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"),
             "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"),
-            "DCC_TOOLS_FILES_STATE_DIR": str(self.root / "state"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"})
+            "DCC_TOOLS_FILES_STATE_DIR": str(self.root / "state"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full",
+            "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1"})
         self.env.start()
         keep = ("DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR", "DCC_TOOLS_FILES_STATE_DIR",
-                "DCC_TOOLS_CORE_SCHEMA_LEVEL")
+                "DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_CORE_STRUCTURED_OUTPUT")
         for name in [n for n in os.environ if n.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")) and n not in keep]:
             os.environ.pop(name)
         self.state = FakeState()
@@ -1109,6 +1110,16 @@ class SchemaContract(contract.ContractMixin, Base):
         specs = fw.tool_specs()
         self.assertEqual(sorted(specs), ["danaco_edit", "danaco_notebook_edit", "danaco_write"])
         self.assertTrue(all(isinstance(spec, core.ToolSpec) for spec in specs.values()))
+
+    def test_model_receives_only_text_by_default(self):
+        path = self.make("a.txt", "abc")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
+            result = self.call("danaco_edit", {"file_path": path, "old_string": "b", "new_string": "X"})
+            failure = self.call("danaco_edit", {"file_path": path, "old_string": "brak", "new_string": "X"})
+        self.assertNotIn("structuredContent", result)
+        self.assertRegex(self.text(result), rf"^OK 1x {SHA8} \+1-1 undo={SHA8}$")
+        self.assertTrue(failure["isError"])
+        self.assertTrue(self.text(failure).startswith("ERR no_match: "))
 
     def test_registry_exposes_three_tools(self):
         self.assertEqual([tool.name for tool in fw.TOOLS], ["danaco_write", "danaco_edit", "danaco_notebook_edit"])
