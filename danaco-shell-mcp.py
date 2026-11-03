@@ -91,11 +91,6 @@ def manager() -> shell_jobs.JobManager:
 
 # Środowisko i katalog roboczy
 
-def is_credential_name(name: str) -> bool:
-    """Jedyne miejsce zależne od niepublicznej kontroli nazw z mcp_environment."""
-    return mcp_environment._blocked(name)
-
-
 def env_allowed_names() -> list[str]:
     return shell_setting("ENV_ALLOWED", default=["DANACO_SESSION", "TMPDIR"], kind="list")
 
@@ -108,7 +103,7 @@ def child_environment(extra: dict | None = None) -> dict:
         explicit["DANACO_SESSION"] = os.environ["DANACO_SESSION"]
     env = mcp_environment.command_environment(**explicit)
     for name in env_allowed_names():
-        if name in os.environ and not is_credential_name(name):
+        if name in os.environ and not mcp_environment.is_credential_name(name):
             env[name] = os.environ[name]
     env.update(extra or {})
     return env
@@ -126,7 +121,7 @@ def env_argument(arg: dict) -> dict:
     for name, item in value.items():
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
             raise core.ArgumentError("Nazwa zmiennej w polu env musi mieć postać [A-Za-z_][A-Za-z0-9_]*.")
-        if is_credential_name(name):
+        if mcp_environment.is_credential_name(name):
             raise core.ToolError("invalid_argument", f"Zmienna {name} niesie poświadczenie i nie może trafić do polecenia.",
                                  "Poświadczenia podaje się plikiem o prawach 0600 odczytywanym przez polecenie, nie zmienną.")
         if name not in allowed:

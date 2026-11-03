@@ -50,10 +50,12 @@ class ShellCase(unittest.TestCase):
             "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": "sess-shell", "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"),
             "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"),
             "DCC_TOOLS_SHELL_JOBS_DIR": str(self.root / "jobs"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full",
+            "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1",
             "DCC_TOOLS_FILES_PATHS_PROTECTED": str(self.root / "protected"), "DANACO_SESSION": str(self.root / "session-dir")})
         self.env.start()
         for name in [n for n in os.environ if n.startswith(OWN_VARIABLES) and n not in KEEP_VARIABLES
-                     and n not in ("DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_SHELL_JOBS_DIR", "DCC_TOOLS_FILES_PATHS_PROTECTED")]:
+                     and n not in ("DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_SHELL_JOBS_DIR", "DCC_TOOLS_FILES_PATHS_PROTECTED",
+                                   "DCC_TOOLS_CORE_STRUCTURED_OUTPUT")]:
             os.environ.pop(name)
         shell._MANAGERS.clear()
         self.out: list = []
@@ -180,6 +182,16 @@ class ForegroundTests(ShellCase):
         self.assertIsInstance(data["durationMs"], int)
         self.assertEqual(data["outputLines"], 2)
         self.assertEqual(core.check_against_schema(data, shell.TOOLS["danaco_shell"].output_schema()), [])
+
+    def test_default_response_carries_text_only(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
+            result = self.run_shell("printf 'a\\nb\\n'")
+            failed = self.run_shell("exit 3")
+        self.assertNotIn("structuredContent", result)
+        self.assertEqual(self.text(result), "a\nb")
+        self.assertNotIn("structuredContent", failed)
+        self.assertTrue(failed["isError"])
+        self.assertRegex(self.text(failed), rf"^EXIT 3 {DURATION}$")
 
     def test_output_files_are_private(self):
         data = self.run_shell("echo x")["structuredContent"]
