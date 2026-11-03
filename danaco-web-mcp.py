@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Serwer MCP `danaco-web-mcp` (stdio) z narzędziem `danaco_web_fetch`.
+
+Transport HTTP i ochrona SSRF są w `web_http.py`, zamiana odpowiedzi na tekst w `web_render.py`; ten plik zawiera schemat
+narzędzia i obsługę wywołań na rdzeniu `mcp_core` (wymaga modułów `mcp_core`, `mcp_guard` i `cache`).
+
+Zmienne `DCC_TOOLS_WEB_*`: FETCH_MAX_BYTES, FETCH_TIMEOUT_S, FETCH_CACHE_TTL_S, FETCH_MAIN_ONLY, FETCH_LINKS, FETCH_IMAGES,
+FETCH_OUTLINE_THRESHOLD, FETCH_REVALIDATE, FETCH_BATCH, FETCH_BATCH_MAX, FETCH_RETRIES, FETCH_COMPRESSION, FETCH_USER_AGENT,
+FETCH_PAGE_BYTES, LOCAL_ALLOWED, HOSTS_DENIED. Głowa grupy `DANACO_CODE_CLI_TOOLS_WEB_ENABLED` jest obsługiwana przez rdzeń.
+"""
+from __future__ import annotations
+
+import dataclasses
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+import cache  # noqa: E402
+import mcp_core as core  # noqa: E402
+import mcp_guard  # noqa: E402
+import web_http  # noqa: E402
+import web_render  # noqa: E402
+
+VERSION = "1.1.0"
+AREA = "WEB"
+FETCH = "danaco_web_fetch"
+DEFAULT_PAGE_BYTES = 9500
+MAX_PAGE_BYTES = 9700  # strona wraz z linią sterującą mieści się w limicie wyniku rdzenia (10000 znaków)
+READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}
+
+
+@dataclasses.dataclass
+class FetchRequest:
+    """Parametry jednego pobrania, wspólne dla adresu głównego i adresów dodatkowych."""
+
+    method: str
+    options: web_render.RenderOptions
+    headers: dict | None
+    timeout: float | None
+    follow: bool
+    cache_mode: str
+    retries: int | None
+
+
+def _setting(param: str, default, kind: str = "str"):
+    return core.setting(AREA, param, None, default, kind)
+
+
+def batch_enabled() -> bool:
+    return bool(_setting("FETCH_BATCH", False, "bool"))
+
+
+def fetch_config() -> web_http.FetchConfig:
+    return web_http.FetchConfig(
+        max_bytes=int(_setting("FETCH_MAX_BYTES", 2097152, "int")),
+        timeout_s=float(_setting("FETCH_TIMEOUT_S", 30, "float")),
+        cache_ttl_s=int(_setting("FETCH_CACHE_TTL_S", 900, "int")),
+        allow_local=bool(_setting("LOCAL_ALLOWED", False, "bool")),
+        hosts_denied=web_http.parse_denied(str(_setting("HOSTS_DENIED", ""))),
+        revalidate=bool(_setting("FETCH_REVALIDATE", True, "bool")),
+        retries=int(_setting("FETCH_RETRIES", 1, "int")),
+        compression=bool(_setting("FETCH_COMPRESSION", True, "bool")),
+        user_agent=str(_setting("FETCH_USER_AGENT", web_http.DEFAULT_USER_AGENT)),
+        cache_dir=os.path.join(cache.cache_dir(), "web"))
+
+
+def to_tool_error(error: web_http.WebError) -> core.ToolError:
+    return core.ToolError(error.code, error.message, error.hint)
+
+
+def http_error(resp: web_http.Response) -> core.ToolError | None:
+    """Błąd narzędzia dla odpowiedzi HTTP >= 400 (kody listy rdzenia); None dla pozostałych."""
+    status = resp.status
+    if status < 400:
+        return None
+    reason = f"HTTP {status} {resp.reason}".strip() + "."
+    if status in (404, 410):
+        return core.ToolError("not_found", reason, "Sprawdź adres.")
+    if status in (408, 504, 524):
+        return core.ToolError("timeout", reason, "Spróbuj ponownie później.")
+    if status in (429, 503):
+        return core.ToolError("limit", reason, "Serwer ogranicza żądania; ponów później.")
+    if status in (401, 403):
+        return core.ToolError("permission", reason, "Serwer odmawia dostępu; narzędzie nie przesyła danych logowania.")
+    return core.ToolError("internal", reason, "Status i nagłówki: result_format=headers.")
+
+
+def _options(arg: dict, fmt: str, main_only: bool) -> web_render.RenderOptions:
+    return web_render.RenderOptions(
+        result_format=fmt, main_only=main_only,
+        links=core.choice_argument(arg, "links", ("inline", "list", "none"), str(_setting("FETCH_LINKS", "inline"))),
+        images=core.choice_argument(arg, "images", ("drop", "alt"), str(_setting("FETCH_IMAGES", "alt"))),
+        section=core.text_argument(arg, "section", high=300), find=core.text_argument(arg, "find", high=300),
+        find_context=core.integer_argument(arg, "find_context", 1, 0, 10), json_path=core.text_argument(arg, "json_path", high=300),
+        links_filter=core.text_argument(arg, "links_filter", high=300), same_host=core.boolean_argument(arg, "same_host", False),
+        outline_first=core.boolean_argument(arg, "outline_first", False),
+        outline_threshold=int(_setting("FETCH_OUTLINE_THRESHOLD", 0, "int")),
+        charset=core.text_argument(arg, "charset", high=40))
+
+
+def _fetch_one(url: str, request: FetchRequest, cfg: web_http.FetchConfig) -> tuple:
+    """(odpowiedź, wynik renderowania) jednego adresu; błędy sieciowe jako core.ToolError."""
+    fmt = request.options.result_format
+    try:
+        resp = web_http.fetch(url, method=request.method, headers=request.headers, cfg=cfg, cache_mode=request.cache_mode,
+                              follow_redirects=request.follow, timeout=request.timeout, retries=request.retries)
+        if fmt not in ("headers", "meta"):
+            failure = http_error(resp)
+            if failure:
+                raise failure
+            if resp.status in web_http.REDIRECT_STATUSES and not request.follow:
+                return resp, web_render.Rendered(f"{resp.status} {resp.headers.get('location', '')}".strip(), kind="redirect")
+        return resp, web_render.render_response(resp, request.options)
+    except web_http.WebError as error:
+        raise to_tool_error(error) from None
+
+
+def fetch_handler(arg: dict, ctx) -> core.ToolResult:
+    url = core.text_argument(arg, "url", required=True, high=8192)
+    method = core.choice_argument(arg, "method", ("GET", "HEAD"), "GET")
+    fmt = core.choice_argument(arg, "result_format", web_render.RESULT_FORMATS, "headers" if method == "HEAD" else "markdown")
+    if method == "HEAD" and fmt not in ("headers", "meta"):
+        raise core.ToolError("invalid_argument", "Metoda HEAD nie ma treści.", 'Użyj result_format="headers" albo "meta".')
+    main_only = core.boolean_argument(arg, "main_only", None, allow_none=True)
+    if main_only is None:
+        main_only = bool(_setting("FETCH_MAIN_ONLY", True, "bool"))
+    cfg = fetch_config()
+    max_bytes = core.integer_argument(arg, "max_bytes", page_default(), 200, MAX_PAGE_BYTES)
+    offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
+    request = FetchRequest(
+        method=method, options=_options(arg, fmt, main_only), headers=arg.get("headers"),
+        timeout=core.number_argument(arg, "timeout_s", cfg.timeout_s, 1, 300, integer=False) if "timeout_s" in arg else None,
+        follow=core.boolean_argument(arg, "follow_redirects", True),
+        cache_mode=core.choice_argument(arg, "cache", ("use", "revalidate", "bypass", "only"), "use"),
+        retries=core.integer_argument(arg, "retries", cfg.retries, 0, 5) if "retries" in arg else None)
+    extra = arg.get("urls")
+    if extra is not None:
+        if not batch_enabled():
+            raise core.ToolError("disabled", "Pobieranie wsadowe jest wyłączone (DCC_TOOLS_WEB_FETCH_BATCH=0).")
+        return _batch(url, extra, request, cfg, max_bytes)
+    resp, rendered = _fetch_one(url, request, cfg)
+    text = full_text = rendered.text
+    if fmt in ("headers", "raw"):
+        text = full_text = mcp_guard.mask(text)
+    control: list = []
+    next_offset = omitted = 0
+    size = len(text.encode("utf-8"))
+    if not ctx.save_to:  # przy save_to zapisywana jest cała treść, strona nie jest ucinana
+        text, next_offset, omitted, size = web_render.paginate(text, offset, max_bytes)
+        if next_offset:
+            overflow_path = core.store_overflow("web", full_text) if offset == 0 else ""
+            control.append(f"…[+{omitted}L, offset={next_offset}" + (f", file={overflow_path}" if overflow_path else "") + "]")
+    if resp.truncated:
+        control.append(f"warn: pobrano tylko pierwsze {len(resp.body)} B treści (limit DCC_TOOLS_WEB_FETCH_MAX_BYTES)")
+    data = {"http_status": resp.status, "content_type": resp.headers.get("content-type", "").split(";")[0].strip(),
+            "charset": rendered.charset, "title": rendered.title, "bytes": len(resp.body), "size": size, "offset": offset,
+            "next_offset": next_offset, "redirects": len(resp.redirects), "cache": resp.cache,
+            "truncated_download": resp.truncated, "outlined": rendered.outlined, "matches": rendered.matches}
+    if resp.redirects:
+        data["final_url"] = resp.url
+    return core.ToolResult(data=data, text=text, etag=cache.etag(text), control=control, truncated=bool(next_offset) or resp.truncated,
+                           cached=resp.cache in ("hit", "revalidated"), target=url)
+
+
+def _batch(first: str, extra, request: FetchRequest, cfg: web_http.FetchConfig, max_bytes: int) -> core.ToolResult:
+    if not isinstance(extra, list) or not all(isinstance(item, str) and item.strip() for item in extra):
+        raise core.ArgumentError("Pole urls musi być listą niepustych adresów.")
+    limit = int(_setting("FETCH_BATCH_MAX", 8, "int"))
+    urls = [first] + extra
+    if len(urls) > limit:
+        raise core.ToolError("limit", f"Zbyt wiele adresów ({len(urls)}); dopuszczalnie {limit}.")
+    per_address = max(200, max_bytes // len(urls))
+    masked = request.options.result_format in ("headers", "raw")
+
+    def run(address: str):
+        try:
+            resp, rendered = _fetch_one(address, request, cfg)
+            text = mcp_guard.mask(rendered.text) if masked else rendered.text
+            chunk, next_offset, omitted, _ = web_render.paginate(text, 0, per_address)
+            return address, resp.status, chunk + (f"\n…[+{omitted}L]" if next_offset else ""), ""
+        except core.ToolError as error:
+            return address, 0, f"ERR {error.code}: {error.message}", error.code
+
+    with ThreadPoolExecutor(max_workers=min(4, len(urls))) as pool:
+        outcomes = list(pool.map(run, urls))
+    text = "\n\n".join(f"{address}\n{body}" for address, _, body, _ in outcomes)
+    rows = [{"url": address, "http_status": status, **({"error": code} if code else {})} for address, status, _, code in outcomes]
+    return core.ToolResult(data={"results": rows, "count": len(rows)}, text=text, etag=cache.etag(text), target=first)
+
+
+def page_default() -> int:
+    return min(MAX_PAGE_BYTES, int(_setting("FETCH_PAGE_BYTES", DEFAULT_PAGE_BYTES, "int")))
+
+
+def _string(description: str) -> dict:
+    return {"type": "string", "description": description}
+
+
+def _fetch_properties() -> tuple:
+    retries = int(_setting("FETCH_RETRIES", 1, "int"))
+    props = {
+        "url": _string("Adres http lub https do pobrania."),
+        "method": {"type": "string", "enum": ["GET", "HEAD"], "description": "Metoda żądania. Domyślnie GET."},
+        "result_format": {"type": "string", "enum": list(web_render.RESULT_FORMATS),
+                          "description": "Postać wyniku, np. text albo meta. Domyślnie markdown."},
+        "main_only": {"type": "boolean", "description": "Tylko treść główna bez nawigacji, stopek i skryptów. Domyślnie true."},
+        "links": {"type": "string", "enum": ["inline", "list", "none"],
+                  "description": "Odnośniki w treści: w tekście, jako przypisy albo usunięte. Domyślnie inline."},
+        "images": {"type": "string", "enum": ["drop", "alt"], "description": "Obrazy: pominięte albo jako tekst alternatywny. Domyślnie alt."},
+        "section": _string("Tekst nagłówka sekcji do zwrócenia; reszta strony jest pomijana. Domyślnie cała strona."),
+        "find": _string("Wyrażenie regularne; wynik zawiera tylko pasujące akapity z kontekstem. Domyślnie brak."),
+        "find_context": {"type": "integer", "minimum": 0, "maximum": 10,
+                         "description": "Liczba akapitów kontekstu wokół trafienia find. Domyślnie 1."},
+        "json_path": _string("Wycinek odpowiedzi JSON, np. items[0].name albo data[*].id. Domyślnie cała odpowiedź."),
+        "outline_first": {"type": "boolean", "description": "Dla długiej strony zwraca zarys z nagłówkami zamiast treści. Domyślnie false."},
+        "max_bytes": {"type": "integer", "minimum": 200, "maximum": MAX_PAGE_BYTES,
+                      "description": f"Największy fragment wyniku w bajtach UTF-8; resztę czyta się przez offset. "
+                                     f"Domyślnie {page_default()} (DCC_TOOLS_WEB_FETCH_PAGE_BYTES)."},
+        "offset": {"type": "integer", "minimum": 0, "description": "Początek fragmentu wyniku w bajtach UTF-8. Domyślnie 0."},
+        "timeout_s": {"type": "number", "minimum": 1, "maximum": 300,
+                      "description": "Limit czasu pobrania w sekundach. Domyślnie 30 (DCC_TOOLS_WEB_FETCH_TIMEOUT_S)."},
+        "follow_redirects": {"type": "boolean", "description": "Podążanie za przekierowaniami z ponowną kontrolą hosta. Domyślnie true."},
+        "cache": {"type": "string", "enum": ["use", "revalidate", "bypass", "only"],
+                  "description": "Pamięć podręczna: use, revalidate (zawsze warunkowe GET), bypass albo only. Domyślnie use."},
+        "retries": {"type": "integer", "minimum": 0, "maximum": 5,
+                    "description": f"Liczba powtórzeń po błędzie sieci, 429 i 5xx. Domyślnie {retries} (DCC_TOOLS_WEB_FETCH_RETRIES)."},
+        "links_filter": _string("Wyrażenie regularne zawężające odnośniki przy result_format=links. Domyślnie brak."),
+        "same_host": {"type": "boolean", "description": "Przy result_format=links tylko odnośniki do tego samego hosta. Domyślnie false."},
+        "charset": _string("Wymuszone kodowanie znaków odpowiedzi, np. iso-8859-2. Domyślnie wykrywane."),
+        "headers": {"type": "object", "additionalProperties": {"type": "string"},
+                    "description": "Dodatkowe nagłówki żądania z listy dozwolonej (Accept, Accept-Language, Referer...). Domyślnie brak."},
+    }
+    levels = {"links": "S", "images": "S", "section": "S", "find": "S", "find_context": "S", "json_path": "S", "outline_first": "S",
+              "cache": "S", "retries": "S", "links_filter": "S", "same_host": "S", "charset": "F", "headers": "S"}
+    if batch_enabled():
+        props["urls"] = {"type": "array", "items": {"type": "string"},
+                         "description": "Dodatkowe adresy pobierane równolegle razem z url, w jednym wyniku. Domyślnie brak."}
+        levels["urls"] = "F"
+    return props, levels
+
+
+FETCH_DESCRIPTION = """Pobiera stronę lub dane spod adresu http/https i zwraca treść jako markdown, tekst, nagłówki HTTP, odnośniki albo metadane.
+
+# Instrukcje
+- Podaj pełny adres w polu url; wynik to sama treść strony, bez streszczenia modelem.
+- Artykuły czytaj z main_only (usuwa nawigację, stopki i skrypty); długą stronę czytaj fragmentami przez offset i max_bytes albo zawęź polem section lub find.
+- Odpowiedzi JSON zawężaj polem json_path; informację o stronie bez treści dają result_format=headers, meta albo method=HEAD.
+- Adresy prywatne, lokalne i metadane chmury są zablokowane, a host jest sprawdzany ponownie po każdym przekierowaniu.
+- Powtórne pobranie tego samego adresu korzysta z pamięci podręcznej (ETag, If-Modified-Since); cache=bypass wymusza pobranie.
+- Całą treść do pliku zapisuje save_to.
+
+NIE należy próbować obejść blokady adresów ani przesyłać haseł i tokenów w polu headers; dozwolone są tylko nagłówki Accept, Accept-Language, Cache-Control, If-None-Match, If-Modified-Since, Range, Referer i User-Agent.
+NIGDY nie pobiera plików binarnych (obrazy, PDF, archiwa); dla nich dostępne są tylko result_format=headers i meta."""
+
+
+def tool_definitions() -> dict:
+    props, levels = _fetch_properties()
+    return {FETCH: core.ToolSpec(
+        FETCH, fetch_handler, "Pobranie strony", FETCH_DESCRIPTION, props, ["url"], dict(READ_ONLY),
+        {"http_status": {"type": "integer"}, "content_type": {"type": "string"}, "charset": {"type": "string"},
+         "title": {"type": "string"}, "bytes": {"type": "integer"}, "size": {"type": "integer"}, "offset": {"type": "integer"},
+         "next_offset": {"type": "integer"}, "redirects": {"type": "integer"}, "final_url": {"type": "string"},
+         "cache": {"type": "string"}, "truncated_download": {"type": "boolean"}, "outlined": {"type": "boolean"},
+         "matches": {"type": "integer"}, "results": {"type": "array"}, "count": {"type": "integer"}},
+        "net", levels=levels, target=lambda a: str(a.get("url") or "-"))}
+
+
+def instructions() -> str:
+    return ("Serwer sieci Danaco: danaco_web_fetch pobiera strony i dane spod adresów http/https z ochroną przed SSRF "
+            "(adresy prywatne, lokalne i metadane chmury są zablokowane) i zwraca treść w postaci markdown, tekstu, "
+            "nagłówków, odnośników lub metadanych.")
+
+
+SERVER = core.Server("danaco-web-mcp", VERSION, tool_definitions, instructions, area=AREA)
+
+
+def main() -> None:
+    SERVER.serve()
+
+
+if __name__ == "__main__":
+    main()
