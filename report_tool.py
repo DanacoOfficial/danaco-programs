@@ -202,12 +202,15 @@ def _task_lines(tasks: list[dict]) -> tuple[list[str], list[str], list[str]]:
     return done, problems, pending
 
 
-def build_report(events: list[dict], tasks: list[dict], items: list[dict], meta: dict, max_lines: int = DEFAULT_MAX_LINES) -> dict:
-    """Sekcje done/problem/decision/next. Puste sekcje są pomijane; każda sekcja ma najwyżej max_lines pozycji."""
+def build_report(events: list[dict], tasks: list[dict], items: list[dict], meta: dict, max_lines: int = DEFAULT_MAX_LINES,
+                 notes: list[str] | None = None) -> dict:
+    """Sekcje done/problem/decision/next. Puste sekcje są pomijane; każda sekcja ma najwyżej max_lines pozycji.
+
+    notes: dodatkowe wiersze sekcji problem (np. pominięte źródła danych)."""
     task_done, task_problems, task_next = _task_lines(tasks)
     sections = {
         "done": _item_lines(items, "done") + task_done + _work_lines(events),
-        "problem": _item_lines(items, "problem") + _failure_lines(events) + task_problems,
+        "problem": _item_lines(items, "problem") + _failure_lines(events) + task_problems + list(notes or []),
         "decision": _item_lines(items, "decision"),
         "next": _item_lines(items, "next") + task_next,
     }
