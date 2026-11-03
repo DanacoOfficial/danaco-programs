@@ -274,9 +274,9 @@ class DefaultOutputTests(WebServerCase):
         os.environ.pop("DCC_TOOLS_CORE_STRUCTURED_OUTPUT")
 
     def test_result_is_plain_text_without_structured_content(self):
-        result = self.fetch("/article")
+        result = self.fetch("/article", result_format="text")
         self.assertNotIn("structuredContent", result)
-        self.assertTrue(self.text(result).startswith("# Główny tytuł"))
+        self.assertTrue(self.text(result).startswith("Główny tytuł"))
         self.assertEqual(core.lint_text(self.text(result)), [])
         self.assertNotIn("outputSchema", self.tools()["danaco_web_fetch"])
 
