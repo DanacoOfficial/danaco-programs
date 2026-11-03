@@ -29,6 +29,7 @@ import test_tool_contract as contract  # noqa: E402
 
 SPEC = importlib.util.spec_from_file_location("danaco_shell_mcp", MCP / "danaco-shell-mcp.py")
 shell = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = shell
 SPEC.loader.exec_module(shell)
 
 DURATION = r"(<0\.1|\d+\.\d)s"
@@ -156,8 +157,6 @@ class DefinitionTests(contract.ContractMixin, ShellCase):
         for tool in by_name.values():
             self.assertLessEqual(len(tool["description"]), 2000)
 
-    @unittest.skipUnless(any(line.startswith("danaco-shell-mcp\t") for line in (MCP / "servers.tsv").read_text().splitlines()),
-                         "wiersz danaco-shell-mcp w servers.tsv czeka na uwierzytelnioną sesję Danaco Official")
     def test_server_is_registered_in_servers_tsv(self):
         rows = [line.split("\t") for line in (MCP / "servers.tsv").read_text().splitlines() if line and not line.startswith("#")]
         self.assertIn(["danaco-shell-mcp", "danaco-shell-mcp.py"], rows)
@@ -179,7 +178,7 @@ class ForegroundTests(ShellCase):
         self.assertTrue(Path(data["stderrPath"]).exists())
         self.assertNotIn("signal", data)
         self.assertIsInstance(data["durationMs"], int)
-        self.assertEqual(data["output_lines"], 2)
+        self.assertEqual(data["outputLines"], 2)
         self.assertEqual(core.check_against_schema(data, shell.TOOLS["danaco_shell"].output_schema()), [])
 
     def test_output_files_are_private(self):
@@ -270,7 +269,7 @@ class ForegroundTests(ShellCase):
     def test_summary_failure_reports_error_line_count(self):
         result = self.run_shell("echo Error: a; echo fatal: b; exit 2", output="summary")
         self.assertRegex(self.text(result).split("\n")[0], rf"^EXIT 2 {DURATION} errors=2$")
-        self.assertEqual(result["structuredContent"]["error_lines"], 2)
+        self.assertEqual(result["structuredContent"]["errorLines"], 2)
 
     def test_filter_returns_matching_lines_only(self):
         result = self.run_shell("printf 'a\\nWAZNE 1\\nb\\nc\\nWAZNE 2\\n'", output_filter="WAZNE")
@@ -313,6 +312,29 @@ class ForegroundTests(ShellCase):
         self.assertEqual(self.text(self.run_shell("nice", nice=6)), "6")
         with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_LIMIT_CPU_S": "11"}):
             self.assertEqual(self.text(self.run_shell("ulimit -t")), "11")
+
+    def test_limit_variables_are_ceilings_for_call_fields(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_LIMIT_CPU_S": "11", "DCC_TOOLS_SHELL_LIMIT_MEM_MB": "1024"}):
+            self.assertEqual(self.text(self.run_shell("ulimit -t", max_cpu_s=500000)), "11")
+            self.assertEqual(self.text(self.run_shell("ulimit -t", max_cpu_s=5)), "5")
+            self.assertEqual(self.text(self.run_shell("ulimit -v", max_mem_mb=999999)), str(1024 * 1024))
+            self.assertEqual(self.text(self.run_shell("ulimit -v", max_mem_mb=512)), str(512 * 1024))
+        self.assertEqual(shell.capped_limit(0, "DCC_TOOLS_SHELL_LIMIT_CPU_S"), 0)
+        self.assertEqual(shell.capped_limit(7, "DCC_TOOLS_SHELL_LIMIT_CPU_S"), 7)
+
+    def test_runner_failure_reason_reaches_text_and_data(self):
+        shell.manager().python = str(self.root / "no-python")
+        result = self.run_shell("true")
+        self.assertRegex(self.text(result), rf"^EXIT 127 {DURATION} runner: FileNotFoundError")
+        self.assertIn("FileNotFoundError", result["structuredContent"]["runnerError"])
+
+    def test_lost_job_is_reported_as_lost_not_as_exit_none(self):
+        job = shell.shell_jobs.Job(job_id="job-1", directory=str(self.root), session="s", command="x", cwd="/", lost=True,
+                                   started=time.time())
+        self.assertRegex(shell.failure_line(job), rf"^LOST {DURATION}$")
+        self.assertEqual(shell.failure_digest(job, {}), "Proces nadzorujący zniknął bez wyniku")
+        job.result, job.lost = {"exitCode": 127, "runnerError": "FileNotFoundError: brak"}, False
+        self.assertRegex(shell.failure_line(job), rf"^EXIT 127 {DURATION} runner: FileNotFoundError: brak$")
 
     def test_usage_is_reported_in_data_not_in_text(self):
         result = self.run_shell("echo x")
@@ -425,7 +447,7 @@ class DirectoryAndEnvironmentTests(ShellCase):
         self.assertIn("PATH", names)
         self.assertFalse({"GITHUB_TOKEN", "DCC_TOOLS_SHELL_JOBS_MAX", "CLAUDE_CODE_SESSION_ID", "MY_OTHER", "DANACO_PASSWORD",
                           "DCC_TOOLS_CORE_AUDIT_FILE", "DANACO_CODE_CLI_TOOLS_SHELL_ENABLED"} & set(names))
-        self.assertEqual([n for n in names if n.startswith(("DCC_", "DANACO_")) and n not in ("DANACO_SESSION", "DANACO_JOB_PROGRESS")], [])
+        self.assertEqual([n for n in names if n.startswith(("DCC_", "DANACO_")) and n not in ("DANACO_SESSION", "DCC_TOOLS_SHELL_JOB_PROGRESS")], [])
 
     def test_env_field_accepts_only_listed_names_and_refuses_credentials(self):
         refused = self.run_shell("true", env={"FREE_NAME": "x"})
@@ -558,6 +580,7 @@ class BackgroundJobTests(ShellCase):
         self.assertEqual(skipped.split("\n")[1:], ["38", "39", "40", "Error: x"])
         bad = self.job(action="output", job_id=job_id, cursor="oops")
         self.assertTrue(bad["isError"])
+        self.assertRegex(self.text(bad), r"^ERR invalid_argument: ")
 
     def test_list_shows_rows_labels_and_empty_marker(self):
         self.assertEqual(self.text(self.job(action="list")), "0")
@@ -623,6 +646,27 @@ class BackgroundJobTests(ShellCase):
             self.assertRegex(self.text(refused), r"^ERR limit: .*\nhint: .*action=stop")
             self.assertEqual(self.text(self.run_shell("echo pierwszy plan")), "pierwszy plan")
 
+    def test_parallel_background_starts_respect_jobs_max(self):
+        outcomes = []
+
+        def start():
+            outcomes.append(self.text(self.run_shell("sleep 30", background=True)))
+
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_JOBS_MAX": "2"}):
+            threads = [threading.Thread(target=start) for _ in range(8)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertEqual(len([x for x in outcomes if x.startswith("JOB ")]), 2)
+        self.assertEqual(len([x for x in outcomes if x.startswith("ERR limit: ")]), 6)
+
+    def test_rerun_repeats_the_standard_input(self):
+        job_id = self.background("cat", stdin="wejście zadania\n")
+        self.job(action="status", job_id=job_id, wait_s=10)
+        fresh = self.job(action="rerun", job_id=job_id)["structuredContent"]["jobId"]
+        self.assertRegex(self.text(self.job(action="output", job_id=fresh, wait_s=10, until="exit")), rf"^DONE {fresh} 0 \d+s\nwejście zadania$")
+
     def test_foreground_job_output_is_readable_through_its_id(self):
         result = self.run_shell("echo z pierwszego planu")
         read = self.job(action="output", job_id=result["structuredContent"]["jobId"])
@@ -635,10 +679,10 @@ class BackgroundJobTests(ShellCase):
             result = self.job(action="status", job_id=job_id)
             self.assertRegex(self.text(result), rf"^STALL {job_id} - ")
             self.assertIs(result["structuredContent"]["stalled"], True)
-            self.assertGreaterEqual(result["structuredContent"]["idle_s"], 1)
+            self.assertGreaterEqual(result["structuredContent"]["idleSeconds"], 1)
 
     def test_progress_percent_comes_from_the_progress_file_or_output(self):
-        job_id = self.background('echo 40% > "$DANACO_JOB_PROGRESS"; sleep 30')
+        job_id = self.background('echo 40% > "$DCC_TOOLS_SHELL_JOB_PROGRESS"; sleep 30')
         end = time.time() + 5
         while time.time() < end and "percent" not in self.job(action="status", job_id=job_id)["structuredContent"]:
             time.sleep(0.1)

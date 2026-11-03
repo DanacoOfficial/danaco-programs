@@ -24,6 +24,8 @@ SIGNAL_NAMES = {"TERM": signal.SIGTERM, "INT": signal.SIGINT, "HUP": signal.SIGH
 STATE_LABELS = {"running": "RUN", "done": "DONE", "failed": "FAIL", "stopped": "STOP", "lost": "FAIL"}
 TIMEOUT_EXIT = 124
 TERM_GRACE_S = 5
+STARTUP_GRACE_S = 30                # tyle czasu zadanie bez PID runnera jest uznawane za startujące
+PROGRESS_VARIABLE = "DCC_TOOLS_SHELL_JOB_PROGRESS"
 READ_CAP = 4 * 1024 * 1024          # ile bajtów wyjścia czyta jedno wywołanie w całości
 READ_HEAD = 1024 * 1024             # przy większym wyjściu: początek...
 CWD_VARIABLE = "__DANACO_CWD_FILE"  # zmienna powłoki (nie środowiska) z plikiem stanu katalogu
@@ -31,13 +33,24 @@ CWD_VARIABLE = "__DANACO_CWD_FILE"  # zmienna powłoki (nie środowiska) z pliki
 
 # Pliki pomocnicze
 
-def write_json(path: str, data: dict, mode: int = 0o600) -> None:
-    """Zapis atomowy (plik tymczasowy w tym samym katalogu + `os.replace`)."""
+def atomic_write(path: str, text: str, mode: int = 0o600) -> None:
+    """Zapis atomowy: plik tymczasowy w tym samym katalogu i `os.replace`; po błędzie plik tymczasowy jest usuwany."""
     tmp = f"{path}.tmp{os.getpid()}.{threading.get_ident()}"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
-    with os.fdopen(fd, "w", encoding="utf-8") as stream:
-        json.dump(data, stream, ensure_ascii=False)
-    os.replace(tmp, path)
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def write_json(path: str, data: dict, mode: int = 0o600) -> None:
+    atomic_write(path, json.dumps(data, ensure_ascii=False), mode)
 
 
 def read_json(path: str) -> dict | None:
@@ -180,8 +193,9 @@ def clean_text(text: str, *, ansi: bool = True, cr: bool = True, repeats: bool =
     return collapse_repeats(text) if repeats else text
 
 
-def fmt_duration(milliseconds: float) -> str:
-    """Czas trwania z jednym miejscem po kropce i sufiksem `s`; poniżej 0,05 s → `<0.1s`."""
+def format_duration_compact(milliseconds: float) -> str:
+    """Czas trwania do wiersza wyniku: jedno miejsce po kropce i sufiks `s`, poniżej 0,05 s `<0.1s`.
+    Dziennik aktywności używa polskiego zapisu z activity.format_duration."""
     return "<0.1s" if milliseconds < 50 else f"{milliseconds / 1000:.1f}s"
 
 
@@ -238,7 +252,7 @@ def read_chunk(path: str, offset: int, limit_bytes: int, final: bool) -> tuple[s
     wierszu, żeby niedokończony wiersz trafił do następnego odczytu."""
     size = file_size(path)
     if offset >= size:
-        return "", min(offset, size) if offset > size else offset
+        return "", size
     try:
         with open(path, "rb") as stream:
             stream.seek(offset)
@@ -350,7 +364,9 @@ def compose_output(stdout_path: str, stderr_path: str, merged: bool, options: Ou
     head, tail, omitted = split_head_tail(combined, options.limit, HEAD_RATIO_BY_MODE.get(mode, options.head_ratio))
     omitted += skipped_lines
     if omitted:
-        marker = f"…[+{omitted}L, plik={stdout_path}]"
+        shown = [(out_text and mode != "stderr", stdout_path), (err_text and not merged, stderr_path)]
+        files = ",".join(path for used, path in shown if used) or stdout_path
+        marker = f"…[+{omitted}L, plik={files}]"
         out.text = "\n".join(part for part in (head, marker, tail) if part)
         out.truncated = True
     else:
@@ -516,6 +532,7 @@ class Job:
     runner_pid: int = 0
     runner_start: str = ""
     track_cwd: bool = False
+    stdin_path: str = ""
     result: dict | None = None
     lost: bool = False
 
@@ -546,6 +563,10 @@ class Job:
     @property
     def exit_code(self) -> int | None:
         return None if self.result is None else self.result.get("exitCode")
+
+    @property
+    def runner_error(self) -> str:
+        return (self.result or {}).get("runnerError", "")
 
     @property
     def signal_name(self) -> str:
@@ -581,7 +602,7 @@ class Job:
     def to_meta(self) -> dict:
         return {k: getattr(self, k) for k in ("job_id", "session", "command", "cwd", "label", "background", "started", "timeout_s",
                                               "merge_stderr", "limits", "extra_env", "rerun_of", "runner_pid", "runner_start",
-                                              "track_cwd")}
+                                              "track_cwd", "stdin_path")}
 
 
 def job_from_directory(directory: str) -> Job | None:
@@ -626,11 +647,7 @@ class JobManager:
 
     def set_cwd(self, path: str) -> None:
         self.ensure_dirs()
-        tmp = f"{self.cwd_state_path}.tmp{os.getpid()}.{threading.get_ident()}"
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            stream.write(path)
-        os.replace(tmp, self.cwd_state_path)
+        atomic_write(self.cwd_state_path, path)
 
     # -- uruchamianie
     def _allocate(self) -> tuple[str, str]:
@@ -652,33 +669,39 @@ class JobManager:
     def start(self, command: str, *, cwd: str, env: dict, timeout_s: int = 0, stdin_text: str | None = None,
               stdin_file: str | None = None, merge_stderr: bool = False, label: str = "", limits: dict | None = None,
               background: bool = False, track_cwd: bool = False, extra_env: dict | None = None, rerun_of: str = "") -> Job:
-        """Uruchamia zadanie (runner w tle) i zwraca je bez czekania. `JobLimit` przy przekroczeniu liczby zadań w tle."""
+        """Uruchamia zadanie (runner w tle) i zwraca je bez czekania. `JobLimit` przy przekroczeniu liczby zadań w tle.
+        Zadanie w tle jest rezerwowane pod blokadą (zapis meta.json bez PID), więc równoległe starty nie przekroczą limitu."""
         with self._lock:
             if background and len(self.running_background()) >= self.jobs_max:
                 raise JobLimit(f"Działa już {self.jobs_max} zadań w tle (limit DCC_TOOLS_SHELL_JOBS_MAX).")
             job_id, directory = self._allocate()
-        job = Job(job_id=job_id, directory=directory, session=self.session, command=command, cwd=cwd, label=label,
-                  background=background, started=time.time(), timeout_s=timeout_s, merge_stderr=merge_stderr,
-                  limits=dict(limits or {}), extra_env=dict(extra_env or {}), rerun_of=rerun_of, track_cwd=track_cwd)
+            stdin_path = os.path.join(directory, "stdin.txt") if stdin_text is not None else (stdin_file or "")
+            job = Job(job_id=job_id, directory=directory, session=self.session, command=command, cwd=cwd, label=label,
+                      background=background, started=time.time(), timeout_s=timeout_s, merge_stderr=merge_stderr,
+                      limits=dict(limits or {}), extra_env=dict(extra_env or {}), rerun_of=rerun_of, track_cwd=track_cwd,
+                      stdin_path=stdin_path)
+            write_json(os.path.join(directory, "meta.json"), job.to_meta())
         for name in ("stdout.txt", "stderr.txt", "progress"):
             os.close(os.open(os.path.join(directory, name), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600))
-        stdin_path = stdin_file
         if stdin_text is not None:
-            stdin_path = os.path.join(directory, "stdin.txt")
-            fd = os.open(stdin_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as stream:
-                stream.write(stdin_text)
+            atomic_write(stdin_path, stdin_text)
         script = with_cwd_tracking(command, f"{self.cwd_state_path}.{job_id}") if track_cwd else command
         write_json(os.path.join(directory, "spec.json"), {
             "script": script, "cwd": cwd, "timeout_s": timeout_s, "stdout": job.stdout_path,
             "stderr": os.path.join(directory, "stderr.txt"), "merge": merge_stderr, "stdin": stdin_path, "limits": job.limits})
         child_env = dict(env)
-        child_env["DANACO_JOB_PROGRESS"] = job.progress_path
+        child_env[PROGRESS_VARIABLE] = job.progress_path
         runner_log = os.open(os.path.join(directory, "runner.log"), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         try:
             proc = subprocess.Popen([self.python, "-I", os.path.realpath(__file__), "run", directory], env=child_env,
                                     stdin=subprocess.DEVNULL, stdout=runner_log, stderr=runner_log, start_new_session=True,
                                     close_fds=True)
+        except OSError as error:
+            write_json(os.path.join(directory, "result.json"), {
+                "exitCode": 127, "signal": "", "timedOut": False, "stopped": False, "usage": {}, "ended": time.time(),
+                "durationMs": 0, "runnerError": f"{error.__class__.__name__}: {error}"})
+            self.refresh(job)
+            return job
         finally:
             os.close(runner_log)
         job.runner_pid, job.runner_start = proc.pid, process_start(proc.pid)
@@ -715,7 +738,8 @@ class JobManager:
         if job.result is not None:
             return job
         job.result = read_json(os.path.join(job.directory, "result.json"))
-        if job.result is None and not process_alive(job.runner_pid, job.runner_start):
+        starting = job.runner_pid == 0 and time.time() - job.started < STARTUP_GRACE_S
+        if job.result is None and not starting and not process_alive(job.runner_pid, job.runner_start):
             job.result = read_json(os.path.join(job.directory, "result.json"))  # wyścig: wynik zapisany tuż przed końcem
             job.lost = job.result is None
         return job
@@ -764,29 +788,31 @@ class JobManager:
                 time.sleep(min(remaining, 0.1))
 
     def wait_event(self, job: Job, offsets: tuple[int, int], *, timeout: float, until: str = "any",
-                   pattern: "re.Pattern[str] | None" = None) -> str:
-        """Czeka na zdarzenie: `exit` (koniec zadania), `output` (nowe pełne wiersze), `match` (wiersz pasujący do wzorca),
-        `any` (koniec albo nowe wyjście). Zwraca przyczynę zakończenia czekania: exit|output|match|timeout."""
+                   pattern: "re.Pattern[str] | None" = None) -> tuple[int, int]:
+        """Czeka na koniec zadania, na nowe wyjście (`until` = output albo any) albo na wiersz pasujący do wzorca.
+        Każdy bajt jest czytany raz: przesunięcia lokalne rosną po każdym odczycie. Zwraca przesunięcia, od których
+        warto czytać wynik: początek porcji z trafieniem albo przesunięcia wejściowe."""
         end = time.monotonic() + max(0.0, timeout)
         event = self._events.get(job.job_id)
+        positions = list(offsets)
+        paths = [job.stdout_path] + ([] if job.merge_stderr else [job.stderr_path])
         while True:
             self.refresh(job)
             if pattern is not None or until in ("output", "any"):
-                new = ""
-                streams = [(job.stdout_path, offsets[0])] + ([] if job.merge_stderr else [(job.stderr_path, offsets[1])])
-                for path, start in streams:
-                    chunk, _ = read_chunk(path, start, READ_CAP, job.finished)
-                    new += chunk
-                if pattern is not None and pattern.search(clean_text(new, repeats=False)):
-                    return "match"
-                if pattern is None and until in ("output", "any") and new.strip():
-                    return "output"
-            if job.finished and (until in ("exit", "any") or pattern is not None or until == "output"):
-                return "exit"
+                begin, fresh = tuple(positions), ""
+                for index, path in enumerate(paths):
+                    chunk, positions[index] = read_chunk(path, positions[index], READ_CAP, job.finished)
+                    fresh += chunk
+                if pattern is not None and pattern.search(clean_text(fresh, repeats=False)):
+                    return begin
+                if pattern is None and fresh.strip():
+                    return offsets
+            if job.finished:
+                return offsets
             remaining = end - time.monotonic()
             if remaining <= 0:
-                return "timeout"
-            if event is not None and not job.finished:
+                return offsets
+            if event is not None:
                 event.wait(min(remaining, 0.2))
             else:
                 time.sleep(min(remaining, 0.1))

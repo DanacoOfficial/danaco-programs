@@ -9,9 +9,11 @@ import os
 import re
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
@@ -46,10 +48,10 @@ class CleaningTests(unittest.TestCase):
         self.assertIn("\x1b[32m", sj.clean_text(raw, ansi=False))
         self.assertIn("\r", sj.clean_text(raw, cr=False))
 
-    def test_fmt_duration_follows_k5(self):
-        self.assertEqual(sj.fmt_duration(10), "<0.1s")
-        self.assertEqual(sj.fmt_duration(400), "0.4s")
-        self.assertEqual(sj.fmt_duration(252000), "252.0s")
+    def test_compact_duration_uses_one_decimal_and_sub_tenth_marker(self):
+        self.assertEqual(sj.format_duration_compact(10), "<0.1s")
+        self.assertEqual(sj.format_duration_compact(400), "0.4s")
+        self.assertEqual(sj.format_duration_compact(252000), "252.0s")
 
 
 class HeadTailTests(unittest.TestCase):
@@ -190,6 +192,18 @@ class ComposeOutputTests(unittest.TestCase):
         self.assertLessEqual(len(out.text), 600 + len(markers[0]) + 2)
         self.assertGreater(int(re.match(r"…\[\+(\d+)L", markers[0]).group(1)), 1900)
 
+    def test_marker_names_the_file_of_the_truncated_stream(self):
+        body = "\n".join(f"wiersz {i:05d}" for i in range(2000)) + "\n"
+        only_err = self.compose("", body, limit=300).text
+        self.assertIn(f"plik={self.err}]", only_err)
+        self.assertNotIn(self.out, only_err)
+        by_mode = self.compose("zwykłe\n", body, limit=300, mode="stderr").text
+        self.assertIn(f"plik={self.err}]", by_mode)
+        both = self.compose(body, body, limit=300).text
+        self.assertIn(f"plik={self.out},{self.err}]", both)
+        merged = self.compose(body, "", merged=True, limit=300).text
+        self.assertIn(f"plik={self.out}]", merged)
+
     def test_head_and_tail_modes_keep_one_side(self):
         body = "\n".join(f"w{i:04d}" for i in range(500)) + "\n"
         head = self.compose(body, limit=100, mode="head").text.split("\n")
@@ -327,7 +341,7 @@ class JobLifecycleTests(JobCase):
         job = self.run_job("env", env={"PATH": BASE_ENV["PATH"], "TYLKO_TA": "tak"})
         names = {line.split("=", 1)[0] for line in self.stdout(job).splitlines()}
         self.assertIn("TYLKO_TA", names)
-        self.assertIn("DANACO_JOB_PROGRESS", names)
+        self.assertIn("DCC_TOOLS_SHELL_JOB_PROGRESS", names)
         self.assertFalse({"HOME", "DCC_TOOLS_SHELL_JOBS_MAX", "DANACO_CODE_CLI_TOOLS_SHELL_ENABLED"} & names)
 
     def test_cwd_is_used_and_tracked_after_cd(self):
@@ -357,7 +371,7 @@ class JobLifecycleTests(JobCase):
         self.assertIn("runnerError", job.result)
 
     def test_progress_file_and_percent(self):
-        job = self.run_job('echo 42% > "$DANACO_JOB_PROGRESS"; sleep 30 & wait', wait=0, background=True)
+        job = self.run_job('echo 42% > "$DCC_TOOLS_SHELL_JOB_PROGRESS"; sleep 30 & wait', wait=0, background=True)
         end = time.time() + 5
         while time.time() < end and not Path(job.progress_path).read_text().strip():
             time.sleep(0.05)
@@ -528,34 +542,108 @@ class JobManagerTests(JobCase):
         self.assertEqual(len(set(ids)), 8)
 
 
+class ReservationTests(JobCase):
+    def test_parallel_background_starts_never_exceed_jobs_max(self):
+        self.mgr.jobs_max = 2
+        for _ in range(5):
+            started, refused = [], []
+
+            def start():
+                try:
+                    started.append(self.run_job("sleep 30", wait=0, background=True))
+                except sj.JobLimit:
+                    refused.append(1)
+
+            threads = [threading.Thread(target=start) for _ in range(8)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            self.assertEqual((len(started), len(refused)), (2, 6))
+            for job in started:
+                self.mgr.stop(job, "KILL", 0.2)
+            self.assertEqual(self.mgr.running_background(), [])
+
+    def test_reserved_job_without_runner_pid_counts_as_running(self):
+        job = self.run_job("sleep 30", wait=0, background=True)
+        meta = sj.read_json(os.path.join(job.directory, "meta.json"))
+        meta.update(runner_pid=0, runner_start="")
+        sj.write_json(os.path.join(job.directory, "meta.json"), meta)
+        self.assertEqual([j.state for j in self.mgr.list_jobs(background_only=True)], ["running"])
+
+    def test_runner_that_cannot_start_reports_the_reason_instead_of_hanging(self):
+        broken = sj.JobManager(os.path.join(self.root, "jobs"), "test-session", python=os.path.join(self.root, "no-python"))
+        job = broken.start("true", cwd=self.root, env=BASE_ENV, background=True)
+        self.assertEqual((job.state, job.exit_code), ("failed", 127))
+        self.assertIn("FileNotFoundError", job.runner_error)
+        self.assertEqual(broken.running_background(), [])
+
+    def test_runner_error_is_kept_in_the_result(self):
+        job = self.run_job("true", cwd=os.path.join(self.root, "missing"))
+        self.assertIn("missing", job.runner_error)
+
+    def test_stdin_path_is_remembered_for_rerun(self):
+        job = self.run_job("cat", stdin_text="zapamiętane\n")
+        self.assertEqual(self.mgr.get(job.job_id).stdin_path, os.path.join(job.directory, "stdin.txt"))
+        again = self.run_job("cat", stdin_file=self.mgr.get(job.job_id).stdin_path)
+        self.assertEqual(self.stdout(again), "zapamiętane\n")
+
+
+class AtomicWriteTests(unittest.TestCase):
+    def test_failed_write_leaves_no_temporary_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "state.json")
+            with self.assertRaises(TypeError):
+                sj.write_json(target, {"value": object()})
+            self.assertEqual(os.listdir(tmp), [])
+            sj.atomic_write(target, "first")
+            sj.atomic_write(target, "second")
+            self.assertEqual(Path(target).read_text(), "second")
+            self.assertEqual(os.listdir(tmp), ["state.json"])
+            self.assertEqual(os.stat(target).st_mode & 0o777, 0o600)
+
+
 class WaitEventTests(JobCase):
-    def test_wait_for_pattern_returns_match_before_job_ends(self):
-        job = self.run_job("echo start; sleep 0.4; echo GOTOWE; sleep 30", wait=0, background=True)
+    def elapsed(self, job, offsets=(0, 0), **kwargs):
         started = time.time()
-        reason = self.mgr.wait_event(job, (0, 0), timeout=10, pattern=re.compile("GOTOWE"))
-        self.assertEqual(reason, "match")
-        self.assertLess(time.time() - started, 8)
+        returned = self.mgr.wait_event(job, offsets, **kwargs)
+        return returned, time.time() - started
+
+    def test_wait_for_pattern_returns_match_before_job_ends(self):
+        job = self.run_job("echo start; sleep 0.4; echo READY; sleep 30", wait=0, background=True)
+        _, seconds = self.elapsed(job, timeout=10, pattern=re.compile("READY"))
+        self.assertLess(seconds, 8)
         self.assertFalse(job.finished)
+
+    def test_wait_for_pattern_beyond_the_read_cap_is_still_found(self):
+        job = self.run_job("seq 1 3000; echo TARGET; sleep 30", wait=0, background=True)
+        with mock.patch.object(sj, "READ_CAP", 2048):
+            returned, seconds = self.elapsed(job, timeout=10, pattern=re.compile("TARGET"))
+        self.assertLess(seconds, 8)
+        self.assertGreater(returned[0], 0)  # trafienie w późniejszej porcji, nie w pierwszych 2 KiB
 
     def test_wait_until_exit_and_timeout(self):
         job = self.run_job("sleep 0.3", wait=0, background=True)
-        self.assertEqual(self.mgr.wait_event(job, (0, 0), timeout=10, until="exit"), "exit")
+        self.elapsed(job, timeout=10, until="exit")
+        self.assertTrue(job.finished)
         slow = self.run_job("sleep 30", wait=0, background=True)
-        started = time.time()
-        self.assertEqual(self.mgr.wait_event(slow, (0, 0), timeout=0.5, until="exit"), "timeout")
-        self.assertLess(time.time() - started, 3)
+        _, seconds = self.elapsed(slow, timeout=0.5, until="exit")
+        self.assertLess(seconds, 3)
+        self.assertFalse(slow.finished)
 
     def test_wait_until_output_returns_on_new_complete_line(self):
-        job = self.run_job("sleep 0.3; echo nowe; sleep 30", wait=0, background=True)
-        self.assertEqual(self.mgr.wait_event(job, (0, 0), timeout=10, until="output"), "output")
+        job = self.run_job("sleep 0.3; echo fresh; sleep 30", wait=0, background=True)
+        _, seconds = self.elapsed(job, timeout=10, until="output")
+        self.assertLess(seconds, 8)
         out = sj.compose_output(job.stdout_path, job.stderr_path, False, sj.OutputOptions(), final=False)
-        self.assertEqual(out.text, "nowe")
-        # od przesunięcia za nowym wierszem kolejne czekanie kończy się czasem
-        self.assertEqual(self.mgr.wait_event(job, (out.stdout_offset, out.stderr_offset), timeout=0.4, until="output"), "timeout")
+        self.assertEqual(out.text, "fresh")
+        _, seconds = self.elapsed(job, (out.stdout_offset, out.stderr_offset), timeout=0.4, until="output")
+        self.assertGreaterEqual(seconds, 0.3)  # po przesunięciu za wierszem czekanie kończy się czasem
 
     def test_wait_without_pattern_ignores_blank_output(self):
         job = self.run_job("echo; sleep 30", wait=0, background=True)
-        self.assertEqual(self.mgr.wait_event(job, (0, 0), timeout=0.6, until="output"), "timeout")
+        _, seconds = self.elapsed(job, timeout=0.6, until="output")
+        self.assertGreaterEqual(seconds, 0.5)
 
 
 class RunnerTests(unittest.TestCase):
