@@ -8,7 +8,9 @@ trap 'rm -rf "$TMP"' EXIT
 fail() { echo "BŁĄD: $*" >&2; exit 1; }
 launch() { python3 -c 'import json,sys
 servers={n: {"type": "stdio", "command": "/danaco-server/danaco-services/danaco-code-cli/bin/" + f, "alwaysLoad": True}
-         for n, f in (("danaco-programs-mcp", "danaco-programs-mcp.py"), ("danaco-agents-mcp", "danaco-agents-mcp.py"))}
+         for n, f in (("danaco-programs-mcp", "danaco-programs-mcp.py"), ("danaco-agents-mcp", "danaco-agents-mcp.py"),
+                      ("danaco-files-mcp", "danaco-files-mcp.py"), ("danaco-shell-mcp", "danaco-shell-mcp.py"),
+                      ("danaco-web-mcp", "danaco-web-mcp.py"), ("danaco-tasks-mcp", "danaco-tasks-mcp.py"))}
 print(json.dumps({"mcp_servers": {"mcpServers": servers, "assignments": {}}}))' "$REPO"; }
 
 launch >"$TMP/launch.json"; echo '{"mcpServers": {}}' >"$TMP/.claude.json"
