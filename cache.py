@@ -184,7 +184,7 @@ class SnapshotStore:
     def put(self, items: list, meta: dict | None = None, session: str = "") -> str:
         """Zapisuje migawkę i zwraca kursor pierwszej strony (`<id>.0`); kolejne strony daje `page`."""
         snapshot = secrets.token_urlsafe(9)
-        record = {"items": items, "meta": meta or {}, "session": session, "created": time.time()}
+        record = {"items": list(items), "meta": dict(meta or {}), "session": session, "created": time.time()}
         with self._lock:
             self._expire()
             self._items[snapshot] = record

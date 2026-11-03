@@ -599,7 +599,7 @@ def select_fields(env: dict, fields: list, allowed: dict) -> dict:
             node[parts[-1]] = value
         else:
             result[head] = value
-    for key in ("error", "unchanged", "etag", "next_cursor", "saved_to"):
+    for key in ("error", "unchanged", "next_cursor", "saved_to"):
         if key in env:
             result[key] = env[key]
     return result
@@ -828,6 +828,10 @@ class Server:
             status = "denied" if error["code"] in DENIED_CODES else "limit" if error["code"] in LIMIT_CODES else "error"
         if result.status and not error:
             status = result.status
+        digest = result.digest or activity.digest_for(spec.name, {**(result.data or {}), **({"error": error} if error else {})},
+                                                      status, ctx.note if ctx else "")
+        if digest and not (ctx and ctx.fields) and not result.saved:
+            env["digest"] = digest
         header = f"@ {spec.short} {elapsed}ms" + (f" etag={etag}" if etag else "") + f" cached={int(result.cached)}"
         text = render_text(result, env, mode, verbosity, text_mode, ctx.fields if ctx else None, header)
         text = sanitize(text)
@@ -846,12 +850,6 @@ class Server:
                 mcp_guard.audit({"event": "lint", "tool": spec.name, "violations": problems})
         if (ctx.meta if ctx else "min") != "none":
             env["meta"] = self._meta(spec, ctx, result, elapsed, truncated, etag, limits, text, session, request_id)
-        digest = result.digest or activity.digest_for(spec.name, {**(result.data or {}), **({"error": error} if error else {})},
-                                                      status, ctx.note if ctx else "")
-        if digest:
-            env["digest"] = digest if not (ctx and ctx.fields) else env.get("digest", "")
-            if not env["digest"]:
-                env.pop("digest")
         event = activity.make_event(session, spec.name, spec.kind, status, result.target or (spec.target(arg) if spec.target else _default_target(arg)),
                                     digest, elapsed_ms=elapsed, ref=result.ref or env.get("saved_to", ""), corr=corr,
                                     note=ctx.note if ctx else "", detail=result.detail or ([error["message"]] if error else None))
