@@ -918,30 +918,24 @@ def _stat_handler(arg: dict, ctx) -> core.ToolResult:
     return core.ToolResult(data=data, text=text, etag=cache.etag(text), hidden_by_policy=hidden, target=f"{len(paths)} ścieżek")
 
 
-READ_DESCRIPTION = """Czyta plik tekstowy, obraz, PDF lub notatnik i zwraca treść; odczyt jest rejestrowany dla kontroli zmian.
+READ_DESCRIPTION = """Czyta plik tekstowy, obraz, PDF albo notebook i zwraca treść z numerami wierszy; odczyt jest zapisywany w stanie sesji.
 
 # Instrukcje
-- Należy podać file_path (ścieżka bezwzględna); końce wierszy, BOM i kodowanie rozpoznaje narzędzie.
-- Tekst: wiersze mają postać numer<TAB>treść; bez pola limit narzędzie czyta do 2000 wierszy, dalsze od next_offset.
-- Zakres: offset i limit, ranges (pary [od, do]), tail (ostatnie wiersze), around (wzorzec i kontekst), symbol (ciało funkcji lub klasy).
-- Odczyt skrócony: syntax=outline (zarys pliku), header_only (rozmiar, skrót, EOL), json_path dla JSON, paths (do 20 plików naraz).
-- Obraz zwracany jest jako obraz; PDF jako tekst stron (pages, np. 1-5); pdf_mode=image zwraca strony jako obrazy.
-- Pierwszy wiersz wyniku (@ etag=…) niesie etag; unchanged_since z tym etagiem daje odpowiedź bez treści, gdy plik się nie zmienił.
-- Ścieżki chronione (sekrety, klucze) są odrzucane bez ujawnienia zawartości.
+- Zakres treści wybiera jeden selektor: offset z limit, ranges, tail, around, symbol albo json_path.
+- Bez selektora wynik ma najwyżej 2000 wierszy i max_chars znaków; dalszą część zwraca offset równy next_offset.
+- Pierwszy wiersz wyniku (@ etag=…) zawiera etag; unchanged_since o wartości etag zwraca wynik bez treści, gdy plik nie zmienił się.
+- Ścieżki chronione są odrzucane bez ujawnienia zawartości.
 
-NIE należy czytać plików binarnych ani katalogów; do list plików służy danaco_glob, do treści w wielu plikach danaco_grep.
+NIE należy czytać plików binarnych ani katalogów; do listy plików służy danaco_glob, do treści wielu plików danaco_grep.
 
 Przykład: file_path „/ścieżka/plik.py”, offset 100, limit 50."""
 
-GLOB_DESCRIPTION = """Wyszukuje pliki i katalogi po wzorcu glob i zwraca ścieżki posortowane (domyślnie od najnowszych).
+GLOB_DESCRIPTION = """Wyszukuje pliki i katalogi po wzorcu glob i zwraca ścieżki posortowane od najnowszych.
 
 # Instrukcje
-- pattern: * (bez /), ** (z podkatalogami), ?, [abc], {a,b}. Wzorzec bezwzględny też działa.
-- path: katalog startowy (domyślnie bieżący). Ukryte wpisy tylko z include_hidden lub z kropką we wzorcu.
-- sort (mtime, name, size), order, limit, offset; type f, d lub l; max_depth, newer_than, older_than (data ISO lub 2h, 7d).
-- count_only zwraca samą liczbę; group_by (dir, ext) liczniki; view=tree drzewo; columns dodaje size, mtime, mode, type, lines.
-- Duże wyniki są stronicowane: kolejna strona to cursor z linii na końcu odpowiedzi.
-- Ścieżki chronione są pomijane (licznik hidden_by_policy w danych).
+- Wpisy ukryte (nazwa z kropką) wymagają include_hidden=true albo kropki we wzorcu; wzorzec bezwzględny jest dozwolony.
+- Wynik ponad limit jest stronicowany; kolejną stronę zwraca cursor z wiersza końcowego wyniku.
+- Ścieżki chronione są pomijane; liczba pominiętych to hidden_by_policy.
 
 NIE należy używać do szukania treści plików; służy do tego danaco_grep.
 
@@ -950,55 +944,54 @@ Przykład: pattern „*.py”, path „/ścieżka/projekt”, sort „mtime”."
 GREP_DESCRIPTION = """Przeszukuje treść plików wyrażeniem regularnym (ripgrep) i zwraca pliki, liczby albo dopasowane wiersze.
 
 # Instrukcje
-- pattern: wyrażenie regularne (fixed_strings=true dla tekstu dosłownego); path: katalog lub plik (domyślnie bieżący).
-- output_mode: files_with_matches (domyślnie), content (wiersze, -n numery, -A -B -C kontekst), count.
-- Zawężanie: glob (np. *.py), type (py, js, ...), -i, multiline, max_count_per_file, head_limit i offset.
-- Wynik zwięzły: adaptive (liczniki przy wielu trafieniach), count_by (file, dir, ext), dedupe_lines, only_matching, trim.
-- enclosing dodaje nazwę funkcji lub klasy Pythona.
-- Duże wyniki są stronicowane: kolejna strona to cursor z linii na końcu odpowiedzi.
-- Ścieżki chronione są pomijane w poleceniu i w wyniku (licznik hidden_by_policy w danych).
+- Kontekst trafień (-A, -B, -C) działa z output_mode=content; paths dodaje kolejne pliki do path.
+- Wynik ponad head_limit jest stronicowany; kolejną stronę zwraca cursor z wiersza końcowego wyniku.
+- Ścieżki chronione są pomijane; liczba pominiętych to hidden_by_policy.
 
 NIE należy używać do listy plików po nazwie; służy do tego danaco_glob.
 
 Przykład: pattern „def \\w+”, glob „*.py”, output_mode „content”."""
 
-STAT_DESCRIPTION = """Zwraca metadane wielu ścieżek bez czytania treści: istnienie, typ, rozmiar, czas, skrót.
+STAT_DESCRIPTION = """Zwraca metadane wielu ścieżek bez czytania treści: istnienie, typ, rozmiar, czas zmiany, sha256.
 
 # Instrukcje
-- paths: do 200 ścieżek; columns: exists, type, size, mtime, mode, account, symlink, sha256, lines, encoding, eol, protected.
-- hash=true dodaje sha256; known (ścieżka: początek sha256) oznacza niezmienione pliki znakiem =.
-- Nieistniejąca ścieżka daje missing; ścieżka chroniona daje protected bez żadnych metadanych.
-- Wynik to wiersze: ścieżka, tabulator, wartości kolumn.
+- Ścieżka nieistniejąca ma w wierszu missing; ścieżka chroniona ma protected i żadnych metadanych.
+- Wiersz wyniku: ścieżka, tabulator, wartości kolumn rozdzielone tabulatorem.
 
 NIE należy używać do odczytu treści; służy do tego danaco_read.
 
 Przykład: paths [„/ścieżka/a.py”, „/ścieżka/b.py”], columns [„size”, „mtime”]."""
 
+UNSET = "brak"
+
 
 def _read_schema() -> tuple[dict, dict, dict]:
     properties = {
-        "file_path": prop("string", "Ścieżka bezwzględna pliku do odczytu", "brak; wymagana, gdy nie podano paths"),
-        "offset": prop("integer", "Numer pierwszego wiersza (od 1)", "1", minimum=0),
-        "limit": prop("integer", "Liczba wierszy", "2000", minimum=1),
-        "pages": prop("string", "Strony PDF, np. 3, 1-5 albo 2,5-7", "pierwsze 20 stron"),
-        "ranges": prop("array", "Pary [od, do] numerów wierszy do odczytu", "brak", items={"type": "array", "items": {"type": "integer"}}),
-        "tail": prop("integer", "Liczba ostatnich wierszy", "brak", minimum=1),
-        "around": prop("object", "Okolice trafień: {pattern: wyrażenie, context: liczba wierszy}", "brak",
+        "file_path": prop("string", "Ścieżka bezwzględna pliku do odczytu", "brak (wymagany, gdy paths jest pominięty)"),
+        "offset": prop("integer", "Numer pierwszego wiersza; 0 oznacza 1", "1", minimum=0),
+        "limit": prop("integer", "Liczba wierszy do odczytu", "2000", minimum=1),
+        "pages": prop("string", "Strony PDF (3, 1-5 albo 2,5-7); najwyżej 20 stron", "pierwsze 20 stron"),
+        "ranges": prop("array", "Przedziały wierszy [[od, do], ...]; najwyżej 50", UNSET,
+                       items={"type": "array", "items": {"type": "integer"}}),
+        "tail": prop("integer", "Liczba ostatnich wierszy pliku", UNSET, minimum=1),
+        "around": prop("object", "Okolice trafień {pattern: wyrażenie regularne, context: 0–100, domyślnie 3}", UNSET,
                        properties={"pattern": {"type": "string"}, "context": {"type": "integer"}}, required=["pattern"]),
-        "paths": prop("array", "Dodatkowe pliki odczytywane w tym wywołaniu (do 20 łącznie)", "brak", items={"type": "string"}),
-        "syntax": prop("string", "Wartość outline zwraca zarys pliku zamiast treści", "brak", enum=["outline"]),
-        "symbol": prop("string", "Nazwa funkcji lub klasy do odczytu, np. Klasa.metoda", "brak"),
-        "header_only": prop("boolean", "Zwraca tylko rozmiar, skrót, EOL i liczbę wierszy", "false"),
-        "numbers": prop("boolean", "Numeruje wiersze", "true"),
-        "max_chars": prop("integer", "Limit znaków odpowiedzi (do 10000)", "10000", minimum=200, maximum=10000),
-        "max_columns": prop("integer", "Maksymalna długość wiersza", "4000", minimum=20),
-        "outline_first": prop("boolean", "Duży plik bez zakresu zwraca zarys", "false"),
-        "json_path": prop("string", "Ścieżka w JSON, np. a.b[0].c", "brak"),
-        "json_depth": prop("integer", "Głębokość podglądu JSON", "brak", minimum=0, maximum=20),
-        "diff_since": prop("string", "Początek sha256 poprzedniego odczytu albo last", "brak"),
-        "known": prop("object", "Znane skróty plików {ścieżka: początek sha256}", "brak", additionalProperties={"type": "string"}),
-        "pdf_mode": prop("string", "Tryb PDF: text albo image", "text", enum=["text", "image"]),
-        "encoding": prop("string", "Kodowanie pliku, np. cp1250", "wykrywane automatycznie"),
+        "paths": prop("array", "Dodatkowe pliki do odczytu; razem z file_path najwyżej 20", UNSET, items={"type": "string"}),
+        "syntax": prop("string", "Wartość outline zwraca zarys pliku", UNSET, enum=["outline"]),
+        "symbol": prop("string", "Funkcja lub klasa Pythona do odczytu (Klasa.metoda)", UNSET),
+        "header_only": prop("boolean", "Zwraca tylko rozmiar, sha256, EOL, kodowanie i liczbę wierszy", "false"),
+        "numbers": prop("boolean", "Dodaje numery wierszy", "true"),
+        "max_chars": prop("integer", "Najwyższa liczba znaków wyniku", "10000", minimum=200, maximum=10000),
+        "max_columns": prop("integer", "Najwyższa liczba znaków w wierszu; dłuższy wiersz jest obcinany", "4000", minimum=20),
+        "outline_first": prop("boolean", "Zwraca zarys pliku, gdy wywołanie nie ma selektora, offset ani limit", "false"),
+        "json_path": prop("string", "Ścieżka w pliku JSON (a.b[0].c)", UNSET),
+        "json_depth": prop("integer", "Głębokość podglądu JSON; 1 pokazuje klucze najwyższego poziomu", UNSET,
+                           minimum=0, maximum=20),
+        "diff_since": prop("string", "Początek sha256 poprzedniego odczytu albo last; wynik zawiera diff względem tego odczytu", UNSET),
+        "known": prop("object", "Znane sha256 plików {ścieżka: początek sha256, co najmniej 6 znaków}; plik zgodny daje wiersz = "
+                      "zamiast treści (odczyt wielu plików)", UNSET, additionalProperties={"type": "string"}),
+        "pdf_mode": prop("string", "Tryb PDF: text albo image (strony jako obrazy, najwyżej 3)", "text", enum=["text", "image"]),
+        "encoding": prop("string", "Kodowanie pliku: utf-8, cp1250, iso-8859-2 albo inna nazwa kodeka Pythona", "wykrywane (utf-8, cp1250, iso-8859-2)"),
     }
     levels = dict.fromkeys(("ranges", "tail", "around", "paths", "syntax", "symbol", "header_only", "numbers", "max_chars", "outline_first", "json_path", "json_depth", "diff_since", "known", "pdf_mode", "pages"), "S")
     levels.update({"max_columns": "F", "encoding": "F"})
@@ -1016,29 +1009,30 @@ def _read_schema() -> tuple[dict, dict, dict]:
 
 def _glob_schema() -> tuple[dict, dict, dict]:
     properties = {
-        "pattern": {"type": "string", "description": "Wzorzec glob, np. *.py albo ** dla podkatalogów."},
-        "path": prop("string", "Katalog startowy", "bieżący katalog"),
-        "sort": prop("string", "Klucz sortowania", "mtime", enum=["mtime", "name", "size"]),
-        "order": prop("string", "Kierunek sortowania", "desc dla mtime i size, asc dla name", enum=["asc", "desc"]),
-        "limit": prop("integer", "Maksymalna liczba wpisów", "1000", minimum=1),
+        "pattern": prop("string", "Wzorzec glob: *, ** (podkatalogi), ?, [abc], {a,b}", "brak (wymagany)"),
+        "path": prop("string", "Katalog startowy wyszukiwania", "katalog roboczy"),
+        "sort": prop("string", "Klucz sortowania: mtime, name albo size", "mtime", enum=["mtime", "name", "size"]),
+        "order": prop("string", "Kierunek sortowania: asc albo desc", "desc dla mtime i size, asc dla name", enum=["asc", "desc"]),
+        "limit": prop("integer", "Najwyższa liczba wpisów na stronie", "1000", minimum=1),
         "offset": prop("integer", "Liczba pominiętych wpisów", "0", minimum=0),
-        "type": prop("string", "Typ wpisu: f plik, d katalog, l dowiązanie", "f", enum=["f", "d", "l"]),
-        "max_depth": prop("integer", "Maksymalna głębokość (0 bez limitu)", "0", minimum=0),
-        "newer_than": prop("string", "Tylko nowsze: data ISO, 2h, 7d lub plik wzorcowy", "brak"),
-        "older_than": prop("string", "Tylko starsze: data ISO, 2h, 7d lub plik wzorcowy", "brak"),
-        "include_hidden": prop("boolean", "Uwzględnia wpisy ukryte (z kropką)", "false"),
-        "respect_gitignore": prop("boolean", "Pomija pliki z .gitignore (tylko pliki)", "false"),
-        "exclude": prop("array", "Wzorce wykluczeń w stylu gitignore", "brak", items={"type": "string"}),
+        "type": prop("string", "Typ wpisu: f (plik), d (katalog) albo l (dowiązanie)", "f", enum=["f", "d", "l"]),
+        "max_depth": prop("integer", "Największa głębokość podkatalogów; 0 oznacza brak limitu", "0", minimum=0),
+        "newer_than": prop("string", "Tylko wpisy nowsze niż: data ISO, czas względny (2h, 7d) albo ścieżka pliku wzorcowego", UNSET),
+        "older_than": prop("string", "Tylko wpisy starsze niż: data ISO, czas względny (2h, 7d) albo ścieżka pliku wzorcowego", UNSET),
+        "include_hidden": prop("boolean", "Uwzględnia wpisy ukryte (nazwa z kropką)", "false"),
+        "respect_gitignore": prop("boolean", "Pomija pliki z .gitignore (tylko type f)", "false"),
+        "exclude": prop("array", "Wzorce wykluczeń w składni gitignore; najwyżej 50", UNSET, items={"type": "string"}),
         "count_only": prop("boolean", "Zwraca samą liczbę wpisów", "false"),
-        "group_by": prop("string", "Liczniki zamiast listy: dir, ext albo none (lista)", "brak", enum=["dir", "ext", "none"]),
+        "group_by": prop("string", "Liczniki zamiast listy: dir albo ext; none zwraca listę", UNSET, enum=["dir", "ext", "none"]),
         "group_depth": prop("integer", "Głębokość grupowania katalogów", "1", minimum=1, maximum=20),
-        "columns": prop("array", "Dodatkowe kolumny: size, mtime, mode, type, lines", "same ścieżki", items={"type": "string"}),
-        "path_style": prop("string", "Postać ścieżek", "absolute", enum=["absolute", "relative", "factored"]),
+        "columns": prop("array", "Kolumny po ścieżce: size, mtime, mode, type, lines", "same ścieżki", items={"type": "string"}),
+        "path_style": prop("string", "Ścieżki: absolute, relative albo factored (wspólny prefiks raz)", "absolute",
+                           enum=["absolute", "relative", "factored"]),
         "view": prop("string", "Widok: list albo tree (drzewo z licznikami)", "list", enum=["list", "tree"]),
-        "exclude_preset": prop("array", "Zestawy wykluczeń: vcs, deps, build, cache", "vcs", items={"type": "string"}),
-        "min_size": prop("string", "Najmniejszy rozmiar, np. 10k", "brak"),
-        "max_size": prop("string", "Największy rozmiar, np. 2M", "brak"),
-        "name_regex": prop("string", "Wyrażenie regularne nazwy pliku", "brak"),
+        "exclude_preset": prop("array", "Zestawy wykluczeń: vcs, deps, build, cache albo none", "vcs", items={"type": "string"}),
+        "min_size": prop("string", "Najmniejszy rozmiar pliku (10k, 2M, 1G)", UNSET),
+        "max_size": prop("string", "Największy rozmiar pliku (10k, 2M, 1G)", UNSET),
+        "name_regex": prop("string", "Wyrażenie regularne nazwy pliku; najwyżej 1000 znaków", UNSET),
     }
     levels = dict.fromkeys(("sort", "order", "limit", "offset", "type", "max_depth", "include_hidden", "exclude", "count_only", "group_by", "group_depth", "columns", "path_style", "view", "exclude_preset", "newer_than", "older_than", "respect_gitignore"), "S")
     levels.update(dict.fromkeys(("min_size", "max_size", "name_regex"), "F"))
@@ -1049,34 +1043,35 @@ def _glob_schema() -> tuple[dict, dict, dict]:
 
 def _grep_schema() -> tuple[dict, dict, dict]:
     properties = {
-        "pattern": {"type": "string", "description": "Wyrażenie regularne do znalezienia."},
-        "path": prop("string", "Plik lub katalog do przeszukania", "bieżący katalog"),
-        "glob": prop("string", "Filtr nazw plików, np. *.py", "brak"),
-        "type": prop("string", "Typ plików rg, np. py, js, md", "brak"),
-        "output_mode": prop("string", "Postać wyniku", "files_with_matches", enum=["content", "files_with_matches", "count"]),
-        "-A": prop("integer", "Wiersze kontekstu po trafieniu", "0", minimum=0),
-        "-B": prop("integer", "Wiersze kontekstu przed trafieniem", "0", minimum=0),
-        "-C": prop("integer", "Wiersze kontekstu wokół trafienia", "0", minimum=0),
+        "pattern": prop("string", "Wyrażenie regularne ripgrep do wyszukania; najwyżej 5000 znaków", "brak (wymagany)"),
+        "path": prop("string", "Plik lub katalog do przeszukania", "katalog roboczy"),
+        "glob": prop("string", "Filtr nazw plików w składni glob (*.py)", UNSET),
+        "type": prop("string", "Typ plików ripgrep (rg --type-list)", UNSET),
+        "output_mode": prop("string", "Wynik: files_with_matches (pliki), content (wiersze) albo count (liczby)", "files_with_matches",
+                            enum=["content", "files_with_matches", "count"]),
+        "-A": prop("integer", "Wiersze kontekstu po trafieniu, 0–100; tylko output_mode=content", "wartość -C (0)", minimum=0),
+        "-B": prop("integer", "Wiersze kontekstu przed trafieniem, 0–100; tylko output_mode=content", "wartość -C (0)", minimum=0),
+        "-C": prop("integer", "Wiersze kontekstu przed i po trafieniu, 0–100; tylko output_mode=content", "0", minimum=0),
         "-i": prop("boolean", "Ignoruje wielkość liter", "false"),
-        "-n": prop("boolean", "Numeruje wiersze w output_mode=content", "true"),
-        "multiline": prop("boolean", "Dopasowanie przez granice wierszy", "false"),
-        "head_limit": prop("integer", "Maksymalna liczba wierszy wyniku (0 bez limitu)", "1000", minimum=0),
+        "-n": prop("boolean", "Numeruje wiersze; tylko output_mode=content", "true"),
+        "multiline": prop("boolean", "Dopuszcza dopasowanie przez granice wierszy", "false"),
+        "head_limit": prop("integer", "Najwyższa liczba wierszy wyniku na stronie; 0 oznacza brak limitu", "1000", minimum=0),
         "offset": prop("integer", "Liczba pominiętych wierszy wyniku", "0", minimum=0),
-        "fixed_strings": prop("boolean", "Wzorzec jako tekst dosłowny", "false"),
-        "sort": prop("string", "Kolejność plików: path albo mtime", "kolejność rg", enum=["path", "mtime"]),
-        "max_columns": prop("integer", "Maksymalna długość wiersza wyniku", "500", minimum=20),
-        "max_count_per_file": prop("integer", "Maksymalna liczba trafień w pliku", "bez limitu", minimum=0),
+        "fixed_strings": prop("boolean", "Traktuje pattern jako tekst dosłowny", "false"),
+        "sort": prop("string", "Kolejność plików: path albo mtime", "kolejność ripgrep", enum=["path", "mtime"]),
+        "max_columns": prop("integer", "Najwyższa liczba znaków w wierszu wyniku; dłuższy wiersz jest obcinany", "500", minimum=20),
+        "max_count_per_file": prop("integer", "Najwyższa liczba trafień w jednym pliku; 0 oznacza brak limitu", "0", minimum=0),
         "files_without_match": prop("boolean", "Zwraca pliki bez trafień", "false"),
-        "adaptive": prop("boolean", "Przy wielu trafieniach zwraca liczniki zamiast treści", "false"),
-        "count_by": prop("string", "Liczniki grupowane: file, dir albo ext", "brak", enum=["file", "dir", "ext"]),
+        "adaptive": prop("boolean", "Zwraca liczniki zamiast treści, gdy trafień jest więcej niż 50", "false"),
+        "count_by": prop("string", "Liczniki grupowane według file, dir albo ext", UNSET, enum=["file", "dir", "ext"]),
         "dedupe_lines": prop("boolean", "Zwija identyczne wiersze z liczbą wystąpień", "false"),
-        "only_matching": prop("boolean", "Zwraca tylko dopasowane fragmenty", "false"),
+        "only_matching": prop("boolean", "Zwraca same dopasowane fragmenty; tylko output_mode=content", "false"),
         "trim": prop("boolean", "Usuwa białe znaki z początku i końca wierszy", "false"),
         "enclosing": prop("boolean", "Dodaje nazwę obejmującej funkcji lub klasy Pythona", "false"),
-        "replace": prop("string", "Podgląd zamiany ($1 grupy), bez zapisu", "brak"),
-        "paths": prop("array", "Lista plików do przeszukania zamiast path", "brak", items={"type": "string"}),
-        "threads": prop("integer", "Liczba wątków rg (0 automatycznie)", "0", minimum=0),
-        "max_filesize": prop("string", "Największy przeszukiwany plik, np. 10M", "10M"),
+        "replace": prop("string", "Szablon zamiany z grupami $1 do podglądu w output_mode=content; plik nie jest zmieniany", UNSET),
+        "paths": prop("array", "Dodatkowe pliki do przeszukania; najwyżej 200", UNSET, items={"type": "string"}),
+        "threads": prop("integer", "Liczba wątków ripgrep; 0 oznacza wybór automatyczny", "0", minimum=0),
+        "max_filesize": prop("string", "Największy przeszukiwany plik w formacie 10M", "10M"),
     }
     levels = dict.fromkeys(("fixed_strings", "sort", "max_columns", "max_count_per_file", "files_without_match", "adaptive", "count_by", "dedupe_lines", "only_matching", "trim", "enclosing", "paths"), "S")
     levels.update(dict.fromkeys(("replace", "threads", "max_filesize"), "F"))
@@ -1088,10 +1083,11 @@ def _grep_schema() -> tuple[dict, dict, dict]:
 
 def _stat_schema() -> tuple[dict, dict]:
     properties = {
-        "paths": {"type": "array", "items": {"type": "string"}, "description": "Ścieżki do sprawdzenia (do 200)."},
-        "columns": prop("array", "Kolumny wyniku", "type, size, mtime", items={"type": "string"}),
-        "hash": prop("boolean", "Dolicza sha256 plików", "false"),
-        "known": prop("object", "Znane skróty {ścieżka: początek sha256}", "brak", additionalProperties={"type": "string"}),
+        "paths": prop("array", "Ścieżki do sprawdzenia; najwyżej 200", "brak (wymagany)", items={"type": "string"}),
+        "columns": prop("array", "Kolumny: exists, type, size, mtime, mode, account, symlink, sha256, lines, encoding, eol, protected",
+                        "type, size, mtime", items={"type": "string"}),
+        "hash": prop("boolean", "Dodaje sha256 plików", "false"),
+        "known": prop("object", "Znane sha256 {ścieżka: początek sha256}; plik zgodny ma w wierszu =", UNSET, additionalProperties={"type": "string"}),
     }
     return properties, {"entries": {"type": "array"}, "count": {"type": "integer"}, "hidden_by_policy": {"type": "integer"}}
 

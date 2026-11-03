@@ -2087,38 +2087,37 @@ def schema_pair(description: str, minimum: int = 0) -> dict:
     return {"type": "array", "items": {"type": "integer", "minimum": minimum}, "minItems": 2, "maxItems": 2, "description": description}
 
 
-WRITE_DESCRIPTION = """Zapisuje plik atomowo: tworzy, nadpisuje albo dopisuje treść na końcu lub na początku.
+WRITE_DESCRIPTION = """Zapisuje plik atomowo: tworzy, nadpisuje albo dopisuje treść na końcu lub na początku; wynik zawiera sha256, rozmiar i liczbę zmienionych wierszy.
 
 # Instrukcje
-- Należy podać file_path oraz content albo content_from (ścieżka pliku źródłowego); tryb określa mode (domyślnie overwrite).
-- Nadpisanie istniejącego pliku wymaga wcześniejszego odczytu w sesji albo zgodnego expect_sha256; plik zmieniony od odczytu jest odrzucany.
-- Wynik zawiera sha256, rozmiar oraz liczbę dodanych i usuniętych wierszy; dry_run pokazuje diff bez zapisu.
-- skip_if_identical pomija zapis tej samej treści; validate sprawdza składnię json, toml, xml i py.
-- Zmianę fragmentu istniejącego pliku należy wykonać narzędziem danaco_edit.
-- NIE należy zapisywać sekretów ani plików w ścieżkach chronionych; NIGDY nie należy omijać odmowy zapisu.
+- Treść pochodzi z dokładnie jednego z pól content i content_from.
+- Nadpisanie istniejącego pliku wymaga odczytu pliku w sesji przed zapisem albo zgodnego expect_sha256; plik zmieniony po odczycie jest odrzucany.
+- mode=create kończy się błędem exists, gdy plik istnieje.
+
+NIE należy używać do zmiany fragmentu istniejącego pliku; służy do tego danaco_edit. NIE należy zapisywać sekretów ani plików w ścieżkach chronionych.
 
 Przykład: file_path „/ścieżka/plik.txt”, content „treść”, mode „create”."""
 
-EDIT_DESCRIPTION = """Edytuje plik: zamienia fragment, zastępuje zakres wierszy albo wstawia tekst; zapis atomowy.
+EDIT_DESCRIPTION = """Edytuje plik: zamienia fragment, zastępuje zakres wierszy albo wstawia tekst; zapis atomowy; wynik zawiera sha256, liczbę zamian i identyfikator undo.
 
 # Instrukcje
-- Należy podać file_path oraz jeden sposób zmiany: old_string z new_string, line_range, insert_after albo insert_before (opcjonalnie at_line), {batch}undo.
-- old_string musi pasować jednoznacznie; przy wielu dopasowaniach użyj replace_all, occurrence, in_lines albo expected_count. Opcja regex włącza wyrażenie regularne, whitespace tolerancję białych znaków.
-{batch_line}- Edycja wymaga wcześniejszego odczytu pliku w sesji albo zgodnego expect_sha256; brak dopasowania zwraca najbliższy fragment pliku.
-- dry_run pokazuje diff bez zapisu; wynik zawiera undo przywracające poprzednią treść.
-- NIE należy edytować plików w ścieżkach chronionych; NIGDY nie należy powtarzać odrzuconej zmiany bez poprawki.
+- Sposób zmiany to dokładnie jedno z: old_string z new_string, line_range, insert_after albo insert_before (z at_line), {batch}undo.
+- old_string musi pasować jednoznacznie; przy wielu dopasowaniach działają replace_all, occurrence, in_lines i expected_count.
+{batch_line}- Edycja wymaga odczytu pliku w sesji przed zmianą albo zgodnego expect_sha256; brak dopasowania zwraca błąd z najbliższym fragmentem pliku.
+
+NIE należy używać do zapisu całego pliku; służy do tego danaco_write. NIE należy edytować plików w ścieżkach chronionych ani powtarzać odrzuconej zmiany bez poprawki.
 
 Przykład: file_path „/ścieżka/plik.py”, old_string „a = 1”, new_string „a = 2”."""
 
 NOTEBOOK_DESCRIPTION = """Odczytuje i zmienia notebook Jupyter (nbformat 4): komórki, wyjścia, eksport; zapis atomowy.
 
 # Instrukcje
-- Należy podać file_path i action: read, replace, insert, delete, move, copy, clear_outputs, normalize, export albo ops (kilka operacji w jednym zapisie).
 - Komórkę wskazuje cell_id albo index (numeracja od 0); insert wstawia po komórce cell_id albo na pozycji index.
-- read zwraca źródła i podsumowanie wyjść (obrazy jako znacznik rozmiaru); view=outline daje zarys, find szuka tekstu w komórkach.
-- Zmiana wymaga wcześniejszego odczytu notebooka w sesji (action=read) albo zgodnego expect_sha256.
-- Komórki bez poprawnego albo z powtórzonym id (nbformat_minor >= 5) dostają nowe id przy każdym zapisie i przy normalize; read tylko ostrzega.
-- NIE należy uruchamiać komórek tym narzędziem; NIGDY nie należy zmieniać notebooka w ścieżce chronionej.
+- action=read zwraca źródła i podsumowanie wyjść (obraz jako znacznik rozmiaru); action=ops wykonuje listę operacji w jednym zapisie.
+- Zmiana wymaga odczytu pliku .ipynb w sesji (action=read) przed zmianą albo zgodnego expect_sha256.
+- Komórki bez poprawnego albo z powtórzonym id (nbformat_minor od 5) dostają nowe id przy zapisie i przy normalize.
+
+NIE należy używać do uruchamiania komórek ani do plików innych niż .ipynb; służą do tego danaco_shell oraz danaco_read, danaco_write i danaco_edit. NIE należy zmieniać notebook w ścieżce chronionej.
 
 Przykład: file_path „/ścieżka/analiza.ipynb”, action „replace”, index 2, source „print(1)”."""
 
@@ -2135,20 +2134,20 @@ WRITE_ANNOTATIONS = {"readOnlyHint": False, "destructiveHint": True, "idempotent
 
 def write_spec() -> core.ToolSpec:
     properties = {
-        "file_path": text_field("Ścieżka pliku do zapisu; wymagane."),
-        "content": text_field("Treść do zapisania; alternatywa dla content_from. Domyślnie brak."),
+        "file_path": text_field("Ścieżka pliku do zapisu. Domyślnie brak (wymagany)."),
+        "content": text_field("Treść do zapisania; wyklucza content_from. Domyślnie brak."),
         "mode": schema_enum(WRITE_MODES, "Tryb zapisu: create, overwrite, append albo prepend. Domyślnie overwrite."),
-        "expect_sha256": text_field("Oczekiwany skrót sha256 bieżącego pliku; niezgodny odrzuca zapis. Domyślnie brak."),
-        "mkdir_parents": schema_boolean("Utworzenie brakujących katalogów nadrzędnych. Domyślnie false."),
-        "mode_octal": text_field("Prawa pliku w zapisie ósemkowym, np. 0644. Domyślnie prawa istniejącego pliku."),
-        "eol": schema_enum(("keep", "lf", "crlf"), "Końce wierszy treści: keep, lf albo crlf. Domyślnie keep (styl istniejącego pliku)."),
-        "skip_if_identical": schema_boolean("Pominięcie zapisu, gdy treść jest identyczna z plikiem. Domyślnie true."),
-        "content_from": text_field("Ścieżka pliku, z którego pochodzi treść; alternatywa dla content. Domyślnie brak."),
-        "diff": schema_enum(DIFF_MODES, "Diff w wyniku: none, stat albo unified. Domyślnie stat."),
+        "expect_sha256": text_field("Oczekiwany sha256 pliku (8–64 znaki szesnastkowe); niezgodny odrzuca zapis. Domyślnie brak."),
+        "mkdir_parents": schema_boolean("Tworzy brakujące katalogi nadrzędne. Domyślnie false."),
+        "mode_octal": text_field("Prawa pliku w zapisie ósemkowym (0644). Domyślnie prawa istniejącego pliku; nowy plik 0666 bez bitów umask."),
+        "eol": schema_enum(("keep", "lf", "crlf"), "Końce wierszy treści: keep, lf albo crlf. Domyślnie keep (CRLF tylko, gdy istniejący plik używa CRLF)."),
+        "skip_if_identical": schema_boolean("Pomija zapis, gdy treść jest identyczna z plikiem. Domyślnie true."),
+        "content_from": text_field("Ścieżka pliku z treścią do zapisania; wyklucza content. Domyślnie brak."),
+        "diff": schema_enum(DIFF_MODES, "Diff w wyniku: none, stat albo unified. Domyślnie stat (unified przy dry_run=true)."),
         "validate": schema_enum(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
-        "dry_run": schema_boolean("Podgląd bez zapisu: diff, walidacja i rozmiar. Domyślnie false."),
-        "encoding": schema_enum(WRITE_ENCODINGS, "Kodowanie treści: utf-8, base64, cp1250 albo iso-8859-2. Domyślnie kodowanie istniejącego pliku."),
-        "backup": schema_boolean("Kopia nadpisywanego pliku w katalogu kopii. Domyślnie false."),
+        "dry_run": schema_boolean("Zwraca diff, walidację i rozmiar bez zapisu. Domyślnie false."),
+        "encoding": schema_enum(WRITE_ENCODINGS, "Kodowanie treści: utf-8, base64, cp1250 albo iso-8859-2. Domyślnie kodowanie istniejącego pliku, a dla nowego utf-8."),
+        "backup": schema_boolean("Zapisuje kopię nadpisywanego pliku w katalogu kopii. Domyślnie false."),
         "final_newline": schema_enum(("keep", "add", "strip"), "Końcowy znak nowej linii: keep, add albo strip. Domyślnie keep."),
     }
     levels = {name: "S" for name in ("skip_if_identical", "content_from", "diff", "validate", "dry_run")}
@@ -2164,17 +2163,17 @@ def edit_spec(batch: bool) -> core.ToolSpec:
                            "on_missing": {"type": "string", "enum": ["error", "skip"]},
                            "whitespace": {"type": "string", "enum": list(WHITESPACE_MODES)}, "whole_word": {"type": "boolean"}}}
     properties = {
-        "file_path": text_field("Ścieżka pliku do edycji; wymagane."),
-        "old_string": text_field("Fragment do zastąpienia. Domyślnie brak."),
+        "file_path": text_field("Ścieżka pliku do edycji. Domyślnie brak (wymagany)."),
+        "old_string": text_field("Fragment do zastąpienia; pusty napis w nieistniejącym pliku tworzy plik. Domyślnie brak."),
         "new_string": text_field("Tekst zastępczy; pusty napis usuwa fragment. Domyślnie brak."),
-        "replace_all": schema_boolean("Zamiana wszystkich dopasowań old_string. Domyślnie false."),
-        "dry_run": schema_boolean("Podgląd diffu bez zapisu. Domyślnie false."),
-        "expect_sha256": text_field("Oczekiwany skrót sha256 bieżącego pliku; niezgodny odrzuca zmianę. Domyślnie brak."),
-        "occurrence": schema_integer("Numer dopasowania do zamiany, od 1. Domyślnie brak.", 1),
-        "regex": schema_boolean("Traktuje old_string jako wyrażenie regularne; new_string może zawierać grupy. Domyślnie false."),
+        "replace_all": schema_boolean("Zastępuje wszystkie dopasowania old_string; wyklucza occurrence. Domyślnie false."),
+        "dry_run": schema_boolean("Zwraca diff bez zapisu. Domyślnie false."),
+        "expect_sha256": text_field("Oczekiwany sha256 pliku (8–64 znaki szesnastkowe); niezgodny odrzuca zmianę. Domyślnie brak."),
+        "occurrence": schema_integer("Numer dopasowania do zastąpienia; wyklucza replace_all. Domyślnie brak.", 1),
+        "regex": schema_boolean("Traktuje old_string jako wyrażenie regularne, a new_string może zawierać grupy; wyklucza whitespace. Domyślnie false."),
         "expected_count": schema_integer("Wymagana liczba dopasowań; inna liczba odrzuca zmianę. Domyślnie brak.", 1),
-        "diff": schema_enum(DIFF_MODES, "Diff w wyniku: none, stat albo unified. Domyślnie stat."),
-        "context_lines": schema_integer("Liczba wierszy kontekstu wokół zmiany w wyniku. Domyślnie 0."),
+        "diff": schema_enum(DIFF_MODES, "Diff w wyniku: none, stat albo unified. Domyślnie stat (unified przy dry_run=true)."),
+        "context_lines": schema_integer("Liczba wierszy kontekstu wokół zmiany w wyniku, 0–50. Domyślnie 0."),
         "line_range": schema_pair("Zakres wierszy [od, do] zastępowany przez new_string. Domyślnie brak.", 1),
         "insert_after": text_field("Wiersz kotwicy, po którym wstawiany jest new_string. Domyślnie brak."),
         "insert_before": text_field("Wiersz kotwicy, przed którym wstawiany jest new_string. Domyślnie brak."),
@@ -2184,18 +2183,18 @@ def edit_spec(batch: bool) -> core.ToolSpec:
         "undo": text_field("Identyfikator undo z wyniku edycji; przywraca poprzednią treść. Domyślnie brak."),
         "on_missing": schema_enum(("error", "skip"), "Zachowanie przy braku dopasowania: error albo skip. Domyślnie error."),
         "validate": schema_enum(VALIDATE_MODES, "Kontrola składni json, toml, xml i py: off, warn albo reject. Domyślnie warn."),
-        "apply": schema_enum(("sequential", "independent"), "Semantyka edits: sequential albo independent. Domyślnie sequential."),
-        "whole_word": schema_boolean("Dopasowanie wyłącznie całych słów. Domyślnie false."),
-        "backup": schema_boolean("Kopia pliku przed zmianą w katalogu kopii. Domyślnie false."),
+        "apply": schema_enum(("sequential", "independent"), "Semantyka edits: sequential (każda zmiana na wyniku poprzedniej) albo independent (wszystkie na tekście wyjściowym). Domyślnie sequential."),
+        "whole_word": schema_boolean("Dopasowuje wyłącznie całe słowa. Domyślnie false."),
+        "backup": schema_boolean("Zapisuje kopię pliku przed zmianą w katalogu kopii. Domyślnie false."),
     }
     if batch:
         properties["edits"] = {"type": "array", "minItems": 1, "maxItems": MAX_EDITS, "items": item,
-                               "description": "Lista zmian wykonywanych transakcyjnie: wszystkie albo żadna. Domyślnie brak."}
+                               "description": "Zmiany wykonywane transakcyjnie (wszystkie albo żadna); wyklucza pola pojedynczej zmiany. Domyślnie brak."}
     levels = {name: "S" for name in ("diff", "context_lines", "line_range", "insert_after", "insert_before", "at_line", "in_lines",
                                       "whitespace", "undo", "on_missing", "validate")}
     levels.update({"apply": "F", "whole_word": "F", "backup": "F"})
     description = EDIT_DESCRIPTION.format(batch="edits, " if batch else "",
-                                          batch_line="- edits wykonuje serię zmian transakcyjnie: wszystko albo nic; błąd wskazuje, która zmiana nie pasuje.\n" if batch else "")
+                                          batch_line="- edits wykonuje serię zmian transakcyjnie: wszystko albo nic; błąd wskazuje niepasującą zmianę.\n" if batch else "")
     return core.ToolSpec("danaco_edit", edit_handler, "Edycja pliku", description, properties, ["file_path"], WRITE_ANNOTATIONS,
                          EDIT_RESULT, "write", levels=levels)
 
@@ -2206,26 +2205,26 @@ def notebook_spec() -> core.ToolSpec:
                                 "index": {"type": "integer"}, "new_index": {"type": "integer"},
                                 "cell_type": {"type": "string", "enum": list(CELL_TYPES)}, "source": {"type": "string"}}}
     properties = {
-        "file_path": text_field("Ścieżka notebooka .ipynb; wymagane."),
-        "action": schema_enum(NOTEBOOK_ACTIONS, "Operacja: read, replace, insert, delete, move, copy, clear_outputs, normalize, export albo ops."),
-        "cell_id": text_field("Identyfikator komórki. Domyślnie brak."),
+        "file_path": text_field("Ścieżka pliku .ipynb. Domyślnie brak (wymagany)."),
+        "action": schema_enum(NOTEBOOK_ACTIONS, "Operacja: read, replace, insert, delete, move, copy, clear_outputs, normalize, export albo ops. Domyślnie brak (wymagany)."),
+        "cell_id": text_field("Identyfikator komórki (litery, cyfry, _ i -; do 64 znaków). Domyślnie brak."),
         "index": schema_integer("Numer komórki od 0; dla insert pozycja nowej komórki. Domyślnie brak."),
         "new_index": schema_integer("Docelowa pozycja komórki dla move i copy. Domyślnie brak (copy wstawia po oryginale)."),
         "cell_type": schema_enum(CELL_TYPES, "Typ komórki: code, markdown albo raw. Domyślnie code przy insert."),
         "source": text_field("Nowa treść komórki. Domyślnie brak."),
         "view": schema_enum(("full", "outline"), "Widok odczytu: full albo outline (zarys). Domyślnie full."),
-        "index_range": schema_pair("Zakres numerów komórek [od, do] w odczycie. Domyślnie wszystkie."),
-        "cell_ids": {"type": "array", "items": {"type": "string"}, "description": "Identyfikatory komórek do odczytu. Domyślnie wszystkie."},
+        "index_range": schema_pair("Zakres numerów komórek [od, do] w odczycie. Domyślnie wszystkie komórki."),
+        "cell_ids": {"type": "array", "items": {"type": "string"}, "description": "Identyfikatory komórek do odczytu. Domyślnie wszystkie komórki."},
         "outputs": schema_enum(OUTPUT_MODES, "Wyjścia w odczycie: none, summary, text albo full. Domyślnie summary."),
-        "find": text_field("Tekst wyszukiwany w źródłach komórek przy odczycie. Domyślnie brak."),
-        "source_max_chars": schema_integer("Limit znaków źródła komórki w odczycie; 0 bez limitu. Domyślnie 2000."),
+        "find": text_field("Tekst wyszukiwany w źródłach komórek przy odczycie; zwraca tylko komórki zawierające tekst. Domyślnie brak."),
+        "source_max_chars": schema_integer("Najwyższa liczba znaków źródła komórki w odczycie; 0 oznacza brak limitu. Domyślnie 2000."),
         "ops": {"type": "array", "minItems": 1, "maxItems": MAX_EDITS, "items": operation,
                 "description": "Operacje wykonywane w jednym zapisie, gdy action=ops. Domyślnie brak."},
-        "expect_sha256": text_field("Oczekiwany skrót sha256 pliku; niezgodny odrzuca zmianę. Domyślnie brak."),
+        "expect_sha256": text_field("Oczekiwany sha256 pliku (8–64 znaki szesnastkowe); niezgodny odrzuca zmianę. Domyślnie brak."),
         "export_format": schema_enum(("py", "md"), "Format eksportu: py albo md. Domyślnie py."),
-        "syntax_check": schema_boolean("Kontrola składni zmienionych komórek code. Domyślnie false."),
-        "dry_run": schema_boolean("Podgląd zmiany bez zapisu. Domyślnie false."),
-        "backup": schema_boolean("Kopia notebooka przed zmianą w katalogu kopii. Domyślnie false."),
+        "syntax_check": schema_boolean("Sprawdza składnię zmienionych komórek code. Domyślnie false."),
+        "dry_run": schema_boolean("Zwraca podgląd zmiany bez zapisu. Domyślnie false."),
+        "backup": schema_boolean("Zapisuje kopię notebooka przed zmianą w katalogu kopii. Domyślnie false."),
     }
     levels = {name: "S" for name in ("view", "index_range", "cell_ids", "outputs", "find", "source_max_chars", "ops", "expect_sha256",
                                       "export_format")}
