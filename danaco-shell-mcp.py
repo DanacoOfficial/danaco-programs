@@ -578,7 +578,7 @@ SHELL_JOB_TEXT = """Obsługuje job w tle uruchomione przez danaco_shell: stan, w
 
 # Instrukcje
 - Bez job_id status i output dotyczą ostatniego job w tle; stop i rerun wymagają job_id.
-- output zwraca nowe wyjście od cursor (pole next_cursor poprzedniego wyniku) albo od bajtu since.
+- output zwraca nowe wyjście od cursor (pole next_cursor danych strukturalnych) albo od bajtu since.
 - wait_s czeka najwyżej DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S (120 s) na koniec job lub nowe wyjście.
 - stop wysyła signal do grupy procesów, a po grace_s sekundach KILL; rerun uruchamia to samo polecenie jako nowy job.
 - Stan to wiersz: RUN, DONE, FAIL, STOP albo STALL (brak wyjścia dłużej niż 300 s), job_id, kod wyjścia i wiek w sekundach.
@@ -621,7 +621,7 @@ SHELL_PROPERTIES = {
               "description": "Etykieta job widoczna na liście i w dzienniku. Domyślnie początek description."},
     "stdin_file": {"type": "string", "description": "Plik przekazany poleceniu na standardowe wejście. Domyślnie brak."},
     "max_mem_mb": {"type": "integer", "minimum": 0, "description": "Limit pamięci wirtualnej polecenia w MB; 0 oznacza brak limitu. Domyślnie 0."},
-    "max_cpu_s": {"type": "integer", "minimum": 0, "description": "Limit czasu CPU polecenia w sekundach; 0 oznacza brak limitu. Domyślnie 0."},
+    "max_cpu_s": {"type": "integer", "minimum": 0, "description": "Limit CPU polecenia w sekundach; 0 oznacza brak limitu. Domyślnie 0."},
     "nice": {"type": "integer", "minimum": 0, "maximum": 19, "description": "Obniżenie priorytetu polecenia (nice), 0–19. Domyślnie 0."},
 }
 SHELL_LEVELS = {k: STANDARD_LEVEL for k in ("output", "output_filter", "filter_context", "dedupe_lines", "quiet_on_success", "label")}

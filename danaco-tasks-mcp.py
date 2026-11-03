@@ -433,7 +433,7 @@ LIST_DESCRIPTION = (
     "- Zadania zamknięte (completed, cancelled) starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni (domyślnie 7) są ukryte; "
     "include_done=true albo jawny status pokazuje je.\n"
     "- Wiersz: numer, status, priorytet, temat, potem pary klucz=wartość: owner, wait (zadania blokujące), due i tags. Pusty wynik to 0.\n"
-    "- Kolejną stronę widoku list zwraca cursor równy next_cursor z poprzedniego wyniku.\n\n"
+    "- Kolejną stronę widoku list wskazuje offset albo cursor (pole next_cursor danych strukturalnych).\n\n"
     "NIE należy wywoływać po każdej zmianie; wynik danaco_task_create i danaco_task_update zawiera potwierdzenie. "
     "NIE należy używać do odczytu karty zadania; służy do tego danaco_task_get.\n\n"
     "Przykład: status „open”, ready true, sort „priority”.")
