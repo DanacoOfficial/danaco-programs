@@ -156,5 +156,22 @@ class MaskTests(unittest.TestCase):
         self.assertEqual(mcp_guard.mask(""), "")
 
 
+class RootTreeTests(unittest.TestCase):
+    """Wartość DCC_TOOLS_FILES_PATHS_PROTECTED=/root z plików kont zastępuje reguły permissions Read(//root/**) i Edit(//root/**)."""
+
+    def test_root_tree_denied_for_every_operation(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_PATHS_PROTECTED": "/root", "DCC_TOOLS_CORE_AUDIT_FILE": os.devnull}):
+            for operation in ("read", "write", "list", "grep", "stat"):
+                for path in ("/root", "/root/notes.txt", "/root/sub/new.txt", "/root/.bashrc"):
+                    with self.subTest(operation=operation, path=path), self.assertRaises(mcp_guard.PolicyDenied):
+                        mcp_guard.check_path(operation, path)
+
+    def test_other_trees_stay_open(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_PATHS_PROTECTED": "/root", "DCC_TOOLS_CORE_AUDIT_FILE": os.devnull}):
+            for path in ("/rootless/file.txt", "/etc/hostname", tempfile.gettempdir()):
+                with self.subTest(path=path):
+                    self.assertEqual(mcp_guard.check_path("read", path), os.path.realpath(path))
+
+
 if __name__ == "__main__":
     unittest.main()
