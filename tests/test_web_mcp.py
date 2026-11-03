@@ -16,10 +16,9 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import mcp_core as core
 import web_fixtures as fixtures
 from module_loader import load_module
-
-import mcp_core as core
 
 SERVER_MODULE = load_module("danaco_web_mcp", MCP / "danaco-web-mcp.py", register=True)
 

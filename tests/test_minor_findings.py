@@ -12,12 +12,11 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_files_mcp as base
-import test_mcp_guard_policy as policy
-
 import files_ops as ops
 import files_search as search
 import mcp_guard
+import test_files_mcp as base
+import test_mcp_guard_policy as policy
 import web_http
 import web_render
 

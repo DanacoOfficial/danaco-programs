@@ -13,13 +13,12 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_files_mcp as files_base
-import test_shell_mcp as shell_base
-import test_web_mcp as web_base
-
 import files_read_tools as files
 import mcp_core as core
 import mcp_guard
+import test_files_mcp as files_base
+import test_shell_mcp as shell_base
+import test_web_mcp as web_base
 
 PEM = "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmU\nQyNTUxOQAAACD\n-----END OPENSSH PRIVATE KEY-----"
 GITHUB = "ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2m3"

@@ -17,11 +17,10 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from module_loader import load_module
-
 import mcp_core as core
 import results_output
 import tasks_store as ts
+from module_loader import load_module
 
 ASSIGNEE = ts.ASSIGNEE
 SERVER_MODULE = load_module("danaco_tasks_mcp", MCP / "danaco-tasks-mcp.py")

@@ -20,11 +20,10 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_mcp_core as fixtures
-import tools_list_snapshot as snapshot
-
 import cache
 import mcp_core as core
+import test_mcp_core as fixtures
+import tools_list_snapshot as snapshot
 
 LEGACY_SERVERS = {"danaco-programs-mcp", "danaco-agents-mcp"}
 SENTENCE = re.compile(r"^[A-ZĄĆĘŁŃÓŚŹŻ].*[.)]$")

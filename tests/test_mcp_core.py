@@ -17,12 +17,11 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from test_activity import ROW_RE
-
 import cache
 import mcp_core as core
 import mcp_environment
 import mcp_guard
+from test_activity import ROW_RE
 
 BODY = "wiersz pierwszy\nwiersz drugi"
 

@@ -17,10 +17,9 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_files_mcp as base
-
 import files_ops as ops
 import mcp_core as core
+import test_files_mcp as base
 
 DEADLINE_S = 15
 

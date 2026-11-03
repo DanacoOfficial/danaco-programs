@@ -12,13 +12,12 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_activity
-import test_tasks_mcp as base
-
 import mcp_core as core
 import report_tool as rt
 import results_output
 import tasks_store as ts
+import test_activity
+import test_tasks_mcp as base
 
 NOW = 1_793_000_000.0
 

@@ -10,7 +10,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import web_fixtures as fixtures
-
 import web_http
 import web_render
 

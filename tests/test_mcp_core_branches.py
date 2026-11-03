@@ -18,10 +18,9 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_mcp_core as base
-
 import mcp_core as core
 import mcp_environment
+import test_mcp_core as base
 
 
 def spec_with(handler, name: str = "danaco_probe") -> core.ToolSpec:

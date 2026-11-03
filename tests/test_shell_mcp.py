@@ -20,12 +20,11 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_tool_contract as contract
-from module_loader import load_module
-
 import activity
 import mcp_core as core
 import shell_jobs
+import test_tool_contract as contract
+from module_loader import load_module
 
 shell = load_module("danaco_shell_mcp", MCP / "danaco-shell-mcp.py", register=True)
 

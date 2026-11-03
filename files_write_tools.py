@@ -42,12 +42,11 @@ from collections.abc import Collection, Iterator, Sequence
 from typing import Any, Literal, NoReturn, overload
 from xml.parsers import expat
 
-import tomllib
-
 import cache
 import mcp_core as core
 import mcp_environment
 import mcp_guard
+import tomllib
 
 AREA = "FILES"
 DEFAULT_MAX_BYTES = 10 * 1024 * 1024

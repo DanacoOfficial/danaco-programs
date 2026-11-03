@@ -18,15 +18,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
 sys.path.insert(0, ROOT)
 
-import activity  # noqa: E402
-import mcp_core  # noqa: E402
+import activity
+import mcp_core
 
 REQUEST = "\n".join(json.dumps(m) for m in (
     {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {},
                                                                     "clientInfo": {"name": "readme-contract", "version": "1"}}},
     {"jsonrpc": "2.0", "method": "notifications/initialized"},
     {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})) + "\n"
-DEFAULT_SENTENCE = re.compile(r"\s*Domyślnie\s+(.+?)\.?\s*$", re.S)
+DEFAULT_SENTENCE = re.compile(r"\s*Domyślnie\s+(.+?)\.?\s*$", re.DOTALL)
 VARIABLE_LITERAL = re.compile(r"\b(?:DCC_TOOLS|DANACO_CODE_CLI_TOOLS)_[A-Z0-9_]*[A-Z0-9]\b")
 SETTING_CALL = re.compile(r'\bsetting\(\s*("[A-Z]+"|area)\s*,\s*"([A-Z][A-Z0-9_]*)"')
 #: Obszar zmiennych czytanych bez jawnego obszaru: parametr podany jako pierwszy napis wielkimi literami argumentu wywołania.

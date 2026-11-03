@@ -13,9 +13,8 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_shell_mcp as base
-
 import shell_jobs
+import test_shell_mcp as base
 
 
 class WaitCeilingTests(base.ShellCase):

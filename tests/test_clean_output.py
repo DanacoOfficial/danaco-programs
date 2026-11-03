@@ -11,11 +11,10 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_mcp_core as core_base
-import test_shell_mcp as shell_base
-
 import activity
 import mcp_core as core
+import test_mcp_core as core_base
+import test_shell_mcp as shell_base
 
 
 class LintRuleTests(unittest.TestCase):

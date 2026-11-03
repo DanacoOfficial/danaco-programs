@@ -17,9 +17,8 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_files_read_tools as read_tests
-
 import files_ops as ops
+import test_files_read_tools as read_tests
 
 
 def write_script(directory: str, name: str, body: str) -> str:

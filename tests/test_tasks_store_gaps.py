@@ -12,9 +12,8 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_tasks_store as base
-
 import tasks_store as ts
+import test_tasks_store as base
 
 
 class DependencyTests(base.StoreCase):

@@ -13,9 +13,8 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from module_loader import load_module
-
 import mcp_environment
+from module_loader import load_module
 
 files_server = load_module("danaco_files_entry_points", MCP / "danaco-files-mcp.py")
 
