@@ -1,7 +1,7 @@
 """Wspólny rdzeń serwerów MCP Danaco (stdio, JSON-RPC 2.0, tylko biblioteka standardowa).
 
 Rdzeń zastępuje powielony kod `danaco-agents-mcp.py` i `danaco-programs-mcp.py` (protokół, wątek na wywołanie, `OUTPUT_LOCK`,
-walidacja argumentów, przelew wyniku do pliku, filtr narzędzi konta) i dodaje funkcje nowych serwerów (files, shell, web, tasks).
+walidacja argumentów, przelew wyniku do pliku, filtr narzędzi konta) i dodaje typ `ToolSpec` dla kolejnych serwerów narzędzi.
 
 Dwa rodzaje narzędzi w jednym `Server`:
 - LEGACY — krotka `(obsługa, tytuł, opis, schemat, adnotacje, schemat wyniku)`; schemat i odpowiedzi są przekazywane bez zmian,
@@ -18,6 +18,7 @@ Głowy grup: `DANACO_CODE_CLI_TOOLS_<OBSZAR>_ENABLED` (obszary FILES, SHELL, WEB
 """
 from __future__ import annotations
 
+import collections
 import dataclasses
 import json
 import os
@@ -27,13 +28,14 @@ import secrets
 import sys
 import threading
 import time
+import unicodedata
 from typing import Any, Callable
 
 import activity
 import cache
 import mcp_environment
 import mcp_guard
-import owner_output
+import results_output
 
 sys.dont_write_bytecode = True
 
@@ -42,12 +44,14 @@ OVERFLOW_KEEP_S = 2 * 86400
 DEFAULT_OVERFLOW_DIR = "danaco-tools-results"
 OUTPUT_LOCK = threading.Lock()
 TOOL_THREADS: list[threading.Thread] = []
-#: Zamknięta lista kodów błędów zwartych (specyfikacja §1.10) + `internal` (nieoczekiwany wyjątek narzędzia) [p].
+#: Zamknięta lista kodów błędów zwartych; `internal` oznacza nieoczekiwany wyjątek narzędzia.
 ERROR_CODES = ("not_found", "protected_path", "stale", "no_match", "ambiguous", "too_large", "binary", "timeout",
                "cursor_expired", "disabled", "invalid_argument", "limit", "ssrf_blocked", "internal")
 DENIED_CODES = ("protected_path", "disabled", "ssrf_blocked")
 LIMIT_CODES = ("limit", "too_large", "timeout")
 AREAS = ("FILES", "SHELL", "WEB", "TASKS", "CORE")
+SEEN_LIMIT = 256  # wpisów pamięci wydanych wyników dla DCC_TOOLS_CORE_DEDUPE=auto
+RESERVED_KEYS = ("ok", "meta", "activity", "error", "digest", "saved_to", "unchanged", "next_cursor")
 
 
 class ArgumentError(ValueError):
@@ -106,13 +110,15 @@ def area_enabled(area: str) -> bool:
 
 
 def allowed_tools(area: str) -> tuple[str, ...] | None:
-    """Narzędzia obszaru dozwolone dla konta (`DCC_MAIN_AGENT_<OBSZAR>_TOOLS_ALLOWED`); None = wszystkie."""
+    """Narzędzia obszaru dozwolone dla konta; None = wszystkie. Lista `DCC_MAIN_AGENT_<OBSZAR>_TOOLS_ALLOWED` obowiązuje tylko
+    przy włączonej głowie `DANACO_CODE_CLI_MAIN_AGENT_<OBSZAR>_TOOLS_FILTER_ENABLED=1`."""
+    if os.environ.get(f"DANACO_CODE_CLI_MAIN_AGENT_{area.upper()}_TOOLS_FILTER_ENABLED", "0").strip() != "1":
+        return None
     names = [item for item in re.split(r"[,\s]+", os.environ.get(f"DCC_MAIN_AGENT_{area.upper()}_TOOLS_ALLOWED", "")) if item]
     return tuple(names) or None
 
 
-def session_id() -> str:
-    return os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}"
+session_id = mcp_environment.session_id
 
 
 def read_tool_hint() -> str:
@@ -212,10 +218,20 @@ def store_overflow(label: str, text: str, directory_name: str = DEFAULT_OVERFLOW
         directory = overflow_dir(directory_name)
         now = time.time()
         for old in directory.glob("*.txt"):
-            if now - old.stat().st_mtime > OVERFLOW_KEEP_S:
-                old.unlink(missing_ok=True)
-        path = directory / f"{label}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}.txt"
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            try:
+                if now - old.stat().st_mtime > OVERFLOW_KEEP_S:
+                    old.unlink(missing_ok=True)
+            except OSError:
+                continue  # plik zniknął albo należy do innego konta
+        for _ in range(5):
+            path = directory / f"{label}-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}.txt"
+            try:
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                break
+            except FileExistsError:
+                continue
+        else:
+            return ""
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             stream.write(text)
         return str(path)
@@ -232,14 +248,6 @@ def deliver(text: str, label: str, limit: int = RESULT_LIMIT, directory_name: st
     path = store_overflow(label, text, directory_name)
     where = f"pełna treść: {path} (odczytaj plik narzędziem {read_tool_hint()})" if path else "pełnej treści nie zapisano"
     return f"{cut}\n[… pokazano {len(cut)} z {len(text)} znaków; {where}]"
-
-
-def head_tail(text: str, limit: int, head_ratio: float = 0.375) -> tuple[str, str, int]:
-    """(głowa, ogon, liczba pominiętych znaków) dla wyjścia dłuższego niż `limit`; krótkie: (text, '', 0)."""
-    if len(text) <= limit:
-        return text, "", 0
-    head = int(limit * head_ratio)
-    return text[:head], text[len(text) - (limit - head):], len(text) - limit
 
 
 def finalize_text(text: str, limit: int, label: str = "result") -> tuple[str, bool, str]:
@@ -259,18 +267,18 @@ def finalize_text(text: str, limit: int, label: str = "result") -> tuple[str, bo
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 _FILLERS = ("Sukces", "Success", "Gotowe", "Done", "Wynik:", "Result:", "Operacja zakończona", "Poniżej", "Oto ")
-_Z6_NAMES = ("elapsed_ms", "request_id", "bytes_out", "est_tokens", "cached", "saved_tokens_est", "limits_hit")
+_TECHNICAL_FIELD_NAMES = ("elapsed_ms", "request_id", "bytes_out", "est_tokens", "cached", "saved_tokens_est", "limits_hit")
 _RULE_LINE = re.compile(r"^[=\-_*#~─━═┌└│]{3,}$")
 
 
 def sanitize(text: str) -> str:
-    """Z8: bez BOM, znaków sterujących poza \\n i \\t, ANSI, pustych wierszy na początku i końcu oraz końcowego \\n."""
+    """Usuwa BOM, sekwencje ANSI, znaki sterujące (poza nową linią i tabulatorem) oraz puste wiersze na początku i końcu."""
     text = _ANSI.sub("", text.lstrip("\ufeff")).replace("\r\n", "\n")
     return _CONTROL.sub("", text).strip("\n")
 
 
 def kv_value(value) -> str:
-    """K3/K5/K6: wartość pary klucz=wartość (cudzysłów przy spacji, tabulatorze, = i \")."""
+    """Wartość pary klucz=wartość: w cudzysłowie, gdy zawiera spację, tabulator, = albo \"; wartość logiczna jako 1 albo 0."""
     if isinstance(value, bool):
         return "1" if value else "0"
     text = str(value)
@@ -280,26 +288,27 @@ def kv_value(value) -> str:
 
 
 def _empty(value) -> bool:
-    return value is None or value == "" or value == [] or value == {} or value is False or value == 0 and not isinstance(value, bool)
+    """Wartość pusta: None, "", [] albo {}; 0 i False niosą informację i zostają."""
+    return value is None or value == "" or value == [] or value == {}
 
 
 def render_pairs(data: dict, order: list[str] | None = None) -> str:
-    """Wiersz `klucz=wartość` z pól skalarnych niepustych (K3, K7, K8)."""
+    """Wiersz `klucz=wartość` z pól skalarnych niepustych, w podanej kolejności."""
     keys = order if order is not None else list(data)
     return " ".join(f"{k}={kv_value(data[k])}" for k in keys if k in data and not _empty(data[k])
                     and isinstance(data[k], (str, int, float, bool)))
 
 
 def render_rows(rows: list[dict], order: list[str]) -> str:
-    """Wiersze tabelaryczne rozdzielone tabulatorem, bez nagłówka (K3, K8)."""
+    """Wiersze tabelaryczne rozdzielone tabulatorem, bez nagłówka."""
     return "\n".join("\t".join(str(row.get(k, "")) for k in order) for row in rows)
 
 
 def render_json(data: dict) -> str:
-    """K11: JSON bez odstępów, bez pól pustych, klucze w kolejności schematu."""
+    """JSON bez odstępów i bez pól pustych; klucze w kolejności danych wyniku."""
     def clean(value):
         if isinstance(value, dict):
-            return {k: clean(v) for k, v in value.items() if not _empty(v) or v is True}
+            return {k: clean(v) for k, v in value.items() if not _empty(v)}
         if isinstance(value, list):
             return [clean(v) for v in value]
         return value
@@ -308,23 +317,24 @@ def render_json(data: dict) -> str:
 
 def render_text(result: "ToolResult", env: dict, mode: str, verbosity: str, text_mode: str, fields: list | None,
                 header: str = "") -> str:
-    """Tekst wyniku jako funkcja danych (N4): błąd, „bez zmian”, zapis `save_to`, potwierdzenie albo treść."""
+    """Tekst wyniku jako funkcja danych: błąd, „bez zmian”, zapis `save_to`, potwierdzenie albo treść."""
     error = env.get("error")
     if error:
         line = f"ERR {error['code']}: {error['message'][:400]}"
-        return line + (f"\nhint: {error['hint'][:200]}" if error.get("hint") else "")
+        line += f"\nhint: {error['hint'][:200]}" if error.get("hint") else ""
+        return line + (f"\ndetail: {error['detail']}" if error.get("detail") else "")
     if env.get("unchanged"):
         return f"= {env.get('etag', '')}" + (f"\nhint: {result.hint}" if result.hint else "")
     saved = result.saved
     if saved:
         line = f"OK {saved['saved_to']} {saved['bytes']}B"
         if mode == "json":
-            return render_json({k: v for k, v in env.items() if k not in ("meta", "owner")})
+            return render_json({k: v for k, v in env.items() if k not in ("meta", "activity")})
         return line if verbosity == "quiet" or not saved.get("preview") else line + "\n" + saved["preview"]
     if mode == "json":
-        return render_json({k: v for k, v in env.items() if k not in ("meta", "owner")})
+        return render_json({k: v for k, v in env.items() if k not in ("meta", "activity")})
     if fields:
-        scalars = {k: v for k, v in env.items() if k not in ("ok", "meta", "owner", "etag", "next_cursor")}
+        scalars = {k: v for k, v in env.items() if k not in ("ok", "meta", "activity", "etag", "next_cursor")}
         text = render_pairs(scalars, [f.split(".")[0] for f in fields]) or "OK"
     elif text_mode == "summary":
         text = result.summary or (result.confirm or {}).get("compact") or result.digest or "OK"
@@ -344,7 +354,7 @@ def render_text(result: "ToolResult", env: dict, mode: str, verbosity: str, text
 
 
 def lint_text(text: str, mode: str = "text") -> list[str]:
-    """N1: naruszenia kontraktu czystego wyniku w tekście (pusta lista = czysty). Wiersz nagłówkowy `@ …` (verbose) pomijany."""
+    """Naruszenia reguł czystego wyniku w tekście (pusta lista = czysty). Wiersz nagłówkowy `@ …` (verbose) jest pomijany."""
     problems: list[str] = []
     lines = text.split("\n")
     if lines and lines[0].startswith("@ "):
@@ -358,7 +368,7 @@ def lint_text(text: str, mode: str = "text") -> list[str]:
         problems.append("linia ozdobna")
     if mode != "markdown" and any(line.startswith("#") for line in lines):
         problems.append("nagłówek Markdown")
-    if any(ord(ch) > 0x2190 and __import__("unicodedata").category(ch) == "So" for ch in text):
+    if any(ord(ch) > 0x2190 and unicodedata.category(ch) == "So" for ch in text):
         problems.append("symbole piktograficzne")
     if any(line != line.rstrip() for line in lines):
         problems.append("spacje końcowe")
@@ -366,7 +376,7 @@ def lint_text(text: str, mode: str = "text") -> list[str]:
         problems.append("fraza-wypełniacz")
     if re.search(r"=(None|null|\[\]|\{\})(\s|$)", text):
         problems.append("pusta wartość pola")
-    if any(re.search(rf"\b{name}\b", line) for line in lines for name in _Z6_NAMES if not line.startswith(("…[", "hint:"))):
+    if any(re.search(rf"\b{name}\b", line) for line in lines for name in _TECHNICAL_FIELD_NAMES if not line.startswith(("…[", "hint:"))):
         problems.append("metadane techniczne w tekście")
     return problems
 
@@ -420,8 +430,8 @@ ENVELOPE_PROPERTIES = {
     "ok": {"type": "boolean"}, "meta": {"type": "object"}, "digest": {"type": "string"}, "saved_to": {"type": "string"},
     "unchanged": {"type": "boolean"}, "etag": {"type": "string"}, "next_cursor": {"type": "string"},
     "error": {"type": "object", "properties": {"code": {"type": "string", "enum": list(ERROR_CODES)}, "message": {"type": "string"},
-                                               "hint": {"type": "string"}}, "required": ["code", "message"]},
-    "owner": {"type": "object"},
+                                               "hint": {"type": "string"}, "detail": {"type": "string"}}, "required": ["code", "message"]},
+    "activity": {"type": "object"},
 }
 ECHO_FIELDS = ("content", "old_string", "new_string", "command", "stdin", "url", "query")
 
@@ -439,8 +449,8 @@ class ToolResult:
     """Wynik narzędzia nowego typu: dane (do `structuredContent`) + treść istotna (do tekstu) + wskazówki dla rdzenia."""
 
     data: dict = dataclasses.field(default_factory=dict)
-    text: str | None = None          # treść istotna (K13); None → potwierdzenie z `confirm`
-    confirm: dict | None = None      # {"quiet": "OK …", "compact": "OK …"} wg §9.1.4
+    text: str | None = None          # treść istotna; None → potwierdzenie z `confirm`
+    confirm: dict | None = None      # {"quiet": "OK …", "compact": "OK …"}
     markdown: str | None = None      # postać dla format=markdown
     summary: str | None = None       # postać dla TEXT_MODE=summary
     digest: str = ""                 # zdanie po polsku do dziennika aktywności
@@ -459,6 +469,8 @@ class ToolResult:
     hint: str = ""
     saved: dict | None = None        # wypełnia rdzeń przy save_to
     allow_save: bool = True          # False: wynik nie nadaje się do save_to (np. potwierdzenie)
+    blocks: list = dataclasses.field(default_factory=list)  # dodatkowe bloki content (np. obraz) po bloku tekstowym; tylko bez błędu
+    is_error: bool = False           # True: odpowiedź ma isError:true i ok:false mimo wyniku (np. kod wyjścia polecenia ≠ 0)
 
 
 @dataclasses.dataclass
@@ -541,7 +553,7 @@ class ToolSpec:
     def field_level(self, key: str) -> str:
         if key in self.properties:
             return self.levels.get(key, "B")
-        field = "format" if key == self.format_key() and key not in self.properties and "format" in COMMON_FIELDS else key
+        field = "format" if key == self.format_key() else key
         return COMMON_LEVELS.get(field, "B")
 
     def input_schema(self, level: str | None = None) -> dict:
@@ -559,7 +571,7 @@ class ToolSpec:
 
 
 def check_against_schema(data: Any, output_schema: dict) -> list[str]:
-    """N3: zgodność `structuredContent` z `outputSchema` (wymagane pola i typy pól najwyższego poziomu)."""
+    """Zgodność `structuredContent` z `outputSchema` (wymagane pola i typy pól najwyższego poziomu)."""
     kinds = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list, "null": type(None)}
     problems = [f"brak pola wymaganego {name}" for name in output_schema.get("required", []) if name not in data]
     for name, definition in output_schema.get("properties", {}).items():
@@ -576,7 +588,7 @@ def check_against_schema(data: Any, output_schema: dict) -> list[str]:
 
 def select_fields(env: dict, fields: list, allowed: dict) -> dict:
     """Wybór pól wyniku (`fields`, także ścieżki `a.b`); nieznana nazwa → ToolError z listą dozwolonych."""
-    names = [name for name in allowed if name not in ("ok", "meta", "owner", "error", "digest", "saved_to", "unchanged", "etag",
+    names = [name for name in allowed if name not in ("ok", "meta", "activity", "error", "digest", "saved_to", "unchanged", "etag",
                                                       "next_cursor")]
     result = {"ok": env.get("ok", True)}
     for field in fields:
@@ -618,7 +630,8 @@ class Server:
         self.known_errors, self._emit = known_errors, emit
         self.snapshots = cache.SnapshotStore()
         self.content_cache = cache.ContentCache()
-        self._seen: dict = {}
+        self._seen: collections.OrderedDict = collections.OrderedDict()
+        self._seen_lock = threading.Lock()
 
     # -- wyjście
     def respond(self, id_, result=None, error=None) -> None:
@@ -695,9 +708,9 @@ class Server:
         fields = arg.get("fields")
         if fields is not None and (not isinstance(fields, list) or not all(isinstance(f, str) and f for f in fields)):
             raise ArgumentError("Pole fields musi być listą niepustych nazw pól.")
-        verbosity = choice_argument({"v": arg.get("verbosity")}, "v", ("quiet", "normal", "verbose"), "")
-        fmt = choice_argument({"v": arg.get(fmt_key)}, "v", ("text", "json", "markdown", "compact"), "")
-        meta = choice_argument({"v": arg.get("meta")}, "v", ("none", "min", "full"), "")
+        verbosity = choice_argument(arg, "verbosity", ("quiet", "normal", "verbose"), "")
+        fmt = choice_argument(arg, fmt_key, ("text", "json", "markdown", "compact"), "")
+        meta = choice_argument(arg, "meta", ("none", "min", "full"), "")
         budget = arg.get("budget_tokens")
         budget = number_argument(arg, "budget_tokens", 0, 0, 10**7) if budget is not None else None
         for key in ("unchanged_since", "cursor", "save_to"):
@@ -731,7 +744,8 @@ class Server:
             level = schema_level()
             beyond = [k for k in arg if spec.field_level(k) not in LEVEL_ORDER[level]]
             if beyond:
-                raise ToolError("invalid_argument", f"Pole {', '.join(beyond)} jest dostępne na poziomie full "
+                needed = "full" if any(spec.field_level(k) == "F" for k in beyond) else "standard"
+                raise ToolError("invalid_argument", f"Pole {', '.join(beyond)} jest dostępne na poziomie {needed} "
                                                     "(DCC_TOOLS_CORE_SCHEMA_LEVEL).", "Użyj pól widocznych w schemacie narzędzia.")
             if self.area and not area_enabled(self.area):
                 raise ToolError("disabled", f"Obszar {self.area.lower()} jest wyłączony (DANACO_CODE_CLI_TOOLS_{self.area}_ENABLED=0).")
@@ -740,7 +754,7 @@ class Server:
                 raise ToolError("disabled", f"Narzędzie {spec.name} jest wyłączone dla konta "
                                             f"(DCC_MAIN_AGENT_{self.area}_TOOLS_ALLOWED: {', '.join(allowed)}).", "Nie należy szukać obejścia.")
             ctx = self._context(spec, arg, request_id)
-            delay = int(setting("CORE", "OWNER_VIEW_START_AFTER_MS", default=2000, kind="int"))
+            delay = int(setting("CORE", "ACTIVITY_VIEW_START_AFTER_MS", default=2000, kind="int"))
             if spec.kind in ("exec", "net") and activity.view_enabled() and delay > 0:
                 timer = threading.Timer(delay / 1000, self._emit_start, args=(spec, arg, session, corr))
                 timer.daemon = True
@@ -758,6 +772,7 @@ class Server:
                 error = {"code": code, "message": str(caught), "hint": getattr(caught, "hint", "")}
             else:
                 error = {"code": "internal", "message": f"{caught.__class__.__name__}: {caught}", "hint": ""}
+            error["detail"] = caught.__class__.__name__
             status = "error"
         finally:
             if timer is not None:
@@ -772,17 +787,22 @@ class Server:
     def _build_response(self, spec: ToolSpec, arg: dict, ctx: Context | None, result: ToolResult, error: dict | None, status: str,
                         elapsed: int, session: str, corr: str, request_id: str) -> dict:
         strict = setting("CORE", "CLEAN_STRICT", default=True, kind="bool")
-        env: dict = {"ok": error is None}
+        failed = error is not None or result.is_error
+        env: dict = {"ok": not failed}
         data = {k: v for k, v in (result.data or {}).items()
                 if not (k in ECHO_FIELDS and k not in spec.result_properties and (strict or not _echo_allowed()))}
+        reserved = [k for k in data if k in RESERVED_KEYS]
+        if reserved:  # klucze koperty ma wyłącznie rdzeń; narzędzie używa własnych nazw (np. identical)
+            mcp_guard.audit({"event": "reserved_key", "tool": spec.name, "keys": reserved})
+            data = {k: v for k, v in data.items() if k not in RESERVED_KEYS}
         verbosity = ctx.verbosity if ctx else "normal"
         mode = ctx.fmt if ctx else "text"
         text_mode = setting("CORE", "TEXT_MODE", default="render", choices=("render", "summary"))
         etag = result.etag
         if error:
             env["error"] = {k: v for k, v in error.items() if v}
-            if setting("CORE", "ERRORS", default="compact", choices=("compact", "verbose")) == "verbose":
-                env["error"]["message"] = error["message"]
+            if setting("CORE", "ERRORS", default="compact", choices=("compact", "verbose")) == "compact":
+                env["error"].pop("detail", None)  # nazwa klasy wyjątku tylko w trybie verbose
         else:
             env.update(data)
             if etag:
@@ -794,20 +814,18 @@ class Server:
             auto = False
             if etag and dedupe == "auto" and claimed != "none":
                 key = (spec.name, json.dumps(arg, sort_keys=True, default=str))
-                previous = self._seen.get(key)
                 window = int(setting("CORE", "DEDUPE_WINDOW_S", default=600, kind="int"))
-                auto = bool(previous and previous[0] == etag and time.time() - previous[1] <= window and not claimed)
-                self._seen[key] = (etag, time.time())
+                auto = self._remember_seen(key, etag, window) and not claimed
                 if auto:
                     result.hint = "Treść wydano wcześniej w tej sesji; unchanged_since=none wymusza ponowne podanie."
-            if etag and dedupe != "off" and (auto or cache.is_unchanged(claimed, etag)):
+            if etag and dedupe != "off" and not result.is_error and (auto or cache.is_unchanged(claimed, etag)):
                 env = {"ok": True, "unchanged": True, "etag": etag}
                 status = "unchanged"
                 result.text = result.confirm = result.markdown = None
                 result.control = []
             elif ctx and ctx.save_to and result.text is not None and result.allow_save:
                 try:
-                    result.saved = owner_output.save_text(result.text, ctx.save_to, session, spec.name,
+                    result.saved = results_output.save_text(result.text, ctx.save_to, session, spec.name,
                                                           full_preview=verbosity == "verbose")
                     env["saved_to"] = result.saved["saved_to"]
                     for key in list(env):
@@ -824,6 +842,9 @@ class Server:
                 except ToolError as caught:
                     error = {"code": caught.code, "message": caught.message, "hint": caught.hint}
                     env, status = {"ok": False, "error": error}, "error"
+        failed = error is not None or result.is_error
+        if status == "ok" and result.is_error:
+            status = "error"
         if status == "error" and error:
             status = "denied" if error["code"] in DENIED_CODES else "limit" if error["code"] in LIMIT_CODES else "error"
         if result.status and not error:
@@ -845,7 +866,7 @@ class Server:
         if cut:
             limits.append("budget_tokens" if limit < RESULT_LIMIT else "result_limit")
         if strict:
-            problems = lint_text(text, mode if mode != "json" else "text") if mode != "json" else []
+            problems = lint_text(text, mode) if mode != "json" else []
             if problems:
                 mcp_guard.audit({"event": "lint", "tool": spec.name, "violations": problems})
         if (ctx.meta if ctx else "min") != "none":
@@ -855,11 +876,25 @@ class Server:
                                     note=ctx.note if ctx else "", detail=result.detail or ([error["message"]] if error else None))
         if activity.view_enabled():
             event = activity.record(event)
-            env["owner"] = event
+            env["activity"] = event
         content = [{"type": "text", "text": text}]
-        if setting("CORE", "OWNER_VIEW_BLOCK", default=False, kind="bool") and activity.view_enabled():
+        if not failed:
+            content.extend(result.blocks)
+        if setting("CORE", "ACTIVITY_VIEW_BLOCK", default=False, kind="bool") and activity.view_enabled():
             content.append({"type": "text", "text": activity.format_row(event), "annotations": {"audience": ["user"]}})
-        return {"content": content, "structuredContent": env, "isError": error is not None}
+        return {"content": content, "structuredContent": env, "isError": failed}
+
+    def _remember_seen(self, key: tuple, etag: str, window: int) -> bool:
+        """Zapamiętuje wydany wynik (najwyżej SEEN_LIMIT wpisów, starsze niż okno usuwane); zwraca, czy ten sam wynik był w oknie."""
+        now = time.time()
+        with self._seen_lock:
+            previous = self._seen.pop(key, None)
+            for old in [k for k, v in self._seen.items() if now - v[1] > window]:
+                del self._seen[old]
+            self._seen[key] = (etag, now)
+            while len(self._seen) > SEEN_LIMIT:
+                self._seen.popitem(last=False)
+        return bool(previous and previous[0] == etag and now - previous[1] <= window)
 
     def _meta(self, spec: ToolSpec, ctx: Context | None, result: ToolResult, elapsed: int, truncated: bool, etag: str,
               limits: list, text: str, session: str, request_id: str) -> dict:

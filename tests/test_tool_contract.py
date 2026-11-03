@@ -1,5 +1,5 @@
 """Test kontraktu narzędzi MCP: reguły opisu i schematu dla każdego serwera z servers.tsv (tools/list z procesu serwera) oraz
-dla narzędzi nowego typu na wszystkich poziomach schematu; test akceptacyjny „brak nalotu” (N1–N7, specyfikacja §9.3).
+dla narzędzi nowego typu na wszystkich poziomach schematu; test akceptacyjny „brak nalotu” (tekst wyniku bez ozdobników, powtórzeń wejścia i metadanych).
 
 Serwery istniejące (LEGACY_SERVERS) są zwolnione z reguł dodanych później (limit 80 znaków dla pól własnych, brak pól
 nie-skalarnych); pola wspólne dokładane przez rdzeń podlegają limitowi 80 znaków we wszystkich serwerach.
@@ -131,7 +131,7 @@ class SpecContract(ContractMixin, fixtures.ServerCase):
 
 
 class CleanOutputAcceptance(fixtures.ServerCase):
-    """§9.3 — N1…N7 dla scenariuszy: sukces, pusty wynik, ucięcie, błąd, unchanged, save_to, potwierdzenie; tryby text/compact/quiet."""
+    """Czysty wynik dla scenariuszy: sukces, ucięcie, błąd, odmowa, unchanged, save_to, potwierdzenie, powłoka; tryby text/compact/quiet."""
 
     MODES = (("text", "normal"), ("compact", "normal"), ("text", "quiet"), ("compact", "quiet"))
 
@@ -158,12 +158,12 @@ class CleanOutputAcceptance(fixtures.ServerCase):
                         args.pop("format")
                     yield label, tool, args, fmt, self.result(tool, args)
 
-    def test_n1_lint_text_has_no_violations(self):
+    def test_lint_text_has_no_violations(self):
         for label, tool, args, fmt, result in self.each():
             with self.subTest(scenario=label, tool=tool, mode=fmt, verbosity=args["verbosity"]):
                 self.assertEqual(core.lint_text(result["content"][0]["text"], fmt), [])
 
-    def test_n2_no_echo_of_input_in_text(self):
+    def test_no_echo_of_input_in_text(self):
         for label, tool, args, fmt, result in self.each():
             text = result["content"][0]["text"]
             for key in ("content", "command"):
@@ -174,7 +174,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
             with self.subTest(scenario=label, field="structured"):
                 self.assertFalse({"content", "command", "old_string", "new_string", "stdin", "url", "query"} & set(result["structuredContent"]))
 
-    def test_n3_two_channels(self):
+    def test_metadata_only_in_structured_content(self):
         for label, tool, args, fmt, result in self.each():
             with self.subTest(scenario=label, mode=fmt, verbosity=args["verbosity"]):
                 text, data = result["content"][0]["text"], result["structuredContent"]
@@ -184,21 +184,21 @@ class CleanOutputAcceptance(fixtures.ServerCase):
                 spec = fixtures.sample_tools()[tool]
                 self.assertEqual(core.check_against_schema(data, spec.output_schema()), [])
 
-    def test_n3_json_text_equals_structured_content_without_meta(self):
+    def test_json_text_equals_structured_content_without_meta(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             for label, tool, arguments in self.scenarios():
                 if tool == "danaco_write":
                     continue
                 args = dict(arguments, **{"result_format" if tool == "danaco_shell" else "format": "json"})
                 result = self.result(tool, args)
-                if label in ("error", "denied", "unchanged"):  # linie sterujące ERR i = obowiązują w każdym trybie (§9.1.4)
+                if label in ("error", "denied", "unchanged"):  # linie ERR i = obowiązują w każdym trybie
                     self.assertRegex(result["content"][0]["text"], r"^(ERR [a-z_]+: |= [0-9a-f]{12})", label)
                     continue
-                expected = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "owner")}
+                expected = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity")}
                 with self.subTest(scenario=label):
-                    self.assertEqual(json.loads(result["content"][0]["text"]), json.loads(core.render_json(expected)))
+                    self.assertEqual(json.loads(result["content"][0]["text"]), expected)
 
-    def test_n4_render_is_a_pure_function_of_data(self):
+    def test_render_is_a_pure_function_of_data(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             first = self.result("danaco_read", {"file_path": "/a/b", "format": "compact"})["content"][0]["text"]
             second = self.result("danaco_read", {"file_path": "/a/b", "format": "compact"})["content"][0]["text"]
@@ -207,7 +207,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
         env = {"ok": True, "lines": 2}
         self.assertEqual(core.render_text(result, env, "text", "normal", "render", None), core.render_text(result, env, "text", "normal", "render", None))
 
-    def test_n5_confirmations_and_errors_match_grammar(self):
+    def test_confirmations_and_errors_match_grammar(self):
         confirmation = re.compile(r"^OK( \S+)+$")
         for verbosity in ("quiet", "normal"):
             text = self.text("danaco_write", {"file_path": "/a", "content": "x", "verbosity": verbosity})
@@ -223,7 +223,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
                 self.assertLessEqual(len(lines[0]), 400 + 12)
                 self.assertTrue(len(lines) == 1 or (len(lines) == 2 and lines[1].startswith("hint: ") and len(lines[1]) <= 206))
 
-    def test_n6_verbose_header_only_in_verbose(self):
+    def test_verbose_header_only_in_verbose(self):
         verbose = self.text("danaco_read", {"file_path": "/a", "verbosity": "verbose"}).split("\n")
         self.assertRegex(verbose[0], r"^@ read \d+ms etag=[0-9a-f]{12} cached=[01]$")
         self.assertEqual("\n".join(verbose[1:]), fixtures.BODY)
@@ -231,10 +231,10 @@ class CleanOutputAcceptance(fixtures.ServerCase):
         for verbosity in ("normal", "quiet"):
             self.assertFalse(self.text("danaco_read", {"file_path": "/a", "verbosity": verbosity}).startswith("@ "))
 
-    def test_n7_fields_limit_text_and_structured_content(self):
+    def test_fields_limit_text_and_structured_content(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             result = self.result("danaco_read", {"file_path": "/a", "fields": ["size", "lines"]})
-        data = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "owner")}
+        data = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity")}
         self.assertEqual(data, {"ok": True, "size": 28, "lines": 2})
         self.assertEqual(result["content"][0]["text"], "size=28 lines=2")
 
@@ -258,12 +258,12 @@ class SanitizeAndRenderTests(unittest.TestCase):
         self.assertEqual(core.kv_value('a b'), '"a b"')
         self.assertEqual(core.kv_value('x="y"'), '"x=\\"y\\""')
         self.assertEqual(core.kv_value(True), "1")
-        self.assertEqual(core.render_pairs({"a": 1, "b": 0, "c": "", "d": None, "e": "x y", "f": False, "g": [1]}), 'a=1 e="x y"')
+        self.assertEqual(core.render_pairs({"a": 1, "b": 0, "c": "", "d": None, "e": "x y", "f": False, "g": [1]}), 'a=1 b=0 e="x y" f=0')
         self.assertEqual(core.render_rows([{"a": 1, "b": "x"}, {"a": 2, "b": "y"}], ["a", "b"]), "1\tx\n2\ty")
 
     def test_json_rendering_is_compact_and_skips_empty(self):
         self.assertEqual(core.render_json({"ok": True, "n": 0, "s": "", "l": [], "d": {"a": None, "b": 1}, "z": "zażółć"}),
-                         '{"ok":true,"d":{"b":1},"z":"zażółć"}')
+                         '{"ok":true,"n":0,"d":{"b":1},"z":"zażółć"}')
 
 
 if __name__ == "__main__":
