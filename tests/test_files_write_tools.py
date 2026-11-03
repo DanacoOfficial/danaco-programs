@@ -59,13 +59,19 @@ class Base(unittest.TestCase):
         self.state = FakeState()
         self.state_patch = mock.patch.object(fw, "files_state", return_value=self.state)
         self.state_patch.start()
+        self.mock_registry_active = True
         self.out: list = []
         self.server = self.make_server(self.out)
 
     def tearDown(self) -> None:
-        self.state_patch.stop()
+        if self.mock_registry_active:
+            self.state_patch.stop()
         self.env.stop()
         self.tmp.cleanup()
+
+    def use_real_registry(self) -> None:
+        self.state_patch.stop()
+        self.mock_registry_active = False
 
     @staticmethod
     def make_server(out: list) -> core.Server:
@@ -996,16 +1002,29 @@ class IntegrationWithFilesState(Base):
     def test_real_registry_roundtrip(self):
         import files_state  # noqa: PLC0415
 
-        self.state_patch.stop()
-        self.addCleanup(self.state_patch.start)
+        self.use_real_registry()
         path = self.make("a.txt", "abc", read=False)
         files_state.record_read(SESSION, path, fw._sha(b"abc"), os.stat(path).st_mtime)
         self.assertFalse(self.call("danaco_edit", {"file_path": path, "old_string": "b", "new_string": "X"})["isError"])
         self.assertEqual(files_state.get_read(SESSION, path)["sha256"], fw._sha(b"aXc"))
 
+    @unittest.skipUnless(importlib.util.find_spec("files_read_tools"), "moduł files_read_tools nie jest dostępny w tym drzewie")
+    def test_partial_read_by_read_tool_limits_line_based_edits(self):
+        import files_read_tools  # noqa: PLC0415
+
+        self.use_real_registry()
+        tools = {**files_read_tools.tool_specs(), **fw.tool_specs()}
+        out: list = []
+        server = core.Server("danaco-files-mcp", "1.0", lambda: tools, "Instrukcje próbne.", area="FILES", emit=out.append)
+        path = self.make("a.txt", "".join(f"linia {n}\n" for n in range(1, 9)), read=False)
+        self.assertFalse(self.call("danaco_read", {"file_path": path, "offset": 1, "limit": 3}, server, out)["isError"])
+        outside = self.call("danaco_edit", {"file_path": path, "line_range": [5, 5], "new_string": "x\n"}, server, out)
+        self.assert_error(outside, "stale")
+        self.assertFalse(self.call("danaco_edit", {"file_path": path, "line_range": [2, 3], "new_string": "x\n"}, server, out)["isError"])
+        self.assertFalse(self.call("danaco_edit", {"file_path": path, "old_string": "linia 7", "new_string": "siedem"}, server, out)["isError"])
+
     def test_without_registry_overwrite_needs_expect_sha256(self):
-        self.state_patch.stop()
-        self.addCleanup(self.state_patch.start)
+        self.use_real_registry()
         with mock.patch.dict(sys.modules, {"files_state": None}):
             path = self.make("a.txt", "abc", read=False)
             self.assert_error(self.call("danaco_edit", {"file_path": path, "old_string": "b", "new_string": "X"}), "stale")
