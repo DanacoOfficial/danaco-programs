@@ -398,70 +398,68 @@ TASK_ITEM = {"type": "object", "additionalProperties": False, "properties": {
 
 SHARED_FIELDS = {
     "description": text_property("Opis zadania: zakres i kryterium wykonania. Domyślnie brak.", maxLength=ts.DESCRIPTION_MAX),
-    "activeForm": text_property("Forma czynna do paska postępu, na przykład Piszę testy. Domyślnie brak.", maxLength=ts.SHORT_MAX),
+    "activeForm": text_property("Forma czynna tematu do paska postępu (Piszę testy). Domyślnie brak.", maxLength=ts.SHORT_MAX),
     "priority": {"type": "string", "enum": list(ts.PRIORITIES), "description": "Priorytet: low, normal, high albo urgent. Domyślnie normal."},
-    "tags": id_list_property(f"Tagi zadania, najwyżej {ts.TAGS_MAX} (litery, cyfry, . : / # + @ -). Domyślnie brak."),
-    ts.ASSIGNEE: text_property("Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.",
+    "tags": id_list_property(f"Tagi zadania (najwyżej {ts.TAGS_MAX}; litery, cyfry, . : / # + @ -). Domyślnie brak."),
+    ts.ASSIGNEE: text_property("Owner zadania: numer agenta albo nazwa; pusty napis usuwa owner. Domyślnie brak.",
                                maxLength=ts.ASSIGNEE_MAX),
     "metadata": {"type": "object",
-                 "description": f"Dane dodatkowe do {ts.METADATA_MAX_CHARS} znaków; w zmianie null usuwa klucz. Domyślnie brak."},
+                 "description": f"Dane dodatkowe (obiekt JSON) do {ts.METADATA_MAX_CHARS} znaków; w zmianie null usuwa klucz. Domyślnie brak."},
     "done_when": text_property("Kryterium ukończenia widoczne w karcie zadania. Domyślnie brak.", maxLength=ts.SHORT_MAX),
-    "due": text_property("Termin w postaci RRRR-MM-DD albo RRRR-MM-DDTGG:MM. Domyślnie brak."),
+    "due": text_property("Termin RRRR-MM-DD albo RRRR-MM-DDTGG:MM. Domyślnie brak."),
     "estimate_min": {"type": "integer", "minimum": 0, "description": "Szacunek pracy w minutach. Domyślnie brak."},
     "parent_id": text_property("Numer zadania nadrzędnego (widok tree). Domyślnie brak."),
 }
 
 CREATE_DESCRIPTION = (
-    "Tworzy zadanie albo wsad zadań na liście sesji z zależnościami, priorytetem, tagami i przypisaniem.\n\n"
+    "Tworzy zadanie albo wsad zadań na liście sesji z zależnościami, priorytetem, tagami i owner; zwraca numer zadania albo listę numerów.\n\n"
     "# Instrukcje\n"
-    "- Jedno zadanie: pola subject i description. Wsad: pole tasks; każdy element może mieć ref, a blockedBy, blocks i parent_id "
-    "wskazują ref z tego wsadu albo numer istniejącego zadania.\n"
-    "- Wsad jest atomowy: błąd w jednym zadaniu nie tworzy żadnego. Zależność tworząca cykl jest odrzucana.\n"
-    "- dedupe=true zwraca istniejące otwarte zadanie o tym samym temacie zamiast kopii.\n"
-    "- Wynik to numer zadania (OK 3) albo lista numerów.\n"
-    "- Przykład: subject=\"Dodać test kontraktu\", priority=\"high\", tags=[\"testy\"].\n\n"
-    "NIE należy tworzyć zadań dla pojedynczych oczywistych kroków ani umieszczać w metadata treści poufnych.")
+    "- Jedno zadanie: subject (z opcjonalnym description). Wsad: tasks; blockedBy, blocks i parent_id elementu wskazują ref z wsadu "
+    "albo numer istniejącego zadania.\n"
+    "- Wsad jest atomowy: błąd w jednym zadaniu nie tworzy żadnego; zależność tworząca cykl jest odrzucana.\n\n"
+    "NIE należy używać do zmiany istniejącego zadania; służy do tego danaco_task_update. "
+    "NIE należy tworzyć zadań dla czynności wykonywanych jednym wywołaniem ani umieszczać w metadata treści poufnych.\n\n"
+    "Przykład: subject „Dodać test kontraktu”, priority „high”, tags [„testy”].")
 GET_DESCRIPTION = (
-    "Zwraca kartę zadania: pola, opis, blokady i ostatnie wpisy historii zmian.\n\n"
+    "Zwraca kartę zadania: pola, opis, zadania blokujące i wpisy historii zmian.\n\n"
     "# Instrukcje\n"
-    "- taskId wskazuje zadanie; ids dokłada kolejne. history: none, last (domyślnie) albo full; since_rev zwraca wpisy nowsze "
-    "niż rewizja.\n"
-    "- with_blockers=true dopisuje stan zadań blokujących.\n"
-    "- unchanged_since z poprzednim etagiem zwraca samo potwierdzenie braku zmian.\n"
-    "- Przykład: taskId=\"3\", history=\"full\".\n\n"
-    "NIE należy odczytywać wszystkich zadań pojedynczo; do przeglądu służy danaco_task_list.")
+    "- ids dodaje kolejne zadania w tym samym wywołaniu; history i since_rev wybierają wpisy historii.\n"
+    "- unchanged_since o wartości etag poprzedniego wyniku zwraca samo potwierdzenie braku zmian.\n\n"
+    "NIE należy odczytywać wszystkich zadań pojedynczo; do przeglądu służy danaco_task_list.\n\n"
+    "Przykład: taskId „3”, history „full”.")
 LIST_DESCRIPTION = (
-    "Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.\n\n"
+    "Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree; zwraca wiersze zadań albo liczniki.\n\n"
     "# Instrukcje\n"
-    "- Filtry: status (open obejmuje pending, in_progress i blocked), przypisanie, tag, ready (pending bez niezakończonych blokad), "
-    "search, overdue, changed_since (rewizja z poprzedniej odpowiedzi).\n"
-    "- Zakończone starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni są ukryte, chyba że include_done=true albo podano status.\n"
-    "- Wiersz: numer, status, priorytet, temat oraz pary klucz=wartość: przypisanie, wait (blokady), due i tags. Pusty wynik to 0.\n"
-    "- limit i offset dotyczą widoku list; kolejna strona: cursor z odpowiedzi.\n"
-    "- Przykład: status=\"open\", ready=true, sort=\"priority\".\n\n"
-    "NIE należy wywoływać tego narzędzia po każdej zmianie; wynik zmiany zawiera potrzebne potwierdzenie.")
+    "- Zadania zamknięte (completed, cancelled) starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni (domyślnie 7) są ukryte; "
+    "include_done=true albo jawny status pokazuje je.\n"
+    "- Wiersz: numer, status, priorytet, temat, potem pary klucz=wartość: owner, wait (zadania blokujące), due i tags. Pusty wynik to 0.\n"
+    "- Kolejną stronę widoku list zwraca cursor równy next_cursor z poprzedniego wyniku.\n\n"
+    "NIE należy wywoływać po każdej zmianie; wynik danaco_task_create i danaco_task_update zawiera potwierdzenie. "
+    "NIE należy używać do odczytu karty zadania; służy do tego danaco_task_get.\n\n"
+    "Przykład: status „open”, ready true, sort „priority”.")
 UPDATE_DESCRIPTION = (
-    "Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie.\n\n"
+    "Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie; zwraca potwierdzenie ze zmienionymi polami.\n\n"
     "# Instrukcje\n"
-    "- taskId wskazuje zadanie; ids dokłada kolejne (masowo zmienia się tylko status, priorytet, przypisanie, tagi i zależności).\n"
-    "- status: pending, in_progress, completed, blocked, cancelled albo deleted (usuwa zadanie i zdejmuje je z zależności).\n"
-    "- Zależności: addBlockedBy, removeBlockedBy, addBlocks, removeBlocks; cykl jest odrzucany. Zadania, które po zmianie "
-    "mogą ruszyć, wracają w linii unblocked.\n"
-    "- done_summary przy completed trafia do tablicy i raportu; expect_rev odrzuca zmianę, gdy zadanie zmieniono w międzyczasie.\n"
-    "- Przykład: taskId=\"3\", status=\"completed\", done_summary=\"Test dodany\".\n\n"
-    "NIE należy zamykać zadania bez wykonania jego kryterium ani zmieniać zadań cudzych agentów bez potrzeby.")
+    "- ids dodaje kolejne zadania zmieniane tak samo (bez subject, description i expect_rev); status=deleted usuwa zadanie "
+    "i zdejmuje je z zależności.\n"
+    "- Zależności: addBlockedBy, removeBlockedBy, addBlocks, removeBlocks; cykl jest odrzucany. Zadania odblokowane przez zmianę "
+    "zwraca wiersz unblocked.\n"
+    "- done_summary przy completed trafia do tablicy i raportu.\n\n"
+    "NIE należy używać do tworzenia zadań; służy do tego danaco_task_create. "
+    "NIE należy zamykać zadania bez wykonania jego kryterium ani zmieniać zadań innych agentów.\n\n"
+    "Przykład: taskId „3”, status „completed”, done_summary „Test dodany”.")
 REPORT_DESCRIPTION = (
-    "Składa raport sesji (wykonane, problemy, decyzje, następne) z dziennika aktywności i zadań bez udziału modelu.\n\n"
+    "Składa raport sesji (wykonane, problemy, decyzje, następne) z dziennika aktywności, zadań i wpisów ręcznych bez udziału modelu.\n\n"
     "# Instrukcje\n"
-    "- add: dopisuje wpisy items (kind: done, problem, decision, next) oraz title i summary.\n"
-    "- show: wpisy ręczne; render: raport z dziennika, zadań i wpisów (zapisuje też plik reports/report.md sesji); stats: liczby "
-    "zdarzeń: errors (błędy narzędzi i limity), denied (odmowy), exited (zadania z kodem wyjścia ≠ 0), stopped (zatrzymane) oraz unchanged "
-    "(wyniki bez zmian); config: efektywne zmienne DCC_TOOLS_*.\n"
-    "- scope: session, today albo all; since zawęża od czasu UTC. Zadania pochodzą z katalogu DCC_TOOLS_TASKS_DIR: przy domyślnym "
-    "katalogu sesji raport obejmuje zadania tylko bieżącej sesji, a zdarzenia wszystkich sesji z zakresu.\n"
-    "- Raport po kompaktowaniu kontekstu pozwala odtworzyć, co już wykonano.\n"
-    "- Przykład: action=\"add\", items=[{\"kind\": \"done\", \"text\": \"Testy przechodzą\"}].\n\n"
-    "NIE należy przepisywać raportu ręcznie do odpowiedzi ani wpisywać do niego treści poufnych.")
+    "- add dopisuje items, title i summary; show zwraca wpisy ręczne; config zwraca zmienne DCC_TOOLS_*; "
+    "render zwraca raport i przy scope=session zapisuje plik report.md w katalogu wyników sesji.\n"
+    "- stats zwraca liczniki zdarzeń: errors (błędy narzędzi i limity), denied (odmowy), exited (polecenia z kodem wyjścia różnym od 0), "
+    "stopped (zatrzymane), unchanged (wyniki bez zmian).\n"
+    "- Zadania pochodzą z katalogu DCC_TOOLS_TASKS_DIR; przy domyślnym katalogu raport obejmuje zadania bieżącej sesji, "
+    "a zdarzenia wszystkich sesji z zakresu.\n\n"
+    "NIE należy przepisywać raportu ręcznie do wyniku ani wpisywać do niego treści poufnych. "
+    "NIE należy używać do zarządzania zadaniami; służy do tego danaco_task_update.\n\n"
+    "Przykład: action „add”, items [{„kind”: „done”, „text”: „Testy przechodzą”}].")
 
 
 def create_spec() -> core.ToolSpec:
@@ -469,18 +467,20 @@ def create_spec() -> core.ToolSpec:
     return (
         core.ToolSpec(
             "danaco_task_create", task_create, "Utworzenie zadania", CREATE_DESCRIPTION,
-            {"subject": text_property("Temat zadania w trybie pojedynczym. Domyślnie brak (wtedy wymagane jest pole tasks).",
+            {"subject": text_property("Temat zadania w trybie pojedynczym. Domyślnie brak (wymagany, gdy tasks jest pominięty).",
                                       maxLength=ts.SUBJECT_MAX),
              "description": SHARED_FIELDS["description"], "activeForm": SHARED_FIELDS["activeForm"],
-             "status": {"type": "string", "enum": list(ts.STATUSES), "description": "Stan początkowy zadania. Domyślnie pending."},
+             "status": {"type": "string", "enum": list(ts.STATUSES),
+                        "description": "Status początkowy zadania. Domyślnie pending."},
              "priority": SHARED_FIELDS["priority"], "tags": SHARED_FIELDS["tags"],
-             "blockedBy": id_list_property("Numery zadań, na które to zadanie czeka. Domyślnie brak."),
-             "blocks": id_list_property("Numery zadań, które czekają na to zadanie. Domyślnie brak."),
+             "blockedBy": id_list_property("Numery zadań blokujących (to zadanie czeka na ich zamknięcie). Domyślnie brak."),
+             "blocks": id_list_property("Numery zadań czekających na zamknięcie tego zadania. Domyślnie brak."),
              ts.ASSIGNEE: SHARED_FIELDS[ts.ASSIGNEE], "metadata": SHARED_FIELDS["metadata"],
-             "ref": text_property("Lokalna nazwa zadania we wsadzie, zaczyna się literą. Domyślnie brak.", maxLength=31),
+             "ref": text_property("Lokalna nazwa zadania we wsadzie (litera, potem litery, cyfry, _ . -). Domyślnie brak.",
+                                  maxLength=31),
              "tasks": {"type": "array", "items": TASK_ITEM, "maxItems": 200,
-                       "description": "Wsad zadań z polami jak w trybie pojedynczym. Domyślnie brak."},
-             "dedupe": {"type": "boolean", "description": "Czy zwrócić istniejące otwarte zadanie o tym samym temacie. Domyślnie false."},
+                       "description": "Wsad do 200 zadań z polami jak w trybie pojedynczym. Domyślnie brak."},
+             "dedupe": {"type": "boolean", "description": "Zwraca istniejące otwarte zadanie o tym samym temacie zamiast kopii. Domyślnie false."},
              "done_when": SHARED_FIELDS["done_when"], "due": SHARED_FIELDS["due"], "estimate_min": SHARED_FIELDS["estimate_min"],
              "parent_id": SHARED_FIELDS["parent_id"]},
             [], {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
@@ -495,12 +495,15 @@ def get_spec() -> core.ToolSpec:
     return (
         core.ToolSpec(
             "danaco_task_get", task_get, "Odczyt zadania", GET_DESCRIPTION,
-            {"taskId": text_property("Numer zadania."),
+            {"taskId": text_property("Numer zadania (do 9 cyfr). Domyślnie brak (wymagany)."),
              "ids": id_list_property("Dodatkowe numery zadań w tym samym wywołaniu. Domyślnie brak."),
-             "history": {"type": "string", "enum": ["none", "last", "full"], "description": "Zakres historii: none, last albo full. Domyślnie last."},
-             "since_rev": {"type": "integer", "minimum": 0, "description": "Zwraca wpisy historii nowsze niż ta rewizja. Domyślnie 0."},
-             "with_blockers": {"type": "boolean", "description": "Czy dopisać stan zadań blokujących. Domyślnie false."},
-             "description_max_chars": {"type": "integer", "minimum": 0, "description": "Ucina opis do tylu znaków; 0 nie ucina. Domyślnie 0."}},
+             "history": {"type": "string", "enum": ["none", "last", "full"],
+                         "description": "Zakres historii: none, last (ostatni wpis) albo full. Domyślnie last."},
+             "since_rev": {"type": "integer", "minimum": 0,
+                           "description": "Zwraca wpisy historii nowsze niż podana rewizja zadania; 0 wyłącza filtr. Domyślnie 0."},
+             "with_blockers": {"type": "boolean", "description": "Dopisuje status i temat zadań blokujących. Domyślnie false."},
+             "description_max_chars": {"type": "integer", "minimum": 0,
+                                       "description": "Ucina opis do podanej liczby znaków; 0 oznacza brak ucięcia. Domyślnie 0."}},
             ["taskId"], {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
             {"id": {"type": "string"}, "subject": {"type": "string"}, "description": {"type": "string"}, "status": {"type": "string"},
              "priority": {"type": "string"}, ts.ASSIGNEE: {"type": "string"}, "tags": {"type": ["array", "string"]},
@@ -520,21 +523,21 @@ def list_spec() -> core.ToolSpec:
         core.ToolSpec(
             "danaco_task_list", task_list, "Lista zadań", LIST_DESCRIPTION,
             {"status": {"type": "string", "enum": ["pending", "in_progress", "completed", "blocked", "cancelled", "open", "all"],
-                        "description": "Filtr statusu; open to pending, in_progress i blocked. Domyślnie all."},
-             ts.ASSIGNEE: text_property("Filtr przypisania: numer agenta albo nazwa. Domyślnie brak."),
-             "tag": text_property("Filtr tagu. Domyślnie brak."),
+                        "description": "Filtr statusu: wartość statusu, open (pending, in_progress, blocked) albo all. Domyślnie all."},
+             ts.ASSIGNEE: text_property("Filtr owner: numer agenta albo nazwa. Domyślnie brak."),
+             "tag": text_property("Filtr tagu: dokładna nazwa tagu. Domyślnie brak."),
              "view": {"type": "string", "enum": list(tv.VIEWS), "description": "Widok: list, summary, board albo tree. Domyślnie list."},
-             "ready": {"type": "boolean", "description": "Czy tylko zadania pending bez niezakończonych blokad. Domyślnie false."},
-             "include_done": {"type": "boolean", "description": "Czy pokazać także dawno zakończone zadania. Domyślnie false."},
+             "ready": {"type": "boolean", "description": "Zwraca tylko zadania pending bez otwartych zadań blokujących. Domyślnie false."},
+             "include_done": {"type": "boolean", "description": "Pokazuje także zadania zamknięte ponad 7 dni temu (DCC_TOOLS_TASKS_LIST_DONE_DAYS). Domyślnie false."},
              "sort": {"type": "string", "enum": list(tv.SORTS), "description": "Sortowanie: priority, updated, created albo id. Domyślnie id."},
-             "order": {"type": "string", "enum": ["asc", "desc"], "description": "Kierunek sortowania. Domyślnie asc."},
-             "group_by": {"type": "string", "enum": list(tv.GROUPS), "description": "Grupowanie widoku list. Domyślnie brak."},
-             "search": text_property("Fragment tematu, opisu albo tagu. Domyślnie brak."),
-             "overdue": {"type": "boolean", "description": "Czy tylko otwarte zadania po terminie. Domyślnie false."},
-             "changed_since": {"type": "integer", "minimum": 0, "description": "Tylko zadania zmienione po tej rewizji magazynu. Domyślnie brak."},
-             "limit": {"type": "integer", "minimum": 0, "description": "Rozmiar strony widoku list; 0 oznacza całość. Domyślnie 0."},
+             "order": {"type": "string", "enum": ["asc", "desc"], "description": "Kierunek sortowania: asc albo desc. Domyślnie asc."},
+             "group_by": {"type": "string", "enum": list(tv.GROUPS), "description": "Grupowanie widoku list: status, owner, tag albo priority. Domyślnie brak."},
+             "search": text_property("Tekst szukany w temacie, opisie i tagach (bez rozróżniania wielkości liter). Domyślnie brak."),
+             "overdue": {"type": "boolean", "description": "Zwraca tylko otwarte zadania po terminie due. Domyślnie false."},
+             "changed_since": {"type": "integer", "minimum": 0, "description": "Zwraca zadania zmienione po rewizji magazynu (pole rev wyniku). Domyślnie brak."},
+             "limit": {"type": "integer", "minimum": 0, "description": "Rozmiar strony widoku list, 0–10000; 0 oznacza brak podziału. Domyślnie 0."},
              "offset": {"type": "integer", "minimum": 0, "description": "Liczba pominiętych zadań widoku list. Domyślnie 0."},
-             "parent_id": text_property("Tylko dzieci tego zadania. Domyślnie brak.")},
+             "parent_id": text_property("Tylko podzadania podanego zadania. Domyślnie brak.")},
             [], {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
             {"tasks": {"type": ["array", "string"]}, "total": {"type": "integer"}, "returned": {"type": "integer"}, "rev": {"type": "integer"},
              "counts": {"type": "object"}, "progress": {"type": "integer"}, "ready": {"type": ["array", "string"]},
@@ -547,28 +550,35 @@ def list_spec() -> core.ToolSpec:
 
 def update_spec() -> core.ToolSpec:
     """Definicja narzędzia danaco_task_update."""
+    unchanged = "Domyślnie bez zmiany."
     return (
         core.ToolSpec(
             "danaco_task_update", task_update, "Zmiana zadania", UPDATE_DESCRIPTION,
-            {"taskId": text_property("Numer zmienianego zadania."),
+            {"taskId": text_property("Numer zmienianego zadania (do 9 cyfr). Domyślnie brak (wymagany)."),
              "ids": id_list_property("Dodatkowe numery zadań zmienianych tak samo. Domyślnie brak."),
-             "status": {"type": "string", "enum": [*ts.STATUSES, "deleted"], "description": "Nowy status; deleted usuwa zadanie. Domyślnie bez zmiany."},
-             "subject": text_property("Nowy temat. Domyślnie bez zmiany.", maxLength=ts.SUBJECT_MAX),
-             "description": SHARED_FIELDS["description"], "activeForm": SHARED_FIELDS["activeForm"],
-             "priority": {**SHARED_FIELDS["priority"], "description": "Priorytet: low, normal, high albo urgent. Domyślnie bez zmiany."},
-             ts.ASSIGNEE: SHARED_FIELDS[ts.ASSIGNEE], "metadata": SHARED_FIELDS["metadata"],
-             "tags": SHARED_FIELDS["tags"], "add_tags": id_list_property("Tagi do dopisania. Domyślnie brak."),
+             "status": {"type": "string", "enum": [*ts.STATUSES, "deleted"],
+                        "description": f"Nowy status; deleted usuwa zadanie. {unchanged}"},
+             "subject": text_property(f"Nowy temat (jedno zadanie). {unchanged}", maxLength=ts.SUBJECT_MAX),
+             "description": {**SHARED_FIELDS["description"], "description": f"Nowy opis (jedno zadanie). {unchanged}"},
+             "activeForm": {**SHARED_FIELDS["activeForm"], "description": f"Nowa forma czynna tematu. {unchanged}"},
+             "priority": {**SHARED_FIELDS["priority"], "description": f"Priorytet: low, normal, high albo urgent. {unchanged}"},
+             ts.ASSIGNEE: {**SHARED_FIELDS[ts.ASSIGNEE], "description": f"Nowy owner; pusty napis usuwa owner. {unchanged}"},
+             "metadata": {**SHARED_FIELDS["metadata"], "description": f"Dane dodatkowe (obiekt JSON) do {ts.METADATA_MAX_CHARS} znaków; null usuwa klucz. {unchanged}"},
+             "tags": {**SHARED_FIELDS["tags"], "description": f"Nowa pełna lista tagów. {unchanged}"},
+             "add_tags": id_list_property("Tagi do dopisania. Domyślnie brak."),
              "remove_tags": id_list_property("Tagi do usunięcia. Domyślnie brak."),
-             "addBlockedBy": id_list_property("Numery zadań, na które zadanie ma czekać. Domyślnie brak."),
-             "removeBlockedBy": id_list_property("Numery blokad do zdjęcia. Domyślnie brak."),
-             "addBlocks": id_list_property("Numery zadań, które mają czekać na to zadanie. Domyślnie brak."),
-             "removeBlocks": id_list_property("Numery zadań, które przestają czekać na to zadanie. Domyślnie brak."),
-             "comment": text_property("Uzasadnienie zmiany do historii zadania. Domyślnie brak.", maxLength=ts.SHORT_MAX),
+             "addBlockedBy": id_list_property("Numery zadań blokujących do dodania. Domyślnie brak."),
+             "removeBlockedBy": id_list_property("Numery zadań blokujących do usunięcia. Domyślnie brak."),
+             "addBlocks": id_list_property("Numery zadań czekających na to zadanie, do dodania. Domyślnie brak."),
+             "removeBlocks": id_list_property("Numery zadań czekających na to zadanie, do usunięcia. Domyślnie brak."),
+             "comment": text_property("Komentarz do historii zadania. Domyślnie brak.", maxLength=ts.SHORT_MAX),
              "done_summary": text_property(f"Podsumowanie ukończenia do {ts.DONE_SUMMARY_MAX} znaków. Domyślnie brak.",
                                            maxLength=ts.DONE_SUMMARY_MAX),
-             "expect_rev": {"type": "integer", "minimum": 0, "description": "Oczekiwana rewizja zadania; inna odrzuca zmianę. Domyślnie brak."},
-             "done_when": SHARED_FIELDS["done_when"], "due": SHARED_FIELDS["due"], "estimate_min": SHARED_FIELDS["estimate_min"],
-             "parent_id": SHARED_FIELDS["parent_id"]},
+             "expect_rev": {"type": "integer", "minimum": 0, "description": "Oczekiwana rewizja zadania (jedno zadanie); inna rewizja odrzuca zmianę. Domyślnie brak."},
+             "done_when": {**SHARED_FIELDS["done_when"], "description": f"Nowe kryterium ukończenia. {unchanged}"},
+             "due": {**SHARED_FIELDS["due"], "description": f"Termin RRRR-MM-DD albo RRRR-MM-DDTGG:MM. {unchanged}"},
+             "estimate_min": {**SHARED_FIELDS["estimate_min"], "description": f"Szacunek pracy w minutach, od 0. {unchanged}"},
+             "parent_id": {**SHARED_FIELDS["parent_id"], "description": f"Numer zadania nadrzędnego (widok tree). {unchanged}"}},
             ["taskId"], {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False},
             {"success": {"type": "boolean"}, "taskId": {"type": "string"}, "updatedFields": {"type": "array"}, "statusChange": {"type": "object"},
              "updated": {"type": "array"}, "deleted": {"type": "array"}, "unblocked": {"type": "array"}, "rev": {"type": "integer"}},
@@ -583,15 +593,16 @@ def report_spec() -> core.ToolSpec:
     return (
         core.ToolSpec(
             "danaco_report", report, "Raport sesji", REPORT_DESCRIPTION,
-            {"action": {"type": "string", "enum": ["add", "show", "render", "stats", "config"], "description": "Operacja raportu."},
+            {"action": {"type": "string", "enum": ["add", "show", "render", "stats", "config"],
+                        "description": "Operacja raportu: add, show, render, stats albo config. Domyślnie brak (wymagany)."},
              "title": text_property("Tytuł raportu zapisywany przy add. Domyślnie bez zmiany.", maxLength=rt.TITLE_MAX),
-             "summary": text_property("Streszczenie raportu do 600 znaków zapisywane przy add. Domyślnie bez zmiany.", maxLength=rt.SUMMARY_MAX),
+             "summary": text_property("Streszczenie raportu zapisywane przy add. Domyślnie bez zmiany.", maxLength=rt.SUMMARY_MAX),
              "items": {"type": "array", "maxItems": rt.ITEMS_PER_CALL, "items": {"type": "object", "additionalProperties": False, "properties": {
                  "kind": {"type": "string", "enum": list(rt.KINDS)}, "text": {"type": "string", "maxLength": rt.ITEM_TEXT_MAX},
                  "ref": {"type": "string"}}, "required": ["kind", "text"]},
-                 "description": "Wpisy dla add: kind (done, problem, decision, next), text i opcjonalnie ref. Domyślnie brak."},
+                 "description": "Wpisy dla add {kind: done, problem, decision albo next; text; ref opcjonalny}. Domyślnie brak."},
              "scope": {"type": "string", "enum": list(rt.SCOPES), "description": "Zakres danych: session, today albo all. Domyślnie session."},
-             "since": text_property("Dolna granica czasu UTC (RRRR-MM-DD lub RRRR-MM-DDTGG:MM:SSZ). Domyślnie bez granicy.")},
+             "since": text_property("Dolna granica czasu UTC w formacie RRRR-MM-DD albo RRRR-MM-DDTGG:MM:SSZ. Domyślnie bez granicy.")},
             ["action"], {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
             {"added": {"type": "integer"}, "total": {"type": "integer"}, "title": {"type": "string"}, "summary": {"type": "string"},
              "items": {"type": "array"}, "sections": {"type": "object"}, "sources": {"type": "object"}, "report_file": {"type": "string"},
