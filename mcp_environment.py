@@ -1,4 +1,4 @@
-"""Środowisko serwerów MCP i poleceń narzędzia `run`: lista dozwolona zmiennych (zmienna spoza listy nie jest dziedziczona)."""
+"""Lista dozwolona zmiennych środowiska serwerów MCP i ich poleceń."""
 from __future__ import annotations
 
 import os
@@ -11,20 +11,20 @@ COMMAND_NAMES = frozenset({
     "XDG_CACHE_HOME", "XDG_RUNTIME_DIR", "SSH_AUTH_SOCK",
 })
 SERVER_NAMES = COMMAND_NAMES | frozenset({
+    "MAX_MCP_OUTPUT_TOKENS",
     "CLAUDE_CODE_SESSION_ID", "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP",
     "PYTHONDONTWRITEBYTECODE", "PYTHONPATH", "PYTHONIOENCODING", "PYTHONUTF8",
 })
+PASSTHROUGH_NAMES = frozenset({"MAX_MCP_OUTPUT_TOKENS"})  # limit wyniku Code CLI; liczba, nie poświadczenie
 SERVER_PREFIXES = ("LC_", "DANACO_", "DCC_")
 COMMAND_PREFIXES = ("LC_",)
 BLOCKED_FRAGMENTS = ("TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "API_KEY", "APIKEY", "PRIVATE_KEY", "AUTH")
 
 
-#: Zmienne sterujące narzędzi: człon poświadczenia blokuje tylko jako cały segment nazwy (BUDGET_TOKENS przechodzi, API_KEY nie).
 FAMILY_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
 
 
 def env_int(name: str, default: int) -> int:
-    """Liczba całkowita ze zmiennej środowiska; brak albo nieczytelna wartość daje `default`."""
     try:
         return int(os.environ.get(name, "").strip() or default)
     except ValueError:
@@ -32,17 +32,17 @@ def env_int(name: str, default: int) -> int:
 
 
 def session_id() -> str:
-    """Identyfikator sesji Code CLI; bez niego numer procesu nadrzędnego."""
     return os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}"
 
 
 def core_enabled() -> bool:
-    """Głowa grupy rdzenia `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`; brak wpisu = włączona."""
     return os.environ.get("DANACO_CODE_CLI_TOOLS_CORE_ENABLED", "1").strip() != "0"
 
 
-def _blocked(name: str) -> bool:
-    """Czy nazwa niesie poświadczenie: podciąg z BLOCKED_FRAGMENTS, a w rodzinie FAMILY_PREFIXES tylko cały człon nazwy."""
+def is_credential_name(name: str) -> bool:
+    """Czy nazwa zmiennej niesie poświadczenie; w rodzinie FAMILY_PREFIXES liczy się tylko cały człon (BUDGET_TOKENS przechodzi)."""
+    if name in PASSTHROUGH_NAMES:
+        return False
     upper = name.upper()
     if not name.startswith(FAMILY_PREFIXES):
         return any(fragment in upper for fragment in BLOCKED_FRAGMENTS)
@@ -56,7 +56,7 @@ def _blocked(name: str) -> bool:
 
 
 def _allowed(name: str, names: frozenset[str], prefixes: tuple[str, ...]) -> bool:
-    if _blocked(name):
+    if is_credential_name(name):
         return False
     return name in names or name.startswith(prefixes)
 
