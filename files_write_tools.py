@@ -1193,13 +1193,15 @@ def write_result(path: str, mode: str, outcome: WriteOutcome, created: bool, ide
     data = {"sha256": sha, "bytes": size, "lines": len(text_lines(outcome.new_text)) if outcome.is_text else 0, "added": added,
             "removed": removed, "created": created, "identical": identical, "dry_run": dry_run}
     confirm = write_confirmation(size, sha[:8], added, removed, identical, dry_run)
-    text = None
+    text, verbatim = None, []
     if diff_mode == "unified" and outcome.is_text and not identical:
-        text = confirm["compact"] + "\n" + unified_diff(outcome.old_text, outcome.new_text, path)
+        verbatim = [unified_diff(outcome.old_text, outcome.new_text, path)]
+        text = confirm["compact"] + "\n" + verbatim[0]
     verb = "Utworzono" if created else {"append": "Dopisano do", "prepend": "Dopisano na początku"}.get(mode, "Zapisano")
     digest = ("Treść identyczna, zapis pominięto" if identical else
               f"{'Podgląd zapisu' if dry_run else verb}: {size} B (+{added} −{removed}), sha {sha[:8]}")
-    return core.ToolResult(data=data, confirm=confirm, text=text, digest=digest, control=warnings, target=path, allow_save=False)
+    return core.ToolResult(data=data, confirm=confirm, text=text, verbatim=verbatim, digest=digest, control=warnings, target=path,
+                           allow_save=False)
 
 
 # ---------------------------------------------------------------- danaco_edit ------------------------------------------------
@@ -1315,20 +1317,21 @@ def edit_result(path: str, ctx: core.Context, old_text: str, new_text: str, new_
     sha = _sha(new_bytes)
     replacements = sum(computed.counts)
     confirm = edit_confirmation(replacements, sha[:8], added, removed, options.dry_run, undo_id)
-    parts = [confirm["compact"]]
+    verbatim = []
     if options.diff_mode == "unified" and changed:
-        parts.append(unified_diff(old_text, new_text, path))
+        verbatim.append(unified_diff(old_text, new_text, path))
     if options.context_lines > 0 and changed:
-        parts.append(context_view(old_text, new_text, options.context_lines))
-    text = "\n".join(parts) if len(parts) > 1 else None
+        verbatim.append(context_view(old_text, new_text, options.context_lines))
+    text = "\n".join([confirm["compact"]] + verbatim) if verbatim else None
     if ctx.save_to and changed:
-        text = unified_diff(old_text, new_text, path)
+        verbatim = [unified_diff(old_text, new_text, path)]
+        text = verbatim[0]
     data = {"sha256": sha, "bytes": len(new_bytes), "lines": len(text_lines(new_text)), "added": added, "removed": removed,
             "replacements": replacements, "skipped": [n + 1 for n in computed.skipped], "undo_id": undo_id, "dry_run": options.dry_run,
             "identical": not changed}
     digest = (f"{'Podgląd edycji' if options.dry_run else 'Edytowano'}: " +
               _plural(replacements, "zamiana", "zamiany", "zamian") + f" (+{added} −{removed}), sha {sha[:8]}")
-    return core.ToolResult(data=data, confirm=confirm, text=text, digest=digest, control=warnings, target=path)
+    return core.ToolResult(data=data, confirm=confirm, text=text, verbatim=verbatim, digest=digest, control=warnings, target=path)
 
 
 def create_from_edit(ctx: core.Context, path: str, ops: list[EditOperation], batch: bool, options: EditOptions) -> core.ToolResult:
@@ -1692,7 +1695,8 @@ def output_without_images(output: dict) -> dict:
     return {**output, "data": {mime: image_marker(mime, value) if mime.startswith("image/") else value for mime, value in data.items()}}
 
 
-def render_cell(position: int, cell: dict, view: str, outputs: str, source_limit: int) -> list[str]:
+def render_cell(position: int, cell: dict, view: str, outputs: str, source_limit: int, verbatim: list[str]) -> list[str]:
+    """Wiersze komórki; źródła i wyjścia tekstowe trafiają też do `verbatim` (treść dosłowna pomijana przez lint)."""
     kind = cell["cell_type"]
     source = source_text(cell)
     header = f"[{position}] {kind}" + (f" {cell['id']}" if cell.get("id") else "")
@@ -1705,14 +1709,19 @@ def render_cell(position: int, cell: dict, view: str, outputs: str, source_limit
         return [f"{header} {_clip(first, 60)}{suffix}".rstrip()]
     lines = [header]
     shown = source if source_limit <= 0 or len(source) <= source_limit else source[:source_limit]
-    lines.extend("  " + line for line in shown.split("\n") if source)
+    if source:
+        block = [("  " + line) for line in shown.split("\n")]
+        lines.extend(block)
+        verbatim.append("\n".join(block))
     if len(shown) < len(source):
         lines.append(f"  …[+{len(source) - len(shown)} znaków; source_max_chars]")
     if outputs == "summary":
         lines.extend(f"  out: {output_summary(o)}" for o in cell_outputs)
     elif outputs == "text":
         for output in cell_outputs:
-            lines.extend("  out> " + line for line in output_lines(output))
+            block = ["  out> " + line for line in output_lines(output)]
+            lines.extend(block)
+            verbatim.extend(block)
     elif outputs == "full" and cell_outputs:
         lines.append("  out: " + json.dumps([output_without_images(o) for o in cell_outputs], ensure_ascii=False, separators=(",", ":")))
     return lines
@@ -1741,15 +1750,16 @@ def notebook_read(notebook: dict, arg: dict, ctx: core.Context, fmt: str, path: 
     limit = int(_opt("NOTEBOOK_SOURCE_MAX_CHARS", _optional_int(arg, "source_max_chars", 0, 10**7), 2000, kind="int"))
     chosen = select_cells(notebook, arg)
     rows: list[str] = []
+    verbatim: list[str] = []
     for position in chosen:
-        rows.extend(render_cell(position, notebook["cells"][position], view, outputs, limit))
+        rows.extend(render_cell(position, notebook["cells"][position], view, outputs, limit, verbatim))
     text = "\n".join(rows) if rows else "0"
     data: dict = {"count": len(notebook["cells"]), "shown": len(chosen)}
     if fmt == "json":
         data["items"] = [{"index": i, "cell_type": notebook["cells"][i]["cell_type"], "id": notebook["cells"][i].get("id", ""),
                           "source": source_text(notebook["cells"][i])} for i in chosen]
-    return core.ToolResult(data=data, text=text, etag=cache.etag(text), digest=f"Odczytano {len(chosen)} z {data['count']} komórek",
-                           target=path)
+    return core.ToolResult(data=data, text=text, verbatim=verbatim, etag=cache.etag(text),
+                           digest=f"Odczytano {len(chosen)} z {data['count']} komórek", target=path)
 
 
 def export_notebook(notebook: dict, export_format: str, path: str) -> core.ToolResult:
@@ -1763,7 +1773,7 @@ def export_notebook(notebook: dict, export_format: str, path: str) -> core.ToolR
         else:
             blocks.append(f"```{language}\n{source}\n```" if cell["cell_type"] == "code" else source)
     text = ("\n\n" if export_format == "md" else "\n").join(blocks) or "0"
-    return core.ToolResult(data={"count": len(notebook["cells"])}, text=text, etag=cache.etag(text),
+    return core.ToolResult(data={"count": len(notebook["cells"])}, text=text, verbatim=text if blocks else [], etag=cache.etag(text),
                            digest=f"Wyeksportowano {len(blocks)} komórek jako {export_format}", target=path)
 
 
