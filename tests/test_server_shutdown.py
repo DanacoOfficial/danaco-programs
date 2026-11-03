@@ -50,12 +50,12 @@ class ShutdownTests(unittest.TestCase):
         self.assertLess(elapsed, 10)
         replies = [json.loads(line) for line in done.stdout.splitlines()]
         self.assertEqual([reply["id"] for reply in replies], [1])
-        self.assertEqual(replies[0]["result"]["content"][0]["text"], "gotowe")
+        self.assertEqual(replies[0]["result"]["content"][0]["text"].partition("\n")[2], "gotowe")
 
     def test_calls_finishing_within_the_grace_period_still_answer(self):
         done, _ = self.run_server([call(1, "danaco_quick")], grace=5.0)
         self.assertEqual(done.returncode, 0)
-        self.assertEqual(json.loads(done.stdout.splitlines()[0])["result"]["content"][0]["text"], "gotowe")
+        self.assertEqual(json.loads(done.stdout.splitlines()[0])["result"]["content"][0]["text"].partition("\n")[2], "gotowe")
 
 
 class MalformedMessageTests(unittest.TestCase):

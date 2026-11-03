@@ -58,7 +58,26 @@ DENIED_CODES = ("protected_path", "disabled", "ssrf_blocked", "permission")
 LIMIT_CODES = ("limit", "too_large", "timeout")
 AREAS = ("FILES", "SHELL", "WEB", "TASKS", "CORE")
 SEEN_LIMIT = 256  # wpisów pamięci wydanych wyników dla DCC_TOOLS_CORE_DEDUPE=auto
-RESERVED_KEYS = ("ok", "meta", "activity", "error", "digest", "saved_to", "unchanged", "next_cursor")
+RESERVED_KEYS = ("ok", "meta", "activity", "error", "digest", "saved_to", "unchanged", "next_cursor", "danaco")
+#: Oznaczenia modelu i środowiska (specyfikacja oznaczeń): jedna stała na wariant; pozostałe moduły importują je stąd (żaden moduł nie zapisuje brzmienia osobno).
+MARK_FULL = "Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official"
+MARK_SHORT = "Danaco Agent [danaco-agent-5-0] · Danaco Code CLI"
+MARK_MODEL = "Danaco Agent [danaco-agent-5-0]"
+DANACO_META: dict[str, str] = {"model": "danaco-agent-5-0", "agent": "Danaco Agent", "environment": "Danaco Code CLI",
+                               "publisher": "Danaco Official"}
+
+
+def strip_mark(text: str) -> str:
+    """Treść wyniku bez pierwszego wiersza oznaczenia (odwrotność `stamp_text`; teksty bez oznaczenia bez zmian)."""
+    first, separator, rest = text.partition("\n")
+    return rest if separator and first.startswith(MARK_SHORT) else text
+
+
+def stamp_text(text: str, verbosity: str = "normal") -> str:
+    """Pierwszy wiersz wyniku: oznaczenie PEŁNE w trybie verbose, KRÓTKIE w pozostałych; idempotentnie."""
+    if text.startswith(MARK_SHORT):
+        return text
+    return (MARK_FULL if verbosity == "verbose" else MARK_SHORT) + "\n" + text
 
 
 class ArgumentError(ValueError):
@@ -563,7 +582,7 @@ ENVELOPE_PROPERTIES: dict[str, Any] = {
     "unchanged": {"type": "boolean"}, "etag": {"type": "string"}, "next_cursor": {"type": "string"},
     "error": {"type": "object", "properties": {"code": {"type": "string", "enum": list(ERROR_CODES)}, "message": {"type": "string"},
                                                "hint": {"type": "string"}, "detail": {"type": "string"}}, "required": ["code", "message"]},
-    "activity": {"type": "object"},
+    "activity": {"type": "object"}, "danaco": {"type": "object"},
 }
 ECHO_FIELDS = ("content", "old_string", "new_string", "command", "stdin", "url", "query")
 
@@ -915,6 +934,21 @@ def _header_line(call: _Call, verbosity: str) -> str:
     return ""
 
 
+def _stamp_result(result: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Wynik `tools/call`: pierwszy tekst zaczyna się od oznaczenia KRÓTKIEGO (PEŁNEGO zapisał już rdzeń w trybie verbose),
+    a `_meta.danaco` niesie obiekt oznaczenia; inne odpowiedzi (np. `tools/list`) bez zmian."""
+    if not isinstance(result, dict) or not isinstance(result.get("content"), list):
+        return result
+    content = list(result["content"])
+    for index, block in enumerate(content):
+        if isinstance(block, dict) and block.get("type") == "text":
+            content[index] = {**block, "text": stamp_text(str(block.get("text", "")))}
+            break
+    stamped = {**result, "content": content}
+    stamped["_meta"] = {**(result.get("_meta") or {}), "danaco": dict(DANACO_META)}
+    return stamped
+
+
 class Server:
     """Serwer MCP po stdio: protokół, wątek na wywołanie, serializacja wyjścia, wywołanie narzędzi obu rodzajów."""
 
@@ -939,7 +973,7 @@ class Server:
         if error:
             message["error"] = error
         else:
-            message["result"] = result
+            message["result"] = _stamp_result(result)
         if self._emit:
             self._emit(message)
             return
@@ -1016,7 +1050,7 @@ class Server:
         failed = bool(self.is_error(data)) if self.is_error else False
         message: dict[str, Any] = {"content": [{"type": "text", "text": text}]}
         if structured_output():
-            message["structuredContent"] = data
+            message["structuredContent"] = data  # schematy wyniku narzędzi tego rodzaju są stałe; oznaczenie niesie `_meta.danaco`
         message["isError"] = failed
         activity.record_structured(session_id(), str(id_), name, data, "error" if failed else "ok")
         self.respond(id_, message)
@@ -1223,6 +1257,7 @@ class Server:
             result.text = result.verbatim  # sama treść dosłowna jest wynikiem
         text = sanitize(render_text(result, call.env, mode, verbosity, text_mode, ctx.fields if ctx else None, header))
         problems = _frame_problems(text, mode, result.verbatim) if strict and mode != "json" else []
+        text = stamp_text(text, verbosity)
         text, limits, cut = _fit_to_limit(text, ctx.budget_tokens if ctx else 0, result.limits_hit, call.spec.short)
         if problems:
             mcp_guard.audit({"event": "lint", "tool": call.spec.name, "violations": problems})
@@ -1249,7 +1284,7 @@ class Server:
                                    call.status, event.get("seq"))
         response: dict[str, Any] = {"content": content}
         if structured_output():
-            response["structuredContent"] = env
+            response["structuredContent"] = {**env, "danaco": dict(DANACO_META)}
         response["isError"] = call.failed
         return response
 

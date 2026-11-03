@@ -73,7 +73,7 @@ class WebServerCase(unittest.TestCase):
 
     @staticmethod
     def raw_text(result: dict) -> str:
-        return str(result["content"][0]["text"])
+        return str(core.strip_mark(result["content"][0]["text"]))
 
     def tools(self) -> dict:
         self.out.clear()
@@ -146,7 +146,7 @@ class FetchToolTests(WebServerCase):
         self.assertEqual(line, f"@ etag={first['structuredContent']['etag']}")
         again = self.fetch("/article", unchanged_since=line.split("=", 1)[1])
         self.assertEqual(self.raw_text(again), f"= {line.split('=', 1)[1]}")
-        self.assertEqual(self.fetch("/article", fields=["etag"])["content"][0]["text"], f"etag={line.split('=', 1)[1]}")
+        self.assertEqual(core.strip_mark(self.fetch("/article", fields=["etag"])["content"][0]["text"]), f"etag={line.split('=', 1)[1]}")
         self.assertFalse(self.raw_text(self.fetch("/article", verbosity="quiet")).startswith("@ etag="))
         self.assertTrue(self.raw_text(self.fetch("/article", verbosity="verbose")).startswith("@ web_fetch "))
 
@@ -318,12 +318,12 @@ class ProcessTests(WebServerCase):
     def test_local_allowed_variable_reaches_the_process(self):
         reply = self.exchange(DCC_TOOLS_WEB_LOCAL_ALLOWED="1")[2]["result"]
         self.assertFalse(reply["isError"])
-        self.assertEqual(json.loads(ETAG_LINE.sub("", reply["content"][0]["text"], count=1))["total"], 2)
+        self.assertEqual(json.loads(ETAG_LINE.sub("", core.strip_mark(reply["content"][0]["text"]), count=1))["total"], 2)
 
     def test_loopback_is_blocked_in_the_process_by_default(self):
         reply = self.exchange(DCC_TOOLS_WEB_LOCAL_ALLOWED="0")[2]["result"]
         self.assertTrue(reply["isError"])
-        self.assertRegex(reply["content"][0]["text"], r"^ERR ssrf_blocked: ")
+        self.assertRegex(core.strip_mark(reply["content"][0]["text"]), r"^ERR ssrf_blocked: ")
 
 
 if __name__ == "__main__":

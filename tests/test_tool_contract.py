@@ -175,24 +175,24 @@ class CleanOutputAcceptance(fixtures.ServerCase):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
             for label, tool, args, fmt, result in self.each():
                 with self.subTest(scenario=label, tool=tool, mode=fmt, verbosity=args["verbosity"]):
-                    self.assertEqual(set(result), {"content", "isError"})
-                    text = result["content"][0]["text"]
+                    self.assertEqual(set(result), {"content", "isError", "_meta"})
+                    text = core.strip_mark(result["content"][0]["text"])
                     self.assertEqual(core.lint_text(text, fmt), [])
                     self.assertFalse(text.startswith("@ "))
                     for key in ("content", "command"):
                         if isinstance(args.get(key), str) and len(args[key]) >= 8:
                             self.assertNotIn(args[key], text)
             verbose = self.result("danaco_read", {"file_path": "/a", "verbosity": "verbose"})
-            self.assertTrue(verbose["content"][0]["text"].startswith("@ read "))
+            self.assertTrue(core.strip_mark(verbose["content"][0]["text"]).startswith("@ read "))
 
     def test_lint_text_has_no_violations(self):
         for label, tool, args, fmt, result in self.each():
             with self.subTest(scenario=label, tool=tool, mode=fmt, verbosity=args["verbosity"]):
-                self.assertEqual(core.lint_text(result["content"][0]["text"], fmt), [])
+                self.assertEqual(core.lint_text(core.strip_mark(result["content"][0]["text"]), fmt), [])
 
     def test_no_echo_of_input_in_text(self):
         for label, tool, args, fmt, result in self.each():
-            text = result["content"][0]["text"]
+            text = core.strip_mark(result["content"][0]["text"])
             for key in ("content", "command"):
                 value = args.get(key)
                 if isinstance(value, str) and len(value) >= 8:
@@ -204,7 +204,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
     def test_metadata_only_in_structured_content(self):
         for label, tool, args, fmt, result in self.each():
             with self.subTest(scenario=label, mode=fmt, verbosity=args["verbosity"]):
-                text, data = result["content"][0]["text"], result["structuredContent"]
+                text, data = core.strip_mark(result["content"][0]["text"]), result["structuredContent"]
                 self.assertIn("meta", data)
                 for name in ("elapsed_ms", "request_id", "bytes_out", "est_tokens", "saved_tokens_est", "limits_hit"):
                     self.assertNotIn(name, text)
@@ -219,16 +219,16 @@ class CleanOutputAcceptance(fixtures.ServerCase):
                 args = dict(arguments, **{"result_format" if tool == "danaco_shell" else "format": "json"})
                 result = self.result(tool, args)
                 if label in ("error", "denied", "unchanged"):  # linie ERR i = obowiązują w każdym trybie
-                    self.assertRegex(result["content"][0]["text"], r"^(ERR [a-z_]+: |= [0-9a-f]{12})", label)
+                    self.assertRegex(core.strip_mark(result["content"][0]["text"]), r"^(ERR [a-z_]+: |= [0-9a-f]{12})", label)
                     continue
-                expected = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity")}
+                expected = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity", "danaco")}
                 with self.subTest(scenario=label):
-                    self.assertEqual(json.loads(result["content"][0]["text"]), expected)
+                    self.assertEqual(json.loads(core.strip_mark(result["content"][0]["text"])), expected)
 
     def test_render_is_a_pure_function_of_data(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
-            first = self.result("danaco_read", {"file_path": "/a/b", "format": "compact"})["content"][0]["text"]
-            second = self.result("danaco_read", {"file_path": "/a/b", "format": "compact"})["content"][0]["text"]
+            first = core.strip_mark(self.result("danaco_read", {"file_path": "/a/b", "format": "compact"})["content"][0]["text"])
+            second = core.strip_mark(self.result("danaco_read", {"file_path": "/a/b", "format": "compact"})["content"][0]["text"])
         self.assertEqual(first, second)
         result = core.ToolResult(text="a\nb")
         env = {"ok": True, "lines": 2}
@@ -261,9 +261,9 @@ class CleanOutputAcceptance(fixtures.ServerCase):
     def test_fields_limit_text_and_structured_content(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             result = self.result("danaco_read", {"file_path": "/a", "fields": ["size", "lines"]})
-        data = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity")}
+        data = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity", "danaco")}
         self.assertEqual(data, {"ok": True, "size": 28, "lines": 2})
-        self.assertEqual(result["content"][0]["text"], "size=28 lines=2")
+        self.assertEqual(core.strip_mark(result["content"][0]["text"]), "size=28 lines=2")
 
     def test_lint_detects_violations(self):
         samples = {"\n\nx": "puste wiersze", "x\n": "puste wiersze", "\x1b[31mczerwony\x1b[0m": "ANSI", "====": "ozdobna", "# Nagłówek": "Markdown",

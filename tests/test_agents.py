@@ -86,7 +86,7 @@ class McpServerTests(unittest.TestCase):
                                        ("danaco_agent_list", {"state": "inny"}),
                                        ("agent_run", {"task": "x"})])
         for odpowiedz in odpowiedzi[2:6]:
-            tekst = odpowiedz["result"]["content"][0]["text"]
+            tekst = odpowiedz["result"]["content"][0]["text"].partition("\n")[2]
             self.assertTrue(odpowiedz["result"]["isError"], tekst)
             self.assertTrue(tekst.startswith("Błąd argumentów: ") and tekst.endswith("."), tekst)
         self.assertIn("Pola pelny nie należą do narzędzia", odpowiedzi[2]["result"]["content"][0]["text"])

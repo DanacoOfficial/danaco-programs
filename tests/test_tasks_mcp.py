@@ -65,7 +65,7 @@ class ServerCase(unittest.TestCase):
         return self.out[0]["result"]
 
     def text(self, name: str, arguments=None) -> str:
-        return self.call(name, arguments)["content"][0]["text"]
+        return core.strip_mark(self.call(name, arguments)["content"][0]["text"])
 
     def data(self, name: str, arguments=None) -> dict:
         return self.call(name, arguments)["structuredContent"]
@@ -131,7 +131,7 @@ class ContractTests(ServerCase):
 class CreateTests(ServerCase):
     def test_single_task_confirmation_and_builtin_result_shape(self):
         result = self.call("danaco_task_create", {"subject": "Napisz testy", "description": "pełny opis", "activeForm": "Piszę testy"})
-        self.assertEqual(result["content"][0]["text"], "OK 1")
+        self.assertEqual(core.strip_mark(result["content"][0]["text"]), "OK 1")
         data = result["structuredContent"]
         self.assertEqual(data["task"], {"id": "1", "subject": "Napisz testy"})
         self.assertEqual(data["created"], ["1"])
@@ -181,7 +181,7 @@ class GetTests(ServerCase):
         self.create("Temat", description="Opis zadania", tags=["db"], **{ASSIGNEE: "agent 4"})
         self.create("Zależne", blockedBy=["1"])
         result = self.call("danaco_task_get", {"taskId": "2", "with_blockers": True})
-        lines = result["content"][0]["text"].split("\n")
+        lines = core.strip_mark(result["content"][0]["text"]).split("\n")
         self.assertEqual(lines[0], "2\tpending\tnormal\tZależne")
         self.assertIn("blockedBy=1", lines[1])
         self.assertIn("blocker 1 pending Temat", lines)
@@ -215,8 +215,8 @@ class GetTests(ServerCase):
         self.create("a")
         self.create("b", blockedBy=["1"])
         result = self.call("danaco_task_get", {"taskId": "2", "fields": ["status", "blockedBy"]})
-        self.assertEqual(result["content"][0]["text"], "status=pending blockedBy=1")
-        self.assertEqual({k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity", "digest")},
+        self.assertEqual(core.strip_mark(result["content"][0]["text"]), "status=pending blockedBy=1")
+        self.assertEqual({k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity", "digest", "danaco")},
                          {"ok": True, "status": "pending", "blockedBy": "1"})
 
     def test_multiple_ids_and_errors(self):
@@ -308,7 +308,7 @@ class ListTests(ServerCase):
         state["tasks"]["1"]["closed_at"] = "2020-01-01T00:00:00Z"
         path.write_text(json.dumps(state), encoding="utf-8")
         result = self.call("danaco_task_list")
-        lines = result["content"][0]["text"].split("\n")
+        lines = core.strip_mark(result["content"][0]["text"]).split("\n")
         self.assertEqual([line.split("\t")[0] for line in lines[:2]], ["2", "3"])
         self.assertTrue(lines[2].startswith("hint: 1 ukończone zadanie starsze niż 7 dni ukryto"))
         self.assertEqual(result["structuredContent"]["hidden_done"], 1)
@@ -319,13 +319,13 @@ class ListTests(ServerCase):
         for index in range(7):
             self.create(f"dodatkowe {index}")
         first = self.call("danaco_task_list", {"limit": 4})
-        self.assertEqual(len(first["content"][0]["text"].split("\n")), 4)
+        self.assertEqual(len(core.strip_mark(first["content"][0]["text"]).split("\n")), 4)
         cursor = first["structuredContent"]["next_cursor"]
         second = self.call("danaco_task_list", {"limit": 4, "cursor": cursor})
-        ids = [line.split("\t")[0] for line in second["content"][0]["text"].split("\n")]
+        ids = [line.split("\t")[0] for line in core.strip_mark(second["content"][0]["text"]).split("\n")]
         self.assertEqual(ids, ["5", "6", "7", "8"])
         last = self.call("danaco_task_list", {"limit": 4, "cursor": second["structuredContent"]["next_cursor"]})
-        self.assertEqual([line.split("\t")[0] for line in last["content"][0]["text"].split("\n")], ["9", "10"])
+        self.assertEqual([line.split("\t")[0] for line in core.strip_mark(last["content"][0]["text"]).split("\n")], ["9", "10"])
         self.assertNotIn("next_cursor", last["structuredContent"])
         self.assertEqual(self.ids(limit=3, offset=8), ["9", "10"])
         self.assertTrue(self.text("danaco_task_list", {"cursor": "bogus.0"}).startswith("ERR cursor_expired: "))
@@ -341,15 +341,15 @@ class ListTests(ServerCase):
         self.call("danaco_task_update", {"taskId": "3", "due": "2020-01-01"})
         self.assertEqual(self.ids(overdue=True), ["3"])
         saved = self.call("danaco_task_list", {"save_to": "lista.txt"})
-        self.assertTrue(saved["content"][0]["text"].startswith("OK "))
-        self.assertTrue(Path(saved["structuredContent"]["saved_to"]).read_text(encoding="utf-8").startswith("1\tcompleted"))
+        self.assertTrue(core.strip_mark(saved["content"][0]["text"]).startswith("OK "))
+        self.assertTrue(Path(saved["structuredContent"]["saved_to"]).read_text(encoding="utf-8").partition("\n")[2].startswith("1\tcompleted"))
 
 
 class UpdateTests(ServerCase):
     def test_confirmation_and_builtin_result_shape(self):
         self.create("a")
         result = self.call("danaco_task_update", {"taskId": "1", "status": "in_progress", ASSIGNEE: "agent 3"})
-        self.assertEqual(result["content"][0]["text"], "OK 1 r2")
+        self.assertEqual(core.strip_mark(result["content"][0]["text"]), "OK 1 r2")
         data = result["structuredContent"]
         self.assertEqual((data["success"], data["taskId"], data["updatedFields"]), (True, "1", sorted([ASSIGNEE, "status"])))
         self.assertEqual(data["statusChange"], {"from": "pending", "to": "in_progress"})
@@ -417,10 +417,10 @@ class ClearOutputTests(ServerCase):
 
     def test_text_never_repeats_description_input_or_metadata_fields(self):
         result = self.call("danaco_task_create", {"subject": "Temat zadania", "description": "Bardzo długi opis zadania"})
-        self.assertNotIn("Bardzo długi opis", result["content"][0]["text"])
+        self.assertNotIn("Bardzo długi opis", core.strip_mark(result["content"][0]["text"]))
         self.assertFalse({"description", "content"} & set(result["structuredContent"]))
         self.assertIn("meta", result["structuredContent"])
-        self.assertNotIn("elapsed_ms", result["content"][0]["text"])
+        self.assertNotIn("elapsed_ms", core.strip_mark(result["content"][0]["text"]))
 
     def test_structured_content_matches_output_schema(self):
         self.create("a")
@@ -451,7 +451,7 @@ class BoardFileTests(ServerCase):
     def test_activity_stream_has_one_row_per_task_call(self):
         self.create("Temat")
         self.call("danaco_task_update", {"taskId": "1", "status": "completed", "done_summary": "koniec"})
-        rows = self.session_file("activity.md").read_text(encoding="utf-8").strip().split("\n")
+        rows = self.session_file("activity.md").read_text(encoding="utf-8").strip().split("\n")[1:]
         self.assertEqual(len(rows), 2)
         self.assertIn("task_create", rows[0])
         self.assertIn("1 Temat — Utworzono zadanie", rows[0])
@@ -515,7 +515,7 @@ class DefaultOutputTests(ServerCase):
     def test_response_has_only_clean_text_and_no_output_schema(self):
         result = self.call("danaco_task_create", {"subject": "Temat"})
         self.assertNotIn("structuredContent", result)
-        self.assertEqual(result["content"][0]["text"], "OK 1")
+        self.assertEqual(core.strip_mark(result["content"][0]["text"]), "OK 1")
         self.assertTrue(all("outputSchema" not in tool for tool in self.server.tools_list()))
         self.assertEqual(core.lint_text(self.text("danaco_task_list")), [])
 
@@ -604,9 +604,9 @@ class ProcessTests(unittest.TestCase):
             second = run(call(4, "danaco_task_list", {}))
             self.assertEqual(first[1]["result"]["serverInfo"]["name"], "danaco-tasks-mcp")
             self.assertEqual(len(first[2]["result"]["tools"]), 5)
-            self.assertEqual(first[3]["result"]["content"][0]["text"], "OK 1")
+            self.assertEqual(core.strip_mark(first[3]["result"]["content"][0]["text"]), "OK 1")
             self.assertEqual(first[5]["error"]["code"], -32602)
-            self.assertEqual(second[4]["result"]["content"][0]["text"], "1\tpending\tnormal\tz procesu")
+            self.assertEqual(core.strip_mark(second[4]["result"]["content"][0]["text"]), "1\tpending\tnormal\tz procesu")
             self.assertTrue(Path(root, "results", "proc-sess", "tasks.md").exists())
 
 

@@ -103,7 +103,7 @@ class Base(unittest.TestCase):
 
     @staticmethod
     def text(result: dict) -> str:
-        return result["content"][0]["text"]
+        return core.strip_mark(result["content"][0]["text"])
 
     @staticmethod
     def data(result: dict) -> dict:

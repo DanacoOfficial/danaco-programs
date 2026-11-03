@@ -120,7 +120,7 @@ class ServerBranchTests(base.ServerCase):
                 result = self.result("danaco_probe")
                 error = result["structuredContent"]["error"]
                 self.assertEqual(error["code"], expected)
-                self.assertNotIn("/x/y", result["content"][0]["text"])
+                self.assertNotIn("/x/y", core.strip_mark(result["content"][0]["text"]))
                 self.assertIn(error["code"], core.ERROR_CODES)
 
         def other(arg, ctx):
@@ -149,7 +149,7 @@ class ServerBranchTests(base.ServerCase):
         self.out.clear()
         self.server.call_tool(1, "danaco_read", [1])
         self.assertEqual(self.out[0]["result"]["structuredContent"]["error"]["code"], "invalid_argument")
-        self.assertEqual(self.out[0]["result"]["content"][0]["text"], "ERR invalid_argument: Argumenty narzędzia muszą być obiektem JSON.")
+        self.assertEqual(core.strip_mark(self.out[0]["result"]["content"][0]["text"]), "ERR invalid_argument: Argumenty narzędzia muszą być obiektem JSON.")
 
     def test_savings_estimate_can_be_switched_off(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_META": "full", "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
@@ -190,13 +190,13 @@ class ParallelCallLimitTests(base.ServerCase):
                 server.handle({**call, "id": 2})
                 refused = next(m for m in self.out if m["id"] == 2)["result"]
                 self.assertTrue(refused["isError"])
-                self.assertEqual(refused["content"][0]["text"], "ERR limit: Zbyt wiele równoległych wywołań (1).\nhint: Należy poczekać na zakończenie poprzednich.")
+                self.assertEqual(core.strip_mark(refused["content"][0]["text"]), "ERR limit: Zbyt wiele równoległych wywołań (1).\nhint: Należy poczekać na zakończenie poprzednich.")
         finally:
             release.set()
             for thread in list(core.TOOL_THREADS):
                 thread.join(5)
             core.TOOL_THREADS[:] = [t for t in core.TOOL_THREADS if t.is_alive()]
-        self.assertEqual(next(m for m in self.out if m["id"] == 1)["result"]["content"][0]["text"], "gotowe")
+        self.assertEqual(next(m for m in self.out if m["id"] == 1)["result"]["content"][0]["text"].partition("\n")[2], "gotowe")
 
 
 class ServeLoopTests(unittest.TestCase):

@@ -92,7 +92,7 @@ class ServerTests(unittest.TestCase):
         return sorted((json.loads(line) for line in out.splitlines()), key=lambda r: r["id"])
 
     def text(self, response: dict) -> str:
-        return response["result"]["content"][0]["text"]
+        return response["result"]["content"][0]["text"].partition("\n")[2]
 
     def test_tools_list_names_and_parameters(self):
         tools = self.session([])[1]["result"]["tools"]

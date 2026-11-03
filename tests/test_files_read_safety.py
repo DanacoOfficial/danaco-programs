@@ -56,7 +56,7 @@ class SpecialFileTests(base.FilesCase):
         fifo = str(self.work / "pipe")
         os.mkfifo(fifo)
         regular = self.put("a.txt", "AAA\n")
-        text = self.call_within_deadline("danaco_read", {"file_path": regular, "paths": [fifo]})["content"][0]["text"]
+        text = core.strip_mark(self.call_within_deadline("danaco_read", {"file_path": regular, "paths": [fifo]})["content"][0]["text"])
         self.assertIn("  ERR invalid_argument: ", text)
         self.assertIn("1\tAAA", text)
 
@@ -77,7 +77,7 @@ class SpecialFileTests(base.FilesCase):
         os.mkfifo(fifo)
         result = self.call_within_deadline("danaco_stat", {"paths": [fifo], "columns": ["type", "sha256"]})
         self.assertFalse(result["isError"])
-        self.assertIn("o", result["content"][0]["text"])
+        self.assertIn("o", core.strip_mark(result["content"][0]["text"]))
 
 
 class EtagLineTests(base.FilesCase):
@@ -92,39 +92,39 @@ class EtagLineTests(base.FilesCase):
 
     def test_default_result_starts_with_the_etag_of_the_result(self):
         result = self.raw()
-        first_line = result["content"][0]["text"].split("\n")[0]
+        first_line = core.strip_mark(result["content"][0]["text"]).split("\n")[0]
         self.assertEqual(first_line, f"@ etag={result['structuredContent']['etag']}")
-        self.assertEqual(base.strip_etag(result["content"][0]["text"]), "1\tone\n2\ttwo")
+        self.assertEqual(base.strip_etag(core.strip_mark(result["content"][0]["text"])), "1\tone\n2\ttwo")
 
     def test_etag_from_the_first_line_gives_an_unchanged_answer_and_a_changed_file_gives_content(self):
-        etag = self.raw()["content"][0]["text"].split("\n")[0].split("=", 1)[1]
-        self.assertEqual(self.raw(unchanged_since=etag)["content"][0]["text"], f"= {etag}")
+        etag = core.strip_mark(self.raw()["content"][0]["text"]).split("\n")[0].split("=", 1)[1]
+        self.assertEqual(core.strip_mark(self.raw(unchanged_since=etag)["content"][0]["text"]), f"= {etag}")
         Path(self.path).write_text("one\nTWO\n", encoding="utf-8")
-        changed = self.raw(unchanged_since=etag)["content"][0]["text"]
+        changed = core.strip_mark(self.raw(unchanged_since=etag)["content"][0]["text"])
         self.assertEqual(base.strip_etag(changed), "1\tone\n2\tTWO")
         self.assertNotEqual(changed.split("\n")[0], f"@ etag={etag}")
 
     def test_fields_etag_returns_the_etag(self):
         etag = self.raw()["structuredContent"]["etag"]
-        self.assertEqual(self.raw(fields=["etag"])["content"][0]["text"], f"etag={etag}")
+        self.assertEqual(core.strip_mark(self.raw(fields=["etag"])["content"][0]["text"]), f"etag={etag}")
 
     def test_quiet_and_json_modes_have_no_etag_line_and_verbose_keeps_its_header(self):
-        self.assertFalse(self.raw(verbosity="quiet")["content"][0]["text"].startswith("@ etag="))
-        self.assertFalse(self.raw(format="json")["content"][0]["text"].startswith("@ "))
-        self.assertRegex(self.raw(verbosity="verbose")["content"][0]["text"].split("\n")[0], r"^@ read \d+ms etag=[0-9a-f]{12} cached=0$")
+        self.assertFalse(core.strip_mark(self.raw(verbosity="quiet")["content"][0]["text"]).startswith("@ etag="))
+        self.assertFalse(core.strip_mark(self.raw(format="json")["content"][0]["text"]).startswith("@ "))
+        self.assertRegex(core.strip_mark(self.raw(verbosity="verbose")["content"][0]["text"]).split("\n")[0], r"^@ read \d+ms etag=[0-9a-f]{12} cached=0$")
 
     def test_other_tools_keep_their_plain_text(self):
-        self.assertFalse(self.ok("danaco_glob", {"pattern": "*", "path": str(self.work)})["content"][0]["text"].startswith("@ "))
+        self.assertFalse(core.strip_mark(self.ok("danaco_glob", {"pattern": "*", "path": str(self.work)})["content"][0]["text"]).startswith("@ "))
 
     def test_batch_read_carries_one_etag_line(self):
         other = self.put("b.txt", "x\n")
-        text = self.raw(paths=[other])["content"][0]["text"]
+        text = core.strip_mark(self.raw(paths=[other])["content"][0]["text"])
         self.assertEqual(len(re.findall(r"^@ etag=", text, re.MULTILINE)), 1)
 
     def test_etag_line_does_not_break_the_page_budget(self):
         path = self.put("long.txt", "".join(f"wiersz numer {i:05d}\n" for i in range(1, 3001)))
         with mock.patch.dict(os.environ, {"MAX_MCP_OUTPUT_TOKENS": "4000"}):
-            text = self.ok("danaco_read", {"file_path": path})["content"][0]["text"]
+            text = core.strip_mark(self.ok("danaco_read", {"file_path": path})["content"][0]["text"])
         self.assertLessEqual(len(text), 6400)
         self.assertRegex(text.split("\n")[-1], r"^…\[\+\d+L, offset=\d+\]$")
 
@@ -152,16 +152,16 @@ class GlobTimeFilterPolicyTests(base.FilesCase):
                     self.assertNotIn(base.SECRET, str(result))
 
     def test_denial_does_not_depend_on_existence_of_the_reference(self):
-        existing = self.glob(newer_than=self.secret)["content"][0]["text"]
-        absent = self.glob(newer_than=str(self.work / ".sekrety" / "absent.txt"))["content"][0]["text"]
+        existing = core.strip_mark(self.glob(newer_than=self.secret)["content"][0]["text"])
+        absent = core.strip_mark(self.glob(newer_than=str(self.work / ".sekrety" / "absent.txt"))["content"][0]["text"])
         self.assertEqual(existing, absent)
 
     def test_public_reference_dates_and_relative_times_still_work(self):
         old = 1_000_000_000
         os.utime(self.work / "a.txt", (old, old))
-        self.assertEqual(self.glob(newer_than=self.public)["content"][0]["text"], "0")
-        self.assertIn("reference.txt", self.glob(older_than="2099-01-01")["content"][0]["text"])
-        self.assertIn("reference.txt", self.glob(newer_than="1d")["content"][0]["text"])
+        self.assertEqual(core.strip_mark(self.glob(newer_than=self.public)["content"][0]["text"]), "0")
+        self.assertIn("reference.txt", core.strip_mark(self.glob(older_than="2099-01-01")["content"][0]["text"]))
+        self.assertIn("reference.txt", core.strip_mark(self.glob(newer_than="1d")["content"][0]["text"]))
 
     def test_non_string_filter_value_is_an_argument_error(self):
         result = self.glob(newer_than=5)
@@ -181,7 +181,7 @@ class NonUtf8NameTests(base.FilesCase):
 
     def test_glob_lists_such_names_with_escaped_bytes(self):
         result = self.ok("danaco_glob", {"pattern": "*.txt", "path": str(self.work)})
-        text = result["content"][0]["text"]
+        text = core.strip_mark(result["content"][0]["text"])
         self.assertIn("bad\\xff\\xfename.txt", text)
         self.assertIn("good.txt", text)
         for pattern in ("bad*", "*name.txt"):
@@ -196,7 +196,7 @@ class NonUtf8NameTests(base.FilesCase):
         first = self.ok("danaco_glob", {"pattern": "*.txt", "path": str(self.work), "limit": 1, "sort": "name"})
         cursor = first["structuredContent"]["next_cursor"]
         second = self.ok("danaco_glob", {"pattern": "*.txt", "path": str(self.work), "cursor": cursor})
-        joined = first["content"][0]["text"] + second["content"][0]["text"]
+        joined = core.strip_mark(first["content"][0]["text"]) + core.strip_mark(second["content"][0]["text"])
         self.assertIn("bad\\xff\\xfename.txt", joined)
         self.assertIn("good.txt", joined)
 
@@ -205,7 +205,7 @@ class NonUtf8NameTests(base.FilesCase):
         for mode in ("files_with_matches", "content", "count"):
             with self.subTest(mode=mode):
                 result = self.ok("danaco_grep", {"pattern": "needle", "path": str(self.work), "output_mode": mode})
-                self.assertIn("good.txt", result["content"][0]["text"])
+                self.assertIn("good.txt", core.strip_mark(result["content"][0]["text"]))
                 self.assertNotIn("internal", str(result))
 
     def test_cache_etag_accepts_surrogate_characters(self):
@@ -226,7 +226,7 @@ class NonUtf8NameTests(base.FilesCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         reply = json.loads(done.stdout.splitlines()[0])
         self.assertFalse(reply["result"]["isError"], reply)
-        paths = [entry["path"] for entry in json.loads(reply["result"]["content"][0]["text"])["entries"]]
+        paths = [entry["path"] for entry in json.loads(core.strip_mark(reply["result"]["content"][0]["text"]))["entries"]]
         self.assertTrue(any(path.endswith("bad\\xff\\xfename.txt") for path in paths), paths)
 
 

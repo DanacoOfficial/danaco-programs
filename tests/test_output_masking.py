@@ -84,7 +84,7 @@ class ReadAndGrepMaskingTests(files_base.FilesCase):
 
     def test_read_masks_and_logs_kinds_without_values(self):
         result = self.ok("danaco_read", {"file_path": self.path})
-        self.assert_masked(result["content"][0]["text"])
+        self.assert_masked(core.strip_mark(result["content"][0]["text"]))
         self.assertNotIn(LONG_VALUE, json.dumps(result))
         events = [json.loads(line) for line in self.audit.read_text(encoding="utf-8").splitlines()]
         masked = [event for event in events if event.get("event") == "masked"]
@@ -95,7 +95,7 @@ class ReadAndGrepMaskingTests(files_base.FilesCase):
     def test_read_keeps_the_etag_of_the_real_content(self):
         first = self.ok("danaco_read", {"file_path": self.path})
         again = self.ok("danaco_read", {"file_path": self.path, "unchanged_since": first["structuredContent"]["etag"]})
-        self.assertTrue(again["content"][0]["text"].startswith("= "))
+        self.assertTrue(core.strip_mark(again["content"][0]["text"]).startswith("= "))
 
     def test_ordinary_file_is_not_changed_by_the_filter(self):
         path = self.put("code.py", "password = get_password_hash(user)\nAPI_KEY = os.environ['NAME']\n")
@@ -104,9 +104,9 @@ class ReadAndGrepMaskingTests(files_base.FilesCase):
     @unittest.skipUnless(files_base.HAVE_RG, "rg niedostępny")
     def test_grep_content_masks_matching_lines(self):
         result = self.ok("danaco_grep", {"pattern": "SECRET|PASSWORD|ghp_", "path": str(self.work), "output_mode": "content"})
-        self.assertNotIn(LONG_VALUE, result["content"][0]["text"])
-        self.assertNotIn(GITHUB, result["content"][0]["text"])
-        self.assertIn("[ZAMASKOWANO: ", result["content"][0]["text"])
+        self.assertNotIn(LONG_VALUE, core.strip_mark(result["content"][0]["text"]))
+        self.assertNotIn(GITHUB, core.strip_mark(result["content"][0]["text"]))
+        self.assertIn("[ZAMASKOWANO: ", core.strip_mark(result["content"][0]["text"]))
 
     def test_glob_and_stat_are_not_filtered(self):
         self.assertIn("settings.cfg", self.body("danaco_glob", {"pattern": "*.cfg", "path": str(self.work)}))

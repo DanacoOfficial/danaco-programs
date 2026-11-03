@@ -84,7 +84,7 @@ class ShellCase(unittest.TestCase):
         return self.call("danaco_shell_job", arguments)
 
     def text(self, result: dict) -> str:
-        return result["content"][0]["text"]
+        return core.strip_mark(result["content"][0]["text"])
 
     def background(self, command: str, **arguments) -> str:
         result = self.run_shell(command, background=True, **arguments)
@@ -398,7 +398,7 @@ class ForegroundTests(ShellCase):
         data = result["structuredContent"]
         saved = Path(data["saved_to"])
         self.assertTrue(saved.is_file())
-        self.assertEqual(len(saved.read_text().splitlines()), 2000)
+        self.assertEqual(len(saved.read_text().splitlines()[1:]), 2000)
         self.assertRegex(self.text(result), r"^OK .+ \d+B")
 
     def test_parallel_calls_get_distinct_jobs(self):
@@ -839,7 +839,7 @@ class SurvivalAndProtocolTests(ShellCase):
         done = subprocess.run([sys.executable, str(MCP / "danaco-shell-mcp.py")], input="\n".join(json.dumps(m) for m in messages) + "\n",
                               capture_output=True, text=True, env=env, timeout=60, cwd=self.root, check=False)
         replies = {json.loads(line)["id"]: json.loads(line) for line in done.stdout.splitlines()}
-        self.assertEqual(replies[2]["result"]["content"][0]["text"], "JOB job-1")
+        self.assertEqual(core.strip_mark(replies[2]["result"]["content"][0]["text"]), "JOB job-1")
         end = time.time() + 10
         while time.time() < end and not (self.root / "survived.txt").exists():
             time.sleep(0.1)
@@ -865,7 +865,7 @@ class SurvivalAndProtocolTests(ShellCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         replies = {json.loads(line)["id"]: json.loads(line) for line in done.stdout.splitlines()}
         self.assertEqual(replies[1]["result"]["serverInfo"]["name"], "danaco-shell-mcp")
-        self.assertEqual(replies[2]["result"]["content"][0]["text"], "a\nb\n0")
+        self.assertEqual(core.strip_mark(replies[2]["result"]["content"][0]["text"]), "a\nb\n0")
         self.assertTrue(replies[3]["result"]["isError"])
         self.assertEqual(replies[4]["error"]["code"], -32602)
 

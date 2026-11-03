@@ -73,15 +73,15 @@ class FilesCase(fixtures.ServerCase):
 
     def ok(self, name: str, arguments: dict) -> dict:
         result = self.result(name, arguments)
-        self.assertFalse(result["isError"], result["content"][0]["text"])
+        self.assertFalse(result["isError"], core.strip_mark(result["content"][0]["text"]))
         return result
 
     def body(self, name: str, arguments: dict) -> str:
-        return strip_etag(self.ok(name, arguments)["content"][0]["text"])
+        return strip_etag(core.strip_mark(self.ok(name, arguments)["content"][0]["text"]))
 
     def error_code(self, name: str, arguments: dict) -> str:
         result = self.result(name, arguments)
-        self.assertTrue(result["isError"], result["content"][0]["text"])
+        self.assertTrue(result["isError"], core.strip_mark(result["content"][0]["text"]))
         return result["structuredContent"]["error"]["code"]
 
     def relative(self, text: str) -> str:
@@ -151,7 +151,7 @@ class LoaderAndContractTests(unittest.TestCase):
         replies = {json.loads(line)["id"]: json.loads(line) for line in done.stdout.splitlines()}
         self.assertEqual(replies[1]["result"]["serverInfo"]["name"], "danaco-files-mcp")
         self.assertLessEqual(READ_TOOLS, {t["name"] for t in replies[2]["result"]["tools"]})
-        self.assertIn("servers.tsv", replies[3]["result"]["content"][0]["text"])
+        self.assertIn("servers.tsv", core.strip_mark(replies[3]["result"]["content"][0]["text"]))
 
 
 class ProcessImageTests(unittest.TestCase):
@@ -173,14 +173,14 @@ class ReadTextTests(FilesCase):
     def test_numbered_lines_clean_text_and_structured_header(self):
         path = self.put("a.txt", "first\nsecond\nthird\n")
         result = self.ok("danaco_read", {"file_path": path})
-        self.assertEqual(strip_etag(result["content"][0]["text"]), "1\tfirst\n2\tsecond\n3\tthird")
-        self.assertEqual(result["content"][0]["text"].split("\n")[0], f"@ etag={result['structuredContent']['etag']}")
+        self.assertEqual(strip_etag(core.strip_mark(result["content"][0]["text"])), "1\tfirst\n2\tsecond\n3\tthird")
+        self.assertEqual(core.strip_mark(result["content"][0]["text"]).split("\n")[0], f"@ etag={result['structuredContent']['etag']}")
         data = result["structuredContent"]
         self.assertEqual((data["lines"], data["encoding"], data["eol"], data["byte_order_mark"], data["next_offset"]), (3, "utf-8", "lf", False, 0))
         self.assertEqual(data["sha256"], hashlib.sha256(b"first\nsecond\nthird\n").hexdigest())
         for forbidden in ("sha256", "mtime", "utf-8", "elapsed"):
-            self.assertNotIn(forbidden, result["content"][0]["text"])
-        self.assertEqual(core.lint_text(result["content"][0]["text"]), [])
+            self.assertNotIn(forbidden, core.strip_mark(result["content"][0]["text"]))
+        self.assertEqual(core.lint_text(core.strip_mark(result["content"][0]["text"])), [])
 
     def test_every_read_is_registered_for_the_session(self):
         path = self.put("a.txt", "x\ny\n")
@@ -197,7 +197,7 @@ class ReadTextTests(FilesCase):
         path = self.put("big.txt", "".join(f"w{i}\n" for i in range(1, 51)))
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_MAX_LINES": "20"}):
             result = self.ok("danaco_read", {"file_path": path})
-        text = strip_etag(result["content"][0]["text"])
+        text = strip_etag(core.strip_mark(result["content"][0]["text"]))
         self.assertTrue(text.startswith("1\tw1\n"))
         self.assertEqual(text.split("\n")[-1], "…[+30L, offset=21]")
         self.assertEqual(result["structuredContent"]["next_offset"], 21)
@@ -207,7 +207,7 @@ class ReadTextTests(FilesCase):
     def test_char_budget_cuts_on_line_boundary_and_stores_overflow_file(self):
         path = self.put("long.txt", "".join(f"line number {i:04d} " + "x" * 40 + "\n" for i in range(1, 400)))
         result = self.ok("danaco_read", {"file_path": path, "max_chars": 1000})
-        text = result["content"][0]["text"]
+        text = core.strip_mark(result["content"][0]["text"])
         self.assertLessEqual(len(text), 1000)
         lines = text.split("\n")
         self.assertRegex(lines[-1], r"^…\[\+\d+L, offset=\d+\]$")
@@ -253,7 +253,7 @@ class ReadTextTests(FilesCase):
         absent = str(self.work / "missing-file.txt")
         sha_first = hashlib.sha256(b"AAA\n").hexdigest()
         result = self.ok("danaco_read", {"file_path": first, "paths": [second, absent], "known": {first: sha_first[:10]}})
-        lines = strip_etag(result["content"][0]["text"]).split("\n")
+        lines = strip_etag(core.strip_mark(result["content"][0]["text"])).split("\n")
         self.assertEqual(lines[:5], [first, f"  = {sha_first[:8]}", second, "  1\tBBB", absent])
         self.assertTrue(lines[5].startswith("  ERR not_found: "))
         self.assertEqual(result["structuredContent"]["files_read"], 2)
@@ -281,7 +281,7 @@ class ReadTextTests(FilesCase):
         path = self.put("u.txt", "content\n")
         etag = self.ok("danaco_read", {"file_path": path})["structuredContent"]["etag"]
         again = self.ok("danaco_read", {"file_path": path, "unchanged_since": etag})
-        self.assertEqual(again["content"][0]["text"], f"= {etag}")
+        self.assertEqual(core.strip_mark(again["content"][0]["text"]), f"= {etag}")
         self.assertTrue(again["structuredContent"]["unchanged"])
         Path(path).write_text("changed\n", encoding="utf-8")
         self.assertEqual(self.body("danaco_read", {"file_path": path, "unchanged_since": etag}), "1\tchanged")
@@ -289,17 +289,17 @@ class ReadTextTests(FilesCase):
 
     def test_encodings_byte_order_mark_crlf_and_explicit_encoding(self):
         crlf = self.ok("danaco_read", {"file_path": self.put("c.txt", b"\xef\xbb\xbfone\r\ntwo\r\n")})
-        self.assertEqual(strip_etag(crlf["content"][0]["text"]), "1\tone\n2\ttwo")
+        self.assertEqual(strip_etag(core.strip_mark(crlf["content"][0]["text"])), "1\tone\n2\ttwo")
         self.assertEqual((crlf["structuredContent"]["byte_order_mark"], crlf["structuredContent"]["eol"]), (True, "crlf"))
         cp1250 = self.ok("danaco_read", {"file_path": self.put("p.txt", "zażółć gęślą\n".encode("cp1250"))})
-        self.assertEqual(strip_etag(cp1250["content"][0]["text"]), "1\tzażółć gęślą")
+        self.assertEqual(strip_etag(core.strip_mark(cp1250["content"][0]["text"])), "1\tzażółć gęślą")
         self.assertEqual(cp1250["structuredContent"]["encoding"], "cp1250")
         iso = self.put("i.txt", "zażółć\n".encode("iso-8859-2"))
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             self.assertEqual(self.body("danaco_read", {"file_path": iso, "encoding": "iso-8859-2"}), "1\tzażółć")
             self.assertEqual(self.error_code("danaco_read", {"file_path": iso, "encoding": "no-such-codec"}), "invalid_argument")
         utf16 = self.ok("danaco_read", {"file_path": self.put("u.txt", "zażółć\n".encode("utf-16"))})
-        self.assertEqual(strip_etag(utf16["content"][0]["text"]), "1\tzażółć")
+        self.assertEqual(strip_etag(core.strip_mark(utf16["content"][0]["text"])), "1\tzażółć")
         self.assertEqual(utf16["structuredContent"]["encoding"], "utf-16le")
 
     def test_long_lines_are_truncated_with_marker(self):
@@ -317,7 +317,7 @@ class ReadTextTests(FilesCase):
     def test_binary_file_is_reported_without_dumping_bytes(self):
         binary = self.put("b.bin", b"\x00\x01\x02\x03BINARY-BYTES" + bytes(range(256)))
         result = self.result("danaco_read", {"file_path": binary})
-        text = result["content"][0]["text"]
+        text = core.strip_mark(result["content"][0]["text"])
         self.assertEqual(result["structuredContent"]["error"]["code"], "binary")
         self.assertNotIn("BINARY-BYTES", text)
         self.assertNotIn("\x00", text)
@@ -338,7 +338,7 @@ class ReadTextTests(FilesCase):
         self.assertEqual(self.error_code("danaco_read", {"offset": 1}), "invalid_argument")
         result = self.result("danaco_read", {"file_path": "/x", "unknown_field": 1})
         self.assertTrue(result["isError"])
-        self.assertIn("unknown_field", result["content"][0]["text"])
+        self.assertIn("unknown_field", core.strip_mark(result["content"][0]["text"]))
 
 
 class ProtectedPathTests(FilesCase):
@@ -376,22 +376,22 @@ class ProtectedPathTests(FilesCase):
 
     def test_batch_read_denies_only_protected_entries(self):
         result = self.ok("danaco_read", {"file_path": self.public, "paths": [self.secret]})
-        text = result["content"][0]["text"]
+        text = core.strip_mark(result["content"][0]["text"])
         self.assertIn("public content", text)
         self.assertIn("ERR protected_path", text)
         self.assertNotIn(SECRET, text)
         self.assertEqual(result["structuredContent"]["files_read"], 1)
 
     def test_protected_error_does_not_reveal_existence(self):
-        existing = self.result("danaco_read", {"file_path": self.secret})["content"][0]["text"]
-        absent = self.result("danaco_read", {"file_path": str(self.work / ".sekrety" / "missing.txt")})["content"][0]["text"]
+        existing = core.strip_mark(self.result("danaco_read", {"file_path": self.secret})["content"][0]["text"])
+        absent = core.strip_mark(self.result("danaco_read", {"file_path": str(self.work / ".sekrety" / "missing.txt")})["content"][0]["text"])
         self.assertEqual(existing, absent)
 
     def test_glob_denies_protected_root_and_hides_protected_entries(self):
         self.assert_denied("danaco_glob", {"pattern": "*", "path": str(self.work / ".sekrety")})
         self.assert_denied("danaco_glob", {"pattern": "*", "path": str(self.link_dir)})
         result = self.ok("danaco_glob", {"pattern": "**/*", "path": str(self.work), "include_hidden": True})
-        text = result["content"][0]["text"]
+        text = core.strip_mark(result["content"][0]["text"])
         self.assertIn(self.public, text)
         for hidden in ("key.txt", "id_rsa", "pubring.kbx"):
             self.assertNotIn(hidden, text)
@@ -419,7 +419,7 @@ class ProtectedPathTests(FilesCase):
 
     def test_stat_reports_protected_without_metadata(self):
         result = self.ok("danaco_stat", {"paths": [self.public, self.secret, str(self.link_file)]})
-        lines = result["content"][0]["text"].split("\n")
+        lines = core.strip_mark(result["content"][0]["text"]).split("\n")
         self.assertTrue(lines[0].startswith(self.public + "\tf\t"))
         self.assertEqual(lines[1], f"{self.secret}\tprotected")
         self.assertEqual(lines[2], f"{self.link_file}\tprotected")
@@ -454,7 +454,7 @@ class GlobToolTests(FilesCase):
     def test_sorted_newest_first_clean_lines_and_counts(self):
         self.build()
         result = self.ok("danaco_glob", {"pattern": "**/*.py", "path": str(self.work)})
-        self.assertEqual([os.path.relpath(p, self.work) for p in result["content"][0]["text"].split("\n")], ["z/e.py", "src/c.py", "src/b.py", "a.py"])
+        self.assertEqual([os.path.relpath(p, self.work) for p in core.strip_mark(result["content"][0]["text"]).split("\n")], ["z/e.py", "src/c.py", "src/b.py", "a.py"])
         self.assertEqual(result["structuredContent"]["total"], 4)
         self.assertEqual(self.body("danaco_glob", {"pattern": "**/*.py", "path": str(self.work), "count_only": True}), "4")
         self.assertEqual(self.body("danaco_glob", {"pattern": "**/*.zip", "path": str(self.work)}), "0")
@@ -472,7 +472,7 @@ class GlobToolTests(FilesCase):
         for index in range(60):
             self.put(f"many/file-{index:03d}-" + "n" * 120 + ".py", "x")
         first = self.ok("danaco_glob", {"pattern": "many/*.py", "path": str(self.work), "sort": "name"})
-        lines = first["content"][0]["text"].split("\n")
+        lines = core.strip_mark(first["content"][0]["text"]).split("\n")
         self.assertRegex(lines[-1], r"^…\[\+\d+L, cursor=[A-Za-z0-9_-]+\.\d+\]$")
         cursor = lines[-1].split("cursor=")[1].rstrip("]")
         self.assertEqual(first["structuredContent"]["next_cursor"], cursor)
@@ -547,7 +547,7 @@ class GrepToolTests(FilesCase):
     def test_default_mode_lists_files_with_matches(self):
         self.build()
         result = self.ok("danaco_grep", {"pattern": "target", "path": str(self.work)})
-        self.assertEqual(sorted(self.relative(result["content"][0]["text"]).split("\n")), ["a.py", "c.js", "sub/b.txt"])
+        self.assertEqual(sorted(self.relative(core.strip_mark(result["content"][0]["text"])).split("\n")), ["a.py", "c.js", "sub/b.txt"])
         data = result["structuredContent"]
         self.assertEqual((data["files_matched"], data["matches_total"], data["truncated"]), (3, 6, False))
         self.assertGreaterEqual(data["files_searched"], 3)
@@ -645,7 +645,7 @@ class ImageToolTests(FilesCase):
         raw = png_bytes(6, 4)
         result = self.ok("danaco_read", {"file_path": self.put("a.png", raw)})
         blocks = result["content"]
-        self.assertEqual((blocks[0]["type"], strip_etag(blocks[0]["text"])), ("text", "obraz"))
+        self.assertEqual((blocks[0]["type"], strip_etag(core.strip_mark(blocks[0]["text"]))), ("text", "obraz"))
         self.assertEqual((blocks[1]["type"], blocks[1]["mimeType"]), ("image", "image/png"))
         self.assertEqual(base64.b64decode(blocks[1]["data"]), raw)
         self.assertEqual((result["structuredContent"]["width"], result["structuredContent"]["height"]), (6, 4))
@@ -658,7 +658,7 @@ class ImageToolTests(FilesCase):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_IMAGE_MODE": "describe"}):
             result = self.ok("danaco_read", {"file_path": self.put("a.png", png_bytes(6, 4))})
         self.assertEqual(len(result["content"]), 1)
-        self.assertRegex(strip_etag(result["content"][0]["text"]), r"^obraz 6x4 image/png \d+B$")
+        self.assertRegex(strip_etag(core.strip_mark(result["content"][0]["text"])), r"^obraz 6x4 image/png \d+B$")
 
     def test_oversized_image_without_converter_is_reported_not_dumped(self):
         path = self.put("big.png", png_bytes(30, 30))
@@ -690,7 +690,7 @@ class PdfToolTests(FilesCase):
         self.assertIn("[strona 2]", text)
         self.assertIn("Strona druga", text)
         second = self.ok("danaco_read", {"file_path": self.pdf, "pages": "2"})
-        self.assertNotIn("Strona pierwsza", second["content"][0]["text"])
+        self.assertNotIn("Strona pierwsza", core.strip_mark(second["content"][0]["text"]))
         self.assertEqual((second["structuredContent"]["pages"], second["structuredContent"]["pages_read"]), (2, 1))
         self.assertEqual(self.error_code("danaco_read", {"file_path": self.pdf, "pages": "9"}), "invalid_argument")
 
@@ -723,7 +723,7 @@ class PlainTextResultTests(FilesCase):
                                           ("danaco_glob", {"pattern": "*", "path": str(self.work)}, path)):
             result = self.ok(name, arguments)
             self.assertNotIn("structuredContent", result)
-            self.assertEqual(strip_etag(result["content"][0]["text"]), expected)
+            self.assertEqual(strip_etag(core.strip_mark(result["content"][0]["text"])), expected)
         self.assertNotIn("structuredContent", self.ok("danaco_stat", {"paths": [path]}))
 
     def test_registry_and_errors_work_without_structured_content(self):
@@ -732,7 +732,7 @@ class PlainTextResultTests(FilesCase):
         self.assertEqual(state.get_read(SESSION, path)["sha256"], hashlib.sha256(b"one\n").hexdigest())
         result = self.result("danaco_read", {"file_path": str(self.work / "missing-file.txt")})
         self.assertTrue(result["isError"])
-        self.assertTrue(result["content"][0]["text"].startswith("ERR not_found: "))
+        self.assertTrue(core.strip_mark(result["content"][0]["text"]).startswith("ERR not_found: "))
 
     def test_second_identical_png_read_with_auto_dedupe_has_no_image_block(self):
         path = self.put("a.png", png_bytes(4, 4))
@@ -741,7 +741,7 @@ class PlainTextResultTests(FilesCase):
             second = self.ok("danaco_read", {"file_path": path})
         self.assertEqual([block["type"] for block in first["content"]], ["text", "image"])
         self.assertEqual([block["type"] for block in second["content"]], ["text"])
-        self.assertRegex(second["content"][0]["text"], r"^= [0-9a-f]{12}")
+        self.assertRegex(core.strip_mark(second["content"][0]["text"]), r"^= [0-9a-f]{12}")
 
 
 class VerbatimContentTests(FilesCase):
@@ -796,7 +796,7 @@ class CleanOutputTests(FilesCase):
             for fmt, verbosity in (("text", "normal"), ("compact", "normal"), ("text", "quiet"), ("compact", "quiet")):
                 with self.subTest(tool=name, fmt=fmt, verbosity=verbosity):
                     result = self.result(name, {**arguments, "format": fmt, "verbosity": verbosity})
-                    self.assertEqual(core.lint_text(result["content"][0]["text"], fmt), [])
+                    self.assertEqual(core.lint_text(core.strip_mark(result["content"][0]["text"]), fmt), [])
                     data = result["structuredContent"]
                     self.assertIn("meta", data)
                     self.assertEqual(core.check_against_schema(data, tools.tool_specs()[name].output_schema()), [])
@@ -813,8 +813,8 @@ class CleanOutputTests(FilesCase):
     def test_save_to_writes_file_and_returns_only_path(self):
         path = self.put("a.txt", "one\ntwo\n")
         result = self.ok("danaco_read", {"file_path": path, "save_to": "excerpt.txt"})
-        self.assertEqual(Path(result["structuredContent"]["saved_to"]).read_text(encoding="utf-8"), "1\tone\n2\ttwo")
-        self.assertTrue(result["content"][0]["text"].startswith("OK "))
+        self.assertEqual(Path(result["structuredContent"]["saved_to"]).read_text(encoding="utf-8").partition("\n")[2], "1\tone\n2\ttwo")
+        self.assertTrue(core.strip_mark(result["content"][0]["text"]).startswith("OK "))
 
     def test_area_switch_and_account_filter(self):
         path = self.put("a.txt", "x\n")
@@ -873,7 +873,7 @@ class ReviewFixTests(FilesCase):
             self.skipTest("proces ma prawo odczytu mimo chmod 0")
         self.addCleanup(lambda: os.path.exists(locked) and os.chmod(locked, 0o600))
         result = self.ok("danaco_read", {"file_path": locked, "paths": [readable], "known": {locked: "abcdef123456"}})
-        text = result["content"][0]["text"]
+        text = core.strip_mark(result["content"][0]["text"])
         self.assertIn("ERR not_found", text)
         self.assertIn("1\tfine", text)
 
@@ -889,7 +889,7 @@ class ReviewFixTests(FilesCase):
         for context in (None, -1, "x"):
             with self.subTest(context=context):
                 self.assertEqual(self.error_code("danaco_read", {"file_path": path, "around": {"pattern": "a", "context": context}}), "invalid_argument")
-        text = self.result("danaco_read", {"file_path": path, "json_depth": "abc"})["content"][0]["text"]
+        text = core.strip_mark(self.result("danaco_read", {"file_path": path, "json_depth": "abc"})["content"][0]["text"])
         self.assertNotIn("nie jest poprawnym JSON", text)
         self.assertEqual(self.error_code("danaco_read", {"file_path": path, "json_depth": "abc"}), "invalid_argument")
 
@@ -912,7 +912,7 @@ class ReviewFixTests(FilesCase):
 
     def test_glob_columns_error_lists_every_accepted_value(self):
         result = self.result("danaco_glob", {"pattern": "*", "path": str(self.work), "columns": ["nope"]})
-        self.assertIn("path, size, mtime, mode, type, lines", result["content"][0]["text"])
+        self.assertIn("path, size, mtime, mode, type, lines", core.strip_mark(result["content"][0]["text"]))
 
     def test_image_block_is_dropped_for_unchanged_and_save_to_answers(self):
         path = self.put("a.png", png_bytes(4, 4))
@@ -929,7 +929,7 @@ class ReviewFixTests(FilesCase):
         path = self.put("a.pdf", read_tests.PdfTests.PDF)
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_PDF_IMAGE_PAGES": "1"}):
             result = self.ok("danaco_read", {"file_path": path, "pdf_mode": "image"})
-        self.assertEqual(strip_etag(result["content"][0]["text"]), 'strony 1-1\n…[+1 stron, pages="2-2"]')
+        self.assertEqual(strip_etag(core.strip_mark(result["content"][0]["text"])), 'strony 1-1\n…[+1 stron, pages="2-2"]')
         self.assertEqual(len(result["content"]), 2)
 
 
