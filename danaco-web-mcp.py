@@ -223,36 +223,36 @@ def _string(description: str) -> dict:
 def _fetch_properties() -> tuple:
     retries = int(_setting("FETCH_RETRIES", 1, "int"))
     props = {
-        "url": _string("Adres http lub https do pobrania."),
-        "method": {"type": "string", "enum": ["GET", "HEAD"], "description": "Metoda żądania. Domyślnie GET."},
+        "url": _string("Adres http lub https do pobrania. Domyślnie brak (wymagany)."),
+        "method": {"type": "string", "enum": ["GET", "HEAD"], "description": "Metoda: GET albo HEAD (HEAD wymaga result_format headers lub meta; domyślnie headers). Domyślnie GET."},
         "result_format": {"type": "string", "enum": list(web_render.RESULT_FORMATS),
-                          "description": "Postać wyniku, np. text albo meta. Domyślnie markdown."},
-        "main_only": {"type": "boolean", "description": "Tylko treść główna bez nawigacji, stopek i skryptów. Domyślnie true."},
+                          "description": "Treść: markdown, text, raw, headers, links, headings, meta. Domyślnie markdown."},
+        "main_only": {"type": "boolean", "description": "Zwraca tylko treść główną, bez nawigacji, stopek i skryptów. Domyślnie true."},
         "links": {"type": "string", "enum": ["inline", "list", "none"],
-                  "description": "Odnośniki w treści: w tekście, jako przypisy albo usunięte. Domyślnie inline."},
-        "images": {"type": "string", "enum": ["drop", "alt"], "description": "Obrazy: pominięte albo jako tekst alternatywny. Domyślnie alt."},
+                  "description": "Odnośniki: inline (w tekście), list (przypisy) albo none (usunięte). Domyślnie inline."},
+        "images": {"type": "string", "enum": ["drop", "alt"], "description": "Obrazy: drop (pominięte) albo alt (tekst alternatywny). Domyślnie alt."},
         "section": _string("Tekst nagłówka sekcji do zwrócenia; reszta strony jest pomijana. Domyślnie cała strona."),
-        "find": _string("Wyrażenie regularne; wynik zawiera tylko pasujące akapity z kontekstem. Domyślnie brak."),
+        "find": _string("Wyrażenie regularne (do 300 znaków); wynik zawiera tylko pasujące akapity z kontekstem. Domyślnie brak."),
         "find_context": {"type": "integer", "minimum": 0, "maximum": 10,
                          "description": "Liczba akapitów kontekstu wokół trafienia find. Domyślnie 1."},
-        "json_path": _string("Wycinek odpowiedzi JSON, np. items[0].name albo data[*].id. Domyślnie cała odpowiedź."),
-        "outline_first": {"type": "boolean", "description": "Dla długiej strony zwraca zarys z nagłówkami zamiast treści. Domyślnie false."},
+        "json_path": _string("Wycinek treści JSON (items[0].name albo data[*].id). Domyślnie cała treść."),
+        "outline_first": {"type": "boolean", "description": "Zwraca zarys z nagłówkami zamiast treści strony. Domyślnie false."},
         "max_bytes": {"type": "integer", "minimum": 200, "maximum": page_limit(),
-                      "description": f"Największy fragment wyniku w bajtach UTF-8; resztę czyta się przez offset. "
+                      "description": f"Największy fragment wyniku w bajtach UTF-8; dalszą część zwraca wywołanie z offset. "
                                      f"Domyślnie {page_default()}."},
         "offset": {"type": "integer", "minimum": 0, "description": "Początek fragmentu wyniku w bajtach UTF-8. Domyślnie 0."},
         "timeout_s": {"type": "number", "minimum": 1, "maximum": 300,
-                      "description": "Limit czasu pobrania w sekundach. Domyślnie 30."},
-        "follow_redirects": {"type": "boolean", "description": "Podążanie za przekierowaniami z ponowną kontrolą hosta. Domyślnie true."},
+                      "description": "Timeout pobrania w sekundach. Domyślnie 30."},
+        "follow_redirects": {"type": "boolean", "description": "Podąża za przekierowaniami z ponowną kontrolą hosta. Domyślnie true."},
         "cache": {"type": "string", "enum": ["use", "revalidate", "bypass", "only"],
-                  "description": "Pamięć podręczna: use, revalidate (zawsze warunkowe GET), bypass albo only. Domyślnie use."},
+                  "description": "Pamięć podręczna: use, revalidate (zawsze warunkowe GET), bypass albo only (bez sieci; bez wpisu błąd not_found). Domyślnie use."},
         "retries": {"type": "integer", "minimum": 0, "maximum": 5,
-                    "description": f"Liczba powtórzeń po błędzie sieci, 429 i 5xx. Domyślnie {retries}."},
+                    "description": f"Liczba retry po błędzie sieci, 429 i 5xx. Domyślnie {retries}."},
         "links_filter": _string("Wyrażenie regularne zawężające odnośniki przy result_format=links. Domyślnie brak."),
-        "same_host": {"type": "boolean", "description": "Przy result_format=links tylko odnośniki do tego samego hosta. Domyślnie false."},
-        "charset": _string("Wymuszone kodowanie znaków odpowiedzi, np. iso-8859-2. Domyślnie wykrywane."),
+        "same_host": {"type": "boolean", "description": "Przy result_format=links zwraca tylko odnośniki do tego samego hosta. Domyślnie false."},
+        "charset": _string("Wymuszone kodowanie znaków treści (iso-8859-2). Domyślnie wykrywane."),
         "headers": {"type": "object", "additionalProperties": {"type": "string"},
-                    "description": "Dodatkowe nagłówki żądania z listy dozwolonej (Accept, Accept-Language, Referer...). Domyślnie brak."},
+                    "description": "Dodatkowe nagłówki żądania {nazwa: wartość} z listy dozwolonej. Domyślnie brak."},
     }
     levels = {"links": "S", "images": "S", "section": "S", "find": "S", "find_context": "S", "json_path": "S", "outline_first": "S",
               "cache": "S", "retries": "S", "links_filter": "S", "same_host": "S", "charset": "F", "headers": "S"}
@@ -266,16 +266,15 @@ def _fetch_properties() -> tuple:
 FETCH_DESCRIPTION = """Pobiera stronę lub dane spod adresu http/https i zwraca treść jako markdown, tekst, nagłówki HTTP, odnośniki albo metadane.
 
 # Instrukcje
-- Należy podać pełny adres w polu url; wynik to sama treść strony, bez streszczenia modelem.
-- Artykuły należy czytać z main_only (usuwa nawigację, stopki i skrypty); długą stronę fragmentami przez offset i max_bytes albo zawęzić polem section lub find.
-- Odpowiedzi JSON zawęża pole json_path; informację o stronie bez treści dają result_format=headers, meta albo method=HEAD.
-- Adresy prywatne, lokalne i metadane chmury są zablokowane, a host jest sprawdzany ponownie po każdym przekierowaniu.
+- Wynik to sama treść strony, bez streszczenia modelem; długą stronę czytają offset z max_bytes.
+- Informację bez treści zwracają result_format=headers, result_format=meta i method=HEAD.
+- Adresy prywatne, lokalne i metadane chmury są zablokowane; host jest sprawdzany ponownie po każdym przekierowaniu.
 - Powtórne pobranie tego samego adresu korzysta z pamięci podręcznej (ETag, If-Modified-Since); cache=bypass wymusza pobranie.
-- Pierwszy wiersz wyniku (@ etag=…) niesie etag; unchanged_since z tym etagiem daje odpowiedź bez treści, gdy strona się nie zmieniła.
-- Całą treść do pliku zapisuje save_to.
-- Narzędzie nie pobiera plików binarnych (obrazy, PDF, archiwa); dla nich dostępne są tylko result_format=headers i meta.
+- Pierwszy wiersz wyniku (@ etag=…) zawiera etag; unchanged_since o wartości etag zwraca wynik bez treści, gdy strona nie zmieniła się.
+- Pliki binarne (obrazy, PDF, archiwa) nie są pobierane; dla nich działają tylko result_format=headers i meta.
+- headers przyjmuje tylko Accept, Accept-Language, Cache-Control, If-None-Match, If-Modified-Since, Range, Referer i User-Agent.
 
-NIE należy próbować obejść blokady adresów ani przesyłać haseł i tokenów w polu headers; dozwolone są tylko nagłówki Accept, Accept-Language, Cache-Control, If-None-Match, If-Modified-Since, Range, Referer i User-Agent.
+NIE należy używać do plików lokalnych; służy do tego danaco_read. NIE należy obchodzić blokady adresów ani przesyłać haseł i tokenów w headers.
 
 Przykład: url „https://example.org/”, result_format „markdown”, section „Instalacja”."""
 

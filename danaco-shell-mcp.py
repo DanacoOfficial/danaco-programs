@@ -560,69 +560,69 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
 
 # Definicje narzędzi
 
-SHELL_TEXT = """Wykonuje polecenie bash na hoście sesji: na pierwszym planie z limitem czasu albo w tle.
+SHELL_TEXT = """Wykonuje polecenie bash na hoście sesji: na pierwszym planie z timeout albo jako job w tle; zwraca wyjście polecenia i kod wyjścia.
 
 # Instrukcje
-- Polecenie należy podać w polu `command`. Katalog roboczy jest pamiętany między wywołaniami (`cd` działa), pole `cwd` wskazuje inny.
-- `timeout_s` wynosi domyślnie 120 s i najwyżej 86400 s; po przekroczeniu cała grupa procesów jest zabijana, a kod wyjścia to 124.
-- Polecenia długie należy uruchamiać z `background` równym true: wynik to od razu `jobId`, a przebieg obsługuje danaco_shell_job.
-- Pełne wyjście leży w plikach `stdoutPath` i `stderrPath` (0600); odpowiedź zawiera głowę i ogon do `max_output_chars`.
-- Kod różny od 0 jest zgłoszony pierwszym wierszem: EXIT, SIG, LOST albo TIMEOUT. Kod 0 daje samo wyjście (OK przy `quiet_on_success`).
-- Zadanie w tle może zapisywać postęp (np. 40%) do pliku ze zmiennej DCC_TOOLS_SHELL_JOB_PROGRESS; widać go w polu `percent`.
-- Wyjście ogranicza `output` (errors, stderr, summary, none) i `output_filter`; kolory, paski postępu i powtórzenia są zwijane.
-- Programy katalogu Danaco z plikami wejściowymi i wyjściowymi uruchamia danaco_programs_run.
+- Katalog roboczy jest zapamiętywany między wywołaniami (cd działa); cwd wskazuje inny katalog.
+- Po przekroczeniu timeout_s (domyślnie 120 s) cała grupa procesów jest zabijana, a kod wyjścia wynosi 124.
+- Polecenie długie wymaga background=true: wynik zawiera jobId, a dalszą obsługę prowadzi danaco_shell_job.
+- Pełne wyjście leży w plikach stdoutPath i stderrPath (prawa 0600); wynik zawiera początek i koniec wyjścia.
+- Kod różny od 0 jest zgłaszany pierwszym wierszem: EXIT, SIG, LOST albo TIMEOUT.
+- Job w tle zapisuje postęp (40%) do pliku wskazanego zmienną DCC_TOOLS_SHELL_JOB_PROGRESS; wartość zwraca pole percent.
 
-NIE należy wpisywać poświadczeń w poleceniu ani w `env`. NIGDY nie należy uruchamiać poleceń interaktywnych, które czekają na terminal.
+NIE należy używać do programów katalogu Danaco z plikami wejściowymi i wyjściowymi; służy do tego danaco_programs_run. NIE należy wpisywać poświadczeń w poleceniu ani w env. NIGDY nie należy uruchamiać poleceń interaktywnych, które czekają na terminal.
 
 Przykład: command „pytest -q”, cwd „/ścieżka/projektu”, timeout_s 600; w tle: command „make build”, background true."""
 
-SHELL_JOB_TEXT = """Obsługuje zadania w tle uruchomione przez danaco_shell: stan, wyjście przyrostowe, zatrzymanie, ponowienie i sprzątanie.
+SHELL_JOB_TEXT = """Obsługuje job w tle uruchomione przez danaco_shell: stan, wyjście przyrostowe, zatrzymanie, ponowienie i usunięcie zakończonych.
 
 # Instrukcje
-- `action` to status, output, stop, list, rerun albo purge; zadanie wskazuje `job_id` (brak oznacza ostatnie zadanie w tle).
-- `output` zwraca nowe wyjście od `cursor` (z poprzedniej odpowiedzi, pole next_cursor) albo od bajtu `since`.
-- `wait_s` czeka do `DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S` (120 s) na koniec zadania lub nowe wyjście; `wait_for` czeka na wiersz pasujący do wzorca, szukając od `cursor` albo `since`.
-- `stop` zabija całą grupę procesów (TERM, po `grace_s` KILL); `rerun` powtarza polecenie z tym samym katalogiem i wejściem jako nowe zadanie; `purge` usuwa zakończone.
-- Postęp zadania pokazuje pole `percent` (wiersz z liczbą i znakiem % w pliku ze zmiennej DCC_TOOLS_SHELL_JOB_PROGRESS albo w wyjściu).
-- Stan podaje wiersz: RUN, DONE, FAIL, STOP albo STALL (brak wyjścia dłużej niż 300 s), kod wyjścia i wiek w sekundach.
-- Zadania są własne dla sesji; zakończone są sprzątane po `DCC_TOOLS_SHELL_JOBS_KEEP_DAYS` dobach.
+- Bez job_id status i output dotyczą ostatniego job w tle; stop i rerun wymagają job_id.
+- output zwraca nowe wyjście od cursor (pole next_cursor poprzedniego wyniku) albo od bajtu since.
+- wait_s czeka najwyżej DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S (120 s) na koniec job lub nowe wyjście.
+- stop wysyła signal do grupy procesów, a po grace_s sekundach KILL; rerun uruchamia to samo polecenie jako nowy job.
+- Stan to wiersz: RUN, DONE, FAIL, STOP albo STALL (brak wyjścia dłużej niż 300 s), job_id, kod wyjścia i wiek w sekundach.
+- Zakończone job są usuwane po DCC_TOOLS_SHELL_JOBS_KEEP_DAYS dobach (domyślnie 2).
 
-NIE należy odpytywać zadania w pętli bez `wait_s`. NIE należy stosować rerun do poleceń nieidempotentnych (wdrożenie, zapis do bazy, wysyłka) bez potwierdzenia.
+NIE należy używać do uruchamiania nowych poleceń; służy do tego danaco_shell. NIE należy odpytywać job w pętli bez wait_s. NIE należy stosować rerun do poleceń nieidempotentnych (wdrożenie, zapis do bazy, wysyłka) bez potwierdzenia.
 
-Przykład: action output, job_id „job-3”, cursor z poprzedniej odpowiedzi, wait_s 60."""
+Przykład: action output, job_id „job-3”, cursor z poprzedniego wyniku, wait_s 60."""
 
 SHELL_PROPERTIES = {
-    "command": {"type": "string", "minLength": 1, "maxLength": 100000, "description": "Polecenie bash do wykonania."},
-    "cwd": {"type": "string", "description": "Katalog roboczy tego wywołania. Domyślnie katalog zapamiętany z poprzedniego wywołania."},
+    "command": {"type": "string", "minLength": 1, "maxLength": 100000,
+                "description": "Polecenie bash do wykonania. Domyślnie brak (wymagany)."},
+    "cwd": {"type": "string", "description": "Katalog roboczy wywołania. Domyślnie katalog zapamiętany z poprzedniego wywołania."},
     "timeout_s": {"type": "integer", "minimum": 1, "maximum": 86400,
-                  "description": "Limit czasu w sekundach; po przekroczeniu kod 124. Domyślnie 120 (w tle bez limitu)."},
+                  "description": "Timeout w sekundach; po przekroczeniu kod wyjścia 124. Domyślnie 120; z background=true brak timeout."},
     "background": {"type": "boolean", "default": False,
-                   "description": "Czy uruchomić w tle i od razu zwrócić jobId. Domyślnie false."},
-    "stdin": {"type": "string", "description": "Tekst przekazany poleceniu na standardowe wejście. Domyślnie brak."},
+                   "description": "Uruchamia polecenie jako job w tle i od razu zwraca jobId. Domyślnie false."},
+    "stdin": {"type": "string", "description": "Tekst przekazany poleceniu na standardowe wejście, do 1000000 znaków. Domyślnie brak."},
     "env": {"type": "object", "additionalProperties": {"type": "string"},
-            "description": "Dodatkowe zmienne środowiska, tylko z listy dozwolonej (bez poświadczeń). Domyślnie brak."},
+            "description": "Dodatkowe zmienne środowiska {nazwa: wartość} z listy dozwolonej (DANACO_SESSION, TMPDIR); bez poświadczeń. Domyślnie brak."},
     "max_output_chars": {"type": "integer", "minimum": 0, "maximum": 10000,
-                         "description": "Najwyższa liczba znaków wyjścia w odpowiedzi (głowa i ogon). Domyślnie 4000."},
-    "tail": {"type": "boolean", "default": False, "description": "Czy pokazać tylko koniec wyjścia. Domyślnie false."},
+                         "description": "Najwyższa liczba znaków wyjścia w wyniku (początek i koniec). Domyślnie 4000."},
+    "tail": {"type": "boolean", "default": False,
+             "description": "Zwraca tylko koniec wyjścia; równoważne output=tail, gdy output jest pominięty. Domyślnie false."},
     "merge_stderr": {"type": "boolean", "default": False,
-                     "description": "Czy zapisać stderr razem ze stdout w kolejności zdarzeń. Domyślnie false."},
+                     "description": "Zapisuje stderr razem ze stdout w kolejności zdarzeń. Domyślnie false."},
     "description": {"type": "string", "maxLength": 200,
-                    "description": "Krótki opis polecenia; służy za etykietę zadania. Domyślnie brak."},
+                    "description": "Krótki opis polecenia; służy jako label, gdy label jest pominięty. Domyślnie brak."},
     "output": {"type": "string", "enum": list(OUTPUT_MODES),
-               "description": "Tryb wyjścia: auto, head_tail, head, tail, stderr, errors, summary albo none. Domyślnie auto."},
+               "description": "Tryb wyjścia w wyniku: auto, head_tail, head, tail, stderr, errors, summary albo none. Domyślnie auto."},
     "output_filter": {"type": "string", "maxLength": 500,
-                      "description": "Wyrażenie regularne; w odpowiedzi tylko pasujące wiersze. Domyślnie brak."},
+                      "description": "Wyrażenie regularne; wynik zawiera tylko pasujące wiersze. Domyślnie brak."},
     "filter_context": {"type": "integer", "minimum": 0, "maximum": 20,
                        "description": "Liczba wierszy kontekstu wokół trafień output_filter. Domyślnie 0."},
     "dedupe_lines": {"type": "boolean",
-                     "description": "Czy zwijać kolejne identyczne wiersze do postaci wiersz (×N). Domyślnie true."},
+                     "description": "Zwija kolejne identyczne wiersze do postaci wiersz (×N). Domyślnie true."},
     "quiet_on_success": {"type": "boolean",
-                         "description": "Czy przy kodzie 0 zwrócić tylko wiersz OK bez wyjścia. Domyślnie false."},
-    "label": {"type": "string", "maxLength": 80, "description": "Etykieta zadania widoczna na liście i w dzienniku. Domyślnie opis."},
+                         "description": "Przy kodzie wyjścia 0 zwraca tylko wiersz OK bez wyjścia. Domyślnie false."},
+    "label": {"type": "string", "maxLength": 80,
+              "description": "Etykieta job widoczna na liście i w dzienniku. Domyślnie początek description."},
     "stdin_file": {"type": "string", "description": "Plik przekazany poleceniu na standardowe wejście. Domyślnie brak."},
-    "max_mem_mb": {"type": "integer", "minimum": 0, "description": "Limit pamięci wirtualnej polecenia w MB; 0 to brak. Domyślnie 0."},
-    "max_cpu_s": {"type": "integer", "minimum": 0, "description": "Limit czasu procesora polecenia w sekundach; 0 to brak. Domyślnie 0."},
-    "nice": {"type": "integer", "minimum": 0, "maximum": 19, "description": "Obniżenie priorytetu polecenia (nice) od 0 do 19. Domyślnie 0."},
+    "max_mem_mb": {"type": "integer", "minimum": 0, "description": "Limit pamięci wirtualnej polecenia w MB; 0 oznacza brak limitu. Domyślnie 0."},
+    "max_cpu_s": {"type": "integer", "minimum": 0, "description": "Limit czasu procesora polecenia w sekundach; 0 oznacza brak limitu. Domyślnie 0."},
+    "nice": {"type": "integer", "minimum": 0, "maximum": 19, "description": "Obniżenie priorytetu polecenia (nice), 0–19. Domyślnie 0."},
 }
 SHELL_LEVELS = {k: STANDARD_LEVEL for k in ("output", "output_filter", "filter_context", "dedupe_lines", "quiet_on_success", "label")}
 SHELL_LEVELS.update({k: FULL_LEVEL for k in ("stdin_file", "max_mem_mb", "max_cpu_s", "nice")})
@@ -633,32 +633,34 @@ SHELL_RESULT = {
     "runnerError": {"type": "string"}, "usage": {"type": "object"}}
 
 SHELL_JOB_PROPERTIES = {
-    "action": {"type": "string", "enum": list(ACTIONS), "description": "Operacja: status, output, stop, list, rerun albo purge."},
-    "job_id": {"type": "string", "description": "Identyfikator zadania (job-N). Domyślnie ostatnie zadanie w tle."},
+    "action": {"type": "string", "enum": list(ACTIONS),
+               "description": "Operacja: status, output, stop, list, rerun albo purge. Domyślnie brak (wymagany)."},
+    "job_id": {"type": "string",
+               "description": "Identyfikator job w formacie job-N. Domyślnie ostatni job w tle; stop i rerun wymagają wartości."},
     "since": {"type": "integer", "minimum": 0,
-              "description": "Bajt, od którego czytać oba strumienie; przyrostowo służy cursor. Domyślnie 0."},
+              "description": "Bajt, od którego czytać oba strumienie wyjścia; przy czytaniu przyrostowym służy cursor. Domyślnie 0."},
     "wait_s": {"type": "integer", "minimum": 0, "maximum": 120,
-               "description": "Sekundy oczekiwania na zdarzenie, z sufitem 120. Domyślnie 0, a z wait_for lub until 120."},
+               "description": "Sekundy oczekiwania na zdarzenie. Domyślnie 0; z wait_for lub until 120."},
     "max_output_chars": {"type": "integer", "minimum": 0, "maximum": 10000,
-                         "description": "Najwyższa liczba znaków wyjścia w odpowiedzi. Domyślnie 4000."},
+                         "description": "Najwyższa liczba znaków wyjścia w wyniku. Domyślnie 4000."},
     "wait_for": {"type": "string", "maxLength": 500,
-                 "description": "Wyrażenie regularne; czeka na wiersz pasujący od cursor lub since i zwraca pasujące. Domyślnie brak."},
+                 "description": "Wyrażenie regularne; czeka na wiersz od cursor lub since i zwraca pasujące wiersze. Domyślnie brak."},
     "until": {"type": "string", "enum": list(UNTIL),
-              "description": "Na co czekać: exit, output albo any. Domyślnie any (status czeka na koniec zadania)."},
+              "description": "Zdarzenie kończące oczekiwanie: exit, output albo any. Domyślnie exit przy status, any przy output."},
     "output": {"type": "string", "enum": list(OUTPUT_MODES),
-               "description": "Tryb wyjścia: auto, head_tail, head, tail, stderr, errors, summary albo none. Domyślnie auto."},
+               "description": "Tryb wyjścia w wyniku: auto, head_tail, head, tail, stderr, errors, summary albo none. Domyślnie auto."},
     "output_filter": {"type": "string", "maxLength": 500,
-                      "description": "Wyrażenie regularne; w odpowiedzi tylko pasujące wiersze. Domyślnie brak."},
+                      "description": "Wyrażenie regularne; wynik zawiera tylko pasujące wiersze. Domyślnie brak."},
     "filter_context": {"type": "integer", "minimum": 0, "maximum": 20,
-                       "description": "Liczba wierszy kontekstu wokół trafień filtra. Domyślnie 0."},
+                       "description": "Liczba wierszy kontekstu wokół trafień output_filter. Domyślnie 0."},
     "dedupe_lines": {"type": "boolean",
-                     "description": "Czy zwijać kolejne identyczne wiersze do postaci wiersz (×N). Domyślnie true."},
+                     "description": "Zwija kolejne identyczne wiersze do postaci wiersz (×N). Domyślnie true."},
     "signal": {"type": "string", "enum": list(shell_jobs.SIGNAL_NAMES),
-               "description": "Sygnał dla akcji stop: TERM, INT, HUP albo KILL. Domyślnie TERM."},
+               "description": "Sygnał dla action=stop: TERM, INT, HUP albo KILL. Domyślnie TERM."},
     "grace_s": {"type": "number", "minimum": 0, "maximum": 60,
-                "description": "Sekundy zwłoki przed wysłaniem KILL przy stop. Domyślnie 5."},
+                "description": "Sekundy zwłoki przed wysłaniem KILL przy action=stop. Domyślnie 5."},
     "older_than_s": {"type": "integer", "minimum": 0,
-                     "description": "Dla purge: usuwa zakończone zadania starsze niż tyle sekund. Domyślnie 0 (wszystkie zakończone)."},
+                     "description": "Dla action=purge: usuwa zakończone job starsze niż podana liczba sekund. Domyślnie 0 (wszystkie zakończone)."},
 }
 SHELL_JOB_LEVELS = {k: STANDARD_LEVEL for k in ("wait_for", "until", "output", "output_filter", "filter_context", "dedupe_lines",
                                                 "signal", "grace_s")}
@@ -682,8 +684,8 @@ TOOLS = {
         levels=SHELL_JOB_LEVELS, target=lambda arg: str(arg.get("job_id") or arg.get("action") or "-"), mask_output=True),
 }
 
-INSTRUCTIONS = ("Serwer powłoki Danaco: danaco_shell wykonuje polecenia bash na pierwszym planie albo w tle, a danaco_shell_job "
-                "obsługuje zadania w tle. Pełne wyjście leży w plikach zadania; odpowiedź zawiera głowę i ogon.")
+INSTRUCTIONS = ("Serwer powłoki Danaco: danaco_shell wykonuje polecenia bash na pierwszym planie albo jako job w tle, a danaco_shell_job "
+                "obsługuje job w tle. Pełne wyjście leży w plikach job; wynik zawiera początek i koniec wyjścia.")
 
 SERVER = core.Server("danaco-shell-mcp", VERSION, lambda: TOOLS, INSTRUCTIONS, names=list(TOOLS), area=AREA)
 
