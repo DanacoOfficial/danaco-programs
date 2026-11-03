@@ -40,7 +40,8 @@ class ServerTests(unittest.TestCase):
         self.exchange.mkdir()
         self.build_catalog()
         self.env = dict(os.environ, DANACO_CATALOG=str(self.catalog), DANACO_PROGRAMS_MODE="local",
-                        DANACO_EXCHANGE_DIR=str(self.exchange), HOME=str(root), TMPDIR=str(root))
+                        DANACO_EXCHANGE_DIR=str(self.exchange), HOME=str(root), TMPDIR=str(root),
+                        DCC_TOOLS_CORE_STRUCTURED_OUTPUT="1", MAX_MCP_OUTPUT_TOKENS="25000")
         self.env.pop("DANACO_ASSIGNMENT", None)
 
     def tearDown(self) -> None:
