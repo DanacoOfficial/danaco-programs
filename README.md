@@ -412,14 +412,14 @@ Wyszukuje programy i skille katalogu według zadania, tematu albo nazwy; obejmuj
 z przydziału profilu.
 
 <!-- generowane: parametry danaco_programs_search -->
-- **`query`:** `string ≤200 zn.` · wymagany: tak · domyślna: brak · poziom: wszystkie · Słowa
-  kluczowe zadania, tematu albo nazwy po polsku lub angielsku.
+- **`query`:** `string ≤200 zn.` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie ·
+  Słowa kluczowe zadania, tematu albo nazwy po polsku lub angielsku.
 - **`category`:**
   `enum 3d/ai/audio/code/danaco/data/devops/diagnostics/documents/graphics/images/mobile/security/tests/video/web`
   · wymagany: nie · domyślna: wszystkie kategorie przydziału profilu · poziom: wszystkie · Kategoria
-  katalogu, do której należy zawęzić wynik.
+  katalogu, do której zawęża się wynik.
 - **`kind`:** `enum all/programs/skills` · wymagany: nie · domyślna: all · poziom: wszystkie ·
-  Rodzaj wyników: wszystkie, tylko programy albo tylko skille.
+  Rodzaj wyników: all (programy i skille), programs albo skills.
 - **`limit`:** `integer 1…60` · wymagany: nie · domyślna: 15 · poziom: wszystkie · Najwyższa liczba
   pozycji wyniku.
 <!-- /generowane -->
@@ -431,8 +431,8 @@ Bez pola `category` zwraca wykaz kategorii, z polem `category` wszystkie program
 <!-- generowane: parametry danaco_programs_catalog -->
 - **`category`:**
   `enum 3d/ai/audio/code/danaco/data/devops/diagnostics/documents/graphics/images/mobile/security/tests/video/web`
-  · wymagany: nie · domyślna: brak; wtedy narzędzie zwraca wykaz kategorii · poziom: wszystkie ·
-  Kategoria do otwarcia.
+  · wymagany: nie · domyślna: brak · poziom: wszystkie · Kategoria do otwarcia; bez niej wynikiem
+  jest wykaz kategorii.
 <!-- /generowane -->
 
 #### `danaco_programs_describe`
@@ -440,10 +440,10 @@ Bez pola `category` zwraca wykaz kategorii, z polem `category` wszystkie program
 Zwraca kartę programu i jego skill (`SKILL.md`).
 
 <!-- generowane: parametry danaco_programs_describe -->
-- **`name`:** `string ≤120 zn.` · wymagany: tak · domyślna: brak · poziom: wszystkie · Dokładna
-  nazwa programu, wrappera albo skilla z wyniku wyszukiwania albo katalogu.
-- **`include_skill`:** `boolean` · wymagany: nie · domyślna: true; wartość false wystarcza, gdy
-  skill wspólny został odczytany w tej sesji · poziom: wszystkie · Czy dołączyć treść SKILL.md.
+- **`name`:** `string ≤120 zn.` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie ·
+  Dokładna nazwa programu, wrappera albo skilla z wyniku wyszukiwania lub katalogu.
+- **`include_skill`:** `boolean` · wymagany: nie · domyślna: true · poziom: wszystkie · Dołącza
+  treść SKILL.md; wartość false wystarcza dla skilla wspólnego odczytanego w tej sesji.
 <!-- /generowane -->
 
 #### `danaco_programs_run`
@@ -463,16 +463,16 @@ Wykonuje polecenie bash z programami katalogu na danaco-nexus. Wynik tekstowy sk
   (program spoza przydziału) albo `error` (pozostałe przypadki)
 
 <!-- generowane: parametry danaco_programs_run -->
-- **`command`:** `string ≤20000 zn.` · wymagany: tak · domyślna: brak · poziom: wszystkie ·
-  Polecenie bash wykonywane w $OUTPUT_DIR; pliki wejściowe są w $INPUT_DIR.
+- **`command`:** `string ≤20000 zn.` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie
+  · Polecenie bash wykonywane w $OUTPUT_DIR; pliki wejściowe leżą w $INPUT_DIR.
 - **`files`:** `array[string] ≤100` · wymagany: nie · domyślna: brak plików · poziom: wszystkie ·
-  Ścieżki plików albo katalogów wysyłanych do $INPUT_DIR.
-- **`results_dir`:** `string ≤4096 zn.` · wymagany: nie · domyślna: nexus-results/<zadanie> w
-  bieżącym katalogu roboczym · poziom: wszystkie · Katalog, do którego wraca zawartość $OUTPUT_DIR.
-- **`timeout_s`:** `integer 10…86400` · wymagany: nie · domyślna: 3600 · poziom: wszystkie · Limit
-  czasu polecenia w sekundach.
-- **`keep_job`:** `boolean` · wymagany: nie · domyślna: false · poziom: wszystkie · Czy zostawić
-  katalog zadania na danaco-nexus po pobraniu wyników.
+  Pliki lub katalogi wysyłane do $INPUT_DIR.
+- **`results_dir`:** `string ≤4096 zn.` · wymagany: nie · domyślna: nexus-results/<nazwa job> w
+  katalogu roboczym · poziom: wszystkie · Katalog, do którego wraca zawartość $OUTPUT_DIR.
+- **`timeout_s`:** `integer 10…86400` · wymagany: nie · domyślna: 3600 · poziom: wszystkie · Timeout
+  polecenia w sekundach.
+- **`keep_job`:** `boolean` · wymagany: nie · domyślna: false · poziom: wszystkie · Zostawia katalog
+  job na danaco-nexus po pobraniu wyników.
 <!-- /generowane -->
 
 #### `danaco_vm_catalog`
@@ -484,10 +484,10 @@ Narzędzie nie podlega przydziałowi programów; pole `pool` przyjmuje też wsp�
 <!-- generowane: parametry danaco_vm_catalog -->
 - **`pool`:**
   `enum windows/android/linux/design-studio-graphics/design-studio-3d/design-studio-video/design-studio`
-  · wymagany: nie · domyślna: brak; wtedy narzędzie zwraca wykaz wszystkich maszyn · poziom:
-  wszystkie · Pula maszyn albo wspólna nazwa pul do szczegółowego opisu.
-- **`include_skill`:** `boolean` · wymagany: nie · domyślna: true. Działa tylko z polem pool ·
-  poziom: wszystkie · Czy dołączyć skill maszyny.
+  · wymagany: nie · domyślna: brak (wykaz wszystkich maszyn) · poziom: wszystkie · Pula maszyn albo
+  wspólna nazwa pul do opisu szczegółowego.
+- **`include_skill`:** `boolean` · wymagany: nie · domyślna: true · poziom: wszystkie · Dołącza
+  skill maszyny; działa tylko z pool.
 <!-- /generowane -->
 
 ### Serwer `danaco-agents-mcp`
@@ -500,30 +500,30 @@ brama.
 Uruchamia agenta w tle. Agent nie widzi rozmowy; `task` jest pełnym zleceniem.
 
 <!-- generowane: parametry danaco_agent_start -->
-- **`task`:** `string ≤100000 zn.` · wymagany: tak · domyślna: brak · poziom: wszystkie · Pełne
-  zadanie: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik.
-- **`description`:** `string ≤120 zn.` · wymagany: nie · domyślna: początek zadania · poziom:
-  wszystkie · Krótki opis celu do wykazu agentów.
+- **`task`:** `string ≤100000 zn.` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie ·
+  Pełne zadanie: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik.
+- **`description`:** `string ≤120 zn.` · wymagany: nie · domyślna: początek task · poziom: wszystkie
+  · Krótki opis celu do wykazu agentów.
 - **`type`:** `enum ogolny/orkiestrator/planowanie/rozpoznanie/weryfikator/wykonawca` · wymagany:
   nie · domyślna: typ z roli, bez roli typ domyślny konta · poziom: wszystkie · Typ agenta i jego
   uprawnienia.
 - **`role`:** `enum researcher/executor/controller/debugger` · wymagany: nie · domyślna: brak roli ·
-  poziom: wszystkie · Rola w zespole z własnymi wartościami domyślnymi.
-- **`model`:** `string ≤200 zn.` · wymagany: nie · domyślna: model domyślny konta albo typu ·
-  poziom: wszystkie · Model agenta: nazwa krótka albo pełny identyfikator z listy dozwolonej
-  (sonnet-5-5, opus-5-5, opus-4-8).
+  poziom: wszystkie · Rola ustawiająca wartości domyślne pozostałych pól.
+- **`model`:** `string ≤200 zn.` · wymagany: nie · domyślna: model roli, konta albo typu · poziom:
+  wszystkie · Model agenta: nazwa krótka albo pełny identyfikator z listy konta (sonnet-5-5,
+  opus-5-5, opus-4-8).
 - **`effort`:** `enum low/medium/high/xhigh/max` · wymagany: nie · domyślna: wartość z roli albo
-  profilu · poziom: wszystkie · Wysiłek modelu.
-- **`directory`:** `string ≤4096 zn.` · wymagany: nie · domyślna: katalog tej sesji · poziom:
-  wszystkie · Katalog roboczy agenta jako ścieżka bezwzględna.
-- **`max_turns`:** `integer 0…1000` · wymagany: nie · domyślna: 0, czyli wartość z roli albo brak
-  limitu · poziom: wszystkie · Limit tur jednego uruchomienia.
-- **`budget_usd`:** `number 0…1000.0` · wymagany: nie · domyślna: 0, czyli wartość z roli · poziom:
+  konta · poziom: wszystkie · Wysiłek modelu: low, medium, high, xhigh albo max.
+- **`directory`:** `string ≤4096 zn.` · wymagany: nie · domyślna: katalog roboczy tej sesji ·
+  poziom: wszystkie · Katalog roboczy agenta jako ścieżka bezwzględna.
+- **`max_turns`:** `integer 0…1000` · wymagany: nie · domyślna: 0 (wartość z roli, bez roli brak
+  limitu) · poziom: wszystkie · Limit tur agenta.
+- **`budget_usd`:** `number 0…1000.0` · wymagany: nie · domyślna: 0 (wartość z roli) · poziom:
   wszystkie · Budżet w USD łącznie ze wznowieniami; po przekroczeniu agent zostaje zatrzymany.
 - **`write_scope`:** `array[string] ≤10` · wymagany: nie · domyślna: zakres z roli albo konta ·
   poziom: wszystkie · Jedyne katalogi zapisu agenta, rozłączne z zakresami pracujących agentów.
-- **`worktree`:** `boolean` · wymagany: nie · domyślna: wartość z roli (executor: true) · poziom:
-  wszystkie · Czy agent dostaje własny git worktree na osobnej gałęzi.
+- **`worktree`:** `boolean` · wymagany: nie · domyślna: wartość z roli (executor i debugger: true) ·
+  poziom: wszystkie · Przydziela agentowi własny git worktree na osobnej gałęzi.
 <!-- /generowane -->
 
 #### `danaco_agent_result`
@@ -537,12 +537,12 @@ Zwraca stan i wynik agenta.
   `model`, `description`, `duration`, `costUsd`, `resultPath`, `message`
 
 <!-- generowane: parametry danaco_agent_result -->
-- **`number`:** `integer 1…` · wymagany: tak · domyślna: brak · poziom: wszystkie · Numer agenta w
-  tej sesji z wyniku uruchomienia albo wykazu agentów.
+- **`number`:** `integer 1…` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie · Numer
+  agenta w tej sesji z wyniku uruchomienia albo wykazu.
 - **`wait_s`:** `integer 0…1800` · wymagany: nie · domyślna: 0 · poziom: wszystkie · Najdłuższy czas
-  oczekiwania na koniec bieżącej tury agenta w sekundach.
-- **`full`:** `boolean` · wymagany: nie · domyślna: false, czyli wynik skrócony · poziom: wszystkie
-  · Czy zwrócić wynik do granicy odpowiedzi narzędzia.
+  oczekiwania na koniec bieżącej tury agenta (s).
+- **`full`:** `boolean` · wymagany: nie · domyślna: false · poziom: wszystkie · Zwraca wynik do
+  granicy wyniku narzędzia zamiast skróconego.
 <!-- /generowane -->
 
 #### `danaco_agent_send`
@@ -551,10 +551,10 @@ Przesyła wiadomość agentowi: działający dostaje ją przy najbliższym kroku
 wznowiony.
 
 <!-- generowane: parametry danaco_agent_send -->
-- **`number`:** `integer 1…` · wymagany: tak · domyślna: brak · poziom: wszystkie · Numer agenta w
-  tej sesji z wyniku uruchomienia albo wykazu agentów.
-- **`text`:** `string ≤50000 zn.` · wymagany: tak · domyślna: brak · poziom: wszystkie · Treść
-  wiadomości dla agenta.
+- **`number`:** `integer 1…` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie · Numer
+  agenta w tej sesji z wyniku uruchomienia albo wykazu.
+- **`text`:** `string ≤50000 zn.` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie ·
+  Treść wiadomości dla agenta.
 <!-- /generowane -->
 
 #### `danaco_agent_stop`
@@ -562,8 +562,8 @@ wznowiony.
 Kończy proces agenta i zachowuje jego sesję do wznowienia.
 
 <!-- generowane: parametry danaco_agent_stop -->
-- **`number`:** `integer 1…` · wymagany: tak · domyślna: brak · poziom: wszystkie · Numer agenta w
-  tej sesji z wyniku uruchomienia albo wykazu agentów.
+- **`number`:** `integer 1…` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie · Numer
+  agenta w tej sesji z wyniku uruchomienia albo wykazu.
 <!-- /generowane -->
 
 #### `danaco_agent_list`
@@ -573,7 +573,7 @@ wyniku.
 
 <!-- generowane: parametry danaco_agent_list -->
 - **`state`:** `enum all/working/finished/failed/stopped` · wymagany: nie · domyślna: all · poziom:
-  wszystkie · Filtr stanu agentów.
+  wszystkie · Filtr stanu agentów: all, working, finished, failed albo stopped.
 <!-- /generowane -->
 
 ### Serwer `danaco-files-mcp`
@@ -588,60 +588,63 @@ Czyta plik tekstowy, obraz, PDF lub notatnik i zwraca treść; odczyt jest rejes
 zmian.
 
 <!-- generowane: parametry danaco_read -->
-- **`file_path`:** `string` · wymagany: nie · domyślna: brak; wymagana, gdy nie podano paths ·
+- **`file_path`:** `string` · wymagany: nie · domyślna: brak (wymagany, gdy paths jest pominięty) ·
   poziom: basic · Ścieżka bezwzględna pliku do odczytu.
 - **`offset`:** `integer 0…` · wymagany: nie · domyślna: 1 · poziom: basic · Numer pierwszego
-  wiersza (od 1).
-- **`limit`:** `integer 1…` · wymagany: nie · domyślna: 2000 · poziom: basic · Liczba wierszy.
+  wiersza; 0 oznacza 1.
+- **`limit`:** `integer 1…` · wymagany: nie · domyślna: 2000 · poziom: basic · Liczba wierszy do
+  odczytu.
 - **`pages`:** `string` · wymagany: nie · domyślna: pierwsze 20 stron · poziom: standard · Strony
-  PDF, przykład: 3, 1-5 albo 2,5-7.
-- **`ranges`:** `array[array]` · wymagany: nie · domyślna: brak · poziom: standard · Pary [od, do]
-  numerów wierszy do odczytu.
+  PDF (3, 1-5 albo 2,5-7); najwyżej 20 stron.
+- **`ranges`:** `array[array]` · wymagany: nie · domyślna: brak · poziom: standard · Przedziały
+  wierszy [[od, do], ...]; najwyżej 50.
 - **`tail`:** `integer 1…` · wymagany: nie · domyślna: brak · poziom: standard · Liczba ostatnich
-  wierszy.
-- **`around`:** `object` · wymagany: nie · domyślna: brak · poziom: standard · Okolice trafień:
-  {pattern: wyrażenie, context: liczba wierszy}.
+  wierszy pliku.
+- **`around`:** `object` · wymagany: nie · domyślna: brak · poziom: standard · Okolice trafień
+  {pattern: wyrażenie regularne, context: 0–100, domyślnie 3}.
 - **`paths`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Dodatkowe pliki
-  odczytywane w tym wywołaniu (do 20 łącznie).
+  do odczytu; razem z file_path najwyżej 20.
 - **`syntax`:** `enum outline` · wymagany: nie · domyślna: brak · poziom: standard · Wartość outline
-  zwraca zarys pliku zamiast treści.
-- **`symbol`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Nazwa funkcji lub
-  klasy do odczytu, przykład: Klasa.metoda.
+  zwraca zarys pliku.
+- **`symbol`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Funkcja lub klasa
+  Pythona do odczytu (Klasa.metoda).
 - **`header_only`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca tylko
-  rozmiar, skrót, EOL i liczbę wierszy.
-- **`numbers`:** `boolean` · wymagany: nie · domyślna: true · poziom: standard · Numeruje wiersze.
-- **`max_chars`:** `integer 200…10000` · wymagany: nie · domyślna: 10000 · poziom: standard · Limit
-  znaków odpowiedzi (do 10000).
-- **`max_columns`:** `integer 20…` · wymagany: nie · domyślna: 4000 · poziom: full · Maksymalna
-  długość wiersza.
-- **`outline_first`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Duży plik
-  bez zakresu zwraca zarys.
-- **`json_path`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Ścieżka w JSON,
-  przykład: a.b[0].c.
+  rozmiar, sha256, EOL, kodowanie i liczbę wierszy.
+- **`numbers`:** `boolean` · wymagany: nie · domyślna: true · poziom: standard · Dodaje numery
+  wierszy.
+- **`max_chars`:** `integer 200…10000` · wymagany: nie · domyślna: 10000 · poziom: standard ·
+  Najwyższa liczba znaków wyniku.
+- **`max_columns`:** `integer 20…` · wymagany: nie · domyślna: 4000 · poziom: full · Najwyższa
+  liczba znaków w wierszu; reszta jest obcinana.
+- **`outline_first`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca zarys
+  pliku, gdy wywołanie nie ma selektora, offset ani limit.
+- **`json_path`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Ścieżka w pliku
+  JSON (a.b[0].c).
 - **`json_depth`:** `integer 0…20` · wymagany: nie · domyślna: brak · poziom: standard · Głębokość
-  podglądu JSON.
+  podglądu JSON; 1 pokazuje klucze najwyższego poziomu.
 - **`diff_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Początek sha256
-  poprzedniego odczytu albo last.
-- **`known`:** `object` · wymagany: nie · domyślna: brak · poziom: standard · Znane skróty plików
-  {ścieżka: początek sha256}.
+  poprzedniego odczytu albo last; wynik zawiera diff względem tego odczytu.
+- **`known`:** `object` · wymagany: nie · domyślna: brak · poziom: standard · Znane sha256 plików
+  {ścieżka: początek sha256, co najmniej 6 znaków}; plik zgodny daje wiersz = zamiast treści (odczyt
+  wielu plików).
 - **`pdf_mode`:** `enum text/image` · wymagany: nie · domyślna: text · poziom: standard · Tryb PDF:
-  text albo image.
-- **`encoding`:** `string` · wymagany: nie · domyślna: wykrywane automatycznie · poziom: full ·
-  Kodowanie pliku, przykład: cp1250.
+  text albo image (strony jako obrazy, najwyżej 3).
+- **`encoding`:** `string` · wymagany: nie · domyślna: wykrywane (utf-8, cp1250, iso-8859-2) ·
+  poziom: full · Kodowanie pliku (nazwa kodeka Pythona).
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
+  w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
 
 #### `danaco_glob`
@@ -649,68 +652,68 @@ zmian.
 Wyszukuje pliki i katalogi po wzorcu glob i zwraca ścieżki posortowane (domyślnie od najnowszych).
 
 <!-- generowane: parametry danaco_glob -->
-- **`pattern`:** `string` · wymagany: tak · domyślna: brak · poziom: basic · Wzorzec glob, przykład:
-  *.py albo ** dla podkatalogów.
-- **`path`:** `string` · wymagany: nie · domyślna: bieżący katalog · poziom: basic · Katalog
-  startowy.
+- **`pattern`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Wzorzec
+  glob: *, ** (podkatalogi), ?, [abc], {a,b}.
+- **`path`:** `string` · wymagany: nie · domyślna: katalog roboczy · poziom: basic · Katalog
+  startowy wyszukiwania.
 - **`sort`:** `enum mtime/name/size` · wymagany: nie · domyślna: mtime · poziom: standard · Klucz
-  sortowania.
+  sortowania: mtime, name albo size.
 - **`order`:** `enum asc/desc` · wymagany: nie · domyślna: desc dla mtime i size, asc dla name ·
-  poziom: standard · Kierunek sortowania.
-- **`limit`:** `integer 1…` · wymagany: nie · domyślna: 1000 · poziom: standard · Maksymalna liczba
-  wpisów.
+  poziom: standard · Kierunek sortowania: asc albo desc.
+- **`limit`:** `integer 1…` · wymagany: nie · domyślna: 1000 · poziom: standard · Najwyższa liczba
+  wpisów na stronie.
 - **`offset`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: standard · Liczba pominiętych
   wpisów.
-- **`type`:** `enum f/d/l` · wymagany: nie · domyślna: f · poziom: standard · Typ wpisu: f plik, d
-  katalog, l dowiązanie.
-- **`max_depth`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: standard · Maksymalna
-  głębokość (0 bez limitu).
-- **`newer_than`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Tylko nowsze:
-  data ISO, 2h, 7d lub plik wzorcowy.
-- **`older_than`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Tylko starsze:
-  data ISO, 2h, 7d lub plik wzorcowy.
+- **`type`:** `enum f/d/l` · wymagany: nie · domyślna: f · poziom: standard · Typ wpisu: f (plik), d
+  (katalog) albo l (dowiązanie).
+- **`max_depth`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: standard · Największa
+  głębokość podkatalogów; 0 oznacza brak limitu.
+- **`newer_than`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Tylko wpisy
+  nowsze niż: data ISO, czas względny (2h, 7d) albo ścieżka pliku wzorcowego.
+- **`older_than`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Tylko wpisy
+  starsze niż: data ISO, czas względny (2h, 7d) albo ścieżka pliku wzorcowego.
 - **`include_hidden`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Uwzględnia
-  wpisy ukryte (z kropką).
+  wpisy ukryte (nazwa z kropką).
 - **`respect_gitignore`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Pomija
-  pliki z .gitignore (tylko pliki).
+  pliki z .gitignore (tylko type f).
 - **`exclude`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Wzorce
-  wykluczeń w stylu gitignore.
+  wykluczeń w składni gitignore; najwyżej 50.
 - **`count_only`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca samą
   liczbę wpisów.
 - **`group_by`:** `enum dir/ext/none` · wymagany: nie · domyślna: brak · poziom: standard · Liczniki
-  zamiast listy: dir, ext albo none (lista).
+  zamiast listy: dir albo ext; none zwraca listę.
 - **`group_depth`:** `integer 1…20` · wymagany: nie · domyślna: 1 · poziom: standard · Głębokość
   grupowania katalogów.
 - **`columns`:** `array[string]` · wymagany: nie · domyślna: same ścieżki · poziom: standard ·
-  Dodatkowe kolumny: size, mtime, mode, type, lines.
+  Kolumny po ścieżce: size, mtime, mode, type, lines.
 - **`path_style`:** `enum absolute/relative/factored` · wymagany: nie · domyślna: absolute · poziom:
-  standard · Postać ścieżek.
+  standard · Ścieżki: absolute, relative albo factored (wspólny prefiks raz).
 - **`view`:** `enum list/tree` · wymagany: nie · domyślna: list · poziom: standard · Widok: list
   albo tree (drzewo z licznikami).
 - **`exclude_preset`:** `array[string]` · wymagany: nie · domyślna: vcs · poziom: standard · Zestawy
-  wykluczeń: vcs, deps, build, cache.
-- **`min_size`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Najmniejszy rozmiar,
-  przykład: 10k.
-- **`max_size`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Największy rozmiar,
-  przykład: 2M.
+  wykluczeń: vcs, deps, build, cache albo none.
+- **`min_size`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Najmniejszy rozmiar
+  pliku (10k, 2M, 1G).
+- **`max_size`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Największy rozmiar
+  pliku (10k, 2M, 1G).
 - **`name_regex`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Wyrażenie regularne
-  nazwy pliku.
+  nazwy pliku; najwyżej 1000 znaków.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
-- **`cursor`:** `string` · wymagany: nie · domyślna: pierwsza strona · poziom: standard · Kursor
-  następnej strony z poprzedniej odpowiedzi.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
+- **`cursor`:** `string` · wymagany: nie · domyślna: od początku · poziom: standard · Wartość cursor
+  lub next_cursor z poprzedniego wyniku.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
+  w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
 
 #### `danaco_grep`
@@ -719,77 +722,78 @@ Przeszukuje treść plików wyrażeniem regularnym (ripgrep) i zwraca pliki, lic
 wiersze.
 
 <!-- generowane: parametry danaco_grep -->
-- **`pattern`:** `string` · wymagany: tak · domyślna: brak · poziom: basic · Wyrażenie regularne do
-  znalezienia.
-- **`path`:** `string` · wymagany: nie · domyślna: bieżący katalog · poziom: basic · Plik lub
+- **`pattern`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Wyrażenie
+  regularne ripgrep do wyszukania; najwyżej 5000 znaków.
+- **`path`:** `string` · wymagany: nie · domyślna: katalog roboczy · poziom: basic · Plik lub
   katalog do przeszukania.
-- **`glob`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Filtr nazw plików,
-  przykład: *.py.
-- **`type`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Typ plików rg, przykład:
-  py, js, md.
+- **`glob`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Filtr nazw plików w
+  składni glob (*.py).
+- **`type`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Typ plików ripgrep (rg
+  --type-list).
 - **`output_mode`:** `enum content/files_with_matches/count` · wymagany: nie · domyślna:
-  files_with_matches · poziom: basic · Postać wyniku.
-- **`-A`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: basic · Wiersze kontekstu po
-  trafieniu.
-- **`-B`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: basic · Wiersze kontekstu przed
-  trafieniem.
-- **`-C`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: basic · Wiersze kontekstu wokół
-  trafienia.
+  files_with_matches · poziom: basic · Wynik: files_with_matches (pliki), content (wiersze) albo
+  count (liczby).
+- **`-A`:** `integer 0…` · wymagany: nie · domyślna: wartość -C (0) · poziom: basic · Wiersze
+  kontekstu po trafieniu, 0–100; tylko output_mode=content.
+- **`-B`:** `integer 0…` · wymagany: nie · domyślna: wartość -C (0) · poziom: basic · Wiersze
+  kontekstu przed trafieniem, 0–100; tylko output_mode=content.
+- **`-C`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: basic · Wiersze kontekstu przed i
+  po trafieniu, 0–100; tylko output_mode=content.
 - **`-i`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Ignoruje wielkość liter.
-- **`-n`:** `boolean` · wymagany: nie · domyślna: true · poziom: basic · Numeruje wiersze w
+- **`-n`:** `boolean` · wymagany: nie · domyślna: true · poziom: basic · Numeruje wiersze; tylko
   output_mode=content.
-- **`multiline`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Dopasowanie przez
-  granice wierszy.
-- **`head_limit`:** `integer 0…` · wymagany: nie · domyślna: 1000 · poziom: basic · Maksymalna
-  liczba wierszy wyniku (0 bez limitu).
+- **`multiline`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Dopuszcza
+  dopasowanie przez granice wierszy.
+- **`head_limit`:** `integer 0…` · wymagany: nie · domyślna: 1000 · poziom: basic · Najwyższa liczba
+  wierszy wyniku na stronie; 0 oznacza brak limitu.
 - **`offset`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: basic · Liczba pominiętych
   wierszy wyniku.
-- **`fixed_strings`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Wzorzec jako
-  tekst dosłowny.
-- **`sort`:** `enum path/mtime` · wymagany: nie · domyślna: kolejność rg · poziom: standard ·
+- **`fixed_strings`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Traktuje
+  pattern jako tekst dosłowny.
+- **`sort`:** `enum path/mtime` · wymagany: nie · domyślna: kolejność ripgrep · poziom: standard ·
   Kolejność plików: path albo mtime.
-- **`max_columns`:** `integer 20…` · wymagany: nie · domyślna: 500 · poziom: standard · Maksymalna
-  długość wiersza wyniku.
-- **`max_count_per_file`:** `integer 0…` · wymagany: nie · domyślna: bez limitu · poziom: standard ·
-  Maksymalna liczba trafień w pliku.
+- **`max_columns`:** `integer 20…` · wymagany: nie · domyślna: 500 · poziom: standard · Najwyższa
+  liczba znaków w wierszu wyniku; dłuższy wiersz jest obcinany.
+- **`max_count_per_file`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: standard ·
+  Najwyższa liczba trafień w jednym pliku; 0 oznacza brak limitu.
 - **`files_without_match`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca
   pliki bez trafień.
-- **`adaptive`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Przy wielu
-  trafieniach zwraca liczniki zamiast treści.
+- **`adaptive`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca liczniki
+  zamiast treści, gdy trafień jest więcej niż 50.
 - **`count_by`:** `enum file/dir/ext` · wymagany: nie · domyślna: brak · poziom: standard · Liczniki
-  grupowane: file, dir albo ext.
+  grupowane według file, dir albo ext.
 - **`dedupe_lines`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwija
   identyczne wiersze z liczbą wystąpień.
-- **`only_matching`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca tylko
-  dopasowane fragmenty.
+- **`only_matching`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca same
+  dopasowane fragmenty; tylko output_mode=content.
 - **`trim`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Usuwa białe znaki z
   początku i końca wierszy.
 - **`enclosing`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Dodaje nazwę
   obejmującej funkcji lub klasy Pythona.
-- **`replace`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Podgląd zamiany ($1
-  grupy), bez zapisu.
-- **`paths`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Lista plików do
-  przeszukania zamiast path.
-- **`threads`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Liczba wątków rg (0
-  automatycznie).
+- **`replace`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Szablon zamiany z
+  grupami $1; podgląd w output_mode=content, bez zapisu.
+- **`paths`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Dodatkowe pliki
+  do przeszukania; najwyżej 200.
+- **`threads`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Liczba wątków ripgrep;
+  0 oznacza wybór automatyczny.
 - **`max_filesize`:** `string` · wymagany: nie · domyślna: 10M · poziom: full · Największy
-  przeszukiwany plik, przykład: 10M.
+  przeszukiwany plik w formacie 10M.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
-- **`cursor`:** `string` · wymagany: nie · domyślna: pierwsza strona · poziom: standard · Kursor
-  następnej strony z poprzedniej odpowiedzi.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
+- **`cursor`:** `string` · wymagany: nie · domyślna: od początku · poziom: standard · Wartość cursor
+  lub next_cursor z poprzedniego wyniku.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
+  w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
 
 #### `danaco_stat`
@@ -797,23 +801,24 @@ wiersze.
 Zwraca metadane wielu ścieżek bez czytania treści: istnienie, typ, rozmiar, czas, skrót.
 
 <!-- generowane: parametry danaco_stat -->
-- **`paths`:** `array[string]` · wymagany: tak · domyślna: brak · poziom: basic · Ścieżki do
-  sprawdzenia (do 200).
+- **`paths`:** `array[string]` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Ścieżki
+  do sprawdzenia; najwyżej 200.
 - **`columns`:** `array[string]` · wymagany: nie · domyślna: type, size, mtime · poziom: basic ·
-  Kolumny wyniku.
-- **`hash`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Dolicza sha256 plików.
-- **`known`:** `object` · wymagany: nie · domyślna: brak · poziom: basic · Znane skróty {ścieżka:
-  początek sha256}.
+  Kolumny: exists, type, size, mtime, mode, account, symlink, sha256, lines, encoding, eol,
+  protected.
+- **`hash`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Dodaje sha256 plików.
+- **`known`:** `object` · wymagany: nie · domyślna: brak · poziom: basic · Znane sha256 {ścieżka:
+  początek sha256}; plik zgodny ma w wierszu =.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
+  meta: none, min albo full.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
 <!-- /generowane -->
 
 #### `danaco_write`
@@ -821,42 +826,43 @@ Zwraca metadane wielu ścieżek bez czytania treści: istnienie, typ, rozmiar, c
 Zapisuje plik atomowo: tworzy, nadpisuje albo dopisuje treść na końcu lub na początku.
 
 <!-- generowane: parametry danaco_write -->
-- **`file_path`:** `string` · wymagany: tak · domyślna: brak · poziom: basic · Ścieżka pliku do
-  zapisu; wymagane.
+- **`file_path`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Ścieżka
+  pliku do zapisu.
 - **`content`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Treść do zapisania;
-  alternatywa dla content_from.
+  wyklucza content_from.
 - **`mode`:** `enum create/overwrite/append/prepend` · wymagany: nie · domyślna: overwrite · poziom:
   basic · Tryb zapisu: create, overwrite, append albo prepend.
-- **`expect_sha256`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Oczekiwany skrót
-  sha256 bieżącego pliku; niezgodny odrzuca zapis.
-- **`mkdir_parents`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Utworzenie
-  brakujących katalogów nadrzędnych.
-- **`mode_octal`:** `string` · wymagany: nie · domyślna: prawa istniejącego pliku · poziom: basic ·
-  Prawa pliku w zapisie ósemkowym, przykład: 0644.
-- **`eol`:** `enum keep/lf/crlf` · wymagany: nie · domyślna: keep (styl istniejącego pliku) ·
-  poziom: basic · Końce wierszy treści: keep, lf albo crlf.
-- **`skip_if_identical`:** `boolean` · wymagany: nie · domyślna: true · poziom: standard ·
-  Pominięcie zapisu, gdy treść jest identyczna z plikiem.
-- **`content_from`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Ścieżka pliku,
-  z którego pochodzi treść; alternatywa dla content.
-- **`diff`:** `enum none/stat/unified` · wymagany: nie · domyślna: stat · poziom: standard · Diff w
-  wyniku: none, stat albo unified.
+- **`expect_sha256`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Oczekiwany sha256
+  pliku (8–64 znaki szesnastkowe); niezgodny odrzuca zapis.
+- **`mkdir_parents`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Tworzy
+  brakujące katalogi nadrzędne.
+- **`mode_octal`:** `string` · wymagany: nie · domyślna: prawa istniejącego pliku; nowy plik 0666
+  bez bitów umask · poziom: basic · Prawa pliku w zapisie ósemkowym (0644).
+- **`eol`:** `enum keep/lf/crlf` · wymagany: nie · domyślna: keep (CRLF tylko, gdy istniejący plik
+  używa CRLF) · poziom: basic · Końce wierszy treści: keep, lf albo crlf.
+- **`skip_if_identical`:** `boolean` · wymagany: nie · domyślna: true · poziom: standard · Pomija
+  zapis, gdy treść jest identyczna z plikiem.
+- **`content_from`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Ścieżka pliku z
+  treścią do zapisania; wyklucza content.
+- **`diff`:** `enum none/stat/unified` · wymagany: nie · domyślna: stat (unified przy dry_run=true)
+  · poziom: standard · Diff w wyniku: none, stat albo unified.
 - **`validate`:** `enum off/warn/reject` · wymagany: nie · domyślna: warn · poziom: standard ·
   Kontrola składni json, toml, xml i py: off, warn albo reject.
-- **`dry_run`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Podgląd bez
-  zapisu: diff, walidacja i rozmiar.
+- **`dry_run`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca diff,
+  walidację i rozmiar bez zapisu.
 - **`encoding`:** `enum utf-8/base64/cp1250/iso-8859-2` · wymagany: nie · domyślna: kodowanie
-  istniejącego pliku · poziom: full · Kodowanie treści: utf-8, base64, cp1250 albo iso-8859-2.
-- **`backup`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Kopia nadpisywanego
-  pliku w katalogu kopii.
+  istniejącego pliku, a dla nowego utf-8 · poziom: full · Kodowanie treści: utf-8, base64, cp1250
+  albo iso-8859-2.
+- **`backup`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Zapisuje kopię
+  nadpisywanego pliku w katalogu kopii.
 - **`final_newline`:** `enum keep/add/strip` · wymagany: nie · domyślna: keep · poziom: full ·
-  Końcowy znak nowej linii: keep, add albo strip.
+  Końcowy znak końca wiersza: keep, add albo strip.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Jedno zdanie po
-  polsku: po co to wywołanie.
+  meta: none, min albo full.
+- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Cel wywołania
+  (jedno zdanie, do 160 znaków).
 <!-- /generowane -->
 
 #### `danaco_edit`
@@ -864,28 +870,28 @@ Zapisuje plik atomowo: tworzy, nadpisuje albo dopisuje treść na końcu lub na 
 Edytuje plik: zamienia fragment, zastępuje zakres wierszy albo wstawia tekst; zapis atomowy.
 
 <!-- generowane: parametry danaco_edit -->
-- **`file_path`:** `string` · wymagany: tak · domyślna: brak · poziom: basic · Ścieżka pliku do
-  edycji; wymagane.
+- **`file_path`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Ścieżka
+  pliku do edycji.
 - **`old_string`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Fragment do
-  zastąpienia.
+  zastąpienia; pusty napis w nieistniejącym pliku tworzy plik.
 - **`new_string`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Tekst zastępczy;
   pusty napis usuwa fragment.
-- **`replace_all`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Zamiana
-  wszystkich dopasowań old_string.
-- **`dry_run`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Podgląd diffu bez
+- **`replace_all`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Zastępuje
+  wszystkie dopasowania old_string; wyklucza occurrence.
+- **`dry_run`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Zwraca diff bez
   zapisu.
-- **`expect_sha256`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Oczekiwany skrót
-  sha256 bieżącego pliku; niezgodny odrzuca zmianę.
+- **`expect_sha256`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Oczekiwany sha256
+  pliku (8–64 znaki szesnastkowe); niezgodny odrzuca zmianę.
 - **`occurrence`:** `integer 1…` · wymagany: nie · domyślna: brak · poziom: basic · Numer
-  dopasowania do zamiany, od 1.
+  dopasowania do zastąpienia; wyklucza replace_all.
 - **`regex`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Traktuje old_string
-  jako wyrażenie regularne; new_string może zawierać grupy.
+  jako wyrażenie regularne, a new_string może zawierać grupy; wyklucza whitespace.
 - **`expected_count`:** `integer 1…` · wymagany: nie · domyślna: brak · poziom: basic · Wymagana
   liczba dopasowań; inna liczba odrzuca zmianę.
-- **`diff`:** `enum none/stat/unified` · wymagany: nie · domyślna: stat · poziom: standard · Diff w
-  wyniku: none, stat albo unified.
+- **`diff`:** `enum none/stat/unified` · wymagany: nie · domyślna: stat (unified przy dry_run=true)
+  · poziom: standard · Diff w wyniku: none, stat albo unified.
 - **`context_lines`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: standard · Liczba
-  wierszy kontekstu wokół zmiany w wyniku.
+  wierszy kontekstu wokół zmiany w wyniku, 0–50.
 - **`line_range`:** `array[integer] ≤2` · wymagany: nie · domyślna: brak · poziom: standard · Zakres
   wierszy [od, do] zastępowany przez new_string.
 - **`insert_after`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Wiersz kotwicy,
@@ -905,21 +911,21 @@ Edytuje plik: zamienia fragment, zastępuje zakres wierszy albo wstawia tekst; z
 - **`validate`:** `enum off/warn/reject` · wymagany: nie · domyślna: warn · poziom: standard ·
   Kontrola składni json, toml, xml i py: off, warn albo reject.
 - **`apply`:** `enum sequential/independent` · wymagany: nie · domyślna: sequential · poziom: full ·
-  Semantyka edits: sequential albo independent.
-- **`whole_word`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Dopasowanie
-  wyłącznie całych słów.
-- **`backup`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Kopia pliku przed
-  zmianą w katalogu kopii.
-- **`edits`:** `array[object] ≤200` · wymagany: nie · domyślna: brak · poziom: basic · Lista zmian
-  wykonywanych transakcyjnie: wszystkie albo żadna.
+  Semantyka edits: sequential (po kolei) albo independent (na tekście wyjściowym).
+- **`whole_word`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Dopasowuje
+  wyłącznie całe słowa.
+- **`backup`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Zapisuje kopię pliku
+  przed zmianą w katalogu kopii.
+- **`edits`:** `array[object] ≤200` · wymagany: nie · domyślna: brak · poziom: basic · Zmiany
+  wykonywane transakcyjnie (wszystkie albo żadna); wyklucza pola pojedynczej zmiany.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
+  meta: none, min albo full.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
-- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Jedno zdanie po
-  polsku: po co to wywołanie.
+  w wyniku tylko ścieżka i podgląd.
+- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Cel wywołania
+  (jedno zdanie, do 160 znaków).
 <!-- /generowane -->
 
 #### `danaco_notebook_edit`
@@ -927,12 +933,13 @@ Edytuje plik: zamienia fragment, zastępuje zakres wierszy albo wstawia tekst; z
 Odczytuje i zmienia notebook Jupyter (nbformat 4): komórki, wyjścia, eksport; zapis atomowy.
 
 <!-- generowane: parametry danaco_notebook_edit -->
-- **`file_path`:** `string` · wymagany: tak · domyślna: brak · poziom: basic · Ścieżka notebooka
-  .ipynb; wymagane.
+- **`file_path`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Ścieżka
+  pliku .ipynb.
 - **`action`:** `enum read/replace/insert/delete/move/clear_outputs/normalize/export/copy/ops` ·
-  wymagany: tak · domyślna: brak · poziom: basic · Operacja: read, replace, insert, delete, move,
-  copy, clear_outputs, normalize, export albo ops.
-- **`cell_id`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Identyfikator komórki.
+  wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Operacja: read, replace, insert,
+  delete, move, copy, clear_outputs, normalize, export albo ops.
+- **`cell_id`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Identyfikator komórki
+  (litery, cyfry, _ i -; do 64 znaków).
 - **`index`:** `integer 0…` · wymagany: nie · domyślna: brak · poziom: basic · Numer komórki od 0;
   dla insert pozycja nowej komórki.
 - **`new_index`:** `integer 0…` · wymagany: nie · domyślna: brak (copy wstawia po oryginale) ·
@@ -942,42 +949,42 @@ Odczytuje i zmienia notebook Jupyter (nbformat 4): komórki, wyjścia, eksport; 
 - **`source`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Nowa treść komórki.
 - **`view`:** `enum full/outline` · wymagany: nie · domyślna: full · poziom: standard · Widok
   odczytu: full albo outline (zarys).
-- **`index_range`:** `array[integer] ≤2` · wymagany: nie · domyślna: wszystkie · poziom: standard ·
-  Zakres numerów komórek [od, do] w odczycie.
-- **`cell_ids`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard ·
+- **`index_range`:** `array[integer] ≤2` · wymagany: nie · domyślna: wszystkie komórki · poziom:
+  standard · Zakres numerów komórek [od, do] w odczycie.
+- **`cell_ids`:** `array[string]` · wymagany: nie · domyślna: wszystkie komórki · poziom: standard ·
   Identyfikatory komórek do odczytu.
 - **`outputs`:** `enum none/summary/text/full` · wymagany: nie · domyślna: summary · poziom:
   standard · Wyjścia w odczycie: none, summary, text albo full.
 - **`find`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Tekst wyszukiwany w
-  źródłach komórek przy odczycie.
-- **`source_max_chars`:** `integer 0…` · wymagany: nie · domyślna: 2000 · poziom: standard · Limit
-  znaków źródła komórki w odczycie; 0 bez limitu.
+  źródłach komórek przy odczycie; zwraca tylko komórki zawierające tekst.
+- **`source_max_chars`:** `integer 0…` · wymagany: nie · domyślna: 2000 · poziom: standard ·
+  Najwyższa liczba znaków źródła komórki w odczycie; 0 oznacza brak limitu.
 - **`ops`:** `array[object] ≤200` · wymagany: nie · domyślna: brak · poziom: standard · Operacje
   wykonywane w jednym zapisie, gdy action=ops.
 - **`expect_sha256`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Oczekiwany
-  skrót sha256 pliku; niezgodny odrzuca zmianę.
+  sha256 pliku (8–64 znaki szesnastkowe); niezgodny odrzuca zmianę.
 - **`export_format`:** `enum py/md` · wymagany: nie · domyślna: py · poziom: standard · Format
   eksportu: py albo md.
-- **`syntax_check`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Kontrola składni
+- **`syntax_check`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Sprawdza składnię
   zmienionych komórek code.
-- **`dry_run`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Podgląd zmiany bez
-  zapisu.
-- **`backup`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Kopia notebooka przed
-  zmianą w katalogu kopii.
+- **`dry_run`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Zwraca podgląd zmiany
+  bez zapisu.
+- **`backup`:** `boolean` · wymagany: nie · domyślna: false · poziom: full · Zapisuje kopię pliku
+  przed zmianą w katalogu kopii.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
-- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Jedno zdanie po
-  polsku: po co to wywołanie.
+  w wyniku tylko ścieżka i podgląd.
+- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Cel wywołania
+  (jedno zdanie, do 160 znaków).
 <!-- /generowane -->
 
 ### Serwer `danaco-shell-mcp`
@@ -990,61 +997,61 @@ obsługuje `danaco_shell_job`. Wynik zadania w tle zaczyna się wierszem `JOB jo
 Wykonuje polecenie bash na hoście sesji.
 
 <!-- generowane: parametry danaco_shell -->
-- **`command`:** `string ≤100000 zn.` · wymagany: tak · domyślna: brak · poziom: basic · Polecenie
-  bash do wykonania.
+- **`command`:** `string ≤100000 zn.` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic ·
+  Polecenie bash do wykonania.
 - **`cwd`:** `string` · wymagany: nie · domyślna: katalog zapamiętany z poprzedniego wywołania ·
-  poziom: basic · Katalog roboczy tego wywołania.
-- **`timeout_s`:** `integer 1…86400` · wymagany: nie · domyślna: 120 (w tle bez limitu) · poziom:
-  basic · Limit czasu w sekundach; po przekroczeniu kod 124.
-- **`background`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Czy uruchomić w
-  tle i od razu zwrócić jobId.
+  poziom: basic · Katalog roboczy wywołania.
+- **`timeout_s`:** `integer 1…86400` · wymagany: nie · domyślna: 120; z background=true brak timeout
+  · poziom: basic · Timeout w sekundach; po przekroczeniu kod wyjścia 124.
+- **`background`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Uruchamia
+  polecenie jako job w tle i od razu zwraca jobId.
 - **`stdin`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Tekst przekazany
-  poleceniu na standardowe wejście.
+  poleceniu na standardowe wejście, do 1000000 znaków.
 - **`env`:** `object` · wymagany: nie · domyślna: brak · poziom: basic · Dodatkowe zmienne
-  środowiska, tylko z listy dozwolonej (bez poświadczeń).
+  środowiska {nazwa: wartość} z listy dozwolonej (DANACO_SESSION, TMPDIR); bez poświadczeń.
 - **`max_output_chars`:** `integer 0…10000` · wymagany: nie · domyślna: 4000 · poziom: basic ·
-  Najwyższa liczba znaków wyjścia w odpowiedzi (głowa i ogon).
-- **`tail`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Czy pokazać tylko koniec
-  wyjścia.
-- **`merge_stderr`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Czy zapisać
-  stderr razem ze stdout w kolejności zdarzeń.
+  Najwyższa liczba znaków wyjścia w wyniku (początek i koniec).
+- **`tail`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Zwraca tylko koniec
+  wyjścia; równoważne output=tail, gdy output jest pominięty.
+- **`merge_stderr`:** `boolean` · wymagany: nie · domyślna: false · poziom: basic · Zapisuje stderr
+  razem ze stdout w kolejności zdarzeń.
 - **`description`:** `string ≤200 zn.` · wymagany: nie · domyślna: brak · poziom: basic · Krótki
-  opis polecenia; służy za etykietę zadania.
+  opis polecenia; służy jako label, gdy label jest pominięty.
 - **`output`:** `enum auto/head_tail/head/tail/stderr/errors/summary/none` · wymagany: nie ·
-  domyślna: auto · poziom: standard · Tryb wyjścia: auto, head_tail, head, tail, stderr, errors,
-  summary albo none.
+  domyślna: auto · poziom: standard · Tryb wyjścia w wyniku: auto, head_tail, head, tail, stderr,
+  errors, summary albo none.
 - **`output_filter`:** `string ≤500 zn.` · wymagany: nie · domyślna: brak · poziom: standard ·
-  Wyrażenie regularne; w odpowiedzi tylko pasujące wiersze.
+  Wyrażenie regularne; wynik zawiera tylko pasujące wiersze.
 - **`filter_context`:** `integer 0…20` · wymagany: nie · domyślna: 0 · poziom: standard · Liczba
   wierszy kontekstu wokół trafień output_filter.
-- **`dedupe_lines`:** `boolean` · wymagany: nie · domyślna: true · poziom: standard · Czy zwijać
-  kolejne identyczne wiersze do postaci wiersz (×N).
-- **`quiet_on_success`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Czy przy
-  kodzie 0 zwrócić tylko wiersz OK bez wyjścia.
-- **`label`:** `string ≤80 zn.` · wymagany: nie · domyślna: opis · poziom: standard · Etykieta
-  zadania widoczna na liście i w dzienniku.
+- **`dedupe_lines`:** `boolean` · wymagany: nie · domyślna: true · poziom: standard · Zwija kolejne
+  identyczne wiersze do postaci wiersz (×N).
+- **`quiet_on_success`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Przy
+  kodzie wyjścia 0 zwraca tylko wiersz OK bez wyjścia.
+- **`label`:** `string ≤80 zn.` · wymagany: nie · domyślna: początek description · poziom: standard
+  · Etykieta job widoczna na liście i w dzienniku.
 - **`stdin_file`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Plik przekazany
   poleceniu na standardowe wejście.
 - **`max_mem_mb`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Limit pamięci
-  wirtualnej polecenia w MB; 0 to brak.
-- **`max_cpu_s`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Limit czasu procesora
-  polecenia w sekundach; 0 to brak.
+  wirtualnej polecenia w MB; 0 oznacza brak limitu.
+- **`max_cpu_s`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Limit CPU polecenia w
+  sekundach; 0 oznacza brak limitu.
 - **`nice`:** `integer 0…19` · wymagany: nie · domyślna: 0 · poziom: full · Obniżenie priorytetu
-  polecenia (nice) od 0 do 19.
+  polecenia (nice), 0–19.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
-- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Jedno zdanie po
-  polsku: po co to wywołanie.
+  w wyniku tylko ścieżka i podgląd.
+- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Cel wywołania
+  (jedno zdanie, do 160 znaków).
 <!-- /generowane -->
 
 #### `danaco_shell_job`
@@ -1053,49 +1060,49 @@ Obsługuje zadania w tle uruchomione przez `danaco_shell`: stan, wyjście przyro
 ponowienie i sprzątanie.
 
 <!-- generowane: parametry danaco_shell_job -->
-- **`action`:** `enum status/output/stop/list/rerun/purge` · wymagany: tak · domyślna: brak ·
-  poziom: basic · Operacja: status, output, stop, list, rerun albo purge.
-- **`job_id`:** `string` · wymagany: nie · domyślna: ostatnie zadanie w tle · poziom: basic ·
-  Identyfikator zadania (job-N).
+- **`action`:** `enum status/output/stop/list/rerun/purge` · wymagany: tak · domyślna: brak
+  (wymagany) · poziom: basic · Operacja: status, output, stop, list, rerun albo purge.
+- **`job_id`:** `string` · wymagany: nie · domyślna: ostatni job w tle; stop i rerun wymagają
+  wartości · poziom: basic · Identyfikator job w formacie job-N.
 - **`since`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: basic · Bajt, od którego czytać
-  oba strumienie; przyrostowo służy cursor.
-- **`wait_s`:** `integer 0…120` · wymagany: nie · domyślna: 0, a z wait_for lub until 120 · poziom:
-  basic · Sekundy oczekiwania na zdarzenie, z sufitem 120.
+  oba strumienie wyjścia; przy czytaniu przyrostowym służy cursor.
+- **`wait_s`:** `integer 0…120` · wymagany: nie · domyślna: 0; z wait_for lub until 120 · poziom:
+  basic · Sekundy oczekiwania na zdarzenie.
 - **`max_output_chars`:** `integer 0…10000` · wymagany: nie · domyślna: 4000 · poziom: basic ·
-  Najwyższa liczba znaków wyjścia w odpowiedzi.
+  Najwyższa liczba znaków wyjścia w wyniku.
 - **`wait_for`:** `string ≤500 zn.` · wymagany: nie · domyślna: brak · poziom: standard · Wyrażenie
-  regularne; czeka na wiersz pasujący od cursor lub since i zwraca pasujące.
-- **`until`:** `enum exit/output/any` · wymagany: nie · domyślna: any (status czeka na koniec
-  zadania) · poziom: standard · Na co czekać: exit, output albo any.
+  regularne; czeka na wiersz od cursor lub since i zwraca pasujące wiersze.
+- **`until`:** `enum exit/output/any` · wymagany: nie · domyślna: exit przy status, any przy output
+  · poziom: standard · Zdarzenie kończące oczekiwanie: exit, output albo any.
 - **`output`:** `enum auto/head_tail/head/tail/stderr/errors/summary/none` · wymagany: nie ·
-  domyślna: auto · poziom: standard · Tryb wyjścia: auto, head_tail, head, tail, stderr, errors,
-  summary albo none.
+  domyślna: auto · poziom: standard · Tryb wyjścia w wyniku: auto, head_tail, head, tail, stderr,
+  errors, summary albo none.
 - **`output_filter`:** `string ≤500 zn.` · wymagany: nie · domyślna: brak · poziom: standard ·
-  Wyrażenie regularne; w odpowiedzi tylko pasujące wiersze.
+  Wyrażenie regularne; wynik zawiera tylko pasujące wiersze.
 - **`filter_context`:** `integer 0…20` · wymagany: nie · domyślna: 0 · poziom: standard · Liczba
-  wierszy kontekstu wokół trafień filtra.
-- **`dedupe_lines`:** `boolean` · wymagany: nie · domyślna: true · poziom: standard · Czy zwijać
-  kolejne identyczne wiersze do postaci wiersz (×N).
+  wierszy kontekstu wokół trafień output_filter.
+- **`dedupe_lines`:** `boolean` · wymagany: nie · domyślna: true · poziom: standard · Zwija kolejne
+  identyczne wiersze do postaci wiersz (×N).
 - **`signal`:** `enum TERM/INT/HUP/KILL` · wymagany: nie · domyślna: TERM · poziom: standard ·
-  Sygnał dla akcji stop: TERM, INT, HUP albo KILL.
+  Sygnał dla action=stop: TERM, INT, HUP albo KILL.
 - **`grace_s`:** `number 0…60` · wymagany: nie · domyślna: 5 · poziom: standard · Sekundy zwłoki
-  przed wysłaniem KILL przy stop.
+  przed wysłaniem KILL przy action=stop.
 - **`older_than_s`:** `integer 0…` · wymagany: nie · domyślna: 0 (wszystkie zakończone) · poziom:
-  full · Dla purge: usuwa zakończone zadania starsze niż tyle sekund.
+  full · Dla action=purge: usuwa zakończone job starsze niż podana liczba sekund.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
-- **`cursor`:** `string` · wymagany: nie · domyślna: pierwsza strona · poziom: standard · Kursor
-  następnej strony z poprzedniej odpowiedzi.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
+- **`cursor`:** `string` · wymagany: nie · domyślna: od początku · poziom: standard · Wartość cursor
+  lub next_cursor z poprzedniego wyniku.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
+  w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
 
 ### Serwer `danaco-web-mcp`
@@ -1109,61 +1116,63 @@ Pobiera stronę lub dane spod adresu http/https i zwraca treść jako markdown, 
 odnośniki albo metadane.
 
 <!-- generowane: parametry danaco_web_fetch -->
-- **`url`:** `string` · wymagany: tak · domyślna: brak · poziom: basic · Adres http lub https do
-  pobrania.
-- **`method`:** `enum GET/HEAD` · wymagany: nie · domyślna: GET · poziom: basic · Metoda żądania.
+- **`url`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Adres http lub
+  https do pobrania.
+- **`method`:** `enum GET/HEAD` · wymagany: nie · domyślna: GET · poziom: basic · Metoda: GET albo
+  HEAD (HEAD wymaga result_format headers lub meta; domyślnie headers).
 - **`result_format`:** `enum markdown/text/raw/headers/links/headings/meta` · wymagany: nie ·
-  domyślna: markdown · poziom: basic · Postać wyniku, przykład: text albo meta.
-- **`main_only`:** `boolean` · wymagany: nie · domyślna: true · poziom: basic · Tylko treść główna
-  bez nawigacji, stopek i skryptów.
+  domyślna: markdown · poziom: basic · Treść: markdown, text, raw, headers, links, headings, meta.
+- **`main_only`:** `boolean` · wymagany: nie · domyślna: true · poziom: basic · Zwraca tylko treść
+  główną, bez nawigacji, stopek i skryptów.
 - **`links`:** `enum inline/list/none` · wymagany: nie · domyślna: inline · poziom: standard ·
-  Odnośniki w treści: w tekście, jako przypisy albo usunięte.
-- **`images`:** `enum drop/alt` · wymagany: nie · domyślna: alt · poziom: standard · Obrazy:
-  pominięte albo jako tekst alternatywny.
+  Odnośniki: inline (w tekście), list (przypisy) albo none (usunięte).
+- **`images`:** `enum drop/alt` · wymagany: nie · domyślna: alt · poziom: standard · Obrazy: drop
+  (pominięte) albo alt (tekst alternatywny).
 - **`section`:** `string` · wymagany: nie · domyślna: cała strona · poziom: standard · Tekst
   nagłówka sekcji do zwrócenia; reszta strony jest pomijana.
-- **`find`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Wyrażenie regularne;
-  wynik zawiera tylko pasujące akapity z kontekstem.
+- **`find`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Wyrażenie regularne (do
+  300 znaków); wynik zawiera tylko pasujące akapity z kontekstem.
 - **`find_context`:** `integer 0…10` · wymagany: nie · domyślna: 1 · poziom: standard · Liczba
   akapitów kontekstu wokół trafienia find.
-- **`json_path`:** `string` · wymagany: nie · domyślna: cała odpowiedź · poziom: standard · Wycinek
-  odpowiedzi JSON, przykład: items[0].name albo data[*].id.
-- **`outline_first`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Dla długiej
-  strony zwraca zarys z nagłówkami zamiast treści.
+- **`json_path`:** `string` · wymagany: nie · domyślna: cała treść · poziom: standard · Wycinek
+  treści JSON (items[0].name albo data[*].id).
+- **`outline_first`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca zarys
+  z nagłówkami zamiast treści strony.
 - **`max_bytes`:** `integer 200…9700` · wymagany: nie · domyślna: 9500 · poziom: basic · Największy
-  fragment wyniku w bajtach UTF-8; resztę czyta się przez offset.
+  fragment wyniku w bajtach UTF-8; dalszą część zwraca wywołanie z offset.
 - **`offset`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: basic · Początek fragmentu
   wyniku w bajtach UTF-8.
-- **`timeout_s`:** `number 1…300` · wymagany: nie · domyślna: 30 · poziom: basic · Limit czasu
-  pobrania w sekundach.
-- **`follow_redirects`:** `boolean` · wymagany: nie · domyślna: true · poziom: basic · Podążanie za
+- **`timeout_s`:** `number 1…300` · wymagany: nie · domyślna: 30 · poziom: basic · Timeout pobrania
+  w sekundach.
+- **`follow_redirects`:** `boolean` · wymagany: nie · domyślna: true · poziom: basic · Podąża za
   przekierowaniami z ponowną kontrolą hosta.
 - **`cache`:** `enum use/revalidate/bypass/only` · wymagany: nie · domyślna: use · poziom: standard
-  · Pamięć podręczna: use, revalidate (zawsze warunkowe GET), bypass albo only.
-- **`retries`:** `integer 0…5` · wymagany: nie · domyślna: 1 · poziom: standard · Liczba powtórzeń
-  po błędzie sieci, 429 i 5xx.
+  · Pamięć podręczna: use, revalidate (zawsze warunkowe GET), bypass albo only (bez sieci; bez wpisu
+  błąd not_found).
+- **`retries`:** `integer 0…5` · wymagany: nie · domyślna: 1 · poziom: standard · Liczba retry po
+  błędzie sieci, 429 i 5xx.
 - **`links_filter`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Wyrażenie
   regularne zawężające odnośniki przy result_format=links.
 - **`same_host`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Przy
-  result_format=links tylko odnośniki do tego samego hosta.
+  result_format=links zwraca tylko odnośniki do tego samego hosta.
 - **`charset`:** `string` · wymagany: nie · domyślna: wykrywane · poziom: full · Wymuszone kodowanie
-  znaków odpowiedzi, przykład: iso-8859-2.
+  znaków treści (iso-8859-2).
 - **`headers`:** `object` · wymagany: nie · domyślna: brak · poziom: standard · Dodatkowe nagłówki
-  żądania z listy dozwolonej (Accept, Accept-Language, Referer...).
+  żądania {nazwa: wartość} z listy dozwolonej.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
+  w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
 
 ### Serwer `danaco-tasks-mcp`
@@ -1179,37 +1188,36 @@ wykonawcą. Wsad jest atomowy: błąd w jednym zadaniu nie tworzy żadnego; zale
 odrzucana.
 
 <!-- generowane: parametry danaco_task_create -->
-- **`subject`:** `string ≤300 zn.` · wymagany: nie · domyślna: brak (wtedy wymagane jest pole tasks)
-  · poziom: basic · Temat zadania w trybie pojedynczym.
+- **`subject`:** `string ≤300 zn.` · wymagany: nie · domyślna: brak (wymagany, gdy tasks jest
+  pominięty) · poziom: basic · Temat zadania w trybie pojedynczym.
 - **`description`:** `string ≤20000 zn.` · wymagany: nie · domyślna: brak · poziom: basic · Opis
   zadania: zakres i kryterium wykonania.
 - **`activeForm`:** `string ≤400 zn.` · wymagany: nie · domyślna: brak · poziom: basic · Forma
-  czynna do paska postępu, przykład: Piszę testy.
+  czynna tematu do paska postępu (Piszę testy).
 - **`status`:** `enum pending/in_progress/completed/blocked/cancelled` · wymagany: nie · domyślna:
-  pending · poziom: basic · Stan początkowy zadania.
+  pending · poziom: basic · Status początkowy zadania.
 - **`priority`:** `enum low/normal/high/urgent` · wymagany: nie · domyślna: normal · poziom: basic ·
   Priorytet: low, normal, high albo urgent.
-- **`tags`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Tagi zadania,
-  najwyżej 20 (litery, cyfry, . : / # + @ -).
-- **`blockedBy`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Numery zadań,
-  na które to zadanie czeka.
-- **`blocks`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Numery zadań,
-  które czekają na to zadanie.
+- **`tags`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Tagi zadania
+  (najwyżej 20; litery, cyfry, . : / # + @ -).
+- **`blockedBy`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Numery zadań
+  blokujących (to zadanie czeka na ich zamknięcie).
+- **`blocks`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Numery zadań
+  czekających na zamknięcie tego zadania.
 - **`owner`:** `string ≤80 zn.` · wymagany: nie · domyślna: brak · poziom: basic · <!-- nazwy-ok -->
-  Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje
-  przypisanie.
-- **`metadata`:** `object` · wymagany: nie · domyślna: brak · poziom: basic · Dane dodatkowe do 8192
-  znaków; w zmianie null usuwa klucz.
+  Owner zadania: numer agenta albo nazwa; pusty napis usuwa owner. <!-- nazwy-ok -->
+- **`metadata`:** `object` · wymagany: nie · domyślna: brak · poziom: basic · Dane dodatkowe (obiekt
+  JSON) do 8192 znaków; w zmianie null usuwa klucz.
 - **`ref`:** `string ≤31 zn.` · wymagany: nie · domyślna: brak · poziom: standard · Lokalna nazwa
-  zadania we wsadzie, zaczyna się literą.
-- **`tasks`:** `array[object] ≤200` · wymagany: nie · domyślna: brak · poziom: standard · Wsad zadań
-  z polami jak w trybie pojedynczym.
-- **`dedupe`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Czy zwrócić
-  istniejące otwarte zadanie o tym samym temacie.
+  zadania we wsadzie (litera, potem litery, cyfry, _ . -).
+- **`tasks`:** `array[object] ≤200` · wymagany: nie · domyślna: brak · poziom: standard · Wsad do
+  200 zadań z polami jak w trybie pojedynczym.
+- **`dedupe`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca istniejące
+  otwarte zadanie o tym samym temacie zamiast kopii.
 - **`done_when`:** `string ≤400 zn.` · wymagany: nie · domyślna: brak · poziom: standard · Kryterium
   ukończenia widoczne w karcie zadania.
-- **`due`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Termin w postaci
-  RRRR-MM-DD albo RRRR-MM-DDTGG:MM.
+- **`due`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Termin RRRR-MM-DD albo
+  RRRR-MM-DDTGG:MM.
 - **`estimate_min`:** `integer 0…` · wymagany: nie · domyślna: brak · poziom: standard · Szacunek
   pracy w minutach.
 - **`parent_id`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Numer zadania
@@ -1217,11 +1225,11 @@ odrzucana.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Jedno zdanie po
-  polsku: po co to wywołanie.
+  meta: none, min albo full.
+- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Cel wywołania
+  (jedno zdanie, do 160 znaków).
 <!-- /generowane -->
 
 #### `danaco_task_get`
@@ -1229,27 +1237,28 @@ odrzucana.
 Zwraca kartę zadania: pola, opis, blokady i ostatnie wpisy historii zmian.
 
 <!-- generowane: parametry danaco_task_get -->
-- **`taskId`:** `string` · wymagany: tak · domyślna: brak · poziom: basic · Numer zadania.
+- **`taskId`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Numer zadania
+  (do 9 cyfr).
 - **`ids`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Dodatkowe numery
   zadań w tym samym wywołaniu.
 - **`history`:** `enum none/last/full` · wymagany: nie · domyślna: last · poziom: standard · Zakres
-  historii: none, last albo full.
+  historii: none, last (ostatni wpis) albo full.
 - **`since_rev`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: standard · Zwraca wpisy
-  historii nowsze niż ta rewizja.
-- **`with_blockers`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Czy dopisać
-  stan zadań blokujących.
+  historii nowsze niż podana rewizja zadania; 0 wyłącza filtr.
+- **`with_blockers`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Dopisuje
+  status i temat zadań blokujących.
 - **`description_max_chars`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Ucina
-  opis do tylu znaków; 0 nie ucina.
+  opis do podanej liczby znaków; 0 oznacza brak ucięcia.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
+  meta: none, min albo full.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
 <!-- /generowane -->
 
 #### `danaco_task_list`
@@ -1258,50 +1267,53 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
 
 <!-- generowane: parametry danaco_task_list -->
 - **`status`:** `enum pending/in_progress/completed/blocked/cancelled/open/all` · wymagany: nie ·
-  domyślna: all · poziom: basic · Filtr statusu; open to pending, in_progress i blocked.
+  domyślna: all · poziom: basic · Filtr statusu: wartość statusu, open (pending, in_progress,
+  blocked) albo all.
 - **`owner`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Filtr <!-- nazwy-ok -->
-  przypisania: numer agenta albo nazwa.
-- **`tag`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Filtr tagu.
+  owner: numer agenta albo nazwa. <!-- nazwy-ok -->
+- **`tag`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Filtr tagu: dokładna nazwa
+  tagu.
 - **`view`:** `enum list/summary/board/tree` · wymagany: nie · domyślna: list · poziom: standard ·
   Widok: list, summary, board albo tree.
-- **`ready`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Czy tylko zadania
-  pending bez niezakończonych blokad.
-- **`include_done`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Czy pokazać
-  także dawno zakończone zadania.
+- **`ready`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca tylko zadania
+  pending bez otwartych zadań blokujących.
+- **`include_done`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Pokazuje
+  także zadania zamknięte ponad 7 dni temu.
 - **`sort`:** `enum priority/updated/created/id` · wymagany: nie · domyślna: id · poziom: standard ·
   Sortowanie: priority, updated, created albo id.
 - **`order`:** `enum asc/desc` · wymagany: nie · domyślna: asc · poziom: standard · Kierunek
-  sortowania.
+  sortowania: asc albo desc.
 - **`group_by`:** `enum status/owner/tag/priority` · wymagany: nie · domyślna: <!-- nazwy-ok -->
-  brak · poziom: standard · Grupowanie widoku list.
-- **`search`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Fragment tematu,
-  opisu albo tagu.
-- **`overdue`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Czy tylko otwarte
-  zadania po terminie.
-- **`changed_since`:** `integer 0…` · wymagany: nie · domyślna: brak · poziom: standard · Tylko
-  zadania zmienione po tej rewizji magazynu.
+  brak · poziom: standard · Grupowanie widoku list: status, owner, tag albo <!-- nazwy-ok -->
+  priority.
+- **`search`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Tekst szukany w
+  temacie, opisie i tagach (bez wielkości liter).
+- **`overdue`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca tylko
+  otwarte zadania po terminie due.
+- **`changed_since`:** `integer 0…` · wymagany: nie · domyślna: brak · poziom: standard · Zwraca
+  zadania zmienione po rewizji magazynu (pole rev wyniku).
 - **`limit`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: standard · Rozmiar strony widoku
-  list; 0 oznacza całość.
+  list, 0–10000; 0 oznacza brak podziału.
 - **`offset`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: standard · Liczba pominiętych
   zadań widoku list.
-- **`parent_id`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Tylko dzieci tego
-  zadania.
+- **`parent_id`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Tylko podzadania
+  podanego zadania.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
-- **`cursor`:** `string` · wymagany: nie · domyślna: pierwsza strona · poziom: standard · Kursor
-  następnej strony z poprzedniej odpowiedzi.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
+- **`cursor`:** `string` · wymagany: nie · domyślna: od początku · poziom: standard · Wartość cursor
+  lub next_cursor z poprzedniego wyniku.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
+  w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
 
 #### `danaco_task_update`
@@ -1312,61 +1324,60 @@ Pole pominięte w wywołaniu nie zmienia wartości zadania. Wartości po etykiec
 pominięciu.
 
 <!-- generowane: parametry danaco_task_update -->
-- **`taskId`:** `string` · wymagany: tak · domyślna: brak · poziom: basic · Numer zmienianego
-  zadania.
+- **`taskId`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Numer
+  zmienianego zadania (do 9 cyfr).
 - **`ids`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Dodatkowe numery
   zadań zmienianych tak samo.
 - **`status`:** `enum pending/in_progress/completed/blocked/cancelled/deleted` · wymagany: nie ·
   domyślna: bez zmiany · poziom: basic · Nowy status; deleted usuwa zadanie.
 - **`subject`:** `string ≤300 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: basic · Nowy
-  temat.
-- **`description`:** `string ≤20000 zn.` · wymagany: nie · domyślna: brak · poziom: basic · Opis
-  zadania: zakres i kryterium wykonania.
-- **`activeForm`:** `string ≤400 zn.` · wymagany: nie · domyślna: brak · poziom: basic · Forma
-  czynna do paska postępu, przykład: Piszę testy.
+  temat (jedno zadanie).
+- **`description`:** `string ≤20000 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: basic ·
+  Nowy opis (jedno zadanie).
+- **`activeForm`:** `string ≤400 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: basic · Nowa
+  forma czynna tematu.
 - **`priority`:** `enum low/normal/high/urgent` · wymagany: nie · domyślna: bez zmiany · poziom:
   standard · Priorytet: low, normal, high albo urgent.
-- **`owner`:** `string ≤80 zn.` · wymagany: nie · domyślna: brak · poziom: basic · <!-- nazwy-ok -->
-  Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje
-  przypisanie.
-- **`metadata`:** `object` · wymagany: nie · domyślna: brak · poziom: basic · Dane dodatkowe do 8192
-  znaków; w zmianie null usuwa klucz.
-- **`tags`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Tagi zadania,
-  najwyżej 20 (litery, cyfry, . : / # + @ -).
+- **`owner`:** `string ≤80 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: <!-- nazwy-ok -->
+  basic · Nowy owner; pusty napis usuwa owner. <!-- nazwy-ok -->
+- **`metadata`:** `object` · wymagany: nie · domyślna: bez zmiany · poziom: basic · Dane dodatkowe
+  (obiekt JSON) do 8192 znaków; null usuwa klucz.
+- **`tags`:** `array[string]` · wymagany: nie · domyślna: bez zmiany · poziom: basic · Nowa pełna
+  lista tagów.
 - **`add_tags`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Tagi do
   dopisania.
 - **`remove_tags`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Tagi do
   usunięcia.
 - **`addBlockedBy`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Numery
-  zadań, na które zadanie ma czekać.
+  zadań blokujących do dodania.
 - **`removeBlockedBy`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard ·
-  Numery blokad do zdjęcia.
-- **`addBlocks`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Numery zadań,
-  które mają czekać na to zadanie.
+  Numery zadań blokujących do usunięcia.
+- **`addBlocks`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: basic · Numery zadań
+  czekających na to zadanie, do dodania.
 - **`removeBlocks`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Numery
-  zadań, które przestają czekać na to zadanie.
-- **`comment`:** `string ≤400 zn.` · wymagany: nie · domyślna: brak · poziom: standard ·
-  Uzasadnienie zmiany do historii zadania.
+  zadań czekających na to zadanie, do usunięcia.
+- **`comment`:** `string ≤400 zn.` · wymagany: nie · domyślna: brak · poziom: standard · Komentarz
+  do historii zadania.
 - **`done_summary`:** `string ≤300 zn.` · wymagany: nie · domyślna: brak · poziom: standard ·
   Podsumowanie ukończenia do 300 znaków.
 - **`expect_rev`:** `integer 0…` · wymagany: nie · domyślna: brak · poziom: standard · Oczekiwana
-  rewizja zadania; inna odrzuca zmianę.
-- **`done_when`:** `string ≤400 zn.` · wymagany: nie · domyślna: brak · poziom: full · Kryterium
-  ukończenia widoczne w karcie zadania.
-- **`due`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Termin w postaci RRRR-MM-DD
-  albo RRRR-MM-DDTGG:MM.
-- **`estimate_min`:** `integer 0…` · wymagany: nie · domyślna: brak · poziom: full · Szacunek pracy
-  w minutach.
-- **`parent_id`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Numer zadania
-  nadrzędnego (widok tree).
+  rewizja zadania (jedno zadanie); inna rewizja odrzuca zmianę.
+- **`done_when`:** `string ≤400 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: full · Nowe
+  kryterium ukończenia.
+- **`due`:** `string` · wymagany: nie · domyślna: bez zmiany · poziom: full · Termin RRRR-MM-DD albo
+  RRRR-MM-DDTGG:MM.
+- **`estimate_min`:** `integer 0…` · wymagany: nie · domyślna: bez zmiany · poziom: full · Szacunek
+  pracy w minutach, od 0.
+- **`parent_id`:** `string` · wymagany: nie · domyślna: bez zmiany · poziom: standard · Numer
+  zadania nadrzędnego (widok tree).
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Jedno zdanie po
-  polsku: po co to wywołanie.
+  meta: none, min albo full.
+- **`note`:** `string ≤160 zn.` · wymagany: nie · domyślna: brak · poziom: full · Cel wywołania
+  (jedno zdanie, do 160 znaków).
 <!-- /generowane -->
 
 #### `danaco_report`
@@ -1376,32 +1387,32 @@ udziału modelu. Wpisy ręczne i nagłówek raportu leżą w podkatalogu `report
 sesji.
 
 <!-- generowane: parametry danaco_report -->
-- **`action`:** `enum add/show/render/stats/config` · wymagany: tak · domyślna: brak · poziom: basic
-  · Operacja raportu.
+- **`action`:** `enum add/show/render/stats/config` · wymagany: tak · domyślna: brak (wymagany) ·
+  poziom: basic · Operacja raportu: add, show, render, stats albo config.
 - **`title`:** `string ≤120 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: standard · Tytuł
   raportu zapisywany przy add.
 - **`summary`:** `string ≤600 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: standard ·
-  Streszczenie raportu do 600 znaków zapisywane przy add.
-- **`items`:** `array[object] ≤50` · wymagany: nie · domyślna: brak · poziom: basic · Wpisy dla add:
-  kind (done, problem, decision, next), text i opcjonalnie ref.
+  Streszczenie raportu zapisywane przy add.
+- **`items`:** `array[object] ≤50` · wymagany: nie · domyślna: brak · poziom: basic · Wpisy dla add
+  {kind: done, problem, decision albo next; text; ref opcjonalny}.
 - **`scope`:** `enum session/today/all` · wymagany: nie · domyślna: session · poziom: standard ·
   Zakres danych: session, today albo all.
 - **`since`:** `string` · wymagany: nie · domyślna: bez granicy · poziom: standard · Dolna granica
-  czasu UTC (RRRR-MM-DD lub RRRR-MM-DDTGG:MM:SSZ).
+  czasu UTC w formacie RRRR-MM-DD albo RRRR-MM-DDTGG:MM:SSZ.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
   wyniku do zwrócenia; reszta pomijana.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
-  standard · Postać tekstu wyniku: text, json, markdown albo compact.
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
 - **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
-  meta w danych strukturalnych.
-- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony pułap
-  tokenów odpowiedzi; 0 wyłącza.
+  meta: none, min albo full.
+- **`budget_tokens`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: full · Przybliżony limit
+  tokenów wyniku; 0 wyłącza.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
-  poprzedniego wyniku; zgodny daje odpowiedź bez treści.
+  poprzedniego wyniku; zgodny daje wynik bez treści.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
-  w odpowiedzi tylko ścieżka i podgląd.
+  w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
 
 ---
