@@ -241,8 +241,8 @@ def task_list(arg: dict, ctx: core.Context) -> core.ToolResult:
         data["tasks"] = [tv.lean(t) for t in page]
     if hidden:
         data["hidden_done"] = hidden
-    control = [f"hint: {hidden} {activity.plural(hidden, 'ukończone zadanie starsze', 'ukończone zadania starsze', 'ukończonych zadań starszych')}"
-               f" niż {filters['done_days']} dni ukryto (include_done=true pokazuje je)"] if hidden else []
+    noun = activity.plural(hidden, "ukończone zadanie starsze", "ukończone zadania starsze", "ukończonych zadań starszych")
+    control = [f"hint: {hidden} {noun} niż {filters['done_days']} dni ukryto (include_done=true pokazuje je)"] if hidden else []
     return core.ToolResult(data=flatten_fields(data, ctx), text=markdown if preference == "markdown" else text, markdown=markdown,
                            etag=cache.etag(text + json.dumps(data.get("tasks", []), sort_keys=True)), next_cursor=next_cursor,
                            digest=f"{len(selected)} {activity.plural(len(selected), 'zadanie', 'zadania', 'zadań')}", target=view,
@@ -418,7 +418,7 @@ SHARED_FIELDS = {
     "activeForm": text_property("Forma czynna do paska postępu, na przykład Piszę testy. Domyślnie brak.", maxLength=ts.SHORT_MAX),
     "priority": {"type": "string", "enum": list(ts.PRIORITIES), "description": "Priorytet: low, normal, high albo urgent. Domyślnie normal."},
     "tags": id_list_property(f"Tagi zadania, najwyżej {ts.TAGS_MAX} (litery, cyfry, . : / # + @ -). Domyślnie brak."),
-    ts.ASSIGNEE: text_property("Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.",
+    ts.ASSIGNEE: text_property("Osoba odpowiedzialna za zadanie (owner): numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.",
                                maxLength=ts.ASSIGNEE_MAX),
     "metadata": {"type": "object",
                  "description": f"Dane dodatkowe do {ts.METADATA_MAX_CHARS} znaków; w zmianie null usuwa klucz. Domyślnie brak."},
@@ -429,13 +429,14 @@ SHARED_FIELDS = {
 }
 
 CREATE_DESCRIPTION = (
-    "Tworzy zadanie albo wsad zadań na liście sesji z zależnościami, priorytetem, tagami i wykonawcą.\n\n"
+    "Tworzy zadanie albo wsad zadań na liście sesji z zależnościami, priorytetem, tagami i polem owner.\n\n"
     "# Instrukcje\n"
     "- Jedno zadanie: pola subject i description. Wsad: pole tasks; każdy element może mieć ref, a blockedBy, blocks i parent_id "
     "wskazują ref z tego wsadu albo numer istniejącego zadania.\n"
     "- Wsad jest atomowy: błąd w jednym zadaniu nie tworzy żadnego. Zależność tworząca cykl jest odrzucana.\n"
     "- dedupe=true zwraca istniejące otwarte zadanie o tym samym temacie zamiast kopii.\n"
-    "- Wynik to numer zadania (OK 3) albo lista numerów; zadania są widoczne dla Danaco Official w oknie aplikacji.\n\n"
+    "- Wynik to numer zadania (OK 3) albo lista numerów.\n"
+    "- Przykład: subject=\"Dodać test kontraktu\", priority=\"high\", tags=[\"testy\"].\n\n"
     "NIE należy tworzyć zadań dla pojedynczych oczywistych kroków ani umieszczać w metadata treści poufnych.")
 GET_DESCRIPTION = (
     "Zwraca kartę zadania: pola, opis, blokady i ostatnie wpisy historii zmian.\n\n"
@@ -443,25 +444,28 @@ GET_DESCRIPTION = (
     "- taskId wskazuje zadanie; ids dokłada kolejne. history: none, last (domyślnie) albo full; since_rev zwraca wpisy nowsze "
     "niż rewizja.\n"
     "- with_blockers=true dopisuje stan zadań blokujących.\n"
-    "- unchanged_since z poprzednim etagiem zwraca samo potwierdzenie braku zmian.\n\n"
+    "- unchanged_since z poprzednim etagiem zwraca samo potwierdzenie braku zmian.\n"
+    "- Przykład: taskId=\"3\", history=\"full\".\n\n"
     "NIE należy odczytywać wszystkich zadań pojedynczo; do przeglądu służy danaco_task_list.")
 LIST_DESCRIPTION = (
     "Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.\n\n"
     "# Instrukcje\n"
-    "- Filtry: status (open obejmuje pending, in_progress i blocked), wykonawca, tag, ready (pending bez niezakończonych blokad), "
+    "- Filtry: status (open obejmuje pending, in_progress i blocked), owner, tag, ready (pending bez niezakończonych blokad), "
     "search, overdue, changed_since (rewizja z poprzedniej odpowiedzi).\n"
     "- Zakończone starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni są ukryte, chyba że include_done=true albo podano status.\n"
-    "- Wiersz: numer, status, priorytet, temat oraz pary wykonawcy, wait (blokady), due i tags. Pusty wynik to 0.\n"
-    "- limit i offset dotyczą widoku list; kolejna strona: cursor z odpowiedzi.\n\n"
+    "- Wiersz: numer, status, priorytet, temat oraz pary owner, wait (blokady), due i tags. Pusty wynik to 0.\n"
+    "- limit i offset dotyczą widoku list; kolejna strona: cursor z odpowiedzi.\n"
+    "- Przykład: status=\"open\", ready=true, sort=\"priority\".\n\n"
     "NIE należy wywoływać tego narzędzia po każdej zmianie; wynik zmiany zawiera potrzebne potwierdzenie.")
 UPDATE_DESCRIPTION = (
     "Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie.\n\n"
     "# Instrukcje\n"
-    "- taskId wskazuje zadanie; ids dokłada kolejne (masowo zmienia się tylko status, priorytet, wykonawcę, tagi i zależności).\n"
+    "- taskId wskazuje zadanie; ids dokłada kolejne (masowo zmienia się tylko status, priorytet, owner, tagi i zależności).\n"
     "- status: pending, in_progress, completed, blocked, cancelled albo deleted (usuwa zadanie i zdejmuje je z zależności).\n"
     "- Zależności: addBlockedBy, removeBlockedBy, addBlocks, removeBlocks; cykl jest odrzucany. Zadania, które po zmianie "
     "mogą ruszyć, wracają w linii unblocked.\n"
-    "- done_summary przy completed trafia do tablicy i raportu; expect_rev odrzuca zmianę, gdy zadanie zmieniono w międzyczasie.\n\n"
+    "- done_summary przy completed trafia do tablicy i raportu; expect_rev odrzuca zmianę, gdy zadanie zmieniono w międzyczasie.\n"
+    "- Przykład: taskId=\"3\", status=\"completed\", done_summary=\"Test dodany\".\n\n"
     "NIE należy zamykać zadania bez wykonania jego kryterium ani zmieniać zadań cudzych agentów bez potrzeby.")
 REPORT_DESCRIPTION = (
     "Składa raport sesji (wykonane, problemy, decyzje, następne) z dziennika aktywności i zadań bez udziału modelu.\n\n"
@@ -472,13 +476,15 @@ REPORT_DESCRIPTION = (
     "(wyniki bez zmian); config: efektywne zmienne DCC_TOOLS_*.\n"
     "- scope: session, today albo all; since zawęża od czasu UTC. Zadania pochodzą z katalogu DCC_TOOLS_TASKS_DIR: przy domyślnym "
     "katalogu sesji raport obejmuje zadania tylko bieżącej sesji, a zdarzenia wszystkich sesji z zakresu.\n"
-    "- Raport po kompaktowaniu kontekstu pozwala odtworzyć, co już wykonano.\n\n"
+    "- Raport po kompaktowaniu kontekstu pozwala odtworzyć, co już wykonano.\n"
+    "- Przykład: action=\"add\", items=[{\"kind\": \"done\", \"text\": \"Testy przechodzą\"}].\n\n"
     "NIE należy przepisywać raportu ręcznie do odpowiedzi ani wpisywać do niego treści poufnych.")
 
 
-def tool_definitions() -> dict:
-    tools = {
-        "danaco_task_create": core.ToolSpec(
+def create_spec() -> core.ToolSpec:
+    """Definicja narzędzia danaco_task_create."""
+    return (
+        core.ToolSpec(
             "danaco_task_create", task_create, "Utworzenie zadania", CREATE_DESCRIPTION,
             {"subject": text_property("Temat zadania w trybie pojedynczym. Domyślnie brak (wtedy wymagane jest pole tasks).",
                                       maxLength=ts.SUBJECT_MAX),
@@ -498,8 +504,13 @@ def tool_definitions() -> dict:
             {"task": {"type": "object"}, "tasks": {"type": "array"}, "created": {"type": "array"}, "refs": {"type": "object"},
              "duplicates": {"type": "array"}, "rev": {"type": "integer"}},
             "task", levels={"tasks": "S", "ref": "S", "dedupe": "S", "done_when": "S", "due": "S", "estimate_min": "S", "parent_id": "S"},
-            target=lambda a: str(a.get("subject") or "wsad")),
-        "danaco_task_get": core.ToolSpec(
+            target=lambda a: str(a.get("subject") or "wsad")))
+
+
+def get_spec() -> core.ToolSpec:
+    """Definicja narzędzia danaco_task_get."""
+    return (
+        core.ToolSpec(
             "danaco_task_get", task_get, "Odczyt zadania", GET_DESCRIPTION,
             {"taskId": text_property("Numer zadania."),
              "ids": id_list_property("Dodatkowe numery zadań w tym samym wywołaniu. Domyślnie brak."),
@@ -516,13 +527,18 @@ def tool_definitions() -> dict:
              "done_summary": {"type": "string"}, "parent_id": {"type": "string"}, "estimate_min": {"type": "integer"},
              "metadata": {"type": "object"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"},
              "closed_at": {"type": "string"}}, "task",
-            levels={"ids": "F", "history": "S", "since_rev": "S", "with_blockers": "S", "description_max_chars": "F"},
-            target=lambda a: str(a.get("taskId") or "-")),
-        "danaco_task_list": core.ToolSpec(
+            levels={"ids": "S", "history": "S", "since_rev": "S", "with_blockers": "S", "description_max_chars": "F"},
+            target=lambda a: str(a.get("taskId") or "-")))
+
+
+def list_spec() -> core.ToolSpec:
+    """Definicja narzędzia danaco_task_list."""
+    return (
+        core.ToolSpec(
             "danaco_task_list", task_list, "Lista zadań", LIST_DESCRIPTION,
             {"status": {"type": "string", "enum": ["pending", "in_progress", "completed", "blocked", "cancelled", "open", "all"],
                         "description": "Filtr statusu; open to pending, in_progress i blocked. Domyślnie all."},
-             ts.ASSIGNEE: text_property("Filtr wykonawcy: numer agenta albo nazwa. Domyślnie brak."),
+             ts.ASSIGNEE: text_property("Filtr po owner: numer agenta albo nazwa. Domyślnie brak."),
              "tag": text_property("Filtr tagu. Domyślnie brak."),
              "view": {"type": "string", "enum": list(tv.VIEWS), "description": "Widok: list, summary, board albo tree. Domyślnie list."},
              "ready": {"type": "boolean", "description": "Czy tylko zadania pending bez niezakończonych blokad. Domyślnie false."},
@@ -541,17 +557,23 @@ def tool_definitions() -> dict:
              "counts": {"type": "object"}, "progress": {"type": "integer"}, "ready": {"type": ["array", "string"]},
              "hidden_done": {"type": "integer"}}, "task",
             common=["verbosity", "fields", "format", "meta", "budget_tokens", "unchanged_since", "cursor", "save_to"],
-            levels={"view": "S", "ready": "S", "include_done": "S", "sort": "S", "order": "S", "group_by": "S", "search": "F",
-                    "overdue": "F", "changed_since": "S", "limit": "S", "offset": "S", "parent_id": "F"},
-            target=lambda a: str(a.get("view") or "list")),
-        "danaco_task_update": core.ToolSpec(
+            levels={"view": "S", "ready": "S", "include_done": "S", "sort": "S", "order": "S", "group_by": "S", "search": "S",
+                    "overdue": "S", "changed_since": "S", "limit": "S", "offset": "S", "parent_id": "F"},
+            target=lambda a: str(a.get("view") or "list")))
+
+
+def update_spec() -> core.ToolSpec:
+    """Definicja narzędzia danaco_task_update."""
+    return (
+        core.ToolSpec(
             "danaco_task_update", task_update, "Zmiana zadania", UPDATE_DESCRIPTION,
             {"taskId": text_property("Numer zmienianego zadania."),
              "ids": id_list_property("Dodatkowe numery zadań zmienianych tak samo. Domyślnie brak."),
              "status": {"type": "string", "enum": [*ts.STATUSES, "deleted"], "description": "Nowy status; deleted usuwa zadanie. Domyślnie bez zmiany."},
              "subject": text_property("Nowy temat. Domyślnie bez zmiany.", maxLength=ts.SUBJECT_MAX),
              "description": SHARED_FIELDS["description"], "activeForm": SHARED_FIELDS["activeForm"],
-             "priority": SHARED_FIELDS["priority"], ts.ASSIGNEE: SHARED_FIELDS[ts.ASSIGNEE], "metadata": SHARED_FIELDS["metadata"],
+             "priority": {**SHARED_FIELDS["priority"], "description": "Priorytet: low, normal, high albo urgent. Domyślnie bez zmiany."},
+             ts.ASSIGNEE: SHARED_FIELDS[ts.ASSIGNEE], "metadata": SHARED_FIELDS["metadata"],
              "tags": SHARED_FIELDS["tags"], "add_tags": id_list_property("Tagi do dopisania. Domyślnie brak."),
              "remove_tags": id_list_property("Tagi do usunięcia. Domyślnie brak."),
              "addBlockedBy": id_list_property("Numery zadań, na które zadanie ma czekać. Domyślnie brak."),
@@ -570,10 +592,13 @@ def tool_definitions() -> dict:
             "task", levels={"ids": "S", "tags": "B", "add_tags": "S", "remove_tags": "S", "removeBlockedBy": "S", "removeBlocks": "S",
                             "comment": "S", "done_summary": "S", "expect_rev": "S", "done_when": "F", "due": "F", "estimate_min": "F",
                             "parent_id": "S", "priority": "S"},
-            target=lambda a: str(a.get("taskId") or "-")),
-    }
-    if report_enabled():
-        tools["danaco_report"] = core.ToolSpec(
+            target=lambda a: str(a.get("taskId") or "-")))
+
+
+def report_spec() -> core.ToolSpec:
+    """Definicja narzędzia danaco_report."""
+    return (
+        core.ToolSpec(
             "danaco_report", report, "Raport sesji", REPORT_DESCRIPTION,
             {"action": {"type": "string", "enum": ["add", "show", "render", "stats", "config"], "description": "Operacja raportu."},
              "title": text_property("Tytuł raportu zapisywany przy add. Domyślnie bez zmiany.", maxLength=rt.TITLE_MAX),
@@ -590,7 +615,15 @@ def tool_definitions() -> dict:
              "stats": {"type": "object"}, "config": {"type": "array"}},
             "report", common=["verbosity", "fields", "format", "meta", "budget_tokens", "unchanged_since", "save_to"],
             levels={"scope": "S", "since": "S", "title": "S", "summary": "S"},
-            target=lambda a: str(a.get("action") or "-"))
+            target=lambda a: str(a.get("action") or "-")))
+
+
+def tool_definitions() -> dict:
+    """Narzędzia serwera; raport tylko przy włączonej funkcji raportu."""
+    tools = {"danaco_task_create": create_spec(), "danaco_task_get": get_spec(), "danaco_task_list": list_spec(),
+             "danaco_task_update": update_spec()}
+    if report_enabled():
+        tools["danaco_report"] = report_spec()
     return tools
 
 

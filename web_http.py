@@ -27,7 +27,7 @@ import threading
 import time
 import urllib.parse
 import zlib
-from typing import Any, TypedDict, Unpack
+from typing import Any, NamedTuple, TypedDict, Unpack
 
 DEFAULT_USER_AGENT = "DanacoAgent/1.0"
 DEFAULT_ACCEPT = "text/html,application/xhtml+xml,application/json;q=0.9,text/plain;q=0.8,*/*;q=0.5"
@@ -626,16 +626,24 @@ class FetchOptions(TypedDict, total=False):
     retries: int | None
 
 
-def _cached_entry(entry: tuple[dict[str, Any], bytes] | None, cfg: FetchConfig, cache_mode: str, limit: int,
-                  conditional: dict[str, str], now: float) -> tuple[tuple[dict[str, Any], bytes] | None, Response | None]:
+class CacheQuery(NamedTuple):
+    """Warunki użycia wpisu pamięci podręcznej: tryb `cache`, limit bajtów żądania i chwila odniesienia."""
+
+    mode: str
+    limit: int
+    now: float
+
+
+def _cached_entry(entry: tuple[dict[str, Any], bytes] | None, cfg: FetchConfig, query: CacheQuery,
+                  conditional: dict[str, str]) -> tuple[tuple[dict[str, Any], bytes] | None, Response | None]:
     """(użyteczny wpis pamięci podręcznej, odpowiedź z pamięci podręcznej albo None); uzupełnia nagłówki warunkowego GET."""
     if not entry:
         return None, None
     meta, body = entry
-    if meta.get("truncated") and int(meta.get("limit", 0)) < limit:
+    if meta.get("truncated") and int(meta.get("limit", 0)) < query.limit:
         return None, None
-    age = now - float(meta.get("fetched_at", 0))
-    if cache_mode == "only" or (cache_mode == "use" and age <= float(meta.get("ttl", cfg.cache_ttl_s))):
+    age = query.now - float(meta.get("fetched_at", 0))
+    if query.mode == "only" or (query.mode == "use" and age <= float(meta.get("ttl", cfg.cache_ttl_s))):
         return entry, _from_cache(meta, body, "hit")
     if cfg.revalidate:
         if meta.get("etag"):
@@ -688,18 +696,28 @@ def _store_response(store: DiskCache, key: str, resp: Response, cfg: FetchConfig
                     "truncated": resp.truncated, "limit": limit, "version": resp.version}, resp.body)
 
 
-def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
-    """Pobiera adres z ochroną SSRF, pamięcią podręczną (TTL, warunkowy GET) i powtórzeniami."""
-    cfg = options.get("cfg") or FetchConfig()
-    method, cache_mode = options.get("method", "GET"), options.get("cache_mode", "use")
+def _check_modes(method: str, cache_mode: str) -> tuple[str, str]:
     if method not in ("GET", "HEAD"):
         raise WebError("invalid_argument", "Metoda musi być GET albo HEAD.")
     if cache_mode not in ("use", "revalidate", "bypass", "only"):
         raise WebError("invalid_argument", "Pole cache przyjmuje wartości: use, revalidate, bypass, only.")
-    custom = sanitize_headers(options.get("headers"))
-    timeout_value, max_bytes_value, retries_value = options.get("timeout"), options.get("max_bytes"), options.get("retries")
+    return method, cache_mode
+
+
+def _effective_limits(options: FetchOptions, cfg: FetchConfig) -> tuple[float, int]:
+    """(limit czasu w sekundach, limit bajtów) z opcji żądania i konfiguracji; limit bajtów nie przekracza konfiguracji."""
+    timeout_value, max_bytes_value = options.get("timeout"), options.get("max_bytes")
     timeout = float(timeout_value if timeout_value is not None else cfg.timeout_s)
-    limit = max(1, min(int(max_bytes_value if max_bytes_value is not None else cfg.max_bytes), cfg.max_bytes))
+    return timeout, max(1, min(int(max_bytes_value if max_bytes_value is not None else cfg.max_bytes), cfg.max_bytes))
+
+
+def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
+    """Pobiera adres z ochroną SSRF, pamięcią podręczną (TTL, warunkowy GET) i powtórzeniami."""
+    cfg = options.get("cfg") or FetchConfig()
+    method, cache_mode = _check_modes(options.get("method", "GET"), options.get("cache_mode", "use"))
+    custom = sanitize_headers(options.get("headers"))
+    timeout, limit = _effective_limits(options, cfg)
+    retries_value = options.get("retries")
     target = parse_url(url)
     first_ips = resolve_host(target.host, target.port, cfg, timeout)   # polityka sieci dotyczy też trafień z pamięci podręcznej
     store = DiskCache(cfg.cache_dir, cfg.cache_max_bytes) if cfg.cache_dir and cfg.cache_ttl_s > 0 else None
@@ -707,7 +725,7 @@ def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
     key = cache_key(method, target.url, cfg.allow_local)
     conditional: dict[str, str] = {}
     now = time.time()
-    entry, hit = _cached_entry(store.get(key) if use_cache and store else None, cfg, cache_mode, limit, conditional, now)
+    entry, hit = _cached_entry(store.get(key) if use_cache and store else None, cfg, CacheQuery(cache_mode, limit, now), conditional)
     if hit:
         return hit
     if cache_mode == "only" and not entry:

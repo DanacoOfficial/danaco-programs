@@ -123,7 +123,8 @@ class ContractTests(ServerCase):
         self.assertIn("status", props)
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "standard"}):
             self.assertIn("view", self.tools()["danaco_task_list"]["inputSchema"]["properties"])
-            self.assertNotIn("search", self.tools()["danaco_task_list"]["inputSchema"]["properties"])
+            self.assertIn("search", self.tools()["danaco_task_list"]["inputSchema"]["properties"])
+            self.assertNotIn("description_max_chars", self.tools()["danaco_task_get"]["inputSchema"]["properties"])
             self.create("a")
             result = self.call("danaco_task_get", {"taskId": "1", "description_max_chars": 5})
             self.assertEqual(result["structuredContent"]["error"]["code"], "invalid_argument")
