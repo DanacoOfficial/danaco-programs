@@ -142,7 +142,7 @@ class WrittenFileMarkingTests(Base):
             with self.subTest(content=content):
                 path = self.write(f"o{len(content)}.json", content)
                 parsed = json.loads(path.read_text(encoding="utf-8"))
-                self.assertEqual(list(parsed)[0], "_danaco")
+                self.assertEqual(next(iter(parsed)), "_danaco")
                 self.assertEqual(parsed["_danaco"], core.DANACO_META)
                 self.assertEqual({k: v for k, v in parsed.items() if k != "_danaco"}, json.loads(content))
                 self.assertFalse(Path(str(path) + ".danaco.txt").exists())
