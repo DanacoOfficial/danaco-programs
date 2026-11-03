@@ -148,7 +148,7 @@ Uruchamia agenta w tle; agent nie widzi rozmowy, więc `task` jest pełnym zlece
 | `task` | `string ≤100000 zn.` | tak | brak | wszystkie | Pełne zadanie: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik. |
 | `description` | `string ≤120 zn.` | nie | początek zadania | wszystkie | Krótki opis celu do wykazu agentów. |
 | `type` | `enum ogolny/orkiestrator/planowanie/rozpoznanie/weryfikator/wykonawca` | nie | typ z roli, bez roli typ domyślny konta | wszystkie | Typ agenta i jego uprawnienia. |
-| `role` | `enum researcher/executor/controller/debugger` | nie | brak roli | wszystkie | Rola w zespole z wartościami domyślnymi z roles.json. |
+| `role` | `enum researcher/executor/controller/debugger` | nie | brak roli | wszystkie | Rola w zespole z własnymi wartościami domyślnymi. |
 | `model` | `string ≤200 zn.` | nie | model domyślny konta albo typu | wszystkie | Model agenta: nazwa krótka albo pełny identyfikator z listy dozwolonej (sonnet-5-5, opus-5-5, opus-4-8). |
 | `effort` | `enum low/medium/high/xhigh/max` | nie | wartość z roli albo profilu | wszystkie | Wysiłek modelu. |
 | `directory` | `string ≤4096 zn.` | nie | katalog tej sesji | wszystkie | Katalog roboczy agenta jako ścieżka bezwzględna. |
@@ -254,7 +254,7 @@ Wyszukuje pliki i katalogi po wzorcu glob i zwraca ścieżki posortowane (domyś
 | `respect_gitignore` | `boolean` | nie | false | standard | Pomija pliki z .gitignore (tylko pliki). |
 | `exclude` | `array[string]` | nie | brak | standard | Wzorce wykluczeń w stylu gitignore. |
 | `count_only` | `boolean` | nie | false | standard | Zwraca samą liczbę wpisów. |
-| `group_by` | `enum dir/ext/none` | nie | brak | standard | Liczniki zamiast listy: dir albo ext. |
+| `group_by` | `enum dir/ext/none` | nie | brak | standard | Liczniki zamiast listy: dir, ext albo none (lista). |
 | `group_depth` | `integer 1…20` | nie | 1 | standard | Głębokość grupowania katalogów. |
 | `columns` | `array[string]` | nie | same ścieżki | standard | Dodatkowe kolumny: size, mtime, mode, type, lines. |
 | `path_style` | `enum absolute/relative/factored` | nie | absolute | standard | Postać ścieżek. |
@@ -463,10 +463,10 @@ Obsługuje zadania w tle uruchomione przez `danaco_shell`: stan, wyjście przyro
 | `action` | `enum status/output/stop/list/rerun/purge` | tak | brak | basic | Operacja: status, output, stop, list, rerun albo purge. |
 | `job_id` | `string` | nie | ostatnie zadanie w tle | basic | Identyfikator zadania (job-N). |
 | `since` | `integer 0…` | nie | 0 | basic | Bajt, od którego czytać oba strumienie; przyrostowo służy cursor. |
-| `wait_s` | `integer 0…86400` | nie | 0, a z wait_for lub until 120 | basic | Sekundy oczekiwania na zdarzenie, z sufitem 120. |
+| `wait_s` | `integer 0…120` | nie | 0, a z wait_for lub until 120 | basic | Sekundy oczekiwania na zdarzenie, z sufitem 120. |
 | `max_output_chars` | `integer 0…10000` | nie | 4000 | basic | Najwyższa liczba znaków wyjścia w odpowiedzi. |
 | `wait_for` | `string ≤500 zn.` | nie | brak | standard | Wyrażenie regularne; czeka na wiersz pasujący od cursor lub since i zwraca pasujące. |
-| `until` | `enum exit/output/any` | nie | any (status czeka na koniec zadania) | standard | Czego czekać: exit, output albo any. |
+| `until` | `enum exit/output/any` | nie | any (status czeka na koniec zadania) | standard | Na co czekać: exit, output albo any. |
 | `output` | `enum auto/head_tail/head/tail/stderr/errors/summary/none` | nie | auto | standard | Tryb wyjścia: auto, head_tail, head, tail, stderr, errors, summary albo none. |
 | `output_filter` | `string ≤500 zn.` | nie | brak | standard | Wyrażenie regularne; w odpowiedzi tylko pasujące wiersze. |
 | `filter_context` | `integer 0…20` | nie | 0 | standard | Liczba wierszy kontekstu wokół trafień filtra. |
@@ -501,12 +501,12 @@ Pobiera stronę lub dane spod adresu http/https i zwraca treść jako markdown, 
 | `find_context` | `integer 0…10` | nie | 1 | standard | Liczba akapitów kontekstu wokół trafienia find. |
 | `json_path` | `string` | nie | cała odpowiedź | standard | Wycinek odpowiedzi JSON, np. items[0].name albo data[*].id. |
 | `outline_first` | `boolean` | nie | false | standard | Dla długiej strony zwraca zarys z nagłówkami zamiast treści. |
-| `max_bytes` | `integer 200…9700` | nie | 9500 (DCC_TOOLS_WEB_FETCH_PAGE_BYTES) | basic | Największy fragment wyniku w bajtach UTF-8; resztę czyta się przez offset. |
+| `max_bytes` | `integer 200…9700` | nie | 9500 | basic | Największy fragment wyniku w bajtach UTF-8; resztę czyta się przez offset. |
 | `offset` | `integer 0…` | nie | 0 | basic | Początek fragmentu wyniku w bajtach UTF-8. |
-| `timeout_s` | `number 1…300` | nie | 30 (DCC_TOOLS_WEB_FETCH_TIMEOUT_S) | basic | Limit czasu pobrania w sekundach. |
+| `timeout_s` | `number 1…300` | nie | 30 | basic | Limit czasu pobrania w sekundach. |
 | `follow_redirects` | `boolean` | nie | true | basic | Podążanie za przekierowaniami z ponowną kontrolą hosta. |
 | `cache` | `enum use/revalidate/bypass/only` | nie | use | standard | Pamięć podręczna: use, revalidate (zawsze warunkowe GET), bypass albo only. |
-| `retries` | `integer 0…5` | nie | 1 (DCC_TOOLS_WEB_FETCH_RETRIES) | standard | Liczba powtórzeń po błędzie sieci, 429 i 5xx. |
+| `retries` | `integer 0…5` | nie | 1 | standard | Liczba powtórzeń po błędzie sieci, 429 i 5xx. |
 | `links_filter` | `string` | nie | brak | standard | Wyrażenie regularne zawężające odnośniki przy result_format=links. |
 | `same_host` | `boolean` | nie | false | standard | Przy result_format=links tylko odnośniki do tego samego hosta. |
 | `charset` | `string` | nie | wykrywane | full | Wymuszone kodowanie znaków odpowiedzi, np. iso-8859-2. |
@@ -535,7 +535,7 @@ Tworzy zadanie albo wsad zadań (pole `tasks`) na liście sesji z zależnościam
 | `tags` | `array[string]` | nie | brak | basic | Tagi zadania, najwyżej 20 (litery, cyfry, . : / # + @ -). |
 | `blockedBy` | `array[string]` | nie | brak | basic | Numery zadań, na które to zadanie czeka. |
 | `blocks` | `array[string]` | nie | brak | basic | Numery zadań, które czekają na to zadanie. |
-| `owner` | `string ≤80 zn.` | nie | brak | basic | Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. | <!-- nazwy-ok -->
+| `owner` | `string ≤80 zn.` | nie | brak | basic | Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. |
 | `metadata` | `object` | nie | brak | basic | Dane dodatkowe do 8192 znaków; w zmianie null usuwa klucz. |
 | `ref` | `string ≤31 zn.` | nie | brak | standard | Lokalna nazwa zadania we wsadzie, zaczyna się literą. |
 | `tasks` | `array[object] ≤200` | nie | brak | standard | Wsad zadań z polami jak w trybie pojedynczym. |
@@ -555,7 +555,7 @@ Zwraca kartę zadania: pola, opis, blokady i ostatnie wpisy historii zmian.
 | Parametr | Typ | Wymagane | Domyślna | Poziom | Opis |
 |---|---|---|---|---|---|
 | `taskId` | `string` | tak | brak | basic | Numer zadania. |
-| `ids` | `array[string]` | nie | brak | full | Dodatkowe numery zadań w tym samym wywołaniu. |
+| `ids` | `array[string]` | nie | brak | standard | Dodatkowe numery zadań w tym samym wywołaniu. |
 | `history` | `enum none/last/full` | nie | last | standard | Zakres historii: none, last albo full. |
 | `since_rev` | `integer 0…` | nie | 0 | standard | Zwraca wpisy historii nowsze niż ta rewizja. |
 | `with_blockers` | `boolean` | nie | false | standard | Czy dopisać stan zadań blokujących. |
@@ -572,16 +572,16 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
 | Parametr | Typ | Wymagane | Domyślna | Poziom | Opis |
 |---|---|---|---|---|---|
 | `status` | `enum pending/in_progress/completed/blocked/cancelled/open/all` | nie | all | basic | Filtr statusu; open to pending, in_progress i blocked. |
-| `owner` | `string` | nie | brak | basic | Filtr wykonawcy: numer agenta albo nazwa. | <!-- nazwy-ok -->
+| `owner` | `string` | nie | brak | basic | Filtr przypisania: numer agenta albo nazwa. |
 | `tag` | `string` | nie | brak | basic | Filtr tagu. |
 | `view` | `enum list/summary/board/tree` | nie | list | standard | Widok: list, summary, board albo tree. |
 | `ready` | `boolean` | nie | false | standard | Czy tylko zadania pending bez niezakończonych blokad. |
 | `include_done` | `boolean` | nie | false | standard | Czy pokazać także dawno zakończone zadania. |
 | `sort` | `enum priority/updated/created/id` | nie | id | standard | Sortowanie: priority, updated, created albo id. |
 | `order` | `enum asc/desc` | nie | asc | standard | Kierunek sortowania. |
-| `group_by` | `enum status/owner/tag/priority` | nie | brak | standard | Grupowanie widoku list. | <!-- nazwy-ok -->
-| `search` | `string` | nie | brak | full | Fragment tematu, opisu albo tagu. |
-| `overdue` | `boolean` | nie | false | full | Czy tylko otwarte zadania po terminie. |
+| `group_by` | `enum status/owner/tag/priority` | nie | brak | standard | Grupowanie widoku list. |
+| `search` | `string` | nie | brak | standard | Fragment tematu, opisu albo tagu. |
+| `overdue` | `boolean` | nie | false | standard | Czy tylko otwarte zadania po terminie. |
 | `changed_since` | `integer 0…` | nie | brak | standard | Tylko zadania zmienione po tej rewizji magazynu. |
 | `limit` | `integer 0…` | nie | 0 | standard | Rozmiar strony widoku list; 0 oznacza całość. |
 | `offset` | `integer 0…` | nie | 0 | standard | Liczba pominiętych zadań widoku list. |
@@ -606,8 +606,8 @@ Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie 
 | `subject` | `string ≤300 zn.` | nie | bez zmiany | basic | Nowy temat. |
 | `description` | `string ≤20000 zn.` | nie | brak | basic | Opis zadania: zakres i kryterium wykonania. |
 | `activeForm` | `string ≤400 zn.` | nie | brak | basic | Forma czynna do paska postępu, na przykład Piszę testy. |
-| `priority` | `enum low/normal/high/urgent` | nie | normal | standard | Priorytet: low, normal, high albo urgent. |
-| `owner` | `string ≤80 zn.` | nie | brak | basic | Wykonawca zadania: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. | <!-- nazwy-ok -->
+| `priority` | `enum low/normal/high/urgent` | nie | bez zmiany | standard | Priorytet: low, normal, high albo urgent. |
+| `owner` | `string ≤80 zn.` | nie | brak | basic | Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. |
 | `metadata` | `object` | nie | brak | basic | Dane dodatkowe do 8192 znaków; w zmianie null usuwa klucz. |
 | `tags` | `array[string]` | nie | brak | basic | Tagi zadania, najwyżej 20 (litery, cyfry, . : / # + @ -). |
 | `add_tags` | `array[string]` | nie | brak | standard | Tagi do dopisania. |
@@ -740,6 +740,11 @@ Dwa rodzaje narzędzi w jednym `Server`: narzędzia serwerów `danaco-programs-m
 - **Wynik narzędzia nowego typu:** `ToolResult.blocks` dodaje bloki `content` (obraz) po bloku tekstowym, tylko w odpowiedzi bez błędu; `ToolResult.is_error` ustawia `isError: true` i `ok: false` przy wyniku niosącym treść. Klucz `unchanged` koperty jest zarezerwowany dla rdzenia. Zapis `save_to` jest dla hooków celem zapisu.
 - **Rama i treść dosłowna:** `lint_text` sprawdza wyłącznie ramę dodaną przez narzędzie (wiersze sterujące, nagłówki wyniku, potwierdzenia, echo wejścia); treść pobraną albo odczytaną narzędzie oznacza w `ToolResult.verbatim`. Naruszenia trafiają do dziennika bezpieczeństwa (zdarzenie `lint`) i nie blokują odpowiedzi.
 - **Ochrona ścieżek:** każde narzędzie dotykające systemu plików woła `mcp_guard.check_path(op, path)` przed otwarciem pliku. Lista chroniona pochodzi z `secrets_guard` (katalog guardów z `DCC_TOOLS_CORE_GUARDS_DIR`, repozytorium obok albo `/danaco-nexus/danaco-config/danaco-server-config/guards`), uzupełnionego o `DCC_TOOLS_FILES_PATHS_PROTECTED` (dwukropki) i katalogi `.gnupg`. Bez `secrets_guard` działa lista awaryjna (`.sekrety`, `.ssh`, `.gnupg`), a `mcp_guard.status()` i pierwszy wpis dziennika (`guard_source`) to zgłaszają. Ścieżka jest rozwiązywana (`~`, względna wobec katalogu roboczego, `..`, `realpath`) i sprawdzana w postaci leksykalnej oraz rozwiązanej. `mask()` zastępuje bloki kluczy prywatnych, nagłówki `Authorization`/`Bearer`, znane formaty kluczy (JWT, `ghp_`, `sk-`, `AKIA`, `xox`) i pary `NAZWA=wartość` dla nazw z fragmentami poświadczeń znacznikiem `[ZAMASKOWANO]`; to heurystyka, która nie zastępuje blokady ścieżek. Dziennik bezpieczeństwa `DCC_TOOLS_CORE_AUDIT_FILE` (JSONL, 0600) zawiera skrót ścieżki i decyzję, nigdy treść.
+- **Budżety wyników odczytu:** `danaco_read`, `danaco_glob` i `danaco_grep` wyliczają budżet znaków z progu przelewu (`result_limit()`, dla 4000 tokenów 6400 znaków) pomniejszonego o rezerwę na linie sterujące, więc linia `…[+NL, offset=…]` albo `…[+NL, cursor=…]` zawsze mieści się w wyniku.
+- **Etag w wyniku:** `danaco_read` i `danaco_web_fetch` zaczynają wynik w trybie domyślnym wierszem `@ etag=<skrót>`; ten skrót podany w `unchanged_since` daje odpowiedź `= <skrót>` bez treści. Tryb `verbosity=quiet` i `format=json` wiersza nie mają, a `verbosity=verbose` ma pełny nagłówek `@ <narzędzie> <czas> etag=… cached=…`. `fields:["etag"]` zwraca sam etag.
+- **Maskowanie wyników:** treść wyników `danaco_read`, `danaco_grep`, `danaco_shell`, `danaco_shell_job` i `danaco_web_fetch` przechodzi przez `mcp_guard.mask_result`: bloki kluczy prywatnych, nagłówki `Authorization`, tokeny `Bearer` i dostawców, dane w adresach URL, hasła w poleceniach, nagłówki z kluczem oraz wartości zmiennych o nazwach z poświadczeniem (dłuższe niż 16 znaków) zastępuje zapis `[ZAMASKOWANO: <rodzaj>]`. Rodzaje (bez wartości) trafiają do dziennika bezpieczeństwa (zdarzenie `masked`) i do szczegółów zdarzenia w dzienniku aktywności. Filtr działa, dopóki głowa `DANACO_CODE_CLI_TOOLS_CORE_ENABLED` nie jest równa `0`.
+- **Nazwy plików spoza UTF-8:** bajty niepoprawne w UTF-8 w nazwach plików (`danaco_glob`, `danaco_grep`) są pokazywane zapisem `\xNN`.
+- **Zamykanie serwera:** po zamknięciu wejścia serwer czeka na trwające wywołania najwyżej 5 s (`mcp_core.SHUTDOWN_GRACE_S`), po czym kończy proces mimo zawieszonych wywołań.
 
 ## Zmienne sterujące
 Tabela zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu (134). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`, listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -775,7 +780,7 @@ Tabela zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czyta
 | `DCC_TOOLS_CORE_FORMAT` | text | Domyślna postać tekstu wyniku: `text`, `json`, `markdown` albo `compact`. |
 | `DCC_TOOLS_CORE_GUARDS_DIR` | brak | Katalog guardów z modułem `secrets_guard`; bez wartości serwer szuka `<repozytorium>/danaco-server-config/guards`. |
 | `DCC_TOOLS_CORE_META` | min | Domyślny zakres bloku `meta`: `none`, `min` albo `full`. |
-| `DCC_TOOLS_CORE_READ_TOOL` | Read | Nazwa narzędzia odczytu podawana w komunikatach o zapisie nadwyżki wyniku. |
+| `DCC_TOOLS_CORE_READ_TOOL` | mcp__danaco-files-mcp__danaco_read | Nazwa narzędzia odczytu podawana w komunikatach o zapisie nadwyżki wyniku. |
 | `DCC_TOOLS_CORE_REPORT_AUTOSAVE` | 1 | `1` zapisuje raport sesji w katalogu `reports/` przy każdym `danaco_report` z `scope=session`. |
 | `DCC_TOOLS_CORE_REPORT_ENABLED` | 1 | `0` wyłącza narzędzie `danaco_report` (kod `disabled`). |
 | `DCC_TOOLS_CORE_REPORT_MAX_LINES` | 40 | Największa liczba wierszy raportu. |

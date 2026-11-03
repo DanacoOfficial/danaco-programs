@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import collections
 import dataclasses
+import errno
 import json
 import os
 import pathlib
@@ -42,6 +43,9 @@ sys.dont_write_bytecode = True
 
 RESULT_LIMIT = 10000  # domyślny sufit znaków wyniku (DCC_TOOLS_CORE_RESULT_MAX_CHARS); reszta w pliku
 OVERFLOW_KEEP_S = 2 * 86400
+SHUTDOWN_GRACE_S = 5.0  # czas oczekiwania na trwające wywołania po zamknięciu wejścia
+MAX_PARALLEL_CALLS = 64  # najwyżej tyle wywołań narzędzi naraz (wątek na wywołanie)
+READ_TOOL = "mcp__danaco-files-mcp__danaco_read"  # domyślna nazwa narzędzia odczytu w komunikatach (DCC_TOOLS_CORE_READ_TOOL)
 DEFAULT_OVERFLOW_DIR = "danaco-tools-results"
 OUTPUT_LOCK = threading.Lock()
 TOOL_THREADS: list[threading.Thread] = []
@@ -68,8 +72,6 @@ class ToolError(Exception):
         super().__init__(message)
         self.code, self.message, self.hint = code if code in ERROR_CODES else "internal", message, hint
 
-
-# ---------------------------------------------------------------- ustawienia -----------------------------------------------
 
 _TRUE_WORDS = ("1", "true", "yes", "tak", "on")
 _FALSE_WORDS = ("0", "false", "no", "nie", "off")
@@ -156,11 +158,9 @@ def result_limit() -> int:
 
 
 def read_tool_hint() -> str:
-    """Nazwa narzędzia odczytu podawana w komunikatach o przelewie wyniku (DCC_TOOLS_CORE_READ_TOOL; domyślnie `Read`)."""
-    return os.environ.get("DCC_TOOLS_CORE_READ_TOOL", "").strip() or "Read"
+    """Nazwa narzędzia odczytu podawana w komunikatach o przelewie wyniku (DCC_TOOLS_CORE_READ_TOOL; domyślnie `READ_TOOL`)."""
+    return os.environ.get("DCC_TOOLS_CORE_READ_TOOL", "").strip() or READ_TOOL
 
-
-# ---------------------------------------------------------------- schemat i argumenty -------------------------------------
 
 def schema(properties: dict[str, Any], required: list[str] | None = None, *, always_required: bool = False,
            required_first: bool = True) -> dict[str, Any]:
@@ -247,8 +247,6 @@ def choice_argument(arg: dict[str, Any], name: str, allowed: Collection[Any], de
     return str(value)
 
 
-# ---------------------------------------------------------------- wynik: przelew do pliku ---------------------------------
-
 def overflow_dir(directory_name: str = DEFAULT_OVERFLOW_DIR) -> pathlib.Path:
     base = os.environ.get("TMPDIR") or str(pathlib.Path.home() / ".cache")
     directory = pathlib.Path(base) / directory_name
@@ -316,8 +314,6 @@ def finalize_text(text: str, limit: int, label: str = "result") -> tuple[str, bo
     return f"{cut}\n…[+{omitted}L, plik={path}]" if path else f"{cut}\n…[+{omitted}L]", True, path
 
 
-# ---------------------------------------------------------------- czysty wynik: render i lint -----------------------------
-
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 _FILLERS = ("Sukces", "Success", "Gotowe", "Done", "Wynik:", "Result:", "Operacja zakończona", "Poniżej", "Oto ")
@@ -326,9 +322,32 @@ _RULE_LINE = re.compile(r"^[=\-_*#~─━═┌└│]{3,}$")
 _EMPTY_FIELD = re.compile(r"=(None|null|\[\]|\{\})(\s|$)")
 
 
+_SURROGATE = re.compile("[\ud800-\udfff]")
+
+
+def _surrogate_text(match: re.Match[str]) -> str:
+    code = ord(match.group())
+    return f"\\x{code - 0xDC00:02x}" if 0xDC80 <= code <= 0xDCFF else "�"
+
+
+def scrub(value: Any) -> Any:
+    """Zamienia znaki zastępcze (bajty spoza UTF-8 w nazwach plików) na zapis `\\xNN`, aby wynik dało się zapisać jako UTF-8.
+
+    Działa rekurencyjnie na napisach, listach, krotkach i słownikach; inne wartości zwraca bez zmian."""
+    if isinstance(value, str):
+        return _SURROGATE.sub(_surrogate_text, value) if _SURROGATE.search(value) else value
+    if isinstance(value, list):
+        return [scrub(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(scrub(item) for item in value)
+    if isinstance(value, dict):
+        return {scrub(key): scrub(item) for key, item in value.items()}
+    return value
+
+
 def sanitize(text: str) -> str:
     """Usuwa BOM, sekwencje ANSI, znaki sterujące (poza nową linią i tabulatorem) oraz puste wiersze na początku i końcu."""
-    text = _ANSI.sub("", text.lstrip("\ufeff")).replace("\r\n", "\n")
+    text = _ANSI.sub("", scrub(text).lstrip("\ufeff")).replace("\r\n", "\n")
     return _CONTROL.sub("", text).strip("\n")
 
 
@@ -417,11 +436,24 @@ def _render_early(result: ToolResult, env: dict[str, Any], mode: str, verbosity:
     return None
 
 
+def _render_fields(env: dict[str, Any], fields: list[str]) -> str:
+    """Pola wybrane przez `fields` jako `klucz=wartość`: skalary w zapisie `kv_value`, listy i obiekty jako zwarty JSON; `OK`, gdy puste."""
+    parts: list[str] = []
+    for key in dict.fromkeys(field.split(".")[0] for field in fields):
+        value = env.get(key)
+        if key in ("ok", "meta", "activity", "next_cursor") or _empty(value):
+            continue
+        if isinstance(value, (str, int, float, bool)):
+            parts.append(f"{key}={kv_value(value)}")
+        else:
+            parts.append(f"{key}={json.dumps(_without_empty(value), ensure_ascii=False, separators=(',', ':'))}")
+    return " ".join(parts) or "OK"
+
+
 def _render_body(result: ToolResult, env: dict[str, Any], mode: str, verbosity: str, text_mode: str,
                  fields: list[str] | None) -> str:
     if fields:
-        scalars = {k: v for k, v in env.items() if k not in ("ok", "meta", "activity", "etag", "next_cursor")}
-        return render_pairs(scalars, [f.split(".")[0] for f in fields]) or "OK"
+        return _render_fields(env, fields)
     if text_mode == "summary":
         return result.summary or (result.confirm or {}).get("compact") or result.digest or "OK"
     if verbosity == "quiet":
@@ -436,11 +468,11 @@ def render_text(result: ToolResult, env: dict[str, Any], mode: str, verbosity: s
     """Tekst wyniku jako funkcja danych: błąd, „bez zmian”, zapis `save_to`, potwierdzenie albo treść."""
     early = _render_early(result, env, mode, verbosity)
     if early is not None:
-        return early
+        return f"{header}\n{early}" if header and verbosity == "verbose" and result.saved else early
     text = _render_body(result, env, mode, verbosity, text_mode, fields)
     if result.control:
         text = text + "\n" + "\n".join(result.control)
-    if verbosity == "verbose" and header:
+    if header:
         text = header + "\n" + text
     return text
 
@@ -454,6 +486,9 @@ def _lint_findings(text: str, lines: list[str], mode: str) -> list[tuple[str, bo
     """Reguły czystego wyniku w kolejności zgłaszania: (nazwa naruszenia, czy wystąpiło)."""
     return [
         ("puste wiersze na początku lub końcu", text != text.strip("\n") or text.endswith("\n")),
+        ("podwójny pusty wiersz", "\n\n\n" in text),
+        ("znak BOM", "\ufeff" in text),
+        ("ślad wyjątku", any(line.startswith("Traceback (most recent call last)") for line in lines)),
         ("sekwencje ANSI", bool(_ANSI.search(text)) or "\x1b" in text),
         ("linia ozdobna", mode != "markdown" and any(_RULE_LINE.match(line) for line in lines)),
         ("nagłówek Markdown", mode != "markdown" and any(line.startswith("#") for line in lines)),
@@ -479,8 +514,6 @@ def lint_text(text: str, mode: str = "text", verbatim: Iterable[str] | str = ())
         text = "\n".join(lines)
     return [message for message, found in _lint_findings(text, lines, mode) if found]
 
-
-# ---------------------------------------------------------------- pola wspólne i ToolSpec ---------------------------------
 
 _ALL = None
 COMMON_MATRIX: dict[str, set[str] | None] = {
@@ -624,6 +657,8 @@ class ToolSpec:
     common: list[str] | None = None
     levels: dict[str, str] = dataclasses.field(default_factory=dict)  # poziom pól własnych: B (domyślnie), S albo F
     target: Callable[[dict[str, Any]], str] | None = None
+    etag_line: bool = False  # True: pierwszy wiersz wyniku w trybie domyślnym niesie etag (`@ etag=…`) dla unchanged_since
+    mask_output: bool = False  # True: treść wyniku przechodzi przez wspólny filtr maskujący poświadczenia (`mcp_guard.mask_result`)
 
     @property
     def short(self) -> str:
@@ -735,8 +770,6 @@ def select_fields(env: dict[str, Any], fields: list[str], allowed: dict[str, Any
     return result
 
 
-# ---------------------------------------------------------------- serwer ---------------------------------------------------
-
 class ServerOptions(TypedDict, total=False):
     """Opcjonalne ustawienia `Server` (argumenty nazwane)."""
 
@@ -772,21 +805,73 @@ class _Call:
 
 
 def _as_result(produced: Any) -> ToolResult:
+    """Wynik obsługi narzędzia jako `ToolResult`, ze znakami zastępczymi (nazwy plików spoza UTF-8) zamienionymi na `\\xNN`."""
     if isinstance(produced, ToolResult):
-        return produced
-    if isinstance(produced, str):
-        return ToolResult(text=produced)
-    return ToolResult(data=dict(produced or {}))
+        result = produced
+    elif isinstance(produced, str):
+        result = ToolResult(text=produced)
+    else:
+        result = ToolResult(data=dict(produced or {}))
+    for item in dataclasses.fields(result):
+        value = getattr(result, item.name)
+        if isinstance(value, (str, list, tuple, dict)):
+            setattr(result, item.name, scrub(value))
+    return result
+
+
+_DISK_FULL_ERRORS = (errno.ENOSPC, errno.EDQUOT, errno.EROFS)
+
+
+def _predictable_failure(caught: Exception) -> tuple[str, str, str] | None:
+    """(kod, komunikat, podpowiedź) dla niepowodzeń przewidywalnych w narzędziach plikowych: brak uprawnień, brak miejsca na dysku
+    (także limit przydziału i system plików tylko do odczytu) oraz zbyt głębokie zagnieżdżenie danych; None dla innych wyjątków."""
+    if isinstance(caught, PermissionError):
+        return "permission", "Brak uprawnień systemu plików do wykonania operacji.", "Sprawdź prawa do pliku i katalogu."
+    if isinstance(caught, OSError) and caught.errno in _DISK_FULL_ERRORS:
+        return "limit", "Brak miejsca na dysku, przekroczony przydział albo system plików tylko do odczytu.", "Zwolnij miejsce i powtórz wywołanie."
+    if isinstance(caught, RecursionError):
+        return "invalid_argument", "Dane są zagnieżdżone zbyt głęboko, aby je przetworzyć.", "Użyj płytszej struktury albo mniejszego pliku."
+    return None
 
 
 def _unexpected_error(caught: Exception) -> dict[str, Any]:
     code = getattr(caught, "code", "")
+    predictable = _predictable_failure(caught)
     if code in ERROR_CODES:
         error = {"code": code, "message": str(caught), "hint": getattr(caught, "hint", "")}
+    elif predictable is not None:
+        error = dict(zip(("code", "message", "hint"), predictable, strict=True))
     else:
         error = {"code": "internal", "message": f"{caught.__class__.__name__}: {caught}", "hint": ""}
     error["detail"] = caught.__class__.__name__
     return error
+
+
+def _mask_value(value: Any, found: list[str]) -> Any:
+    """Maskuje poświadczenia w napisach, listach i słownikach (rekurencyjnie); rodzaje zamaskowanych treści dopisuje do `found`."""
+    if isinstance(value, str):
+        masked, kinds = mcp_guard.mask_result(value)
+        found.extend(kinds)
+        return masked
+    if isinstance(value, list):
+        return [_mask_value(item, found) for item in value]
+    if isinstance(value, dict):
+        return {key: _mask_value(item, found) for key, item in value.items()}
+    return value
+
+
+def _mask_result(tool: str, result: ToolResult) -> None:
+    """Wspólny filtr rdzenia: treść wyniku (tekst, postacie, linie sterujące, treść dosłowna, dane) bez poświadczeń. Zamaskowane
+    rodzaje trafiają do dziennika bezpieczeństwa i do szczegółów zdarzenia w dzienniku aktywności (bez wartości)."""
+    found: list[str] = []
+    for name in ("text", "markdown", "summary", "control", "verbatim", "data"):
+        value = getattr(result, name, None)
+        if value:
+            setattr(result, name, _mask_value(value, found))
+    if found:
+        counts = dict(collections.Counter(found))
+        mcp_guard.audit({"event": "masked", "tool": tool, "kinds": counts})
+        result.detail = [*result.detail, "zamaskowano: " + ", ".join(f"{kind} ×{count}" for kind, count in counts.items())]
 
 
 def _envelope_data(spec: ToolSpec, result: ToolResult, strict: bool) -> dict[str, Any]:
@@ -819,6 +904,17 @@ def _fit_to_limit(text: str, budget: int, limits_hit: list[str], label: str) -> 
     return text, limits, cut
 
 
+def _header_line(call: _Call, verbosity: str) -> str:
+    """Wiersz nagłówkowy wyniku: pełny w trybie verbose; w trybie domyślnym tylko etag (`@ etag=…`) dla narzędzi z `etag_line`,
+    z pominięciem wyboru pól (`fields`), który sam zwraca żądane pola, w tym `etag`."""
+    if verbosity == "verbose":
+        etag = f" etag={call.etag}" if call.etag else ""
+        return f"@ {call.spec.short} {call.elapsed}ms{etag} cached={int(call.result.cached)}"
+    if call.spec.etag_line and call.etag and verbosity == "normal" and not (call.ctx and call.ctx.fields):
+        return f"@ etag={call.etag}"
+    return ""
+
+
 class Server:
     """Serwer MCP po stdio: protokół, wątek na wywołanie, serializacja wyjścia, wywołanie narzędzi obu rodzajów."""
 
@@ -847,8 +943,13 @@ class Server:
         if self._emit:
             self._emit(message)
             return
+        line = json.dumps(message, ensure_ascii=False)
+        try:
+            line.encode("utf-8")
+        except UnicodeEncodeError:  # znaki zastępcze (bajty spoza UTF-8) nie mają postaci UTF-8; zapis \uXXXX jest poprawnym JSON
+            line = json.dumps(message)
         with OUTPUT_LOCK:
-            sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
+            sys.stdout.write(line + "\n")
             sys.stdout.flush()
 
     def error_result(self, id_: Any, text: str) -> None:
@@ -983,7 +1084,7 @@ class Server:
 
     def _call_spec(self, id_: Any, spec: ToolSpec, arg: dict[str, Any]) -> None:
         started = time.time()
-        call = _Call(spec, arg, str(id_), session_id(), secrets.token_hex(4))
+        call = _Call(spec, arg if isinstance(arg, dict) else {}, str(id_), session_id(), secrets.token_hex(4))  # błąd argumentów zgłasza _check_arguments
         timer: threading.Timer | None = None
         try:
             self._check_arguments(spec, arg)
@@ -991,6 +1092,8 @@ class Server:
             call.ctx = self._context(spec, arg, call.request_id)
             timer = self._start_timer(call)
             call.result = _as_result(spec.handler(arg, call.ctx))
+            if spec.mask_output and area_enabled("CORE"):
+                _mask_result(spec.name, call.result)
         except ToolError as caught:
             call.error, call.status = {"code": caught.code, "message": caught.message, "hint": caught.hint}, "error"
         except ArgumentError as caught:
@@ -1115,7 +1218,7 @@ class Server:
         verbosity = ctx.verbosity if ctx else "normal"
         mode = ctx.fmt if ctx else "text"
         text_mode = setting("CORE", "TEXT_MODE", default="render", choices=("render", "summary"))
-        header = f"@ {call.spec.short} {call.elapsed}ms" + (f" etag={call.etag}" if call.etag else "") + f" cached={int(result.cached)}"
+        header = _header_line(call, verbosity)
         if result.text is None and isinstance(result.verbatim, str) and result.verbatim:
             result.text = result.verbatim  # sama treść dosłowna jest wynikiem
         text = sanitize(render_text(result, call.env, mode, verbosity, text_mode, ctx.fields if ctx else None, header))
@@ -1180,19 +1283,22 @@ class Server:
         method, id_ = message.get("method"), message.get("id")
         if id_ is None:
             return  # powiadomienia (notifications/initialized, cancelled) nie mają odpowiedzi
-        if method == "initialize":
-            self._initialize(id_, message)
+        params = message.get("params") or {}
+        if not isinstance(params, dict):
+            self.respond(id_, error={"code": -32602, "message": "Pole params musi być obiektem."})
+        elif method == "initialize":
+            self._initialize(id_, params)
         elif method == "ping":
             self.respond(id_, {})
         elif method == "tools/list":
             self.respond(id_, {"tools": self.tools_list()})
         elif method == "tools/call":
-            self._tools_call(id_, message.get("params") or {}, sync)
+            self._tools_call(id_, params, sync)
         else:
             self.respond(id_, error={"code": -32601, "message": f"Nieobsługiwana metoda: {method}"})
 
-    def _initialize(self, id_: Any, message: dict[str, Any]) -> None:
-        version = (message.get("params") or {}).get("protocolVersion") or "2025-06-18"
+    def _initialize(self, id_: Any, params: dict[str, Any]) -> None:
+        version = params.get("protocolVersion") or "2025-06-18"
         instructions = self._instructions() if callable(self._instructions) else self._instructions
         self.respond(id_, {"protocolVersion": version, "capabilities": {"tools": {"listChanged": False}},
                            "serverInfo": {"name": self.name, "version": self.version}, "instructions": instructions})
@@ -1211,6 +1317,9 @@ class Server:
         # Osobny wątek: jedna sesja z kilkoma agentami nie czeka na cudzy długi czas wywołania.
         thread = threading.Thread(target=self.call_tool, args=(id_, name, arguments), daemon=True)
         TOOL_THREADS[:] = [t for t in TOOL_THREADS if t.is_alive()]
+        if len(TOOL_THREADS) >= MAX_PARALLEL_CALLS:
+            self.error_result(id_, f"ERR limit: Zbyt wiele równoległych wywołań ({MAX_PARALLEL_CALLS}).\nhint: Należy poczekać na zakończenie poprzednich.")
+            return
         TOOL_THREADS.append(thread)
         thread.start()
 
@@ -1226,10 +1335,24 @@ class Server:
                 self.respond(None, error={"code": -32700, "message": "Niepoprawny JSON"})
                 continue
             for item in (message if isinstance(message, list) else [message]):
-                self.handle(item)
-        # Koniec wejścia nie gubi odpowiedzi narzędzi: wątki demoniczne zginęłyby razem z procesem.
+                if isinstance(item, dict):
+                    self.handle(item)
+                else:
+                    self.respond(None, error={"code": -32600, "message": "Komunikat JSON-RPC musi być obiektem."})
+        self._finish_calls()
+
+    @staticmethod
+    def _finish_calls() -> None:
+        """Po końcu wejścia czeka na trwające wywołania nie dłużej niż `SHUTDOWN_GRACE_S`; zawieszone kończy razem z procesem.
+
+        Wątki demoniczne giną z procesem, więc odpowiedzi trwających wywołań nie są gubione, o ile mieszczą się w czasie."""
+        deadline = time.monotonic() + SHUTDOWN_GRACE_S
         for thread in tuple(TOOL_THREADS):
-            thread.join()
+            thread.join(max(0.0, deadline - time.monotonic()))
+        if any(thread.is_alive() for thread in TOOL_THREADS):
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(0)
 
 
 def _echo_allowed() -> bool:

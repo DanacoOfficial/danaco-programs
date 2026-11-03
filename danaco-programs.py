@@ -106,7 +106,7 @@ def display_category(name: str) -> str:
 
 
 WHERE_PROGRAMS = (
-    "Na tym serwerze (nexus) polecenia uruchamiasz po nazwie w Bash albo przez `run`."
+    "Na tym serwerze (nexus) polecenia uruchamiasz po nazwie w narzędziu `danaco_shell` albo przez `run`."
     if LOCAL else
     "Ten serwer NIE ma programów: uruchamiaj je narzędziem `run` - pliki wejściowe trafiają na nexusa "
     "do $INPUT_DIR, polecenie liczy się na nexusie w katalogu $OUTPUT_DIR, a wszystko z $OUTPUT_DIR wraca do `results_dir`."

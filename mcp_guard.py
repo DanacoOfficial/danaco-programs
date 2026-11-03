@@ -10,7 +10,8 @@ Lista ścieżek chronionych:
    `hook_messages`). Ścieżki wyszukiwania są przywracane po imporcie.
 2. `DCC_TOOLS_FILES_PATHS_PROTECTED` — dodatkowe ścieżki (lista rozdzielona dwukropkami); zawsze uzupełnia punkt 1.
 3. Katalogi `.gnupg` zawsze; gdy `secrets_guard` nie da się zaimportować (fallback), także `.sekrety` i `.ssh` jako człony
-   ścieżki. Fallback jest jawny: `status()` zwraca `source: "fallback"` z przyczyną, a pierwszy wpis dziennika to zdarzenie
+   ścieżki, pliki środowiska (`.env`, `.env.*` poza szablonami, `*.env`), drzewo `/root` oraz `/etc/shadow` i `/etc/gshadow`.
+   Fallback jest jawny: `status()` zwraca `source: "fallback"` z przyczyną, a pierwszy wpis dziennika to zdarzenie
    `guard_source`.
 Ścieżka jest rozwiązywana (`~`, ścieżka względna wobec katalogu roboczego, `..`, `realpath` dla dowiązań symbolicznych) i
 sprawdzana w postaci leksykalnej oraz rozwiązanej. Maskowanie wyjścia (`mask`) jest heurystyką i nie zastępuje blokady ścieżek.
@@ -25,7 +26,7 @@ import re
 import sys
 import threading
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from types import ModuleType
 from typing import Any
 
@@ -162,6 +163,17 @@ def _segment_hit(path: str, segments: tuple[str, ...]) -> bool:
     return any(part in segments for part in path.split("/"))
 
 
+ENV_TEMPLATE_SUFFIXES = (".example", ".sample", ".template", ".dist", ".tpl")
+FALLBACK_TREES = ("/root", "/etc/shadow", "/etc/gshadow")
+
+
+def _fallback_hit(path: str) -> bool:
+    """Lista zapasowa bez `secrets_guard`: pliki środowiska (`.env`, `.env.*` poza szablonami, `*.env`), `/root` i hasła systemowe."""
+    name = os.path.basename(path)
+    env_file = name == ".env" or name.endswith(".env") or (name.startswith(".env.") and not name.endswith(ENV_TEMPLATE_SUFFIXES))
+    return env_file or any(path == tree or path.startswith(tree + "/") or (tree.startswith("/etc/") and path.startswith(tree)) for tree in FALLBACK_TREES)
+
+
 def is_protected(path: str, cwd: str | None = None) -> bool:
     """Czy ścieżka (po kanonizacji i rozwiązaniu dowiązań) jest chroniona."""
     try:
@@ -174,6 +186,8 @@ def is_protected(path: str, cwd: str | None = None) -> bool:
     if any(_is_under(item, root) for item in candidates for root in roots):
         return True
     if any(_segment_hit(item, ALWAYS_SEGMENTS if module else FALLBACK_SEGMENTS) for item in candidates):
+        return True
+    if module is None and any(_fallback_hit(item) for item in candidates):
         return True
     if module is not None:
         with _LOCK:
@@ -221,41 +235,90 @@ def partition_paths(paths: Iterable[str], cwd: str | None = None) -> tuple[list[
 
 
 def exclusion_globs(root: str) -> list[str]:
-    """Wzorce `!…` dla `rg --glob`: chronione wpisy z DCC_TOOLS_FILES_PATHS_PROTECTED leżące w `root` i człony według tej samej reguły co `is_protected`."""
+    """Wzorce `!…` dla `rg --glob`: chronione wpisy z DCC_TOOLS_FILES_PATHS_PROTECTED leżące w `root` i człony według tej samej reguły co `is_protected`.
+
+    `rg` liczy wzorce względne od katalogu roboczego procesu, nie od przeszukiwanego katalogu, więc wpisy mają postać `!**/<ścieżka
+    względna do root>/**` (niezależną od katalogu roboczego; może też ukryć jednakowo nazwany katalog w innym miejscu drzewa)."""
     segments = ALWAYS_SEGMENTS if _load_secrets_guard() else FALLBACK_SEGMENTS
     patterns = [f"!**/{name}/**" for name in segments]
     base = os.path.realpath(root)
     for item in _protected_roots():
         if _is_under(item, base) and item != base:
-            patterns.append("!" + os.path.relpath(item, base) + "/**")
+            patterns.append("!**/" + os.path.relpath(item, base) + "/**")
     return patterns
 
 
 _BLOCK = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)", re.DOTALL)
 _AUTH_HEADER = re.compile(r"(?im)^(\s*(?:proxy-)?authorization\s*:\s*)(?:(?:bearer|basic|token|digest)\s+)?\S+.*$")
 _BEARER = re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}")
-_FRAGMENT = r"[A-Za-z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|PRIVATE_KEY|AUTH(?:ORIZATION)?(?![A-Za-z]))[A-Za-z0-9_]*"
+#: Fragmenty nazw niosących poświadczenie (zakres `RAW_SECRET_NAME` z `secrets_guard`, w tym nazwy polskie).
+_FRAGMENT = (r"[A-Za-z0-9_]*(?:TOKEN|SECRET|SEKRET|KLUCZ|HASLO|HASŁO|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|PRIVATE_KEY|"
+             r"AUTH(?:ORIZATION)?(?![A-Za-z]))[A-Za-z0-9_]*")
 _PAIR = re.compile(r"(?P<name>\b" + _FRAGMENT + r")(?P<sep>[\"']?\s*[=:]\s*)(?P<value>\"[^\"\n]*\"|'[^'\n]*'|[^\s\"',;]+)", re.IGNORECASE)
 _KNOWN = re.compile(r"\b(?:eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{5,}|gh[pousr]_[A-Za-z0-9]{20,}|"
-                    r"github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,})")
+                    r"github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,}|"
+                    r"glpat-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{36}|"
+                    r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,})")
+_URL_USERINFO = re.compile(r"(?P<head>\b[a-z][a-z0-9+.-]*://[^\s/:@]+:)(?P<value>[^\s/@]+)(?P<tail>@)", re.IGNORECASE)
+_CLI_SECRET = re.compile(r"(?P<head>--(?:password|passwd|pass|token|secret|api-?key|access-?token|auth-?token)(?:=|\s+))"
+                         r"(?P<value>\"[^\"\n]*\"|'[^'\n]*'|[^\s\"']+)", re.IGNORECASE)
+_DATABASE_PASSWORD = re.compile(r"(?P<head>\b(?:mysql|mysqldump|mysqladmin|mariadb|sshpass)\b[^\n|;&]*?\s-p\s?)(?P<value>(?!-)[^\s'\"]+)", re.IGNORECASE)
+_KEY_HEADER = re.compile(r"(?P<head>\bx-[a-z0-9-]*(?:key|token|secret|auth)[a-z0-9-]*\s*:\s*)(?P<value>[^\s'\"]{6,})", re.IGNORECASE)
 _PATH_SUFFIX = re.compile(r"(?:_FILE|_PATH|_PATHS|_DIR|_PLIK|_SCIEZKA|_KATALOG|_TOKENS|_SECRETS)(?:_[A-Z]+)?$", re.IGNORECASE)
+_DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.\w+)+")
 _MIN_VALUE = 8
+_MIN_RESULT_VALUE = 16
+_Marker = Callable[[str], str]
 
 
-def _mask_pair(match: re.Match[str]) -> str:
+def _pair_replacement(match: re.Match[str], marker: str, strict: bool) -> str:
+    """Para nazwa=wartość z nazwą niosącą poświadczenie. Wynik narzędzia (`strict`) maskuje wartości dłuższe niż 16 znaków, a niecytowane
+    wyrażenia kodu (wywołanie, odwołanie z kropką, podstawienie) nie są zasłaniane."""
     name, value = match.group("name"), match.group("value")
-    if _PATH_SUFFIX.search(name) or len(value.strip("\"'")) < _MIN_VALUE:
-        return str(match.group(0))  # zmienna ze ścieżką albo krótka wartość (liczba, flaga) nie jest sekretem
-    return f"{name}{match.group('sep')}{MASK}"
+    bare = value.strip("\"'")
+    quoted = bare != value
+    too_short = len(bare) <= _MIN_RESULT_VALUE if strict else len(bare) < _MIN_VALUE
+    code_expression = strict and not quoted and (any(char in bare for char in "()$<>{}[]") or _DOTTED.fullmatch(bare) is not None)
+    if too_short or code_expression or _PATH_SUFFIX.search(name):
+        return str(match.group(0))  # zmienna ze ścieżką, krótka wartość (liczba, flaga) albo wyrażenie w kodzie nie jest sekretem
+    return f"{name}{match.group('sep')}{marker}"
+
+
+def _masked(text: str, marker: _Marker, strict: bool, found: list[str] | None) -> str:
+    """Stosuje reguły maskowania w stałej kolejności; `marker(rodzaj)` daje zamiennik, `found` zbiera rodzaje zamaskowanych treści."""
+    def apply(kind: str, pattern: re.Pattern[str], build: Callable[[re.Match[str], str], str], source: str) -> str:
+        def substitute(match: re.Match[str]) -> str:
+            replacement = build(match, marker(kind))
+            if replacement != match.group(0) and found is not None:
+                found.append(kind)
+            return replacement
+
+        return pattern.sub(substitute, source)
+
+    text = apply("klucz prywatny", _BLOCK, lambda m, mark: mark, text)
+    text = apply("nagłówek autoryzacji", _AUTH_HEADER, lambda m, mark: m.group(1) + mark, text)
+    text = apply("token Bearer", _BEARER, lambda m, mark: f"{m.group(1)} {mark}", text)
+    text = apply("token dostawcy", _KNOWN, lambda m, mark: mark, text)
+    text = apply("dane w adresie URL", _URL_USERINFO, lambda m, mark: m.group("head") + mark + m.group("tail"), text)
+    text = apply("hasło w poleceniu", _CLI_SECRET, lambda m, mark: m.group("head") + mark, text)
+    text = apply("hasło w poleceniu", _DATABASE_PASSWORD, lambda m, mark: m.group("head") + mark, text)
+    text = apply("nagłówek z kluczem", _KEY_HEADER, lambda m, mark: m.group("head") + mark, text)
+    return apply("wartość poświadczenia", _PAIR, lambda m, mark: _pair_replacement(m, mark, strict), text)
 
 
 def mask(text: str) -> str:
     """Zastępuje poświadczenia znacznikiem [ZAMASKOWANO]: bloki kluczy prywatnych, Authorization/Bearer, znane formaty
-    (JWT, ghp_, sk-, AKIA, xox), pary nazwa=wartość dla nazw z fragmentami TOKEN/SECRET/PASSWORD/API_KEY/PRIVATE_KEY/AUTH."""
+    (JWT, ghp_, sk-, AKIA, xox i inne), dane w adresie URL, hasła w poleceniach, nagłówki z kluczem oraz pary nazwa=wartość dla
+    nazw z fragmentami TOKEN/SECRET/PASSWORD/API_KEY/PRIVATE_KEY/AUTH. Używane w dzienniku i nagłówkach żądań."""
     if not text:
         return text
-    text = _BLOCK.sub(MASK, text)
-    text = _AUTH_HEADER.sub(lambda m: m.group(1) + MASK, text)
-    text = _BEARER.sub(lambda m: f"{m.group(1)} {MASK}", text)
-    text = _KNOWN.sub(MASK, text)
-    return _PAIR.sub(_mask_pair, text)
+    return _masked(text, lambda _kind: MASK, False, None)
+
+
+def mask_result(text: str) -> tuple[str, list[str]]:
+    """Maskowanie treści wyniku narzędzia: znacznik `[ZAMASKOWANO: <rodzaj>]` i lista rodzajów (po jednym wpisie na zamaskowany
+    fragment). Reguły jak w `mask`, z progiem 16 znaków dla wartości zmiennych."""
+    if not text:
+        return text, []
+    found: list[str] = []
+    return _masked(text, lambda kind: f"[ZAMASKOWANO: {kind}]", True, found), found

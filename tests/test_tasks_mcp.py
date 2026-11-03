@@ -256,6 +256,15 @@ class ListTests(ServerCase):
         text = self.text("danaco_task_list", args)
         return [] if text == "0" else [line.split("\t")[0] for line in text.split("\n")]
 
+    def test_text_filters_reject_other_types_as_argument_errors(self):
+        for field in ("tag", "search"):
+            with self.subTest(field=field):
+                result = self.call("danaco_task_list", {field: 5})
+                self.assertTrue(result["isError"])
+                self.assertEqual(result["structuredContent"]["error"]["code"], "invalid_argument")
+        self.assertEqual(self.ids(tag="b"), ["3"])
+        self.assertEqual(self.ids(search="trzecie"), ["3"])
+
     def test_default_rows_and_empty(self):
         text = self.text("danaco_task_list")
         self.assertEqual(text.split("\n")[1], f'2\tpending\turgent\tdrugie\t{ASSIGNEE}="agent 2"')

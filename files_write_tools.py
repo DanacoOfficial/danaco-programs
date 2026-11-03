@@ -63,8 +63,6 @@ BYTE_ORDER_MARKS = (
 LINK_UNSUPPORTED = (errno.EPERM, errno.ENOTSUP, errno.ENOSYS, errno.EMLINK)
 
 
-# ---------------------------------------------------------------- ustawienia, błędy, funkcje wspólne --------------------------
-
 def _opt(param: str, call_value: Any = None, default: Any = None, kind: str = "str", choices: Collection[str] | None = None) -> Any:
     return core.setting(AREA, param, call_value, default, kind, choices)
 
@@ -164,8 +162,6 @@ def _path_lock(path: str) -> Iterator[None]:
         yield
 
 
-# ---------------------------------------------------------------- rejestr odczytów --------------------------------------
-
 class _NoState:
     """Zastępnik rejestru odczytów, gdy moduł `files_state` nie jest dostępny."""
 
@@ -249,8 +245,6 @@ def require_read_lines(entry: dict, text: str, ops: list) -> None:
             _fail("stale", f"Wiersze {first}–{last} nie były odczytane w tej sesji (odczyt częściowy).",
                   f"Odczytaj te wiersze narzędziem {core.read_tool_hint()} albo użyj old_string.")
 
-
-# ---------------------------------------------------------------- odczyt i dekodowanie pliku ---------------------------------
 
 @dataclasses.dataclass
 class TextDocument:
@@ -373,8 +367,6 @@ def resolve_target(tool: str, file_path: str) -> str:
         raise mcp_guard.PolicyDenied("Zapis poza katalogami dozwolonymi (DCC_TOOLS_FILES_ROOTS_ALLOWED).")
     return real
 
-
-# ---------------------------------------------------------------- zapis atomowy ----------------------------------------------
 
 def _copy_xattrs(source: str, target: str) -> None:
     try:
@@ -573,8 +565,6 @@ def resolve_diff_mode(arg: dict, param: str, dry_run: bool) -> str:
     return _opt(param, core.choice_argument(arg, "diff", DIFF_MODES, ""), "stat", choices=DIFF_MODES)
 
 
-# ---------------------------------------------------------------- migawki do cofania (undo) ---------------------------------
-
 def _undo_dir(session: str) -> str:
     return os.path.join(state_dir(), safe_session_name(session), "undo")
 
@@ -623,8 +613,6 @@ def undo_load(session: str, undo_id: str) -> tuple[dict, bytes | None]:
               "Migawki są trzymane w liczbie DCC_TOOLS_FILES_EDIT_UNDO_KEEP na sesję.")
     return meta, before
 
-
-# ---------------------------------------------------------------- diff, statystyki, walidacja składni ------------------------
 
 def text_lines(text: str) -> list[str]:
     parts = text.split("\n")
@@ -728,8 +716,6 @@ def validation_outcome(path: str, text: str, mode: str) -> list[str]:
               "Popraw treść albo użyj validate=warn.")
     return [f"warn: {_clip(problem, 190)}"]
 
-
-# ---------------------------------------------------------------- dopasowanie fragmentów (danaco_edit) -----------------------
 
 class EditProblem(Exception):
     """Zmiana nie daje się zastosować; `code` z `mcp_core.ERROR_CODES`."""
@@ -1132,8 +1118,6 @@ def compute_edits(work: str, ops: list[EditOperation], apply: str, batch: bool) 
     return AppliedEdits(result, counts, skipped)
 
 
-# ---------------------------------------------------------------- danaco_write -----------------------------------------------
-
 WRITE_MODES = ("create", "overwrite", "append", "prepend")
 WRITE_ENCODINGS = ("utf-8", "base64", "cp1250", "iso-8859-2")
 DIFF_MODES = ("none", "stat", "unified")
@@ -1334,8 +1318,6 @@ def write_result(report: WriteReport, outcome: WriteOutcome) -> core.ToolResult:
                            target=report.path, allow_save=False)
 
 
-# ---------------------------------------------------------------- danaco_edit ------------------------------------------------
-
 WHITESPACE_MODES = ("exact", "trailing", "indent", "normalize")
 ITEM_FIELDS = ("old_string", "new_string", "replace_all", "expected_count", "occurrence", "regex", "on_missing", "whitespace", "whole_word")
 SINGLE_MODE_FIELDS = ("old_string", "new_string", "replace_all", "expected_count", "occurrence", "regex", "line_range", "insert_after",
@@ -1479,7 +1461,7 @@ def edit_result(report: EditReport, ctx: core.Context) -> core.ToolResult:
 
 
 def create_from_edit(ctx: core.Context, path: str, ops: list[EditOperation], batch: bool, options: EditOptions) -> core.ToolResult:
-    """Edycja nieistniejącego pliku z pustym old_string tworzy plik (jak wbudowany Edit)."""
+    """Edycja nieistniejącego pliku z pustym old_string tworzy plik."""
     op = ops[0]
     if batch or op.kind != "replace" or op.old != "" or op.regex:
         _fail("not_found", "Plik nie istnieje.", "Nowy plik utwórz narzędziem danaco_write albo edit z pustym old_string.")
@@ -1543,8 +1525,6 @@ def edit_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
             warnings += commit_write(WriteTarget(path, raw, existing_stat, ctx.session), new_bytes, backup_requested(arg))
     return edit_result(EditReport(path, doc.text, computed.text, new_bytes, computed, options, undo_id, warnings), ctx)
 
-
-# ---------------------------------------------------------------- danaco_notebook_edit ---------------------------------------
 
 NOTEBOOK_ACTIONS = ("read", "replace", "insert", "delete", "move", "clear_outputs", "normalize", "export", "copy", "ops")
 CELL_TYPES = ("code", "markdown", "raw")
@@ -1908,7 +1888,7 @@ def render_cell(position: int, cell: dict, view: str, outputs: str, source_limit
     lines = [header]
     shown = source if source_limit <= 0 or len(source) <= source_limit else source[:source_limit]
     if source:
-        block = [("  " + line) for line in shown.split("\n")]
+        block = [("  " + line) if line else "" for line in shown.split("\n")]  # puste wiersze bez wcięcia: brak spacji końcowych
         lines.extend(block)
         verbatim.append("\n".join(block))
     if len(shown) < len(source):
@@ -2087,8 +2067,6 @@ def notebook_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
     return core.ToolResult(data=data, confirm=notebook_confirmation(action, len(specs), sha[:8], dry_run), digest=digest, control=warnings,
                            target=path, allow_save=False)
 
-
-# ---------------------------------------------------------------- rejestracja narzędzi --------------------------------------
 
 def text_field(description: str) -> dict:
     return {"type": "string", "description": description}

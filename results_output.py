@@ -1,7 +1,7 @@
 """Katalog wyników narzędzi dla Danaco Official (zmienna `DCC_TOOLS_CORE_RESULTS_DIR`) i zapis wyniku do pliku (`save_to`).
 
 Układ katalogu wyników: katalog sesji z plikami `activity.jsonl`, `activity.md`, `tasks.md` oraz podkatalogami `reports/` i
-`files/`. Domyślnie `$TMPDIR/danaco-tools/results`; miejsce widoczne dla Danaco Official wskazuje zmienna, nie ten moduł.
+`files/`. Domyślnie `$TMPDIR/danaco-tools/activity`; miejsce widoczne dla Danaco Official wskazuje zmienna, nie ten moduł.
 
 `save_to`:
 - ścieżka względna → pod podkatalogiem `files/` katalogu sesji (po rozwiązaniu nie może z niego wyjść, także przez dowiązanie);

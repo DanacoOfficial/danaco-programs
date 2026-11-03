@@ -83,7 +83,7 @@ def finish_event(job: shell_jobs.Job) -> None:
     else:
         digest = f"Zadanie {name} nie zostało wykonane: {activity.clip(job.runner_error or 'brak kodu wyjścia', 120)}"
     activity.record(activity.make_event(job.session, "danaco_shell_job", "exec", status, job.job_id, digest,
-                                        elapsed_ms=job.duration_ms, ref=job.job_id, exit_code=job.exit_code))
+                                        elapsed_ms=job.duration_ms, ref=job.job_id, corr=job.job_id, exit_code=job.exit_code))
 
 
 def manager() -> shell_jobs.JobManager:
@@ -342,14 +342,19 @@ def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: 
     return result
 
 
+def start_job(mgr: shell_jobs.JobManager, request: ShellRequest, rerun_of: str = "") -> shell_jobs.Job:
+    """Uruchamia zadanie z zatwierdzonego żądania; wspólna droga `danaco_shell` i powtórzenia zadania (`rerun`)."""
+    return mgr.start(request.command, cwd=request.cwd, env=child_environment(request.extra_env), timeout_s=request.timeout_s,
+                     stdin_text=request.stdin_text, stdin_file=request.stdin_file or None, merge_stderr=request.merge_stderr,
+                     label=request.label, limits=request.limits, background=request.background, track_cwd=not request.background,
+                     extra_env=request.extra_env, rerun_of=rerun_of)
+
+
 def tool_shell(arg: dict, ctx: core.Context) -> core.ToolResult:
     mgr = manager()
     request = parse_shell_request(arg, ctx, mgr)
     try:
-        job = mgr.start(request.command, cwd=request.cwd, env=child_environment(request.extra_env), timeout_s=request.timeout_s,
-                        stdin_text=request.stdin_text, stdin_file=request.stdin_file or None, merge_stderr=request.merge_stderr,
-                        label=request.label, limits=request.limits, background=request.background,
-                        track_cwd=not request.background, extra_env=request.extra_env)
+        job = start_job(mgr, request)
     except shell_jobs.JobLimit as error:
         raise core.ToolError("limit", str(error), "Zatrzymaj zbędne zadanie: danaco_shell_job z action=stop albo poczekaj.") from None
     if not request.background:
@@ -411,10 +416,16 @@ def digest_for_job(job: shell_jobs.Job) -> str:
     return text + (f", kod {job.exit_code}" if job.finished and job.exit_code is not None else "")
 
 
+def wait_ceiling() -> int:
+    """Najdłuższe czekanie jednego wywołania w sekundach: DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S, domyślnie 120."""
+    return max(0, int(shell_setting("JOBS_WAIT_MAX_S", default=120, kind="int")))
+
+
 def wait_for_event(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict, offsets: tuple[int, int], default_until: str):
-    """Czeka na zdarzenie (wzorzec, nowe wyjście, koniec zadania) nie dłużej niż DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S.
+    """Czeka na zdarzenie (wzorzec, nowe wyjście, koniec zadania) nie dłużej niż `wait_ceiling()`: bez `wait_s` także przy
+    `until` i `wait_for`, z `wait_s` ponad sufit czas jest ucinany do sufitu.
     Zwraca (wzorzec wait_for, przesunięcia, od których czytać wynik)."""
-    wait_max = max(0, int(shell_setting("JOBS_WAIT_MAX_S", default=120, kind="int")))
+    wait_max = wait_ceiling()
     pattern = regex_argument(arg, "wait_for")
     until = core.choice_argument(arg, "until", UNTIL, "")
     if arg.get("wait_s") is None:
@@ -457,24 +468,32 @@ def stop_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict) 
                            digest=f"Zatrzymano zadanie {job.job_id}" if was_running else f"Zadanie {job.job_id} już zakończone")
 
 
-def rerun_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job) -> core.ToolResult:
-    """Powtórzenie zadania w tle z tym samym poleceniem, katalogiem i wejściem; katalog i wejście przechodzą `mcp_guard`."""
+def rerun_arguments(job: shell_jobs.Job) -> dict:
+    """Pola nowego wywołania `danaco_shell` odpowiadającego zapisanemu zadaniu (to samo polecenie, katalog, wejście, limity)."""
+    arg: dict = {"command": job.command, "background": True, "cwd": job.cwd, "merge_stderr": job.merge_stderr, "label": job.label,
+                 "env": dict(job.extra_env), **{key: value for key, value in job.limits.items() if value}}
+    if job.timeout_s:
+        arg["timeout_s"] = job.timeout_s
+    if job.stdin_path:
+        arg["stdin_file"] = job.stdin_path
+    return arg
+
+
+def rerun_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, ctx: core.Context) -> core.ToolResult:
+    """Powtórzenie zadania w tle jak nowe wywołanie `danaco_shell`: polecenie, katalog, wejście, środowisko i limity przechodzą
+    tę samą walidację argumentów i ten sam `mcp_guard` (`parse_shell_request`), więc zmiana ustawień po starcie zadania obowiązuje
+    także przy powtórzeniu."""
     if not os.path.isdir(job.cwd):
         raise core.ToolError("not_found", "Katalog roboczy zadania już nie istnieje.", "Uruchom polecenie od nowa: danaco_shell.")
-    cwd = job.cwd
-    mcp_guard.check_path("read", cwd, tool="danaco_shell_job")
-    stdin_file = None
-    if job.stdin_path:
-        stdin_file = mcp_guard.check_path("read", job.stdin_path, tool="danaco_shell_job")
-        if not os.path.isfile(stdin_file):
-            raise core.ToolError("not_found", "Plik wejścia zadania już nie istnieje, więc rerun nie odtworzy wejścia.",
-                                 "Uruchom polecenie od nowa: danaco_shell z polem stdin.")
+    if job.stdin_path and not os.path.isfile(job.stdin_path) and not mcp_guard.is_protected(job.stdin_path):
+        raise core.ToolError("not_found", "Plik wejścia zadania już nie istnieje, więc rerun nie odtworzy wejścia.",
+                             "Uruchom polecenie od nowa: danaco_shell z polem stdin.")
+    request = parse_shell_request(rerun_arguments(job), ctx, mgr)
     try:
-        fresh = mgr.start(job.command, cwd=cwd, env=child_environment(job.extra_env), timeout_s=job.timeout_s,
-                          stdin_file=stdin_file, merge_stderr=job.merge_stderr, label=job.label, limits=job.limits,
-                          background=True, extra_env=job.extra_env, rerun_of=job.job_id)
+        fresh = start_job(mgr, request, rerun_of=job.job_id)
     except shell_jobs.JobLimit as error:
         raise core.ToolError("limit", str(error), "Zatrzymaj zbędne zadanie: action=stop albo poczekaj.") from None
+    cwd = request.cwd
     line = f"JOB {fresh.job_id}"
     return core.ToolResult(data={"jobId": fresh.job_id, "state": "running", "stdoutPath": fresh.stdout_path,
                                  "stderrPath": fresh.stderr_path, "cwd": cwd}, confirm={"quiet": line, "compact": line},
@@ -535,7 +554,7 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
     if action == "stop":
         return stop_job_result(mgr, job, arg)
     if action == "rerun":
-        return rerun_job_result(mgr, job)
+        return rerun_job_result(mgr, job, ctx)
     return read_job_result(mgr, job, arg, ctx, action)
 
 
@@ -656,11 +675,11 @@ TOOLS = {
     "danaco_shell": core.ToolSpec(
         "danaco_shell", tool_shell, "Powłoka bash", SHELL_TEXT, SHELL_PROPERTIES, ["command"],
         {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True}, SHELL_RESULT, "exec",
-        levels=SHELL_LEVELS, target=lambda arg: str(arg.get("command") or "-")),
+        levels=SHELL_LEVELS, target=lambda arg: str(arg.get("command") or "-"), mask_output=True),
     "danaco_shell_job": core.ToolSpec(
         "danaco_shell_job", tool_shell_job, "Zadania powłoki w tle", SHELL_JOB_TEXT, SHELL_JOB_PROPERTIES, ["action"],
         {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False}, SHELL_JOB_RESULT, "exec",
-        levels=SHELL_JOB_LEVELS, target=lambda arg: str(arg.get("job_id") or arg.get("action") or "-")),
+        levels=SHELL_JOB_LEVELS, target=lambda arg: str(arg.get("job_id") or arg.get("action") or "-"), mask_output=True),
 }
 
 INSTRUCTIONS = ("Serwer powłoki Danaco: danaco_shell wykonuje polecenia bash na pierwszym planie albo w tle, a danaco_shell_job "

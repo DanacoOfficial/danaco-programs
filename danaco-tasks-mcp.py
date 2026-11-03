@@ -29,12 +29,9 @@ LIST_PREFERENCES = ("text", "compact", "markdown")
 INSTRUCTIONS = (
     "Narzędzia prowadzą listę zadań bieżącej sesji (danaco_task_create, danaco_task_get, danaco_task_list, danaco_task_update) "
     "z zależnościami, priorytetami, tagami i historią zmian oraz składają raport sesji (danaco_report). Zadania są widoczne "
-    "dla Danaco Official w oknie aplikacji jako tablica sesji. Nazwy pól wejścia zadań są zgodne z wbudowanymi narzędziami "
-    "TaskCreate, TaskGet, TaskList i TaskUpdate."
+    "dla Danaco Official w oknie aplikacji jako tablica sesji."
 )
 
-
-# ---------------------------------------------------------------- magazyn i tablica -----------------------------------------
 
 def tasks_dir() -> str:
     explicit = core.setting(AREA, "DIR")
@@ -80,8 +77,6 @@ def warn_lines(warnings: list[str]) -> list[str]:
     return [f"warn: {text[:190]}" for text in warnings]
 
 
-# ---------------------------------------------------------------- argumenty --------------------------------------------------
-
 def task_ids(arg: dict) -> list[str]:
     if arg.get("taskId") in (None, ""):
         raise core.ToolError("invalid_argument", "Pole taskId jest wymagane.", 'Przykład: taskId="3".')
@@ -104,8 +99,6 @@ def flatten_fields(data: dict, ctx: core.Context) -> dict:
     return {k: ",".join(map(str, v)) if k in ctx.fields and isinstance(v, list) and all(isinstance(i, (str, int)) for i in v) else v
             for k, v in data.items()}
 
-
-# ---------------------------------------------------------------- danaco_task_create -----------------------------------------
 
 def build_create_specs(arg: dict) -> list[dict]:
     single = {k: arg[k] for k in ts.CREATE_KEYS if arg.get(k) is not None}
@@ -148,8 +141,6 @@ def task_create(arg: dict, ctx: core.Context) -> core.ToolResult:
                            ref=ids[0] if ids else "", control=warn_lines(outcome["warnings"]), allow_save=False)
 
 
-# ---------------------------------------------------------------- danaco_task_get --------------------------------------------
-
 def history_slice(task: dict, mode: str, since_rev: int) -> list[dict]:
     entries = task.get("history", [])
     if since_rev:
@@ -190,14 +181,12 @@ def task_get(arg: dict, ctx: core.Context) -> core.ToolResult:
                            ref=views[0]["id"])
 
 
-# ---------------------------------------------------------------- danaco_task_list -------------------------------------------
-
 def list_filters(arg: dict, include_done: bool) -> dict:
     status = core.choice_argument(arg, "status", ("pending", "in_progress", "completed", "blocked", "cancelled", "open", "all"), "all")
     assignee = arg.get(ts.ASSIGNEE)
     changed = arg.get("changed_since")
-    return {"status": status, "assignee": str(assignee) if assignee not in (None, "") else "", "tag": arg.get("tag") or "",
-            "ready": flag(arg, "ready"), "search": arg.get("search") or "", "overdue": flag(arg, "overdue"),
+    return {"status": status, "assignee": str(assignee) if assignee not in (None, "") else "", "tag": core.text_argument(arg, "tag"),
+            "ready": flag(arg, "ready"), "search": core.text_argument(arg, "search"), "overdue": flag(arg, "overdue"),
             "include_done": include_done, "parent_id": str(arg.get("parent_id") or ""),
             "done_days": int(core.setting(AREA, "LIST_DONE_DAYS", default=DEFAULTS["LIST_DONE_DAYS"], kind="int")),
             "changed_since": core.integer_argument(arg, "changed_since", 0, 0, 10**9) if changed is not None else None}
@@ -249,8 +238,6 @@ def task_list(arg: dict, ctx: core.Context) -> core.ToolResult:
                            control=control, truncated=bool(next_cursor))
 
 
-# ---------------------------------------------------------------- danaco_task_update -----------------------------------------
-
 def update_digest(outcome: dict, changes: dict) -> str:
     if outcome["deleted"] and not outcome["updated"]:
         return "Usunięto zadanie" if len(outcome["deleted"]) == 1 else f"Usunięto {len(outcome['deleted'])} zadań"
@@ -294,8 +281,6 @@ def task_update(arg: dict, ctx: core.Context) -> core.ToolResult:
                            target=f"{ids[0]} {subject}".strip() if len(ids) == 1 else f"{len(ids)} zadań", ref=ids[0], control=control,
                            allow_save=False)
 
-
-# ---------------------------------------------------------------- danaco_report ---------------------------------------------
 
 def report_tasks(sessions: list[str], start: str) -> tuple[list[dict], list[str]]:
     """Zadania sesji z podanej listy (jeden plik magazynu na sesję) zmienione od `start` i wiersz o pominiętych sesjach.
@@ -395,8 +380,6 @@ def report(arg: dict, ctx: core.Context) -> core.ToolResult:
         return report_show(ctx, sessions, start)
     return report_render(ctx, sessions, start, scope) if action == "render" else report_stats(sessions, start)
 
-
-# ---------------------------------------------------------------- definicje narzędzi ---------------------------------------
 
 def text_property(description: str, **extra) -> dict:
     return {"type": "string", "description": description, **extra}

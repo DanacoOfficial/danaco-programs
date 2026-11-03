@@ -20,8 +20,8 @@ TOOL_MODULES = ["files_read_tools", "files_write_tools"]
 OPTIONAL_MODULES = {"files_write_tools"}
 INSTRUCTIONS = (
     "Narzędzia plikowe Danaco. Do odczytu plików (tekst, obrazy, PDF, notatniki) służy danaco_read, do szukania plików po nazwie "
-    "danaco_glob, do szukania treści danaco_grep, do metadanych wielu ścieżek danaco_stat. Pola wejścia są zgodne z wbudowanymi "
-    "narzędziami Read, Glob i Grep (file_path, offset, limit, pattern, path, glob, output_mode). Ścieżki chronione (sekrety, klucze) są "
+    "danaco_glob, do szukania treści danaco_grep, do metadanych wielu ścieżek danaco_stat. Podstawowe pola wejścia to file_path, "
+    "offset, limit, pattern, path, glob i output_mode. Ścieżki chronione (sekrety, klucze) są "
     "odrzucane. Duże wyniki są stronicowane: kolejna strona to kursor albo offset z końcowej linii odpowiedzi."
 )
 _LOADED: dict | None = None

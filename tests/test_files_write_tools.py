@@ -833,6 +833,19 @@ class ProtectedPathTests(Base):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_PATHS_PROTECTED": str(blocked)}):
             self.assert_error(self.call("danaco_write", {"file_path": str(blocked / "a.txt"), "content": "x"}), "protected_path")
 
+    def test_destination_field_is_unknown_to_the_write_tools_and_writes_nothing(self):
+        target = str(self.root / "out.txt")
+        hidden = str(self.secret_dir / "key")
+        for name, arguments in (("danaco_write", {"file_path": target, "content": "x"}),
+                                ("danaco_edit", {"file_path": target, "old_string": "", "new_string": "x"}),
+                                ("danaco_notebook_edit", {"file_path": target, "action": "read"})):
+            with self.subTest(tool=name):
+                result = self.call(name, {**arguments, "destination": hidden})
+                self.assertTrue(result["isError"])
+                self.assertIn("destination", self.text(result))
+        self.assertFalse(Path(target).exists())
+        self.assertFalse(Path(hidden).exists())
+
     def test_denial_does_not_reveal_existence(self):
         message = self.assert_error(self.call("danaco_edit", {"file_path": str(self.secret_dir / "missing"), "old_string": "a",
                                                               "new_string": "b"}), "protected_path")["message"]
@@ -877,6 +890,13 @@ class NotebookTests(Base):
         self.assertTrue(self.text(self.run_action(path, "read", cell_ids=["m1"])).startswith("[0] markdown m1"))
         limited = self.text(self.run_action(path, "read", source_max_chars=3, index_range=[1, 1], outputs="none"))
         self.assertIn("…[+", limited)
+
+    def test_read_has_no_trailing_spaces_for_empty_source_lines(self):
+        path = self.notebook_file()
+        self.run_action(path, "replace", cell_id="c2", source="a = 1\n\nb = 2")
+        text = self.text(self.run_action(path, "read", cell_ids=["c2"], outputs="none"))
+        self.assertEqual(text, "[2] code c2\n  a = 1\n\n  b = 2")
+        self.assertEqual([line for line in text.split("\n") if line != line.rstrip()], [])
 
     def test_notebook_markdown_cells_pass_linter(self):
         path = self.notebook_file()

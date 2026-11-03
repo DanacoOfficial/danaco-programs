@@ -63,6 +63,8 @@ STATIC_ROUTES: dict[str, dict] = {
                 "ctype": "text/html"},
     "/png": {"body": b"\x89PNG\r\n\x1a\n\x00\x00", "ctype": "image/png"},
     "/cookie": {"body": b"<p>x</p>", "headers": {"Set-Cookie": "session=abcdef123456; Path=/"}},
+    "/secret-page": {"body": "<html><body><main><h1>Konfiguracja</h1><p>Klucz usługi: API_SECRET=wartosc-poufna-1234567890 oraz dalszy opis "
+                             "strony, dość długi, aby spełnić próg treści głównej.</p></main></body></html>".encode()},
     "/long": {"body": "".join(f"<p>Akapit numer {i} zażółć gęślą jaźń</p>" for i in range(400)).encode()},
 }
 DYNAMIC_ROUTES = {"/etag": "route_etag", "/slow": "route_slow", "/flaky": "route_flaky", "/headers": "route_headers"}

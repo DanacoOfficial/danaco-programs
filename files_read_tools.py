@@ -15,6 +15,7 @@ import base64
 import json
 import os
 import re
+import stat
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -30,8 +31,13 @@ MAX_BATCH = 20
 MAX_STAT_PATHS = 200
 MAX_GREP_PATHS = 200
 GLOB_COLUMNS = ("path", "size", "mtime", "mode", "type", "lines")
-CONTROL_RESERVE = 80
-LIST_BUDGET = 9500
+CONTROL_RESERVE = 160   # znaki zarezerwowane w odpowiedzi odczytu na linie sterujące (offset=, ostrzeżenia)
+LIST_RESERVE = 500      # znaki zarezerwowane w odpowiedzi listowej na linie sterujące (cursor=, ostrzeżenia)
+
+
+def _list_budget() -> int:
+    """Znaki wierszy strony wyniku listowego: limit wyniku rdzenia (z `MAX_MCP_OUTPUT_TOKENS`) bez rezerwy na linie sterujące."""
+    return max(200, core.result_limit() - LIST_RESERVE)
 
 
 def prop(kind: str, text: str, default: str, **extra) -> dict:
@@ -69,6 +75,13 @@ def _guarded(path: str, op: str, tool: str) -> str:
     return guard.check_path(op, path, tool=tool)
 
 
+def _is_regular(real: str) -> bool:
+    try:
+        return stat.S_ISREG(os.stat(real).st_mode)
+    except OSError:
+        return False
+
+
 def _require_exists(real: str, original: str, directory: bool = False) -> None:
     if not os.path.lexists(real):
         parent = os.path.dirname(real) or "/"
@@ -87,7 +100,7 @@ def _page_items(ctx, items: list[str], offset: int, limit: int, label: str) -> t
         items = ctx.snapshots.get(ctx.cursor, ctx.session)["items"]
         snapshot_id, start = ctx.snapshots.split_cursor(ctx.cursor)
     window = items[start:start + limit] if limit > 0 else items[start:]
-    shown = window[:ops.fit_lines(window, LIST_BUDGET)]
+    shown = window[:ops.fit_lines(window, _list_budget())]
     end = start + len(shown)
     if end >= len(items):
         return shown, [], ""
@@ -258,7 +271,7 @@ def _load_text(ctx, arg: dict, real: str, scan: dict, kind: str) -> tuple[str, l
     fallback = tuple(item for item in re.split(r"[,\s]+", ctx.setting("READ_ENCODING_FALLBACK", None, ",".join(ops.DEFAULT_ENCODINGS)) or "")
                      if item) or ops.DEFAULT_ENCODINGS
     encoding = (arg.get("encoding") or "").strip()
-    with open(real, "rb") as stream:
+    with ops.open_regular(real, _verify_opened) as stream:
         raw = stream.read()
     try:
         text, name, has_mark = ops.decode_bytes(raw, encoding, fallback)
@@ -352,7 +365,7 @@ def _image_block(data: bytes, mime: str) -> dict:
 
 def _read_image(ctx, real: str, scan: dict, mime: str) -> dict:
     mode = ctx.setting("READ_IMAGE_MODE", None, "block", choices=("block", "describe"))
-    with open(real, "rb") as stream:
+    with ops.open_regular(real, _verify_opened) as stream:
         width, height = ops.image_size(stream.read(65536)) or (0, 0)
     meta = {**_base_meta(scan, "image"), "mime": mime, "width": width, "height": height}
     _record(ctx, real, scan, partial=True, ranges=[])
@@ -372,7 +385,8 @@ def _pdf_pages_as_images(ctx, real: str, scan: dict, meta: dict, pages: list[int
     for page in pages[:limit]:
         data = ops.pdf_render(real, page, 100)
         if not data:
-            raise core.ToolError("internal", f"Nie udało się wyrenderować strony {page} (pdftoppm).")
+            raise core.ToolError("invalid_argument", f"Nie udało się wyrenderować strony {page} (pdftoppm).",
+                                 "Plik PDF może być uszkodzony albo zaszyfrowany; tekst daje pdf_mode bez wartości image.")
         blocks.append(_image_block(data, "image/png"))
     shown = min(limit, len(pages))
     omitted = len(pages) - shown
@@ -400,7 +414,8 @@ def _pdf_text_lines(real: str, pages: list[int]) -> tuple[list[str], list[str]]:
     """(wiersze tekstu stron z nagłówkami `[strona N]`, linie sterujące); skan bez warstwy tekstu daje pustą listę i wskazówkę."""
     texts, error = ops.pdf_text(real, pages[0], pages[-1])
     if error:
-        raise core.ToolError("internal", f"Odczyt tekstu PDF nie powiódł się: {error}")
+        raise core.ToolError("invalid_argument", f"Odczyt tekstu PDF nie powiódł się: {error}",
+                             "Plik PDF może być uszkodzony albo zaszyfrowany; pdf_mode=image zwraca strony jako obrazy.")
     lines: list[str] = []
     for page in pages:
         body = (texts[page - pages[0]] if page - pages[0] < len(texts) else "").rstrip().split("\n")
@@ -432,9 +447,23 @@ def _read_pdf(ctx, arg: dict, real: str, scan: dict, budget: int) -> dict:
     return {"meta": meta, "out": shown, "control": control}
 
 
+def _not_regular(requested: str) -> core.ToolError:
+    return core.ToolError("invalid_argument", f"Ścieżka {requested} nie jest plikiem zwykłym (potok, urządzenie albo gniazdo).",
+                          "Odczyt dotyczy plików zwykłych; metadane daje danaco_stat.")
+
+
+def _verify_opened(path: str) -> None:
+    """Ścieżka faktycznie otwartego pliku musi nadal spełniać politykę (ochrona przed podmianą dowiązania po kontroli)."""
+    if guard.is_protected(path):
+        guard.audit({"event": "path", "tool": "danaco_read", "op": "read", "decision": "deny", "reason": "changed_after_check"})
+        raise guard.PolicyDenied()
+
+
 def _scan(real: str, requested: str) -> dict:
     try:
-        return ops.scan_file(real)
+        return ops.scan_file(real, _verify_opened)
+    except ops.NotRegularFileError:
+        raise _not_regular(requested) from None
     except OSError as error:
         raise core.ToolError("not_found", f"Nie można odczytać pliku {requested}: {error.strerror or error}.") from None
 
@@ -445,6 +474,8 @@ def _read_one(ctx, arg: dict, requested: str, budget: int, indent: str = "") -> 
     if os.path.isdir(real):
         raise core.ToolError("invalid_argument", f"Ścieżka {requested} jest katalogiem.",
                              f'Wylistuj zawartość: danaco_glob pattern="*" path="{requested}".')
+    if not _is_regular(real):
+        raise _not_regular(requested)
     scan = _scan(real, requested)
     kind, detail = ops.classify(real, scan["head"])
     if kind == "binary":
@@ -526,7 +557,7 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
                            hidden_by_policy=denied,
                            blocks=blocks,
                            target=f"{len(requested)} plików", digest=f"Odczytano {read_count} z {len(requested)} plików.",
-                           status="ok" if read_count else "error")
+                           status="ok" if read_count else "error", is_error=read_count == 0)
 
 
 def _read_handler(arg: dict, ctx) -> core.ToolResult:
@@ -536,8 +567,9 @@ def _read_handler(arg: dict, ctx) -> core.ToolResult:
         raise core.ToolError("invalid_argument", "Brak ścieżki: podaj file_path albo paths.", 'Przykład: file_path="/ścieżka/plik.py".')
     if len(requested) > MAX_BATCH:
         raise core.ArgumentError(f"Jedno wywołanie czyta najwyżej {MAX_BATCH} plików (podano {len(requested)}).")
-    default_chars = min(_setting_int(ctx, "READ_MAX_CHARS", None, 10000), 10000)
-    max_chars = core.integer_argument(arg, "max_chars", default_chars, 200, 10000)
+    limit = core.result_limit()
+    default_chars = min(_setting_int(ctx, "READ_MAX_CHARS", None, limit), limit)
+    max_chars = min(core.integer_argument(arg, "max_chars", default_chars, 200, 10000), limit)
     if len(requested) == 1:
         return _read_single(arg, ctx, requested[0], max_chars)
     return _read_batch(arg, ctx, requested, max_chars)
@@ -564,9 +596,13 @@ def _split_absolute_pattern(pattern: str, base: str) -> tuple[str, str]:
 
 def _glob_filters(arg: dict) -> tuple[dict[str, Any], dict[str, Any]]:
     """Filtry czasu (`newer_than`, `older_than`) i rozmiaru (`min_size`, `max_size`) po rozpoznaniu zapisu."""
+    def reference(path: str) -> str:
+        return _guarded(path, "stat", "danaco_glob")
+
     try:
-        times = {key: search.parse_time_spec(arg[key]) if arg.get(key) else None for key in ("newer_than", "older_than")}
-        sizes = {key: search.parse_size(arg[key]) if arg.get(key) else None for key in ("min_size", "max_size")}
+        times = {key: search.parse_time_spec(value, reference=reference) if (value := core.text_argument(arg, key)) else None
+                 for key in ("newer_than", "older_than")}
+        sizes = {key: search.parse_size(value) if (value := core.text_argument(arg, key)) else None for key in ("min_size", "max_size")}
     except ValueError as error:
         raise core.ArgumentError(str(error)) from None
     return times, sizes
@@ -593,7 +629,7 @@ def _glob_options(arg: dict, ctx, root: str, pattern: str) -> search.GlobOptions
         newer_than=times["newer_than"], older_than=times["older_than"], include_hidden=_flag(arg, "include_hidden"),
         respect_gitignore=_flag(arg, "respect_gitignore"), exclude=_string_list(arg.get("exclude"), "exclude", 50),
         presets=[name for name in presets if name != "none"], min_size=sizes["min_size"], max_size=sizes["max_size"],
-        name_regex=arg.get("name_regex") or "", time_budget_s=float(ctx.setting("GLOB_TIMEOUT_S", None, 30, kind="int")))
+        name_regex=core.text_argument(arg, "name_regex", high=1000), time_budget_s=float(ctx.setting("GLOB_TIMEOUT_S", None, 30, kind="int")))
 
 
 def _glob_columns(arg: dict) -> list[str]:
@@ -651,6 +687,8 @@ def _glob_search(options: search.GlobOptions, root: str) -> search.GlobResult:
         return search.glob_search(options, guard.is_protected, listed)
     except re.error as error:
         raise core.ArgumentError(f"Pole name_regex jest niepoprawne: {error}.") from None
+    except ValueError as error:
+        raise core.ArgumentError(str(error)) from None
 
 
 def _glob_data(found: search.GlobResult, entries: list[dict]) -> dict[str, Any]:
@@ -665,7 +703,7 @@ def _glob_handler(arg: dict, ctx) -> core.ToolResult:
     pattern = core.text_argument(arg, "pattern", required=True)
     if ctx.cursor:
         return _cursor_page(ctx, core.integer_argument(arg, "limit", _setting_int(ctx, "GLOB_MAX_RESULTS", None, 1000), 1, 10**6), "glob")
-    base, relative_pattern = _split_absolute_pattern(pattern, (arg.get("path") or "").strip())
+    base, relative_pattern = _split_absolute_pattern(pattern, core.text_argument(arg, "path"))
     root = _guarded(base or os.getcwd(), "list", "danaco_glob")
     _require_exists(root, base or ".", directory=True)
     options = _glob_options(arg, ctx, root, relative_pattern)
@@ -682,7 +720,7 @@ def _glob_handler(arg: dict, ctx) -> core.ToolResult:
         return core.ToolResult(data=data, text="0", control=control, etag=cache.etag("0"), **common)
     limit = core.integer_argument(arg, "limit", _setting_int(ctx, "GLOB_MAX_RESULTS", None, 1000), 1, 10**6)
     offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
-    shown, paging, cursor = _page_items(ctx, _glob_items(arg, entries, root, columns), offset, limit, "glob")
+    shown, paging, cursor = _page_items(ctx, core.scrub(_glob_items(arg, entries, root, columns)), offset, limit, "glob")
     text = "\n".join(shown)
     if ctx.fmt == "json" and not arg.get("group_by") and arg.get("view") != "tree" and arg.get("path_style") != "factored":
         data["entries"] = entries[offset:offset + len(shown)]
@@ -692,7 +730,7 @@ def _glob_handler(arg: dict, ctx) -> core.ToolResult:
 
 
 def _grep_roots(arg: dict) -> list[str]:
-    requested = ([arg["path"].strip()] if (arg.get("path") or "").strip() else []) + _string_list(arg.get("paths"), "paths", MAX_GREP_PATHS)
+    requested = ([core.text_argument(arg, "path")] if core.text_argument(arg, "path") else []) + _string_list(arg.get("paths"), "paths", MAX_GREP_PATHS)
     roots = []
     for target in requested or [os.getcwd()]:
         real = _guarded(target, "grep", "danaco_grep")
@@ -709,13 +747,13 @@ def _grep_options(arg: dict, ctx, roots: list[str], mode: str) -> search.GrepOpt
             exclusions += guard.exclusion_globs(root)
     content = mode == "content"
     return search.GrepOptions(
-        pattern=core.text_argument(arg, "pattern", required=True, high=5000), paths=roots, glob=arg.get("glob") or "",
-        type=arg.get("type") or "", ignore_case=_flag(arg, "-i"),
+        pattern=core.text_argument(arg, "pattern", required=True, high=5000), paths=roots, glob=core.text_argument(arg, "glob"),
+        type=core.text_argument(arg, "type"), ignore_case=_flag(arg, "-i"),
         before=core.integer_argument(arg, "-B", context, 0, 100) if content else 0,
         after=core.integer_argument(arg, "-A", context, 0, 100) if content else 0, multiline=_flag(arg, "multiline"),
         fixed=_flag(arg, "fixed_strings"), max_count=core.integer_argument(arg, "max_count_per_file", 0, 0, 10**6),
         threads=_setting_int(ctx, "GREP_THREADS", arg.get("threads"), 0),
-        max_filesize=arg.get("max_filesize") or ctx.setting("GREP_MAX_FILESIZE", None, "10M"),
+        max_filesize=core.text_argument(arg, "max_filesize") or ctx.setting("GREP_MAX_FILESIZE", None, "10M"),
         files_without_match=_flag(arg, "files_without_match"), exclusion_globs=list(dict.fromkeys(exclusions)),
         backend=ctx.setting("GREP_BACKEND", None, "rg") or "rg", timeout_s=float(ctx.setting("GREP_TIMEOUT_S", None, 60, kind="int")),
         only_matching=_flag(arg, "only_matching") and content)
@@ -864,7 +902,8 @@ def _stat_handler(arg: dict, ctx) -> core.ToolResult:
             rows.append(f"{original}\tprotected")
             guard.audit({"event": "path", "tool": "danaco_stat", "op": "stat", "decision": "deny"})
             continue
-        entry = search.stat_entry(_guarded(original, "stat", "danaco_stat"), columns, want_hash or original in known)
+        _guarded(original, "stat", "danaco_stat")
+        entry = search.stat_entry(guard.canonical(original)[0], columns, want_hash or original in known)  # lstat: dowiązanie jest typu l
         entry["path"] = original
         entries.append(entry)
         rows.append(_stat_row(entry, columns, want_hash, known))
@@ -887,7 +926,7 @@ READ_DESCRIPTION = """Czyta plik tekstowy, obraz, PDF lub notatnik i zwraca tre�
 - Zakres: offset i limit, ranges (pary [od, do]), tail (ostatnie wiersze), around (wzorzec i kontekst), symbol (ciało funkcji lub klasy).
 - Odczyt skrócony: syntax=outline (zarys pliku), header_only (rozmiar, skrót, EOL), json_path dla JSON, paths (do 20 plików naraz).
 - Obraz zwracany jest jako obraz; PDF jako tekst stron (pages, np. 1-5); pdf_mode=image zwraca strony jako obrazy.
-- unchanged_since z poprzednim etagiem daje odpowiedź bez treści, gdy plik się nie zmienił.
+- Pierwszy wiersz wyniku (@ etag=…) niesie etag; unchanged_since z tym etagiem daje odpowiedź bez treści, gdy plik się nie zmienił.
 - Ścieżki chronione (sekrety, klucze) są odrzucane bez ujawnienia zawartości.
 
 NIE należy czytać plików binarnych ani katalogów; do list plików służy danaco_glob, do treści w wielu plikach danaco_grep.
@@ -1069,11 +1108,12 @@ def tool_specs() -> dict:
     stat_properties, stat_result = _stat_schema()
     return {
         "danaco_read": core.ToolSpec("danaco_read", _read_handler, "Odczyt pliku", READ_DESCRIPTION, read_properties, [], READ_ANNOTATIONS,
-                                     read_result, "read", levels=read_levels, target=_first_arg("file_path")),
+                                     read_result, "read", levels=read_levels, target=_first_arg("file_path"), etag_line=True,
+                                     mask_output=True),
         "danaco_glob": core.ToolSpec("danaco_glob", _glob_handler, "Wyszukiwanie plików", GLOB_DESCRIPTION, glob_properties, ["pattern"],
                                      READ_ANNOTATIONS, glob_result, "read", levels=glob_levels, target=_first_arg("pattern")),
         "danaco_grep": core.ToolSpec("danaco_grep", _grep_handler, "Wyszukiwanie w treści", GREP_DESCRIPTION, grep_properties, ["pattern"],
-                                     READ_ANNOTATIONS, grep_result, "read", levels=grep_levels, target=_first_arg("pattern")),
+                                     READ_ANNOTATIONS, grep_result, "read", levels=grep_levels, target=_first_arg("pattern"), mask_output=True),
         "danaco_stat": core.ToolSpec("danaco_stat", _stat_handler, "Metadane ścieżek", STAT_DESCRIPTION, stat_properties, ["paths"],
                                      READ_ANNOTATIONS, stat_result, "read", target=lambda arg: ",".join(arg.get("paths") or [])[:80] or "-"),
     }

@@ -318,6 +318,91 @@ class CacheTests(fixtures.ServerCase):
         self.assertEqual(self.get("/etag").cache, "miss")
 
 
+class DripServer:
+    """Serwer TCP wysyłający odpowiedź po jednym bajcie w odstępach: osobno nagłówki i treść (powolne źródło)."""
+
+    def __init__(self, header_delay: float = 0.0, body_delay: float = 0.3, body_length: int = 1000) -> None:
+        self.header_delay, self.body_delay, self.body_length = header_delay, body_delay, body_length
+        self.listener = socket.socket()
+        self.listener.bind(("127.0.0.1", 0))
+        self.listener.listen(4)
+        self.port = self.listener.getsockname()[1]
+        self.stop = threading.Event()
+        threading.Thread(target=self.accept_loop, daemon=True).start()
+
+    def accept_loop(self) -> None:
+        while not self.stop.is_set():
+            try:
+                client, _ = self.listener.accept()
+            except OSError:
+                return
+            threading.Thread(target=self.serve, args=(client,), daemon=True).start()
+
+    def drip(self, client: socket.socket, data: bytes, delay: float) -> None:
+        for index in range(len(data)):
+            if self.stop.is_set():
+                return
+            client.sendall(data[index:index + 1])
+            time.sleep(delay)
+
+    def serve(self, client: socket.socket) -> None:
+        try:
+            client.recv(4096)
+            head = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {self.body_length}\r\nConnection: close\r\n\r\n".encode()
+            if self.header_delay:
+                self.drip(client, head, self.header_delay)
+            else:
+                client.sendall(head)
+            self.drip(client, b"x" * self.body_length, self.body_delay)
+        except OSError:
+            return
+        finally:
+            client.close()
+
+    def close(self) -> None:
+        self.stop.set()
+        self.listener.close()
+
+
+class TotalTimeoutTests(unittest.TestCase):
+    """Limit czasu `timeout` obejmuje łącznie połączenie, nagłówki i treść, także gdy źródło wysyła dane po jednym bajcie."""
+
+    def fetch_slowly(self, server: DripServer, timeout: float, retries: int = 0) -> tuple[float, web_http.WebError]:
+        cfg = web_http.FetchConfig(allow_local=True, cache_ttl_s=0, retries=retries, timeout_s=30)
+        started = time.monotonic()
+        with self.assertRaises(web_http.WebError) as caught:
+            web_http.fetch(f"http://127.0.0.1:{server.port}/", cfg=cfg, timeout=timeout)
+        return time.monotonic() - started, caught.exception
+
+    def test_slow_body_stops_at_the_total_limit(self):
+        server = DripServer(body_delay=0.3)
+        self.addCleanup(server.close)
+        elapsed, error = self.fetch_slowly(server, 1.5)
+        self.assertEqual(error.code, "network")
+        self.assertIn("czas", error.message)
+        self.assertLess(elapsed, 3.5)
+
+    def test_slow_headers_stop_at_the_total_limit(self):
+        server = DripServer(header_delay=0.2)
+        self.addCleanup(server.close)
+        elapsed, error = self.fetch_slowly(server, 1.5)
+        self.assertEqual(error.code, "network")
+        self.assertLess(elapsed, 3.5)
+
+    def test_retries_share_one_total_limit(self):
+        server = DripServer(body_delay=0.3)
+        self.addCleanup(server.close)
+        elapsed, _ = self.fetch_slowly(server, 1.5, retries=3)
+        self.assertLess(elapsed, 3.5)
+
+    def test_fast_response_within_the_limit_is_complete(self):
+        server = DripServer(body_delay=0.0, body_length=2000)
+        self.addCleanup(server.close)
+        cfg = web_http.FetchConfig(allow_local=True, cache_ttl_s=0, retries=0, timeout_s=5)
+        resp = web_http.fetch(f"http://127.0.0.1:{server.port}/", cfg=cfg)
+        self.assertEqual(len(resp.body), 2000)
+
+
 @unittest.skipUnless(shutil.which("openssl"), "brak programu openssl")
 class TlsTests(unittest.TestCase):
     """Połączenie TLS z zatwierdzonym adresem IP: SNI i weryfikacja certyfikatu dotyczą nazwy hosta."""

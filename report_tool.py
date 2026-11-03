@@ -34,7 +34,7 @@ WORK_KINDS = ("write", "exec", "net")
 CONFIG_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
 #: Wartości domyślne ustawień rdzenia używanych przez raport (obszar zadań: tasks_store.SETTING_DEFAULTS).
 CORE_SETTING_DEFAULTS = {"REPORT_ENABLED": True, "REPORT_MAX_LINES": DEFAULT_MAX_LINES, "REPORT_AUTOSAVE": True, "ACTIVITY_LEVEL": "all"}
-PATH_SETTINGS = (("DCC_TOOLS_CORE_RESULTS_DIR", "$TMPDIR/danaco-tools/results"), ("DCC_TOOLS_TASKS_DIR", "$DANACO_SESSION/tasks"),
+PATH_SETTINGS = (("DCC_TOOLS_CORE_RESULTS_DIR", "$TMPDIR/danaco-tools/activity"), ("DCC_TOOLS_TASKS_DIR", "$DANACO_SESSION/tasks"),
                  ("DCC_TOOLS_TASKS_NATIVE_DIR", "$CLAUDE_CONFIG_DIR/tasks"))
 HEAD_SETTINGS = ("DANACO_CODE_CLI_TOOLS_TASKS_ENABLED", "DANACO_CODE_CLI_TOOLS_CORE_ENABLED")
 
@@ -48,8 +48,6 @@ def config_defaults() -> list[tuple[str, str]]:
     known += [(f"DCC_TOOLS_TASKS_{key}", text(value)) for key, value in ts.SETTING_DEFAULTS.items()]
     return known + list(PATH_SETTINGS)
 
-
-# ---------------------------------------------------------------- wpisy ręczne -------------------------------------------
 
 def reports_dir(session: str) -> str:
     return os.path.join(results_output.session_dir(session), "reports")
@@ -124,8 +122,6 @@ class ReportLog:
             return {}
 
 
-# ---------------------------------------------------------------- zakres danych ----------------------------------------------
-
 def scope_start(scope: str, since: str, now: float) -> str:
     """Dolna granica czasu zdarzeń (ISO UTC) albo pusty napis. Niepoprawne since to błąd wejścia."""
     parsed = tv.parse_time(since) if since else None
@@ -157,8 +153,6 @@ def collect_items(sessions: list[str], start: str) -> list[dict]:
     items = [item for name in sessions for item in ReportLog(reports_dir(name)).items() if item.get("ts", "") >= start]
     return sorted(items, key=lambda i: i.get("ts", ""))
 
-
-# ---------------------------------------------------------------- składanie raportu --------------------------------------------
 
 def _cap(lines: list[str], limit: int) -> list[str]:
     if limit <= 0 or len(lines) <= limit:
@@ -258,8 +252,6 @@ def render_items_text(items: list[dict], meta: dict) -> str:
     report = {"sections": {k: v for k, v in ((kind, _item_lines(items, kind)) for kind in KINDS) if v}, **meta}
     return render_report_text(report)
 
-
-# ---------------------------------------------------------------- statystyki i konfiguracja -----------------------------------
 
 def build_stats(events: list[dict], tasks: list[dict], items: list[dict]) -> dict:
     by_status: dict[str, int] = {}
