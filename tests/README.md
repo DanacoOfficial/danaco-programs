@@ -4,7 +4,7 @@
 Testy serwera `danaco-programs-mcp.py` (JSON-RPC po stdio, na tymczasowym katalogu programów), serwera `danaco-agents-mcp.py`, rejestru agentów w tle (`agent_registry.py`) i skryptu `deploy/danaco-mcp-deploy` (konto próbne).
 
 ## Kto korzysta
-Administrator przed wdrożeniem obszaru `danaco-mcp-programs-config`: `python3 tests/test_server.py`, `python3 tests/test_agents.py`, `python3 tests/test_account_variables_agents.py`, `python3 tests/test_agent_registry.py`, `tests/test_deploy.sh`; testy rdzenia: `pytest tests/test_mcp_core.py tests/test_mcp_guard.py tests/test_cache.py tests/test_activity.py tests/test_owner_output.py tests/test_tool_contract.py`.
+Administrator przed wdrożeniem obszaru `danaco-mcp-programs-config`: `python3 tests/test_server.py`, `python3 tests/test_agents.py`, `python3 tests/test_account_variables_agents.py`, `python3 tests/test_agent_registry.py`, `tests/test_deploy.sh`; testy rdzenia: `pytest tests/test_mcp_core.py tests/test_mcp_guard.py tests/test_cache.py tests/test_activity.py tests/test_results_output.py tests/test_tool_contract.py`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -19,8 +19,8 @@ Administrator przed wdrożeniem obszaru `danaco-mcp-programs-config`: `python3 t
 | `test_mcp_guard.py` | `mcp_guard.py`: `check_path` (`..`, dowiązania, ścieżki względne, lista awaryjna), `filter_paths`, dziennik decyzji, `mask` na wielu wzorcach | danaco-official | tak |
 | `test_cache.py` | `cache.py`: `etag`, „bez zmian”, LRU w pamięci i na dysku, migawki kursora z TTL | danaco-official | tak |
 | `test_activity.py` | `activity.py`: digest po polsku, wiersz czytelny, `activity.jsonl` i `activity.md`, `seq`, poziomy, retencja | danaco-official | tak |
-| `test_owner_output.py` | `owner_output.py`: `save_to` (ścieżki względne i bezwzględne, kolizje, dowiązania, ścieżki chronione) | danaco-official | tak |
-| `test_tool_contract.py` | kontrakt opisu i schematu każdego serwera z `servers.tsv` oraz kontrakt „brak nalotu” (N1–N7) | danaco-official | tak |
+| `test_results_output.py` | `results_output.py`: `save_to` (ścieżki względne i bezwzględne, kolizje, dowiązania, ścieżki chronione) | danaco-official | tak |
+| `test_tool_contract.py` | kontrakt opisu i schematu każdego serwera z `servers.tsv` oraz brak nalotu w tekście wyniku | danaco-official | tak |
 | `tools_list_snapshot.py` | zrzut odpowiedzi serwera (`initialize`, `ping`, `tools/list`, błędy protokołu) do porównania bajt w bajt przed i po zmianie | danaco-official | tak |
 | `test_deploy.sh` | rejestracja i kontrola wpisów MCP na koncie próbnym | danaco-official | tak |
 

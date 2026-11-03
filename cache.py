@@ -5,8 +5,9 @@
 - `ContentCache`: LRU w pamięci procesu (limit bajtów) + dysk w `DCC_TOOLS_CORE_CACHE_DIR` (limit `DCC_TOOLS_CORE_CACHE_MAX_MB`,
   czyszczenie najstarszych). Wpis ma walidator (np. ścieżka, inode, mtime_ns, rozmiar — `file_validator`); zmiana walidatora unieważnia
   wpis.
-- `SnapshotStore`: migawki wyniku dla `cursor` (TTL `DCC_TOOLS_CORE_CURSOR_TTL_S`, najwyżej `DCC_TOOLS_CORE_CURSOR_MAX` migawek na
-  proces); wygasły kursor rzuca `CursorExpired` (kod błędu `cursor_expired`).
+- `SnapshotStore`: migawki wyniku dla `cursor` (TTL `DCC_TOOLS_CORE_CURSOR_TTL_S`, najwyżej `DCC_TOOLS_CORE_CURSOR_MAX` migawek
+  na proces). Migawka wypchnięta limitem albo starsza niż TTL znika z pamięci i z dysku; plik na dysku służy tylko do odczytu
+  migawki zapisanej przez ten sam proces po jego ponownym uruchomieniu. Wygasły kursor rzuca `CursorExpired` (`cursor_expired`).
 Tylko biblioteka standardowa; pliki dysku 0600, katalog 0700.
 """
 from __future__ import annotations
@@ -21,18 +22,13 @@ import sys
 import threading
 import time
 
+import mcp_environment
+
 sys.dont_write_bytecode = True
 
 
-def _env_int(name: str, default: int) -> int:
-    try:
-        return int(os.environ.get(name, "").strip() or default)
-    except ValueError:
-        return default
-
-
 def etag_length() -> int:
-    return max(4, min(64, _env_int("DCC_TOOLS_CORE_ETAG_LEN", 12)))
+    return max(4, min(64, mcp_environment.env_int("DCC_TOOLS_CORE_ETAG_LEN", 12)))
 
 
 def etag(content, length: int | None = None) -> str:
@@ -78,7 +74,7 @@ class ContentCache:
     def __init__(self, memory_bytes: int = 32 * 1024 * 1024, directory: str | None = None, disk_bytes: int | None = None):
         self.memory_bytes = memory_bytes
         self.directory = directory
-        self.disk_bytes = disk_bytes if disk_bytes is not None else _env_int("DCC_TOOLS_CORE_CACHE_MAX_MB", 64) * 1024 * 1024
+        self.disk_bytes = disk_bytes if disk_bytes is not None else mcp_environment.env_int("DCC_TOOLS_CORE_CACHE_MAX_MB", 64) * 1024 * 1024
         self._items: collections.OrderedDict[str, tuple] = collections.OrderedDict()
         self._size = 0
         self._lock = threading.Lock()
@@ -92,7 +88,7 @@ class ContentCache:
         with self._lock:
             item = self._items.get(key)
             if item is not None:
-                if item[0] == list(validator) or item[0] == validator:
+                if item[0] == tuple(validator):
                     self._items.move_to_end(key)
                     return item[1]
                 self._drop(key)
@@ -106,7 +102,10 @@ class ContentCache:
             return None
         if record.get("key") != key or record.get("validator") != list(validator):
             return None
-        os.utime(path, None)
+        try:
+            os.utime(path, None)
+        except OSError:
+            pass
         self._remember(key, tuple(record["validator"]), record["value"])
         return record["value"]
 
@@ -115,6 +114,7 @@ class ContentCache:
         path = self._disk_path(key)
         if not path or not _private_dir(os.path.dirname(path)):
             return
+        temp = ""
         try:
             temp = f"{path}.{secrets.token_hex(3)}.tmp"
             fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -123,7 +123,11 @@ class ContentCache:
             os.replace(temp, path)
             self._prune_disk(os.path.dirname(path))
         except OSError:
-            pass
+            if temp:
+                try:
+                    os.unlink(temp)
+                except OSError:
+                    pass
 
     def _remember(self, key: str, validator: tuple, value: str) -> None:
         with self._lock:
@@ -171,8 +175,8 @@ class SnapshotStore:
     """Migawki wyniku (lista pozycji + opis) dla stronicowania `cursor` bez ponownego przeszukiwania."""
 
     def __init__(self, ttl_s: int | None = None, max_snapshots: int | None = None, directory: str | None = None):
-        self.ttl_s = ttl_s if ttl_s is not None else _env_int("DCC_TOOLS_CORE_CURSOR_TTL_S", 300)
-        self.max_snapshots = max_snapshots if max_snapshots is not None else _env_int("DCC_TOOLS_CORE_CURSOR_MAX", 32)
+        self.ttl_s = ttl_s if ttl_s is not None else mcp_environment.env_int("DCC_TOOLS_CORE_CURSOR_TTL_S", 300)
+        self.max_snapshots = max_snapshots if max_snapshots is not None else mcp_environment.env_int("DCC_TOOLS_CORE_CURSOR_MAX", 32)
         self.directory = directory
         self._items: collections.OrderedDict[str, dict] = collections.OrderedDict()
         self._lock = threading.Lock()
@@ -189,7 +193,8 @@ class SnapshotStore:
             self._expire()
             self._items[snapshot] = record
             while len(self._items) > self.max_snapshots:
-                self._items.popitem(last=False)
+                self._remove_file(self._items.popitem(last=False)[0])
+        self._prune_directory()
         path = self._path(snapshot)
         if path and _private_dir(os.path.dirname(path)):
             try:
@@ -238,3 +243,22 @@ class SnapshotStore:
         now = time.time()
         for key in [k for k, v in self._items.items() if now - v["created"] > self.ttl_s]:
             self._items.pop(key, None)
+            self._remove_file(key)
+
+    def _remove_file(self, snapshot: str) -> None:
+        path = self._path(snapshot)
+        try:
+            if path:
+                os.unlink(path)
+        except OSError:
+            pass
+
+    def _prune_directory(self) -> None:
+        """Usuwa z dysku pliki migawek starsze niż TTL (także po innych procesach)."""
+        directory = os.path.dirname(self._path("x") or "")
+        try:
+            for entry in os.scandir(directory):
+                if entry.name.endswith(".json") and time.time() - entry.stat().st_mtime > self.ttl_s:
+                    os.unlink(entry.path)
+        except OSError:
+            pass

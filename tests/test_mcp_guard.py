@@ -112,7 +112,14 @@ class GuardTests(unittest.TestCase):
     def test_exclusion_globs_cover_protected_inside_root(self):
         patterns = mcp_guard.exclusion_globs(str(self.root))
         self.assertIn("!private/**", patterns)
-        self.assertIn("!**/.ssh/**", patterns)
+        self.assertIn("!**/.gnupg/**", patterns)
+        saved = dict(mcp_guard._STATE)
+        try:  # lista awaryjna ukrywa te same człony, które blokuje is_protected
+            mcp_guard._STATE.update({"loaded": True, "module": None, "source": "", "reason": "test"})
+            self.assertTrue({"!**/.ssh/**", "!**/.sekrety/**", "!**/.gnupg/**"} <= set(mcp_guard.exclusion_globs(str(self.root))))
+        finally:
+            mcp_guard._STATE.clear()
+            mcp_guard._STATE.update(saved)
 
 
 class MaskTests(unittest.TestCase):
