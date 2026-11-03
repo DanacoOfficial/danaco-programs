@@ -93,7 +93,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(sj.filter_text(text, re.compile("ERR"), 0), "ERR 1\nERR 2")
 
     def test_error_lines(self):
-        lines = sj.error_lines("ok\nFATAL: x\nzwykły\nbash: foo: command not found\nTraceback (most recent call last):")
+        lines = sj.error_lines("ok\nFATAL: x\nzwykły\nbash: foo: command not found\nTraceback follows:")
         self.assertEqual(len(lines), 3)
 
     def test_percent_from_progress_then_output(self):

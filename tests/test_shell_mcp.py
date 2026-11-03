@@ -34,7 +34,7 @@ SPEC.loader.exec_module(shell)
 
 DURATION = r"(<0\.1|\d+\.\d)s"
 OWN_VARIABLES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
-KEEP_VARIABLES = ("DCC_TOOLS_CORE_OWNER_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")
+KEEP_VARIABLES = ("DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")
 
 
 class ShellCase(unittest.TestCase):
@@ -47,7 +47,7 @@ class ShellCase(unittest.TestCase):
         self.previous_cwd = os.getcwd()
         os.chdir(self.root)
         self.env = mock.patch.dict(os.environ, {
-            "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": "sess-shell", "DCC_TOOLS_CORE_OWNER_DIR": str(self.root / "owner"),
+            "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": "sess-shell", "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"),
             "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"),
             "DCC_TOOLS_SHELL_JOBS_DIR": str(self.root / "jobs"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full",
             "DCC_TOOLS_FILES_PATHS_PROTECTED": str(self.root / "protected"), "DANACO_SESSION": str(self.root / "session-dir")})
@@ -191,9 +191,13 @@ class ForegroundTests(ShellCase):
         failed = self.run_shell("echo przed; exit 3")
         self.assertRegex(self.text(failed), rf"^EXIT 3 {DURATION}\nprzed$")
         self.assertEqual(failed["structuredContent"]["exitCode"], 3)
-        self.assertEqual(failed["structuredContent"]["owner"]["status"], "error")
-        self.assertFalse(failed["isError"])
+        self.assertEqual(failed["structuredContent"]["activity"]["status"], "error")
+        self.assertTrue(failed["isError"])
+        self.assertIs(failed["structuredContent"]["ok"], False)
+        self.assertEqual(failed["structuredContent"]["jobId"], "job-1")  # dane zostają mimo isError
+        self.assertFalse(self.run_shell("true")["isError"])
         killed = self.run_shell("kill -9 $$")
+        self.assertTrue(killed["isError"])
         self.assertRegex(self.text(killed), rf"^SIG KILL {DURATION}$")
         self.assertEqual(killed["structuredContent"]["signal"], "KILL")
         self.assertEqual(killed["structuredContent"]["exitCode"], 137)
@@ -202,7 +206,8 @@ class ForegroundTests(ShellCase):
         self.assertEqual(self.text(timeout), "TIMEOUT 1s")
         self.assertEqual(timeout["structuredContent"]["exitCode"], 124)
         self.assertIs(timeout["structuredContent"]["timedOut"], True)
-        self.assertEqual(timeout["structuredContent"]["owner"]["status"], "limit")
+        self.assertTrue(timeout["isError"])
+        self.assertIn(timeout["structuredContent"]["activity"]["status"], ("limit", "error"))
         self.assertLess(time.time() - started, 15)
 
     def test_timeout_default_and_maximum_come_from_variables(self):
@@ -347,7 +352,7 @@ class ForegroundTests(ShellCase):
         marker = "KOMENTARZ_Z_UNIKALNYM_TEKSTEM_12345"
         result = self.run_shell(f"true # {marker}")
         self.assertNotIn(marker, self.text(result))
-        self.assertNotIn(marker, json.dumps({k: v for k, v in result["structuredContent"].items() if k != "owner"}))
+        self.assertNotIn(marker, json.dumps({k: v for k, v in result["structuredContent"].items() if k != "activity"}))
         for key in ("command", "stdin", "url"):
             self.assertNotIn(key, result["structuredContent"])
 
@@ -359,7 +364,7 @@ class ForegroundTests(ShellCase):
                 self.assertTrue(result["isError"])
                 self.assertRegex(self.text(result), r"^ERR invalid_argument: ")
 
-    def test_save_to_writes_full_output_for_the_owner(self):
+    def test_save_to_writes_the_full_output_to_the_results_directory(self):
         result = self.run_shell("seq 1 2000", save_to="seq.txt")
         data = result["structuredContent"]
         saved = Path(data["saved_to"])
@@ -397,11 +402,11 @@ class ForegroundTests(ShellCase):
                         self.assertEqual(core.lint_text(self.text(result), fmt), [])
                         self.assertEqual(core.check_against_schema(result["structuredContent"], shell.TOOLS["danaco_shell"].output_schema()), [])
 
-    def test_owner_view_event_has_digest_and_detail_for_failures(self):
-        ok = self.run_shell("echo a; echo b")["structuredContent"]["owner"]
+    def test_activity_event_has_digest_and_detail_for_failures(self):
+        ok = self.run_shell("echo a; echo b")["structuredContent"]["activity"]
         self.assertEqual((ok["tool"], ok["kind"], ok["status"]), ("shell", "exec", "ok"))
         self.assertEqual(ok["digest"], "Kod 0, 2 wiersze wyjścia")
-        bad = self.run_shell("echo Error: a; echo przyczyna >&2; exit 2")["structuredContent"]["owner"]
+        bad = self.run_shell("echo Error: a; echo przyczyna >&2; exit 2")["structuredContent"]["activity"]
         self.assertEqual(bad["status"], "error")
         self.assertEqual(bad["digest"], "Kod 2, 2 wiersze wyjścia")
         self.assertTrue(any("przyczyna" in line for line in bad["detail"]))
@@ -481,7 +486,10 @@ class DirectoryAndEnvironmentTests(ShellCase):
             self.assertRegex(self.text(self.job(action="list")), r"^ERR disabled: ")
 
     def test_account_filter_refuses_tool_outside_the_list(self):
+        filter_on = {"DANACO_CODE_CLI_MAIN_AGENT_SHELL_TOOLS_FILTER_ENABLED": "1", "DCC_MAIN_AGENT_SHELL_TOOLS_ALLOWED": "danaco_shell_job"}
         with mock.patch.dict(os.environ, {"DCC_MAIN_AGENT_SHELL_TOOLS_ALLOWED": "danaco_shell_job"}):
+            self.assertEqual(self.text(self.run_shell("echo a")), "a")  # bez głowy grupy filtr nie działa
+        with mock.patch.dict(os.environ, filter_on):
             self.assertRegex(self.text(self.run_shell("echo a")), r"^ERR disabled: ")
             self.assertEqual(self.text(self.job(action="list")), "0")
 
@@ -495,7 +503,7 @@ class BackgroundJobTests(ShellCase):
         data = result["structuredContent"]
         self.assertEqual((data["jobId"], data["state"]), ("job-1", "running"))
         self.assertTrue(Path(data["stdoutPath"]).exists())
-        self.assertEqual(result["structuredContent"]["owner"]["status"], "running")
+        self.assertEqual(result["structuredContent"]["activity"]["status"], "running")
         self.assertEqual(self.text(self.run_shell("sleep 30", background=True, verbosity="quiet")), "JOB job-2")
 
     def test_background_has_no_default_limit_but_honours_explicit_timeout(self):
@@ -645,6 +653,21 @@ class BackgroundJobTests(ShellCase):
             self.assertTrue(refused["isError"])
             self.assertRegex(self.text(refused), r"^ERR limit: .*\nhint: .*action=stop")
             self.assertEqual(self.text(self.run_shell("echo pierwszy plan")), "pierwszy plan")
+
+    def test_lost_job_is_an_error_result(self):
+        job_id = self.background("sleep 300 & echo $! > child.pid; wait")
+        self.read_pid()
+        job_dir = self.root / "jobs" / "sess-shell" / job_id
+        meta = shell_jobs.read_json(str(job_dir / "meta.json"))
+        os.kill(meta["runner_pid"], 9)
+        os.killpg(shell_jobs.read_json(str(job_dir / "pgid"))["pgid"], 9)
+        for action in ("status", "output"):
+            result = self.job(action=action, job_id=job_id, wait_s=10, until="exit")
+            with self.subTest(action=action):
+                self.assertTrue(result["isError"])
+                self.assertRegex(self.text(result), rf"^FAIL {job_id} - \d+s")
+                self.assertEqual(result["structuredContent"]["state"], "lost")
+        self.assertFalse(self.job(action="list")["isError"])
 
     def test_parallel_background_starts_respect_jobs_max(self):
         outcomes = []

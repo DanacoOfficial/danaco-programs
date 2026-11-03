@@ -305,6 +305,7 @@ def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: 
         text = failure_line(job) + summary_suffix + ("\n" + out.text if out.text else "")
         result.text, result.confirm = text, {"quiet": text, "compact": text}
         result.status = "limit" if job.timed_out else "error"
+        result.is_error = True
         result.detail = [x for x in out.text.split("\n") if x.strip()][-3:] or [failure_line(job)]
         result.digest = failure_digest(job, digest_data)
         return result
@@ -463,8 +464,9 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
     mgr.refresh(job)
     data = job_data(mgr, job)
     row = status_row(mgr, job)
+    lost = job.state == "lost"
     if action == "status":
-        return core.ToolResult(data=data, text=row, digest=digest_for_job(job), target=job.job_id, ref=job.job_id)
+        return core.ToolResult(data=data, text=row, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, is_error=lost)
     filter_pattern = pattern or regex_argument(arg, "output_filter")
     options = output_options(arg, pattern=filter_pattern)
     if ctx.save_to:
@@ -480,7 +482,8 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
         text = "\n".join(parts + ([out.text] if out.text.strip() else []))
     else:
         text = out.text
-    result = core.ToolResult(data=data, text=text, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, truncated=out.truncated)
+    result = core.ToolResult(data=data, text=text, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, truncated=out.truncated,
+                             is_error=lost)
     result.next_cursor = shell_jobs.format_cursor(out.stdout_offset, out.stderr_offset)
     return result
 
