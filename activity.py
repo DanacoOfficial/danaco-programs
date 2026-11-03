@@ -1,0 +1,319 @@
+"""Digest po polsku i dziennik aktywności narzędzi MCP — jedno źródło formatu strumienia zdarzeń dla widoku verbose (D-12, specyfikacja §9.4.2).
+
+Jedno zdarzenie = jedno wywołanie narzędzia (albo początek długiej operacji). To samo zdarzenie jest wpisem `activity.jsonl`,
+wierszem `activity.md` i polem `structuredContent.owner` odpowiedzi — rdzeń (`mcp_core.Server`) wywołuje `record` jednolicie po
+każdym wywołaniu, więc żadne narzędzie nie może tego pominąć.
+
+Pola zdarzenia (klucze angielskie; pola puste pomijane): v, seq, ts, session, agent, tool, kind, phase, status, target, digest,
+elapsed_ms, ref, corr, parent, note, detail. Wartości `status` w danych: ok, unchanged, error, denied, limit, running; w wierszu
+czytelnym wyświetlane po polsku: OK, BEZ ZMIAN, BŁĄD, ODMOWA, LIMIT, W TOKU.
+
+Wiersz czytelny (activity.md; czcionka o stałej szerokości, ≤ 200 znaków):
+    <HH:MM:SS>Z <STATUS:9> <tool:13> <target> — <digest> [<czas>]
+plus najwyżej `DCC_TOOLS_CORE_OWNER_VIEW_DETAIL_LINES` wierszy `  > przyczyna` (tylko error/denied/limit). Zapis: jeden `write` w
+trybie O_APPEND na plik (wiersz JSON ≤ 1000 B). Zmienne: DCC_TOOLS_CORE_ACTIVITY_LEVEL (off|mutations|all; domyślnie all),
+DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS (14), DCC_TOOLS_CORE_DIGEST_MAX_CHARS (280), DCC_TOOLS_CORE_OWNER_VIEW (1),
+DCC_TOOLS_CORE_OWNER_VIEW_TARGET_MAX (120), DCC_TOOLS_CORE_OWNER_VIEW_DETAIL_LINES (3).
+"""
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import re
+import sys
+import threading
+import time
+
+import mcp_guard
+import owner_output
+
+sys.dont_write_bytecode = True
+
+FORMAT_VERSION = 1
+KINDS = ("read", "write", "exec", "net", "task", "report")
+MUTATING = ("write", "exec", "net", "task")
+STATUS_LABELS = {"ok": "OK", "unchanged": "BEZ ZMIAN", "error": "BŁĄD", "denied": "ODMOWA", "limit": "LIMIT", "running": "W TOKU"}
+ROW_LIMIT = 200
+JSON_LIMIT = 1000
+ROW_RE = re.compile(r"^\d{2}:\d{2}:\d{2}Z (?:OK {7}|BEZ ZMIAN|BŁĄD {5}|ODMOWA {3}|LIMIT {4}|W TOKU {3}) [a-z_]+ *\S.* — .+$")
+DETAIL_RE = re.compile(r"^  > .+$")
+_LOCK = threading.Lock()
+_PRUNED = {"done": False}
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, "").strip() or default)
+    except ValueError:
+        return default
+
+
+def activity_level() -> str:
+    value = os.environ.get("DCC_TOOLS_CORE_ACTIVITY_LEVEL", "all").strip().lower()
+    return value if value in ("off", "mutations", "all") else "all"
+
+
+def view_enabled() -> bool:
+    return os.environ.get("DANACO_CODE_CLI_TOOLS_CORE_ENABLED", "1").strip() != "0" \
+        and os.environ.get("DCC_TOOLS_CORE_OWNER_VIEW", "1").strip() != "0" and activity_level() != "off"
+
+
+def plural(count: int, one: str, few: str, many: str) -> str:
+    """Odmiana polska: 1 plik, 2 pliki, 5 plików, 22 pliki, 12 plików."""
+    if count == 1:
+        return one
+    if 2 <= count % 10 <= 4 and not 12 <= count % 100 <= 14:
+        return few
+    return many
+
+
+def clip(text: str, limit: int) -> str:
+    """Tekst w jednym wierszu, najwyżej `limit` znaków (środek zastępuje wielokropek)."""
+    flat = " ".join(str(text or "").split())
+    if len(flat) <= limit:
+        return flat
+    head = max(1, (limit - 1) * 2 // 3)
+    return flat[:head] + "…" + flat[len(flat) - (limit - 1 - head):]
+
+
+def format_duration(milliseconds: float) -> str:
+    """Czas w polskim zapisie: `0,2 s`, `38,0 s`, `4 min 12 s`."""
+    seconds = milliseconds / 1000
+    if seconds < 60:
+        return f"{seconds:.1f}".replace(".", ",") + " s"
+    minutes, rest = divmod(int(round(seconds)), 60)
+    if minutes < 60:
+        return f"{minutes} min {rest} s"
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours} h {minutes} min"
+
+
+def short_target(target: str) -> str:
+    return clip(mcp_guard.mask(str(target or "")), _env_int("DCC_TOOLS_CORE_OWNER_VIEW_TARGET_MAX", 120)) or "-"
+
+
+def digest_limit() -> int:
+    return _env_int("DCC_TOOLS_CORE_DIGEST_MAX_CHARS", 280)
+
+
+def _first_number(data: dict, *keys: str):
+    for key in keys:
+        if isinstance(data.get(key), (int, float)) and not isinstance(data.get(key), bool):
+            return data[key]
+    return None
+
+
+def _delta(data: dict) -> str:
+    added, removed = _first_number(data, "added", "lines_added"), _first_number(data, "removed", "lines_removed")
+    return f" (+{added} −{removed})" if added is not None and removed is not None else ""
+
+
+def _sha(data: dict) -> str:
+    sha = data.get("sha8") or (data.get("sha256") or "")[:8]
+    return f", sha {sha}" if sha else ""
+
+
+def _lines_read(data: dict):
+    count = _first_number(data, "lines", "lines_total")
+    if count is None:
+        return None
+    span = f" (zakres {data['first']}–{data['last']})" if data.get("first") and data.get("last") else ""
+    return f"Odczytano {count} {plural(count, 'wiersz', 'wiersze', 'wierszy')}{span}"
+
+
+def _grep(data: dict):
+    matches, files = _first_number(data, "matches_total", "matches"), _first_number(data, "files_matched", "files")
+    if matches is None:
+        return None
+    where = f" w {files} {plural(files, 'pliku', 'plikach', 'plikach')}" if files is not None else ""
+    return f"{matches} {plural(matches, 'trafienie', 'trafienia', 'trafień')}{where}"
+
+
+def _count(noun: tuple[str, str, str]):
+    def build(data: dict):
+        count = _first_number(data, "total", "count")
+        return None if count is None else f"{count} {plural(count, *noun)}"
+    return build
+
+
+def _bytes_written(data: dict):
+    size = _first_number(data, "bytes")
+    return None if size is None else f"Zapisano {size} B{_delta(data)}{_sha(data)}"
+
+
+def _edited(data: dict):
+    count = _first_number(data, "replacements")
+    return None if count is None else f"Edytowano: {count} {plural(count, 'zamiana', 'zamiany', 'zamian')}{_delta(data)}{_sha(data)}"
+
+
+def _shell(data: dict):
+    code = _first_number(data, "exitCode", "exit_code")
+    if code is None:
+        return None
+    lines = _first_number(data, "output_lines", "lines")
+    return f"Kod {code}" + (f", {lines} {plural(lines, 'wiersz', 'wiersze', 'wierszy')} wyjścia" if lines is not None else "")
+
+
+def _web(data: dict):
+    size = _first_number(data, "bytes")
+    if size is None:
+        return None
+    return f"Pobrano {max(1, round(size / 1024))} KB" + (f" ({data['http_status']})" if data.get("http_status") else "")
+
+
+#: Szablony digestu po polsku per nazwa skrócona narzędzia (bez prefiksu `danaco_`); zwracają None, gdy brak danych.
+DIGESTS = {
+    "read": _lines_read, "grep": _grep, "glob": _count(("plik", "pliki", "plików")), "write": _bytes_written, "edit": _edited,
+    "notebook_edit": lambda d: f"Notatnik: {d['action']}{_sha(d)}" if d.get("action") else None, "shell": _shell,
+    "shell_job": lambda d: f"Zadanie {d['state']}" + (f": kod {d['exitCode']}" if d.get("exitCode") is not None else "")
+    if d.get("state") else None, "web_fetch": _web, "web_search": _count(("wynik", "wyniki", "wyników")),
+    "task_create": lambda d: "Utworzono zadanie", "task_get": lambda d: "Odczytano zadanie",
+    "task_list": _count(("zadanie", "zadania", "zadań")), "task_update": lambda d: d.get("summary") or "Zaktualizowano zadanie",
+}
+UNCHANGED_DIGESTS = {"read": "Plik bez zmian od odczytu", "glob": "Wynik bez zmian", "grep": "Wynik bez zmian",
+                     "web_fetch": "Strona bez zmian"}
+
+
+def digest_for(tool: str, data: dict, status: str = "ok", note: str = "") -> str:
+    """Jedno zdanie po polsku bez treści plików i bez powtarzania celu; zamaskowane i przycięte do DIGEST_MAX_CHARS."""
+    short = tool[7:] if tool.startswith("danaco_") else tool
+    if status == "unchanged":
+        text = UNCHANGED_DIGESTS.get(short, "Bez zmian")
+    elif status in ("error", "denied", "limit"):
+        error = data.get("error") or {}
+        text = {"protected_path": "Ścieżka chroniona"}.get(error.get("code"), "") or error.get("message") or "Operacja nie powiodła się"
+    else:
+        template = DIGESTS.get(short)
+        text = (template(data) if template else None) or data.get("digest") or "Wykonano"
+    if note and status == "ok":
+        text = f"{text}. {note}"
+    return clip(mcp_guard.mask(text), digest_limit())
+
+
+def make_event(session: str, tool: str, kind: str, status: str, target: str = "", digest: str = "", *, phase: str = "end",
+               elapsed_ms: int | None = None, ref: str = "", corr: str = "", parent: str = "", note: str = "",
+               detail: list[str] | None = None, agent: int | None = None) -> dict:
+    """Zdarzenie strumienia bez `seq` (nadawany przy zapisie); pola puste pomijane."""
+    event = {"v": FORMAT_VERSION, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session": session,
+             "agent": agent, "tool": tool[7:] if tool.startswith("danaco_") else tool, "kind": kind if kind in KINDS else "read",
+             "phase": phase, "status": status if status in STATUS_LABELS else "ok", "target": short_target(target),
+             "digest": clip(mcp_guard.mask(digest), digest_limit()), "elapsed_ms": elapsed_ms, "ref": ref or None,
+             "corr": corr or None, "parent": parent or None, "note": clip(note, 160) or None}
+    limit = _env_int("DCC_TOOLS_CORE_OWNER_VIEW_DETAIL_LINES", 3)
+    if detail and event["status"] in ("error", "denied", "limit"):
+        event["detail"] = [clip(mcp_guard.mask(line), ROW_LIMIT - 4) for line in detail[: max(0, limit)]]
+    return {k: v for k, v in event.items() if v not in (None, "", [])}
+
+
+def format_row(event: dict) -> str:
+    """Wiersz czytelny (bez końcowego \\n) z ewentualnymi wierszami `detail`, ≤ 200 znaków każdy."""
+    clock = event.get("ts", "")[11:19] or "00:00:00"
+    label = STATUS_LABELS.get(event.get("status", "ok"), "OK")
+    tail = ""
+    if event.get("phase") == "end" and event.get("elapsed_ms") is not None:
+        tail = f" [{format_duration(event['elapsed_ms'])}]"
+    elif event.get("status") == "running":
+        tail = " [...]".replace("...", "…")
+    head = f"{clock}Z {label:<9} {event.get('tool', ''):<13} "
+    body = f"{event.get('target', '-')} — {event.get('digest') or '-'}"
+    room = ROW_LIMIT - len(head) - len(tail)
+    row = head + (body if len(body) <= room else clip(body, room)) + tail
+    return "\n".join([row] + [f"  > {line}" for line in event.get("detail", [])])
+
+
+def _next_seq(directory: str) -> int:
+    fd = os.open(os.path.join(directory, "seq"), os.O_RDWR | os.O_CREAT, 0o660)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        raw = os.read(fd, 32).strip()
+        number = (int(raw) if raw.isdigit() else 0) + 1
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.ftruncate(fd, 0)
+        os.write(fd, str(number).encode())
+        return number
+    finally:
+        os.close(fd)
+
+
+def _append(path: str, data: bytes) -> None:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o660)
+    try:
+        os.write(fd, data)
+    finally:
+        os.close(fd)
+
+
+def _fit(event: dict) -> bytes:
+    """Wiersz JSON ≤ 1000 B: najpierw skraca digest i target, potem odrzuca detail."""
+    for _ in range(40):
+        line = (json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+        if len(line) <= JSON_LIMIT:
+            return line
+        if event.get("detail"):
+            event["detail"] = event["detail"][:-1] or None
+            event = {k: v for k, v in event.items() if v}
+        elif len(event.get("digest", "")) > 40:
+            event["digest"] = clip(event["digest"], len(event["digest"]) - 40)
+        elif len(event.get("target", "")) > 20:
+            event["target"] = clip(event["target"], len(event["target"]) - 20)
+        else:
+            break
+    return line[:JSON_LIMIT - 1] + b"\n"
+
+
+def should_record(event: dict, level: str | None = None) -> bool:
+    level = level or activity_level()
+    if level == "off" or not view_enabled():
+        return False
+    return level == "all" or event.get("kind") in MUTATING or event.get("status") in ("denied", "error", "limit")
+
+
+def record(event: dict, force: bool = False) -> dict:
+    """Nadaje `seq`, dopisuje do activity.jsonl i activity.md sesji; zwraca zdarzenie (z `seq`). Błędy zapisu są połykane."""
+    if not (force or should_record(event)):
+        return event
+    try:
+        with _LOCK:
+            directory = owner_output.session_dir(event.get("session", ""), create=True)
+            event = dict(event, seq=_next_seq(directory))
+            ordered = {k: event[k] for k in ("v", "seq", *[k for k in event if k not in ("v", "seq")]) if k in event}
+            _append(os.path.join(directory, "activity.jsonl"), _fit(ordered))
+            _append(os.path.join(directory, "activity.md"), (format_row(ordered) + "\n").encode("utf-8"))
+            prune_once()
+        return ordered
+    except OSError:
+        return event
+
+
+def prune_once() -> None:
+    """Raz na proces: usuwa dzienniki aktywności starsze niż KEEP_DAYS (tylko pliki dziennika, nie wyniki `save_to`)."""
+    if _PRUNED["done"]:
+        return
+    _PRUNED["done"] = True
+    cutoff = time.time() - max(1, _env_int("DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS", 14)) * 86400
+    try:
+        for entry in os.scandir(owner_output.owner_dir()):
+            log = os.path.join(entry.path, "activity.jsonl")
+            if entry.is_dir() and os.path.isfile(log) and os.path.getmtime(log) < cutoff:
+                for name in ("activity.jsonl", "activity.md", "seq"):
+                    try:
+                        os.unlink(os.path.join(entry.path, name))
+                    except FileNotFoundError:
+                        pass
+    except OSError:
+        pass
+
+
+def iter_events(session: str):
+    """Zdarzenia sesji z activity.jsonl w kolejności zapisu (dla `danaco_report`); uszkodzone wiersze pomijane."""
+    path = os.path.join(owner_output.session_dir(session), "activity.jsonl")
+    try:
+        with open(path, encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    yield json.loads(line)
+                except ValueError:
+                    continue
+    except OSError:
+        return
