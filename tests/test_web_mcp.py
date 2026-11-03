@@ -274,10 +274,11 @@ class DefaultOutputTests(WebServerCase):
         os.environ.pop("DCC_TOOLS_CORE_STRUCTURED_OUTPUT")
 
     def test_result_is_plain_text_without_structured_content(self):
-        result = self.fetch("/article", result_format="text")
+        result = self.fetch("/article")
         self.assertNotIn("structuredContent", result)
-        self.assertTrue(self.text(result).startswith("Główny tytuł"))
-        self.assertEqual(core.lint_text(self.text(result)), [])
+        self.assertTrue(self.text(result).startswith("# Główny tytuł"))
+        audit = self.root / "audit.jsonl"
+        self.assertNotIn('"lint"', audit.read_text(encoding="utf-8") if audit.exists() else "")
         self.assertNotIn("outputSchema", self.tools()["danaco_web_fetch"])
 
     def test_pagination_line_carries_offset_without_data(self):
