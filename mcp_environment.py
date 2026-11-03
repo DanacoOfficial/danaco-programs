@@ -19,12 +19,26 @@ COMMAND_PREFIXES = ("LC_",)
 BLOCKED_FRAGMENTS = ("TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "API_KEY", "APIKEY", "PRIVATE_KEY", "AUTH")
 
 
-#: Rodzina zmiennych sterujących własnych narzędzi (decyzja właściciela D-1): ich nazwy są naturalne i mogą zawierać człon
-#: z BLOCKED_FRAGMENTS (np. DCC_TOOLS_CORE_BUDGET_TOKENS, DCC_TOOLS_FILES_SECRETS_PATHS). Dla tych nazw fragment blokuje
-#: zmienną tylko jako CAŁY człon rozdzielony `_` (TOKEN, API_KEY, PASSWORD…); liczba mnoga (TOKENS, SECRETS) i człony
-#: będące częścią dłuższego słowa nie blokują. Realne poświadczenia w tej rodzinie (…_API_KEY, …_TOKEN, …_PASSWORD) nadal
-#: odpadają, a nazwy spoza rodziny (np. DANACO_PASSWORD, GITHUB_TOKEN) podlegają dotychczasowemu dopasowaniu podciągu.
+#: Zmienne sterujące narzędzi: człon poświadczenia blokuje tylko jako cały segment nazwy (BUDGET_TOKENS przechodzi, API_KEY nie).
 FAMILY_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
+
+
+def env_int(name: str, default: int) -> int:
+    """Liczba całkowita ze zmiennej środowiska; brak albo nieczytelna wartość daje `default`."""
+    try:
+        return int(os.environ.get(name, "").strip() or default)
+    except ValueError:
+        return default
+
+
+def session_id() -> str:
+    """Identyfikator sesji Code CLI; bez niego numer procesu nadrzędnego."""
+    return os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}"
+
+
+def core_enabled() -> bool:
+    """Głowa grupy rdzenia `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`; brak wpisu = włączona."""
+    return os.environ.get("DANACO_CODE_CLI_TOOLS_CORE_ENABLED", "1").strip() != "0"
 
 
 def _blocked(name: str) -> bool:

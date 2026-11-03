@@ -1,7 +1,7 @@
-"""Katalog wyników narzędzi dla Danaco Official (zmienna `DCC_TOOLS_CORE_OWNER_DIR`) i zapis wyniku do pliku (`save_to`).
+"""Katalog wyników narzędzi dla Danaco Official (zmienna `DCC_TOOLS_CORE_RESULTS_DIR`) i zapis wyniku do pliku (`save_to`).
 
 Układ katalogu wyników: katalog sesji z plikami `activity.jsonl`, `activity.md`, `tasks.md` oraz podkatalogami `reports/` i
-`files/`. Domyślnie `$TMPDIR/danaco-tools/owner`; miejsce widoczne dla Danaco Official ustawia wdrożenie (P8), nie ten moduł.
+`files/`. Domyślnie `$TMPDIR/danaco-tools/results`; miejsce widoczne dla Danaco Official wskazuje zmienna, nie ten moduł.
 
 `save_to`:
 - ścieżka względna → pod podkatalogiem `files/` katalogu sesji (po rozwiązaniu nie może z niego wyjść, także przez dowiązanie);
@@ -10,7 +10,6 @@ Układ katalogu wyników: katalog sesji z plikami `activity.jsonl`, `activity.md
 - plik 0660 (katalogi 0770), tworzony atomowo (`O_EXCL`); kolizja nazwy → sufiks `-2`, `-3`… (chyba że
   `DCC_TOOLS_CORE_SAVE_TO_OVERWRITE=1`, wtedy nadpisanie przez plik tymczasowy i `os.replace`).
 Odpowiedź po zapisie: `saved_to`, rozmiar, skrót i podgląd `DCC_TOOLS_CORE_SAVE_PREVIEW_LINES` (10) pierwszych wierszy.
-Hooki muszą traktować `save_to` jako cel zapisu (wymaganie dla P1).
 """
 from __future__ import annotations
 
@@ -31,8 +30,8 @@ class SaveError(Exception):
     code = "invalid_argument"
 
 
-def owner_dir() -> str:
-    return os.environ.get("DCC_TOOLS_CORE_OWNER_DIR") or os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools", "owner")
+def results_dir() -> str:
+    return os.environ.get("DCC_TOOLS_CORE_RESULTS_DIR") or os.path.join(os.environ.get("TMPDIR") or "/tmp", "danaco-tools", "activity")
 
 
 def safe_session(session: str) -> str:
@@ -42,14 +41,14 @@ def safe_session(session: str) -> str:
 
 
 def session_dir(session: str, create: bool = False) -> str:
-    path = os.path.join(owner_dir(), safe_session(session))
+    path = os.path.join(results_dir(), safe_session(session))
     if create:
         os.makedirs(path, mode=0o770, exist_ok=True)
     return path
 
 
 def save_roots() -> list[str]:
-    roots = [os.path.realpath(owner_dir())]
+    roots = [os.path.realpath(results_dir())]
     for item in os.environ.get("DCC_TOOLS_CORE_SAVE_TO_ROOTS", "").split(":"):
         if item.strip():
             roots.append(os.path.realpath(os.path.expanduser(item.strip())))
@@ -107,6 +106,10 @@ def save_text(text: str, save_to: str, session: str, tool: str = "", preview_lin
             os.replace(written, target)
             written = target
     except OSError as error:
+        try:
+            os.unlink(written)  # niedokończony plik (tymczasowy albo częściowy)
+        except OSError:
+            pass
         raise SaveError(f"Zapis save_to nie powiódł się: {error.strerror or error.__class__.__name__}.") from None
     try:
         count = int(os.environ.get("DCC_TOOLS_CORE_SAVE_PREVIEW_LINES", "10")) if preview_lines is None else preview_lines

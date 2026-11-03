@@ -1,0 +1,986 @@
+"""Narzędzia odczytu serwera `danaco-files-mcp`: `danaco_read`, `danaco_glob`, `danaco_grep` i `danaco_stat`.
+
+Moduł łączy logikę z `files_ops.py`, `files_search.py` i `files_state.py` z rdzeniem `mcp_core.py` oraz guardem `mcp_guard.py`.
+Wartość efektywna ustawienia: pole wywołania, potem `DCC_TOOLS_FILES_<PARAMETR>`, potem `DCC_TOOLS_CORE_<PARAMETR>`, potem domyślna
+(`mcp_core.setting`). Każde narzędzie wywołuje `mcp_guard.check_path` przed dotknięciem systemu plików; wpisy chronione są
+pomijane w wynikach `danaco_glob` i `danaco_grep` z licznikiem `hidden_by_policy`.
+
+Nazwy pól wbudowanych narzędzi (`file_path`, `offset`, `limit`, `pattern`, `path`, `glob`, `type`, `output_mode`, `-A`, `-B`, `-C`,
+`-i`, `-n`, `multiline`, `head_limit`) są zachowane; nowe funkcje to pola dodatkowe. Tekst wyniku zawiera wyłącznie treść istotną,
+metadane trafiają do `structuredContent`.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import re
+from dataclasses import dataclass, field
+
+import cache
+import files_ops as ops
+import files_search as search
+import files_state
+import mcp_core as core
+import mcp_guard as guard
+
+READ_ANNOTATIONS = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
+MAX_BATCH = 20
+MAX_STAT_PATHS = 200
+MAX_GREP_PATHS = 200
+GLOB_COLUMNS = ("path", "size", "mtime", "mode", "type", "lines")
+CONTROL_RESERVE = 80
+LIST_BUDGET = 9500
+
+
+def prop(kind: str, text: str, default: str, **extra) -> dict:
+    """Definicja pola schematu: zdanie opisu z jawną wartością domyślną."""
+    return {"type": kind, "description": f"{text.rstrip('.')}. Domyślnie {default}.", **extra}
+
+
+def _flag(arg: dict, name: str, default: bool = False) -> bool:
+    return core.boolean_argument(arg, name, default)
+
+
+def _setting_int(ctx, param: str, call, default: int) -> int:
+    return int(ctx.setting(param, call, default, kind="int"))
+
+
+def _string_list(value, name: str, maximum: int) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
+        raise core.ArgumentError(f"Pole {name} musi być listą niepustych napisów.")
+    if len(value) > maximum:
+        raise core.ArgumentError(f"Pole {name} przyjmuje najwyżej {maximum} elementów; podano {len(value)}.")
+    return [item.strip() for item in value]
+
+
+def _hash_map(value, name: str) -> dict[str, str]:
+    value = value or {}
+    if not isinstance(value, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in value.items()):
+        raise core.ArgumentError(f"Pole {name} musi być obiektem {{ścieżka: początek sha256}}.")
+    return value
+
+
+def _guarded(path: str, op: str, tool: str) -> str:
+    """Ścieżka rozwiązana po kontroli polityki (PolicyDenied daje kod protected_path)."""
+    return guard.check_path(op, path, tool=tool)
+
+
+def _require_exists(real: str, original: str, directory: bool = False) -> None:
+    if not os.path.lexists(real):
+        parent = os.path.dirname(real) or "/"
+        raise core.ToolError("not_found", f"Ścieżka {original} nie istnieje.",
+                             f'Sprawdź nazwę: danaco_glob pattern="*" path="{parent}".')
+    if directory and not os.path.isdir(real):
+        raise core.ToolError("invalid_argument", f"Ścieżka {original} nie jest katalogiem.", "Wskaż katalog w polu path.")
+
+
+def _page_items(ctx, items: list[str], offset: int, limit: int, label: str) -> tuple[list[str], list[str], str]:
+    """Strona wyniku listowego: (wiersze, linie sterujące, kursor następnej strony).
+
+    Kursor z poprzedniej odpowiedzi czyta migawkę bez ponownego przeszukiwania; przy ucięciu powstaje migawka z kursorem."""
+    start, snapshot_id = max(offset, 0), ""
+    if ctx.cursor:
+        items = ctx.snapshots.get(ctx.cursor, ctx.session)["items"]
+        parsed = re.fullmatch(r"([A-Za-z0-9_-]{4,32})\.(\d{1,9})", ctx.cursor)
+        snapshot_id, start = parsed.group(1), int(parsed.group(2))
+    window = items[start:start + limit] if limit > 0 else items[start:]
+    shown = window[:ops.fit_lines(window, LIST_BUDGET)]
+    end = start + len(shown)
+    if end >= len(items):
+        return shown, [], ""
+    snapshot_id = snapshot_id or ctx.snapshots.put(items, {"tool": label}, ctx.session).split(".")[0]
+    cursor = f"{snapshot_id}.{end}"
+    return shown, [f"…[+{len(items) - end}L, cursor={cursor}]"], cursor
+
+
+def _cursor_page(ctx, limit: int, label: str) -> core.ToolResult:
+    """Kolejna strona z migawki wskazanej kursorem; wyszukiwanie nie jest powtarzane."""
+    shown, paging, cursor = _page_items(ctx, [], 0, limit, label)
+    text = "\n".join(shown)
+    return core.ToolResult(data={"truncated": bool(paging)}, text=text, control=paging, etag=cache.etag(text), next_cursor=cursor,
+                           truncated=bool(paging), target=label)
+
+
+SELECTORS = ("ranges", "around", "tail", "symbol", "json_path")
+
+
+@dataclass
+class Selection:
+    """Wynik wyboru treści: wiersze numerowane (`numbered`) albo gotowe wiersze (`rows`) oraz wskaźnik dalszej części."""
+
+    mode: str = "lines"
+    numbered: list = field(default_factory=list)
+    rows: list = field(default_factory=list)
+    next_offset: int = 0
+    default_cut: bool = False
+    notes: list = field(default_factory=list)
+    extra: dict = field(default_factory=dict)
+
+
+def _numbered(lines: list[str], spans) -> list[tuple[int, str]]:
+    return [(n, lines[n - 1]) for low, high in spans for n in range(low, high + 1)]
+
+
+def _select_around(arg: dict, lines: list[str]) -> Selection:
+    around = arg["around"]
+    if not isinstance(around, dict) or not isinstance(around.get("pattern"), str) or not around["pattern"]:
+        raise core.ArgumentError("Pole around musi być obiektem {pattern: wyrażenie, context: liczba wierszy}.")
+    try:
+        context = core.integer_argument(around, "context", 3, 0, 100)
+        spans, hits = ops.around_ranges(lines, around["pattern"], context)
+    except ValueError as error:
+        raise core.ArgumentError(str(error)) from None
+    if not spans:
+        raise core.ToolError("no_match", "Wzorzec around.pattern nie pasuje do żadnego wiersza.", "Znajdź wiersz narzędziem danaco_grep.")
+    return Selection(numbered=_numbered(lines, spans), extra={"around_hits": hits})
+
+
+def _select_json(arg: dict, text: str) -> Selection:
+    depth = core.integer_argument(arg, "json_depth", -1, 0, 20) if arg.get("json_depth") is not None else None
+    try:
+        data = json.loads(text)
+        if arg.get("json_path"):
+            data = ops.json_select(data, str(arg["json_path"]))
+        if depth is not None:
+            data = ops.json_limit_depth(data, depth)
+    except LookupError as error:
+        raise core.ToolError("no_match", str(error), "json_depth=1 pokazuje klucze najwyższego poziomu.") from None
+    except ValueError as error:
+        raise core.ToolError("invalid_argument", f"Plik nie jest poprawnym JSON: {error}.") from None
+    return Selection(mode="json", rows=json.dumps(data, ensure_ascii=False, indent=2).split("\n"))
+
+
+def _select_diff(ctx, arg: dict, real: str, scan: dict, text: str) -> Selection | None:
+    previous = files_state.load_snapshot(ctx.session, real)
+    wanted = str(arg["diff_since"]).strip()
+    if not previous or not (wanted == "last" or previous[0].startswith(wanted)):
+        return None
+    if previous[0] == scan["sha256"]:
+        return Selection(mode="diff", rows=[f"= {scan['sha256'][:8]}"])
+    return Selection(mode="diff", rows=ops.unified_diff(previous[1], text, os.path.basename(real)))
+
+
+def _select_symbol(arg: dict, real: str, text: str, lines: list[str]) -> Selection:
+    try:
+        start, end = ops.find_symbol(real, text, lines, str(arg["symbol"]))
+    except LookupError as error:
+        raise core.ToolError("no_match", str(error), 'syntax="outline" pokazuje dostępne symbole.') from None
+    except SyntaxError as error:
+        raise core.ToolError("invalid_argument", f"Plik nie jest poprawnym kodem Python: {error.msg} (wiersz {error.lineno}).") from None
+    return Selection(numbered=_numbered(lines, [(start, end)]))
+
+
+def _select_window(ctx, arg: dict, lines: list[str]) -> Selection:
+    total = len(lines)
+    offset = max(core.integer_argument(arg, "offset", 1, 0, 10**9), 1)
+    default_limit = _setting_int(ctx, "READ_MAX_LINES", None, 2000)
+    explicit = arg.get("limit") is not None
+    limit = core.integer_argument(arg, "limit", default_limit, 1, 10**9) if explicit else default_limit
+    if total and offset > total:
+        raise core.ToolError("invalid_argument", f"offset={offset} wykracza poza plik ({total} wierszy).", f"Podaj offset od 1 do {total}.")
+    last = min(offset + limit - 1, total)
+    more = last < total
+    return Selection(numbered=_numbered(lines, [(offset, last)]) if total else [], next_offset=last + 1 if more else 0,
+                     default_cut=more and not explicit)
+
+
+def _wants_outline(ctx, arg: dict, total: int, has_selector: bool) -> bool:
+    if arg.get("syntax") == "outline":
+        return True
+    plain = not has_selector and arg.get("offset") is None and arg.get("limit") is None
+    if arg.get("outline_first") is not None:
+        return plain and _flag(arg, "outline_first")
+    threshold = _setting_int(ctx, "READ_OUTLINE_THRESHOLD", None, 0)
+    return plain and threshold > 0 and total > threshold
+
+
+def _select(ctx, arg: dict, real: str, scan: dict, text: str, lines: list[str]) -> Selection:
+    chosen = [key for key in SELECTORS if arg.get(key) not in (None, "", [], {})]
+    if len(chosen) > 1:
+        raise core.ArgumentError(f"Pola {', '.join(chosen)} wykluczają się wzajemnie; w jednym wywołaniu podaj jedno z nich.")
+    if arg.get("json_depth") is not None and not arg.get("json_path"):
+        chosen.append("json_path")
+    if _wants_outline(ctx, arg, len(lines), bool(chosen)):
+        rows, method = ops.outline_for(real, text, lines)
+        return Selection(mode="outline", rows=ops.format_outline(rows) or ["0"], extra={"outline": method})
+    if arg.get("diff_since"):
+        selection = _select_diff(ctx, arg, real, scan, text)
+        if selection:
+            return selection
+        window = _select_window(ctx, arg, lines)
+        window.notes.append("warn: brak migawki dla diff_since; podano pełną treść")
+        return window
+    if "json_path" in chosen:
+        return _select_json(arg, text)
+    if "symbol" in chosen:
+        return _select_symbol(arg, real, text, lines)
+    if "around" in chosen:
+        return _select_around(arg, lines)
+    if "tail" in chosen:
+        count = core.integer_argument(arg, "tail", 1, 1, 10**9)
+        return Selection(numbered=_numbered(lines, [(max(len(lines) - count, 0) + 1, len(lines))]) if lines else [])
+    if "ranges" in chosen:
+        try:
+            return Selection(numbered=_numbered(lines, ops.parse_ranges(arg["ranges"], len(lines))))
+        except ValueError as error:
+            raise core.ArgumentError(str(error)) from None
+    return _select_window(ctx, arg, lines)
+
+
+def _load_text(ctx, arg: dict, real: str, scan: dict, kind: str) -> tuple[str, list[str], str, bool]:
+    """(tekst, wiersze, kodowanie, czy był BOM); notatnik .ipynb jest zwijany do komórek."""
+    limit = _setting_int(ctx, "READ_FULL_MAX_BYTES", None, 64 * 1024 * 1024)
+    if scan["size"] > limit:
+        raise core.ToolError("too_large", f"Plik ma {scan['size']} B, powyżej limitu odczytu {limit} B.",
+                             "Do szukania w treści użyj danaco_grep, do metadanych danaco_stat.")
+    fallback = tuple(item for item in re.split(r"[,\s]+", ctx.setting("READ_ENCODING_FALLBACK", None, ",".join(ops.DEFAULT_ENCODINGS)) or "")
+                     if item) or ops.DEFAULT_ENCODINGS
+    encoding = (arg.get("encoding") or "").strip()
+    with open(real, "rb") as stream:
+        raw = stream.read()
+    try:
+        text, name, has_mark = ops.decode_bytes(raw, encoding, fallback)
+    except LookupError:
+        raise core.ArgumentError(f"Pole encoding wskazuje nieznane kodowanie {encoding!r}; przykłady: utf-8, cp1250, iso-8859-2.") from None
+    if kind == "notebook":
+        try:
+            return text, ops.notebook_lines(text), name, has_mark
+        except ValueError as error:
+            raise core.ToolError("invalid_argument", f"Plik .ipynb nie jest poprawnym JSON: {error}.") from None
+    return text, ops.split_lines(text), name, has_mark
+
+
+def _base_meta(scan: dict, kind: str) -> dict:
+    return {"kind": kind, "size": scan["size"], "mtime": ops.iso_utc(scan["mtime"]), "sha256": scan["sha256"]}
+
+
+def _fit_rows(rows: list[str], budget: int) -> tuple[list[str], int]:
+    """(wiersze mieszczące się w budżecie, liczba pominiętych)."""
+    fit = ops.fit_lines(rows, budget)
+    return rows[:fit], len(rows) - fit
+
+
+def _read_text(ctx, arg: dict, real: str, scan: dict, kind: str, budget: int, indent: str) -> dict:
+    if _flag(arg, "header_only"):
+        meta = {**_base_meta(scan, kind), "encoding": ops.guess_encoding(scan["head"]), "eol": scan["eol"], "lines": scan["lines"]}
+        _record(ctx, real, scan, partial=True, ranges=[])
+        return {"meta": meta, "out": [], "control": [], "header": True}
+    text, lines, encoding, byte_order_mark = _load_text(ctx, arg, real, scan, kind)
+    meta = {**_base_meta(scan, kind), "encoding": encoding, "eol": scan["eol"], "byte_order_mark": byte_order_mark, "lines": len(lines)}
+    selection = _select(ctx, arg, real, scan, text, lines)
+    numbers = _flag(arg, "numbers", ctx.setting("READ_NUMBERS", None, True, kind="bool") is not False) and kind != "notebook"
+    max_columns = _setting_int(ctx, "READ_MAX_COLUMNS", arg.get("max_columns"), 4000)
+    if selection.mode == "lines":
+        rows = ops.number_lines([(n, ops.truncate_line(t, max_columns)) for n, t in selection.numbered], numbers, indent)
+        rows = rows or (["0L"] if not lines else [])
+    else:
+        rows = [indent + row for row in selection.rows] if indent else selection.rows
+    shown, omitted = _fit_rows(rows, budget)
+    control = list(selection.notes)
+    next_offset = selection.next_offset
+    if omitted:
+        meta["truncated"] = True
+        meta["overflow"] = rows
+        if selection.mode == "lines" and selection.numbered:
+            next_offset = selection.numbered[len(shown)][0]
+            control.append(f"…[+{len(selection.numbered) - len(shown)}L, offset={next_offset}]")
+        else:
+            control.append(f"…[+{omitted}L]")
+    elif selection.default_cut:
+        meta["truncated"] = True
+        control.append(f"…[+{len(lines) - next_offset + 1}L, offset={next_offset}]")
+    if selection.numbered:
+        meta["from"], meta["to"] = selection.numbered[0][0], selection.numbered[-1][0]
+    meta["next_offset"] = next_offset
+    meta.update(selection.extra)
+    files_state.save_snapshot(ctx.session, real, scan["sha256"], text, _setting_int(ctx, "READ_SNAPSHOT_MAX_KB", None, 256) * 1024)
+    if selection.mode == "lines":
+        seen = selection.numbered[:len(shown)] if selection.numbered else []
+        _record(ctx, real, scan, partial=len(seen) < len(lines), ranges=files_state.merge_spans([(n, n) for n, _ in seen]))
+    else:
+        _record(ctx, real, scan, partial=True, ranges=[])
+    return {"meta": meta, "out": shown, "control": control}
+
+
+def _record(ctx, real: str, scan: dict, partial: bool, ranges=None) -> None:
+    files_state.record_read(ctx.session, real, scan["sha256"], scan["mtime"], scan["size"], partial, ranges)
+
+
+def _image_block(data: bytes, mime: str) -> dict:
+    return {"type": "image", "data": base64.b64encode(data).decode("ascii"), "mimeType": mime}
+
+
+def _read_image(ctx, real: str, scan: dict, mime: str) -> dict:
+    mode = ctx.setting("READ_IMAGE_MODE", None, "block", choices=("block", "describe"))
+    with open(real, "rb") as stream:
+        width, height = ops.image_size(stream.read(65536)) or (0, 0)
+    meta = {**_base_meta(scan, "image"), "mime": mime, "width": width, "height": height}
+    _record(ctx, real, scan, partial=True, ranges=[])
+    if mode == "describe":
+        return {"meta": meta, "out": [f"obraz {width}x{height} {mime} {scan['size']}B"], "control": []}
+    prepared = ops.prepare_image(real, mime, _setting_int(ctx, "READ_IMAGE_MAX_BYTES", None, 3_500_000),
+                                 _setting_int(ctx, "READ_IMAGE_MAX_DIM", None, 2000))
+    if prepared.get("error"):
+        raise core.ToolError("too_large", prepared["error"], "Zmniejsz obraz programem magick albo ustaw DCC_TOOLS_FILES_READ_IMAGE_MODE=describe.")
+    meta.update(width=prepared["width"], height=prepared["height"], mime=prepared["mime"], converted=prepared["converted"])
+    return {"meta": meta, "out": ["obraz"], "control": [], "blocks": [_image_block(prepared["data"], prepared["mime"])]}
+
+
+def _pdf_pages_as_images(ctx, real: str, scan: dict, meta: dict, pages: list[int]) -> dict:
+    limit = _setting_int(ctx, "READ_PDF_IMAGE_PAGES", None, 3)
+    blocks = []
+    for page in pages[:limit]:
+        data = ops.pdf_render(real, page, 100)
+        if not data:
+            raise core.ToolError("internal", f"Nie udało się wyrenderować strony {page} (pdftoppm).")
+        blocks.append(_image_block(data, "image/png"))
+    shown = min(limit, len(pages))
+    omitted = len(pages) - shown
+    _record(ctx, real, scan, partial=True, ranges=[])
+    meta["pages_shown"] = shown
+    return {"meta": meta, "out": [f"strony {pages[0]}-{pages[shown - 1]}"],
+            "control": [f'…[+{omitted} stron, pages="{pages[shown]}-{pages[-1]}"]'] if omitted > 0 else [], "blocks": blocks}
+
+
+def _read_pdf(ctx, arg: dict, real: str, scan: dict, budget: int) -> dict:
+    total_pages = ops.pdf_page_count(real)
+    if total_pages <= 0:
+        raise core.ToolError("invalid_argument", "Nie udało się odczytać liczby stron PDF (plik uszkodzony, zaszyfrowany albo brak pdfinfo).",
+                             "Sprawdź plik programem pdfinfo z katalogu programów.")
+    maximum = _setting_int(ctx, "READ_PDF_MAX_PAGES", None, 20)
+    try:
+        pages = ops.parse_pages((arg.get("pages") or "").strip() or f"1-{min(total_pages, maximum)}", total_pages, maximum)
+    except ValueError as error:
+        raise core.ArgumentError(str(error)) from None
+    meta = {**_base_meta(scan, "pdf"), "pages": total_pages, "pages_read": len(pages)}
+    if arg.get("pdf_mode") == "image":
+        return _pdf_pages_as_images(ctx, real, scan, meta, pages)
+    texts, error = ops.pdf_text(real, pages[0], pages[-1])
+    if error:
+        raise core.ToolError("internal", f"Odczyt tekstu PDF nie powiódł się: {error}")
+    control: list[str] = []
+    lines: list[str] = []
+    for page in pages:
+        body = (texts[page - pages[0]] if page - pages[0] < len(texts) else "").rstrip().split("\n")
+        lines += [f"[strona {page}]"] + [row.rstrip() for row in body]
+    if not any(row.strip() for row in lines if not row.startswith("[strona ")):
+        lines = []
+        control.append("hint: PDF bez warstwy tekstu (skan); pdf_mode=image zwraca strony jako obrazy")
+    offset = max(core.integer_argument(arg, "offset", 1, 0, 10**9), 1)
+    limit = core.integer_argument(arg, "limit", _setting_int(ctx, "READ_MAX_LINES", None, 2000), 1, 10**9)
+    max_columns = _setting_int(ctx, "READ_MAX_COLUMNS", arg.get("max_columns"), 4000)
+    window = [ops.truncate_line(row, max_columns) for row in lines[offset - 1:offset - 1 + limit]]
+    shown, _ = _fit_rows(window, budget)
+    end = offset - 1 + len(shown)
+    meta["lines"], meta["next_offset"] = len(lines), 0
+    if end < len(lines):
+        meta["next_offset"], meta["truncated"] = end + 1, True
+        control.append(f"…[+{len(lines) - end}L, offset={end + 1}]")
+    if total_pages > len(pages) and not arg.get("pages"):
+        control.append(f'hint: PDF ma {total_pages} stron; pages="{len(pages) + 1}-{min(total_pages, len(pages) + maximum)}" czyta dalsze')
+    _record(ctx, real, scan, partial=True, ranges=[])
+    return {"meta": meta, "out": shown, "control": control}
+
+
+def _scan(real: str, requested: str) -> dict:
+    try:
+        return ops.scan_file(real)
+    except OSError as error:
+        raise core.ToolError("not_found", f"Nie można odczytać pliku {requested}: {error.strerror or error}.") from None
+
+
+def _read_one(ctx, arg: dict, requested: str, budget: int, indent: str = "") -> dict:
+    real = _guarded(requested, "read", "danaco_read")
+    _require_exists(real, requested)
+    if os.path.isdir(real):
+        raise core.ToolError("invalid_argument", f"Ścieżka {requested} jest katalogiem.",
+                             f'Wylistuj zawartość: danaco_glob pattern="*" path="{requested}".')
+    scan = _scan(real, requested)
+    kind, detail = ops.classify(real, scan["head"])
+    if kind == "binary":
+        raise core.ToolError("binary", f"Plik {requested} jest binarny ({detail}, {scan['size']} B); zawartości nie zwrócono.",
+                             "Metadane: danaco_stat; dokumenty: odpowiedni program z katalogu Danaco.")
+    if kind == "image":
+        result = _read_image(ctx, real, scan, detail)
+    elif kind == "pdf":
+        result = _read_pdf(ctx, arg, real, scan, budget)
+    else:
+        result = _read_text(ctx, arg, real, scan, kind, budget, indent)
+    return {**result, "path": real}
+
+
+def _header_line(meta: dict) -> str:
+    fields = {key: meta[key] for key in ("kind", "size", "mtime", "encoding", "eol", "lines", "pages") if key in meta}
+    return core.render_pairs({**fields, "sha256": meta["sha256"][:8]})
+
+
+def _blocks_wanted(ctx, etag: str) -> bool:
+    """Bloki obrazów nie towarzyszą odpowiedzi „bez zmian” ani wynikowi zapisanemu przez `save_to`."""
+    unchanged = ctx.setting("DEDUPE", None, "explicit", choices=("off", "explicit", "auto")) != "off" and cache.is_unchanged(ctx.unchanged_since, etag)
+    return not ctx.save_to and not unchanged
+
+
+def _read_single(arg: dict, ctx, requested: str, max_chars: int) -> core.ToolResult:
+    done = _read_one(ctx, arg, requested, max_chars - CONTROL_RESERVE)
+    meta = dict(done["meta"])
+    overflow = meta.pop("overflow", None)
+    rows = [_header_line(meta)] if done.get("header") else done["out"]
+    text = "\n".join(rows)
+    data = {"path": done["path"], **meta, "first": meta.get("from", 1 if meta.get("lines") else 0), "last": meta.get("to", 0),
+            "bytes": meta["size"]}
+    if ctx.fmt == "json":
+        data["body"] = text
+    if overflow is not None:
+        stored = core.store_overflow("read", "\n".join(overflow))
+        if stored:
+            data["overflow_file"] = stored
+    etag = cache.etag(f"{text}\0{meta['sha256'][:12]}")
+    blocks = done.get("blocks", []) if _blocks_wanted(ctx, etag) else []
+    return core.ToolResult(data=data, text=text, control=done["control"], etag=etag, blocks=blocks,
+                           truncated=bool(meta.get("truncated")), target=done["path"], ref=done["path"])
+
+
+def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.ToolResult:
+    """Odczyt wielu plików: grupy `ścieżka` + wiersze z wcięciem dwóch spacji; budżet znaków dzielony między pliki."""
+    known = _hash_map(arg.get("known"), "known")
+    per_file = max(400, max_chars // len(requested)) - CONTROL_RESERVE
+    groups: list[str] = []
+    entries: list[dict] = []
+    blocks: list[dict] = []
+    denied = 0
+    for original in requested:
+        entry: dict = {"path": original}
+        groups.append(original)
+        try:
+            prefix = known.get(original, "")
+            if len(prefix) >= 6:
+                real = _guarded(original, "read", "danaco_read")
+                _require_exists(real, original)
+                scan = _scan(real, original)
+                if scan["sha256"].startswith(prefix):
+                    _record(ctx, real, scan, partial=False)
+                    groups.append(f"  = {scan['sha256'][:8]}")
+                    entries.append({**entry, "unchanged": True, "sha256": scan["sha256"]})
+                    continue
+            done = _read_one(ctx, arg, original, per_file, "  ")
+            meta = {key: value for key, value in done["meta"].items() if key != "overflow"}
+            entry.update(path=done["path"], **meta)
+            groups += ["  " + _header_line(meta)] if done.get("header") else done["out"]
+            groups += ["  " + line for line in done["control"]]
+            blocks += done.get("blocks", [])
+        except guard.PolicyDenied:
+            denied += 1
+            entry["error"] = "protected_path"
+            groups.append("  ERR protected_path: Ścieżka chroniona: dostęp odrzucony przez politykę.")
+        except core.ToolError as error:
+            entry["error"] = error.code
+            groups.append(f"  ERR {error.code}: {error.message[:300]}")
+        entries.append(entry)
+    text = "\n".join(groups)
+    read_count = sum(1 for entry in entries if "error" not in entry)
+    return core.ToolResult(data={"files": entries, "files_read": read_count}, text=text, etag=cache.etag(text), hidden_by_policy=denied,
+                           blocks=blocks if _blocks_wanted(ctx, cache.etag(text)) else [],
+                           target=f"{len(requested)} plików", digest=f"Odczytano {read_count} z {len(requested)} plików.",
+                           status="ok" if read_count else "error")
+
+
+def _read_handler(arg: dict, ctx) -> core.ToolResult:
+    requested = [core.text_argument(arg, "file_path")] if arg.get("file_path") else []
+    requested += [path for path in _string_list(arg.get("paths"), "paths", MAX_BATCH) if path not in requested]
+    if not requested:
+        raise core.ToolError("invalid_argument", "Brak ścieżki: podaj file_path albo paths.", 'Przykład: file_path="/ścieżka/plik.py".')
+    if len(requested) > MAX_BATCH:
+        raise core.ArgumentError(f"Jedno wywołanie czyta najwyżej {MAX_BATCH} plików (podano {len(requested)}).")
+    default_chars = min(_setting_int(ctx, "READ_MAX_CHARS", None, 10000), 10000)
+    max_chars = core.integer_argument(arg, "max_chars", default_chars, 200, 10000)
+    if len(requested) == 1:
+        return _read_single(arg, ctx, requested[0], max_chars)
+    return _read_batch(arg, ctx, requested, max_chars)
+
+
+def _gitignore_files(root: str, include_hidden: bool) -> list[str] | None:
+    args = ["--files", "--no-messages"] + (["--hidden"] if include_hidden else [])
+    for pattern in guard.exclusion_globs(root):
+        args += ["--glob", pattern]
+    code, out, _ = ops.run_program("rg", [*args, "--", root], timeout=60)
+    if code in (-1, -2):
+        return None
+    return [line for line in out.decode("utf-8", "replace").split("\n") if line]
+
+
+def _split_absolute_pattern(pattern: str, base: str) -> tuple[str, str]:
+    """(katalog startowy, wzorzec względny) dla wzorca bezwzględnego; wzorzec względny zostaje bez zmian."""
+    if not pattern.startswith("/"):
+        return base, pattern
+    prefix = search.static_prefix(pattern)
+    relative = pattern[len(prefix):].lstrip("/") if prefix else pattern.lstrip("/")
+    return prefix or "/", relative or "*"
+
+
+def _glob_options(arg: dict, ctx, root: str, pattern: str) -> search.GlobOptions:
+    sort = core.choice_argument(arg, "sort", ("mtime", "name", "size"), "mtime")
+    try:
+        times = {key: search.parse_time_spec(arg[key]) if arg.get(key) else None for key in ("newer_than", "older_than")}
+        sizes = {key: search.parse_size(arg[key]) if arg.get(key) else None for key in ("min_size", "max_size")}
+    except ValueError as error:
+        raise core.ArgumentError(str(error)) from None
+    presets = _string_list(arg.get("exclude_preset"), "exclude_preset", 8) or \
+        [name for name in re.split(r"[,\s]+", ctx.setting("GLOB_EXCLUDE_DEFAULT", None, "vcs") or "") if name]
+    unknown = [name for name in presets if name not in search.EXCLUDE_PRESETS and name != "none"]
+    if unknown:
+        raise core.ArgumentError(f"Pole exclude_preset zawiera nieznane wartości {', '.join(unknown)}; dozwolone: "
+                                 f"{', '.join(search.EXCLUDE_PRESETS)}, none.")
+    return search.GlobOptions(
+        pattern=pattern, root=root, sort=sort, order=core.choice_argument(arg, "order", ("asc", "desc"), ""),
+        types=core.choice_argument(arg, "type", ("f", "d", "l"), "f"), max_depth=core.integer_argument(arg, "max_depth", 0, 0, 1000),
+        newer_than=times["newer_than"], older_than=times["older_than"], include_hidden=_flag(arg, "include_hidden"),
+        respect_gitignore=_flag(arg, "respect_gitignore"), exclude=_string_list(arg.get("exclude"), "exclude", 50),
+        presets=[name for name in presets if name != "none"], min_size=sizes["min_size"], max_size=sizes["max_size"],
+        name_regex=arg.get("name_regex") or "", time_budget_s=float(ctx.setting("GLOB_TIMEOUT_S", None, 30, kind="int")))
+
+
+def _glob_columns(arg: dict) -> list[str]:
+    columns = _string_list(arg.get("columns"), "columns", len(GLOB_COLUMNS))
+    unknown = [name for name in columns if name not in GLOB_COLUMNS]
+    if unknown:
+        raise core.ArgumentError(f"Pole columns zawiera nieznane wartości {', '.join(unknown)}; dozwolone: {', '.join(GLOB_COLUMNS)}.")
+    return columns
+
+
+def _glob_items(arg: dict, entries: list[dict], root: str, columns: list[str]) -> list[str]:
+    style = core.choice_argument(arg, "path_style", ("absolute", "relative", "factored"), "absolute")
+    paths = [entry["path"] for entry in entries]
+    if arg.get("group_by") in ("dir", "ext"):
+        depth = core.integer_argument(arg, "group_depth", 1, 1, 20)
+        return [f"{key}\t{count}" for key, count in search.group_counts(paths, root, arg["group_by"], depth)]
+    if core.choice_argument(arg, "view", ("list", "tree"), "list") == "tree":
+        return search.tree_lines(paths, root)
+    if columns:
+        return [_glob_row(entry, columns, root, style) for entry in entries]
+    if style == "relative":
+        return [os.path.relpath(path, root) for path in paths]
+    if style == "factored" and paths:
+        prefix, relative = search.factor_paths(paths)
+        return [prefix + "/"] + ["  " + path for path in relative]
+    return paths
+
+
+def _glob_row(entry: dict, columns: list[str], root: str, style: str) -> str:
+    cells = [os.path.relpath(entry["path"], root) if style == "relative" else entry["path"]]
+    for column in columns:
+        if column == "mtime":
+            cells.append(ops.iso_utc(entry["mtime"]))
+        elif column == "lines":
+            cells.append(str(_count_lines(entry["path"], entry["size"])))
+        elif column != "path":
+            cells.append(str(entry[column]))
+    return "\t".join(cells)
+
+
+def _count_lines(path: str, size: int, limit_kb: int = 1024) -> int | str:
+    if size > limit_kb * 1024:
+        return "-"
+    try:
+        with open(path, "rb") as stream:
+            data = stream.read()
+    except OSError:
+        return "-"
+    return data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0)
+
+
+def _glob_handler(arg: dict, ctx) -> core.ToolResult:
+    pattern = core.text_argument(arg, "pattern", required=True)
+    if ctx.cursor:
+        return _cursor_page(ctx, core.integer_argument(arg, "limit", _setting_int(ctx, "GLOB_MAX_RESULTS", None, 1000), 1, 10**6), "glob")
+    base, relative_pattern = _split_absolute_pattern(pattern, (arg.get("path") or "").strip())
+    root = _guarded(base or os.getcwd(), "list", "danaco_glob")
+    _require_exists(root, base or ".", directory=True)
+    options = _glob_options(arg, ctx, root, relative_pattern)
+    columns = _glob_columns(arg)
+    try:
+        listed = _gitignore_files(root, options.include_hidden) if options.respect_gitignore and options.types == "f" else None
+        found = search.glob_search(options, guard.is_protected, listed)
+    except re.error as error:
+        raise core.ArgumentError(f"Pole name_regex jest niepoprawne: {error}.") from None
+    entries = search.sort_entries(found.entries, options.sort, options.order)
+    data: dict = {"total": len(entries), "scanned": found.scanned}
+    for key, value in (("hidden_by_policy", found.hidden_by_policy), ("excluded_by_preset", found.excluded_by_preset)):
+        if value:
+            data[key] = value
+    control = ["warn: przeszukiwanie przerwane po przekroczeniu limitu czasu; wynik niepełny"] if found.timed_out else []
+    common = {"hidden_by_policy": found.hidden_by_policy, "target": f"{relative_pattern} w {root}",
+              "limits_hit": ["timeout"] if found.timed_out else []}
+    if arg.get("count_only"):
+        return core.ToolResult(data=data, text=str(len(entries)), control=control, etag=cache.etag(str(len(entries))), allow_save=False, **common)
+    if not entries:
+        return core.ToolResult(data=data, text="0", control=control, etag=cache.etag("0"), **common)
+    limit = core.integer_argument(arg, "limit", _setting_int(ctx, "GLOB_MAX_RESULTS", None, 1000), 1, 10**6)
+    offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
+    shown, paging, cursor = _page_items(ctx, _glob_items(arg, entries, root, columns), offset, limit, "glob")
+    text = "\n".join(shown)
+    if ctx.fmt == "json" and not arg.get("group_by") and arg.get("view") != "tree" and arg.get("path_style") != "factored":
+        data["entries"] = entries[offset:offset + len(shown)]
+    data["truncated"] = bool(paging)
+    return core.ToolResult(data=data, text=text, control=paging + control, etag=cache.etag(text), next_cursor=cursor,
+                           truncated=bool(paging), **common)
+
+
+def _grep_roots(arg: dict) -> list[str]:
+    requested = ([arg["path"].strip()] if (arg.get("path") or "").strip() else []) + _string_list(arg.get("paths"), "paths", MAX_GREP_PATHS)
+    roots = []
+    for target in requested or [os.getcwd()]:
+        real = _guarded(target, "grep", "danaco_grep")
+        _require_exists(real, target)
+        roots.append(real)
+    return roots
+
+
+def _grep_options(arg: dict, ctx, roots: list[str], mode: str) -> search.GrepOptions:
+    context = core.integer_argument(arg, "-C", 0, 0, 100)
+    exclusions: list[str] = []
+    for root in roots:
+        if os.path.isdir(root):
+            exclusions += guard.exclusion_globs(root)
+    content = mode == "content"
+    return search.GrepOptions(
+        pattern=core.text_argument(arg, "pattern", required=True, high=5000), paths=roots, glob=arg.get("glob") or "",
+        type=arg.get("type") or "", ignore_case=_flag(arg, "-i"),
+        before=core.integer_argument(arg, "-B", context, 0, 100) if content else 0,
+        after=core.integer_argument(arg, "-A", context, 0, 100) if content else 0, multiline=_flag(arg, "multiline"),
+        fixed=_flag(arg, "fixed_strings"), max_count=core.integer_argument(arg, "max_count_per_file", 0, 0, 10**6),
+        threads=_setting_int(ctx, "GREP_THREADS", arg.get("threads"), 0),
+        max_filesize=arg.get("max_filesize") or ctx.setting("GREP_MAX_FILESIZE", None, "10M"),
+        files_without_match=_flag(arg, "files_without_match"), exclusion_globs=list(dict.fromkeys(exclusions)),
+        backend=ctx.setting("GREP_BACKEND", None, "rg") or "rg", timeout_s=float(ctx.setting("GREP_TIMEOUT_S", None, 60, kind="int")),
+        only_matching=_flag(arg, "only_matching") and content)
+
+
+def _apply_replace(found: search.GrepResult, options: search.GrepOptions, replacement: str) -> None:
+    flags = (re.I if options.ignore_case else 0) | (re.S | re.M if options.multiline else 0)
+    try:
+        expression = re.compile(re.escape(options.pattern) if options.fixed else options.pattern, flags)
+    except re.error as error:
+        raise core.ToolError("invalid_argument", f"Pole replace wymaga wzorca zgodnego z Python re: {error}.") from None
+    template = re.sub(r"\$(\d+)", r"\\\1", re.sub(r"\$\{(\w+)\}", r"\\g<\1>", replacement))
+    try:
+        expression.sub(template, "")
+    except (re.error, IndexError) as error:
+        raise core.ToolError("invalid_argument", f"Pole replace ma niepoprawny szablon zamiany: {error}.",
+                             "Grupy zapisuj jako $1 albo ${nazwa}.") from None
+    for path in found.order:
+        entry = found.files[path]
+        entry["items"] = [(kind, number, expression.sub(template, text) if kind == "m" else text, offset)
+                          for kind, number, text, offset in entry["items"]]
+
+
+def _grep_items(arg: dict, ctx, found: search.GrepResult, options: search.GrepOptions, mode: str, files_matched: int,
+                notes: list[str]) -> list[str]:
+    if options.files_without_match:
+        return list(found.without_match)
+    count_by = arg.get("count_by") or ""
+    if count_by not in ("", "file", "dir", "ext"):
+        raise core.ArgumentError("Pole count_by przyjmuje wartości: file, dir, ext.")
+    adaptive_limit = _setting_int(ctx, "GREP_COUNT_FIRST_MAX", None, 50)
+    if _flag(arg, "adaptive") and mode == "content" and 0 < adaptive_limit < found.matches_total:
+        mode = "count"
+        notes.append(f"hint: {found.matches_total} dopasowań w {files_matched} plikach; zawęź path, glob lub type, potem content")
+    content = mode == "content"
+    enclosing = search.python_enclosing({}) if _flag(arg, "enclosing") and content else None
+    items = search.grep_lines(
+        found, mode, "compact" if ctx.fmt == "compact" else "text", _flag(arg, "-n", True),
+        _setting_int(ctx, "GREP_MAX_LINE_CHARS", arg.get("max_columns"), 500), context=bool(options.before or options.after) and content,
+        dedupe=_flag(arg, "dedupe_lines") and content, count_by=count_by, enclosing=enclosing, sort=arg.get("sort") or "")
+    return [line.strip() if not line.startswith("  ") else "  " + line.strip() for line in items] if _flag(arg, "trim") else items
+
+
+def _grep_matches(found: search.GrepResult, max_columns: int, limit: int) -> list[dict]:
+    matches = []
+    for path in found.order:
+        for kind, number, line, byte_offset in found.files[path]["items"]:
+            matches.append({"path": path, "line": number, "offset": byte_offset, "kind": "match" if kind == "m" else "context",
+                            "text": ops.truncate_line(line, max_columns)})
+    return matches[:limit or len(matches)][:2000]
+
+
+def _grep_handler(arg: dict, ctx) -> core.ToolResult:
+    if ctx.cursor:
+        return _cursor_page(ctx, core.integer_argument(arg, "head_limit", _setting_int(ctx, "GREP_MAX_MATCHES", None, 1000), 0, 10**7), "grep")
+    mode = core.choice_argument(arg, "output_mode", ("content", "files_with_matches", "count"), "files_with_matches")
+    options = _grep_options(arg, ctx, _grep_roots(arg), mode)
+    try:
+        found = search.run_grep(options, guard.is_protected)
+    except FileNotFoundError as error:
+        raise core.ToolError("not_found", str(error), "Ustaw DCC_TOOLS_FILES_GREP_BACKEND na program rg z katalogu programów.") from None
+    if found.error:
+        raise core.ToolError("invalid_argument", f"Wzorzec odrzucony przez {options.backend}: {found.error}",
+                             "Tekst dosłowny: fixed_strings=true; lookaround wymaga PCRE2.")
+    if arg.get("replace") is not None and mode == "content":
+        _apply_replace(found, options, str(arg["replace"]))
+    files_matched = len(found.without_match) if options.files_without_match else sum(1 for path in found.order if found.files[path]["count"])
+    data = {"files_searched": found.files_searched, "files_matched": files_matched, "matches_total": found.matches_total}
+    if found.hidden_by_policy:
+        data["hidden_by_policy"] = found.hidden_by_policy
+    notes: list[str] = []
+    if found.timed_out:
+        data["timed_out"] = True
+        notes.append("warn: przeszukiwanie przerwane po przekroczeniu limitu czasu; wynik niepełny")
+    common = {"hidden_by_policy": found.hidden_by_policy, "target": options.pattern, "limits_hit": ["timeout"] if found.timed_out else []}
+    items = _grep_items(arg, ctx, found, options, mode, files_matched, notes)
+    if not items:
+        data["truncated"] = False
+        return core.ToolResult(data=data, text="0", control=notes, etag=cache.etag("0"), **common)
+    head_limit = core.integer_argument(arg, "head_limit", _setting_int(ctx, "GREP_MAX_MATCHES", None, 1000), 0, 10**7)
+    offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
+    shown, paging, cursor = _page_items(ctx, items, offset, head_limit, "grep")
+    text = "\n".join(shown)
+    data["truncated"] = bool(paging)
+    if cursor:
+        data["next_offset"] = offset + len(shown)
+    if ctx.fmt == "json" and mode == "content":
+        data["matches"] = _grep_matches(found, _setting_int(ctx, "GREP_MAX_LINE_CHARS", arg.get("max_columns"), 500), head_limit)
+    return core.ToolResult(data=data, text=text, control=paging + notes, etag=cache.etag(text), next_cursor=cursor,
+                           truncated=bool(paging), **common)
+
+
+def _stat_row(entry: dict, columns: list[str], want_hash: bool, known: dict[str, str]) -> str:
+    path = entry["path"]
+    if not entry["exists"]:
+        return f"{path}\tmissing"
+    if known.get(path) and entry.get("sha256", "").startswith(known[path]):
+        return f"{path}\t="
+    cells = [str(entry.get(column, "-")) for column in columns if column not in ("exists", "protected")]
+    if "protected" in columns:
+        cells.append("0")
+    if want_hash and "sha256" not in columns and entry.get("sha256"):
+        cells.append(entry["sha256"])
+    return "\t".join([path, *cells] if cells else [path, "1"])
+
+
+def _stat_handler(arg: dict, ctx) -> core.ToolResult:
+    paths = _string_list(arg.get("paths"), "paths", MAX_STAT_PATHS)
+    if not paths:
+        raise core.ToolError("invalid_argument", "Pole paths jest wymagane.", 'Przykład: paths=["/ścieżka/plik.py"].')
+    columns = _string_list(arg.get("columns"), "columns", len(search.STAT_COLUMNS)) or ["type", "size", "mtime"]
+    unknown = [name for name in columns if name not in search.STAT_COLUMNS]
+    if unknown:
+        raise core.ArgumentError(f"Pole columns zawiera nieznane wartości {', '.join(unknown)}; dozwolone: {', '.join(search.STAT_COLUMNS)}.")
+    known = _hash_map(arg.get("known"), "known")
+    want_hash = _flag(arg, "hash")
+    entries: list[dict] = []
+    rows: list[str] = []
+    hidden = 0
+    for original in paths:
+        if guard.is_protected(original):
+            hidden += 1
+            entries.append({"path": original, "protected": True})
+            rows.append(f"{original}\tprotected")
+            guard.audit({"event": "path", "tool": "danaco_stat", "op": "stat", "decision": "deny"})
+            continue
+        entry = search.stat_entry(_guarded(original, "stat", "danaco_stat"), columns, want_hash or original in known)
+        entry["path"] = original
+        entries.append(entry)
+        rows.append(_stat_row(entry, columns, want_hash, known))
+    if len(paths) == 1 and hidden:
+        raise guard.PolicyDenied()
+    text = "\n".join(rows)
+    data: dict = {"count": len(paths)}
+    if ctx.fmt == "json":
+        data["entries"] = entries
+    if hidden:
+        data["hidden_by_policy"] = hidden
+    return core.ToolResult(data=data, text=text, etag=cache.etag(text), hidden_by_policy=hidden, target=f"{len(paths)} ścieżek")
+
+
+READ_DESCRIPTION = """Czyta plik tekstowy, obraz, PDF lub notatnik i zwraca treść; odczyt jest rejestrowany dla kontroli zmian.
+
+# Instrukcje
+- Podaj file_path (ścieżka bezwzględna); końce wierszy, BOM i kodowanie rozpoznaje narzędzie.
+- Tekst: wiersze mają postać numer<TAB>treść; bez pola limit narzędzie czyta do 2000 wierszy, dalsze od next_offset.
+- Zakres: offset i limit, ranges (pary [od, do]), tail (ostatnie wiersze), around (wzorzec i kontekst), symbol (ciało funkcji lub klasy).
+- Odczyt skrócony: syntax=outline (zarys pliku), header_only (rozmiar, skrót, EOL), json_path dla JSON, paths (do 20 plików naraz).
+- Obraz zwracany jest jako obraz; PDF jako tekst stron (pages, np. 1-5); pdf_mode=image zwraca strony jako obrazy.
+- unchanged_since z poprzednim etagiem daje odpowiedź bez treści, gdy plik się nie zmienił.
+- Ścieżki chronione (sekrety, klucze) są odrzucane bez ujawnienia zawartości.
+
+NIE należy czytać plików binarnych ani katalogów; do list plików służy danaco_glob, do treści w wielu plikach danaco_grep."""
+
+GLOB_DESCRIPTION = """Wyszukuje pliki i katalogi po wzorcu glob i zwraca ścieżki posortowane (domyślnie od najnowszych).
+
+# Instrukcje
+- pattern: * (bez /), ** (z podkatalogami), ?, [abc], {a,b}. Wzorzec bezwzględny też działa.
+- path: katalog startowy (domyślnie bieżący). Ukryte wpisy tylko z include_hidden lub z kropką we wzorcu.
+- sort (mtime, name, size), order, limit, offset; type f, d lub l; max_depth, newer_than, older_than (data ISO lub 2h, 7d).
+- count_only zwraca samą liczbę; group_by (dir, ext) liczniki; view=tree drzewo; columns dodaje size, mtime, mode, lines.
+- Duże wyniki są stronicowane: kolejna strona to cursor z linii na końcu odpowiedzi.
+- Ścieżki chronione są pomijane (licznik hidden_by_policy w danych).
+
+NIE należy używać do szukania treści plików; służy do tego danaco_grep."""
+
+GREP_DESCRIPTION = """Przeszukuje treść plików wyrażeniem regularnym (ripgrep) i zwraca pliki, liczby albo dopasowane wiersze.
+
+# Instrukcje
+- pattern: wyrażenie regularne (fixed_strings=true dla tekstu dosłownego); path: katalog lub plik (domyślnie bieżący).
+- output_mode: files_with_matches (domyślnie), content (wiersze, -n numery, -A -B -C kontekst), count.
+- Zawężanie: glob (np. *.py), type (py, js, ...), -i, multiline, max_count_per_file, head_limit i offset.
+- Wynik zwięzły: adaptive (liczniki przy wielu trafieniach), count_by (file, dir, ext), dedupe_lines, only_matching, trim.
+- enclosing dodaje nazwę funkcji lub klasy Pythona; replace pokazuje podgląd zamiany bez zapisu.
+- Duże wyniki są stronicowane: kolejna strona to cursor z linii na końcu odpowiedzi.
+- Ścieżki chronione są pomijane w poleceniu i w wyniku (licznik hidden_by_policy w danych).
+
+NIE należy używać do listy plików po nazwie; służy do tego danaco_glob."""
+
+STAT_DESCRIPTION = """Zwraca metadane wielu ścieżek bez czytania treści: istnienie, typ, rozmiar, czas, skrót.
+
+# Instrukcje
+- paths: do 200 ścieżek; columns: exists, type, size, mtime, mode, account, symlink, sha256, lines, encoding, eol, protected.
+- hash=true dodaje sha256; known (ścieżka: początek sha256) oznacza niezmienione pliki znakiem =.
+- Nieistniejąca ścieżka daje missing; ścieżka chroniona daje protected bez żadnych metadanych.
+- Wynik to wiersze: ścieżka, tabulator, wartości kolumn.
+
+NIE należy używać do odczytu treści; służy do tego danaco_read."""
+
+
+def _read_schema() -> tuple[dict, dict, dict]:
+    properties = {
+        "file_path": prop("string", "Ścieżka bezwzględna pliku do odczytu", "brak; wymagana, gdy nie podano paths"),
+        "offset": prop("integer", "Numer pierwszego wiersza (od 1)", "1", minimum=0),
+        "limit": prop("integer", "Liczba wierszy", "2000", minimum=1),
+        "pages": prop("string", "Strony PDF, np. 3, 1-5 albo 2,5-7", "pierwsze 20 stron"),
+        "ranges": prop("array", "Pary [od, do] numerów wierszy do odczytu", "brak", items={"type": "array", "items": {"type": "integer"}}),
+        "tail": prop("integer", "Liczba ostatnich wierszy", "brak", minimum=1),
+        "around": prop("object", "Okolice trafień: {pattern: wyrażenie, context: liczba wierszy}", "brak",
+                       properties={"pattern": {"type": "string"}, "context": {"type": "integer"}}, required=["pattern"]),
+        "paths": prop("array", "Dodatkowe pliki odczytywane w tym wywołaniu (do 20 łącznie)", "brak", items={"type": "string"}),
+        "syntax": prop("string", "Wartość outline zwraca zarys pliku zamiast treści", "brak", enum=["outline"]),
+        "symbol": prop("string", "Nazwa funkcji lub klasy do odczytu, np. Klasa.metoda", "brak"),
+        "header_only": prop("boolean", "Zwraca tylko rozmiar, skrót, EOL i liczbę wierszy", "false"),
+        "numbers": prop("boolean", "Numeruje wiersze", "true"),
+        "max_chars": prop("integer", "Limit znaków odpowiedzi (do 10000)", "10000", minimum=200, maximum=10000),
+        "max_columns": prop("integer", "Maksymalna długość wiersza", "4000", minimum=20),
+        "outline_first": prop("boolean", "Duży plik bez zakresu zwraca zarys", "false"),
+        "json_path": prop("string", "Ścieżka w JSON, np. a.b[0].c", "brak"),
+        "json_depth": prop("integer", "Głębokość podglądu JSON", "brak", minimum=0, maximum=20),
+        "diff_since": prop("string", "Początek sha256 poprzedniego odczytu albo last", "brak"),
+        "known": prop("object", "Znane skróty plików {ścieżka: początek sha256}", "brak", additionalProperties={"type": "string"}),
+        "pdf_mode": prop("string", "Tryb PDF: text albo image", "text", enum=["text", "image"]),
+        "encoding": prop("string", "Kodowanie pliku, np. cp1250", "wykrywane automatycznie"),
+    }
+    levels = dict.fromkeys(("ranges", "tail", "around", "paths", "syntax", "symbol", "header_only", "numbers", "max_chars", "outline_first", "json_path", "json_depth", "diff_since", "known", "pdf_mode", "pages"), "S")
+    levels.update({"max_columns": "F", "encoding": "F"})
+    result = {
+        "path": {"type": "string"}, "kind": {"type": "string"}, "size": {"type": "integer"}, "mtime": {"type": "string"},
+        "sha256": {"type": "string"}, "encoding": {"type": "string"}, "eol": {"type": "string"}, "byte_order_mark": {"type": "boolean"},
+        "lines": {"type": "integer"}, "from": {"type": "integer"}, "to": {"type": "integer"}, "next_offset": {"type": "integer"},
+        "truncated": {"type": "boolean"}, "pages": {"type": "integer"}, "pages_read": {"type": "integer"}, "mime": {"type": "string"},
+        "width": {"type": "integer"}, "height": {"type": "integer"}, "outline": {"type": "string"}, "files": {"type": "array"},
+        "files_read": {"type": "integer"}, "overflow_file": {"type": "string"}, "hidden_by_policy": {"type": "integer"},
+        "body": {"type": "string"}, "first": {"type": "integer"}, "last": {"type": "integer"}, "bytes": {"type": "integer"},
+        "converted": {"type": "boolean"}, "around_hits": {"type": "integer"}}
+    return properties, levels, result
+
+
+def _glob_schema() -> tuple[dict, dict, dict]:
+    properties = {
+        "pattern": {"type": "string", "description": "Wzorzec glob, np. *.py albo ** dla podkatalogów."},
+        "path": prop("string", "Katalog startowy", "bieżący katalog"),
+        "sort": prop("string", "Klucz sortowania", "mtime", enum=["mtime", "name", "size"]),
+        "order": prop("string", "Kierunek sortowania", "desc dla mtime i size, asc dla name", enum=["asc", "desc"]),
+        "limit": prop("integer", "Maksymalna liczba wpisów", "1000", minimum=1),
+        "offset": prop("integer", "Liczba pominiętych wpisów", "0", minimum=0),
+        "type": prop("string", "Typ wpisu: f plik, d katalog, l dowiązanie", "f", enum=["f", "d", "l"]),
+        "max_depth": prop("integer", "Maksymalna głębokość (0 bez limitu)", "0", minimum=0),
+        "newer_than": prop("string", "Tylko nowsze: data ISO, 2h, 7d lub plik wzorcowy", "brak"),
+        "older_than": prop("string", "Tylko starsze: data ISO, 2h, 7d lub plik wzorcowy", "brak"),
+        "include_hidden": prop("boolean", "Uwzględnia wpisy ukryte (z kropką)", "false"),
+        "respect_gitignore": prop("boolean", "Pomija pliki z .gitignore (tylko pliki)", "false"),
+        "exclude": prop("array", "Wzorce wykluczeń w stylu gitignore", "brak", items={"type": "string"}),
+        "count_only": prop("boolean", "Zwraca samą liczbę wpisów", "false"),
+        "group_by": prop("string", "Liczniki zamiast listy: dir albo ext", "brak", enum=["dir", "ext", "none"]),
+        "group_depth": prop("integer", "Głębokość grupowania katalogów", "1", minimum=1, maximum=20),
+        "columns": prop("array", "Dodatkowe kolumny: size, mtime, mode, type, lines", "same ścieżki", items={"type": "string"}),
+        "path_style": prop("string", "Postać ścieżek", "absolute", enum=["absolute", "relative", "factored"]),
+        "view": prop("string", "Widok: list albo tree (drzewo z licznikami)", "list", enum=["list", "tree"]),
+        "exclude_preset": prop("array", "Zestawy wykluczeń: vcs, deps, build, cache", "vcs", items={"type": "string"}),
+        "min_size": prop("string", "Najmniejszy rozmiar, np. 10k", "brak"),
+        "max_size": prop("string", "Największy rozmiar, np. 2M", "brak"),
+        "name_regex": prop("string", "Wyrażenie regularne nazwy pliku", "brak"),
+    }
+    levels = dict.fromkeys(("sort", "order", "limit", "offset", "type", "max_depth", "include_hidden", "exclude", "count_only", "group_by", "group_depth", "columns", "path_style", "view", "exclude_preset", "newer_than", "older_than", "respect_gitignore"), "S")
+    levels.update(dict.fromkeys(("min_size", "max_size", "name_regex"), "F"))
+    result = {"total": {"type": "integer"}, "scanned": {"type": "integer"}, "hidden_by_policy": {"type": "integer"},
+              "excluded_by_preset": {"type": "integer"}, "truncated": {"type": "boolean"}, "entries": {"type": "array"}}
+    return properties, levels, result
+
+
+def _grep_schema() -> tuple[dict, dict, dict]:
+    properties = {
+        "pattern": {"type": "string", "description": "Wyrażenie regularne do znalezienia."},
+        "path": prop("string", "Plik lub katalog do przeszukania", "bieżący katalog"),
+        "glob": prop("string", "Filtr nazw plików, np. *.py", "brak"),
+        "type": prop("string", "Typ plików rg, np. py, js, md", "brak"),
+        "output_mode": prop("string", "Postać wyniku", "files_with_matches", enum=["content", "files_with_matches", "count"]),
+        "-A": prop("integer", "Wiersze kontekstu po trafieniu", "0", minimum=0),
+        "-B": prop("integer", "Wiersze kontekstu przed trafieniem", "0", minimum=0),
+        "-C": prop("integer", "Wiersze kontekstu wokół trafienia", "0", minimum=0),
+        "-i": prop("boolean", "Ignoruje wielkość liter", "false"),
+        "-n": prop("boolean", "Numeruje wiersze w output_mode=content", "true"),
+        "multiline": prop("boolean", "Dopasowanie przez granice wierszy", "false"),
+        "head_limit": prop("integer", "Maksymalna liczba wierszy wyniku (0 bez limitu)", "1000", minimum=0),
+        "offset": prop("integer", "Liczba pominiętych wierszy wyniku", "0", minimum=0),
+        "fixed_strings": prop("boolean", "Wzorzec jako tekst dosłowny", "false"),
+        "sort": prop("string", "Kolejność plików: path albo mtime", "kolejność rg", enum=["path", "mtime"]),
+        "max_columns": prop("integer", "Maksymalna długość wiersza wyniku", "500", minimum=20),
+        "max_count_per_file": prop("integer", "Maksymalna liczba trafień w pliku", "bez limitu", minimum=0),
+        "files_without_match": prop("boolean", "Zwraca pliki bez trafień", "false"),
+        "adaptive": prop("boolean", "Przy wielu trafieniach zwraca liczniki zamiast treści", "false"),
+        "count_by": prop("string", "Liczniki grupowane: file, dir albo ext", "brak", enum=["file", "dir", "ext"]),
+        "dedupe_lines": prop("boolean", "Zwija identyczne wiersze z liczbą wystąpień", "false"),
+        "only_matching": prop("boolean", "Zwraca tylko dopasowane fragmenty", "false"),
+        "trim": prop("boolean", "Usuwa białe znaki z początku i końca wierszy", "false"),
+        "enclosing": prop("boolean", "Dodaje nazwę obejmującej funkcji lub klasy Pythona", "false"),
+        "replace": prop("string", "Podgląd zamiany ($1 grupy), bez zapisu", "brak"),
+        "paths": prop("array", "Lista plików do przeszukania zamiast path", "brak", items={"type": "string"}),
+        "threads": prop("integer", "Liczba wątków rg (0 automatycznie)", "0", minimum=0),
+        "max_filesize": prop("string", "Największy przeszukiwany plik, np. 10M", "10M"),
+    }
+    levels = dict.fromkeys(("fixed_strings", "sort", "max_columns", "max_count_per_file", "files_without_match", "adaptive", "count_by", "dedupe_lines", "only_matching", "trim", "enclosing", "paths"), "S")
+    levels.update(dict.fromkeys(("replace", "threads", "max_filesize"), "F"))
+    result = {"files_searched": {"type": "integer"}, "files_matched": {"type": "integer"}, "matches_total": {"type": "integer"},
+              "truncated": {"type": "boolean"}, "next_offset": {"type": "integer"}, "hidden_by_policy": {"type": "integer"},
+              "timed_out": {"type": "boolean"}, "matches": {"type": "array"}}
+    return properties, levels, result
+
+
+def _stat_schema() -> tuple[dict, dict]:
+    properties = {
+        "paths": {"type": "array", "items": {"type": "string"}, "description": "Ścieżki do sprawdzenia (do 200)."},
+        "columns": prop("array", "Kolumny wyniku", "type, size, mtime", items={"type": "string"}),
+        "hash": prop("boolean", "Dolicza sha256 plików", "false"),
+        "known": prop("object", "Znane skróty {ścieżka: początek sha256}", "brak", additionalProperties={"type": "string"}),
+    }
+    return properties, {"entries": {"type": "array"}, "count": {"type": "integer"}, "hidden_by_policy": {"type": "integer"}}
+
+
+def _first_arg(key: str):
+    return lambda arg: arg.get(key) or "-"
+
+
+def tool_specs() -> dict:
+    """Narzędzia odczytu serwera plików; interfejs modułów narzędzi używany przez `danaco-files-mcp.py`."""
+    read_properties, read_levels, read_result = _read_schema()
+    glob_properties, glob_levels, glob_result = _glob_schema()
+    grep_properties, grep_levels, grep_result = _grep_schema()
+    stat_properties, stat_result = _stat_schema()
+    return {
+        "danaco_read": core.ToolSpec("danaco_read", _read_handler, "Odczyt pliku", READ_DESCRIPTION, read_properties, [], READ_ANNOTATIONS,
+                                     read_result, "read", levels=read_levels, target=_first_arg("file_path")),
+        "danaco_glob": core.ToolSpec("danaco_glob", _glob_handler, "Wyszukiwanie plików", GLOB_DESCRIPTION, glob_properties, ["pattern"],
+                                     READ_ANNOTATIONS, glob_result, "read", levels=glob_levels, target=_first_arg("pattern")),
+        "danaco_grep": core.ToolSpec("danaco_grep", _grep_handler, "Wyszukiwanie w treści", GREP_DESCRIPTION, grep_properties, ["pattern"],
+                                     READ_ANNOTATIONS, grep_result, "read", levels=grep_levels, target=_first_arg("pattern")),
+        "danaco_stat": core.ToolSpec("danaco_stat", _stat_handler, "Metadane ścieżek", STAT_DESCRIPTION, stat_properties, ["paths"],
+                                     READ_ANNOTATIONS, stat_result, "read", target=lambda arg: ",".join(arg.get("paths") or [])[:80] or "-"),
+    }

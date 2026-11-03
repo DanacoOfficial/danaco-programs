@@ -1,7 +1,7 @@
-"""Digest po polsku i dziennik aktywności narzędzi MCP — jedno źródło formatu strumienia zdarzeń dla widoku verbose (D-12, specyfikacja §9.4.2).
+"""Digest po polsku i dziennik aktywności narzędzi MCP — jedno źródło formatu strumienia zdarzeń dla widoku verbose.
 
 Jedno zdarzenie = jedno wywołanie narzędzia (albo początek długiej operacji). To samo zdarzenie jest wpisem `activity.jsonl`,
-wierszem `activity.md` i polem `structuredContent.owner` odpowiedzi — rdzeń (`mcp_core.Server`) wywołuje `record` jednolicie po
+wierszem `activity.md` i polem `structuredContent.activity` odpowiedzi — rdzeń (`mcp_core.Server`) wywołuje `record` jednolicie po
 każdym wywołaniu, więc żadne narzędzie nie może tego pominąć.
 
 Pola zdarzenia (klucze angielskie; pola puste pomijane): v, seq, ts, session, agent, tool, kind, phase, status, target, digest,
@@ -10,23 +10,23 @@ czytelnym wyświetlane po polsku: OK, BEZ ZMIAN, BŁĄD, ODMOWA, LIMIT, W TOKU.
 
 Wiersz czytelny (activity.md; czcionka o stałej szerokości, ≤ 200 znaków):
     <HH:MM:SS>Z <STATUS:9> <tool:13> <target> — <digest> [<czas>]
-plus najwyżej `DCC_TOOLS_CORE_OWNER_VIEW_DETAIL_LINES` wierszy `  > przyczyna` (tylko error/denied/limit). Zapis: jeden `write` w
+plus najwyżej `DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES` wierszy `  > przyczyna` (tylko error/denied/limit). Zapis: jeden `write` w
 trybie O_APPEND na plik (wiersz JSON ≤ 1000 B). Zmienne: DCC_TOOLS_CORE_ACTIVITY_LEVEL (off|mutations|all; domyślnie all),
-DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS (14), DCC_TOOLS_CORE_DIGEST_MAX_CHARS (280), DCC_TOOLS_CORE_OWNER_VIEW (1),
-DCC_TOOLS_CORE_OWNER_VIEW_TARGET_MAX (120), DCC_TOOLS_CORE_OWNER_VIEW_DETAIL_LINES (3).
+DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS (14), DCC_TOOLS_CORE_DIGEST_MAX_CHARS (280), DCC_TOOLS_CORE_ACTIVITY_VIEW (1),
+DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX (120), DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES (3).
 """
 from __future__ import annotations
 
 import fcntl
 import json
 import os
-import re
 import sys
 import threading
 import time
 
+import mcp_environment
 import mcp_guard
-import owner_output
+import results_output
 
 sys.dont_write_bytecode = True
 
@@ -36,17 +36,8 @@ MUTATING = ("write", "exec", "net", "task")
 STATUS_LABELS = {"ok": "OK", "unchanged": "BEZ ZMIAN", "error": "BŁĄD", "denied": "ODMOWA", "limit": "LIMIT", "running": "W TOKU"}
 ROW_LIMIT = 200
 JSON_LIMIT = 1000
-ROW_RE = re.compile(r"^\d{2}:\d{2}:\d{2}Z (?:OK {7}|BEZ ZMIAN|BŁĄD {5}|ODMOWA {3}|LIMIT {4}|W TOKU {3}) [a-z_]+ *\S.* — .+$")
-DETAIL_RE = re.compile(r"^  > .+$")
 _LOCK = threading.Lock()
 _PRUNED = {"done": False}
-
-
-def _env_int(name: str, default: int) -> int:
-    try:
-        return int(os.environ.get(name, "").strip() or default)
-    except ValueError:
-        return default
 
 
 def activity_level() -> str:
@@ -55,8 +46,8 @@ def activity_level() -> str:
 
 
 def view_enabled() -> bool:
-    return os.environ.get("DANACO_CODE_CLI_TOOLS_CORE_ENABLED", "1").strip() != "0" \
-        and os.environ.get("DCC_TOOLS_CORE_OWNER_VIEW", "1").strip() != "0" and activity_level() != "off"
+    return mcp_environment.core_enabled() \
+        and os.environ.get("DCC_TOOLS_CORE_ACTIVITY_VIEW", "1").strip() != "0" and activity_level() != "off"
 
 
 def plural(count: int, one: str, few: str, many: str) -> str:
@@ -90,11 +81,11 @@ def format_duration(milliseconds: float) -> str:
 
 
 def short_target(target: str) -> str:
-    return clip(mcp_guard.mask(str(target or "")), _env_int("DCC_TOOLS_CORE_OWNER_VIEW_TARGET_MAX", 120)) or "-"
+    return clip(mcp_guard.mask(str(target or "")), mcp_environment.env_int("DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX", 120)) or "-"
 
 
 def digest_limit() -> int:
-    return _env_int("DCC_TOOLS_CORE_DIGEST_MAX_CHARS", 280)
+    return mcp_environment.env_int("DCC_TOOLS_CORE_DIGEST_MAX_CHARS", 280)
 
 
 def _first_number(data: dict, *keys: str):
@@ -159,7 +150,8 @@ def _web(data: dict):
     size = _first_number(data, "bytes")
     if size is None:
         return None
-    return f"Pobrano {max(1, round(size / 1024))} KB" + (f" ({data['http_status']})" if data.get("http_status") else "")
+    amount = f"{size} B" if size < 1024 else f"{round(size / 1024)} KB"
+    return f"Pobrano {amount}" + (f" ({data['http_status']})" if data.get("http_status") else "")
 
 
 #: Szablony digestu po polsku per nazwa skrócona narzędzia (bez prefiksu `danaco_`); zwracają None, gdy brak danych.
@@ -200,7 +192,7 @@ def make_event(session: str, tool: str, kind: str, status: str, target: str = ""
              "phase": phase, "status": status if status in STATUS_LABELS else "ok", "target": short_target(target),
              "digest": clip(mcp_guard.mask(digest), digest_limit()), "elapsed_ms": elapsed_ms, "ref": ref or None,
              "corr": corr or None, "parent": parent or None, "note": clip(note, 160) or None}
-    limit = _env_int("DCC_TOOLS_CORE_OWNER_VIEW_DETAIL_LINES", 3)
+    limit = mcp_environment.env_int("DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES", 3)
     if detail and event["status"] in ("error", "denied", "limit"):
         event["detail"] = [clip(mcp_guard.mask(line), ROW_LIMIT - 4) for line in detail[: max(0, limit)]]
     return {k: v for k, v in event.items() if v not in (None, "", [])}
@@ -214,7 +206,7 @@ def format_row(event: dict) -> str:
     if event.get("phase") == "end" and event.get("elapsed_ms") is not None:
         tail = f" [{format_duration(event['elapsed_ms'])}]"
     elif event.get("status") == "running":
-        tail = " [...]".replace("...", "…")
+        tail = " […]"
     head = f"{clock}Z {label:<9} {event.get('tool', ''):<13} "
     body = f"{event.get('target', '-')} — {event.get('digest') or '-'}"
     room = ROW_LIMIT - len(head) - len(tail)
@@ -245,21 +237,22 @@ def _append(path: str, data: bytes) -> None:
 
 
 def _fit(event: dict) -> bytes:
-    """Wiersz JSON ≤ 1000 B: najpierw skraca digest i target, potem odrzuca detail."""
-    for _ in range(40):
+    """Wiersz JSON ≤ 1000 B: skraca kolejno digest, target, ref i note, odrzuca detail; w ostateczności zdarzenie minimalne."""
+    for _ in range(60):
         line = (json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
         if len(line) <= JSON_LIMIT:
             return line
         if event.get("detail"):
-            event["detail"] = event["detail"][:-1] or None
-            event = {k: v for k, v in event.items() if v}
-        elif len(event.get("digest", "")) > 40:
-            event["digest"] = clip(event["digest"], len(event["digest"]) - 40)
-        elif len(event.get("target", "")) > 20:
-            event["target"] = clip(event["target"], len(event["target"]) - 20)
+            event = {k: v for k, v in event.items() if k != "detail"}
+            continue
+        for key, floor in (("digest", 40), ("target", 20), ("ref", 60), ("note", 20)):
+            if len(event.get(key, "")) > floor:
+                event[key] = clip(event[key], max(floor, len(event[key]) - 40))
+                break
         else:
             break
-    return line[:JSON_LIMIT - 1] + b"\n"
+    minimal = {k: event[k] for k in ("v", "seq", "ts", "tool", "status") if k in event}
+    return (json.dumps(minimal, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
 
 
 def should_record(event: dict, level: str | None = None) -> bool:
@@ -275,7 +268,7 @@ def record(event: dict, force: bool = False) -> dict:
         return event
     try:
         with _LOCK:
-            directory = owner_output.session_dir(event.get("session", ""), create=True)
+            directory = results_output.session_dir(event.get("session", ""), create=True)
             event = dict(event, seq=_next_seq(directory))
             ordered = {k: event[k] for k in ("v", "seq", *[k for k in event if k not in ("v", "seq")]) if k in event}
             _append(os.path.join(directory, "activity.jsonl"), _fit(ordered))
@@ -291,9 +284,9 @@ def prune_once() -> None:
     if _PRUNED["done"]:
         return
     _PRUNED["done"] = True
-    cutoff = time.time() - max(1, _env_int("DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS", 14)) * 86400
+    cutoff = time.time() - max(1, mcp_environment.env_int("DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS", 14)) * 86400
     try:
-        for entry in os.scandir(owner_output.owner_dir()):
+        for entry in os.scandir(results_output.results_dir()):
             log = os.path.join(entry.path, "activity.jsonl")
             if entry.is_dir() and os.path.isfile(log) and os.path.getmtime(log) < cutoff:
                 for name in ("activity.jsonl", "activity.md", "seq"):
@@ -307,7 +300,7 @@ def prune_once() -> None:
 
 def iter_events(session: str):
     """Zdarzenia sesji z activity.jsonl w kolejności zapisu (dla `danaco_report`); uszkodzone wiersze pomijane."""
-    path = os.path.join(owner_output.session_dir(session), "activity.jsonl")
+    path = os.path.join(results_output.session_dir(session), "activity.jsonl")
     try:
         with open(path, encoding="utf-8") as stream:
             for line in stream:
