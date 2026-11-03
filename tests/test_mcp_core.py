@@ -221,9 +221,9 @@ class SettingsTests(unittest.TestCase):
     def test_read_tool_hint(self):
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("DCC_TOOLS_CORE_READ_TOOL", None)
-            self.assertEqual(core.read_tool_hint(), "Read")
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_READ_TOOL": "mcp__danaco-files-mcp__danaco_read"}):
             self.assertEqual(core.read_tool_hint(), "mcp__danaco-files-mcp__danaco_read")
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_READ_TOOL": "mcp__other-server__reader"}):
+            self.assertEqual(core.read_tool_hint(), "mcp__other-server__reader")
 
 
 class OverflowTests(unittest.TestCase):
@@ -1014,9 +1014,9 @@ class ProgramsOverflowMessageTests(unittest.TestCase):
             return json.loads(out)["result"]["content"][0]["text"]
 
     def test_default_and_configured_read_tool_name(self):
-        self.assertIn("(odczytaj plik narzędziem Read)", self.run_describe({}))
-        self.assertIn("(odczytaj plik narzędziem mcp__danaco-files-mcp__danaco_read)",
-                      self.run_describe({"DCC_TOOLS_CORE_READ_TOOL": "mcp__danaco-files-mcp__danaco_read"}))
+        self.assertIn("(odczytaj plik narzędziem mcp__danaco-files-mcp__danaco_read)", self.run_describe({}))
+        self.assertIn("(odczytaj plik narzędziem mcp__other-server__reader)",
+                      self.run_describe({"DCC_TOOLS_CORE_READ_TOOL": "mcp__other-server__reader"}))
 
 
 class ValidatorTests(unittest.TestCase):

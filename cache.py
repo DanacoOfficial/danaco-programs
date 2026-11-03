@@ -35,11 +35,11 @@ def etag_length() -> int:
 def etag(content: Any, length: int | None = None) -> str:
     """Skrót treści: bytes, str albo struktura JSON (serializowana deterministycznie)."""
     if isinstance(content, str):
-        raw = content.encode("utf-8")
+        raw = content.encode("utf-8", "surrogatepass")  # nazwy plików spoza UTF-8 zawierają znaki zastępcze
     elif isinstance(content, (bytes, bytearray)):
         raw = bytes(content)
     else:
-        raw = json.dumps(content, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        raw = json.dumps(content, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8", "surrogatepass")
     return hashlib.sha256(raw).hexdigest()[: length or etag_length()]
 
 

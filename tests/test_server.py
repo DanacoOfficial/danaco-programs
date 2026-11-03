@@ -185,7 +185,7 @@ class ServerTests(unittest.TestCase):
         r = self.session([(D, {"name": "duzy"}), (C, {})])
         text = self.text(r[2])
         self.assertLessEqual(len(text), 10000 + 400)
-        match = re.search(r"całość: (\S+) \(odczytaj plik narzędziem Read\)", text)
+        match = re.search(r"całość: (\S+) \(odczytaj plik narzędziem mcp__danaco-files-mcp__danaco_read\)", text)
         self.assertIsNotNone(match, text[-300:])
         self.assertEqual(len(Path(match.group(1)).read_text(encoding="utf-8")), len("Wiersz skilla.\n" * 3000) + len(
             "---\nname: duzy-skill\ndescription: opis duzy-skill\n---\n"))

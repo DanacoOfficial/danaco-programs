@@ -1,0 +1,233 @@
+"""Testy bezpieczeństwa i odporności narzędzi odczytu: pliki nieregularne, filtry czasu przez politykę ścieżek, nazwy plików spoza UTF-8
+oraz budżety wyników wyliczane z `MAX_MCP_OUTPUT_TOKENS`."""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+MCP = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MCP))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import test_files_mcp as base
+
+import files_ops as ops
+import mcp_core as core
+
+DEADLINE_S = 15
+
+
+class SpecialFileTests(base.FilesCase):
+    def call_within_deadline(self, name: str, arguments: dict) -> dict:
+        """Wywołanie w osobnym wątku; zawieszenie kończy test niepowodzeniem zamiast blokować zestaw."""
+        box: list[dict] = []
+        worker = threading.Thread(target=lambda: box.append(self.result(name, arguments)), daemon=True)
+        worker.start()
+        worker.join(DEADLINE_S)
+        self.assertFalse(worker.is_alive(), f"{name} nie odpowiedziało w {DEADLINE_S} s")
+        return box[0]
+
+    def test_read_rejects_fifo_without_blocking(self):
+        fifo = str(self.work / "pipe")
+        os.mkfifo(fifo)
+        result = self.call_within_deadline("danaco_read", {"file_path": fifo})
+        self.assertTrue(result["isError"])
+        self.assertEqual(result["structuredContent"]["error"]["code"], "invalid_argument")
+
+    def test_read_rejects_character_device(self):
+        result = self.call_within_deadline("danaco_read", {"file_path": "/dev/zero"})
+        self.assertEqual(result["structuredContent"]["error"]["code"], "invalid_argument")
+
+    def test_read_rejects_unix_socket(self):
+        path = str(self.work / "s.sock")
+        with socket.socket(socket.AF_UNIX) as server:
+            server.bind(path)
+            result = self.call_within_deadline("danaco_read", {"file_path": path})
+        self.assertEqual(result["structuredContent"]["error"]["code"], "invalid_argument")
+
+    def test_batch_reports_special_file_per_entry(self):
+        fifo = str(self.work / "pipe")
+        os.mkfifo(fifo)
+        regular = self.put("a.txt", "AAA\n")
+        text = self.call_within_deadline("danaco_read", {"file_path": regular, "paths": [fifo]})["content"][0]["text"]
+        self.assertIn("  ERR invalid_argument: ", text)
+        self.assertIn("1\tAAA", text)
+
+    def test_scan_file_and_open_regular_refuse_non_regular_objects(self):
+        fifo = str(self.work / "pipe")
+        os.mkfifo(fifo)
+        for target in (fifo, "/dev/zero"):
+            with self.subTest(target=target), self.assertRaises(ops.NotRegularFileError):
+                ops.scan_file(target)
+        with self.assertRaises(ops.NotRegularFileError), mock.patch.object(ops.os, "close", wraps=os.close) as closed:
+            try:
+                ops.open_regular(fifo)
+            finally:
+                self.assertEqual(closed.call_count, 1)
+
+    def test_stat_with_hash_does_not_hang_on_fifo(self):
+        fifo = str(self.work / "pipe")
+        os.mkfifo(fifo)
+        result = self.call_within_deadline("danaco_stat", {"paths": [fifo], "columns": ["type", "sha256"]})
+        self.assertFalse(result["isError"])
+        self.assertIn("o", result["content"][0]["text"])
+
+
+class GlobTimeFilterPolicyTests(base.FilesCase):
+    """`newer_than` i `older_than` wskazujące plik wzorcowy przechodzą politykę ścieżek jak każde inne pole ścieżki."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.secret = self.put(".sekrety/key.txt", base.SECRET)
+        self.put("a.txt", "x")
+        self.public = self.put("reference.txt", "y")
+
+    def glob(self, **extra) -> dict:
+        return self.result("danaco_glob", {"pattern": "*.txt", "path": str(self.work), **extra})
+
+    def test_protected_reference_file_is_refused_for_both_filters(self):
+        missing = str(self.work / ".sekrety" / "absent.txt")
+        for key in ("newer_than", "older_than"):
+            for reference in (self.secret, missing):
+                with self.subTest(key=key, reference=Path(reference).name):
+                    result = self.glob(**{key: reference})
+                    self.assertTrue(result["isError"])
+                    self.assertEqual(result["structuredContent"]["error"]["code"], "protected_path")
+                    self.assertNotIn(base.SECRET, str(result))
+
+    def test_denial_does_not_depend_on_existence_of_the_reference(self):
+        existing = self.glob(newer_than=self.secret)["content"][0]["text"]
+        absent = self.glob(newer_than=str(self.work / ".sekrety" / "absent.txt"))["content"][0]["text"]
+        self.assertEqual(existing, absent)
+
+    def test_public_reference_dates_and_relative_times_still_work(self):
+        old = 1_000_000_000
+        os.utime(self.work / "a.txt", (old, old))
+        self.assertEqual(self.glob(newer_than=self.public)["content"][0]["text"], "0")
+        self.assertIn("reference.txt", self.glob(older_than="2099-01-01")["content"][0]["text"])
+        self.assertIn("reference.txt", self.glob(newer_than="1d")["content"][0]["text"])
+
+    def test_non_string_filter_value_is_an_argument_error(self):
+        result = self.glob(newer_than=5)
+        self.assertEqual(result["structuredContent"]["error"]["code"], "invalid_argument")
+
+
+class NonUtf8NameTests(base.FilesCase):
+    """Nazwy plików zapisane poza UTF-8 nie powodują błędu `internal` i nie zrywają odpowiedzi."""
+
+    BAD = b"bad\xff\xfename.txt"
+
+    def setUp(self) -> None:
+        super().setUp()
+        with open(os.path.join(os.fsencode(self.work), self.BAD), "wb") as stream:
+            stream.write(b"needle in a haystack\n")
+        self.put("good.txt", "needle\n")
+
+    def test_glob_lists_such_names_with_escaped_bytes(self):
+        result = self.ok("danaco_glob", {"pattern": "*.txt", "path": str(self.work)})
+        text = result["content"][0]["text"]
+        self.assertIn("bad\\xff\\xfename.txt", text)
+        self.assertIn("good.txt", text)
+        for pattern in ("bad*", "*name.txt"):
+            with self.subTest(pattern=pattern):
+                self.assertIn("name.txt", self.body("danaco_glob", {"pattern": pattern, "path": str(self.work)}))
+
+    def test_glob_columns_json_and_paging_survive(self):
+        columns = self.body("danaco_glob", {"pattern": "*.txt", "path": str(self.work), "columns": ["size", "lines"]})
+        self.assertIn("bad\\xff\\xfename.txt\t", columns)
+        as_json = self.ok("danaco_glob", {"pattern": "*.txt", "path": str(self.work), "format": "json"})
+        self.assertNotIn("internal", str(as_json))
+        first = self.ok("danaco_glob", {"pattern": "*.txt", "path": str(self.work), "limit": 1, "sort": "name"})
+        cursor = first["structuredContent"]["next_cursor"]
+        second = self.ok("danaco_glob", {"pattern": "*.txt", "path": str(self.work), "cursor": cursor})
+        joined = first["content"][0]["text"] + second["content"][0]["text"]
+        self.assertIn("bad\\xff\\xfename.txt", joined)
+        self.assertIn("good.txt", joined)
+
+    def test_grep_reports_such_files_without_internal_error(self):
+        self.assertTrue(base.HAVE_RG, "brak programu rg wymaganego przez test")
+        for mode in ("files_with_matches", "content", "count"):
+            with self.subTest(mode=mode):
+                result = self.ok("danaco_grep", {"pattern": "needle", "path": str(self.work), "output_mode": mode})
+                self.assertIn("good.txt", result["content"][0]["text"])
+                self.assertNotIn("internal", str(result))
+
+    def test_cache_etag_accepts_surrogate_characters(self):
+        self.assertEqual(len(core.cache.etag("bad\udcff.txt")), 12)
+        self.assertEqual(core.cache.etag("bad\udcff.txt"), core.cache.etag("bad\udcff.txt"))
+        self.assertNotEqual(core.cache.etag("bad\udcff.txt"), core.cache.etag("bad\udcfe.txt"))
+
+    def test_scrub_replaces_only_surrogates(self):
+        self.assertEqual(core.scrub("a\udcffb\ud800c"), "a\\xffb�c")
+        self.assertEqual(core.scrub({"k\udcff": ["x\udc80", ("zażółć", 3)]}), {"k\\xff": ["x\\x80", ("zażółć", 3)]})
+
+    def test_server_process_writes_valid_json_for_such_names(self):
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                   "params": {"name": "danaco_glob", "arguments": {"pattern": "*.txt", "path": str(self.work), "format": "json"}}}
+        environment = {name: value for name, value in os.environ.items() if not name.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_"))}
+        done = subprocess.run([sys.executable, str(MCP / "danaco-files-mcp.py")], input=json.dumps(request) + "\n", text=True,
+                              capture_output=True, env=environment, timeout=60, check=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        reply = json.loads(done.stdout.splitlines()[0])
+        self.assertFalse(reply["result"]["isError"], reply)
+        paths = [entry["path"] for entry in json.loads(reply["result"]["content"][0]["text"])["entries"]]
+        self.assertTrue(any(path.endswith("bad\\xff\\xfename.txt") for path in paths), paths)
+
+
+class OutputBudgetTests(base.FilesCase):
+    """Przy `MAX_MCP_OUTPUT_TOKENS=4000` (limit 6400 znaków) wiersze stronicowania mieszczą się w odpowiedzi."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        patcher = mock.patch.dict(os.environ, {"MAX_MCP_OUTPUT_TOKENS": "4000"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.limit = core.result_limit()
+
+    def test_limit_is_derived_from_the_token_variable(self):
+        self.assertEqual(self.limit, 6400)
+
+    def test_read_ends_with_offset_line_and_the_next_page_continues(self):
+        path = self.put("long.txt", "".join(f"wiersz numer {i:05d}\n" for i in range(1, 3001)))
+        first = self.body("danaco_read", {"file_path": path})
+        self.assertLessEqual(len(first), self.limit)
+        last = first.split("\n")[-1]
+        self.assertRegex(last, r"^…\[\+\d+L, offset=\d+\]$")
+        offset = int(last.rsplit("=", 1)[1].rstrip("]"))
+        second = self.body("danaco_read", {"file_path": path, "offset": offset, "limit": 3})
+        self.assertTrue(second.startswith(f"{offset}\twiersz numer {offset:05d}"))
+
+    def test_read_with_explicit_max_chars_above_the_limit_still_pages(self):
+        path = self.put("long.txt", "".join(f"wiersz numer {i:05d}\n" for i in range(1, 3001)))
+        text = self.body("danaco_read", {"file_path": path, "max_chars": 10000})
+        self.assertLessEqual(len(text), self.limit)
+        self.assertIn("offset=", text.split("\n")[-1])
+
+    def test_glob_ends_with_cursor_line_and_the_cursor_works(self):
+        for index in range(400):
+            self.put(f"d/file-with-a-fairly-long-name-{index:04d}.txt", "x")
+        first = self.body("danaco_glob", {"pattern": "d/*.txt", "path": str(self.work), "sort": "name"})
+        self.assertLessEqual(len(first), self.limit)
+        last = first.split("\n")[-1]
+        self.assertRegex(last, r"^…\[\+\d+L, cursor=\S+\]$")
+        cursor = last.split("cursor=")[1].rstrip("]")
+        second = self.body("danaco_glob", {"pattern": "d/*.txt", "path": str(self.work), "cursor": cursor})
+        self.assertNotIn(first.split("\n")[0], second)
+
+    def test_grep_ends_with_cursor_line(self):
+        self.assertTrue(base.HAVE_RG, "brak programu rg wymaganego przez test")
+        self.put("m.txt", "".join(f"trafienie numer {i:05d} z dluga trescia wiersza\n" for i in range(1, 1500)))
+        text = self.body("danaco_grep", {"pattern": "trafienie", "path": str(self.work), "output_mode": "content"})
+        self.assertLessEqual(len(text), self.limit)
+        self.assertRegex(text.split("\n")[-1], r"^…\[\+\d+L, cursor=\S+\]$")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -13,16 +13,18 @@ import ast
 import codecs
 import csv
 import difflib
+import errno
 import hashlib
 import json
 import os
 import re
 import shutil
+import stat
 import struct
 import subprocess
 import tempfile
 import time
-from typing import Any
+from typing import Any, BinaryIO
 
 import mcp_environment
 
@@ -68,15 +70,33 @@ def run_program(name: str, args: list[str], timeout: float = 60, stdin: bytes | 
         return -1, b"", f"program {name}: {error}"
 
 
+class NotRegularFileError(OSError):
+    """Ścieżka wskazuje obiekt inny niż plik zwykły (potok FIFO, urządzenie, gniazdo, katalog)."""
+
+
+def open_regular(path: str) -> BinaryIO:
+    """Plik zwykły otwarty do odczytu bez blokowania na potokach; obiekt inny niż plik zwykły daje NotRegularFileError.
+
+    Typ sprawdza `fstat` na otwartym deskryptorze, więc podmiana pliku po wcześniejszej kontroli nie omija sprawdzenia."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise NotRegularFileError(errno.EINVAL, "to nie jest plik zwykły", path)
+        return os.fdopen(descriptor, "rb")
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
 def scan_file(path: str) -> dict:
-    """Jeden przebieg po pliku: sha256, rozmiar, mtime, liczniki końców wierszy i początek (do wykrycia typu)."""
+    """Jeden przebieg po pliku zwykłym: sha256, rozmiar, mtime, liczniki końców wierszy i początek (do wykrycia typu)."""
     digest = hashlib.sha256()
     crlf = lf = cr = 0
     head = b""
     previous_cr = False
     size = 0
     last = b""
-    with open(path, "rb") as stream:
+    with open_regular(path) as stream:
         info = os.fstat(stream.fileno())
         while True:
             chunk = stream.read(CHUNK)

@@ -30,8 +30,11 @@ EXCLUDE_PRESETS = {
 }
 
 
-def parse_time_spec(spec: str, now: float | None = None) -> float:
-    """Moment graniczny: data ISO (`2026-11-01`, `2026-11-01T10:00:00Z`), względny (`30m`, `2h`, `7d`, `2w`) albo plik wzorcowy."""
+def parse_time_spec(spec: str, now: float | None = None, reference: Callable[[str], str] | None = None) -> float:
+    """Moment graniczny: data ISO (`2026-11-01`, `2026-11-01T10:00:00Z`), względny (`30m`, `2h`, `7d`, `2w`) albo plik wzorcowy.
+
+    `reference` przekształca ścieżkę pliku wzorcowego przed odczytem czasu (w serwerze: kontrola polityki ścieżek, która rzuca
+    wyjątek dla ścieżek chronionych), więc czas modyfikacji i istnienie plików chronionych nie są ujawniane."""
     spec = spec.strip()
     now = time.time() if now is None else now
     match = re.fullmatch(r"(\d+)\s*([smhdw])", spec)
@@ -43,8 +46,9 @@ def parse_time_spec(spec: str, now: float | None = None) -> float:
             return float(calendar.timegm(time.strptime(spec, fmt)))
         except ValueError:
             continue
-    if os.path.exists(spec):
-        return os.stat(spec).st_mtime
+    path = reference(spec) if reference is not None else spec
+    if os.path.exists(path):
+        return os.stat(path).st_mtime
     raise ValueError(f"Nieczytelny czas {spec!r}: użyj daty ISO (2026-11-01), czasu względnego (2h, 7d) albo ścieżki pliku wzorcowego.")
 
 

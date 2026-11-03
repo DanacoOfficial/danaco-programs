@@ -29,8 +29,7 @@ LIST_PREFERENCES = ("text", "compact", "markdown")
 INSTRUCTIONS = (
     "Narzędzia prowadzą listę zadań bieżącej sesji (danaco_task_create, danaco_task_get, danaco_task_list, danaco_task_update) "
     "z zależnościami, priorytetami, tagami i historią zmian oraz składają raport sesji (danaco_report). Zadania są widoczne "
-    "dla Danaco Official w oknie aplikacji jako tablica sesji. Nazwy pól wejścia zadań są zgodne z wbudowanymi narzędziami "
-    "TaskCreate, TaskGet, TaskList i TaskUpdate."
+    "dla Danaco Official w oknie aplikacji jako tablica sesji."
 )
 
 

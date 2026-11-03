@@ -271,9 +271,9 @@ class PersistenceTests(StoreCase):
         self.add("a")
         (self.dir / "state" / "s.json").write_text("{broken", encoding="utf-8")
         for read in (self.store.snapshot, self.store.tasks, lambda: self.store.get(["1"])):
-            self.assertEqual(self.error(read).code, "internal")
+            self.assertEqual(self.error(read).code, "invalid_argument")
         self.assertEqual(self.state_names(), ["s.json"])
-        self.assertEqual(self.error(self.store.create, [{"subject": "b"}]).code, "internal")
+        self.assertEqual(self.error(self.store.create, [{"subject": "b"}]).code, "invalid_argument")
         self.assertTrue(any(".corrupt-" in p for p in self.state_names()))
         self.assertEqual(self.store.tasks(), {})
 
@@ -284,7 +284,7 @@ class PersistenceTests(StoreCase):
             for call in (self.store.snapshot, lambda: self.store.update(["1"], {"priority": "high"}),
                          lambda: self.store.create([{"subject": "b"}])):
                 error = self.error(call)
-                self.assertEqual(error.code, "internal")
+                self.assertEqual(error.code, "permission")
                 self.assertIn("nieczytelny", error.message)
         self.assertEqual(self.state_names(), ["s.json"])
         self.assertEqual((self.dir / "state" / "s.json").read_bytes(), before)

@@ -42,6 +42,8 @@ sys.dont_write_bytecode = True
 
 RESULT_LIMIT = 10000  # domyślny sufit znaków wyniku (DCC_TOOLS_CORE_RESULT_MAX_CHARS); reszta w pliku
 OVERFLOW_KEEP_S = 2 * 86400
+SHUTDOWN_GRACE_S = 5.0  # czas oczekiwania na trwające wywołania po zamknięciu wejścia
+READ_TOOL = "mcp__danaco-files-mcp__danaco_read"  # domyślna nazwa narzędzia odczytu w komunikatach (DCC_TOOLS_CORE_READ_TOOL)
 DEFAULT_OVERFLOW_DIR = "danaco-tools-results"
 OUTPUT_LOCK = threading.Lock()
 TOOL_THREADS: list[threading.Thread] = []
@@ -156,8 +158,8 @@ def result_limit() -> int:
 
 
 def read_tool_hint() -> str:
-    """Nazwa narzędzia odczytu podawana w komunikatach o przelewie wyniku (DCC_TOOLS_CORE_READ_TOOL; domyślnie `Read`)."""
-    return os.environ.get("DCC_TOOLS_CORE_READ_TOOL", "").strip() or "Read"
+    """Nazwa narzędzia odczytu podawana w komunikatach o przelewie wyniku (DCC_TOOLS_CORE_READ_TOOL; domyślnie `READ_TOOL`)."""
+    return os.environ.get("DCC_TOOLS_CORE_READ_TOOL", "").strip() or READ_TOOL
 
 
 # ---------------------------------------------------------------- schemat i argumenty -------------------------------------
@@ -326,9 +328,32 @@ _RULE_LINE = re.compile(r"^[=\-_*#~─━═┌└│]{3,}$")
 _EMPTY_FIELD = re.compile(r"=(None|null|\[\]|\{\})(\s|$)")
 
 
+_SURROGATE = re.compile("[\ud800-\udfff]")
+
+
+def _surrogate_text(match: re.Match[str]) -> str:
+    code = ord(match.group())
+    return f"\\x{code - 0xDC00:02x}" if 0xDC80 <= code <= 0xDCFF else "�"
+
+
+def scrub(value: Any) -> Any:
+    """Zamienia znaki zastępcze (bajty spoza UTF-8 w nazwach plików) na zapis `\\xNN`, aby wynik dało się zapisać jako UTF-8.
+
+    Działa rekurencyjnie na napisach, listach, krotkach i słownikach; inne wartości zwraca bez zmian."""
+    if isinstance(value, str):
+        return _SURROGATE.sub(_surrogate_text, value) if _SURROGATE.search(value) else value
+    if isinstance(value, list):
+        return [scrub(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(scrub(item) for item in value)
+    if isinstance(value, dict):
+        return {scrub(key): scrub(item) for key, item in value.items()}
+    return value
+
+
 def sanitize(text: str) -> str:
     """Usuwa BOM, sekwencje ANSI, znaki sterujące (poza nową linią i tabulatorem) oraz puste wiersze na początku i końcu."""
-    text = _ANSI.sub("", text.lstrip("\ufeff")).replace("\r\n", "\n")
+    text = _ANSI.sub("", scrub(text).lstrip("\ufeff")).replace("\r\n", "\n")
     return _CONTROL.sub("", text).strip("\n")
 
 
@@ -772,11 +797,18 @@ class _Call:
 
 
 def _as_result(produced: Any) -> ToolResult:
+    """Wynik obsługi narzędzia jako `ToolResult`, ze znakami zastępczymi (nazwy plików spoza UTF-8) zamienionymi na `\\xNN`."""
     if isinstance(produced, ToolResult):
-        return produced
-    if isinstance(produced, str):
-        return ToolResult(text=produced)
-    return ToolResult(data=dict(produced or {}))
+        result = produced
+    elif isinstance(produced, str):
+        result = ToolResult(text=produced)
+    else:
+        result = ToolResult(data=dict(produced or {}))
+    for item in dataclasses.fields(result):
+        value = getattr(result, item.name)
+        if isinstance(value, (str, list, tuple, dict)):
+            setattr(result, item.name, scrub(value))
+    return result
 
 
 def _unexpected_error(caught: Exception) -> dict[str, Any]:
@@ -847,8 +879,13 @@ class Server:
         if self._emit:
             self._emit(message)
             return
+        line = json.dumps(message, ensure_ascii=False)
+        try:
+            line.encode("utf-8")
+        except UnicodeEncodeError:  # znaki zastępcze (bajty spoza UTF-8) nie mają postaci UTF-8; zapis \uXXXX jest poprawnym JSON
+            line = json.dumps(message)
         with OUTPUT_LOCK:
-            sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
+            sys.stdout.write(line + "\n")
             sys.stdout.flush()
 
     def error_result(self, id_: Any, text: str) -> None:
@@ -1180,19 +1217,22 @@ class Server:
         method, id_ = message.get("method"), message.get("id")
         if id_ is None:
             return  # powiadomienia (notifications/initialized, cancelled) nie mają odpowiedzi
-        if method == "initialize":
-            self._initialize(id_, message)
+        params = message.get("params") or {}
+        if not isinstance(params, dict):
+            self.respond(id_, error={"code": -32602, "message": "Pole params musi być obiektem."})
+        elif method == "initialize":
+            self._initialize(id_, params)
         elif method == "ping":
             self.respond(id_, {})
         elif method == "tools/list":
             self.respond(id_, {"tools": self.tools_list()})
         elif method == "tools/call":
-            self._tools_call(id_, message.get("params") or {}, sync)
+            self._tools_call(id_, params, sync)
         else:
             self.respond(id_, error={"code": -32601, "message": f"Nieobsługiwana metoda: {method}"})
 
-    def _initialize(self, id_: Any, message: dict[str, Any]) -> None:
-        version = (message.get("params") or {}).get("protocolVersion") or "2025-06-18"
+    def _initialize(self, id_: Any, params: dict[str, Any]) -> None:
+        version = params.get("protocolVersion") or "2025-06-18"
         instructions = self._instructions() if callable(self._instructions) else self._instructions
         self.respond(id_, {"protocolVersion": version, "capabilities": {"tools": {"listChanged": False}},
                            "serverInfo": {"name": self.name, "version": self.version}, "instructions": instructions})
@@ -1226,10 +1266,24 @@ class Server:
                 self.respond(None, error={"code": -32700, "message": "Niepoprawny JSON"})
                 continue
             for item in (message if isinstance(message, list) else [message]):
-                self.handle(item)
-        # Koniec wejścia nie gubi odpowiedzi narzędzi: wątki demoniczne zginęłyby razem z procesem.
+                if isinstance(item, dict):
+                    self.handle(item)
+                else:
+                    self.respond(None, error={"code": -32600, "message": "Komunikat JSON-RPC musi być obiektem."})
+        self._finish_calls()
+
+    @staticmethod
+    def _finish_calls() -> None:
+        """Po końcu wejścia czeka na trwające wywołania nie dłużej niż `SHUTDOWN_GRACE_S`; zawieszone kończy razem z procesem.
+
+        Wątki demoniczne giną z procesem, więc odpowiedzi trwających wywołań nie są gubione, o ile mieszczą się w czasie."""
+        deadline = time.monotonic() + SHUTDOWN_GRACE_S
         for thread in tuple(TOOL_THREADS):
-            thread.join()
+            thread.join(max(0.0, deadline - time.monotonic()))
+        if any(thread.is_alive() for thread in TOOL_THREADS):
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(0)
 
 
 def _echo_allowed() -> bool:

@@ -61,6 +61,11 @@ class StoreError(Exception):
         self.code, self.message, self.hint = code, message, hint
 
 
+def _io_code(error: OSError) -> str:
+    """Kod z listy rdzenia dla błędu odczytu albo zapisu pliku stanu: brak uprawnień albo brak pliku."""
+    return "permission" if isinstance(error, PermissionError) else "not_found"
+
+
 def iso(timestamp: float) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(timestamp))
 
@@ -446,21 +451,21 @@ class TaskStore:
             return self._fresh()
         except ValueError:
             if not repair:
-                raise StoreError("internal", "Plik stanu zadań zawiera niepoprawny JSON; zostanie odłożony przy najbliższej zmianie.",
+                raise StoreError("invalid_argument", "Plik stanu zadań zawiera niepoprawny JSON; zostanie odłożony przy najbliższej zmianie.",
                                  "Plik zostanie odłożony przy najbliższej zmianie zadań tej sesji (danaco_task_create lub danaco_task_update); "
                                  "odczyt go nie naprawia.") from None
             aside = f"{self.path}.corrupt-{int(self.clock())}"
             try:
                 os.replace(self.path, aside)
             except OSError as error:
-                raise StoreError("internal", f"Plik stanu zadań zawiera niepoprawny JSON i nie dało się go odłożyć: {error.strerror}.") from None
-            raise StoreError("internal", "Plik stanu zadań był uszkodzony i został odłożony na bok; zadania sesji zaczynają się od nowa.",
+                raise StoreError(_io_code(error), f"Plik stanu zadań zawiera niepoprawny JSON i nie dało się go odłożyć: {error.strerror}.") from None
+            raise StoreError("invalid_argument", "Plik stanu zadań był uszkodzony i został odłożony na bok; zadania sesji zaczynają się od nowa.",
                              "Powtórz wywołanie; kopia uszkodzonego pliku leży obok pliku stanu.") from None
         except OSError as error:
-            raise StoreError("internal", f"Plik stanu zadań jest nieczytelny: {error.strerror or error.__class__.__name__}.",
+            raise StoreError(_io_code(error), f"Plik stanu zadań jest nieczytelny: {error.strerror or error.__class__.__name__}.",
                              "Powtórz wywołanie; plik stanu nie został zmieniony.") from None
         if not isinstance(data, dict) or not isinstance(data.get("tasks"), dict):
-            raise StoreError("internal", "Plik stanu zadań ma niepoprawną strukturę.")
+            raise StoreError("invalid_argument", "Plik stanu zadań ma niepoprawną strukturę.")
         for key, value in self._fresh().items():
             data.setdefault(key, value)
         return data

@@ -1479,7 +1479,7 @@ def edit_result(report: EditReport, ctx: core.Context) -> core.ToolResult:
 
 
 def create_from_edit(ctx: core.Context, path: str, ops: list[EditOperation], batch: bool, options: EditOptions) -> core.ToolResult:
-    """Edycja nieistniejącego pliku z pustym old_string tworzy plik (jak wbudowany Edit)."""
+    """Edycja nieistniejącego pliku z pustym old_string tworzy plik."""
     op = ops[0]
     if batch or op.kind != "replace" or op.old != "" or op.regex:
         _fail("not_found", "Plik nie istnieje.", "Nowy plik utwórz narzędziem danaco_write albo edit z pustym old_string.")
