@@ -6,7 +6,8 @@ katalogu (zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*`), `mcp_core.ERROR_CO
 Parametry narzędzi stoją w README jako listy `- **`parametr`:** …` między znacznikami
 `<!-- generowane: parametry NARZĘDZIE -->` i `<!-- /generowane -->`, a zmienne sterujące jako lista między znacznikami
 `<!-- generowane: zmienne -->` i `<!-- /generowane -->`. Regiony parametrów odtwarza z `tools/list`, a region zmiennych
-z `readme_variables.tsv` (nazwa, wartość domyślna, opis) jedno polecenie:
+z wykazu `/danaco-nexus/danaco-config/danaco-code-cli-config/variables/code-cli-variables.json` (typ, wartość domyślna,
+opis, dozwolone wartości) jedno polecenie:
 `python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write` (zapis w README).
 `DCC_README_DUMP=1 pytest -s -k dump` na tym pliku wypisuje te same regiony na standardowe wyjście bez zapisu.
 Test porównuje regiony z README wiersz po wierszu, nazwy zmiennych z kodem, a kody błędów i stany dziennika po nazwach.
@@ -21,6 +22,7 @@ import subprocess
 import sys
 import textwrap
 import unittest
+import warnings
 
 sys.dont_write_bytecode = True  # generator README (`--write`) nie zostawia katalogów __pycache__
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,8 +58,12 @@ FIXED_SCHEMA_SERVERS = ("danaco-programs-mcp.py", "danaco-agents-mcp.py")  # sch
 #: Zapisy z opisów w `tools/list`, które standard redakcyjny README wyklucza z tekstu ciągłego; generator zamienia je w README.
 EDITORIAL_REPLACEMENTS = ((", np. ", ", przykład: "), (" np. ", " przykład: "), ("np. ", "przykład: "),
                           (", na przykład ", ", przykład: "), (" na przykład ", " przykład: "),
-                          ("został odczytany wcześniej w tej sesji", "został odczytany w tej sesji"))
-VARIABLES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "readme_variables.tsv")
+                          ("został odczytany wcześniej w tej sesji", "został odczytany w tej sesji"),
+                          ("„w toku”", "`W TOKU`"))
+VARIABLES_FILE = os.path.normpath(os.path.join(ROOT, "..", "danaco-code-cli-config", "variables", "code-cli-variables.json"))
+VARIABLE_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
+#: Wykonane podmiany redakcyjne: (miejsce, zapis przed podmianą). Test zgłasza je jako ostrzeżenia.
+REPLACEMENT_LOG: list[tuple[str, str]] = []
 VARIABLES_REGION = "zmienne"
 REGION_START = re.compile(r"^<!-- generowane: (?:parametry (danaco_[a-z_]+)|(zmienne)) -->$")
 REGION_END = "<!-- /generowane -->"
@@ -86,11 +92,15 @@ def list_tools(file: str, level: str) -> list[dict]:
     raise AssertionError(f"{file}: brak odpowiedzi tools/list, stderr: {done.stderr[-300:]}")
 
 
-def squash(text: str) -> str:
-    """Jedna spacja między wyrazami, bez podziałów wierszy; zapisy przykładów zgodne ze standardem redakcyjnym README."""
+def squash(text: str, place: str = "") -> str:
+    """Jedna spacja między wyrazami, bez podziałów wierszy; zapisy zgodne ze standardem redakcyjnym README.
+
+    Każda wykonana podmiana z `EDITORIAL_REPLACEMENTS` trafia do `REPLACEMENT_LOG` z nazwą narzędzia i pola."""
     text = " ".join(text.split())
     for before, after in EDITORIAL_REPLACEMENTS:
-        text = text.replace(before, after)
+        if before in text:
+            REPLACEMENT_LOG.append((place, before))
+            text = text.replace(before, after)
     return text
 
 
@@ -134,27 +144,44 @@ def tool_rows(file: str) -> dict[str, list[list[str]]]:
             level = "wszystkie" if file in FIXED_SCHEMA_SERVERS else next(
                 lv for lv in ("basic", "standard", "full") if param in levels[lv][name]["inputSchema"].get("properties", {}))
             description, default = split_default(definition)
-            table.append([param, type_text(definition), "tak" if param in required else "nie", squash(default), level,
-                          squash(description)])
+            place = f"{name}.{param}"
+            table.append([param, type_text(definition), "tak" if param in required else "nie", squash(default, place), level,
+                          squash(description, place)])
         rows[name] = table
     return rows
 
 
-def variable_rows() -> list[list[str]]:
-    """Wykaz zmiennych sterujących z `readme_variables.tsv`: [nazwa, wartość domyślna, opis] (zapis Markdown)."""
-    rows = []
+def catalog_variables() -> dict[str, dict]:
+    """Zmienne narzędzi z wykazu `code-cli-variables.json` (pola `type`, `default`, `description`, `reader`)."""
     with open(VARIABLES_FILE, encoding="utf-8") as stream:
-        for line in stream.read().splitlines():
-            if line.strip() and not line.startswith("#"):
-                rows.append(line.split("\t"))
+        variables = json.load(stream)["variables"]
+    return {name: value for name, value in variables.items() if name.startswith(VARIABLE_PREFIXES)}
+
+
+def variable_rows() -> list[list[str]]:
+    """Wiersze zmiennych czytanych w kodzie katalogu, posortowane: [nazwa, typ, wartość domyślna, opis]."""
+    catalog = catalog_variables()
+    rows = []
+    for name in sorted(code_variables()):
+        entry = catalog[name]
+        place = f"zmienna {name}"
+        rows.append([name, squash(entry["type"], place), squash(entry["default"], place), squash(entry["description"], place),
+                     squash(entry["allowed"], place)])
     return rows
 
 
 def render_variables(rows: list[list[str]]) -> list[str]:
     lines: list[str] = []
-    for name, default, description in rows:
-        lines += render_text_item(f"- **`{name}`:** domyślna: {default} · {description}")
+    for name, kind, default, description, allowed in rows:
+        shown = default if "`" in default else f"`{default}`"
+        lines += render_text_item(
+            f"- **`{name}`:** typ: {kind} · domyślna: {shown} · dozwolone: {allowed} · {description}")
     return lines
+
+
+def format_replacements() -> list[str]:
+    """Wiersze ostrzeżeń o wykonanych podmianach redakcyjnych (miejsce, zapis zastąpiony)."""
+    return [f"{place}: zapis „{before.strip(' ,')}” zastąpiony w README" for place, before in sorted(set(REPLACEMENT_LOG))]
 
 
 def render_item(row: list[str]) -> list[str]:
@@ -292,6 +319,9 @@ class ReadmeContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rows, cls.owner = build_rows()
+        variable_rows()
+        for line in format_replacements():
+            warnings.warn(f"podmiana redakcyjna w generatorze README: {line}", stacklevel=1)
         with open(README, encoding="utf-8") as stream:
             cls.documented = readme_regions(stream.read())
 
@@ -304,7 +334,8 @@ class ReadmeContractTest(unittest.TestCase):
                 print("\n".join(render_region(self.rows[tool])))
         print("\nZMIENNE", len(code_variables()))
         print("\n".join(render_variables(variable_rows())))
-        print("\nBRAK W readme_variables.tsv:", sorted(code_variables() - {row[0] for row in variable_rows()}))
+        print("\nPODMIANY REDAKCYJNE", len(set(REPLACEMENT_LOG)))
+        print("\n".join(format_replacements()))
 
     def test_tool_names_match_tools_list(self):
         self.assertEqual(set(self.documented) - {VARIABLES_REGION}, set(self.rows))
@@ -321,11 +352,15 @@ class ReadmeContractTest(unittest.TestCase):
         documented = readme_variables()
         self.assertEqual(len(documented), len(set(documented)), "Zmienna opisana dwukrotnie")
         self.assertEqual(set(documented), code_variables())
+        catalog = catalog_variables()
+        outside = {name for name in set(catalog) - code_variables()
+                   if "danaco-mcp-programs-config" in catalog[name].get("reader", "")}
+        self.assertEqual(outside, set(), "Zmienna w code-cli-variables.json z czytnikiem w tym katalogu, której kod nie czyta")
         rows = variable_rows()
         self.assertEqual([row[0] for row in rows], documented)
-        self.assertTrue(all(len(row) == 3 and all(row) for row in rows), "Wiersz readme_variables.tsv bez trzech pól")
+        self.assertTrue(all(len(row) == 5 and all(row) for row in rows), "Zmienna bez typu, wartości domyślnej albo opisu")
         self.assertEqual(self.documented.get(VARIABLES_REGION), render_variables(rows),
-                         "Region zmiennych różni się od readme_variables.tsv; polecenie odtworzenia: "
+                         "Region zmiennych różni się od code-cli-variables.json; polecenie odtworzenia: "
                          "python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write")
 
     def test_error_codes_match_core(self):
@@ -349,5 +384,7 @@ class ReadmeContractTest(unittest.TestCase):
 if __name__ == "__main__":
     if "--write" in sys.argv[1:]:
         write_readme()
+        for replacement in format_replacements():
+            print("OSTRZEŻENIE podmiana redakcyjna:", replacement)
     else:
         unittest.main()

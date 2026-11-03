@@ -14,7 +14,7 @@
 | | |
 |---|---|
 | **Ścieżka** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config` |
-| **Zależności** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/usr/bin/python3` (biblioteka standardowa, bez pakietów zewnętrznych)<br>`/danaco-nexus/danaco-programs/catalog` (katalog programów)<br>`/danaco-nexus/danaco-config/danaco-code-cli-config` (profile i `launch.json`)<br>`/danaco-nexus/danaco-config/danaco-server-config/hooks/work-mode/agents.json` (modele i limity agentów) |
+| **Zależności** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/usr/bin/python3` (biblioteka standardowa, bez pakietów zewnętrznych)<br>`/danaco-nexus/danaco-programs/catalog` (katalog programów)<br>`/danaco-nexus/danaco-config/danaco-code-cli-config` (profile i `launch.json`)<br>`/danaco-nexus/danaco-config/danaco-code-cli-config/variables/code-cli-variables.json` (wykaz zmiennych)<br>`/danaco-nexus/danaco-config/danaco-server-config/hooks/work-mode/agents.json` (modele i limity agentów) |
 | **Dokumenty powiązane** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/README.md` |
 | **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_core.py` (`ERROR_CODES`, `COMMON_MATRIX`)<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/activity.py` (`STATUS_LABELS`)<br>odpowiedź `tools/list` każdego serwera z `servers.tsv` |
 | **Zasada nadrzędna** | przy rozbieżności rozstrzygają odpowiedź `tools/list` i kod katalogu, które sprawdza test `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py` |
@@ -393,7 +393,9 @@ Regiony między znacznikami `<!-- generowane: parametry … -->` i `<!-- /genero
 polecenie z rozdziału 11; ręczna edycja regionu jest nadpisywana. Opis pola jest opisem z
 `tools/list` z jedną normalizacją: zapisy wprowadzające przykład generator zastępuje zapisem
 „przykład:” (lista `EDITORIAL_REPLACEMENTS` w pliku
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py`).
+`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py`). Każdą
+wykonaną podmianę zgłasza test jako ostrzeżenie z nazwą narzędzia i pola; przy opisach zgodnych ze
+standardem liczba podmian wynosi 0, a README odpowiada `tools/list` co do treści.
 
 ### Serwer `danaco-programs-mcp`
 
@@ -1685,251 +1687,307 @@ Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej b
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
 
-Każda pozycja zawiera po nazwie zmiennej, rozdzielone znakiem „ · ”: wartość domyślną i opis. Region
-między znacznikami `<!-- generowane: zmienne -->` i `<!-- /generowane -->` odtwarza polecenie z
-rozdziału 11 z pliku
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/readme_variables.tsv`; nazwy zmiennych
-porównuje test z kodem.
+Każda pozycja zawiera po nazwie zmiennej, rozdzielone znakiem „ · ”: typ, wartość domyślną,
+dozwolone wartości i opis. Region między znacznikami `<!-- generowane: zmienne -->` i
+`<!-- /generowane -->` odtwarza polecenie z rozdziału 11 z wykazu
+`/danaco-nexus/danaco-config/danaco-code-cli-config/variables/code-cli-variables.json`; test
+porównuje nazwy zmiennych z kodem i z wykazem.
 
 <!-- generowane: zmienne -->
-- **`DANACO_CODE_CLI_TOOLS_CORE_ENABLED`:** domyślna: 1 · Włącza rdzeń: dziennik aktywności,
-  zdarzenia widoku i raport; `0` wyłącza.
-- **`DANACO_CODE_CLI_TOOLS_FILES_ENABLED`:** domyślna: 1 · Włącza narzędzia plikowe serwera
-  `danaco-files-mcp`; `0` wyłącza (kod `disabled`).
-- **`DANACO_CODE_CLI_TOOLS_SHELL_ENABLED`:** domyślna: 1 · Włącza narzędzia powłoki; `0` wyłącza.
-- **`DANACO_CODE_CLI_TOOLS_TASKS_ENABLED`:** domyślna: 1 · Włącza narzędzia zadań; `0` wyłącza.
-- **`DANACO_CODE_CLI_TOOLS_WEB_ENABLED`:** domyślna: 1 · Włącza narzędzie pobierania stron; `0`
+- **`DANACO_CODE_CLI_TOOLS_CORE_ENABLED`:** typ: przełącznik · domyślna: `1 (grupa włączona)` ·
+  dozwolone: `1`, `0` · Głowa grupy: włącza wspólne funkcje rdzenia serwerów MCP Danaco (wiersze
+  aktywności w oknie aplikacji i narzędzie danaco_report); przy `0` obie są wyłączone.
+- **`DANACO_CODE_CLI_TOOLS_FILES_ENABLED`:** typ: przełącznik · domyślna: `1 (grupa włączona)` ·
+  dozwolone: `1`, `0` · Głowa grupy: włącza narzędzia obszaru pliki serwerów MCP Danaco; przy `0`
+  narzędzia obszaru zwracają błąd „obszar wyłączony”.
+- **`DANACO_CODE_CLI_TOOLS_SHELL_ENABLED`:** typ: przełącznik · domyślna: `1 (grupa włączona)` ·
+  dozwolone: `1`, `0` · Głowa grupy: włącza narzędzia obszaru powłoka serwerów MCP Danaco; przy `0`
+  narzędzia obszaru zwracają błąd „obszar wyłączony”.
+- **`DANACO_CODE_CLI_TOOLS_TASKS_ENABLED`:** typ: przełącznik · domyślna: `1 (grupa włączona)` ·
+  dozwolone: `1`, `0` · Głowa grupy: włącza narzędzia obszaru zadania serwerów MCP Danaco; przy `0`
+  narzędzia obszaru zwracają błąd „obszar wyłączony”.
+- **`DANACO_CODE_CLI_TOOLS_WEB_ENABLED`:** typ: przełącznik · domyślna: `1 (grupa włączona)` ·
+  dozwolone: `1`, `0` · Głowa grupy: włącza narzędzia obszaru sieć serwerów MCP Danaco; przy `0`
+  narzędzia obszaru zwracają błąd „obszar wyłączony”.
+- **`DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS`:** typ: liczba · domyślna: `14` · dozwolone: liczba ≥ 1 ·
+  Liczba dni przechowywania dziennika aktywności; starsze wpisy są usuwane.
+- **`DCC_TOOLS_CORE_ACTIVITY_LEVEL`:** typ: tekst · domyślna: `all` · dozwolone: `off`, `mutations`,
+  `all` · Zakres dziennika aktywności: `off` wyłącza, `mutations` zapisuje operacje zmieniające,
+  `all` zapisuje wszystkie.
+- **`DCC_TOOLS_CORE_ACTIVITY_VIEW`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
+  Wiersze aktywności narzędzi widoczne w oknie aplikacji.
+- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` ·
+  1 = wiersz aktywności jest dołączany do wyniku narzędzia jako blok dla użytkownika.
+- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES`:** typ: liczba · domyślna: `3` · dozwolone: liczba ≥
+  0 · Największa liczba wierszy przyczyny pod wierszem aktywności zakończonym błędem, odmową lub
+  limitem.
+- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_START_AFTER_MS`:** typ: liczba · domyślna: `2000` · dozwolone:
+  liczba ≥ 0 · Po ilu milisekundach narzędzie powłoki lub sieci zapisuje wiersz `W TOKU`; 0 wyłącza
+  wiersz.
+- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX`:** typ: liczba · domyślna: `120` · dozwolone: liczba ≥
+  1 · Najdłuższy cel operacji (ścieżka, adres, polecenie) w wierszu aktywności, w znakach.
+- **`DCC_TOOLS_CORE_AUDIT_FILE`:** typ: tekst · domyślna: `$TMPDIR/danaco-tools/audit.jsonl` ·
+  dozwolone: ścieżka pliku · Plik dziennika wywołań narzędzi (JSON w wierszach: czas UTC, sesja,
+  narzędzie, skrót ścieżki, decyzja).
+- **`DCC_TOOLS_CORE_BUDGET_TOKENS`:** typ: liczba · domyślna: `0` · dozwolone: liczba ≥ 0 · Domyślny
+  pułap tokenów odpowiedzi narzędzia; 0 oznacza brak pułapu. Obszar nadpisuje go zmienną
+  DCC_TOOLS_<OBSZAR>_BUDGET_TOKENS.
+- **`DCC_TOOLS_CORE_CACHE_DIR`:** typ: tekst · domyślna: `$TMPDIR/danaco-tools/cache` · dozwolone:
+  ścieżka katalogu · Katalog dyskowej pamięci podręcznej wyników narzędzi.
+- **`DCC_TOOLS_CORE_CACHE_MAX_MB`:** typ: liczba · domyślna: `64` · dozwolone: liczba ≥ 0 ·
+  Najwyższy rozmiar dyskowej pamięci podręcznej w megabajtach.
+- **`DCC_TOOLS_CORE_CHARS_PER_TOKEN`:** typ: liczba · domyślna: `2.0` · dozwolone: liczba > 0 ·
+  Szacunek liczby znaków przypadającej na token, z którego wynika sufit znaków wyniku narzędzia
+  (MAX_MCP_OUTPUT_TOKENS).
+- **`DCC_TOOLS_CORE_CLEAN_STRICT`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  wynik narzędzia nie powtarza pól wejścia, których schemat wyniku nie deklaruje.
+- **`DCC_TOOLS_CORE_CURSOR_MAX`:** typ: liczba · domyślna: `32` · dozwolone: liczba ≥ 1 · Najwyższa
+  liczba migawek stronicowania (cursor) przechowywanych przez jeden proces serwera.
+- **`DCC_TOOLS_CORE_CURSOR_TTL_S`:** typ: liczba · domyślna: `300` · dozwolone: liczba ≥ 1 · Czas
+  ważności migawki stronicowania (cursor) w sekundach.
+- **`DCC_TOOLS_CORE_DEDUPE`:** typ: tekst · domyślna: `explicit` · dozwolone: `off`, `explicit`,
+  `auto` · Powtórzony wynik: `off` zawsze pełny, `explicit` skrócony na żądanie (unchanged_since),
+  `auto` skrócony w oknie DEDUPE_WINDOW_S.
+- **`DCC_TOOLS_CORE_DEDUPE_WINDOW_S`:** typ: liczba · domyślna: `600` · dozwolone: liczba ≥ 1 · Okno
+  w sekundach, w którym tryb `auto` zastępuje powtórzony wynik informacją „bez zmian”.
+- **`DCC_TOOLS_CORE_DIGEST_MAX_CHARS`:** typ: liczba · domyślna: `280` · dozwolone: liczba ≥ 1 ·
+  Najdłuższy skrót wyniku w dzienniku aktywności, w znakach.
+- **`DCC_TOOLS_CORE_ECHO_INPUT`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1 =
+  wynik powtarza pola wejścia (diagnostyka).
+- **`DCC_TOOLS_CORE_ERRORS`:** typ: tekst · domyślna: `compact` · dozwolone: `compact`, `verbose` ·
+  Postać błędu narzędzia: zwarta (kod, komunikat, podpowiedź) albo rozszerzona.
+- **`DCC_TOOLS_CORE_ETAG_LEN`:** typ: liczba · domyślna: `12` · dozwolone: `4..64` · Długość skrótu
+  etag w znakach.
+- **`DCC_TOOLS_CORE_FORMAT`:** typ: tekst · domyślna: `text` · dozwolone: `text`, `json`,
+  `markdown`, `compact` · Domyślna postać tekstu wyniku. Obszar nadpisuje ją zmienną
+  DCC_TOOLS_<OBSZAR>_FORMAT.
+- **`DCC_TOOLS_CORE_GUARDS_DIR`:** typ: tekst · domyślna: `danaco-server-config/guards` · dozwolone:
+  ścieżka katalogu · Katalog guardów (secrets_guard.py), z którego narzędzia czytają listę ścieżek
+  chronionych.
+- **`DCC_TOOLS_CORE_META`:** typ: tekst · domyślna: `min` · dozwolone: `none`, `min`, `full` ·
+  Zakres bloku meta w wyniku. Obszar nadpisuje go zmienną DCC_TOOLS_<OBSZAR>_META.
+- **`DCC_TOOLS_CORE_READ_TOOL`:** typ: tekst · domyślna: `mcp__danaco-files-mcp__danaco_read` ·
+  dozwolone: nazwa narzędzia · Nazwa narzędzia odczytu podawana w komunikatach o przelewie wyniku do
+  pliku.
+- **`DCC_TOOLS_CORE_REPORT_AUTOSAVE`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  raport sesji jest zapisywany do pliku przy każdym wywołaniu danaco_report z zakresem sesji.
+- **`DCC_TOOLS_CORE_REPORT_ENABLED`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  serwer danaco-tasks-mcp udostępnia narzędzie danaco_report.
+- **`DCC_TOOLS_CORE_REPORT_MAX_LINES`:** typ: liczba · domyślna: `40` · dozwolone: liczba ≥ 1 ·
+  Największa liczba wierszy raportu sesji w wyniku danaco_report.
+- **`DCC_TOOLS_CORE_RESULTS_DIR`:** typ: tekst · domyślna: `$TMPDIR/danaco-tools/activity` ·
+  dozwolone: ścieżka katalogu · Korzeń wyników widocznych dla Danaco Official: dziennik aktywności,
+  tablica zadań, raporty i pliki save_to.
+- **`DCC_TOOLS_CORE_RESULT_MARGIN_PCT`:** typ: liczba · domyślna: `20` · dozwolone: `0..90` ·
+  Margines w procentach odejmowany od sufitu znaków wyniku wyliczonego z limitu tokenów.
+- **`DCC_TOOLS_CORE_RESULT_MAX_CHARS`:** typ: liczba · domyślna: `10000` · dozwolone: liczba ≥ 500 ·
+  Najwyższy sufit znaków wyniku narzędzia; nadwyżka trafia do pliku.
+- **`DCC_TOOLS_CORE_SAVE_PREVIEW_LINES`:** typ: liczba · domyślna: `10` · dozwolone: liczba ≥ 0 ·
+  Liczba wierszy podglądu w wyniku po zapisie save_to.
+- **`DCC_TOOLS_CORE_SAVE_TO_OVERWRITE`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1
+  = save_to nadpisuje istniejący plik.
+- **`DCC_TOOLS_CORE_SAVE_TO_ROOTS`:** typ: lista · domyślna: `tylko RESULTS_DIR` · dozwolone:
+  ścieżki rozdzielone dwukropkami · Dodatkowe katalogi, w których wolno zapisywać pliki save_to.
+- **`DCC_TOOLS_CORE_SAVINGS_STATS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  blok meta (zakres full) zawiera oszacowanie zaoszczędzonych tokenów.
+- **`DCC_TOOLS_CORE_SCHEMA_COMPACT`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  skrócone opisy pól wspólnych w schemacie narzędzi (oszczędność tokenów schematu).
+- **`DCC_TOOLS_CORE_SCHEMA_LEVEL`:** typ: tekst · domyślna: `standard` · dozwolone: `basic`,
+  `standard`, `full` · Które pola wspólne schemat narzędzi udostępnia modelowi.
+- **`DCC_TOOLS_CORE_STRUCTURED_OUTPUT`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1
+  = odpowiedź niesie structuredContent i outputSchema; wtedy Code CLI podaje modelowi dane
+  strukturalne zamiast tekstu.
+- **`DCC_TOOLS_CORE_TEXT_MODE`:** typ: tekst · domyślna: `render` · dozwolone: `render`, `summary` ·
+  `summary` zastępuje tekst wyniku jednym zdaniem; dane pozostają w structuredContent.
+- **`DCC_TOOLS_CORE_VERBOSITY`:** typ: tekst · domyślna: `normal` · dozwolone: `quiet`, `normal`,
+  `verbose` · Domyślna szczegółowość wyniku. Obszar nadpisuje ją zmienną
+  DCC_TOOLS_<OBSZAR>_VERBOSITY.
+- **`DCC_TOOLS_FILES_BACKUP`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1 = kopia
+  pliku przed zapisem lub edycją (danaco_write, danaco_edit, danaco_notebook_edit); pole backup
+  wywołania ma pierwszeństwo.
+- **`DCC_TOOLS_FILES_BACKUP_DIR`:** typ: tekst · domyślna: `FILES_STATE_DIR/backups` · dozwolone:
+  ścieżka katalogu · Katalog kopii pliku tworzonych przed zapisem lub edycją.
+- **`DCC_TOOLS_FILES_EDIT_BATCH`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  danaco_edit przyjmuje pole edits (edycja wielu fragmentów w jednej transakcji).
+- **`DCC_TOOLS_FILES_EDIT_CONTEXT_LINES`:** typ: liczba · domyślna: `0` · dozwolone: `0..50` ·
+  Liczba wierszy kontekstu zmiany w wyniku danaco_edit.
+- **`DCC_TOOLS_FILES_EDIT_DIFF`:** typ: tekst · domyślna: `stat` · dozwolone: `none`, `stat`,
+  `unified` · Domyślna postać różnicy w wyniku danaco_edit.
+- **`DCC_TOOLS_FILES_EDIT_UNDO_KEEP`:** typ: liczba · domyślna: `20` · dozwolone: liczba ≥ 0 ·
+  Liczba migawek pliku przechowywanych do cofnięcia edycji.
+- **`DCC_TOOLS_FILES_EDIT_VALIDATE`:** typ: tekst · domyślna: `warn` · dozwolone: `off`, `warn`,
+  `reject` · Walidacja składni po edycji: `warn` ostrzega, `reject` odrzuca zmianę.
+- **`DCC_TOOLS_FILES_EDIT_WHITESPACE`:** typ: tekst · domyślna: `exact` · dozwolone: `exact`,
+  `trailing`, `indent`, `normalize` · Tolerancja białych znaków przy dopasowaniu old_string.
+- **`DCC_TOOLS_FILES_GLOB_EXCLUDE_DEFAULT`:** typ: lista · domyślna: `vcs` · dozwolone: nazwy
+  katalogów rozdzielone przecinkami · Domyślne wykluczenia danaco_glob.
+- **`DCC_TOOLS_FILES_GLOB_MAX_RESULTS`:** typ: liczba · domyślna: `1000` · dozwolone: liczba ≥ 1 ·
+  Największa liczba wpisów w wyniku danaco_glob.
+- **`DCC_TOOLS_FILES_GLOB_TIMEOUT_S`:** typ: liczba · domyślna: `30` · dozwolone: liczba ≥ 1 · Limit
+  czasu przeszukiwania danaco_glob w sekundach.
+- **`DCC_TOOLS_FILES_GREP_BACKEND`:** typ: tekst · domyślna: `rg` · dozwolone: nazwa programu ·
+  Program wyszukujący dla danaco_grep.
+- **`DCC_TOOLS_FILES_GREP_COUNT_FIRST_MAX`:** typ: liczba · domyślna: `50` · dozwolone: liczba ≥ 0 ·
+  Próg trybu adaptive danaco_grep: powyżej tylu dopasowań wynik zawiera liczby zamiast wierszy; 0
   wyłącza.
-- **`DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS`:** domyślna: 14 · Liczba dni przechowywania dzienników
-  aktywności; starsze są usuwane (najmniej 1).
-- **`DCC_TOOLS_CORE_ACTIVITY_LEVEL`:** domyślna: all · Zakres dziennika aktywności: `off`,
-  `mutations` (zapisy, wykonania, sieć, zadania) albo `all`.
-- **`DCC_TOOLS_CORE_ACTIVITY_VIEW`:** domyślna: 1 · `0` wyłącza zdarzenia widoku (`activity.md`).
-- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK`:** domyślna: 0 · `1` dodaje wiersz zdarzenia jako dodatkowy
-  blok odpowiedzi adresowany do użytkownika.
-- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES`:** domyślna: 3 · Największa liczba wierszy przyczyny
-  pod zdarzeniem błędu w `activity.md`.
-- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_START_AFTER_MS`:** domyślna: 2000 · Po ilu milisekundach długa
-  operacja (`exec`, `net`) zapisuje zdarzenie `running`; `0` wyłącza.
-- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX`:** domyślna: 120 · Największa liczba znaków pola celu
-  w wierszu `activity.md`.
-- **`DCC_TOOLS_CORE_AUDIT_FILE`:** domyślna: `$TMPDIR/danaco-tools/audit.jsonl` · Plik dziennika
-  bezpieczeństwa (JSONL, 0600) z decyzjami o ścieżkach.
-- **`DCC_TOOLS_CORE_BUDGET_TOKENS`:** domyślna: 0 · Domyślny pułap tokenów odpowiedzi dla pola
-  `budget_tokens`; `0` wyłącza.
-- **`DCC_TOOLS_CORE_CACHE_DIR`:** domyślna: `$TMPDIR/danaco-tools/cache` · Katalog pamięci
-  podręcznej na dysku.
-- **`DCC_TOOLS_CORE_CACHE_MAX_MB`:** domyślna: 64 · Największy rozmiar pamięci podręcznej na dysku w
-  MB.
-- **`DCC_TOOLS_CORE_CHARS_PER_TOKEN`:** domyślna: 2.0 · Przelicznik znaków na token przy obliczaniu
-  progu wyniku.
-- **`DCC_TOOLS_CORE_CLEAN_STRICT`:** domyślna: 1 · Kontrola ramy wyniku (`lint_text`) i usuwanie
-  echa wejścia z danych wyniku; `0` łagodzi kontrolę.
-- **`DCC_TOOLS_CORE_CURSOR_MAX`:** domyślna: 32 · Największa liczba migawek kursora.
-- **`DCC_TOOLS_CORE_CURSOR_TTL_S`:** domyślna: 300 · Czas życia kursora w sekundach; po nim kod
-  `cursor_expired`.
-- **`DCC_TOOLS_CORE_DEDUPE`:** domyślna: explicit · Odpowiedź „bez zmian”: `off`, `explicit` (tylko
-  z `unchanged_since`) albo `auto` (także powtórzony wynik w oknie czasu).
-- **`DCC_TOOLS_CORE_DEDUPE_WINDOW_S`:** domyślna: 600 · Okno czasu w sekundach dla
-  `DCC_TOOLS_CORE_DEDUPE=auto`.
-- **`DCC_TOOLS_CORE_DIGEST_MAX_CHARS`:** domyślna: 280 · Największa długość digestu zdarzenia w
-  znakach.
-- **`DCC_TOOLS_CORE_ECHO_INPUT`:** domyślna: 0 · `1` zostawia w danych wyniku echo pól wejścia
-  (`content`, `command`, `url` i podobne), gdy `DCC_TOOLS_CORE_CLEAN_STRICT=0`.
-- **`DCC_TOOLS_CORE_ERRORS`:** domyślna: compact · Postać błędu w kopercie: `compact` albo `verbose`
-  (z nazwą klasy wyjątku w polu `detail`).
-- **`DCC_TOOLS_CORE_ETAG_LEN`:** domyślna: 12 · Długość etagu w znakach (od 4 do 64).
-- **`DCC_TOOLS_CORE_FORMAT`:** domyślna: text · Domyślna postać tekstu wyniku: `text`, `json`,
-  `markdown` albo `compact`.
-- **`DCC_TOOLS_CORE_GUARDS_DIR`:** domyślna: brak · Katalog guardów z modułem `secrets_guard`; bez
-  wartości serwer szuka `<repozytorium>/danaco-server-config/guards`.
-- **`DCC_TOOLS_CORE_META`:** domyślna: min · Domyślny zakres bloku `meta`: `none`, `min` albo
-  `full`.
-- **`DCC_TOOLS_CORE_READ_TOOL`:** domyślna: mcp__danaco-files-mcp__danaco_read · Nazwa narzędzia
-  odczytu podawana w komunikatach o zapisie nadwyżki wyniku.
-- **`DCC_TOOLS_CORE_REPORT_AUTOSAVE`:** domyślna: 1 · `1` zapisuje raport sesji w katalogu
-  `reports/` przy każdym `danaco_report` z `scope=session`.
-- **`DCC_TOOLS_CORE_REPORT_ENABLED`:** domyślna: 1 · `0` wyłącza narzędzie `danaco_report` (kod
-  `disabled`).
-- **`DCC_TOOLS_CORE_REPORT_MAX_LINES`:** domyślna: 40 · Największa liczba wierszy raportu.
-- **`DCC_TOOLS_CORE_RESULTS_DIR`:** domyślna: `$TMPDIR/danaco-tools/activity` · Katalog wyników
-  sesji (rozdział „Katalog wyników”).
-- **`DCC_TOOLS_CORE_RESULT_MARGIN_PCT`:** domyślna: 20 · Margines procentowy odejmowany od progu
-  wyniku (od 0 do 90).
-- **`DCC_TOOLS_CORE_RESULT_MAX_CHARS`:** domyślna: 10000 · Sufit progu wyniku w znakach.
-- **`DCC_TOOLS_CORE_SAVE_PREVIEW_LINES`:** domyślna: 10 · Liczba wierszy podglądu w odpowiedzi po
-  `save_to`.
-- **`DCC_TOOLS_CORE_SAVE_TO_OVERWRITE`:** domyślna: 0 · `1` pozwala `save_to` nadpisywać istniejący
-  plik.
-- **`DCC_TOOLS_CORE_SAVE_TO_ROOTS`:** domyślna: brak · Dodatkowe korzenie dla bezwzględnych ścieżek
-  `save_to` (dwukropki).
-- **`DCC_TOOLS_CORE_SAVINGS_STATS`:** domyślna: 1 · Dodaje `saved_tokens_est` do bloku `meta` przy
-  `meta=full`.
-- **`DCC_TOOLS_CORE_SCHEMA_COMPACT`:** domyślna: 1 · `0` wydłuża opisy pól wspólnych o dodatkowe
-  zdanie.
-- **`DCC_TOOLS_CORE_SCHEMA_LEVEL`:** domyślna: standard · Poziom schematu: `basic`, `standard` albo
-  `full`.
-- **`DCC_TOOLS_CORE_STRUCTURED_OUTPUT`:** domyślna: 0 · `1` dodaje `structuredContent` do odpowiedzi
-  i `outputSchema` do `tools/list`.
-- **`DCC_TOOLS_CORE_TEXT_MODE`:** domyślna: render · Postać tekstu: `render` albo `summary` (skrót
-  zamiast treści).
-- **`DCC_TOOLS_CORE_VERBOSITY`:** domyślna: normal · Domyślna szczegółowość wyniku: `quiet`,
-  `normal` albo `verbose`.
-- **`DCC_TOOLS_FILES_BACKUP`:** domyślna: 0 · `1` włącza kopię pliku przed zapisem i edycją.
-- **`DCC_TOOLS_FILES_BACKUP_DIR`:** domyślna: `<DCC_TOOLS_FILES_STATE_DIR>/backups` · Katalog kopii
-  plików.
-- **`DCC_TOOLS_FILES_EDIT_BATCH`:** domyślna: 1 · `0` usuwa z `danaco_edit` pole `edits` (edycje
-  wsadowe).
-- **`DCC_TOOLS_FILES_EDIT_CONTEXT_LINES`:** domyślna: 0 · Liczba wierszy kontekstu wokół zmiany w
-  wyniku edycji.
-- **`DCC_TOOLS_FILES_EDIT_DIFF`:** domyślna: stat · Domyślny diff w wyniku edycji: `none`, `stat`
-  albo `unified`.
-- **`DCC_TOOLS_FILES_EDIT_UNDO_KEEP`:** domyślna: 20 · Liczba migawek cofania (`undo`) zachowywanych
-  na sesję.
-- **`DCC_TOOLS_FILES_EDIT_VALIDATE`:** domyślna: warn · Kontrola składni po edycji: `off`, `warn`
-  albo `reject`.
-- **`DCC_TOOLS_FILES_EDIT_WHITESPACE`:** domyślna: exact · Tolerancja białych znaków w `old_string`:
-  `exact`, `trailing`, `indent` albo `normalize`.
-- **`DCC_TOOLS_FILES_GLOB_EXCLUDE_DEFAULT`:** domyślna: vcs · Zestawy wykluczeń `danaco_glob`
-  (`vcs`, `deps`, `build`, `cache`; lista rozdzielona przecinkami).
-- **`DCC_TOOLS_FILES_GLOB_MAX_RESULTS`:** domyślna: 1000 · Domyślna liczba wpisów `danaco_glob`.
-- **`DCC_TOOLS_FILES_GLOB_TIMEOUT_S`:** domyślna: 30 · Limit czasu przeszukiwania `danaco_glob` w
-  sekundach.
-- **`DCC_TOOLS_FILES_GREP_BACKEND`:** domyślna: rg · Program wyszukiwania `danaco_grep` (ripgrep).
-- **`DCC_TOOLS_FILES_GREP_COUNT_FIRST_MAX`:** domyślna: 50 · Liczba trafień, powyżej której tryb
-  `adaptive` zwraca liczniki.
-- **`DCC_TOOLS_FILES_GREP_MAX_FILESIZE`:** domyślna: 10M · Największy plik przeszukiwany przez
-  `danaco_grep`.
-- **`DCC_TOOLS_FILES_GREP_MAX_LINE_CHARS`:** domyślna: 500 · Największa długość wiersza wyniku
-  `danaco_grep` (przy braku `max_columns`).
-- **`DCC_TOOLS_FILES_GREP_MAX_MATCHES`:** domyślna: 1000 · Domyślne `head_limit` w `danaco_grep`.
-- **`DCC_TOOLS_FILES_GREP_THREADS`:** domyślna: 0 · Liczba wątków `rg`; `0` oznacza automatycznie.
-- **`DCC_TOOLS_FILES_GREP_TIMEOUT_S`:** domyślna: 60 · Limit czasu `danaco_grep` w sekundach.
-- **`DCC_TOOLS_FILES_MAX_BYTES`:** domyślna: 10485760 · Największy rozmiar pliku i wyniku operacji
-  zapisu w bajtach (kod `too_large`).
-- **`DCC_TOOLS_FILES_NOTEBOOK_OUTPUTS`:** domyślna: summary · Domyślne wyjścia w odczycie notebooka:
-  `none`, `summary`, `text` albo `full`.
-- **`DCC_TOOLS_FILES_NOTEBOOK_SOURCE_MAX_CHARS`:** domyślna: 2000 · Limit znaków źródła komórki w
-  odczycie notebooka; `0` bez limitu.
-- **`DCC_TOOLS_FILES_NOTEBOOK_SYNTAX_CHECK`:** domyślna: 0 · `1` włącza kontrolę składni zmienionych
-  komórek `code`.
-- **`DCC_TOOLS_FILES_PATHS_PROTECTED`:** domyślna: brak · Dodatkowe chronione ścieżki (dwukropki);
-  uzupełniają listę z `secrets_guard`.
-- **`DCC_TOOLS_FILES_READ_ENCODING_FALLBACK`:** domyślna: utf-8,cp1250,iso-8859-2 · Kolejność
-  kodowań próbowanych przy odczycie, gdy plik nie jest w UTF-8.
-- **`DCC_TOOLS_FILES_READ_FULL_MAX_BYTES`:** domyślna: 67108864 · Największy plik czytany w całości
-  w bajtach.
-- **`DCC_TOOLS_FILES_READ_IMAGE_MAX_BYTES`:** domyślna: 3500000 · Największy rozmiar obrazu
-  przekazywanego w bloku `image` w bajtach.
-- **`DCC_TOOLS_FILES_READ_IMAGE_MAX_DIM`:** domyślna: 2000 · Największy wymiar obrazu w pikselach
-  przed zmniejszeniem.
-- **`DCC_TOOLS_FILES_READ_IMAGE_MODE`:** domyślna: block · Obraz w odczycie: `block` (blok `image`)
-  albo `describe` (opis tekstowy).
-- **`DCC_TOOLS_FILES_READ_MAX_CHARS`:** domyślna: 10000 · Największa liczba znaków odpowiedzi
-  `danaco_read` (do 10000).
-- **`DCC_TOOLS_FILES_READ_MAX_COLUMNS`:** domyślna: 4000 · Największa długość wiersza w
-  `danaco_read`.
-- **`DCC_TOOLS_FILES_READ_MAX_LINES`:** domyślna: 2000 · Domyślna liczba wierszy `danaco_read`.
-- **`DCC_TOOLS_FILES_READ_NUMBERS`:** domyślna: 1 · Numerowanie wierszy w `danaco_read`; `0`
+- **`DCC_TOOLS_FILES_GREP_MAX_FILESIZE`:** typ: tekst · domyślna: `10M` · dozwolone: rozmiar z
+  przyrostkiem (przykład: 10M) · Największy rozmiar pliku przeszukiwanego przez danaco_grep.
+- **`DCC_TOOLS_FILES_GREP_MAX_LINE_CHARS`:** typ: liczba · domyślna: `500` · dozwolone: liczba ≥ 1 ·
+  Największa długość wiersza w wyniku danaco_grep, w znakach.
+- **`DCC_TOOLS_FILES_GREP_MAX_MATCHES`:** typ: liczba · domyślna: `1000` · dozwolone: liczba ≥ 1 ·
+  Największa liczba dopasowań w wyniku danaco_grep.
+- **`DCC_TOOLS_FILES_GREP_THREADS`:** typ: liczba · domyślna: `0` · dozwolone: liczba ≥ 0 · Liczba
+  wątków programu wyszukującego; 0 oznacza dobór automatyczny.
+- **`DCC_TOOLS_FILES_GREP_TIMEOUT_S`:** typ: liczba · domyślna: `60` · dozwolone: liczba ≥ 1 · Limit
+  czasu wyszukiwania danaco_grep w sekundach.
+- **`DCC_TOOLS_FILES_MAX_BYTES`:** typ: liczba · domyślna: `10485760` · dozwolone: liczba ≥ 1 ·
+  Największy rozmiar zapisu lub pliku po edycji w bajtach.
+- **`DCC_TOOLS_FILES_NOTEBOOK_OUTPUTS`:** typ: tekst · domyślna: `summary` · dozwolone: `none`,
+  `summary`, `text`, `full` · Domyślny tryb wyjść komórek w odczycie notatnika.
+- **`DCC_TOOLS_FILES_NOTEBOOK_SOURCE_MAX_CHARS`:** typ: liczba · domyślna: `2000` · dozwolone:
+  liczba ≥ 1 · Najdłuższe źródło komórki w odczycie notatnika, w znakach.
+- **`DCC_TOOLS_FILES_NOTEBOOK_SYNTAX_CHECK`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`,
+  `0` · 1 = kontrola składni komórek kodu przy zapisie notatnika.
+- **`DCC_TOOLS_FILES_PATHS_PROTECTED`:** typ: lista · domyślna: `pusta (lista z secrets_guard)` ·
+  dozwolone: ścieżki rozdzielone dwukropkami · Dodatkowe ścieżki chronione przed odczytem i zapisem;
+  uzupełniają listę guarda sekretów.
+- **`DCC_TOOLS_FILES_READ_ENCODING_FALLBACK`:** typ: lista · domyślna: `utf-8,cp1250,iso-8859-2` ·
+  dozwolone: kodowania rozdzielone przecinkami · Kolejność prób dekodowania pliku tekstowego.
+- **`DCC_TOOLS_FILES_READ_FULL_MAX_BYTES`:** typ: liczba · domyślna: `67108864` · dozwolone: liczba
+  ≥ 1 · Największy plik wczytywany w całości przez danaco_read, w bajtach.
+- **`DCC_TOOLS_FILES_READ_IMAGE_MAX_BYTES`:** typ: liczba · domyślna: `3500000` · dozwolone: liczba
+  ≥ 1 · Największy rozmiar obrazu przekazywanego modelowi po przygotowaniu, w bajtach.
+- **`DCC_TOOLS_FILES_READ_IMAGE_MAX_DIM`:** typ: liczba · domyślna: `2000` · dozwolone: liczba ≥ 1 ·
+  Największy wymiar obrazu przekazywanego modelowi, w pikselach.
+- **`DCC_TOOLS_FILES_READ_IMAGE_MODE`:** typ: tekst · domyślna: `block` · dozwolone: `block`,
+  `describe` · Postać odczytu obrazu: blok obrazu dla modelu albo opis tekstowy.
+- **`DCC_TOOLS_FILES_READ_MAX_CHARS`:** typ: liczba · domyślna: `10000` · dozwolone: `1..10000` ·
+  Największa liczba znaków wyniku danaco_read; nadwyżka trafia do pliku.
+- **`DCC_TOOLS_FILES_READ_MAX_COLUMNS`:** typ: liczba · domyślna: `4000` · dozwolone: liczba ≥ 1 ·
+  Największa długość wiersza w odczycie, w znakach.
+- **`DCC_TOOLS_FILES_READ_MAX_LINES`:** typ: liczba · domyślna: `2000` · dozwolone: liczba ≥ 1 ·
+  Liczba wierszy odczytu, gdy wywołanie nie podaje limit.
+- **`DCC_TOOLS_FILES_READ_NUMBERS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
+  Domyślna numeracja wierszy w odczycie.
+- **`DCC_TOOLS_FILES_READ_OUTLINE_THRESHOLD`:** typ: liczba · domyślna: `0` · dozwolone: liczba ≥ 0
+  · Próg liczby wierszy, od którego odczyt zwraca zarys pliku; 0 wyłącza.
+- **`DCC_TOOLS_FILES_READ_PDF_IMAGE_PAGES`:** typ: liczba · domyślna: `3` · dozwolone: liczba ≥ 0 ·
+  Największa liczba stron PDF przekazywanych modelowi jako obrazy.
+- **`DCC_TOOLS_FILES_READ_PDF_MAX_PAGES`:** typ: liczba · domyślna: `20` · dozwolone: liczba ≥ 1 ·
+  Największa liczba stron PDF czytanych w jednym wywołaniu.
+- **`DCC_TOOLS_FILES_READ_SNAPSHOT_MAX_KB`:** typ: liczba · domyślna: `256` · dozwolone: liczba ≥ 0
+  · Największy rozmiar migawki treści zapamiętanej do porównania diff_since, w kilobajtach; 0
   wyłącza.
-- **`DCC_TOOLS_FILES_READ_OUTLINE_THRESHOLD`:** domyślna: 0 · Liczba wierszy, powyżej której odczyt
-  bez zakresu zwraca zarys; `0` wyłącza.
-- **`DCC_TOOLS_FILES_READ_PDF_IMAGE_PAGES`:** domyślna: 3 · Największa liczba stron PDF zwracanych
-  jako obrazy.
-- **`DCC_TOOLS_FILES_READ_PDF_MAX_PAGES`:** domyślna: 20 · Największa liczba stron PDF w jednym
-  odczycie.
-- **`DCC_TOOLS_FILES_READ_SNAPSHOT_MAX_KB`:** domyślna: 256 · Największy rozmiar migawki odczytu
-  (dla `diff_since`) w KB.
-- **`DCC_TOOLS_FILES_ROOTS_ALLOWED`:** domyślna: brak · Korzenie, w których wolno zapisywać
-  (dwukropki lub przecinki); brak wartości oznacza brak ograniczenia.
-- **`DCC_TOOLS_FILES_STALE_CHECK`:** domyślna: 1 · Odrzucanie zapisu pliku zmienionego od odczytu
-  (kod `stale`); `0` wyłącza.
-- **`DCC_TOOLS_FILES_STATE_DIR`:** domyślna: `$TMPDIR/danaco-tools/files-state` · Katalog stanu:
-  migawki odczytów, cofanie i kopie.
-- **`DCC_TOOLS_FILES_WRITE_DIFF`:** domyślna: stat · Domyślny diff w wyniku `danaco_write`: `none`,
-  `stat` albo `unified`.
-- **`DCC_TOOLS_FILES_WRITE_SKIP_IDENTICAL`:** domyślna: 1 · Pomijanie zapisu, gdy treść jest
-  identyczna z plikiem.
-- **`DCC_TOOLS_FILES_WRITE_VALIDATE`:** domyślna: warn · Kontrola składni przy zapisie: `off`,
-  `warn` albo `reject`.
-- **`DCC_TOOLS_SHELL_COLLAPSE_CR`:** domyślna: 1 · Zwijanie nadpisań wiersza znakiem powrotu karetki
-  w wyjściu.
-- **`DCC_TOOLS_SHELL_COLLAPSE_REPEATS`:** domyślna: 1 · Zwijanie kolejnych identycznych wierszy
-  wyjścia do postaci `wiersz (×N)`.
-- **`DCC_TOOLS_SHELL_ENV_ALLOWED`:** domyślna: DANACO_SESSION,TMPDIR · Zmienne środowiska, które
-  pole `env` może ustawić poleceniu.
-- **`DCC_TOOLS_SHELL_FOREGROUND`:** domyślna: 1 · `0` odrzuca polecenia na pierwszym planie
-  (dozwolone tylko `background=true`).
-- **`DCC_TOOLS_SHELL_JOBS_DIGEST`:** domyślna: 1 · Zapis zdarzeń zadań w tle w dzienniku aktywności.
-- **`DCC_TOOLS_SHELL_JOBS_DIR`:** domyślna: `$TMPDIR/danaco-tools/shell-jobs` · Katalog zadań w tle
-  (wyjście, stan, postęp).
-- **`DCC_TOOLS_SHELL_JOBS_KEEP_DAYS`:** domyślna: 2 · Liczba dni przechowywania zakończonych zadań w
-  tle.
-- **`DCC_TOOLS_SHELL_JOBS_MAX`:** domyślna: 8 · Największa liczba jednocześnie działających zadań w
-  tle (najmniej 1).
-- **`DCC_TOOLS_SHELL_JOBS_STALL_S`:** domyślna: 300 · Liczba sekund bez wyjścia, po której zadanie w
-  tle ma etykietę stanu `STALL`; `0` wyłącza.
-- **`DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S`:** domyślna: 120 · Sufit pola `wait_s` w `danaco_shell_job` w
-  sekundach.
-- **`DCC_TOOLS_SHELL_JOB_PROGRESS`:** domyślna: brak · Zmienna ustawiana przez serwer w środowisku
-  zadania w tle; wskazuje plik, do którego zadanie zapisuje postęp (wiersz z liczbą i znakiem %).
-  Serwer jej nie czyta.
-- **`DCC_TOOLS_SHELL_LIMIT_CPU_S`:** domyślna: 0 · Sufit pola `max_cpu_s` w sekundach; `0` bez
-  sufitu.
-- **`DCC_TOOLS_SHELL_LIMIT_MEM_MB`:** domyślna: 0 · Sufit pola `max_mem_mb` w MB; `0` bez sufitu.
-- **`DCC_TOOLS_SHELL_OUTPUT_HEAD_RATIO`:** domyślna: 0.375 · Udział głowy w wyjściu ucinanym w
-  trybie `head_tail` (od 0.05 do 0.95).
-- **`DCC_TOOLS_SHELL_OUTPUT_MAX_CHARS`:** domyślna: 4000 · Domyślne `max_output_chars` (do 10000).
-- **`DCC_TOOLS_SHELL_OUTPUT_MODE`:** domyślna: auto · Domyślny tryb wyjścia: `auto`, `head_tail`,
-  `head`, `tail`, `stderr`, `errors`, `summary` albo `none`.
-- **`DCC_TOOLS_SHELL_QUIET_ON_SUCCESS`:** domyślna: 0 · `1` zwraca przy kodzie 0 tylko wiersz `OK`.
-- **`DCC_TOOLS_SHELL_STRIP_ANSI`:** domyślna: 1 · Usuwanie sekwencji ANSI z wyjścia.
-- **`DCC_TOOLS_SHELL_TIMEOUT_DEFAULT_S`:** domyślna: 120 · Domyślny limit czasu polecenia na
-  pierwszym planie w sekundach.
-- **`DCC_TOOLS_SHELL_TIMEOUT_MAX_S`:** domyślna: 86400 · Sufit pola `timeout_s` w sekundach.
-- **`DCC_TOOLS_SHELL_USAGE`:** domyślna: 1 · Dołączanie zużycia procesora i pamięci zadania w tle do
-  wyniku.
-- **`DCC_TOOLS_TASKS_AUTO_UNBLOCK`:** domyślna: 1 · Automatyczne zdejmowanie blokady z zadań,
-  których blokady zostały zakończone.
-- **`DCC_TOOLS_TASKS_BOARD_SYNC`:** domyślna: 1 · Zapis tablicy `tasks.md` w katalogu wyników przy
-  każdej zmianie.
-- **`DCC_TOOLS_TASKS_DEDUPE`:** domyślna: 0 · Domyślna wartość pola `dedupe` przy tworzeniu zadań.
-- **`DCC_TOOLS_TASKS_DIR`:** domyślna: `$DANACO_SESSION/tasks`, a bez sesji
-  `$TMPDIR/danaco-tools/tasks` · Katalog magazynu zadań (plik JSON na sesję).
-- **`DCC_TOOLS_TASKS_HISTORY_KEEP`:** domyślna: 50 · Liczba wpisów historii zachowywanych na
-  zadanie.
-- **`DCC_TOOLS_TASKS_LIST_DONE_DAYS`:** domyślna: 7 · Liczba dni, przez które zakończone zadania są
-  widoczne na liście.
-- **`DCC_TOOLS_TASKS_LIST_FORMAT`:** domyślna: compact · Domyślny format listy zadań.
-- **`DCC_TOOLS_TASKS_MAX`:** domyślna: 500 · Największa liczba zadań w sesji (kod `limit`).
-- **`DCC_TOOLS_TASKS_NATIVE_DIR`:** domyślna: `$CLAUDE_CONFIG_DIR/tasks` · Katalog mirror zadań w
-  układzie Code CLI.
-- **`DCC_TOOLS_TASKS_NATIVE_SYNC`:** domyślna: 1 · Zapis mirror zadań w układzie Code CLI (wymaga
-  `CLAUDE_CODE_SESSION_ID`).
-- **`DCC_TOOLS_WEB_FETCH_BATCH`:** domyślna: 0 · `1` włącza pobieranie wsadowe.
-- **`DCC_TOOLS_WEB_FETCH_BATCH_MAX`:** domyślna: 8 · Największa liczba adresów we wsadzie.
-- **`DCC_TOOLS_WEB_FETCH_CACHE_TTL_S`:** domyślna: 900 · Czas życia pamięci podręcznej pobrań w
-  sekundach; `0` wyłącza.
-- **`DCC_TOOLS_WEB_FETCH_COMPRESSION`:** domyślna: 1 · Żądanie skompresowanych odpowiedzi (gzip).
-- **`DCC_TOOLS_WEB_FETCH_IMAGES`:** domyślna: alt · Domyślna obsługa obrazów: `drop` albo `alt`.
-- **`DCC_TOOLS_WEB_FETCH_LINKS`:** domyślna: inline · Domyślna obsługa odnośników: `inline`, `list`
-  albo `none`.
-- **`DCC_TOOLS_WEB_FETCH_MAIN_ONLY`:** domyślna: 1 · Domyślnie tylko treść główna strony.
-- **`DCC_TOOLS_WEB_FETCH_MAX_BYTES`:** domyślna: 2097152 · Największy pobierany rozmiar z jednego
-  adresu po dekompresji w bajtach.
-- **`DCC_TOOLS_WEB_FETCH_OUTLINE_THRESHOLD`:** domyślna: 0 · Liczba bajtów, powyżej której strona
-  bez zakresu zwraca zarys; `0` wyłącza.
-- **`DCC_TOOLS_WEB_FETCH_PAGE_BYTES`:** domyślna: 9500 · Domyślny rozmiar fragmentu wyniku
-  (`max_bytes`) w bajtach.
-- **`DCC_TOOLS_WEB_FETCH_RETRIES`:** domyślna: 1 · Liczba powtórzeń po błędzie sieci, 429 i 5xx.
-- **`DCC_TOOLS_WEB_FETCH_REVALIDATE`:** domyślna: 1 · Warunkowe żądania GET przy odświeżaniu pamięci
-  podręcznej.
-- **`DCC_TOOLS_WEB_FETCH_TIMEOUT_S`:** domyślna: 30 · Limit czasu pobrania w sekundach.
-- **`DCC_TOOLS_WEB_FETCH_USER_AGENT`:** domyślna: DanacoAgent/1.0 · Nagłówek `User-Agent` żądań.
-- **`DCC_TOOLS_WEB_HOSTS_DENIED`:** domyślna: brak · Odrzucane nazwy hostów, domeny, adresy i sieci
-  CIDR (kod `ssrf_blocked`).
-- **`DCC_TOOLS_WEB_LOCAL_ALLOWED`:** domyślna: 0 · `1` zdejmuje kontrolę adresów lokalnych i
-  prywatnych; `HOSTS_DENIED` działa nadal.
+- **`DCC_TOOLS_FILES_ROOTS_ALLOWED`:** typ: lista · domyślna: `pusta (bez ograniczenia)` ·
+  dozwolone: ścieżki rozdzielone dwukropkami · Katalogi, w których wolno zapisywać; poza nimi
+  danaco_write i danaco_edit odmawiają.
+- **`DCC_TOOLS_FILES_STALE_CHECK`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  odmowa zapisu lub edycji pliku zmienionego po odczycie w sesji.
+- **`DCC_TOOLS_FILES_STATE_DIR`:** typ: tekst · domyślna: `$TMPDIR/danaco-tools/files-state` ·
+  dozwolone: ścieżka katalogu · Katalog rejestru odczytów sesji (skróty, migawki, kopie).
+- **`DCC_TOOLS_FILES_WRITE_DIFF`:** typ: tekst · domyślna: `stat` · dozwolone: `none`, `stat`,
+  `unified` · Domyślna postać różnicy w wyniku danaco_write.
+- **`DCC_TOOLS_FILES_WRITE_SKIP_IDENTICAL`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0`
+  · 1 = zapis identycznej treści jest pomijany.
+- **`DCC_TOOLS_FILES_WRITE_VALIDATE`:** typ: tekst · domyślna: `warn` · dozwolone: `off`, `warn`,
+  `reject` · Walidacja składni po zapisie: `warn` ostrzega, `reject` odrzuca zapis.
+- **`DCC_TOOLS_SHELL_COLLAPSE_CR`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
+  Zwijanie przerysowań wiersza (znak powrotu karetki) w wyjściu polecenia.
+- **`DCC_TOOLS_SHELL_COLLAPSE_REPEATS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
+  Zwijanie powtórzonych wierszy w wyjściu polecenia.
+- **`DCC_TOOLS_SHELL_ENV_ALLOWED`:** typ: lista · domyślna: `DANACO_SESSION,TMPDIR` · dozwolone:
+  nazwy zmiennych rozdzielone przecinkami · Zmienne środowiska przekazywane poleceniom potomnym
+  ponad zestaw systemowy; nazwy z poświadczeniami są odrzucane.
+- **`DCC_TOOLS_SHELL_FOREGROUND`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 0 =
+  danaco_shell przyjmuje wyłącznie polecenia w tle (background).
+- **`DCC_TOOLS_SHELL_JOBS_DIGEST`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  zakończenie zadania w tle trafia do dziennika aktywności.
+- **`DCC_TOOLS_SHELL_JOBS_DIR`:** typ: tekst · domyślna: `$TMPDIR/danaco-tools/shell-jobs` ·
+  dozwolone: ścieżka katalogu · Katalog zadań powłoki (wyjście, postęp i stan zadania).
+- **`DCC_TOOLS_SHELL_JOBS_KEEP_DAYS`:** typ: liczba · domyślna: `2` · dozwolone: liczba ≥ 0 · Po ilu
+  dobach sprzątane są zakończone zadania.
+- **`DCC_TOOLS_SHELL_JOBS_MAX`:** typ: liczba · domyślna: `8` · dozwolone: liczba ≥ 1 · Największa
+  liczba jednocześnie działających zadań w tle.
+- **`DCC_TOOLS_SHELL_JOBS_STALL_S`:** typ: liczba · domyślna: `300` · dozwolone: liczba ≥ 0 · Czas
+  bez wyjścia i postępu, po którym zadanie w tle jest oznaczane jako zawieszone; 0 wyłącza.
+- **`DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S`:** typ: liczba · domyślna: `120` · dozwolone: liczba ≥ 0 ·
+  Najdłuższe oczekiwanie (wait_s) w jednym wywołaniu danaco_shell_job.
+- **`DCC_TOOLS_SHELL_JOB_PROGRESS`:** typ: tekst · domyślna: `ustawiana przez serwer` · dozwolone:
+  ścieżka pliku · Zmienna ustawiana przez serwer w środowisku zadania: plik postępu, do którego
+  polecenie może dopisywać wiersze.
+- **`DCC_TOOLS_SHELL_LIMIT_CPU_S`:** typ: liczba · domyślna: `0` · dozwolone: liczba ≥ 0 · Sufit
+  limitu czasu procesora polecenia w sekundach; 0 oznacza brak sufitu.
+- **`DCC_TOOLS_SHELL_LIMIT_MEM_MB`:** typ: liczba · domyślna: `0` · dozwolone: liczba ≥ 0 · Sufit
+  limitu pamięci polecenia w megabajtach; 0 oznacza brak sufitu.
+- **`DCC_TOOLS_SHELL_OUTPUT_HEAD_RATIO`:** typ: liczba · domyślna: `0.375` · dozwolone: `0.05..0.95`
+  · Udział początku wyjścia w obciętym wyniku.
+- **`DCC_TOOLS_SHELL_OUTPUT_MAX_CHARS`:** typ: liczba · domyślna: `4000` · dozwolone: liczba ≥ 0 ·
+  Domyślna liczba znaków wyjścia w odpowiedzi; pełne wyjście zostaje w plikach zadania.
+- **`DCC_TOOLS_SHELL_OUTPUT_MODE`:** typ: tekst · domyślna: `auto` · dozwolone: `auto`, `head_tail`,
+  `head`, `tail`, `stderr`, `errors`, `summary`, `none` · Domyślny sposób skracania wyjścia
+  polecenia.
+- **`DCC_TOOLS_SHELL_QUIET_ON_SUCCESS`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1
+  = polecenie zakończone kodem 0 zwraca potwierdzenie bez wyjścia.
+- **`DCC_TOOLS_SHELL_STRIP_ANSI`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
+  Usuwanie sekwencji sterujących ANSI z wyjścia polecenia.
+- **`DCC_TOOLS_SHELL_TIMEOUT_DEFAULT_S`:** typ: liczba · domyślna: `120` · dozwolone: liczba ≥ 1 ·
+  Domyślny limit czasu polecenia w sekundach.
+- **`DCC_TOOLS_SHELL_TIMEOUT_MAX_S`:** typ: liczba · domyślna: `86400` · dozwolone: liczba ≥ 1 ·
+  Najwyższy dopuszczalny timeout_s polecenia.
+- **`DCC_TOOLS_SHELL_USAGE`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 = blok
+  meta zawiera zużycie zasobów przez polecenie.
+- **`DCC_TOOLS_TASKS_AUTO_UNBLOCK`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  zmiana statusu zadania zgłasza zadania, które przestały być zablokowane.
+- **`DCC_TOOLS_TASKS_BOARD_SYNC`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  każda zmiana zadań aktualizuje tablicę tasks.md w katalogu wyników sesji.
+- **`DCC_TOOLS_TASKS_DEDUPE`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · Domyślna
+  wartość pola dedupe w danaco_task_create (pominięcie zadania o tym samym temacie).
+- **`DCC_TOOLS_TASKS_DIR`:** typ: tekst · domyślna: `$DANACO_SESSION/tasks` · dozwolone: ścieżka
+  katalogu · Katalog stanu zadań sesji.
+- **`DCC_TOOLS_TASKS_HISTORY_KEEP`:** typ: liczba · domyślna: `50` · dozwolone: liczba ≥ 1 · Liczba
+  wpisów historii zmian przechowywanych dla jednego zadania.
+- **`DCC_TOOLS_TASKS_LIST_DONE_DAYS`:** typ: liczba · domyślna: `7` · dozwolone: liczba ≥ 0 ·
+  Ukończone zadania starsze niż tyle dni są pomijane na liście (z licznikiem).
+- **`DCC_TOOLS_TASKS_LIST_FORMAT`:** typ: tekst · domyślna: `compact` · dozwolone: `text`,
+  `compact`, `markdown` · Domyślna postać listy zadań.
+- **`DCC_TOOLS_TASKS_MAX`:** typ: liczba · domyślna: `500` · dozwolone: liczba ≥ 1 · Największa
+  liczba zadań w jednej sesji.
+- **`DCC_TOOLS_TASKS_NATIVE_DIR`:** typ: tekst · domyślna: `$CLAUDE_CONFIG_DIR/tasks` · dozwolone:
+  ścieżka katalogu · Katalog kopii zadań w układzie Code CLI (widoczność zadań w oknie aplikacji).
+- **`DCC_TOOLS_TASKS_NATIVE_SYNC`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  każda zmiana zadań jest kopiowana do katalogu NATIVE_DIR (widoczność zadań w oknie aplikacji).
+- **`DCC_TOOLS_WEB_FETCH_BATCH`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1 =
+  danaco_web_fetch przyjmuje pole urls (pobranie wielu adresów).
+- **`DCC_TOOLS_WEB_FETCH_BATCH_MAX`:** typ: liczba · domyślna: `8` · dozwolone: liczba ≥ 1 ·
+  Największa liczba adresów w jednym pobraniu wsadowym.
+- **`DCC_TOOLS_WEB_FETCH_CACHE_TTL_S`:** typ: liczba · domyślna: `900` · dozwolone: liczba ≥ 0 ·
+  Czas ważności pamięci podręcznej pobrań w sekundach; 0 wyłącza.
+- **`DCC_TOOLS_WEB_FETCH_COMPRESSION`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
+  Żądanie skompresowanej odpowiedzi (gzip, deflate).
+- **`DCC_TOOLS_WEB_FETCH_IMAGES`:** typ: tekst · domyślna: `alt` · dozwolone: `drop`, `alt` · Obrazy
+  na stronie: `drop` pomija, `alt` zostawia tekst alternatywny.
+- **`DCC_TOOLS_WEB_FETCH_LINKS`:** typ: tekst · domyślna: `inline` · dozwolone: `inline`, `list`,
+  `none` · Odnośniki na stronie: w treści, w osobnej liście albo pominięte.
+- **`DCC_TOOLS_WEB_FETCH_MAIN_ONLY`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  wynik zawiera treść główną strony bez nawigacji i stopki.
+- **`DCC_TOOLS_WEB_FETCH_MAX_BYTES`:** typ: liczba · domyślna: `2097152` · dozwolone: liczba ≥ 1 ·
+  Największa liczba bajtów pobieranych z jednego adresu.
+- **`DCC_TOOLS_WEB_FETCH_OUTLINE_THRESHOLD`:** typ: liczba · domyślna: `0` · dozwolone: liczba ≥ 0 ·
+  Próg znaków, od którego pobranie zwraca zarys strony; 0 wyłącza.
+- **`DCC_TOOLS_WEB_FETCH_PAGE_BYTES`:** typ: liczba · domyślna: `9500` · dozwolone: `1..9700` ·
+  Rozmiar jednej strony wyniku pobrania w bajtach.
+- **`DCC_TOOLS_WEB_FETCH_RETRIES`:** typ: liczba · domyślna: `1` · dozwolone: liczba ≥ 0 · Liczba
+  powtórzeń pobrania po błędzie połączenia.
+- **`DCC_TOOLS_WEB_FETCH_REVALIDATE`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  po wygaśnięciu pamięci podręcznej wysyłane jest żądanie warunkowe.
+- **`DCC_TOOLS_WEB_FETCH_TIMEOUT_S`:** typ: liczba · domyślna: `30` · dozwolone: liczba > 0 ·
+  Domyślny limit czasu pobrania w sekundach.
+- **`DCC_TOOLS_WEB_FETCH_USER_AGENT`:** typ: tekst · domyślna: `DanacoAgent/1.0` · dozwolone:
+  nagłówek User-Agent · Nagłówek User-Agent wysyłany przy pobraniu.
+- **`DCC_TOOLS_WEB_HOSTS_DENIED`:** typ: lista · domyślna: `pusta` · dozwolone: hosty rozdzielone
+  przecinkami · Hosty zawsze odrzucane przez danaco_web_fetch.
+- **`DCC_TOOLS_WEB_LOCAL_ALLOWED`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1 =
+  zdejmuje ochronę SSRF dla adresów prywatnych, lokalnych i adresów metadanych.
 <!-- /generowane -->
 
 ### Sprzątanie

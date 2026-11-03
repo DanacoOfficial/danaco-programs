@@ -58,7 +58,7 @@ Terminy dokumentu:
 - **region README** — fragment pliku `README.md` między znacznikami `<!-- generowane: … -->` i
   `<!-- /generowane -->` odtwarzany przez generator
 - **generator README** — funkcja `--write` pliku `test_readme_contract.py`, która odtwarza regiony z
-  `tools/list` i z pliku `readme_variables.tsv`
+  `tools/list` i z wykazu `code-cli-variables.json`
 
 Zakres: opis obejmuje wszystkie pliki katalogu `tests`. Test skryptu wdrożenia `test_deploy.sh` jest
 skryptem powłoki uruchamianym bezpośrednio, nie przez pytest.
@@ -95,7 +95,6 @@ Nie dotyczy: testy nie nadają uprawnień, a uruchamia je każde konto z prawem 
 Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests`:
 
 - `README.md` — ten opis · tworzy: danaco-official · trwały: tak
-- `readme_variables.tsv` — wykaz zmiennych sterujących (nazwa, wartość domyślna, opis) będący źródłem regionu zmiennych w `README.md` katalogu nadrzędnego · tworzy: danaco-official · trwały: tak
 - `module_loader.py` — ładowanie modułów serwerów o nazwach z myślnikami (`danaco-*-mcp.py`) · tworzy: danaco-official · trwały: tak
 - `test_server.py` — `tools/list` bez nazw polskich, etapy ujawniania katalogu i ich limity, granica wyniku z plikiem, przydział, maszyny, `run` oraz środowisko serwera i poleceń bez tokenów · tworzy: danaco-official · trwały: tak
 - `test_server_entry_points.py` — punkty wejścia serwera plików i filtr środowiska procesu: rejestracja narzędzi z dwóch modułów, `main`, `tools_list` oraz ponowne uruchomienie z samymi zmiennymi dozwolonymi · tworzy: danaco-official · trwały: tak
@@ -151,12 +150,12 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 Przepływ testu zgodności README:
 
 ```
-tools/list (3 poziomy) ──┐
-kod katalogu *.py      ──┤
-ERROR_CODES            ──┼──► test_readme_contract.py
-STATUS_LABELS          ──┤              │
-readme_variables.tsv   ──┘              ▼
-                                  README.md (regiony)
+tools/list (3 poziomy)  ──┐
+kod katalogu *.py       ──┤
+ERROR_CODES             ──┼──► test_readme_contract.py
+STATUS_LABELS           ──┤              │
+code-cli-variables.json ──┘              ▼
+                                   README.md (regiony)
 ```
 
 - **Wejście:** odpowiedź `tools/list` każdego serwera z `servers.tsv` na poziomach schematu `basic`,
@@ -253,9 +252,9 @@ R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
 bash "$R/tests/test_deploy.sh"
 ```
 
-Dodanie zmiennej sterującej w kodzie wymaga wiersza w pliku
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/readme_variables.tsv` (nazwa, wartość
-domyślna, opis; kolumny rozdziela tabulator) i uruchomienia generatora README.
+Dodanie zmiennej sterującej w kodzie wymaga wpisu w wykazie
+`/danaco-nexus/danaco-config/danaco-code-cli-config/variables/code-cli-variables.json` (typ, wartość
+domyślna, dozwolone wartości, opis) i uruchomienia generatora README.
 
 Testy działają w katalogu tymczasowym i same go usuwają.
 
@@ -286,9 +285,8 @@ Testy działają w katalogu tymczasowym i same go usuwają.
 
 - **Niezgodność regionu parametrów** — diagnoza: komunikat testu
   `test_parameter_lists_match_tools_list` wskazuje narzędzie; naprawa: generator README (rozdział 8)
-- **Niezgodność zmiennych** — diagnoza: `test_variables_match_code` porównuje nazwy z kodu, z pliku
-  `readme_variables.tsv` i z README; naprawa: wiersz w `readme_variables.tsv`, potem generator
-  README
+- **Niezgodność zmiennych** — diagnoza: `test_variables_match_code` porównuje nazwy z kodu, z wykazu
+  `code-cli-variables.json` i z README; naprawa: wpis w wykazie, potem generator README
 - **Brak odpowiedzi `tools/list`** — diagnoza: komunikat testu zawiera końcówkę standardowego
   wyjścia błędów procesu serwera; naprawa: uruchomienie serwera ręcznie według rozdziału 8 README
   katalogu
