@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Serwer MCP (stdio) katalogu programów Danaco: /danaco-nexus/danaco-programs na danaco-nexus.
 
-Źródła: registry/<kategoria>.json (wpisy narzędzi), skills/<nazwa>/SKILL.md (pełne instrukcje), categories.json, aliases.json,
+Źródła: /danaco-nexus/danaco-programs/catalog/registry/<kategoria>.json (wpisy narzędzi), /danaco-nexus/danaco-programs/catalog/skills/<nazwa>/SKILL.md (pełne instrukcje), categories.json, aliases.json,
 vms.json. Narzędzia (nazwy w TOOL_NAMES): `danaco_programs_search`, `danaco_programs_catalog`, `danaco_programs_describe`,
 `danaco_programs_run`, `danaco_vm_catalog`. Schematy wejścia są płaskie i nie dopuszczają pól spoza schematu; `run` zwraca
 też `structuredContent` zgodny z RUN_OUTPUT_SCHEMA.

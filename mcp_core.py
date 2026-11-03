@@ -39,15 +39,17 @@ import results_output
 
 sys.dont_write_bytecode = True
 
-RESULT_LIMIT = 10000  # znaków wyniku narzędzia (MAX_MCP_OUTPUT_TOKENS=4000); reszta w pliku
+RESULT_LIMIT = 10000  # domyślny sufit znaków wyniku (DCC_TOOLS_CORE_RESULT_MAX_CHARS); reszta w pliku
 OVERFLOW_KEEP_S = 2 * 86400
 DEFAULT_OVERFLOW_DIR = "danaco-tools-results"
 OUTPUT_LOCK = threading.Lock()
 TOOL_THREADS: list[threading.Thread] = []
-#: Zamknięta lista kodów błędów zwartych; `internal` oznacza nieoczekiwany wyjątek narzędzia.
+#: Zamknięta lista kodów błędów zwartych: `permission` — brak uprawnień systemu plików, `exists` — cel już istnieje, `loop` — pętla
+#: (dowiązań, przekierowań), `network` — błąd połączenia, DNS, TLS albo przekroczenie limitu czasu sieci; `internal` — tylko nieprzewidziany wyjątek.
 ERROR_CODES = ("not_found", "protected_path", "stale", "no_match", "ambiguous", "too_large", "binary", "timeout",
-               "cursor_expired", "disabled", "invalid_argument", "limit", "ssrf_blocked", "internal")
-DENIED_CODES = ("protected_path", "disabled", "ssrf_blocked")
+               "cursor_expired", "disabled", "invalid_argument", "limit", "ssrf_blocked", "permission", "exists", "loop", "network",
+               "internal")
+DENIED_CODES = ("protected_path", "disabled", "ssrf_blocked", "permission")
 LIMIT_CODES = ("limit", "too_large", "timeout")
 AREAS = ("FILES", "SHELL", "WEB", "TASKS", "CORE")
 SEEN_LIMIT = 256  # wpisów pamięci wydanych wyników dla DCC_TOOLS_CORE_DEDUPE=auto
@@ -119,6 +121,26 @@ def allowed_tools(area: str) -> tuple[str, ...] | None:
 
 
 session_id = mcp_environment.session_id
+
+
+def structured_output() -> bool:
+    """Czy odpowiedzi niosą `structuredContent` i `outputSchema` (DCC_TOOLS_CORE_STRUCTURED_OUTPUT; domyślnie nie).
+
+    Code CLI podaje modelowi wyłącznie `structuredContent`, gdy jest w wyniku, a pomija tekst `content`; dlatego domyślnie model
+    dostaje sam czysty tekst, a dane strukturalne trafiają do dziennika aktywności (`structured.jsonl`)."""
+    return setting("CORE", "STRUCTURED_OUTPUT", default=False, kind="bool") is True
+
+
+def result_limit() -> int:
+    """Najwyższa liczba znaków wyniku, którą Code CLI przyjmie: MAX_MCP_OUTPUT_TOKENS (bez zmiennej 25000) razy
+    DCC_TOOLS_CORE_CHARS_PER_TOKEN (2,0) pomniejszone o DCC_TOOLS_CORE_RESULT_MARGIN_PCT (20 %), ale nie więcej niż
+    DCC_TOOLS_CORE_RESULT_MAX_CHARS (10000). Dłuższy wynik Code CLI odrzuca, więc rdzeń sam przelewa nadwyżkę do pliku."""
+    tokens = mcp_environment.env_int("MAX_MCP_OUTPUT_TOKENS", 25000)
+    per_token = float(setting("CORE", "CHARS_PER_TOKEN", default=2.0, kind="float"))
+    margin = int(setting("CORE", "RESULT_MARGIN_PCT", default=20, kind="int"))
+    ceiling = int(setting("CORE", "RESULT_MAX_CHARS", default=RESULT_LIMIT, kind="int"))
+    computed = int(max(tokens, 1) * max(per_token, 0.1) * (100 - min(max(margin, 0), 90)) / 100)
+    return max(500, min(computed, ceiling))
 
 
 def read_tool_hint() -> str:
@@ -241,6 +263,7 @@ def store_overflow(label: str, text: str, directory_name: str = DEFAULT_OVERFLOW
 
 def deliver(text: str, label: str, limit: int = RESULT_LIMIT, directory_name: str = DEFAULT_OVERFLOW_DIR) -> str:
     """Wynik w granicach `limit`; dłuższy zapisany w całości w pliku, odpowiedź podaje jego ścieżkę (format serwerów istniejących)."""
+    limit = min(limit, result_limit())
     if len(text) <= limit:
         return text
     cut = text[:limit]
@@ -566,8 +589,11 @@ class ToolSpec:
         return {"type": "object", "properties": {**ENVELOPE_PROPERTIES, **self.result_properties}, "required": ["ok"]}
 
     def definition(self, level: str | None = None) -> dict:
-        return {"name": self.name, "title": self.title, "description": self.description, "inputSchema": self.input_schema(level),
-                "annotations": {"title": self.title, **self.annotations}, "outputSchema": self.output_schema()}
+        tool = {"name": self.name, "title": self.title, "description": self.description, "inputSchema": self.input_schema(level),
+                "annotations": {"title": self.title, **self.annotations}}
+        if structured_output():
+            tool["outputSchema"] = self.output_schema()
+        return tool
 
 
 def check_against_schema(data: Any, output_schema: dict) -> list[str]:
@@ -663,7 +689,7 @@ class Server:
             _, title, description, input_schema, annotations, output_schema = entry
             tool = {"name": name, "title": title, "description": description, "inputSchema": input_schema,
                     "annotations": {"title": title, **annotations}}
-            if output_schema:
+            if output_schema and structured_output():
                 tool["outputSchema"] = output_schema
             result.append(tool)
         return result
@@ -690,8 +716,12 @@ class Server:
             result = handler(arg)
             if isinstance(result, tuple):
                 text, data = result
-                message = {"content": [{"type": "text", "text": text}], "structuredContent": data,
-                           "isError": bool(self.is_error(data)) if self.is_error else False}
+                failed = bool(self.is_error(data)) if self.is_error else False
+                message = {"content": [{"type": "text", "text": text}]}
+                if structured_output():
+                    message["structuredContent"] = data
+                message["isError"] = failed
+                activity.record_structured(session_id(), str(id_), name, data, "error" if failed else "ok")
                 self.respond(id_, message)
             else:
                 self.respond(id_, {"content": [{"type": "text", "text": result}], "isError": False})
@@ -856,15 +886,16 @@ class Server:
         header = f"@ {spec.short} {elapsed}ms" + (f" etag={etag}" if etag else "") + f" cached={int(result.cached)}"
         text = render_text(result, env, mode, verbosity, text_mode, ctx.fields if ctx else None, header)
         text = sanitize(text)
-        limit = RESULT_LIMIT
+        limit = result_limit()
         budget = ctx.budget_tokens if ctx else 0
         limits = list(result.limits_hit)
-        if budget > 0 and budget * 4 < limit:
-            limit = max(200, budget * 4)
+        budget_limit = max(200, budget * 4)
+        if budget > 0 and budget_limit < limit:
+            limit = budget_limit
         text, cut, path = finalize_text(text, limit, spec.short)
         truncated = cut or result.truncated
         if cut:
-            limits.append("budget_tokens" if limit < RESULT_LIMIT else "result_limit")
+            limits.append("budget_tokens" if budget > 0 and limit == budget_limit else "result_limit")
         if strict:
             problems = lint_text(text, mode) if mode != "json" else []
             if problems:
@@ -878,11 +909,17 @@ class Server:
             event = activity.record(event)
             env["activity"] = event
         content = [{"type": "text", "text": text}]
-        if not failed:
-            content.extend(result.blocks)
+        if not failed and not env.get("unchanged") and not env.get("saved_to"):
+            content.extend(result.blocks)  # bloki (np. obraz) tylko przy treści wydanej modelowi w tej odpowiedzi
         if setting("CORE", "ACTIVITY_VIEW_BLOCK", default=False, kind="bool") and activity.view_enabled():
             content.append({"type": "text", "text": activity.format_row(event), "annotations": {"audience": ["user"]}})
-        return {"content": content, "structuredContent": env, "isError": failed}
+        activity.record_structured(session, request_id, spec.name, {k: v for k, v in env.items() if k != "activity"}, status,
+                                   event.get("seq"))
+        response = {"content": content}
+        if structured_output():
+            response["structuredContent"] = env
+        response["isError"] = failed
+        return response
 
     def _remember_seen(self, key: tuple, etag: str, window: int) -> bool:
         """Zapamiętuje wydany wynik (najwyżej SEEN_LIMIT wpisów, starsze niż okno usuwane); zwraca, czy ten sam wynik był w oknie."""

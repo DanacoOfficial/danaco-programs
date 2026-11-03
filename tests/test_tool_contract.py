@@ -38,7 +38,7 @@ def registered_servers() -> list[tuple[str, Path]]:
     return result
 
 
-def list_tools(path: Path) -> list[dict]:
+def list_tools(path: Path, structured: bool = False) -> list[dict]:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "exchange").mkdir()
@@ -47,6 +47,8 @@ def list_tools(path: Path) -> list[dict]:
         for name in [n for n in env if n.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_"))]:
             env.pop(name)
         env.pop("DANACO_ASSIGNMENT", None)
+        if structured:
+            env["DCC_TOOLS_CORE_STRUCTURED_OUTPUT"] = "1"
         lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
                  {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
         out = subprocess.run([sys.executable, str(path)], input="\n".join(json.dumps(m) for m in lines) + "\n", text=True,
@@ -108,6 +110,16 @@ class RegisteredServersContract(ContractMixin, unittest.TestCase):
                 with self.subTest(server=server, tool=tool["name"]):
                     self.check_tool(server, tool, server in LEGACY_SERVERS)
 
+    def test_output_schema_only_when_structured_output_is_enabled(self):
+        for server, path in registered_servers():
+            self.assertTrue(all("outputSchema" not in t for t in list_tools(path)), server)
+            enabled = list_tools(path, structured=True)
+            for tool in enabled:
+                with self.subTest(server=server, tool=tool["name"]):
+                    self.check_tool(server, tool, server in LEGACY_SERVERS)
+            if server in LEGACY_SERVERS:
+                self.assertTrue(any("outputSchema" in t for t in enabled), server)
+
     def test_legacy_servers_expose_no_common_fields(self):
         """Serwery istniejące nie dostają pól wspólnych (tools/list bez zmian)."""
         for server, path in registered_servers():
@@ -157,6 +169,21 @@ class CleanOutputAcceptance(fixtures.ServerCase):
                     if tool == "danaco_write":
                         args.pop("format")
                     yield label, tool, args, fmt, self.result(tool, args)
+
+    def test_text_only_output_meets_clean_result_contract(self):
+        """Bez structuredContent (domyślnie) tekst jest jedynym kanałem do modelu: czysty, bez echa wejścia i bez metadanych."""
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
+            for label, tool, args, fmt, result in self.each():
+                with self.subTest(scenario=label, tool=tool, mode=fmt, verbosity=args["verbosity"]):
+                    self.assertEqual(set(result), {"content", "isError"})
+                    text = result["content"][0]["text"]
+                    self.assertEqual(core.lint_text(text, fmt), [])
+                    self.assertFalse(text.startswith("@ "))
+                    for key in ("content", "command"):
+                        if isinstance(args.get(key), str) and len(args[key]) >= 8:
+                            self.assertNotIn(args[key], text)
+            verbose = self.result("danaco_read", {"file_path": "/a", "verbosity": "verbose"})
+            self.assertTrue(verbose["content"][0]["text"].startswith("@ read "))
 
     def test_lint_text_has_no_violations(self):
         for label, tool, args, fmt, result in self.each():
