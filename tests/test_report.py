@@ -124,14 +124,28 @@ class BuildTests(unittest.TestCase):
 
     def test_stats(self):
         stats = rt.build_stats(self.events, self.tasks, self.items)
-        self.assertEqual((stats["events"], stats["failed"], stats["unchanged"]), (10, 3, 1))
+        self.assertEqual((stats["events"], stats["errors"], stats["denied"], stats["exited"], stats["stopped"], stats["unchanged"]),
+                         (10, 2, 1, 0, 0, 1))
+        self.assertNotIn("failed", stats)
         self.assertEqual(stats["by_status"], {"ok": 6, "error": 2, "denied": 1, "unchanged": 1})
         self.assertEqual(stats["by_tool"]["edit"], 3)
         self.assertEqual(stats["tasks"]["completed"], 1)
         self.assertEqual(stats["items"], {"done": 1, "problem": 1, "decision": 1, "next": 1})
         text = rt.render_stats_text(stats)
-        self.assertEqual(text.split("\n")[0], "events=10 failed=3 unchanged=1")
+        self.assertEqual(text.split("\n")[0], "events=10 errors=2 denied=1 unchanged=1")
         self.assertEqual(rt.render_stats_text(rt.build_stats([], [], [])), "0")
+
+    def test_stats_separate_tool_errors_refusals_nonzero_exits_and_stops(self):
+        events = [event("shell", "exec", "error", "a"), event("shell", "exec", "limit", "b"), event("read", "read", "denied", "c"),
+                  event("shell_job", "exec", "exited", "job-1", "Zadanie testy zakończone z kodem 1", exit_code=1),
+                  event("shell_job", "exec", "exited", "job-2", "Zadanie build zakończone z kodem 2", exit_code=2),
+                  event("shell_job", "exec", "stopped", "job-3", "Zadanie serwer zatrzymane po 7,1 s"), event("read", "read", "ok", "d")]
+        stats = rt.build_stats(events, [], [])
+        self.assertEqual((stats["errors"], stats["denied"], stats["exited"], stats["stopped"]), (2, 1, 2, 1))
+        self.assertEqual(rt.render_stats_text(stats).split("\n")[0], "events=7 errors=2 denied=1 exited=2 stopped=1")
+        problems = rt.build_report(events, [], [], {})["sections"]["problem"]
+        self.assertIn("shell_job job-1: Zadanie testy zakończone z kodem 1", problems)
+        self.assertFalse([line for line in problems if "job-3" in line])
 
     def test_config_rows_mask_credentials_and_mark_source(self):
         rows = {r["name"]: r for r in rt.config_rows({"DCC_TOOLS_TASKS_MAX": "20", "DCC_TOOLS_WEB_SEARCH_API_KEY": "tajne-1234",
@@ -244,7 +258,7 @@ class ReportServerTests(base.ServerCase):
         self.call("danaco_task_get", {"taskId": "99"})
         self.call("danaco_task_get", {"taskId": "1"})
         text = self.report_text(action="stats")
-        self.assertTrue(text.startswith("events=3 failed=1"))
+        self.assertTrue(text.startswith("events=3 errors=1"))
         self.assertIn("tools task_get=2 task_create=1", text)
         self.assertIn("tasks pending=1", text)
         data = self.data("danaco_report", {"action": "stats"})["stats"]

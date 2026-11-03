@@ -50,25 +50,40 @@ def jobs_dir() -> str:
     return shell_setting("JOBS_DIR", default=default)
 
 
+def journal_status(job: shell_jobs.Job) -> str:
+    """Status zdarzenia dziennika dla zakończonego zadania: ok, stopped, limit, exited (kod ≠ 0) albo error (utrata, błąd uruchomienia)."""
+    if job.state == "done":
+        return "ok"
+    if job.state == "stopped":
+        return "stopped"
+    if job.timed_out:
+        return "limit"
+    if job.state == "lost" or job.runner_error or job.exit_code is None:
+        return "error"
+    return "exited"
+
+
 def finish_event(job: shell_jobs.Job) -> None:
     """Wpis o zakończeniu zadania w tle w dzienniku aktywności (jedno zdanie, bez treści wyjścia)."""
     if not job.background or not shell_setting("JOBS_DIGEST", default=True, kind="bool") or not activity.view_enabled():
         return
     name = job.label or job.job_id
     duration = activity.format_duration(job.duration_ms)
-    state = job.state
-    if state == "done":
+    status = journal_status(job)
+    if status == "ok":
         digest = f"Zadanie {name} zakończone: kod 0, {duration}"
-    elif state == "stopped":
+    elif status == "stopped":
         digest = f"Zadanie {name} zatrzymane po {duration}"
-    elif job.timed_out:
+    elif status == "limit":
         digest = f"Zadanie {name} przekroczyło limit czasu {job.timeout_s} s"
-    elif state == "lost":
+    elif job.state == "lost":
         digest = f"Zadanie {name} utracone: proces nadzorujący zniknął bez wyniku"
+    elif status == "exited":
+        digest = f"Zadanie {name} zakończone z kodem {job.exit_code}, {duration}"
     else:
-        digest = f"Zadanie {name} zakończone błędem: kod {job.exit_code}, {duration}"
-    activity.record(activity.make_event(job.session, "danaco_shell_job", "exec", "ok" if state == "done" else "error", job.job_id,
-                                        digest, elapsed_ms=job.duration_ms, ref=job.job_id))
+        digest = f"Zadanie {name} nie zostało wykonane: {activity.clip(job.runner_error or 'brak kodu wyjścia', 120)}"
+    activity.record(activity.make_event(job.session, "danaco_shell_job", "exec", status, job.job_id, digest,
+                                        elapsed_ms=job.duration_ms, ref=job.job_id, exit_code=job.exit_code))
 
 
 def manager() -> shell_jobs.JobManager:
@@ -299,7 +314,7 @@ def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: 
     if job.state != "done":
         text = failure_line(job) + summary_suffix + ("\n" + out.text if out.text else "")
         result.text, result.confirm = text, {"quiet": text, "compact": text}
-        result.status = "limit" if job.timed_out else "error"
+        result.status = journal_status(job)
         result.is_error = True
         result.detail = [x for x in out.text.split("\n") if x.strip()][-3:] or [failure_line(job)]
         result.digest = failure_digest(job, digest_data)

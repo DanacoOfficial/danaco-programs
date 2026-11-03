@@ -223,7 +223,8 @@ class ForegroundTests(ShellCase):
         failed = self.run_shell("echo przed; exit 3")
         self.assertRegex(self.text(failed), rf"^EXIT 3 {DURATION}\nprzed$")
         self.assertEqual(failed["structuredContent"]["exitCode"], 3)
-        self.assertEqual(failed["structuredContent"]["activity"]["status"], "error")
+        self.assertEqual((failed["structuredContent"]["activity"]["status"], failed["structuredContent"]["activity"]["exit_code"]),
+                         ("exited", 3))
         self.assertTrue(failed["isError"])
         self.assertIs(failed["structuredContent"]["ok"], False)
         self.assertEqual(failed["structuredContent"]["jobId"], "job-1")  # dane zostają mimo isError
@@ -439,7 +440,7 @@ class ForegroundTests(ShellCase):
         self.assertEqual((ok["tool"], ok["kind"], ok["status"]), ("shell", "exec", "ok"))
         self.assertEqual(ok["digest"], "Kod 0, 2 wiersze wyjścia")
         bad = self.run_shell("echo Error: a; echo przyczyna >&2; exit 2")["structuredContent"]["activity"]
-        self.assertEqual(bad["status"], "error")
+        self.assertEqual((bad["status"], bad["exit_code"]), ("exited", 2))
         self.assertEqual(bad["digest"], "Kod 2, 2 wiersze wyjścia")
         self.assertTrue(any("przyczyna" in line for line in bad["detail"]))
         events = [e for e in activity.iter_events("sess-shell") if e["tool"] == "shell"]
@@ -782,14 +783,35 @@ class BackgroundJobTests(ShellCase):
         digests = {e["ref"]: e for e in rows}
         self.assertRegex(digests[job_id]["digest"], r"^Zadanie budowa zakończone: kod 0, \d+,\d s$")
         self.assertEqual(digests[job_id]["status"], "ok")
-        self.assertRegex(digests[failed]["digest"], rf"^Zadanie {failed} zakończone błędem: kod 3, ")
-        self.assertEqual(digests[failed]["status"], "error")
+        self.assertRegex(digests[failed]["digest"], rf"^Zadanie {failed} zakończone z kodem 3, ")
+        self.assertEqual((digests[failed]["status"], digests[failed]["exit_code"]), ("exited", 3))
         with mock.patch.dict(os.environ, {"DCC_TOOLS_SHELL_JOBS_DIGEST": "0"}):
             quiet = self.background("true")
             self.job(action="status", job_id=quiet, wait_s=10)
             time.sleep(0.3)
             finished = [e for e in activity.iter_events("sess-shell") if e.get("ref") == quiet and "zakończone:" in e["digest"]]
             self.assertEqual(finished, [])
+
+    def test_stopped_job_is_journaled_as_stopped_and_foreground_exit_code_as_exited(self):
+        stopped = self.background("sleep 300", label="serwer")
+        self.job(action="stop", job_id=stopped, grace_s=3)
+        foreground = self.run_shell("exit 4")
+        self.assertTrue(foreground["isError"])
+        self.assertRegex(self.text(foreground), rf"^EXIT 4 {DURATION}$")
+        end = time.time() + 10
+        finished = []
+        while time.time() < end and not finished:
+            self.job(action="status", job_id=stopped)
+            finished = [e for e in activity.iter_events("sess-shell") if e["tool"] == "shell_job" and e.get("ref") == stopped
+                        and e["digest"].startswith("Zadanie serwer")]
+            time.sleep(0.1)
+        self.assertEqual(len(finished), 1)
+        self.assertEqual(finished[0]["status"], "stopped")
+        self.assertNotIn("exit_code", finished[0])
+        self.assertRegex(finished[0]["digest"], r"^Zadanie serwer zatrzymane po \d+,\d s$")
+        self.assertFalse([e for e in activity.iter_events("sess-shell") if e["status"] == "error"])
+        shell_events = [e for e in activity.iter_events("sess-shell") if e["tool"] == "shell"]
+        self.assertEqual((shell_events[-1]["status"], shell_events[-1]["exit_code"]), ("exited", 4))
 
     def test_jobs_are_private_to_the_session(self):
         job_id = self.background("sleep 30")

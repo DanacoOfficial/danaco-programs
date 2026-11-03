@@ -16,7 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import activity  # noqa: E402
 
-ROW_RE = re.compile(r"^\d{2}:\d{2}:\d{2}Z (?:OK {7}|BEZ ZMIAN|BŁĄD {5}|ODMOWA {3}|LIMIT {4}|W TOKU {3}) [a-z_]+ *\S.* — .+$")
+ROW_RE = re.compile(r"^\d{2}:\d{2}:\d{2}Z (?:OK {8}|BEZ ZMIAN |BŁĄD {6}|ODMOWA {4}|LIMIT {5}|W TOKU {4}|KOD(?: \d+)? *|ZATRZYMANO) "
+                    r"[a-z_]+ *\S.* — .+$")
 
 
 class ActivityTests(unittest.TestCase):
@@ -67,12 +68,28 @@ class ActivityTests(unittest.TestCase):
     def test_row_matches_grammar_and_layout(self):
         event = activity.make_event("s1", "danaco_edit", "write", "ok", "src/a.py", "Edytowano: 2 zamiany", elapsed_ms=200)
         row = activity.format_row(dict(event, ts="2026-11-03T05:12:01Z"))
-        self.assertEqual(row, "05:12:01Z OK        edit          src/a.py — Edytowano: 2 zamiany [0,2 s]")
+        self.assertEqual(row, "05:12:01Z OK         edit          src/a.py — Edytowano: 2 zamiany [0,2 s]")
         self.assertRegex(row, ROW_RE)
         for status, label in activity.STATUS_LABELS.items():
             line = activity.format_row(dict(event, status=status, ts="2026-11-03T05:12:01Z"))
             self.assertRegex(line, ROW_RE, status)
-            self.assertEqual(line[10:19], f"{label:<9}")
+            self.assertEqual(line[10:20], f"{label:<10}")
+
+    def test_exited_and_stopped_statuses_are_not_errors(self):
+        exited = activity.make_event("s1", "danaco_shell_job", "exec", "exited", "job-2", "Zadanie testy zakończone z kodem 1, 4,2 s",
+                                     elapsed_ms=4200, detail=["FAILED tests/test_a.py::test_b"], exit_code=1)
+        self.assertEqual((exited["status"], exited["exit_code"]), ("exited", 1))
+        self.assertEqual(activity.format_row(dict(exited, ts="2026-11-03T05:12:01Z")).split("\n"),
+                         ["05:12:01Z KOD 1      shell_job     job-2 — Zadanie testy zakończone z kodem 1, 4,2 s [4,2 s]",
+                          "  > FAILED tests/test_a.py::test_b"])
+        stopped = activity.make_event("s1", "danaco_shell_job", "exec", "stopped", "job-3", "Zadanie serwer zatrzymane po 7,1 s",
+                                      elapsed_ms=7100, detail=["ignorowane"], exit_code=143)
+        self.assertNotIn("exit_code", stopped)
+        self.assertNotIn("detail", stopped)
+        self.assertEqual(activity.format_row(dict(stopped, ts="2026-11-03T05:12:02Z")),
+                         "05:12:02Z ZATRZYMANO shell_job     job-3 — Zadanie serwer zatrzymane po 7,1 s [7,1 s]")
+        ok = activity.make_event("s1", "danaco_shell_job", "exec", "ok", "job-1", "x", exit_code=0)
+        self.assertNotIn("exit_code", ok)
 
     def test_row_limited_to_200_chars_with_detail_only_for_failures(self):
         event = activity.make_event("s1", "danaco_shell", "exec", "error", "make build " + "x" * 400, "Kod 2 " + "y" * 400,

@@ -5,12 +5,14 @@ wierszem `activity.md` i polem `structuredContent.activity` odpowiedzi — rdze�
 każdym wywołaniu, więc żadne narzędzie nie może tego pominąć.
 
 Pola zdarzenia (klucze angielskie; pola puste pomijane): v, seq, ts, session, agent, tool, kind, phase, status, target, digest,
-elapsed_ms, ref, corr, parent, note, detail. Wartości `status` w danych: ok, unchanged, error, denied, limit, running; w wierszu
-czytelnym wyświetlane po polsku: OK, BEZ ZMIAN, BŁĄD, ODMOWA, LIMIT, W TOKU.
+elapsed_ms, ref, corr, parent, note, detail, exit_code. Wartości `status` w danych: ok, unchanged, error, denied, limit, running,
+exited, stopped; w wierszu czytelnym wyświetlane po polsku: OK, BEZ ZMIAN, BŁĄD, ODMOWA, LIMIT, W TOKU, KOD <n>, ZATRZYMANO.
+Status `exited` oznacza zadanie zakończone kodem wyjścia ≠ 0 (pole `exit_code`), a `stopped` zadanie zatrzymane na żądanie;
+żaden z nich nie jest błędem narzędzia (`error`).
 
 Wiersz czytelny (activity.md; czcionka o stałej szerokości, ≤ 200 znaków):
-    <HH:MM:SS>Z <STATUS:9> <tool:13> <target> — <digest> [<czas>]
-plus najwyżej `DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES` wierszy `  > przyczyna` (tylko error/denied/limit). Zapis: jeden `write` w
+    <HH:MM:SS>Z <STATUS:10> <tool:13> <target> — <digest> [<czas>]
+plus najwyżej `DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES` wierszy `  > przyczyna` (tylko error/denied/limit/exited). Zapis: jeden `write` w
 trybie O_APPEND na plik (wiersz JSON ≤ 1000 B). Zmienne: DCC_TOOLS_CORE_ACTIVITY_LEVEL (off|mutations|all; domyślnie all),
 DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS (14), DCC_TOOLS_CORE_DIGEST_MAX_CHARS (280), DCC_TOOLS_CORE_ACTIVITY_VIEW (1),
 DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX (120), DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES (3).
@@ -33,7 +35,10 @@ sys.dont_write_bytecode = True
 FORMAT_VERSION = 1
 KINDS = ("read", "write", "exec", "net", "task", "report")
 MUTATING = ("write", "exec", "net", "task")
-STATUS_LABELS = {"ok": "OK", "unchanged": "BEZ ZMIAN", "error": "BŁĄD", "denied": "ODMOWA", "limit": "LIMIT", "running": "W TOKU"}
+STATUS_LABELS = {"ok": "OK", "unchanged": "BEZ ZMIAN", "error": "BŁĄD", "denied": "ODMOWA", "limit": "LIMIT", "running": "W TOKU",
+                 "exited": "KOD", "stopped": "ZATRZYMANO"}
+DETAIL_STATUSES = ("error", "denied", "limit", "exited")
+STATUS_WIDTH = 10
 ROW_LIMIT = 200
 JSON_LIMIT = 1000
 _LOCK = threading.Lock()
@@ -185,15 +190,17 @@ def digest_for(tool: str, data: dict, status: str = "ok", note: str = "") -> str
 
 def make_event(session: str, tool: str, kind: str, status: str, target: str = "", digest: str = "", *, phase: str = "end",
                elapsed_ms: int | None = None, ref: str = "", corr: str = "", parent: str = "", note: str = "",
-               detail: list[str] | None = None, agent: int | None = None) -> dict:
-    """Zdarzenie strumienia bez `seq` (nadawany przy zapisie); pola puste pomijane."""
+               detail: list[str] | None = None, agent: int | None = None, exit_code: int | None = None) -> dict:
+    """Zdarzenie strumienia bez `seq` (nadawany przy zapisie); pola puste pomijane. `exit_code` dotyczy statusu `exited`."""
+    event_status = status if status in STATUS_LABELS else "ok"
     event = {"v": FORMAT_VERSION, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session": session,
              "agent": agent, "tool": tool[7:] if tool.startswith("danaco_") else tool, "kind": kind if kind in KINDS else "read",
-             "phase": phase, "status": status if status in STATUS_LABELS else "ok", "target": short_target(target),
+             "phase": phase, "status": event_status, "target": short_target(target),
              "digest": clip(mcp_guard.mask(digest), digest_limit()), "elapsed_ms": elapsed_ms, "ref": ref or None,
-             "corr": corr or None, "parent": parent or None, "note": clip(note, 160) or None}
+             "corr": corr or None, "parent": parent or None, "note": clip(note, 160) or None,
+             "exit_code": exit_code if event_status == "exited" and isinstance(exit_code, int) else None}
     limit = mcp_environment.env_int("DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES", 3)
-    if detail and event["status"] in ("error", "denied", "limit"):
+    if detail and event["status"] in DETAIL_STATUSES:
         event["detail"] = [clip(mcp_guard.mask(line), ROW_LIMIT - 4) for line in detail[: max(0, limit)]]
     return {k: v for k, v in event.items() if v not in (None, "", [])}
 
@@ -202,12 +209,14 @@ def format_row(event: dict) -> str:
     """Wiersz czytelny (bez końcowego \\n) z ewentualnymi wierszami `detail`, ≤ 200 znaków każdy."""
     clock = event.get("ts", "")[11:19] or "00:00:00"
     label = STATUS_LABELS.get(event.get("status", "ok"), "OK")
+    if event.get("status") == "exited" and event.get("exit_code") is not None:
+        label = f"{label} {event['exit_code']}"
     tail = ""
     if event.get("phase") == "end" and event.get("elapsed_ms") is not None:
         tail = f" [{format_duration(event['elapsed_ms'])}]"
     elif event.get("status") == "running":
         tail = " […]"
-    head = f"{clock}Z {label:<9} {event.get('tool', ''):<13} "
+    head = f"{clock}Z {label:<{STATUS_WIDTH}} {event.get('tool', ''):<13} "
     body = f"{event.get('target', '-')} — {event.get('digest') or '-'}"
     room = ROW_LIMIT - len(head) - len(tail)
     row = head + (body if len(body) <= room else clip(body, room)) + tail
