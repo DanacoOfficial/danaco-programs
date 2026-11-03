@@ -15,8 +15,8 @@ import sys
 import tempfile
 import threading
 import unittest
-from typing import Any
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 MCP = Path(__file__).resolve().parents[1]

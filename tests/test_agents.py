@@ -1,6 +1,6 @@
 """Testy agentów w tle (F2.1): serwer MCP `danaco-agents-mcp`, stan i widoki w `background_agents.py`, polecenia i zakazy w hooku trybów pracy.
 
-Uruchomienie: python3 tests/test_agents.py. Stan agentów leży w katalogu tymczasowym (podmiana `baza`), proces w tle i Code CLI nie są
+Uruchomienie: pytest z plikiem test_agents.py. Stan agentów leży w katalogu tymczasowym (podmiana `baza`), proces w tle i Code CLI nie są
 uruchamiane (prawdziwą drogę sprawdza dowód na żywym systemie: osobny proces, konto modelu, wynik, wznowienie).
 """
 from __future__ import annotations

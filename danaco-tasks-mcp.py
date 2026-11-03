@@ -418,7 +418,7 @@ SHARED_FIELDS = {
     "activeForm": text_property("Forma czynna do paska postępu, na przykład Piszę testy. Domyślnie brak.", maxLength=ts.SHORT_MAX),
     "priority": {"type": "string", "enum": list(ts.PRIORITIES), "description": "Priorytet: low, normal, high albo urgent. Domyślnie normal."},
     "tags": id_list_property(f"Tagi zadania, najwyżej {ts.TAGS_MAX} (litery, cyfry, . : / # + @ -). Domyślnie brak."),
-    ts.ASSIGNEE: text_property("Osoba odpowiedzialna za zadanie (owner): numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.",
+    ts.ASSIGNEE: text_property("Osoba odpowiedzialna za zadanie: numer agenta albo nazwa; pusty napis zdejmuje przypisanie. Domyślnie brak.",
                                maxLength=ts.ASSIGNEE_MAX),
     "metadata": {"type": "object",
                  "description": f"Dane dodatkowe do {ts.METADATA_MAX_CHARS} znaków; w zmianie null usuwa klucz. Domyślnie brak."},
@@ -429,7 +429,7 @@ SHARED_FIELDS = {
 }
 
 CREATE_DESCRIPTION = (
-    "Tworzy zadanie albo wsad zadań na liście sesji z zależnościami, priorytetem, tagami i polem owner.\n\n"
+    "Tworzy zadanie albo wsad zadań na liście sesji z zależnościami, priorytetem, tagami i przypisaniem.\n\n"
     "# Instrukcje\n"
     "- Jedno zadanie: pola subject i description. Wsad: pole tasks; każdy element może mieć ref, a blockedBy, blocks i parent_id "
     "wskazują ref z tego wsadu albo numer istniejącego zadania.\n"
@@ -450,17 +450,17 @@ GET_DESCRIPTION = (
 LIST_DESCRIPTION = (
     "Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.\n\n"
     "# Instrukcje\n"
-    "- Filtry: status (open obejmuje pending, in_progress i blocked), owner, tag, ready (pending bez niezakończonych blokad), "
+    "- Filtry: status (open obejmuje pending, in_progress i blocked), przypisanie, tag, ready (pending bez niezakończonych blokad), "
     "search, overdue, changed_since (rewizja z poprzedniej odpowiedzi).\n"
     "- Zakończone starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni są ukryte, chyba że include_done=true albo podano status.\n"
-    "- Wiersz: numer, status, priorytet, temat oraz pary owner, wait (blokady), due i tags. Pusty wynik to 0.\n"
+    "- Wiersz: numer, status, priorytet, temat oraz pary klucz=wartość: przypisanie, wait (blokady), due i tags. Pusty wynik to 0.\n"
     "- limit i offset dotyczą widoku list; kolejna strona: cursor z odpowiedzi.\n"
     "- Przykład: status=\"open\", ready=true, sort=\"priority\".\n\n"
     "NIE należy wywoływać tego narzędzia po każdej zmianie; wynik zmiany zawiera potrzebne potwierdzenie.")
 UPDATE_DESCRIPTION = (
     "Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie.\n\n"
     "# Instrukcje\n"
-    "- taskId wskazuje zadanie; ids dokłada kolejne (masowo zmienia się tylko status, priorytet, owner, tagi i zależności).\n"
+    "- taskId wskazuje zadanie; ids dokłada kolejne (masowo zmienia się tylko status, priorytet, przypisanie, tagi i zależności).\n"
     "- status: pending, in_progress, completed, blocked, cancelled albo deleted (usuwa zadanie i zdejmuje je z zależności).\n"
     "- Zależności: addBlockedBy, removeBlockedBy, addBlocks, removeBlocks; cykl jest odrzucany. Zadania, które po zmianie "
     "mogą ruszyć, wracają w linii unblocked.\n"
@@ -538,7 +538,7 @@ def list_spec() -> core.ToolSpec:
             "danaco_task_list", task_list, "Lista zadań", LIST_DESCRIPTION,
             {"status": {"type": "string", "enum": ["pending", "in_progress", "completed", "blocked", "cancelled", "open", "all"],
                         "description": "Filtr statusu; open to pending, in_progress i blocked. Domyślnie all."},
-             ts.ASSIGNEE: text_property("Filtr po owner: numer agenta albo nazwa. Domyślnie brak."),
+             ts.ASSIGNEE: text_property("Filtr przypisania: numer agenta albo nazwa. Domyślnie brak."),
              "tag": text_property("Filtr tagu. Domyślnie brak."),
              "view": {"type": "string", "enum": list(tv.VIEWS), "description": "Widok: list, summary, board albo tree. Domyślnie list."},
              "ready": {"type": "boolean", "description": "Czy tylko zadania pending bez niezakończonych blokad. Domyślnie false."},

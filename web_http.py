@@ -720,12 +720,11 @@ def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
     retries_value = options.get("retries")
     target = parse_url(url)
     first_ips = resolve_host(target.host, target.port, cfg, timeout)   # polityka sieci dotyczy też trafień z pamięci podręcznej
-    store = DiskCache(cfg.cache_dir, cfg.cache_max_bytes) if cfg.cache_dir and cfg.cache_ttl_s > 0 else None
-    use_cache = bool(store and store.usable and method == "GET" and not custom and cache_mode != "bypass")
+    store = _active_store(cfg, method, bool(custom), cache_mode)
     key = cache_key(method, target.url, cfg.allow_local)
     conditional: dict[str, str] = {}
-    now = time.time()
-    entry, hit = _cached_entry(store.get(key) if use_cache and store else None, cfg, CacheQuery(cache_mode, limit, now), conditional)
+    query = CacheQuery(cache_mode, limit, time.time())
+    entry, hit = _cached_entry(store.get(key) if store else None, cfg, query, conditional)
     if hit:
         return hit
     if cache_mode == "only" and not entry:
@@ -733,10 +732,18 @@ def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
     plan = RequestPlan(method, custom, options.get("follow_redirects", True), timeout, limit, conditional)
     resp = _request_with_retries(url, plan, cfg, first_ips, int(cfg.retries if retries_value is None else retries_value))
     if resp.status == 304 and entry and store:
-        meta = dict(entry[0], fetched_at=now)
+        meta = dict(entry[0], fetched_at=query.now)
         store.touch(key, meta)
         return _from_cache(meta, entry[1], "revalidated", resp.redirects)
-    return _record_miss(resp, store if use_cache else None, key, cfg, CacheQuery(cache_mode, limit, now))
+    return _record_miss(resp, store, key, cfg, query)
+
+
+def _active_store(cfg: FetchConfig, method: str, has_custom_headers: bool, cache_mode: str) -> DiskCache | None:
+    """Pamięć podręczna dla tego żądania albo None (wyłączona, niedostępna, metoda inna niż GET, własne nagłówki, `cache=bypass`)."""
+    if not cfg.cache_dir or cfg.cache_ttl_s <= 0:
+        return None
+    store = DiskCache(cfg.cache_dir, cfg.cache_max_bytes)
+    return store if store.usable and method == "GET" and not has_custom_headers and cache_mode != "bypass" else None
 
 
 def _record_miss(resp: Response, store: DiskCache | None, key: str, cfg: FetchConfig, query: CacheQuery) -> Response:

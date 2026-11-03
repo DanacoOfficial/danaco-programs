@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Serwer MCP (stdio) katalogu programów Danaco: /danaco-nexus/danaco-programs na danaco-nexus.
 
-Źródła: registry/<kategoria>.json (wpisy narzędzi) i skills/<nazwa>/SKILL.md (pełne instrukcje); do zamknięcia zmiany
+Źródła: pliki <kategoria>.json katalogu registry (wpisy narzędzi) i pliki SKILL.md katalogu skills (pełne instrukcje); do zamknięcia zmiany
 nazw serwer czyta też dawne `rejestr/` i `skille/` (nowa nazwa ma pierwszeństwo). Model dostaje krótką listę przy
 wyszukiwaniu, a pełny opis dopiero przez `describe`.
 
@@ -13,7 +13,7 @@ w ustawieniach; alias zostaje do zamknięcia zmiany nazw.
 Tryby (DANACO_PROGRAMS_MODE: local | remote, dawne wartości lokalny | zdalny; domyślnie po nazwie hosta):
 - local (danaco-nexus): katalog z dysku, programy w PATH, `run` liczy lokalnie;
 - remote (pozostałe serwery): katalog kopiowany z nexusa (rsync), `run` wysyła pliki na nexusa,
-  liczy TAM jako to samo konto (klucz techniczny, Host danaco-nexus w ~/.ssh/config) i ściąga wyniki.
+  liczy TAM jako to samo konto (klucz techniczny, Host danaco-nexus w pliku config klienta SSH) i ściąga wyniki.
 Przydział programów (DANACO_ASSIGNMENT, patrz assignment.py): serwer pokazuje i uruchamia
 tylko programy z przydziału miejsca; bez tej zmiennej widzi cały katalog.
 Tylko biblioteka standardowa - działa na każdym serwerze z /usr/bin/python3.

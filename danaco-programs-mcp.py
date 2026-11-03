@@ -31,6 +31,7 @@ import subprocess
 import sys
 import threading
 import time
+from typing import Any
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -562,6 +563,13 @@ def fetch_results(job: RunJob) -> str:
     return fetched.stderr.strip()[-500:] if fetched.returncode != 0 else ""
 
 
+def _run_kind(code: int, fetch_error: str) -> str:
+    """Rodzaj wyniku `run`: `timeout` (kod 124), `success` (kod 0 i pobrane wyniki) albo `error`."""
+    if code == 124:
+        return "timeout"
+    return "success" if code == 0 and not fetch_error else "error"
+
+
 def run_report(job: RunJob, code: int, stdout: str, stderr: str, fetch_error: str) -> tuple[str, dict]:
     """Odpowiedź `run`: tekst (stdout, stderr, wykaz plików) i obiekt `structuredContent`."""
     stdout_path = save_output(job.results_dir, "output-stdout.txt", stdout)
@@ -577,7 +585,7 @@ def run_report(job: RunJob, code: int, stdout: str, stderr: str, fetch_error: st
     parts.append(f"Wyniki: {len(fetched_files)} plików, {size / 1e6:.1f} MB w {job.results_dir}" +
                  ("".join(f"\n- {p}" for p in fetched_files[:MAX_RESULT_FILES])) +
                  ("\n- …" if len(fetched_files) > MAX_RESULT_FILES else ""))
-    kind = "timeout" if code == 124 else ("success" if code == 0 and not fetch_error else "error")
+    kind = _run_kind(code, fetch_error)
     return run_outcome(kind, deliver("\n\n".join(parts), "run"), exitCode=code, durationMs=int((time.time() - job.start) * 1000),
                        bytes=size, truncated=bool(stdout_path or stderr_path), stdoutPath=stdout_path or None,
                        stderrPath=stderr_path or None, resultsDir=job.results_dir,

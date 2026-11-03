@@ -12,9 +12,9 @@ import struct
 import sys
 import tempfile
 import unittest
-from typing import ClassVar
 import zlib
 from pathlib import Path
+from typing import ClassVar
 from unittest import mock
 
 MCP = Path(__file__).resolve().parents[1]

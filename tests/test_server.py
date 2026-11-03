@@ -1,6 +1,6 @@
 """Testy serwera MCP danaco-programs-mcp (JSON-RPC po stdio) na tymczasowym katalogu programów.
 
-Uruchomienie: python3 tests/test_server.py. Serwer startuje w trybie local z katalogiem wymiany w katalogu
+Uruchomienie: pytest z plikiem test_server.py. Serwer startuje w trybie local z katalogiem wymiany w katalogu
 tymczasowym, więc testy nie dotykają /danaco-nexus.
 """
 from __future__ import annotations
