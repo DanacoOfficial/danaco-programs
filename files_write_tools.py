@@ -1909,3 +1909,8 @@ def build_tools() -> list[core.ToolSpec]:
 
 
 TOOLS = build_tools()
+
+
+def tool_specs() -> dict:
+    """Interfejs modułów narzędzi używany przez `danaco-files-mcp.py`: {nazwa: ToolSpec}."""
+    return {spec.name: spec for spec in TOOLS}
