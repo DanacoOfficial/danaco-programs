@@ -12,6 +12,7 @@ import time
 import unittest
 import zlib
 from pathlib import Path
+from typing import ClassVar
 
 MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
@@ -45,9 +46,31 @@ NO_MAIN = """<html><head><title>Bez main</title></head><body>
     p1="Pierwszy długi akapit artykułu. " * 8, p2="Drugi długi akapit artykułu. " * 8, p3="Trzeci długi akapit artykułu. " * 8)
 
 
+STATIC_ROUTES: dict[str, dict] = {
+    "/article": {"body": ARTICLE.encode()},
+    "/nomain": {"body": NO_MAIN.encode()},
+    "/redirect": {"status": 302, "headers": {"Location": "/article"}},
+    "/loop": {"status": 302, "headers": {"Location": "/loop"}},
+    "/to-metadata": {"status": 302, "headers": {"Location": "http://169.254.169.254/latest/meta-data/"}},
+    "/to-internal": {"status": 302, "headers": {"Location": "http://internal.test/secret"}},
+    "/gzip": {"body": gzip.compress("zażółć gęślą jaźń".encode() * 3), "ctype": "text/plain; charset=utf-8",
+              "headers": {"Content-Encoding": "gzip"}},
+    "/bomb": {"body": zlib.compress(b"0" * 20_000_000), "ctype": "text/plain", "headers": {"Content-Encoding": "deflate"}},
+    "/nostore": {"body": b"<p>bez zapisu</p>", "headers": {"Cache-Control": "no-store"}},
+    "/json": {"body": json.dumps({"items": [{"id": 1, "name": "a"}, {"id": 2, "name": "b"}], "total": 2}).encode(),
+              "ctype": "application/json"},
+    "/latin2": {"body": "<html><head><meta charset=\"iso-8859-2\"></head><body><p>zażółć gęślą jaźń</p></body></html>".encode("iso-8859-2"),
+                "ctype": "text/html"},
+    "/png": {"body": b"\x89PNG\r\n\x1a\n\x00\x00", "ctype": "image/png"},
+    "/cookie": {"body": b"<p>x</p>", "headers": {"Set-Cookie": "session=abcdef123456; Path=/"}},
+    "/long": {"body": "".join(f"<p>Akapit numer {i} zażółć gęślą jaźń</p>" for i in range(400)).encode()},
+}
+DYNAMIC_ROUTES = {"/etag": "route_etag", "/slow": "route_slow", "/flaky": "route_flaky", "/headers": "route_headers"}
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    hits: list = []
+    hits: ClassVar[list] = []
 
     def log_message(self, *args):
         pass
@@ -69,58 +92,35 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path
         Handler.hits.append((self.command, path, {k.lower(): v for k, v in self.headers.items()}))
-        if path == "/article":
-            self.reply(body=ARTICLE.encode())
-        elif path == "/nomain":
-            self.reply(body=NO_MAIN.encode())
-        elif path == "/redirect":
-            self.reply(302, headers={"Location": "/article"})
-        elif path == "/loop":
-            self.reply(302, headers={"Location": "/loop"})
-        elif path == "/to-metadata":
-            self.reply(302, headers={"Location": "http://169.254.169.254/latest/meta-data/"})
-        elif path == "/to-internal":
-            self.reply(302, headers={"Location": "http://internal.test/secret"})
-        elif path == "/gzip":
-            self.reply(body=gzip.compress("zażółć gęślą jaźń".encode() * 3), ctype="text/plain; charset=utf-8",
-                       headers={"Content-Encoding": "gzip"})
-        elif path == "/bomb":
-            self.reply(body=zlib.compress(b"0" * 20_000_000), ctype="text/plain", headers={"Content-Encoding": "deflate"})
-        elif path == "/etag":
-            if self.headers.get("If-None-Match") == '"v1"':
-                self.send_response(304)
-                self.send_header("ETag", '"v1"')
-                self.send_header("Connection", "close")
-                self.end_headers()
-            else:
-                self.reply(body="<html><body><p>Treść z ETag, dostatecznie długa dla testu pamięci podręcznej.</p></body></html>".encode(),
-                           headers={"ETag": '"v1"'})
-        elif path == "/nostore":
-            self.reply(body=b"<p>bez zapisu</p>", headers={"Cache-Control": "no-store"})
-        elif path == "/json":
-            self.reply(body=json.dumps({"items": [{"id": 1, "name": "a"}, {"id": 2, "name": "b"}], "total": 2}).encode(),
-                       ctype="application/json")
-        elif path == "/latin2":
-            self.reply(body="<html><head><meta charset=\"iso-8859-2\"></head><body><p>zażółć gęślą jaźń</p></body></html>".encode("iso-8859-2"),
-                       ctype="text/html")
-        elif path == "/png":
-            self.reply(body=b"\x89PNG\r\n\x1a\n\x00\x00", ctype="image/png")
-        elif path == "/slow":
-            time.sleep(2)
-            self.reply(body=b"late")
-        elif path == "/flaky":
-            count = sum(1 for hit in Handler.hits if hit[1] == "/flaky")
-            self.reply(503 if count == 1 else 200, body="<p>po powtórzeniu</p>".encode(), headers={"Retry-After": "0"})
-        elif path.startswith("/status/"):
+        if path.startswith("/status/"):
             self.reply(int(path.rsplit("/", 1)[1]), body=b"blad")
-        elif path == "/headers":
-            self.reply(body=json.dumps({k.lower(): v for k, v in self.headers.items()}).encode(), ctype="application/json")
-        elif path == "/cookie":
-            self.reply(body=b"<p>x</p>", headers={"Set-Cookie": "session=abcdef123456; Path=/"})
-        elif path == "/long":
-            self.reply(body=("".join(f"<p>Akapit numer {i} zażółć gęślą jaźń</p>" for i in range(400))).encode())
+        elif path in STATIC_ROUTES:
+            self.reply(**STATIC_ROUTES[path])
+        elif path in DYNAMIC_ROUTES:
+            getattr(self, DYNAMIC_ROUTES[path])()
         else:
             self.reply(404, body=b"brak")
+
+    def route_etag(self):
+        if self.headers.get("If-None-Match") == '"v1"':
+            self.send_response(304)
+            self.send_header("ETag", '"v1"')
+            self.send_header("Connection", "close")
+            self.end_headers()
+        else:
+            self.reply(body="<html><body><p>Treść z ETag, dostatecznie długa dla testu pamięci podręcznej.</p></body></html>".encode(),
+                       headers={"ETag": '"v1"'})
+
+    def route_slow(self):
+        time.sleep(2)
+        self.reply(body=b"late")
+
+    def route_flaky(self):
+        count = sum(1 for hit in Handler.hits if hit[1] == "/flaky")
+        self.reply(503 if count == 1 else 200, body="<p>po powtórzeniu</p>".encode(), headers={"Retry-After": "0"})
+
+    def route_headers(self):
+        self.reply(body=json.dumps({k.lower(): v for k, v in self.headers.items()}).encode(), ctype="application/json")
 
 
 def start_server() -> tuple:

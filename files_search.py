@@ -243,12 +243,16 @@ class _GlobScan:
             return None
         self.consider(entry.path, relative, "l" if is_link else "d" if is_dir else "f")
         descend = is_dir and not is_link and (not self.options.max_depth or depth + 1 < self.options.max_depth)
-        if not descend or self.excluded(relative):
+        return self._subdirectory(entry.path, relative, depth + 1) if descend else None
+
+    def _subdirectory(self, path: str, relative: str, depth: int) -> tuple[str, str, int] | None:
+        """Podkatalog do dalszego przeglądania albo None, gdy jest wykluczony lub chroniony polityką."""
+        if self.excluded(relative):
             return None
-        if self.is_protected(entry.path):
+        if self.is_protected(path):
             self.result.hidden_by_policy += 1
             return None
-        return entry.path, relative, depth + 1
+        return path, relative, depth
 
     def walk(self, start: str) -> None:
         """Przeglądanie drzewa od `start` (stos, bez rekurencji) do wyczerpania albo przekroczenia czasu lub liczby wpisów."""

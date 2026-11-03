@@ -176,7 +176,7 @@ class ServerTests(unittest.TestCase):
         self.assertIn("Treść jq-skill.", full)
         self.assertNotIn("--- SKILL:", short)
         card = short.split("\n[opis skrócony")[0]
-        header, body = card.split("\n", 2)[2], card
+        header = card.split("\n", 2)[2]
         self.assertLessEqual(len(header), 1500)
         self.assertIn("[opis skrócony do 1500 znaków; pełny wpis:", short)
         self.assertNotIn("Test działania", short)

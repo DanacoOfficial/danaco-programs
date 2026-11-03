@@ -190,8 +190,8 @@ def text_argument(arg: dict[str, Any], name: str, required: bool = False, low: i
     return value.strip()
 
 
-def number_argument(arg: dict[str, Any], name: str, default: float, low: float, high: float, integer: bool = True) -> Any:
-    """Liczba (napis z liczbą akceptowany); `integer=False` dopuszcza ułamki."""
+def number_argument(arg: dict[str, Any], name: str, default: float | None, low: float, high: float, integer: bool = True) -> Any:
+    """Liczba (napis z liczbą akceptowany); `integer=False` dopuszcza ułamki; domyślne None czyni pole wymaganym."""
     value = arg.get(name, default)
     if isinstance(value, str):
         try:

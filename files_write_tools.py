@@ -813,18 +813,25 @@ def reindent(new: str, old: str, matched: str) -> str:
     """Dopasowanie wcięć new_string, gdy old_string miał inny rodzaj wcięcia (spacje/tabulatory) niż dopasowany fragment pliku."""
     old_lead = [_leading(line) for line in old.split("\n") if line.strip()]
     file_lead = [_leading(line) for line in matched.split("\n") if line.strip()]
-    old_tabs, file_tabs = any("\t" in lead for lead in old_lead), any("\t" in lead for lead in file_lead)
-    old_spaces, file_spaces = any(" " in lead for lead in old_lead), any(" " in lead for lead in file_lead)
-    if file_tabs and not file_spaces and old_spaces and not old_tabs:
+    old_kind, file_kind = _indent_kind(old_lead), _indent_kind(file_lead)
+    if file_kind == "tabs" and old_kind == "spaces":
         widths = [len(lead) for lead in old_lead if lead]
         convert = _spaces_to_tabs
-    elif file_spaces and not file_tabs and old_tabs and not old_spaces:
+    elif file_kind == "spaces" and old_kind == "tabs":
         widths = [len(lead) for lead in file_lead if lead]
         convert = _tabs_to_spaces
     else:
         return new
     width = min(widths) if widths else 4
     return "\n".join(convert(line, width) for line in new.split("\n"))
+
+
+def _indent_kind(leads: list[str]) -> str:
+    """`tabs` albo `spaces`, gdy wszystkie wcięcia używają wyłącznie jednego rodzaju znaku; inaczej `mixed` lub `none`."""
+    tabs, spaces = any("\t" in lead for lead in leads), any(" " in lead for lead in leads)
+    if tabs and not spaces:
+        return "tabs"
+    return "spaces" if spaces and not tabs else "mixed"
 
 
 def _line_of(starts: list[int], position: int) -> int:

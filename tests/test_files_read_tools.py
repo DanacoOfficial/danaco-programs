@@ -12,6 +12,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from typing import ClassVar
 import zlib
 from pathlib import Path
 from unittest import mock
@@ -196,7 +197,7 @@ class OutlineTests(TempCase):
 
 
 class JsonTests(unittest.TestCase):
-    DATA = {"a": {"b": [{"c": 1}, {"c": 2}]}, "k": "v"}
+    DATA: ClassVar[dict] = {"a": {"b": [{"c": 1}, {"c": 2}]}, "k": "v"}
 
     def test_json_select_paths(self):
         self.assertEqual(ops.json_select(self.DATA, "a.b[1].c"), 2)
@@ -432,7 +433,7 @@ class GlobTests(TempCase):
         self.assertIn("  deep/\t1", tree)
         self.assertEqual(search.group_counts(paths, str(self.root), "ext"), [(".py", 3)])
         self.assertEqual(dict(search.group_counts(paths, str(self.root), "dir", 1)), {".": 1, "src": 2})
-        prefix, rest = search.factor_paths(paths)
+        prefix, _rest = search.factor_paths(paths)
         self.assertEqual(prefix, str(self.root))
 
     def test_time_and_size_specs(self):
@@ -504,7 +505,7 @@ class GrepTests(TempCase):
         compact = search.grep_lines(found, "content", "compact", sort="path")
         self.assertEqual(compact[0], f"{self.root}/a.py")
         self.assertEqual(compact[1], "  3:    return 'cel'")
-        self.assertEqual(search.grep_lines(found, "content", "compact", count_by="ext")[0], "\t".join([".py", "3"]))
+        self.assertEqual(search.grep_lines(found, "content", "compact", count_by="ext")[0], ".py\t3")
         dedupe = search.grep_lines(found, "content", "text", dedupe=True)
         self.assertTrue(any("×3" in line for line in dedupe))
 

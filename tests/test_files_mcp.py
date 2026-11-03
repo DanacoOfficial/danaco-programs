@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import importlib.util
 import json
 import os
 import subprocess
@@ -25,15 +24,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_files_read_tools as read_tests
 import test_mcp_core as fixtures
 import test_tool_contract as contract
+from module_loader import load_module
 
 import files_ops as ops
 import files_read_tools as tools
 import files_state as state
 import mcp_core as core
 
-LOADER_SPEC = importlib.util.spec_from_file_location("danaco_files_mcp_loader", MCP / "danaco-files-mcp.py")
-loader = importlib.util.module_from_spec(LOADER_SPEC)
-LOADER_SPEC.loader.exec_module(loader)
+loader = load_module("danaco_files_mcp_loader", MCP / "danaco-files-mcp.py")
 
 READ_TOOLS = {"danaco_read", "danaco_glob", "danaco_grep", "danaco_stat"}
 HAVE_RG = bool(ops.find_program("rg"))
@@ -214,7 +212,7 @@ class ReadTextTests(FilesCase):
         self.assertIn("line number 0399", overflow.read_text(encoding="utf-8"))
 
     def test_ranges_tail_around_and_symbol(self):
-        path = self.put("src.py", "\n".join(["import os", "", "class A:", "    def f(self):", "        return 1", "", "def g():", "    return 2", ""]))
+        path = self.put("src.py", "import os\n\nclass A:\n    def f(self):\n        return 1\n\ndef g():\n    return 2\n")
         self.assertEqual(self.body("danaco_read", {"file_path": path, "ranges": [[1, 1], [7, 8]]}), "1\timport os\n7\tdef g():\n8\t    return 2")
         self.assertEqual(self.body("danaco_read", {"file_path": path, "tail": 2}), "7\tdef g():\n8\t    return 2")
         self.assertEqual(self.body("danaco_read", {"file_path": path, "around": {"pattern": "return 2", "context": 1}}), "7\tdef g():\n8\t    return 2")
@@ -824,7 +822,7 @@ class ReadRegistryTests(FilesCase):
     """Zakresy odczytu częściowego w rejestrze (podstawa odrzucania edycji poza odczytanymi wierszami)."""
 
     def ranges(self, path: str):
-        entry = state.get_read(SESSION, path)
+        entry = state.get_read(SESSION, path) or {}
         return entry["partial"], entry["ranges"]
 
     def test_window_ranges_tail_and_symbol_are_recorded(self):

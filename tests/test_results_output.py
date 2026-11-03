@@ -84,9 +84,9 @@ class SaveToTests(unittest.TestCase):
     def test_protected_path_rejected_through_guard(self):
         protected = self.root / "protected"
         protected.mkdir()
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SAVE_TO_ROOTS": str(protected)}):
-            with self.assertRaises(mcp_guard.PolicyDenied):
-                results_output.save_text("x", str(protected / "a.txt"), "s")
+        with (mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SAVE_TO_ROOTS": str(protected)}),
+              self.assertRaises(mcp_guard.PolicyDenied)):
+            results_output.save_text("x", str(protected / "a.txt"), "s")
         self.assertEqual(list(protected.iterdir()), [])
 
     def test_session_identifier_is_sanitized(self):

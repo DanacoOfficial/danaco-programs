@@ -2,7 +2,6 @@
 proces stdio. Wymagają modułu mcp_core; bez niego testy są pomijane."""
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import re
@@ -17,26 +16,20 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-try:
-    import mcp_core as core
-except ImportError:
-    core = None
-
 import web_fixtures as fixtures
+from module_loader import load_module
 
-SERVER_MODULE = None
-if core is not None:
-    spec = importlib.util.spec_from_file_location("danaco_web_mcp", MCP / "danaco-web-mcp.py")
-    SERVER_MODULE = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = SERVER_MODULE
-    spec.loader.exec_module(SERVER_MODULE)
+import mcp_core as core
+
+SERVER_MODULE = load_module("danaco_web_mcp", MCP / "danaco-web-mcp.py", register=True)
 
 CONTROLLED_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
 KEPT_VARIABLES = ("DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR")
 
 
-@unittest.skipUnless(core is not None, "brak modułu mcp_core")
 class WebServerCase(unittest.TestCase):
+    base: str
+
     @classmethod
     def setUpClass(cls):
         cls.http, cls.base = fixtures.start_server()

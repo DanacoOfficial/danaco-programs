@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+from typing import ClassVar
 
 REASON_RETIRED = "profile pomocnicze dawnego konta usunięte 17.10.2026 (decyzja Danaco Official: jedna konfiguracja na użytkownika); funkcja do przebudowy"
 from pathlib import Path
@@ -96,7 +97,7 @@ class McpServerTests(unittest.TestCase):
         rejestr = (MCP / "servers.tsv").read_text(encoding="utf-8")
         self.assertIn("danaco-agents-mcp\tdanaco-agents.py", rejestr)
         konfig = A.load_config()
-        for typ, wzorzec in konfig["miejsca"].items():
+        for wzorzec in konfig["miejsca"].values():
             for konto in konfig["konta"]:
                 profile_dir = wzorzec.format(konto=konfig.get("przyrostki_miejsc", {}).get(konto, konto))
                 katalog = ROOT / "danaco-users-config" / konto / profile_dir.split("/", 1)[1]
@@ -407,7 +408,7 @@ class AgentStateTests(unittest.TestCase):
 class WakeupTests(unittest.TestCase):
     """Czuwanie (hook Stop z asyncRewake) budzi bezczynną sesję główną zdarzeniem podagenta: koniec tury, błąd, prośba."""
 
-    SZYBKO = {"okres_s": 0.05, "zbieranie_s": 0.2, "odstep_s": 0.6}
+    SZYBKO: ClassVar[dict[str, float]] = {"okres_s": 0.05, "zbieranie_s": 0.2, "odstep_s": 0.6}
     VARIABLES = ("DANACO_SUBAGENT", "DANACO_PARENT_SESSION", "DANACO_SUBAGENT_NUMBER")
 
     agent = AgentStateTests.agent
@@ -625,7 +626,7 @@ class WakeupTests(unittest.TestCase):
 
 class CommandsAndProhibitionsTests(unittest.TestCase):
     def test_background_agent_commands(self) -> None:
-        pary, reszta = P.rozpoznaj("/zespol-agenci-napisz 2 popraw plik")
+        pary, _reszta = P.rozpoznaj("/zespol-agenci-napisz 2 popraw plik")
         self.assertEqual(pary, [("zespol-agenci-napisz", "2 popraw plik")])
         self.assertEqual(P.COMMANDS["zespol-agenci-lista"][0], "agenci-tlo")
         self.assertEqual(P.COMMANDS["zespol-agenci-podglad"], ("agenci-tlo", "podglad"))

@@ -2,7 +2,6 @@
 mirror w formacie Code CLI, filtry, widoki, stronicowanie, równoległość i proces serwera po stdio."""
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import re
@@ -18,14 +17,14 @@ MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from module_loader import load_module
+
 import mcp_core as core
 import results_output
 import tasks_store as ts
 
 ASSIGNEE = ts.ASSIGNEE
-SPEC = importlib.util.spec_from_file_location("danaco_tasks_mcp", MCP / "danaco-tasks-mcp.py")
-SERVER_MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(SERVER_MODULE)
+SERVER_MODULE = load_module("danaco_tasks_mcp", MCP / "danaco-tasks-mcp.py")
 
 SESSION = "sess-tasks"
 CONTROL_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")

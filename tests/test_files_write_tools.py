@@ -15,6 +15,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from typing import Any
 from pathlib import Path
 from unittest import mock
 
@@ -119,7 +120,7 @@ class Base(unittest.TestCase):
         self.assertEqual(core.lint_text(self.text(result)), [], self.text(result))
 
     def notebook_file(self, name: str = "n.ipynb", minor: int = 5, read: bool = True) -> str:
-        cells = [
+        cells: list[dict[str, Any]] = [
             {"cell_type": "markdown", "id": "m1", "metadata": {}, "source": ["# Tytuł\n", "opis"]},
             {"cell_type": "code", "execution_count": 3, "id": "c1", "metadata": {"collapsed": True},
              "outputs": [{"name": "stdout", "output_type": "stream", "text": ["wynik\n"]},

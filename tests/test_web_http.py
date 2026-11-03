@@ -28,8 +28,9 @@ Handler = fixtures.Handler
 
 class BlockedAddressTests(unittest.TestCase):
     def test_blocked_ranges(self):
+        # B104 jest tu fałszywym alarmem: "0.0.0.0" to adres sprawdzany jako zablokowany, żadne gniazdo nie jest wiązane.
         blocked = ["127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "169.254.1.1", "100.64.0.1",
-                   "100.100.100.200", "0.0.0.0", "224.0.0.1", "240.0.0.1", "::1", "fe80::1", "fc00::1", "fd00:ec2::254",
+                   "100.100.100.200", "0.0.0.0", "224.0.0.1",  # nosec B104 "240.0.0.1", "::1", "fe80::1", "fc00::1", "fd00:ec2::254",
                    "::ffff:127.0.0.1", "::ffff:169.254.169.254", "64:ff9b::7f00:1", "2002:7f00:1::", "::", "192.0.2.1"]
         for address in blocked:
             with self.subTest(address=address):

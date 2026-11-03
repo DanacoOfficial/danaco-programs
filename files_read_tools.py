@@ -320,7 +320,9 @@ def _record_selection(ctx, real: str, scan: dict, selection: Selection, shown: l
     _record(ctx, real, scan, partial=len(seen) < line_count, ranges=files_state.merge_spans([(n, n) for n, _ in seen]))
 
 
-def _read_text(ctx, arg: dict, real: str, scan: dict, kind: str, budget: int, indent: str) -> dict:
+def _read_text(ctx, arg: dict, real: str, scan: dict, style: tuple[str, int, str]) -> dict:
+    """Odczyt pliku tekstowego; `style` to (rodzaj pliku, budżet znaków, wcięcie wierszy)."""
+    kind, budget, indent = style
     if _flag(arg, "header_only"):
         meta = {**_base_meta(scan, kind), "encoding": ops.guess_encoding(scan["head"]), "eol": scan["eol"], "lines": scan["lines"]}
         _record(ctx, real, scan, partial=True, ranges=[])
@@ -453,7 +455,7 @@ def _read_one(ctx, arg: dict, requested: str, budget: int, indent: str = "") -> 
     elif kind == "pdf":
         result = _read_pdf(ctx, arg, real, scan, budget)
     else:
-        result = _read_text(ctx, arg, real, scan, kind, budget, indent)
+        result = _read_text(ctx, arg, real, scan, (kind, budget, indent))
     return {**result, "path": real}
 
 
@@ -746,8 +748,10 @@ def _grep_mode(arg: dict, ctx, found: search.GrepResult, mode: str, files_matche
     return mode
 
 
-def _grep_items(arg: dict, ctx, found: search.GrepResult, options: search.GrepOptions, mode: str, files_matched: int,
+def _grep_items(arg: dict, ctx, found: search.GrepResult, options: search.GrepOptions, summary: tuple[str, int],
                 notes: list[str]) -> list[str]:
+    """Wiersze wyniku; `summary` to (tryb wyjścia, liczba plików z trafieniem)."""
+    mode, files_matched = summary
     if options.files_without_match:
         return list(found.without_match)
     count_by = arg.get("count_by") or ""
@@ -809,7 +813,7 @@ def _grep_handler(arg: dict, ctx) -> core.ToolResult:
     data, files_matched, notes = _grep_data(found, options)
     common: dict[str, Any] = {"hidden_by_policy": found.hidden_by_policy, "target": options.pattern,
                               "limits_hit": ["timeout"] if found.timed_out else []}
-    items = _grep_items(arg, ctx, found, options, mode, files_matched, notes)
+    items = _grep_items(arg, ctx, found, options, (mode, files_matched), notes)
     if not items:
         data["truncated"] = False
         return core.ToolResult(data=data, text="0", control=notes, etag=cache.etag("0"), **common)

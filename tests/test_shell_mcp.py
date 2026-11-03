@@ -5,7 +5,6 @@ bash w katalogu tymczasowym. Część testów uruchamia też serwer jako proces 
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -22,15 +21,13 @@ sys.path.insert(0, str(MCP))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_tool_contract as contract
+from module_loader import load_module
 
 import activity
 import mcp_core as core
 import shell_jobs
 
-SPEC = importlib.util.spec_from_file_location("danaco_shell_mcp", MCP / "danaco-shell-mcp.py")
-shell = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = shell
-SPEC.loader.exec_module(shell)
+shell = load_module("danaco_shell_mcp", MCP / "danaco-shell-mcp.py", register=True)
 
 DURATION = r"(<0\.1|\d+\.\d)s"
 OWN_VARIABLES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
@@ -73,7 +70,7 @@ class ShellCase(unittest.TestCase):
         self.tmp.cleanup()
 
     def call(self, name: str, arguments=None) -> dict:
-        outputs = []
+        outputs: list = []
         server = core.Server("danaco-shell-mcp", shell.VERSION, lambda: shell.TOOLS, shell.INSTRUCTIONS, names=list(shell.TOOLS),
                              area="SHELL", emit=outputs.append)
         server.handle({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": name, "arguments": arguments or {}}},
@@ -841,7 +838,7 @@ class SurvivalAndProtocolTests(ShellCase):
                     {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                      "params": {"name": "danaco_shell", "arguments": {"command": "sleep 1; echo przeżyło > survived.txt", "background": True}}}]
         done = subprocess.run([sys.executable, str(MCP / "danaco-shell-mcp.py")], input="\n".join(json.dumps(m) for m in messages) + "\n",
-                              capture_output=True, text=True, env=env, timeout=60, cwd=self.root)
+                              capture_output=True, text=True, env=env, timeout=60, cwd=self.root, check=False)
         replies = {json.loads(line)["id"]: json.loads(line) for line in done.stdout.splitlines()}
         self.assertEqual(replies[2]["result"]["content"][0]["text"], "JOB job-1")
         end = time.time() + 10
@@ -865,7 +862,7 @@ class SurvivalAndProtocolTests(ShellCase):
                     {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "danaco_shell", "arguments": {"command": "x", "zle": 1}}},
                     {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "inne", "arguments": {}}}]
         done = subprocess.run([sys.executable, str(MCP / "danaco-shell-mcp.py")], input="\n".join(json.dumps(m) for m in messages) + "\n",
-                              capture_output=True, text=True, env=env, timeout=60, cwd=self.root)
+                              capture_output=True, text=True, env=env, timeout=60, cwd=self.root, check=False)
         self.assertEqual(done.returncode, 0, done.stderr)
         replies = {json.loads(line)["id"]: json.loads(line) for line in done.stdout.splitlines()}
         self.assertEqual(replies[1]["result"]["serverInfo"]["name"], "danaco-shell-mcp")

@@ -500,7 +500,7 @@ class ToolSpecResultTests(ServerCase):
 
     def test_pagination_via_cursor_snapshots(self):
         cursor = self.server.snapshots.put(list("abcde"))
-        items, nxt, total = self.server.snapshots.page(cursor, 2)
+        items, _next, total = self.server.snapshots.page(cursor, 2)
         self.assertEqual((items, total), (["a", "b"], 5))
 
 
@@ -560,7 +560,7 @@ class ErrorTests(ServerCase):
 
     def test_area_disabled_and_account_filter(self):
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_FILES_ENABLED": "0"}):
-            error, text = self.err("/a")
+            error, _ = self.err("/a")
             self.assertEqual(error["code"], "disabled")
         with mock.patch.dict(os.environ, {"DCC_MAIN_AGENT_FILES_TOOLS_ALLOWED": "danaco_glob", "DANACO_CODE_CLI_MAIN_AGENT_FILES_TOOLS_FILTER_ENABLED": "1"}):
             error, _ = self.err("/a")

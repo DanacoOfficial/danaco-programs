@@ -88,7 +88,7 @@ class HeadTailTests(unittest.TestCase):
 
 class SelectionTests(unittest.TestCase):
     def test_filter_text_with_context_separates_segments(self):
-        text = "\n".join(["a", "b", "ERR 1", "c", "d", "e", "f", "ERR 2", "g"])
+        text = "a\nb\nERR 1\nc\nd\ne\nf\nERR 2\ng"
         self.assertEqual(sj.filter_text(text, re.compile("ERR"), 1), "b\nERR 1\nc\n--\nf\nERR 2\ng")
         self.assertEqual(sj.filter_text(text, re.compile("ERR"), 0), "ERR 1\nERR 2")
 
@@ -548,7 +548,7 @@ class ReservationTests(JobCase):
         for _ in range(5):
             started, refused = [], []
 
-            def start():
+            def start(started=started, refused=refused):
                 try:
                     started.append(self.run_job("sleep 30", wait=0, background=True))
                 except sj.JobLimit:
@@ -660,11 +660,11 @@ class WaitEventTests(JobCase):
 class RunnerTests(unittest.TestCase):
     def test_module_usage_message_and_runner_survives_missing_spec(self):
         import subprocess
-        bad = subprocess.run([sys.executable, "-I", str(MCP / "shell_jobs.py")], capture_output=True, text=True)
+        bad = subprocess.run([sys.executable, "-I", str(MCP / "shell_jobs.py")], capture_output=True, text=True, check=False)
         self.assertEqual(bad.returncode, 2)
         self.assertIn("Użycie", bad.stderr)
         with tempfile.TemporaryDirectory() as tmp:
-            done = subprocess.run([sys.executable, "-I", str(MCP / "shell_jobs.py"), "run", tmp], capture_output=True, text=True)
+            done = subprocess.run([sys.executable, "-I", str(MCP / "shell_jobs.py"), "run", tmp], capture_output=True, text=True, check=False)
             self.assertEqual(done.returncode, 0)
             result = sj.read_json(os.path.join(tmp, "result.json"))
             self.assertEqual(result["exitCode"], 127)

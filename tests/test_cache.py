@@ -114,9 +114,8 @@ class SnapshotTests(unittest.TestCase):
 
     def test_expired_cursor_raises_cursor_expired(self):
         cursor = self.store.put([1, 2, 3])
-        with mock.patch.object(cache.time, "time", return_value=10**10):
-            with self.assertRaises(cache.CursorExpired) as caught:
-                self.store.page(cursor, 1)
+        with mock.patch.object(cache.time, "time", return_value=10**10), self.assertRaises(cache.CursorExpired) as caught:
+            self.store.page(cursor, 1)
         self.assertEqual(caught.exception.code, "cursor_expired")
 
     def test_unknown_and_malformed_cursors_and_other_session(self):

@@ -479,7 +479,7 @@ def nexus_account() -> str | None:
 
 def run_outcome(kind: str, message: str, **fields) -> tuple[str, dict]:
     """Wynik `run` jako para: tekst dla modelu i obiekt `structuredContent` zgodny z RUN_OUTPUT_SCHEMA."""
-    data = {"type": kind, "message": message, "exitCode": None, "durationMs": 0, "bytes": 0, "truncated": False,
+    data: dict[str, Any] = {"type": kind, "message": message, "exitCode": None, "durationMs": 0, "bytes": 0, "truncated": False,
             "stdoutPath": None, "stderrPath": None, "resultsDir": None, "files": [], "job": None}
     data.update(fields)
     return message, data
@@ -570,10 +570,8 @@ def run_report(job: RunJob, code: int, stdout: str, stderr: str, fetch_error: st
     size = sum(p.stat().st_size for p in fetched_files)
     where = "zdalnie" if job.remote else "lokalnie"
     parts = [f"Zadanie {job.job} na {NEXUS} ({where}): kod wyjścia {code}, czas {time.time() - job.start:.1f} s."]
-    if stdout.strip():
-        parts.append("--- stdout ---\n" + truncate(stdout, stdout_path))
-    if stderr.strip():
-        parts.append("--- stderr ---\n" + truncate(stderr, stderr_path))
+    parts += [f"--- {label} ---\n" + truncate(text, path)
+              for label, text, path in (("stdout", stdout, stdout_path), ("stderr", stderr, stderr_path)) if text.strip()]
     if fetch_error:
         parts.append(f"UWAGA: pobieranie wyników nie powiodło się ({fetch_error}); katalog zadania zostaje na {NEXUS}: {job.job_dir}")
     parts.append(f"Wyniki: {len(fetched_files)} plików, {size / 1e6:.1f} MB w {job.results_dir}" +

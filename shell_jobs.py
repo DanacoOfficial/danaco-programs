@@ -450,9 +450,9 @@ def _spawn(spec: dict[str, Any]) -> subprocess.Popen[bytes]:
     stdin_fd = os.open(spec["stdin"], os.O_RDONLY) if spec.get("stdin") else os.open(os.devnull, os.O_RDONLY)
     limits = spec.get("limits") or {}
     # Runner jest procesem jednowątkowym, więc preexec_fn (limity zasobów przed exec) nie grozi zakleszczeniem po fork.
-    return subprocess.Popen(["bash", "-c", spec["script"]], cwd=spec.get("cwd") or None, stdin=stdin_fd, stdout=stdout_fd,  # noqa: PLW1509
+    return subprocess.Popen(["bash", "-c", spec["script"]], cwd=spec.get("cwd") or None, stdin=stdin_fd, stdout=stdout_fd,
                             stderr=stderr_fd, start_new_session=True, close_fds=True,
-                            preexec_fn=_limits_applier(limits) if any(limits.values()) else None)
+                            preexec_fn=_limits_applier(limits) if any(limits.values()) else None)  # noqa: PLW1509
 
 
 def _forward_signals(pgid: int, flags: dict[str, bool]) -> None:

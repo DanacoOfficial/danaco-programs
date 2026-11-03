@@ -605,17 +605,24 @@ class Renderer:
         cells = [[c for c in row.children if isinstance(c, Node) and c.tag in ("td", "th")] for row in rows]
         width = max((len(r) for r in cells), default=0)
         if nested or width <= 1:
-            for row in cells:
-                for cell in row:
-                    self.walk(cell)
-                    self.flush()
+            self._flatten_cells(cells)
             return
-        grid = []
-        for row in cells:
-            texts = [self.cell_text(cell) for cell in row]
-            grid.append(texts + [""] * (width - len(texts)))
-        if not grid:
-            return
+        grid = [self._padded_texts(row, width) for row in cells]
+        if grid:
+            self._add_grid(grid, width)
+
+    def _flatten_cells(self, cells: list[list[Node]]) -> None:
+        """Komórki tabeli zagnieżdżonej albo jednokolumnowej jako zwykłe bloki, jedna po drugiej."""
+        for cell in (cell for row in cells for cell in row):
+            self.walk(cell)
+            self.flush()
+
+    def _padded_texts(self, row: list[Node], width: int) -> list[str]:
+        texts = [self.cell_text(cell) for cell in row]
+        return texts + [""] * (width - len(texts))
+
+    def _add_grid(self, grid: list[list[str]], width: int) -> None:
+        """Blok tabeli: w Markdown z wierszem nagłówka i separatorem, w tekście wiersze rozdzielone kreską pionową."""
         if self.markdown:
             lines = ["| " + " | ".join(grid[0]) + " |", "| " + " | ".join(["---"] * width) + " |"]
             lines += ["| " + " | ".join(row) + " |" for row in grid[1:]]

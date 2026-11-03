@@ -736,9 +736,14 @@ def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
         meta = dict(entry[0], fetched_at=now)
         store.touch(key, meta)
         return _from_cache(meta, entry[1], "revalidated", resp.redirects)
-    resp.cache = "miss" if use_cache else "bypass"
-    if use_cache and store and resp.status == 200:
-        _store_response(store, key, resp, cfg, limit, now)
+    return _record_miss(resp, store if use_cache else None, key, cfg, CacheQuery(cache_mode, limit, now))
+
+
+def _record_miss(resp: Response, store: DiskCache | None, key: str, cfg: FetchConfig, query: CacheQuery) -> Response:
+    """Oznacza odpowiedź jako `miss` (pamięć podręczna użyta) albo `bypass`; zapisuje ją, gdy to status 200."""
+    resp.cache = "miss" if store else "bypass"
+    if store and resp.status == 200:
+        _store_response(store, key, resp, cfg, query.limit, query.now)
     return resp
 
 
