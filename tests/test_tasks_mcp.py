@@ -41,11 +41,11 @@ class ServerCase(unittest.TestCase):
             "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": SESSION, "CLAUDE_CONFIG_DIR": str(self.root / "config"),
             "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"), "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"),
             "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"), "DCC_TOOLS_TASKS_DIR": str(self.root / "tasks"),
-            "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"})
+            "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full", "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1"})
         self.env.start()
         for name in [n for n in os.environ if n.startswith(CONTROL_PREFIXES) and n not in (
                 "DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR", "DCC_TOOLS_TASKS_DIR",
-                "DCC_TOOLS_CORE_SCHEMA_LEVEL")]:
+                "DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_CORE_STRUCTURED_OUTPUT")]:
             os.environ.pop(name)
         os.environ.pop("DANACO_SESSION", None)
         self.out: list = []
@@ -491,6 +491,39 @@ class MirrorTests(ServerCase):
         self.mirror_file("1.json").parent.mkdir(parents=True)
         self.mirror_file("1.json").write_text('{"id":"1","subject":"cudze"}', encoding="utf-8")
         self.assertEqual(self.text("danaco_task_create", {"subject": "moje"}), "OK 2")
+
+
+class DefaultOutputTests(ServerCase):
+    """Domyślny tryb rdzenia: odpowiedź bez structuredContent, pełne dane w pliku structured.jsonl sesji."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        os.environ.pop("DCC_TOOLS_CORE_STRUCTURED_OUTPUT")
+
+    def records(self) -> list[dict]:
+        path = self.session_file("structured.jsonl")
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+    def test_response_has_only_clean_text_and_no_output_schema(self):
+        result = self.call("danaco_task_create", {"subject": "Temat"})
+        self.assertNotIn("structuredContent", result)
+        self.assertEqual(result["content"][0]["text"], "OK 1")
+        self.assertTrue(all("outputSchema" not in tool for tool in self.server.tools_list()))
+        self.assertEqual(core.lint_text(self.text("danaco_task_list")), [])
+
+    def test_records_keep_the_result_shape_of_builtin_task_tools(self):
+        self.call("danaco_task_create", {"subject": "Temat"})
+        self.call("danaco_task_update", {"taskId": "1", "status": "in_progress"})
+        created, updated = self.records()
+        self.assertEqual((created["tool"], created["data"]["task"]), ("danaco_task_create", {"id": "1", "subject": "Temat"}))
+        data = updated["data"]
+        self.assertEqual((data["success"], data["taskId"], data["updatedFields"], data["statusChange"]),
+                         (True, "1", ["status"], {"from": "pending", "to": "in_progress"}))
+
+    def test_mirror_and_board_work_without_structured_content(self):
+        self.call("danaco_task_create", {"subject": "Temat", "description": "opis"})
+        self.assertEqual(json.loads(self.mirror_file("1.json").read_text(encoding="utf-8"))["status"], "pending")
+        self.assertIn("**1** Temat", self.session_file("tasks.md").read_text(encoding="utf-8"))
 
 
 class StateTests(ServerCase):
