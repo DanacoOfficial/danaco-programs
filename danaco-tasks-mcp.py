@@ -283,9 +283,18 @@ def task_update(arg: dict, ctx: core.Context) -> core.ToolResult:
     else:
         confirm = f"OK {ids[0]} r{outcome['updated'][0]['rev']}"
     subject = outcome["updated"][0].get("subject", "") if outcome["updated"] else ""
-    return core.ToolResult(data=data, confirm={"quiet": confirm, "compact": confirm}, digest=update_digest(outcome, changes),
-                           target=f"{ids[0]} {subject}".strip() if len(ids) == 1 else f"{len(ids)} zadań", ref=ids[0], control=control,
-                           allow_save=False)
+    result = core.ToolResult(data=data, confirm={"quiet": confirm, "compact": confirm}, digest=update_digest(outcome, changes),
+                             target=f"{ids[0]} {subject}".strip() if len(ids) == 1 else f"{len(ids)} zadań", ref=ids[0], control=control,
+                             allow_save=False)
+    update_add_links(result, [item["id"] for item in outcome["updated"]])
+    return result
+
+
+def update_add_links(result: core.ToolResult, changed: list[str]) -> None:
+    """Odnośniki `resource_link` zmienionych zadań (`danaco://task/<id>`) i tablicy `danaco://session/tasks.md`; po usunięciu tylko tablica."""
+    for tid in changed:
+        result.add_link(TASK_PREFIX + tid, f"zadanie {tid}", "text/markdown")
+    result.add_link(BOARD_URI, "tablica zadań sesji", "text/markdown")
 
 
 def report_tasks(sessions: list[str], start: str) -> tuple[list[dict], list[str]]:
@@ -606,13 +615,16 @@ def update_spec() -> core.ToolSpec:
              "done_when": {**SHARED_FIELDS["done_when"], "description": f"Nowe kryterium ukończenia. {unchanged}"},
              "due": {**SHARED_FIELDS["due"], "description": f"Termin RRRR-MM-DD albo RRRR-MM-DDTGG:MM. {unchanged}"},
              "estimate_min": {**SHARED_FIELDS["estimate_min"], "description": f"Szacunek pracy w minutach, od 0. {unchanged}"},
-             "parent_id": {**SHARED_FIELDS["parent_id"], "description": f"Numer zadania nadrzędnego (widok tree). {unchanged}"}},
+             "parent_id": {**SHARED_FIELDS["parent_id"], "description": f"Numer zadania nadrzędnego (widok tree). {unchanged}"},
+             "progress": {"type": "integer", "minimum": 0, "maximum": 100,
+                          "description": "Nowy postęp zadania w procentach, 0–100; 100 nie zmienia statusu, a status completed nie zmienia postępu. "
+                                         + unchanged}},
             ["taskId"], {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False},
             {"success": {"type": "boolean"}, "taskId": {"type": "string"}, "updatedFields": {"type": "array"}, "statusChange": {"type": "object"},
              "updated": {"type": "array"}, "deleted": {"type": "array"}, "unblocked": {"type": "array"}, "rev": {"type": "integer"}},
             "task", levels={"ids": "S", "tags": "B", "add_tags": "S", "remove_tags": "S", "removeBlockedBy": "S", "removeBlocks": "S",
                             "comment": "S", "done_summary": "S", "expect_rev": "S", "done_when": "F", "due": "F", "estimate_min": "F",
-                            "parent_id": "S", "priority": "S"},
+                            "parent_id": "S", "priority": "S", "progress": "S"},
             target=lambda a: str(a.get("taskId") or "-")))
 
 
