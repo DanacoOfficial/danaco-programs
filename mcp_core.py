@@ -14,6 +14,10 @@ Dwa rodzaje narzędzi w jednym `Server`:
   mierzy czas, składa `meta`, zapisuje zdarzenie w dzienniku aktywności (`activity.record`) i mapuje błędy na zwarte
   `{code, message, hint}` z zamkniętej listy `ERROR_CODES`.
 
+Odnośniki do plików wyniku: po bloku tekstowym i blokach obrazu odpowiedź bez błędu niesie bloki `resource_link` (`ToolResult.links`,
+odnośniki rdzenia do pliku nadwyżki i pliku `save_to`; `DCC_TOOLS_CORE_RESULT_LINKS`, `DCC_TOOLS_CORE_RESULT_LINKS_MAX`). Bloki nie wchodzą do
+koperty, `structured.jsonl` ani dziennika aktywności; serwery krotkowe przekazują je kluczem `links` danych albo przez `add_call_link`.
+
 Hierarchia ustawień (`setting`): pole wywołania > `DCC_TOOLS_<OBSZAR>_<PARAMETR>` > `DCC_TOOLS_CORE_<PARAMETR>` > domyślna.
 Głowy grup: `DANACO_CODE_CLI_TOOLS_<OBSZAR>_ENABLED` (obszary FILES, SHELL, WEB, TASKS, CORE; domyślnie 1).
 """
@@ -22,7 +26,9 @@ from __future__ import annotations
 import collections
 import dataclasses
 import errno
+import importlib
 import json
+import mimetypes
 import os
 import pathlib
 import re
@@ -31,6 +37,7 @@ import sys
 import threading
 import time
 import unicodedata
+import urllib.parse
 from collections.abc import Callable, Collection, Iterable
 from typing import Any, Literal, TypedDict, Unpack, overload
 
@@ -294,8 +301,140 @@ def _create_overflow_file(directory: pathlib.Path, label: str) -> tuple[int, pat
     return None
 
 
+_LINKS = threading.local()  # odnośniki bieżącego wywołania (wątek na wywołanie): `core` — dokłada rdzeń, `tool` — narzędzia serwerów krotkowych
+LINK_DESCRIPTION_MAX = 80
+
+
+def begin_links() -> None:
+    """Czyści odnośniki wątku; woła rdzeń na początku każdego wywołania narzędzia."""
+    _LINKS.core, _LINKS.tool = [], []
+
+
+def note_link(path: str, description: str, kind: str = "file", rel: str = "") -> None:
+    """Odnośnik rdzenia do pliku wyniku w bieżącym wywołaniu. `kind`: `overflow` (plik nadwyżki), `session` (plik katalogu `files/`
+    sesji; `rel` = ścieżka względna) albo `file` (inny plik). Bez wywołania `begin_links` odnośniki czeka kolejne wywołanie."""
+    if not hasattr(_LINKS, "core"):
+        begin_links()
+    _LINKS.core.append({"path": str(path), "description": description, "kind": kind, "rel": rel})
+
+
+def add_call_link(path_or_uri: str, description: str = "", mime: str = "", name: str = "") -> None:
+    """Odnośnik narzędzia bieżącego wywołania dla serwerów, których narzędzia przekazują krotki (programs, agents); to samo, co
+    `ToolResult.add_link`. Ścieżka bezwzględna albo adres `danaco://` / `file://`."""
+    if not hasattr(_LINKS, "tool"):
+        begin_links()
+    _LINKS.tool.append(link_item(path_or_uri, description, mime, name))
+
+
+def take_links() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Odnośniki rdzenia i narzędzia bieżącego wywołania; po odczycie lista wątku jest pusta."""
+    taken = (list(getattr(_LINKS, "core", [])), list(getattr(_LINKS, "tool", [])))
+    begin_links()
+    return taken
+
+
+def link_item(path_or_uri: str, description: str = "", mime: str = "", name: str = "") -> dict[str, str]:
+    """Element `ToolResult.links`: {uri, name, mime, description}; puste pola są uzupełniane przez rdzeń."""
+    return {"uri": path_or_uri, "name": name, "mime": mime, "description": description}
+
+
+def result_links_enabled() -> bool:
+    """`DCC_TOOLS_CORE_RESULT_LINKS` (domyślnie 1): wynik niesie bloki `resource_link` po bloku tekstowym."""
+    return bool(setting("CORE", "RESULT_LINKS", default=True, kind="bool") is True)
+
+
+def _resource_registered(uri: str) -> bool:
+    """Czy ten proces obsługuje `uri` w `resources/read`, wg rejestru modułu `mcp_resources` (`is_registered(uri)`; moduł zwraca fałsz przy
+    wyłączonych zasobach, a ustawienie zasobów należy do niego). Bez modułu (zasoby niewdrożone) żaden adres `danaco://` nie jest obsługiwany,
+    więc odnośniki są adresami `file://`."""
+    registry = sys.modules.get("mcp_resources")
+    if registry is None:
+        try:
+            registry = importlib.import_module("mcp_resources")
+        except ImportError:
+            return False
+    check = getattr(registry, "is_registered", None)
+    return bool(callable(check) and check(uri))
+
+
+def _file_uri(path: str) -> str:
+    return pathlib.Path(path).as_uri()
+
+
+def _core_link_uri(item: dict[str, str]) -> str:
+    """Adres odnośnika rdzenia wg specyfikacji: `danaco://overflow/<nazwa>`, `danaco://session/files/<ścieżka względna>` albo `file://`."""
+    path, kind = item["path"], item.get("kind", "file")
+    if kind == "overflow":
+        uri = "danaco://overflow/" + urllib.parse.quote(os.path.basename(path))
+    elif kind == "session" and item.get("rel"):
+        uri = "danaco://session/files/" + urllib.parse.quote(item["rel"])
+    else:
+        return _file_uri(path)
+    return uri if _resource_registered(uri) else _file_uri(path)
+
+
+def _tool_link_uri(item: dict[str, str]) -> str:
+    """Adres odnośnika narzędzia: ścieżka bezwzględna → `file://`; `danaco://` tylko do zasobu zarejestrowanego w tym procesie, inaczej
+    wpis ostrzeżenia w dzienniku bezpieczeństwa (bez wartości) i pusty adres (odnośnik pominięty)."""
+    raw = str(item.get("uri") or item.get("path") or "")
+    if raw.startswith("danaco://"):
+        if _resource_registered(raw):
+            return raw
+        path = str(item.get("path") or "")
+        mcp_guard.audit({"event": "resource_link_unregistered", "action": "file" if path.startswith("/") else "skipped"})
+        return _file_uri(path) if path.startswith("/") else ""
+    if raw.startswith("file://"):
+        return raw
+    return _file_uri(raw) if raw.startswith("/") else ""
+
+
+def _link_block(item: dict[str, str], from_core: bool) -> dict[str, str] | None:
+    uri = _core_link_uri(item) if from_core else _tool_link_uri(item)
+    if not uri:
+        return None
+    name = item.get("name") or os.path.basename(urllib.parse.unquote(uri.split("://", 1)[1]).rstrip("/")) or uri
+    mime = item.get("mime") or mimetypes.guess_type(name)[0] or "text/plain"
+    description = mcp_guard.mask(item.get("description", ""))[:LINK_DESCRIPTION_MAX]
+    return {"type": "resource_link", "uri": uri, "name": mcp_guard.mask(name), "mimeType": mime, "description": description}
+
+
+def result_link_blocks(core_links: list[dict[str, str]], tool_links: list[dict[str, str]], failed: bool = False) -> list[dict[str, str]]:
+    """Bloki `resource_link` odpowiedzi: najpierw odnośniki rdzenia, potem narzędzia, bez powtórzeń `uri`, najwyżej
+    `DCC_TOOLS_CORE_RESULT_LINKS_MAX` (20). Pusta lista przy `DCC_TOOLS_CORE_RESULT_LINKS=0` i w odpowiedzi z błędem."""
+    if failed or not result_links_enabled():
+        return []
+    limit = max(1, int(setting("CORE", "RESULT_LINKS_MAX", default=20, kind="int")))
+    blocks: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for from_core, items in ((True, core_links), (False, tool_links)):
+        for item in items:
+            block = _link_block(item, from_core)
+            if block is None or block["uri"] in seen:
+                continue
+            seen.add(block["uri"])
+            blocks.append(block)
+            if len(blocks) >= limit:
+                return blocks
+    return blocks
+
+
+def append_result_links(content: list[dict[str, Any]], tool_links: list[dict[str, str]] | None = None, failed: bool = False,
+                        suppressed: bool = False) -> None:
+    """Dokłada do `content` bloki `resource_link` bieżącego wywołania (procedura 2.4); jedna funkcja dla `ToolSpec` i serwerów
+    krotkowych. `suppressed` (odpowiedź „bez zmian”) i `failed` dają zero bloków; odnośniki wątku są zawsze zużywane."""
+    core_links, call_links = take_links()
+    if not suppressed:
+        content.extend(result_link_blocks(core_links, [*(tool_links or []), *call_links], failed))
+
+
+def _lines_in(text: str) -> int:
+    return text.count("\n") + (0 if text.endswith("\n") or not text else 1)
+
+
 def store_overflow(label: str, text: str, directory_name: str = DEFAULT_OVERFLOW_DIR) -> str:
-    """Zapisuje pełną treść wyniku w pliku (0600) i zwraca jego ścieżkę; pusty napis, gdy zapis się nie powiódł."""
+    """Zapisuje pełną treść wyniku w pliku (0600) i zwraca jego ścieżkę; pusty napis, gdy zapis się nie powiódł.
+
+    Po zapisie dokłada odnośnik rdzenia `nadwyżka wyniku (<N> wierszy)` do bieżącego wywołania (blok `resource_link`)."""
     try:
         directory = overflow_dir(directory_name)
         _prune_overflow(directory)
@@ -305,6 +444,7 @@ def store_overflow(label: str, text: str, directory_name: str = DEFAULT_OVERFLOW
         fd, path = created
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             stream.write(text)
+        note_link(str(path), f"nadwyżka wyniku ({_lines_in(text)} wierszy)", "overflow")
         return str(path)
     except OSError:
         return ""
@@ -624,6 +764,11 @@ class ToolResult:
     verbatim: list[str] | str = dataclasses.field(default_factory=list)  # treść dosłowna (dokument, plik, strona) w `text`; pomijana przez lint
     blocks: list[dict[str, Any]] = dataclasses.field(default_factory=list)  # dodatkowe bloki content (np. obraz) po bloku tekstowym; tylko bez błędu
     is_error: bool = False           # True: odpowiedź ma isError:true i ok:false mimo wyniku (np. kod wyjścia polecenia ≠ 0)
+    links: list[dict[str, str]] = dataclasses.field(default_factory=list)  # odnośniki do plików wyniku: bloki `resource_link` po bloku tekstowym
+
+    def add_link(self, path_or_uri: str, description: str = "", mime: str = "", name: str = "") -> None:
+        """Dodaje odnośnik do pliku wyniku (ścieżka bezwzględna, `file://` albo `danaco://`); rdzeń wylicza `uri`, `name` i `mimeType`."""
+        self.links.append(link_item(path_or_uri, description, mime, name))
 
 
 @dataclasses.dataclass
@@ -1036,6 +1181,7 @@ class Server:
         if unknown:
             raise ArgumentError(f"Pola {', '.join(unknown)} nie należą do narzędzia. Dozwolone pola: "
                                 f"{', '.join(input_schema['properties']) or 'brak'}.")
+        begin_links()
         result = handler(arg)
         if name in self.lint_tools:  # tekst całkowicie sporządzony przez serwer: naruszenia trafiają do dziennika bezpieczeństwa
             problems = lint_text(result[0] if isinstance(result, tuple) else result)
@@ -1044,15 +1190,23 @@ class Server:
         if isinstance(result, tuple):
             self._respond_pair(id_, name, result)
         else:
-            self.respond(id_, {"content": [{"type": "text", "text": result}], "isError": False})
+            content: list[dict[str, Any]] = [{"type": "text", "text": result}]
+            append_result_links(content)
+            self.respond(id_, {"content": content, "isError": False})
 
     def _respond_pair(self, id_: Any, name: str, result: tuple[str, dict[str, Any]]) -> None:
+        """Odpowiedź narzędzia krotkowego `(tekst, dane)`; klucz `links` danych (lista elementów `ToolResult.links`) niesie odnośniki
+        do plików wyniku i nie trafia do `structuredContent` ani do dziennika."""
         text, data = result
+        links = data.get("links") if isinstance(data, dict) else None
+        if isinstance(data, dict) and "links" in data:
+            data = {key: value for key, value in data.items() if key != "links"}
         failed = bool(self.is_error(data)) if self.is_error else False
         message: dict[str, Any] = {"content": [{"type": "text", "text": text}]}
         if structured_output():
             message["structuredContent"] = data  # schematy wyniku narzędzi tego rodzaju są stałe; oznaczenie niesie `_meta.danaco`
         message["isError"] = failed
+        append_result_links(message["content"], links if isinstance(links, list) else None, failed)
         activity.record_structured(session_id(), str(id_), name, data, "error" if failed else "ok")
         self.respond(id_, message)
 
@@ -1119,6 +1273,7 @@ class Server:
 
     def _call_spec(self, id_: Any, spec: ToolSpec, arg: dict[str, Any]) -> None:
         started = time.time()
+        begin_links()
         call = _Call(spec, arg if isinstance(arg, dict) else {}, str(id_), session_id(), secrets.token_hex(4))  # błąd argumentów zgłasza _check_arguments
         timer: threading.Timer | None = None
         try:
@@ -1281,6 +1436,7 @@ class Server:
             content.extend(result.blocks)  # bloki (np. obraz) tylko przy treści wydanej modelowi w tej odpowiedzi
         if setting("CORE", "ACTIVITY_VIEW_BLOCK", default=False, kind="bool") and activity.view_enabled():
             content.append({"type": "text", "text": activity.format_row(event), "annotations": {"audience": ["user"]}})
+        append_result_links(content, result.links, call.failed, bool(env.get("unchanged")))  # po tekście i blokach obrazu; poza kopertą i dziennikiem
         activity.record_structured(call.session, call.request_id, call.spec.name, {k: v for k, v in env.items() if k != "activity"},
                                    call.status, event.get("seq"))
         response: dict[str, Any] = {"content": content}

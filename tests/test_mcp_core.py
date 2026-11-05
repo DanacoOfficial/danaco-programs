@@ -702,7 +702,7 @@ class InterfaceTests(ServerCase):
             self.assertEqual(len(call({"file_path": "/a"})), 2)
             self.assertEqual(call({"file_path": "/a", "unchanged_since": etag}), [{"type": "text", "text": core.MARK_SHORT + f"\n= {etag}"}])
             saved = call({"file_path": "/a", "save_to": "x/opis.txt"})
-            self.assertEqual(len(saved), 1)
+            self.assertEqual(len([block for block in saved if block["type"] != "resource_link"]), 1)  # odnośnik do pliku save_to dochodzi po tekście
             self.assertTrue(core.strip_mark(saved[0]["text"]).startswith("OK "))
             with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_DEDUPE": "auto"}):
                 self.assertEqual(len(call({"file_path": "/auto"})), 2)
