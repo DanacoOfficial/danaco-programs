@@ -678,6 +678,12 @@ zmian.
 
 Wyszukuje pliki i katalogi po wzorcu glob i zwraca ścieżki posortowane (domyślnie od najnowszych).
 
+Widok `view=sizes` zwraca jeden wiersz na katalog (`<rozmiar> <liczba plików>  <ścieżka wg path_style>`, od największych;
+głębokość agregacji określa `group_depth`, domyślnie 1) i wiersz końcowy `razem: <rozmiar> w <n> plikach`; sumy obejmują tylko
+pliki pasujące do wzorca i filtrów, `count_only` zwraca sam wiersz `razem`, a `type=d` jest odrzucane. Wiersz `razem` kończy
+ostatnią stronę (`limit`, `offset`, `cursor` działają na wierszach katalogów). Przy wywołaniu z `_meta.progressToken` przeszukiwanie
+wysyła powiadomienia postępu `przeszukuję · <n> wpisów · <m> trafień · <hh:mm:ss>`.
+
 <!-- generowane: parametry danaco_glob -->
 - **`pattern`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Wzorzec
   glob: *, ** (podkatalogi), ?, [abc], {a,b}.
@@ -715,8 +721,9 @@ Wyszukuje pliki i katalogi po wzorcu glob i zwraca ścieżki posortowane (domyś
   Kolumny po ścieżce: size, mtime, mode, type, lines.
 - **`path_style`:** `enum absolute/relative/factored` · wymagany: nie · domyślna: absolute · poziom:
   standard · Ścieżki: absolute, relative albo factored (wspólny prefiks raz).
-- **`view`:** `enum list/tree` · wymagany: nie · domyślna: list · poziom: standard · Widok: list
-  albo tree (drzewo z licznikami).
+- **`view`:** `enum list/tree/sizes` · wymagany: nie · domyślna: list · poziom: standard · Widok:
+  list, tree (drzewo z licznikami) albo sizes (drzewo katalogów z sumą rozmiarów i liczbą plików do
+  głębokości group_depth, od największych).
 - **`exclude_preset`:** `array[string]` · wymagany: nie · domyślna: vcs · poziom: standard · Zestawy
   wykluczeń: vcs, deps, build, cache albo none.
 - **`min_size`:** `string` · wymagany: nie · domyślna: brak · poziom: full · Najmniejszy rozmiar
