@@ -418,7 +418,7 @@ def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, mar
     pairs = [(ASSIGNEE, task.get(ASSIGNEE)), ("tags", ",".join(task.get("tags", []))),
              ("blockedBy", ",".join(task.get("blockedBy", []))), ("blocks", ",".join(task.get("blocks", []))),
              ("parent", task.get("parent_id")), ("due", task.get("due")), ("estimate_min", task.get("estimate_min")),
-             ("rev", task.get("rev"))]
+             ("progress", None if task.get("progress") is None else f"{task['progress']}%"), ("rev", task.get("rev"))]
     line = " ".join(f"{k}={kv(v)}" for k, v in pairs if v not in (None, ""))
     description = task.get("description", "")
     if description_max and len(description) > description_max:

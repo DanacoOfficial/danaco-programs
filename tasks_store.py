@@ -51,7 +51,7 @@ CREATE_KEYS = ("ref", "subject", "description", "activeForm", "status", "priorit
                "metadata", "done_when", "due", "estimate_min", "parent_id", "progress")
 UPDATE_KEYS = ("subject", "description", "activeForm", "status", "priority", "tags", "add_tags", "remove_tags", "addBlockedBy",
                "removeBlockedBy", "addBlocks", "removeBlocks", ASSIGNEE, "metadata", "done_when", "due", "estimate_min", "parent_id",
-               "done_summary", "comment")
+               "done_summary", "comment", "progress")
 SINGLE_ONLY = ("subject", "description")
 
 
@@ -759,11 +759,11 @@ class TaskStore:
 
     def _scalars(self, task: dict, changes: dict, diff: dict) -> None:
         for key in ("subject", "description", "activeForm", "status", "priority", ASSIGNEE, "done_when", "due", "estimate_min",
-                    "done_summary"):
+                    "done_summary", "progress"):
             if key not in changes:
                 continue
             new = changes[key]
-            old = task.get(key, "" if key != "estimate_min" else None)
+            old = task.get(key, "" if key not in ("estimate_min", "progress") else None)
             if new != old and not (new in ("", None) and old in ("", None)):
                 diff[key] = [old, new]
                 if new in ("", None):
