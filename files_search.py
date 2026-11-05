@@ -5,6 +5,8 @@ oraz `rg` jako podproces; bez `mcp_core` i bez `mcp_guard`).
 Ochrona ścieżek jest wstrzykiwana: funkcje przyjmują wywołanie `protected(path) -> bool` (w serwerze `mcp_guard.is_protected`) i
 liczą wpisy ukryte przez politykę. Wpisy chronione są pomijane już w trakcie przeszukiwania (przycinanie katalogów, wzorce
 `--glob '!…'` dla `rg`), a dodatkowo odfiltrowywane z wyniku — druga linia obrony.
+
+Jedyny związek z rdzeniem to `mcp_notify.ticker` w `run_grep` (powiadomienia postępu; bez tokena w wywołaniu nie robi nic).
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ from typing import IO, Any, TypedDict, Unpack
 
 import files_ops
 import mcp_environment
+import mcp_notify
 
 EXCLUDE_PRESETS = {
     "vcs": (".git", ".hg", ".svn", ".bzr"),
@@ -476,14 +479,19 @@ def _store_event(result: GrepResult, options: GrepOptions, kind: str, data: dict
         result.stored += 1
 
 
-def _read_json_stream(stream: IO[bytes], result: GrepResult, options: GrepOptions, blocked: Callable[[str], bool]) -> None:
-    """Zdarzenia JSON `rg` (match, context, summary) składane w wynik; ścieżki chronione są pomijane."""
+def _read_json_stream(stream: IO[bytes], result: GrepResult, options: GrepOptions, blocked: Callable[[str], bool],
+                      files_seen: list[int] | None = None) -> None:
+    """Zdarzenia JSON `rg` (match, context, summary) składane w wynik; ścieżki chronione są pomijane.
+
+    `files_seen` (opcjonalny jednoelementowy licznik dla powiadomień postępu) rośnie przy każdym zdarzeniu `begin`."""
     for raw in stream:
         try:
             event = json.loads(raw)
         except ValueError:
             continue
         kind, data = event.get("type"), event.get("data", {})
+        if kind == "begin" and files_seen is not None:
+            files_seen[0] += 1
         if kind in ("match", "context"):
             path = _text_of(data.get("path"))
             if not blocked(path):
@@ -531,12 +539,21 @@ def run_grep(options: GrepOptions, protected: Callable[[str], bool]) -> GrepResu
                 hidden.add(path)
         return protected_cache[path]
 
+    files_seen = [0]
+
+    def grep_progress_text() -> str:
+        elapsed = int(time.monotonic() - started)
+        return (f"przeszukuję · {files_seen[0]} plików · {result.matches_total} trafień · "
+                f"{elapsed // 3600:02d}:{elapsed % 3600 // 60:02d}:{elapsed % 60:02d}")
+
     try:
         out, err = _pipes(process)
-        if options.files_without_match:
-            result.without_match = [path for path in (raw.decode("utf-8", "replace").rstrip("\n") for raw in out) if path and not blocked(path)]
-        else:
-            _read_json_stream(out, result, options, blocked)
+        with mcp_notify.ticker(grep_progress_text, total=options.timeout_s):
+            if options.files_without_match:
+                result.without_match = [path for path in (raw.decode("utf-8", "replace").rstrip("\n") for raw in out) if path and not blocked(path)]
+                files_seen[0] = len(result.without_match)
+            else:
+                _read_json_stream(out, result, options, blocked, files_seen)
         out.close()
         error_text = err.read().decode("utf-8", "replace").strip()
         code = process.wait()
