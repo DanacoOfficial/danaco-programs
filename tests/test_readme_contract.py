@@ -69,7 +69,14 @@ VARIABLE_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
 REPLACEMENT_LOG: list[tuple[str, str]] = []
 VARIABLES_REGION = "zmienne"
 MATRIX_REGION = "macierz"
-REGION_START = re.compile(r"^<!-- generowane: (?:parametry (danaco_[a-z_]+)|(zmienne)|(macierz)) -->$")
+REGION_START = re.compile(r"^<!-- generowane: (?:parametry (danaco_[a-z_]+)|(zmienne)|(macierz)|narzędzia (danaco-vm-[a-z-]+)) -->$")
+PROGRAMS_FILE = "danaco-programs-mcp.py"
+#: Narzędzia stałe serwera programów; narzędzia kategorii `danaco_programs_<kategoria>` powstają z katalogu (zależą od hosta), więc
+#: README opisuje je jako rodzinę, a nie wierszami parametrów.
+FIXED_PROGRAMS_TOOLS = ("danaco_programs_search", "danaco_programs_catalog", "danaco_programs_describe", "danaco_programs_run",
+                        "danaco_vm_catalog")
+VM_PREFIX = "danaco-vm-"  # serwery maszyn wirtualnych: nazwy narzędzi (`exec`, `info`, …) powtarzają się w serwerach, więc region na serwer
+VM_REGION_PREFIX = "vm:"
 #: Kolejność nazw narzędzi własnych (skróconych) w wierszach macierzy pól wspólnych w rozdziale 2.
 MATRIX_TOOL_ORDER = ("read", "glob", "grep", "stat", "write", "edit", "notebook_edit", "shell", "shell_job", "web_fetch", "task_create",
                      "task_get", "task_list", "task_update", "report", "status")
@@ -147,6 +154,8 @@ def tool_rows(file: str) -> dict[str, list[list[str]]]:
     levels = {level: {t["name"]: t for t in list_tools(file, level)} for level in ("basic", "standard", "full")}
     rows: dict[str, list[list[str]]] = {}
     for name, tool in levels["full"].items():
+        if file == PROGRAMS_FILE and name not in FIXED_PROGRAMS_TOOLS:
+            continue
         schema = tool["inputSchema"]
         required = set(schema.get("required", []))
         table = []
@@ -234,10 +243,32 @@ def build_rows() -> tuple[dict[str, list[list[str]]], dict[str, str]]:
     rows: dict[str, list[list[str]]] = {}
     tool_server: dict[str, str] = {}
     for server, file in server_files():
+        if server.startswith(VM_PREFIX):
+            continue
         for tool, table in tool_rows(file).items():
             rows[tool] = table
             tool_server[tool] = server
     return rows, tool_server
+
+
+def vm_servers() -> list[tuple[str, str]]:
+    return [(server, file) for server, file in server_files() if server.startswith(VM_PREFIX)]
+
+
+def category_tools() -> list[dict]:
+    """Narzędzia kategorii serwera programów (`danaco_programs_<kategoria>`) z `tools/list` na tym hoście."""
+    return [t for t in list_tools(PROGRAMS_FILE, "basic") if t["name"] not in FIXED_PROGRAMS_TOOLS]
+
+
+def render_vm_region(file: str) -> list[str]:
+    """Narzędzia serwera maszyn wirtualnych: nazwa i pola wejścia (wymagane oznaczone) z `tools/list`."""
+    lines: list[str] = []
+    for tool in list_tools(file, "full"):
+        schema = tool["inputSchema"]
+        required = set(schema.get("required", []))
+        fields = ", ".join(f"`{name}`" + (" (wymagane)" if name in required else "") for name in schema["properties"])
+        lines += render_text_item(f"- **`{tool['name']}`:** pola: {fields}")
+    return lines
 
 
 def readme_regions(text: str) -> dict[str, list[str]]:
@@ -247,7 +278,7 @@ def readme_regions(text: str) -> dict[str, list[str]]:
     for line in text.splitlines():
         start = REGION_START.match(line)
         if start:
-            current = start.group(1) or start.group(2) or start.group(3)
+            current = start.group(1) or start.group(2) or start.group(3) or VM_REGION_PREFIX + start.group(4)
             result[current] = []
         elif line == REGION_END:
             current = None
@@ -313,6 +344,8 @@ def regenerate(text: str, rows: dict[str, list[list[str]]]) -> str:
                 out += render_variables(variable_rows())
             elif start.group(3):
                 out += render_matrix(own_tools(rows))
+            elif start.group(4):
+                out += render_vm_region(dict(vm_servers())[start.group(4)])
             else:
                 out += render_region(rows[start.group(1)])
             skipping = True
@@ -392,14 +425,39 @@ class ReadmeContractTest(unittest.TestCase):
             for tool in (t for t, name in self.tool_server.items() if name == server):
                 print(f"\n#### `{tool}`\n")
                 print("\n".join(render_region(self.rows[tool])))
+        for server, file in vm_servers():
+            print(f"\n#### `{server}`\n")
+            print("\n".join(render_vm_region(file)))
+        print("\nNARZĘDZIA KATEGORII", len(category_tools()), [t["name"] for t in category_tools()])
         print("\nZMIENNE", len(code_variables()))
         print("\n".join(render_variables(variable_rows())))
         print("\nPODMIANY REDAKCYJNE", len(set(REPLACEMENT_LOG)))
         print("\n".join(format_replacements()))
 
     def test_tool_names_match_tools_list(self):
-        self.assertEqual(set(self.documented) - {VARIABLES_REGION, MATRIX_REGION}, set(self.rows))
-        self.assertEqual(len(self.rows), 26)
+        documented = {name for name in self.documented if not name.startswith(VM_REGION_PREFIX)}
+        self.assertEqual(documented - {VARIABLES_REGION, MATRIX_REGION}, set(self.rows))
+        self.assertEqual(len(self.rows), 26)  # narzędzia stałe; narzędzia kategorii i maszyn wirtualnych opisują osobne testy
+
+    def test_category_tools_are_a_documented_family(self):
+        """Narzędzia kategorii mają jedno pole `query`; README opisuje rodzinę `danaco_programs_<kategoria>` (liczba zależy od katalogu)."""
+        tools = category_tools()
+        self.assertTrue(tools)
+        for tool in tools:
+            with self.subTest(tool=tool["name"]):
+                self.assertEqual(list(tool["inputSchema"]["properties"]), ["query"])
+                self.assertFalse(tool["inputSchema"].get("required"))
+        with open(README, encoding="utf-8") as stream:
+            self.assertIn("`danaco_programs_<kategoria>`", stream.read())
+
+    def test_vm_server_regions_match_tools_list(self):
+        """Region `narzędzia danaco-vm-<pula>` wymienia narzędzia i pola wejścia każdego serwera maszyn wirtualnych."""
+        servers = vm_servers()
+        self.assertEqual([server for server, _ in servers], ["danaco-vm-windows", "danaco-vm-android", "danaco-vm-linux", "danaco-vm-design-studio"])
+        for server, file in servers:
+            with self.subTest(server=server):
+                self.assertEqual(self.documented.get(VM_REGION_PREFIX + server), render_vm_region(file),
+                                 f"Region narzędzi {server} różni się od tools/list")
 
     def test_common_field_matrix_matches_code_and_tools_list(self):
         own = own_tools(self.rows)

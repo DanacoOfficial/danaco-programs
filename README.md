@@ -4,7 +4,7 @@
 |---|---|
 | **Nazwa** | Danaco MCP Programs Config — serwery MCP narzędzi Danaco |
 | **Grupa** | Danaco Config / Danaco MCP Programs Config |
-| **Opis** | Katalog serwerów MCP narzędzi Danaco: sześć serwerów stdio<br>(JSON-RPC 2.0, biblioteka standardowa Pythona) z 26 narzędziami<br>programów, agentów w tle, plików, powłoki, sieci i zadań.<br>Wspólny rdzeń zapisuje dziennik aktywności i katalog wyników,<br>a warstwa ochrony odrzuca ścieżki chronione i maskuje<br>poświadczenia. Serwery trafiają do sesji wyłącznie z pliku<br>uruchomienia profilu Danaco Code CLI (launch.json), a zgodność<br>opisu z kodem sprawdza test README. |
+| **Opis** | Katalog serwerów MCP narzędzi Danaco: dziesięć serwerów stdio<br>(JSON-RPC 2.0, biblioteka standardowa Pythona) z 84 narzędziami<br>programów, agentów w tle, plików, powłoki, sieci, zadań<br>i maszyn wirtualnych.<br>Wspólny rdzeń zapisuje dziennik aktywności i katalog wyników,<br>a warstwa ochrony odrzuca ścieżki chronione i maskuje<br>poświadczenia. Serwery trafiają do sesji wyłącznie z pliku<br>uruchomienia profilu Danaco Code CLI (launch.json), a zgodność<br>opisu z kodem sprawdza test README. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
 | **Data** | 2026-11-03 |
@@ -40,19 +40,25 @@
 
 ## 1. Przeznaczenie i zakres
 
-Katalog `/danaco-nexus/danaco-config/danaco-mcp-programs-config` zawiera 6 serwerów MCP (stdio,
-JSON-RPC 2.0, tylko biblioteka standardowa Pythona) z 26 narzędziami: 16 własnych narzędzi
-plikowych, powłoki, sieci, zadań, raportu i stanu sesji oraz 5 narzędzi programów i 5 narzędzi
-agentów w tle.
+Katalog `/danaco-nexus/danaco-config/danaco-mcp-programs-config` zawiera 10 serwerów MCP (stdio,
+JSON-RPC 2.0, tylko biblioteka standardowa Pythona) z 84 narzędziami: 16 własnych narzędzi
+plikowych, powłoki, sieci, zadań, raportu i stanu sesji, 5 narzędzi programów, 16 narzędzi
+kategorii katalogu programów (`danaco_programs_<kategoria>`), 5 narzędzi agentów w tle oraz 42
+narzędzia maszyn wirtualnych (cztery serwery, po jednej puli). Liczba narzędzi kategorii równa się
+liczbie kategorii katalogu programów na danym hoście (16 w katalogu na danaco-nexus); pozostałe
+liczby są stałe.
 Serwery trafiają do sesji wyłącznie z pliku uruchomienia profilu (`launch.json`, sekcja
 `mcp_servers`).
 
 Serwery katalogu:
 
 - **`danaco-programs-mcp`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-programs-mcp.py` · narzędzia (5):
-  `danaco_programs_search`, `danaco_programs_catalog`, `danaco_programs_describe`,
-  `danaco_programs_run`, `danaco_vm_catalog`
+  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-programs-mcp.py` · narzędzia (5
+  stałych i po jednym na kategorię katalogu, na danaco-nexus 5 + 16): `danaco_programs_search`,
+  `danaco_programs_catalog`, `danaco_programs_describe`, `danaco_programs_run`,
+  `danaco_vm_catalog` oraz `danaco_programs_<kategoria>` (`3d`, `ai`, `audio`, `code`, `danaco`,
+  `data`, `devops`, `diagnostics`, `documents`, `graphics`, `images`, `mobile`, `security`,
+  `tests`, `video`, `web`)
 - **`danaco-agents-mcp`:** plik
   `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-agents-mcp.py` · narzędzia (5):
   `danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`,
@@ -71,6 +77,24 @@ Serwery katalogu:
   `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-tasks-mcp.py` · narzędzia (6):
   `danaco_task_create`, `danaco_task_get`, `danaco_task_list`, `danaco_task_update`, `danaco_report`,
   `danaco_status`
+- **`danaco-vm-windows`:** plik
+  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-vm-windows-mcp.py` · narzędzia (9):
+  `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`, `screenshot`, `input`
+- **`danaco-vm-android`:** plik
+  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-vm-android-mcp.py` · narzędzia (13):
+  `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`, `screenshot`, `input`, `install`,
+  `run`, `ui`, `logcat`
+- **`danaco-vm-linux`:** plik
+  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-vm-linux-mcp.py` · narzędzia (7):
+  `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`
+- **`danaco-vm-design-studio`:** plik
+  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-vm-design-studio-mcp.py` ·
+  narzędzia (13): `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`, `screenshot`,
+  `input`, `sheet`, `render`, `preview`, `profile`
+
+Narzędzia maszyn wirtualnych mają krótkie nazwy bez przedrostka `danaco_` (nazwy wpisane w
+uprawnieniach `tools.json` kont jako `mcp__danaco-vm-<pula>__<narzędzie>`); rozróżnia je przedrostek
+serwera.
 
 Narzędzie `danaco_web_search` nie istnieje w żadnym serwerze. Pełna nazwa narzędzia w sesji ma
 postać `mcp__<serwer>__<narzędzie>`; przykład: `mcp__danaco-files-mcp__danaco_read`.
@@ -397,7 +421,7 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `README.md` — ten opis · tworzy: danaco-official · trwały: tak
 - `.importlinter` — kontrakt importów: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi (sprawdza go `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_import_contract.py`) · tworzy: danaco-official · trwały: tak
 - `servers.tsv` — serwery MCP: nazwa i plik · tworzy: danaco-official · trwały: tak
-- `danaco-programs-mcp.py` — serwer MCP programów i maszyn · tworzy: danaco-official · trwały: tak
+- `danaco-programs-mcp.py` — serwer MCP programów, kategorii katalogu (`danaco_programs_<kategoria>`) i wykazu maszyn · tworzy: danaco-official · trwały: tak
 - `danaco-programs.py` — wywołanie programów katalogu z wiersza poleceń · tworzy: danaco-official · trwały: tak
 - `programs_run.py` — elementy narzędzia `run` wspólne dla serwerów katalogu programów: ucięcie i zapis wyjścia oraz konto na nexusie · tworzy: danaco-official · trwały: tak
 - `assignment.py` — wczytanie i ocena przydziału programów, normalizacja nazw kategorii, stan pliku przydziału do przeładowania (`signature`, `changed_since`) · tworzy: danaco-official · trwały: tak
@@ -425,6 +449,11 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `tasks_views.py` — widoki zadań: list, summary, board, tree, tablica `tasks.md` · tworzy: danaco-official · trwały: tak
 - `report_tool.py` — składanie raportu sesji z dziennika aktywności i zadań · tworzy: danaco-official · trwały: tak
 - `status_tool.py` — narzędzie `danaco_status`: pulpit sesji z `session.json` · tworzy: danaco-official · trwały: tak
+- `danaco-vm-mcp.py` — wspólny serwer MCP maszyn wirtualnych: jedna pula na proces (argument `windows`, `android`, `linux` albo `design-studio`), narzędzia `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`, `screenshot`, `input` i narzędzia puli; backend `danaco-vm`; działa na rdzeniu `mcp_core` · tworzy: danaco-official · trwały: tak
+- `danaco-vm-windows-mcp.py` — uruchomienie serwera maszyn wirtualnych dla puli windows (`servers.tsv` nie przenosi argumentów) · tworzy: danaco-official · trwały: tak
+- `danaco-vm-android-mcp.py` — uruchomienie serwera maszyn wirtualnych dla puli android · tworzy: danaco-official · trwały: tak
+- `danaco-vm-linux-mcp.py` — uruchomienie serwera maszyn wirtualnych dla puli linux · tworzy: danaco-official · trwały: tak
+- `danaco-vm-design-studio-mcp.py` — uruchomienie serwera maszyn wirtualnych dla puli design-studio · tworzy: danaco-official · trwały: tak
 - `mcp_core.py` — wspólny rdzeń serwerów MCP: protokół, argumenty, zapis nadwyżki wyniku, `ToolSpec`, koperta wyniku, ustawienia · tworzy: danaco-official · trwały: tak
 - `mcp_guard.py` — ochrona ścieżek, maskowanie wyjścia i dziennik decyzji · tworzy: danaco-official · trwały: tak
 - `mcp_notify.py` — powiadomienia postępu (`notifications/progress`) dla wywołań z `_meta.progressToken`: kontekst wywołania, `progress`, `ticker` · tworzy: danaco-official · trwały: tak
@@ -443,7 +472,9 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 
 ### Wykaz narzędzi i parametrów
 
-Wykaz parametrów 26 narzędzi jest generowany z odpowiedzi `tools/list` i porównywany z kodem testem
+Wykaz parametrów 26 narzędzi stałych (bez narzędzi kategorii `danaco_programs_<kategoria>` i bez
+narzędzi maszyn wirtualnych, opisanych w ich serwerach) jest generowany z odpowiedzi `tools/list`
+i porównywany z kodem testem
 `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py` (rozdział
 11). Każda pozycja zawiera po nazwie parametru, rozdzielone znakiem „ · ”: typ, pole „wymagany”,
 pole „domyślna”, pole „poziom” i opis:
@@ -475,6 +506,24 @@ serwerach kopiuje katalog z nexusa, a `danaco_programs_run` wykonuje zadanie na 
 `output`; w poleceniu `$INPUT_DIR` i `$OUTPUT_DIR`).
 Wyniki danaco_programs_search, danaco_programs_catalog i danaco_programs_describe niosą odnośniki
 resource_link do skilli (danaco://programs/skill/…).
+
+Wersja serwera: 4.1.0 (3.0.0 → 4.1.0: narzędzia kategorii i krótka instrukcja serwera; prompty,
+zasoby i przeładowanie przydziału z wersji kandydata bez zmian). Instrukcja serwera zawiera zasady
+trzech poziomów katalogu i zasadę przydziału; wykaz kategorii z liczbą programów i wykaz maszyn
+wirtualnych leżą w zasobie `danaco://programs/catalog`.
+
+#### `danaco_programs_<kategoria>`
+
+Rodzina narzędzi „otwórz kategorię”: po jednym narzędziu `danaco_programs_<kategoria>` na każdą
+kategorię katalogu objętą przydziałem profilu (na danaco-nexus 16: `3d`, `ai`, `audio`, `code`,
+`danaco`, `data`, `devops`, `diagnostics`, `documents`, `graphics`, `images`, `mobile`, `security`,
+`tests`, `video`, `web`). Narzędzie powstaje z `categories.json` w pętli (`category_handler`) i
+korzysta z funkcji wykazu i wyszukiwania programów, więc wynik jest taki sam jak
+`danaco_programs_catalog` z polem `category` (bez pola `query`) albo `danaco_programs_search` z
+polem `category` (z polem `query`, najwyżej 30 pozycji). Opis narzędzia zaczyna się od pierwszego
+zdania opisu kategorii. Jedyne pole wejścia to opcjonalne `query` (`string`, 2…200 znaków; domyślnie
+brak, wtedy wykaz wszystkich programów kategorii). Liczba narzędzi zależy od katalogu, dlatego
+README nie wylicza ich pól wierszami generowanymi.
 
 #### `danaco_programs_search`
 
@@ -1610,6 +1659,103 @@ obiekt co plik `session.json`), a etag nie zmienia się od własnych wywołań n
   poprzedniego wyniku; zgodny daje wynik bez treści.
 <!-- /generowane -->
 
+### Serwer `danaco-vm-windows`
+
+Serwer maszyn wirtualnych puli windows (Windows 11, PowerShell w `C:\praca`): plik uruchomienia
+`danaco-vm-windows-mcp.py` wywołuje `danaco-vm-mcp.py windows`. Backend: polecenie
+`danaco-vm [--zadanie ID] windows <operacja>`. Zasady wspólne serwerów maszyn wirtualnych opisuje
+sekcja serwera `danaco-vm-design-studio`.
+
+<!-- generowane: narzędzia danaco-vm-windows -->
+- **`info`:** pola: `include_skill`
+- **`status`:** pola: `job`
+- **`start`:** pola: `job`, `wait_s`
+- **`stop`:** pola: `job`
+- **`exec`:** pola: `job`, `command` (wymagane), `timeout_s`, `desktop`
+- **`upload`:** pola: `job`, `source_dir` (wymagane), `replace`
+- **`get`:** pola: `job`, `paths` (wymagane), `target_dir` (wymagane)
+- **`screenshot`:** pola: `job`, `path`
+- **`input`:** pola: `job`, `actions` (wymagane)
+<!-- /generowane -->
+
+### Serwer `danaco-vm-android`
+
+Serwer maszyn wirtualnych puli android (Android 15, powłoka urządzenia z uprawnieniami root):
+plik uruchomienia `danaco-vm-android-mcp.py` wywołuje `danaco-vm-mcp.py android`; `start` przyjmuje
+profil `phone` albo `tablet`.
+
+<!-- generowane: narzędzia danaco-vm-android -->
+- **`info`:** pola: `include_skill`
+- **`status`:** pola: `job`
+- **`start`:** pola: `job`, `wait_s`, `profile`
+- **`stop`:** pola: `job`
+- **`exec`:** pola: `job`, `command` (wymagane), `timeout_s`
+- **`upload`:** pola: `job`, `source_dir` (wymagane), `replace`
+- **`get`:** pola: `job`, `paths` (wymagane), `target_dir` (wymagane)
+- **`screenshot`:** pola: `job`, `path`
+- **`input`:** pola: `job`, `actions` (wymagane)
+- **`install`:** pola: `job`, `file` (wymagane)
+- **`run`:** pola: `job`, `package` (wymagane), `activity`
+- **`ui`:** pola: `job`
+- **`logcat`:** pola: `job`, `package`, `lines`, `filter`
+<!-- /generowane -->
+
+### Serwer `danaco-vm-linux`
+
+Serwer maszyn wirtualnych puli linux (Debian 13 bez grafiki, `sudo` bez hasła w maszynie, `bash` w
+`/home/danaco/praca`): plik uruchomienia `danaco-vm-linux-mcp.py` wywołuje `danaco-vm-mcp.py
+linux`. Maszyna nie ma ekranu, więc brak narzędzi `screenshot` i `input`.
+
+<!-- generowane: narzędzia danaco-vm-linux -->
+- **`info`:** pola: `include_skill`
+- **`status`:** pola: `job`
+- **`start`:** pola: `job`, `wait_s`
+- **`stop`:** pola: `job`
+- **`exec`:** pola: `job`, `command` (wymagane), `timeout_s`
+- **`upload`:** pola: `job`, `source_dir` (wymagane), `replace`
+- **`get`:** pola: `job`, `paths` (wymagane), `target_dir` (wymagane)
+<!-- /generowane -->
+
+### Serwer `danaco-vm-design-studio`
+
+Serwer sandboksów projektowych (pula design-studio, `bash` w `/praca`, profile `graphics`, `web`,
+`3d`, `animation`, `video`): plik uruchomienia `danaco-vm-design-studio-mcp.py` wywołuje
+`danaco-vm-mcp.py design-studio`. `start` wymaga pól `profile` i `project`; przy kilku otwartych
+sandboksach pole `profile` wskazuje właściwy.
+
+Zasady wspólne serwerów maszyn wirtualnych (wersja serwera 1.1.0):
+
+- **sesja:** każda sesja startuje z czystego wzorca i po `stop` znika cała; wyniki należy pobrać
+  narzędziem `get` przed `stop`
+- **skill maszyny:** przed pierwszym `start` i `exec` w sesji należy odczytać skill narzędziem
+  `info` (`include_skill` = true); bez tego hook blokuje polecenie
+- **pole `job`:** wskazuje sesję (`--zadanie`); domyślnie to 8 pierwszych znaków identyfikatora
+  sesji Code CLI
+- **wynik:** przy kodzie wyjścia różnym od 0 wynik zaczyna się wierszem `kod wyjścia: N` i ma
+  `isError`; wynik dłuższy niż 10000 znaków trafia w całości do pliku w `$TMPDIR`
+- **rdzeń:** serwery działają na `mcp_core.Server` (powiadomienia, dziennik, zasoby sesji,
+  odnośniki `resource_link`), narzędzia nie mają pól wspólnych rdzenia; pliki serwerów nie czytają
+  własnych zmiennych `DCC_TOOLS_…`, a zmienne rdzenia (`DCC_TOOLS_CORE_…`) działają jak w pozostałych
+  serwerach
+- **nazwy:** narzędzia nie mają przedrostka `danaco_` (nazwy wpisane w uprawnieniach kont)
+
+<!-- generowane: narzędzia danaco-vm-design-studio -->
+- **`info`:** pola: `include_skill`
+- **`status`:** pola: `job`, `profile`
+- **`start`:** pola: `job`, `wait_s`, `profile` (wymagane), `project` (wymagane)
+- **`stop`:** pola: `job`, `profile`
+- **`exec`:** pola: `job`, `command` (wymagane), `timeout_s`, `profile`
+- **`upload`:** pola: `job`, `source_dir` (wymagane), `replace`, `profile`
+- **`get`:** pola: `job`, `paths` (wymagane), `target_dir` (wymagane), `profile`
+- **`screenshot`:** pola: `job`, `path`, `profile`
+- **`input`:** pola: `job`, `actions` (wymagane), `profile`
+- **`sheet`:** pola: `job`, `target`, `state`, `file`, `wait_s`, `profile`
+- **`render`:** pola: `job`, `path`, `list`, `all`, `wait_s`, `cancel_id`, `fetch_id`, `target_dir`,
+  `samples`, `resolution`, `frames`, `format`, `quality`, `fps`, `crf`, `profile`
+- **`preview`:** pola: `job`, `profile`
+- **`profile`:** pola: `job`, `new_profile` (wymagane), `profile`
+<!-- /generowane -->
+
 ---
 
 ## 5. Przepływy danych
@@ -1720,7 +1866,7 @@ spoza `A-Za-z0-9._-` zastępuje `_`; sesja bez identyfikatora: `bez-sesji`) o uk
   `DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0`
 - **`session.json`:** pulpit sesji dla aplikacji desktop (prawa 0660, zapis atomowy), odświeżany po
   każdym zdarzeniu dziennika, zmianie magazynu zadań i zmianie stanu zadania w tle; każdy zapis buduje
-  cały obraz z plików sesji (nie z pamięci procesu), więc sześć serwerów jednej sesji nie nadpisuje
+  cały obraz z plików sesji (nie z pamięci procesu), więc serwery jednej sesji nie nadpisują
   się wzajemnie — zapisy szereguje `flock` na pliku `session.json.lock`; zapisy w oknie 500 ms łączą się
   w jeden, a serwer zapisuje obraz końcowy przy zamknięciu. Plik nie powstaje przy
   `DCC_TOOLS_CORE_SESSION_SUMMARY=0` ani `DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0`. Struktura
@@ -2030,14 +2176,18 @@ Plik `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv` wymien
 rozdziela tabulator (nazwa serwera, plik w katalogu):
 
 ```
-Nazwa                 Plik
---------------------  -------------------------
-danaco-programs-mcp   danaco-programs-mcp.py
-danaco-agents-mcp     danaco-agents-mcp.py
-danaco-files-mcp      danaco-files-mcp.py
-danaco-shell-mcp      danaco-shell-mcp.py
-danaco-web-mcp        danaco-web-mcp.py
-danaco-tasks-mcp      danaco-tasks-mcp.py
+Nazwa                    Plik
+-----------------------  -------------------------------
+danaco-programs-mcp      danaco-programs-mcp.py
+danaco-agents-mcp        danaco-agents-mcp.py
+danaco-files-mcp         danaco-files-mcp.py
+danaco-shell-mcp         danaco-shell-mcp.py
+danaco-web-mcp           danaco-web-mcp.py
+danaco-tasks-mcp         danaco-tasks-mcp.py
+danaco-vm-windows        danaco-vm-windows-mcp.py
+danaco-vm-android        danaco-vm-android-mcp.py
+danaco-vm-linux          danaco-vm-linux-mcp.py
+danaco-vm-design-studio  danaco-vm-design-studio-mcp.py
 ```
 
 Nazwa serwera daje prefiks narzędzi `mcp__<serwer>__…`. Kolejny serwer dopisuje się wierszem
@@ -2550,7 +2700,9 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 155 zmiennych, z
+nazwy 26 narzędzi stałych i wiersz po wierszu wykazy parametrów, wykazy narzędzi i pól czterech
+serwerów maszyn wirtualnych (42 narzędzia) oraz pojedyncze pole `query` narzędzi kategorii
+(`danaco_programs_<kategoria>`, 16 na danaco-nexus), z kodem katalogu listę 155 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
