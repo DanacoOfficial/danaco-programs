@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"http_status":200,"content_type":"text/html","charset":"utf-8","title":"Strona próbna","bytes":344,"size":129,"offset":0,"next_offset":0,"redirects":0,"cache":"bypass","truncated_download":false,"outlined":false,"matches":0,"etag":"<ETAG>","digest":"Pobrano 344 B (200)"}

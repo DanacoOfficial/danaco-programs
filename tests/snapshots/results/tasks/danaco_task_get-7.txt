@@ -1,0 +1,6 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+7	pending	normal	Wsad C
+blockedBy=5,6 rev=1
+blocker 5 pending Wsad A
+blocker 6 pending Wsad B
+r1 <TS> created

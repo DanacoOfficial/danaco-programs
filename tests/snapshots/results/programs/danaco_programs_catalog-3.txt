@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Kategoria data (1); opis i skill programu: narzędzie `danaco_programs_describe` (obowiązkowe przed użyciem, poza programami oznaczonymi „[skill opcjonalny]”).
+- jq [skill opcjonalny]: filtruje JSON

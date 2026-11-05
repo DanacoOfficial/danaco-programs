@@ -1,0 +1,7 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Wykonane
+  Pozycja pierwsza
+Decyzje
+  Pozycja cicha
+Następne
+  Pozycja druga [r1]

@@ -1,0 +1,16 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+@ etag=<ETAG>
+[
+  {
+    "id": 1,
+    "etykieta": "a"
+  },
+  {
+    "id": 2,
+    "etykieta": "b"
+  },
+  {
+    "id": 3,
+    "etykieta": "c"
+  }
+]

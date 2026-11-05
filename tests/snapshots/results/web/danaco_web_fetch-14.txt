@@ -1,0 +1,7 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+@ etag=<ETAG>
+HTTP/1.0 200 OK
+server: BaseHTTP/0.6 Python/3.13.15
+date: <TS>
+content-type: text/html; charset=utf-8
+content-length: 344

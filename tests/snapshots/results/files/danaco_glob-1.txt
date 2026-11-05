@@ -1,0 +1,4 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+<TMP>/fx/drzewo/a.txt
+<TMP>/fx/drzewo/b.txt
+<TMP>/fx/drzewo/sub/d.txt

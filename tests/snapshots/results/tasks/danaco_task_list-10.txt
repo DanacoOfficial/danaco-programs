@@ -1,0 +1,9 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+pending
+  1	Pierwsze zadanie
+  2	Zadanie ciche
+  3	Zadanie json
+  4	Zadanie markdown
+  5	Wsad A
+  6	Wsad B	wait=5
+  7	Wsad C	wait=5,6

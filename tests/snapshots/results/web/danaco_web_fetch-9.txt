@@ -1,0 +1,12 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+@ etag=<ETAG>
+Nagłówek
+
+Pierwszy akapit z odnośnikiem (http://127.0.0.1:<PORT>/other.html).
+
+Sekcja druga
+
+Drugi akapit.
+
+- jeden
+- dwa

@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"path":"<TMP>/fx/plik.txt","kind":"text","size":4920,"mtime":"<TS>","sha256":"3533f00414fc0b0e4908ba72911e698f4d4eb499012fad9a61ae77b34233a1f3","encoding":"utf-8","eol":"lf","byte_order_mark":false,"lines":120,"from":1,"to":3,"next_offset":4,"first":1,"last":3,"bytes":4920,"body":"1\twiersz 001 zawartość stała, wzorzec-1\n2\twiersz 002 zawartość stała, wzorzec-2\n3\twiersz 003 zawartość stała, wzorzec-3","etag":"<ETAG>","digest":"Odczytano 120 wierszy (zakres 1–3)"}

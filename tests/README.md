@@ -138,6 +138,9 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `web_fixtures.py` — strony próbne, lokalny serwer HTTP i klasa bazowa testów `danaco_web_fetch` · tworzy: danaco-official · trwały: tak
 - `tools_list_snapshot.py` — zrzut odpowiedzi serwera (`initialize`, `ping`, `tools/list`, błędy protokołu) do porównania bajt w bajt przed i po zmianie · tworzy: danaco-official · trwały: tak
 - `test_deploy.sh` — skrypt powłoki: kontrola `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` na koncie próbnym (`--account-config`); uruchamia się bezpośrednio, nie przez pytest · tworzy: danaco-official · trwały: tak
+- `result_snapshot.py` — zrzut tekstu wyników narzędzi wszystkich serwerów z `servers.tsv` (pierwszy blok `text`, `isError`, typy bloków `content`) do porównania bajt w bajt; `--write` zapisuje zrzuty, bez opcji porównuje · tworzy: danaco-official · trwały: tak
+- `test_byte_identity.py` — test tożsamości bajtowej: wynik każdego przypadku `CASES` z `result_snapshot.py` jest identyczny ze zrzutem (jeden podtest na przypadek; pomijany tylko bez katalogu zrzutów) · tworzy: danaco-official · trwały: tak
+- `snapshots/` — dane testu tożsamości bajtowej: zrzuty wyników (`results/<serwer>/<narzędzie>-<nr>.txt` i `.json`) oraz dane próbne (`fixtures/`: pliki tekstowe, JSON, notatnik, obraz, plik z wartością do maskowania, strona HTML i drzewo `drzewo/`). Zawartość zarządzana przez `result_snapshot.py`. · tworzy: danaco-official · trwały: tak
 - `fixtures/` — dane wejściowe testów · tworzy: danaco-official · trwały: tak
 <!-- nazwy-ok:start -->
 - `fixtures/*.json` — dane wejściowe parametryzowanych testów; plik `removed-permission-rules.json` zawiera reguły `permissions` usunięte z profili i jest wejściem testu `mcp_guard` · tworzy: danaco-official · trwały: tak

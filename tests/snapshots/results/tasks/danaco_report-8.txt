@@ -1,0 +1,4 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+events=128 errors=19 denied=3 exited=1 elapsed_s=<n>
+tools read=14 web_fetch=14 task_list=10 grep=9 notebook_edit=9 shell_job=9 glob=8 shell=8 task_update=8 edit=7
+tasks pending=5 in_progress=1

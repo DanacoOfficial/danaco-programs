@@ -1,0 +1,8 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+sub/	3
+  d.txt
+  e.json
+  f.py
+a.txt
+b.txt
+c.md

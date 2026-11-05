@@ -1,0 +1,7 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+@ etag=<ETAG>
+10	wiersz 010 zawartość stała, wzorzec-3
+11	wiersz 011 zawartość stała, wzorzec-4
+12	wiersz 012 zawartość stała, wzorzec-5
+13	wiersz 013 zawartość stała, wzorzec-6
+14	wiersz 014 zawartość stała, wzorzec-0

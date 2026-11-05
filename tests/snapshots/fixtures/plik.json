@@ -1,0 +1,28 @@
+{
+  "nazwa": "próbka",
+  "wersja": 3,
+  "lista": [
+    {
+      "id": 1,
+      "etykieta": "a"
+    },
+    {
+      "id": 2,
+      "etykieta": "b"
+    },
+    {
+      "id": 3,
+      "etykieta": "c"
+    }
+  ],
+  "zagniezdzony": {
+    "klucz": {
+      "wartosc": [
+        1,
+        2,
+        3
+      ],
+      "tekst": "x"
+    }
+  }
+}

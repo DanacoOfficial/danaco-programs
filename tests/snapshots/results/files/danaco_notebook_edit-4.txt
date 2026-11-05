@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"count":3,"shown":3,"items":[{"index":0,"cell_type":"markdown","id":"c1","source":"# Tytuł\nopis notatnika"},{"index":1,"cell_type":"code","id":"c2","source":"import math\nwynik = math.sqrt(16)"},{"index":2,"cell_type":"code","id":"c3","source":"print(wynik)"}],"etag":"<ETAG>","digest":"Odczytano 3 z 3 komórek"}

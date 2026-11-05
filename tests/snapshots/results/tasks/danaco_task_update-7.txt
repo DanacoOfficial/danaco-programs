@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+ERR stale: Zadanie 1 ma rewizję 2, a oczekiwano 99.
+hint: Odczytaj zadanie ponownie (danaco_task_get) i powtórz zmianę.

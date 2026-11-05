@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"success":true,"taskId":"2","updatedFields":["priority"],"updated":[{"id":"2","subject":"Zadanie ciche","rev":3,"fields":["priority"]}],"rev":8,"digest":"Zmieniono: priority"}

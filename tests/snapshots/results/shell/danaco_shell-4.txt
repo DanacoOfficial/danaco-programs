@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"timedOut":false,"durationMs":<n>,"cwd":"<TMP>","stdoutPath":"<TMP>/jobs/snapshot-session/job-3/stdout.txt","stderrPath":"<TMP>/jobs/snapshot-session/job-3/stderr.txt","truncated":false,"jobId":"job-3","state":"done","outputLines":2,"exitCode":0,"usage":{"user_s":<n>,"system_s":<n>,"maxrss_kb":<n>},"digest":"Kod 0, 2 wiersze wyjścia"}

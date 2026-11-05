@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"files_searched":6,"files_matched":5,"matches_total":5,"truncated":false,"etag":"<ETAG>","digest":"5 trafień w 5 plikach"}

@@ -1,0 +1,4 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+[0] markdown c1 # Tytuł (2L)
+[1] code c2 import math (2L)
+[2] code c3 print(wynik) (1L)

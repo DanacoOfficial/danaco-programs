@@ -1,0 +1,4 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Kategorie katalogu (2 poleceń, 0 skilli):
+- data (1): Dane.
+- video (1): Wideo.

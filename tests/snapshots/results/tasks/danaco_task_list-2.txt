@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+ERR invalid_argument: Pole status przyjmuje wyłącznie wartości: pending, in_progress, completed, blocked, cancelled, open, all; podano 'bledny'.

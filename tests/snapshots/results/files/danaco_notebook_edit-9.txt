@@ -1,0 +1,11 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+# %% [markdown] 0
+# # Tytuł
+# opis notatnika
+# %% [markdown] 1
+# wstawiona
+# %% [code] 2
+import math
+wynik = math.sqrt(16)
+# %% [code] 3
+print('zmiana')

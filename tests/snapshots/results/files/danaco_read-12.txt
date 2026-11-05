@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+ERR not_found: Ścieżka <TMP>/fx/nie-ma.txt nie istnieje.
+hint: Sprawdź nazwę: danaco_glob pattern="*" path="<TMP>/fx".

@@ -1,0 +1,39 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Wykonane
+  Pozycja pierwsza
+  write ×4: <TMP>/work/nowy.txt, <TMP>/work/edytuj.txt
+  edit ×5: <TMP>/work/edytuj.txt
+  notebook_edit ×8: <TMP>/fx/notes.ipynb
+  shell ×5: printf 'a\nb\n', seq 1 200
+  shell_job ×8: job-7, list, purge
+  web_fetch ×11: http://127.0.0.1:<PORT>/page.html
+Problemy
+  read -: Brak ścieżki: podaj file_path albo paths.
+  read <TMP>/fx/nie-ma.txt: Ścieżka <TMP>/fx/nie-ma.txt nie istnieje.
+  read <TMP>/fx/sekret.env: Ścieżka chroniona
+  glob -: Pole pattern jest wymagane.
+  grep -: Pole pattern jest wymagane.
+  stat -: Pole paths jest wymagane.
+  write -: Pole file_path jest wymagane.
+  write <TMP>/work/zly.json: Walidacja składni odrzuciła zapis, plik bez zmian: json: wiersz 1, kolumna 2: Expecting property name enclosed in double quotes.
+  edit -: Pole file_path jest wymagane.
+  edit <TMP>/work/edytuj.txt: Brak dopasowania old_string.
+  notebook_edit -: Pole file_path jest wymagane.
+  shell -: Pole command jest wymagane.
+  shell exit 3: Kod 3, 0 wierszy wyjścia
+  shell_job -: Pole action jest wymagane: status, output, stop, list, rerun, purge.
+  web_fetch http://127.0.0.1:1/: Adres docelowy jest zablokowany przez politykę sieci (adres pętli zwrotnej). (×2)
+  web_fetch -: Pole url jest wymagane.
+  task_create wsad: Podaj subject albo tasks.
+  task_get -: Pole taskId jest wymagane.
+  task_list list: Pole status przyjmuje wyłącznie wartości: pending, in_progress, completed, blocked, cancelled, open, all; podano 'bledny'.
+  task_update -: Pole taskId jest wymagane.
+  task_update 1: Zadanie 1 ma rewizję 2, a oczekiwano 99.
+  report -: Pole action przyjmuje wyłącznie wartości: add, show, render, stats, config; podano ''.
+Decyzje
+  Pozycja cicha
+Następne
+  Pozycja druga [r1]
+  W toku 1: Pierwsze zadanie
+  Do podjęcia 5: Wsad A
+  Do podjęcia 2: Zadanie ciche

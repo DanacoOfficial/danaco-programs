@@ -1,0 +1,8 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+DRY cdf43273 10B +1-2
+--- a/nowy.txt
++++ b/nowy.txt
+@@ -1,2 +1 @@
+-pierwszy
+-drugi
++zmieniony

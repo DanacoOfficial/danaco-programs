@@ -1,0 +1,4 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+@ read <n>ms etag=<ETAG> cached=0
+1	wiersz 001 zawartość stała, wzorzec-1
+2	wiersz 002 zawartość stała, wzorzec-2
