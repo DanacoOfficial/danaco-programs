@@ -17,6 +17,7 @@ import activity
 import cache
 import mcp_core as core
 import mcp_environment
+import mcp_resources
 import report_tool as rt
 import results_output
 import session_summary
@@ -74,7 +75,8 @@ def make_store(session: str) -> ts.TaskStore:
     return ts.TaskStore(store_path(session), max_tasks=int(core.setting(AREA, "MAX", default=DEFAULTS["MAX"], kind="int")),
                         history_keep=int(core.setting(AREA, "HISTORY_KEEP", default=DEFAULTS["HISTORY_KEEP"], kind="int")),
                         native=native_dir(session), on_change=lambda data: write_board(session, data),
-                        notify=lambda reason: session_summary.refresh(reason, session=session))
+                        notify=lambda reason: session_summary.refresh(reason, session=session),
+                        on_saved=notify_tasks_changed)
 
 
 def warn_lines(warnings: list[str]) -> list[str]:
@@ -312,6 +314,8 @@ def report_add(arg: dict, ctx: core.Context) -> core.ToolResult:
     log = rt.ReportLog(rt.reports_dir(ctx.session))
     added = log.add(items, time.time())
     log.set_meta(title, summary)
+    if core.setting("CORE", "REPORT_AUTOSAVE", default=rt.CORE_SETTING_DEFAULTS["REPORT_AUTOSAVE"], kind="bool"):
+        rt.saved()  # raport sesji zmienił treść (wpisy ręczne): `updated` dla danaco://session/report.md
     confirm = f"OK {added}"
     return core.ToolResult(data={"added": added, "total": len(log.items())}, confirm={"quiet": confirm, "compact": confirm},
                            digest=f"Dodano {added} {activity.plural(added, 'wpis', 'wpisy', 'wpisów')} raportu", target="add",
@@ -355,6 +359,7 @@ def report_render(ctx: core.Context, sessions: list[str], start: str, scope: str
         try:
             ts.atomic_write(path, rt.mark_markdown(markdown))
             data["report_file"] = path
+            rt.saved()
         except OSError as error:
             control = [f"warn: raport nie został zapisany: {error.strerror or error.__class__.__name__}"]
     count = sum(len(v) for v in report["sections"].values())
@@ -635,6 +640,76 @@ def report_spec() -> core.ToolSpec:
             target=lambda a: str(a.get("action") or "-")))
 
 
+TASKS_URI = "danaco://tasks"
+TASK_PREFIX = "danaco://task/"
+REPORT_URI = mcp_resources.SESSION_PREFIX + "report.md"
+BOARD_URI = mcp_resources.SESSION_PREFIX + "tasks.md"
+
+
+def notify_tasks_changed(ids: list[str]) -> None:
+    """Hak magazynu po zapisie (ten proces zna zmianę wcześniej niż obserwator mtime): `updated` dla `danaco://tasks`, zmienionych
+    `danaco://task/<id>` i — gdy tablica jest zapisywana — `danaco://session/tasks.md`."""
+    mcp_resources.notify_updated(TASKS_URI)
+    for tid in ids:
+        mcp_resources.notify_updated(TASK_PREFIX + tid)
+    if core.setting(AREA, "BOARD_SYNC", default=DEFAULTS["BOARD_SYNC"], kind="bool"):
+        mcp_resources.session_changed("tasks.md")
+
+
+def notify_report_changed() -> None:
+    """Hak raportu po zapisie (autosave, wpisy ręczne): `updated` dla `danaco://session/report.md` (plik raportu uznany za znany obserwatorowi)."""
+    mcp_resources.session_changed(os.path.basename(mcp_resources.watched_path(REPORT_URI)))
+
+
+def resource_text(spec: core.ToolSpec, arg: dict) -> str:
+    """Tekst wyniku narzędzia dla zasobu (kontekst jak `tools/call` bez pól wspólnych); błędy narzędzia i magazynu wracają jako błędy
+    zasobu (`not_found` → brak zasobu)."""
+    ctx = core.Context(SERVER, spec, core.session_id(), "resource", "normal", "text", "min", None, 0, "", "", "", "")
+    try:
+        result = spec.handler(arg, ctx)
+    except core.ToolError as error:
+        if error.code == "not_found":
+            raise FileNotFoundError(error.message) from None
+        raise mcp_resources.ResourceError(mcp_resources.CODE_INTERNAL, f"ERR {error.code}: {error.message}") from None
+    except ts.StoreError as error:
+        raise mcp_resources.ResourceError(mcp_resources.CODE_INTERNAL, f"ERR {error.code}: {error.message}") from None
+    return result.text or ""
+
+
+def list_task_resources() -> list[dict]:
+    """Zadania otwarte i zamknięte w ciągu LIST_DONE_DAYS (jak domyślna lista `danaco_task_list`), rosnąco wg numeru."""
+    try:
+        tasks = make_store(core.session_id()).snapshot()["tasks"]
+    except ts.StoreError:
+        return []
+    blocks = ts.blocks_map(tasks)
+    views = [ts.public(t, tasks, blocks, keep_revision=True) for t in tasks.values()]
+    done_days = int(core.setting(AREA, "LIST_DONE_DAYS", default=DEFAULTS["LIST_DONE_DAYS"], kind="int"))
+    shown, _hidden = tv.filter_tasks(views, tasks, now=time.time(), status="all", include_done=False, done_days=done_days)
+    return [{"uri": TASK_PREFIX + t["id"], "name": f"{t['id']} {t['subject']}", "description": f"Zadanie {t['id']} ({t['status']})."}
+            for t in sorted(shown, key=lambda item: int(item["id"]))]
+
+
+def read_task_resource(uri: str, params: dict[str, str]) -> str:
+    task_id = params.get("id", "")
+    if not ts.ID_RE.match(task_id):
+        raise ValueError("numer zadania w adresie danaco://task/{id} to od 1 do 9 cyfr.")
+    return resource_text(get_spec(), {"taskId": task_id, "history": "last"})
+
+
+def read_tasks_resource(uri: str, params: dict[str, str]) -> str:
+    return resource_text(list_spec(), {})
+
+
+def register_resources() -> None:
+    """Rejestruje zasoby obszaru zadań (`danaco://task/{id}`, `danaco://tasks`) i haki powiadomień; zasoby katalogu wyników sesji rejestruje rdzeń."""
+    mcp_resources.register(mcp_resources.Provider(TASK_PREFIX + "{id}", "task", "Karta zadania sesji (jak danaco_task_get, historia: last).",
+                                                  "text/markdown", list_task_resources, read_task_resource, True))
+    mcp_resources.register(mcp_resources.Provider(TASKS_URI, "tasks", "Lista zadań sesji (jak danaco_task_list, format compact).", "text/plain",
+                                                  lambda: [{"uri": TASKS_URI, "name": "tasks"}], read_tasks_resource, True))
+    rt.on_saved(notify_report_changed)
+
+
 def tool_definitions() -> dict:
     """Narzędzia serwera; raport tylko przy włączonej funkcji raportu."""
     tools = {"danaco_task_create": create_spec(), "danaco_task_get": get_spec(), "danaco_task_list": list_spec(),
@@ -650,6 +725,7 @@ SERVER = core.Server("danaco-tasks-mcp", VERSION, tool_definitions, INSTRUCTIONS
 
 
 def main() -> None:
+    register_resources()
     SERVER.serve()
 
 

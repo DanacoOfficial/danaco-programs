@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from collections.abc import Callable
 from typing import Any
 
 import activity
@@ -38,6 +39,24 @@ CORE_SETTING_DEFAULTS = {"REPORT_ENABLED": True, "REPORT_MAX_LINES": DEFAULT_MAX
 PATH_SETTINGS = (("DCC_TOOLS_CORE_RESULTS_DIR", "$TMPDIR/danaco-tools/activity"), ("DCC_TOOLS_TASKS_DIR", "$DANACO_SESSION/tasks"),
                  ("DCC_TOOLS_TASKS_NATIVE_DIR", "$CLAUDE_CONFIG_DIR/tasks"))
 HEAD_SETTINGS = ("DANACO_CODE_CLI_TOOLS_TASKS_ENABLED", "DANACO_CODE_CLI_TOOLS_CORE_ENABLED")
+
+
+_SAVED_HOOKS: list[Callable[[], None]] = []
+
+
+def on_saved(hook: Callable[[], None]) -> None:
+    """Rejestruje hak wywoływany po zapisie raportu (autosave, dopisanie wpisów); serwer podpina powiadomienie o zasobie `danaco://session/report.md`."""
+    if hook not in _SAVED_HOOKS:
+        _SAVED_HOOKS.append(hook)
+
+
+def saved() -> None:
+    """Wywołuje zarejestrowane haki po zapisie raportu; błąd haka (dodatku) nie zmienia wyniku zapisu."""
+    for hook in tuple(_SAVED_HOOKS):
+        try:
+            hook()
+        except Exception:  # noqa: BLE001 — powiadomienie o zasobie nie może przerwać zapisu raportu
+            continue
 
 
 def config_defaults() -> list[tuple[str, str]]:
