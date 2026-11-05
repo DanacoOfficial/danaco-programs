@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+ERR invalid_argument: Błąd argumentów: progress_regex: missing ), unterminated subpattern at position 0.
+hint: Użyj składni Pythona (re) z grupą 1 liczbową, przykład: (\d+)%.

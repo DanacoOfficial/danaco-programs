@@ -24,6 +24,7 @@ import mcp_core as core
 import mcp_environment
 import mcp_guard
 import mcp_notify
+import mcp_resources
 import session_summary
 import shell_jobs
 
@@ -38,7 +39,8 @@ STANDARD_LEVEL = "S"  # kody poziomów schematu rdzenia: S widoczne od standard,
 FULL_LEVEL = "F"
 STATE_PL = {"running": "działa", "done": "zakończone", "failed": "zakończone błędem", "stopped": "zatrzymane", "lost": "utracone"}
 
-NOTIFY_PARAM = "JOBS_NOTIFY"  # ustawienie powiadomień o końcu zadań (wpis zmiennej i pole `notify` dodaje projekt powłoki)
+NOTIFY_PARAM = "JOBS_NOTIFY"  # DCC_TOOLS_SHELL_JOBS_NOTIFY (none|error|exit, domyślnie exit); pole `notify` ma pierwszeństwo
+PROGRESS_REGEX_PARAM = "PROGRESS_REGEX"  # DCC_TOOLS_SHELL_PROGRESS_REGEX (domyślne wyrażenie z grupą 1 liczbową; puste = wyłączone)
 _MANAGERS: dict = {}
 _MANAGERS_LOCK = threading.Lock()
 
@@ -95,7 +97,7 @@ def finish_event(job: shell_jobs.Job) -> None:
 
 def notify_finish(job: shell_jobs.Job) -> None:
     """Powiadomienie klienta o zakończeniu zadania w tle: `JOBS_NOTIFY` = exit (domyślnie, zawsze), error (tylko kod ≠ 0) albo none."""
-    mode = shell_setting(NOTIFY_PARAM, default="exit", choices=("none", "error", "exit"))
+    mode = shell_setting(NOTIFY_PARAM, job.notify if job.notify in shell_jobs.NOTIFY_MODES else None, "exit", choices=shell_jobs.NOTIFY_MODES)
     code = job.exit_code
     failed = code != 0
     if mode == "none" or (mode == "error" and not failed):
@@ -258,6 +260,29 @@ class ShellRequest:
     extra_env: dict
     merge_stderr: bool
     cwd: str
+    progress_regex: str = ""
+    notify: str = ""
+
+
+def progress_regex_argument(arg: dict) -> str:
+    """Pole `progress_regex` (≤200 znaków, poprawne wyrażenie) albo DCC_TOOLS_SHELL_PROGRESS_REGEX; pusty napis = brak postępu w procentach.
+    Wyrażenie ze zmiennej, które jest niepoprawne albo za długie, jest pomijane (wyłączone), bo zmienna nie jest argumentem wywołania."""
+    source = core.text_argument(arg, "progress_regex", high=shell_jobs.PROGRESS_REGEX_MAX)
+    if source:
+        try:
+            re.compile(source)
+        except re.error as error:
+            raise core.ToolError("invalid_argument", f"Błąd argumentów: progress_regex: {error}.",
+                                 r"Użyj składni Pythona (re) z grupą 1 liczbową, przykład: (\d+)%.") from None
+        return source
+    default = str(shell_setting(PROGRESS_REGEX_PARAM, default="") or "")
+    return default if shell_jobs.compile_progress_regex(default) is not None else ""
+
+
+def notify_argument(arg: dict) -> str:
+    """Pole `notify` (none, exit, error) albo DCC_TOOLS_SHELL_JOBS_NOTIFY (domyślnie exit); poza background=true bez skutku."""
+    explicit = core.choice_argument(arg, "notify", shell_jobs.NOTIFY_MODES, "")
+    return shell_setting(NOTIFY_PARAM, explicit or None, "exit", choices=shell_jobs.NOTIFY_MODES)
 
 
 def parse_shell_request(arg: dict, ctx: core.Context, mgr: shell_jobs.JobManager) -> ShellRequest:
@@ -294,7 +319,8 @@ def parse_shell_request(arg: dict, ctx: core.Context, mgr: shell_jobs.JobManager
         options=options,
         quiet_success=shell_setting("QUIET_ON_SUCCESS", core.boolean_argument(arg, "quiet_on_success", None, allow_none=True), False, "bool"),
         extra_env=env_argument(arg), merge_stderr=core.boolean_argument(arg, "merge_stderr", False),
-        cwd=resolve_cwd(mgr, core.text_argument(arg, "cwd", high=4096)))
+        cwd=resolve_cwd(mgr, core.text_argument(arg, "cwd", high=4096)),
+        progress_regex=progress_regex_argument(arg), notify=notify_argument(arg))
 
 
 def remember_end_cwd(mgr: shell_jobs.JobManager, job: shell_jobs.Job, start_cwd: str) -> str:
@@ -347,18 +373,44 @@ def hhmmss(seconds: float) -> str:
     return f"{total // 3600:02d}:{total % 3600 // 60:02d}:{total % 60:02d}"
 
 
-def progress_message(job: shell_jobs.Job, label: str, started: float) -> str:
-    """Opis postępu polecenia na pierwszym planie: nazwa, czas i liczba wierszy wyjścia zebranych do tej pory."""
+def progress_message(job: shell_jobs.Job, label: str, started: float, memory: dict | None = None) -> str:
+    """Opis postępu polecenia na pierwszym planie: nazwa, czas i liczba wierszy wyjścia zebranych do tej pory oraz, gdy `progress_regex`
+    trafiło w wyjście, ` · <p> %` (`memory` zachowuje ostatni znany procent, gdy trafienie wypadło z przeszukiwanego końca pliku)."""
     paths = [job.stdout_path] if job.merge_stderr else [job.stdout_path, job.stderr_path]
     if all(shell_jobs.file_size(path) <= PROGRESS_COUNT_MAX_BYTES for path in paths):
-        return f"{label} · {hhmmss(time.monotonic() - started)} · {sum(shell_jobs.file_lines(path) for path in paths)} wierszy"
-    return f"{label} · {hhmmss(time.monotonic() - started)}"
+        text = f"{label} · {hhmmss(time.monotonic() - started)} · {sum(shell_jobs.file_lines(path) for path in paths)} wierszy"
+    else:
+        text = f"{label} · {hhmmss(time.monotonic() - started)}"
+    percent = job.progress_pct
+    if memory is not None:
+        percent = memory["percent"] = percent if percent is not None else memory.get("percent")
+    return text if percent is None else f"{text} · {percent:g} %"
+
+
+def foreground_links(result: core.ToolResult, job: shell_jobs.Job) -> None:
+    """Odnośnik do pełnego wyjścia polecenia, gdy wynik je ucina: pliki wyjścia zadania istnieją zawsze (stdoutPath, stderrPath), więc nic
+    nie jest zapisywane dodatkowo; pusty stderr i wspólny plik przy merge_stderr nie dają drugiego odnośnika."""
+    result.add_link(job.stdout_path, "pełne wyjście", "text/plain", f"{job.job_id} stdout")
+    if job.stderr_path != job.stdout_path and shell_jobs.file_size(job.stderr_path) > 0:
+        result.add_link(job.stderr_path, "pełne wyjście stderr", "text/plain", f"{job.job_id} stderr")
+
+
+def background_links(result: core.ToolResult, job: shell_jobs.Job) -> None:
+    """Odnośniki zadania w tle: `danaco://job/<id>/stdout|stderr|status`, gdy ten proces obsługuje taki zasób (PW-41), inaczej `file://`
+    do plików wyjścia w katalogu zadania (status nie ma pliku, więc bez zasobu nie ma odnośnika)."""
+    for kind, path in (("stdout", job.stdout_path), ("stderr", job.stderr_path), ("status", "")):
+        uri = f"danaco://job/{job.job_id}/{kind}"
+        if mcp_resources.is_registered(uri):
+            result.add_link(uri, f"zadanie {job.job_id}: {kind}", "text/plain", f"{job.job_id} {kind}")
+        elif path and not (kind == "stderr" and job.merge_stderr):
+            result.add_link(path, f"zadanie {job.job_id}: {kind}", "text/plain", f"{job.job_id} {kind}")
 
 
 def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: ShellRequest) -> core.ToolResult:
     label = request.label or " ".join(mcp_guard.mask(request.command).split())[:40]
     started = time.monotonic()
-    with mcp_notify.ticker(lambda: progress_message(job, label, started), total=request.timeout_s):
+    memory: dict = {}
+    with mcp_notify.ticker(lambda: progress_message(job, label, started, memory), total=request.timeout_s):
         mgr.wait_done(job, request.timeout_s + 30)  # limit czasu pilnuje runner; zapas dla zabicia grupy
     if not job.finished:
         mgr.stop(job, "KILL", 2)
@@ -376,6 +428,8 @@ def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: 
     result.confirm = {"quiet": ok_line}
     if out.text and not request.quiet_success:
         result.text = out.text
+        if out.truncated:
+            foreground_links(result, job)
     else:
         result.confirm["compact"] = ok_line
         result.allow_save = False
@@ -388,7 +442,7 @@ def start_job(mgr: shell_jobs.JobManager, request: ShellRequest, rerun_of: str =
     return mgr.start(request.command, cwd=request.cwd, env=child_environment(request.extra_env), timeout_s=request.timeout_s,
                      stdin_text=request.stdin_text, stdin_file=request.stdin_file or None, merge_stderr=request.merge_stderr,
                      label=request.label, limits=request.limits, background=request.background, track_cwd=not request.background,
-                     extra_env=request.extra_env, rerun_of=rerun_of)
+                     extra_env=request.extra_env, rerun_of=rerun_of, progress_regex=request.progress_regex, notify=request.notify)
 
 
 def tool_shell(arg: dict, ctx: core.Context) -> core.ToolResult:
@@ -403,8 +457,10 @@ def tool_shell(arg: dict, ctx: core.Context) -> core.ToolResult:
     data = {"jobId": job.job_id, "cwd": request.cwd, "stdoutPath": job.stdout_path, "stderrPath": job.stderr_path, "state": "running",
             "truncated": False}
     line = f"JOB {job.job_id}"
-    return core.ToolResult(data=data, confirm={"quiet": line, "compact": line}, digest=f"Uruchomiono zadanie {job.job_id} w tle",
-                           target=request.command, ref=job.job_id, status="running", allow_save=False)
+    result = core.ToolResult(data=data, confirm={"quiet": line, "compact": line}, digest=f"Uruchomiono zadanie {job.job_id} w tle",
+                             target=request.command, ref=job.job_id, status="running", allow_save=False)
+    background_links(result, job)
+    return result
 
 
 # Narzędzie danaco_shell_job
@@ -425,16 +481,22 @@ def find_job(mgr: shell_jobs.JobManager, arg: dict, *, required: bool = False) -
     return jobs[-1]
 
 
-def status_row(mgr: shell_jobs.JobManager, job: shell_jobs.Job) -> str:
+def status_row(mgr: shell_jobs.JobManager, job: shell_jobs.Job, with_percent: bool = False) -> str:
+    """Wiersz stanu zadania; z `with_percent` (dla wywołań z jawnym `progress_regex`) kończy się ` · <p> %`, gdy wyrażenie zadania trafiło w wyjście."""
     code = job.exit_code if job.finished and job.exit_code is not None else "-"
-    return f"{mgr.display_state(job)} {job.job_id} {code} {job.age_s()}s"
+    row = f"{mgr.display_state(job)} {job.job_id} {code} {job.age_s()}s"
+    percent = job.progress_pct if with_percent else None
+    return row if percent is None else f"{row} · {percent:g} %"
 
 
 def job_data(mgr: shell_jobs.JobManager, job: shell_jobs.Job) -> dict:
     """Dane zadania do `structuredContent` (pola puste pomijane przez render)."""
     idle = job.idle_s() if not job.finished else 0
-    percent = shell_jobs.percent_from(shell_jobs.tail_of(job.progress_path), shell_jobs.tail_of(job.stdout_path)) \
-        if not job.finished else None
+    percent = None
+    if not job.finished:
+        percent = job.progress_pct if job.progress_regex else None
+        if percent is None:
+            percent = shell_jobs.percent_from(shell_jobs.tail_of(job.progress_path), shell_jobs.tail_of(job.stdout_path))
     data = {"jobId": job.job_id, "label": job.label, "state": job.state, "ageSeconds": job.age_s(), "idleSeconds": idle,
             "stalled": mgr.display_state(job) == "STALL", "cwd": job.cwd, "stdoutPath": job.stdout_path, "stderrPath": job.stderr_path,
             "progressPath": job.progress_path, "durationMs": job.duration_ms}
@@ -517,6 +579,10 @@ def rerun_arguments(job: shell_jobs.Job) -> dict:
         arg["timeout_s"] = job.timeout_s
     if job.stdin_path:
         arg["stdin_file"] = job.stdin_path
+    if job.progress_regex:
+        arg["progress_regex"] = job.progress_regex
+    if job.notify in shell_jobs.NOTIFY_MODES:
+        arg["notify"] = job.notify
     return arg
 
 
@@ -610,6 +676,7 @@ SHELL_TEXT = """Wykonuje polecenie bash na hoście sesji: na pierwszym planie z 
 - Pełne wyjście leży w plikach stdoutPath i stderrPath (prawa 0600); wynik zawiera początek i koniec wyjścia.
 - Kod różny od 0 jest zgłaszany pierwszym wierszem: EXIT, SIG, LOST albo TIMEOUT.
 - Job w tle zapisuje postęp (40%) do pliku wskazanego zmienną DCC_TOOLS_SHELL_JOB_PROGRESS; wartość zwraca pole percent.
+- progress_regex (grupa 1 liczbowa, przykład: (\\d+)%) dodaje procent do powiadomień postępu; notify (exit, error, none) filtruje powiadomienie o końcu job w tle.
 
 NIE należy używać do programów katalogu Danaco z plikami wejściowymi i wyjściowymi; służy do tego danaco_programs_run. NIE należy wpisywać poświadczeń w poleceniu ani w env. NIGDY nie należy uruchamiać poleceń interaktywnych, które czekają na terminal.
 
@@ -664,8 +731,15 @@ SHELL_PROPERTIES = {
     "max_mem_mb": {"type": "integer", "minimum": 0, "description": "Limit pamięci wirtualnej polecenia w MB; 0 oznacza brak limitu. Domyślnie 0."},
     "max_cpu_s": {"type": "integer", "minimum": 0, "description": "Limit CPU polecenia w sekundach; 0 oznacza brak limitu. Domyślnie 0."},
     "nice": {"type": "integer", "minimum": 0, "maximum": 19, "description": "Obniżenie priorytetu polecenia (nice), 0–19. Domyślnie 0."},
+    "progress_regex": {"type": "string", "maxLength": shell_jobs.PROGRESS_REGEX_MAX,
+                       "description": "Wyrażenie regularne z grupą 1 liczbową, przykład: (\\d+)%; ostatnie trafienie w wyjściu daje procent postępu "
+                                      "w powiadomieniu postępu i w wierszu stanu zadania. Domyślnie wartość DCC_TOOLS_SHELL_PROGRESS_REGEX (pusta = wyłączone)."},
+    "notify": {"type": "string", "enum": list(shell_jobs.NOTIFY_MODES),
+               "description": "Z background=true: powiadomienie dziennika do klienta po zakończeniu zadania: exit (zawsze), error (tylko kod "
+                              "wyjścia różny od zera) albo none. Domyślnie wartość DCC_TOOLS_SHELL_JOBS_NOTIFY (exit)."},
 }
-SHELL_LEVELS = {k: STANDARD_LEVEL for k in ("output", "output_filter", "filter_context", "dedupe_lines", "quiet_on_success", "label")}
+SHELL_LEVELS = {k: STANDARD_LEVEL for k in ("output", "output_filter", "filter_context", "dedupe_lines", "quiet_on_success", "label",
+                                            "progress_regex", "notify")}
 SHELL_LEVELS.update({k: FULL_LEVEL for k in ("stdin_file", "max_mem_mb", "max_cpu_s", "nice")})
 SHELL_RESULT = {
     "exitCode": {"type": "integer"}, "signal": {"type": "string"}, "timedOut": {"type": "boolean"}, "durationMs": {"type": "integer"},

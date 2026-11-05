@@ -400,6 +400,58 @@ def tail_of(path: str, size: int = 4096) -> str:
         return ""
 
 
+# Postęp z wyrażenia regularnego (pole `progress_regex`)
+
+PROGRESS_REGEX_MAX = 200            # najdłuższe wyrażenie `progress_regex` (znaki)
+PROGRESS_WINDOW = 16 * 1024         # ile końcowych bajtów wyjścia przeszukuje procent (tanio, bez czytania całego pliku)
+NOTIFY_MODES = ("none", "exit", "error")
+_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def compile_progress_regex(source: str) -> re.Pattern[str] | None:
+    """Wyrażenie `progress_regex` skompilowane albo None (puste, za długie, niepoprawne)."""
+    if not source or len(source) > PROGRESS_REGEX_MAX:
+        return None
+    try:
+        return re.compile(source)
+    except re.error:
+        return None
+
+
+def regex_percent(text: str, pattern: re.Pattern[str]) -> float | None:
+    """Procent z ostatniego trafienia wzorca w tekście: grupa 1 musi być liczbą (inne trafienia są ignorowane), wartość powyżej 100 daje 100."""
+    last = None
+    for match in pattern.finditer(text):
+        try:
+            raw = match.group(1)
+        except IndexError:
+            return None  # wzorzec bez grupy 1 nie niesie procentu
+        if raw is not None and _NUMBER_RE.fullmatch(raw.strip()):
+            last = min(100.0, float(raw.strip().replace(",", ".")))
+    return last
+
+
+def _raw_tail(path: str, size: int) -> str:
+    """Koniec pliku do przeszukania wzorcem: bez sekwencji sterujących, a `\\r` (paski postępu) traktowany jak koniec wiersza."""
+    total = file_size(path)
+    try:
+        with open(path, "rb") as stream:
+            stream.seek(max(0, total - size))
+            return strip_ansi(stream.read().decode("utf-8", "replace")).replace("\r", "\n")
+    except OSError:
+        return ""
+
+
+def output_percent(stdout_path: str, stderr_path: str, pattern: re.Pattern[str], window: int = PROGRESS_WINDOW) -> float | None:
+    """Procent z wyjścia: ostatnie trafienie w stdout albo stderr (wygrywa strumień zapisany później)."""
+    best: tuple[float, float] | None = None
+    for path in dict.fromkeys((stdout_path, stderr_path)):
+        value = regex_percent(_raw_tail(path, window), pattern)
+        if value is not None and (best is None or file_mtime(path) >= best[0]):
+            best = (file_mtime(path), value)
+    return None if best is None else best[1]
+
+
 # Runner: proces nadzorujący zadanie
 
 def _decode_status(status: int) -> tuple[int, str]:
@@ -552,6 +604,14 @@ class Job:
     stdin_path: str = ""
     result: dict | None = None
     lost: bool = False
+    progress_regex: str = ""   # wyrażenie z grupą 1 liczbową (pole `progress_regex` albo DCC_TOOLS_SHELL_PROGRESS_REGEX przy starcie)
+    notify: str = ""           # none|error|exit: powiadomienie o końcu zadania w tle (pole `notify` albo DCC_TOOLS_SHELL_JOBS_NOTIFY przy starcie)
+
+    @property
+    def progress_pct(self) -> float | None:
+        """Procent postępu z ostatniego trafienia `progress_regex` w wyjściu zadania (0–100) albo None; liczony z końca plików, nie zapisywany."""
+        pattern = compile_progress_regex(self.progress_regex)
+        return None if pattern is None else output_percent(self.stdout_path, self.stderr_path, pattern)
 
     @property
     def stdout_path(self) -> str:
@@ -619,7 +679,7 @@ class Job:
     def to_meta(self) -> dict:
         return {k: getattr(self, k) for k in ("job_id", "session", "command", "cwd", "label", "background", "started", "timeout_s",
                                               "merge_stderr", "limits", "extra_env", "rerun_of", "runner_pid", "runner_start",
-                                              "track_cwd", "stdin_path")}
+                                              "track_cwd", "stdin_path", "progress_regex", "notify")}
 
 
 def job_from_directory(directory: str) -> Job | None:
@@ -657,6 +717,8 @@ class StartOptions(TypedDict, total=False):
     track_cwd: bool
     extra_env: dict[str, str] | None
     rerun_of: str
+    progress_regex: str
+    notify: str
 
 
 class JobManager:
@@ -729,7 +791,8 @@ class JobManager:
                       label=options.get("label", ""), background=background, started=time.time(),
                       timeout_s=options.get("timeout_s", 0), merge_stderr=options.get("merge_stderr", False),
                       limits=dict(options.get("limits") or {}), extra_env=dict(options.get("extra_env") or {}),
-                      rerun_of=options.get("rerun_of", ""), track_cwd=options.get("track_cwd", False), stdin_path=stdin_path)
+                      rerun_of=options.get("rerun_of", ""), track_cwd=options.get("track_cwd", False), stdin_path=stdin_path,
+                      progress_regex=options.get("progress_regex", ""), notify=options.get("notify", ""))
             write_json(os.path.join(directory, "meta.json"), job.to_meta())
         return job
 
@@ -983,7 +1046,11 @@ def read_state(jobs_dir: str, session: str) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for job in manager.list_jobs():
         progress = tail_of(job.progress_path, 1024)
-        percent = percent_from(progress, tail_of(job.stdout_path, 1024)) if job.state == "running" else None
+        percent = None
+        if job.state == "running":
+            percent = job.progress_pct if job.progress_regex else None
+            if percent is None:
+                percent = percent_from(progress, tail_of(job.stdout_path, 1024))
         rows.append({"id": job.job_id, "label": job.label, "state": job.state,
                      "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(job.started)), "exit_code": job.exit_code,
                      "progress_pct": percent, "last_progress": _last_line(progress, 80)})
