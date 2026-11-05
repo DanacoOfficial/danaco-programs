@@ -245,6 +245,13 @@
       "ready"
      ],
      "type": "string"
+    },
+    "wait_s": {
+     "default": 0,
+     "description": "Najdłuższy czas oczekiwania na zmianę stanu dowolnego agenta tej sesji (s); wykaz wraca po zmianie albo po upływie czasu, a 0 zwraca go od razu. Domyślnie 0.",
+     "maximum": 600,
+     "minimum": 0,
+     "type": "integer"
     }
    },
    "required": [],

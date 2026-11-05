@@ -1071,6 +1071,32 @@ def result(sesja: str, nr: int, czekaj_s: float = 0) -> dict:
     return dane
 
 
+LIST_WAIT_POLL_S = 1.0  # okres porównywania migawki stanów w `list_wait_for_change`
+
+
+def list_snapshot(sesja: str) -> tuple[tuple[int, str], ...]:
+    """Migawka `(numer, stan)` wszystkich agentów sesji, wg numeru; służy do wykrycia zmiany stanu dowolnego agenta."""
+    return tuple((int(dane["nr"]), str(dane.get("stan"))) for dane in session_agents(sesja))
+
+
+def list_wait_for_change(sesja: str, czekaj_s: float) -> bool:
+    """Czeka najwyżej `czekaj_s` s na zmianę migawki stanów agentów sesji (nowy agent też jest zmianą); zwraca, czy zmiana nastąpiła.
+
+    Bez agentów w sesji albo przy `czekaj_s` ≤ 0 wraca od razu z False."""
+    limit = max(float(czekaj_s or 0), 0.0)
+    przed = list_snapshot(sesja)
+    if not przed or limit <= 0:
+        return False
+    koniec = time.monotonic() + limit
+    while True:
+        pozostalo = koniec - time.monotonic()
+        if pozostalo <= 0:
+            return False
+        time.sleep(min(LIST_WAIT_POLL_S, pozostalo))
+        if list_snapshot(sesja) != przed:
+            return True
+
+
 def has_pending_message(sesja: str, nr: int) -> bool:
     """Czy w skrzynce leży wiadomość, której proces w tle jeszcze nie odebrał (stan „gotowy” bywa wtedy nieaktualny)."""
     try:
