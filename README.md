@@ -753,7 +753,8 @@ wysyła powiadomienia postępu `przeszukuję · <n> wpisów · <m> trafień · <
 #### `danaco_grep`
 
 Przeszukuje treść plików wyrażeniem regularnym (ripgrep) i zwraca pliki, liczby albo dopasowane
-wiersze.
+wiersze. Przy output_mode=files_with_matches wynik niesie odnośniki resource_link do plików (do
+DCC_TOOLS_CORE_RESULT_LINKS_MAX).
 
 <!-- generowane: parametry danaco_grep -->
 - **`pattern`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Wyrażenie

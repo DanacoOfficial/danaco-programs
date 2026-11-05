@@ -985,7 +985,18 @@ def _grep_handler(arg: dict, ctx) -> core.ToolResult:
     if ctx.fmt == "json" and mode == "content":
         data["matches"] = _grep_matches(found, _setting_int(ctx, "GREP_MAX_LINE_CHARS", arg.get("max_columns"), 500), head_limit)
     return core.ToolResult(data=data, text=text, verbatim=text if mode == "content" and not options.files_without_match else "",
-                           control=paging + notes, etag=cache.etag(text), next_cursor=cursor, truncated=bool(paging), **common)
+                           control=paging + notes, etag=cache.etag(text), next_cursor=cursor, truncated=bool(paging),
+                           links=_grep_links(arg, mode, options, items), **common)
+
+
+def _grep_links(arg: dict, mode: str, options: search.GrepOptions, items: list[str]) -> list[dict[str, str]]:
+    """Odnośniki `file://` do plików z trafieniem (kolejność wyniku) przy `files_with_matches`, gdy plików jest najwyżej
+    `DCC_TOOLS_CORE_RESULT_LINKS_MAX`; przy `content`, `count`, `count_by` i `files_without_match` brak odnośników."""
+    if mode != "files_with_matches" or options.files_without_match or arg.get("count_by"):
+        return []
+    if len(items) > max(1, int(core.setting("CORE", "RESULT_LINKS_MAX", default=20, kind="int"))):
+        return []
+    return [core.link_item(path) for path in items if path.startswith("/")]  # rdzeń zamienia ścieżkę bezwzględną na `file://`
 
 
 def _stat_row(entry: dict, columns: list[str], want_hash: bool, known: dict[str, str]) -> str:
