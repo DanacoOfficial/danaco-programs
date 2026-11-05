@@ -38,6 +38,7 @@ STANDARD_LEVEL = "S"  # kody poziomów schematu rdzenia: S widoczne od standard,
 FULL_LEVEL = "F"
 STATE_PL = {"running": "działa", "done": "zakończone", "failed": "zakończone błędem", "stopped": "zatrzymane", "lost": "utracone"}
 
+NOTIFY_PARAM = "JOBS_NOTIFY"  # ustawienie powiadomień o końcu zadań (wpis zmiennej i pole `notify` dodaje projekt powłoki)
 _MANAGERS: dict = {}
 _MANAGERS_LOCK = threading.Lock()
 
@@ -87,7 +88,23 @@ def finish_event(job: shell_jobs.Job) -> None:
     else:
         digest = f"Zadanie {name} nie zostało wykonane: {activity.clip(job.runner_error or 'brak kodu wyjścia', 120)}"
     activity.record(activity.make_event(job.session, "danaco_shell_job", "exec", status, job.job_id, digest,
-                                        elapsed_ms=job.duration_ms, ref=job.job_id, corr=job.job_id, exit_code=job.exit_code))
+                                        elapsed_ms=job.duration_ms, ref=job.job_id, corr=job.job_id, exit_code=job.exit_code),
+                    notify=False)  # powiadomienie klienta wysyła `notify_finish` (logger danaco.shell), więc bez duplikatu danaco.activity
+    notify_finish(job)
+
+
+def notify_finish(job: shell_jobs.Job) -> None:
+    """Powiadomienie klienta o zakończeniu zadania w tle: `JOBS_NOTIFY` = exit (domyślnie, zawsze), error (tylko kod ≠ 0) albo none."""
+    mode = shell_setting(NOTIFY_PARAM, default="exit", choices=("none", "error", "exit"))
+    code = job.exit_code
+    failed = code != 0
+    if mode == "none" or (mode == "error" and not failed):
+        return
+    seconds = job.duration_ms // 1000
+    lines = shell_jobs.file_lines(job.stdout_path) + (shell_jobs.file_lines(job.stderr_path) if not job.merge_stderr else 0)
+    text = (f"{job.job_id} zakończony: kod {'brak' if code is None else code}, "
+            f"{seconds // 3600:02d}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}, {lines} wierszy" + (f" · {job.label}" if job.label else ""))
+    mcp_notify.log("warning" if failed else "info", "danaco.shell", text)
 
 
 def manager() -> shell_jobs.JobManager:
