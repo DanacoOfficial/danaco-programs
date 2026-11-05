@@ -2728,9 +2728,9 @@ pytest -q -s -p no:cacheprovider -k dump \
 Kryteria odbioru:
 
 - **Zgodność README z kodem:** polecenie z drugiego bloku tego rozdziału · wynik oczekiwany:
-  `9 passed, 1 skipped`
+  `11 passed, 1 skipped`
 - **Wszystkie testy:** polecenie z pierwszego bloku tego rozdziału · wynik oczekiwany:
-  `1919 passed, 17 skipped, 0 failed`; kod wyjścia `0`
+  `1930 passed, 17 skipped, 0 failed`; kod wyjścia `0`
 - **Wykaz plików:**
   `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-config/danaco-mcp-programs-config`
   · wynik oczekiwany: `spoza wykazu 0`, `wpisy bez pliku 0`, `opisy niepełne 0`

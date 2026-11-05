@@ -340,12 +340,12 @@ Brak znanych niepowodzeń w testach tego katalogu.
 ## 11. Weryfikacja i kryteria odbioru
 
 - **Wszystkie testy:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` przy braku
-  niepowodzeń i podsumowanie `N passed, M skipped`; stan bieżący: 1435 zaliczonych, 17 pominiętych,
+  niepowodzeń i podsumowanie `N passed, M skipped`; stan bieżący: 1930 zaliczonych, 17 pominiętych,
   0 niezaliczonych (brak znanych niepowodzeń — rozdział 10)
 - **Test zgodności README:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
-  `9 passed, 1 skipped` (pominięty test wypisujący regiony)
+  `11 passed, 1 skipped` (pominięty test wypisujący regiony)
 - **Wypisanie regionów:** polecenie z rozdziału 8 z `DCC_README_DUMP=1` · wynik oczekiwany: kod
-  wyjścia `0`, regiony 26 narzędzi i wykaz 155 zmiennych
+  wyjścia `0`, regiony 26 narzędzi stałych, regiony narzędzi serwerów maszyn wirtualnych i wykaz 155 zmiennych
 - **Pojedynczy plik testów:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   podsumowanie `N passed`
 - **Wykaz plików:**
