@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Serwer MCP (stdio) danaco-tasks-mcp: zadania sesji (danaco_task_create, _get, _list, _update) i raport sesji (danaco_report).
+"""Serwer MCP (stdio) danaco-tasks-mcp: zadania sesji (danaco_task_create, _get, _list, _update) i raport sesji (danaco_report) i pulpit sesji (danaco_status).
 
-Stan zadań: tasks_store.py, widoki: tasks_views.py, raport: report_tool.py; protokół, pola wspólne i dziennik aktywności: mcp_core.py.
+Stan zadań: tasks_store.py, widoki: tasks_views.py, raport: report_tool.py, pulpit: status_tool.py; protokół, pola wspólne i dziennik aktywności: mcp_core.py.
 """
 
 import json
@@ -20,6 +20,7 @@ import mcp_environment
 import report_tool as rt
 import results_output
 import session_summary
+import status_tool
 import tasks_store as ts
 import tasks_views as tv
 
@@ -640,6 +641,8 @@ def tool_definitions() -> dict:
              "danaco_task_update": update_spec()}
     if report_enabled():
         tools["danaco_report"] = report_spec()
+    if status_tool.enabled():
+        tools[status_tool.TOOL_NAME] = status_tool.spec()
     return tools
 
 

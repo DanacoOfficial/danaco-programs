@@ -72,7 +72,7 @@ MATRIX_REGION = "macierz"
 REGION_START = re.compile(r"^<!-- generowane: (?:parametry (danaco_[a-z_]+)|(zmienne)|(macierz)) -->$")
 #: Kolejność nazw narzędzi własnych (skróconych) w wierszach macierzy pól wspólnych w rozdziale 2.
 MATRIX_TOOL_ORDER = ("read", "glob", "grep", "stat", "write", "edit", "notebook_edit", "shell", "shell_job", "web_fetch", "task_create",
-                     "task_get", "task_list", "task_update", "report")
+                     "task_get", "task_list", "task_update", "report", "status")
 MATRIX_LEVEL_NAMES = {"V": "basic", "S": "standard", "F": "full"}
 MATRIX_ALL = "wszystkie narzędzia własne"
 MATRIX_ITEM = re.compile(r"^- \*\*`([a-z_]+)`:\*\* poziom `(basic|standard|full)` · narzędzia: (.+)$")
@@ -399,7 +399,7 @@ class ReadmeContractTest(unittest.TestCase):
 
     def test_tool_names_match_tools_list(self):
         self.assertEqual(set(self.documented) - {VARIABLES_REGION, MATRIX_REGION}, set(self.rows))
-        self.assertEqual(len(self.rows), 25)
+        self.assertEqual(len(self.rows), 26)
 
     def test_common_field_matrix_matches_code_and_tools_list(self):
         own = own_tools(self.rows)
