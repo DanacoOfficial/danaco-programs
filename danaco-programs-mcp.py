@@ -441,6 +441,43 @@ def skill_sections(skill: dict, shown: list[str]) -> list[str]:
     return sections
 
 
+def describe_prompt_name(directory: str) -> str:
+    """Nazwa promptu MCP skilla `directory` (pusta, gdy prompty są wyłączone albo skilla brak w ich wykazie)."""
+    if not programs_prompts.enabled():
+        return ""
+    try:
+        return next((s.name for s in programs_prompts.skills() if s.directory == directory), "")
+    except programs_prompts.PromptError:
+        return ""
+
+
+def describe_skill_link(skill: dict) -> None:
+    """Odnośnik do SKILL.md: zasób `danaco://programs/skill/<nazwa>`, a gdy zasoby są wyłączone — plik skilla."""
+    uri = programs_prompts.SKILL_PREFIX + skill["name"]
+    prompt = describe_prompt_name(skill["name"])
+    description = "SKILL.md w całości" + (f" · prompt /mcp__{SERVER.name}__{prompt}" if prompt else "")
+    if not mcp_resources.is_registered(uri):
+        if not os.path.isfile(skill["file"]):
+            return
+        uri = pathlib.Path(skill["file"]).as_uri()
+    core.add_call_link(uri, description, "text/markdown", skill["name"])
+
+
+def describe_links(entry: dict | None, skill: dict | None) -> None:
+    """Odnośniki wyniku `describe` w kolejności: skill, plik programu (tylko gdy istnieje lokalnie), wpis rejestru."""
+    if skill:
+        describe_skill_link(skill)
+    if not entry:
+        return
+    program = str(entry.get("path") or "")
+    if LOCAL and program.startswith("/") and os.path.isfile(program):
+        core.add_call_link(pathlib.Path(program).as_uri(), "Plik programu", "application/octet-stream", os.path.basename(program))
+    registry = str(entry.get("_file") or "")
+    if registry and os.path.isfile(registry):
+        core.add_call_link(pathlib.Path(registry).as_uri(), f"Wpis rejestru, kategoria {entry['_category']}", "application/json",
+                           os.path.basename(registry))
+
+
 def tool_describe(arg: dict) -> str:
     INDEX.refresh()
     requested = text_argument(arg, "name", required=True, high=120)
@@ -464,6 +501,7 @@ def tool_describe(arg: dict) -> str:
         parts.append(describe_card(name, entry))
     if skill and include_skill:
         parts.extend(skill_sections(skill, parts))
+    describe_links(entry, skill)
     return deliver("\n\n".join(parts), "describe")
 
 
