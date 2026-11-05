@@ -1,0 +1,5 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Maszyny wirtualne (pule vm-pool, polecenie `danaco-vm <pula> <operacja>`): każda sesja startuje z czystego wzorca i po `stop` znika cała — wyniki pobierasz wcześniej; gniazda i kolejka z priorytetami (nexus). Szczegóły maszyny (programy we wzorcu i braki, dostęp, limity) daje narzędzie `danaco_vm_catalog` z polem pool. Przed wejściem na maszynę (start i każda operacja poza `status`) obowiązkowo przeczytaj w tej sesji jej skill: `danaco_vm_catalog` z polem pool (domyślnie ze skillem) albo `danaco_programs_describe` ze skillem — bez tego polecenie jest blokowane. Zasady wspólne wszystkich maszyn: skill ``.
+
+Maszyny (1):
+- linux — Debian 13, 2 gniazda, skill `None`: Linux.

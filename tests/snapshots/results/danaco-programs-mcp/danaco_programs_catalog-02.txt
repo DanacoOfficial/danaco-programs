@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Kategoria devops (1); opis i skill programu: narzędzie `danaco_programs_describe` (obowiązkowe przed użyciem, poza programami oznaczonymi „[skill opcjonalny]”).
+- rsync [skill opcjonalny]: synchronizuje katalogi

@@ -1,0 +1,6 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+1	pending	normal	Pierwsze zadanie
+2	pending	normal	Wsad A
+5	pending	normal	Ciche
+6	pending	normal	Json
+7	pending	normal	Markdown

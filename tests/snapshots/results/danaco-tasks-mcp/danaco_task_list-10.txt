@@ -1,0 +1,10 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+| id | status | priorytet | wykonawca | temat | czeka na |
+|---|---|---|---|---|---|
+| 1 | pending | normal |  | Pierwsze zadanie |  |
+| 2 | pending | normal |  | Wsad A |  |
+| 3 | pending | normal |  | Wsad B | 2 |
+| 4 | pending | normal |  | Wsad C | 2, 3 |
+| 5 | pending | normal |  | Ciche |  |
+| 6 | pending | normal |  | Json |  |
+| 7 | pending | normal |  | Markdown |  |

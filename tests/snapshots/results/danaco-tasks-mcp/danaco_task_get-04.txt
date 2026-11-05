@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+ERR not_found: Nie ma zadań: 999.
+hint: Wylistuj zadania narzędziem danaco_task_list.

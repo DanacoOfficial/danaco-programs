@@ -1,0 +1,4 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+@ etag=<ETAG>
+odnośnikiem	http://<HOST>/inna.html
+drugim odnośnikiem	https://example.com/zewnetrzny

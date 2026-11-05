@@ -1,0 +1,10 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Maszyna linux — Debian 13
+Linux.
+
+Dostęp (konta serwera): `danaco-vm linux <operacja>`. Operacje i przebieg: skill `None`.
+Gniazda: 2 (każde to osobna maszyna na warstwie nad wspólnym wzorcem; rezerwa: 0).
+Zasoby maszyny: CPU None.
+Uprawnienia w maszynie (administrator, kończą się na granicy maszyny): ?.
+Limity: polecenie do ?, przesłanie do ? MB, wyniki do ? MB.
+Role (kolejność w kolejce; gniazd naraz, sesja / bezczynność):

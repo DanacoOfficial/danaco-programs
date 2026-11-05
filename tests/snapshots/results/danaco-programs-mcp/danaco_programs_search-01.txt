@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Wyników: 1; opis i skill programu: narzędzie `danaco_programs_describe`.
+- ffmpeg9 [skill opcjonalny] [video]: koduje wideo
