@@ -244,6 +244,10 @@ CASES: list[Case] = [
     Case(T, "danaco_status", {"sections": ["tasks", "results"], "format": "json", "fields": ["tasks", "results"]}),
     Case(T, "danaco_status", {"sections": ["tasks", "jobs", "agents", "results"], "format": "markdown"}),
     Case(T, "danaco_status", {"sections": ["tasks"], "format": "compact"}),
+    # tasks: pole progress (wywołania z nowym polem; wiersze listy z paskiem postępu)
+    Case(T, "danaco_task_create", {"subject": "Zadanie z postępem", "progress": 40}),
+    Case(T, "danaco_task_list", {}),
+    Case(T, "danaco_task_list", {"view": "summary"}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 

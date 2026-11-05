@@ -119,7 +119,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_import_contract.py` — kontrakt importów z pliku `.importlinter` sprawdzany analizą AST: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi · tworzy: danaco-official · trwały: tak
 - `test_markings.py` — oznaczenia D-23: znacznik krótki w pierwszym wierszu każdego wyniku narzędzia, literał pełny `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official` w wyniku `verbose`, w dzienniku aktywności, w zapisanym wyniku, w plikach zapisywanych na polecenie (nagłówek, pole `_danaco`, sidecar, metadane notatnika), w nagłówkach kodu i w każdym dokumencie `.md` katalogu MCP; obiekt `_danaco` w metadanych wyniku · tworzy: danaco-official · trwały: tak
 - `test_minor_findings.py` — drobne ustalenia przeglądu kodu: typy pól wyszukiwania, limit rozwinięć klamer, `stat` dowiązań, wynik wsadu bez sukcesu, kontrola pliku po otwarciu, lista zapasowa bez `secrets_guard`, numery przypisów i wybór bloków w renderze strony · tworzy: danaco-official · trwały: tak
-- `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (148 zmiennych), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`, macierz pól wspólnych z `mcp_core.COMMON_MATRIX`, brak nierozwiniętego szablonu nazw zmiennych i kryterium „Wszystkie testy” bez niezaliczonych; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
+- `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (149 zmiennych), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`, macierz pól wspólnych z `mcp_core.COMMON_MATRIX`, brak nierozwiniętego szablonu nazw zmiennych i kryterium „Wszystkie testy” bez niezaliczonych; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
 - `test_files_mcp.py` — serwer `danaco-files-mcp`: loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`, rejestr odczytów, obrona ścieżek chronionych (w tym `..` i dowiązania), obrazy i PDF, czysty wynik, proces stdio · tworzy: danaco-official · trwały: tak
 - `test_files_read_tools.py` — logika odczytu plików: `files_ops.py`, `files_search.py`, `files_state.py` (bez rdzenia i guarda) · tworzy: danaco-official · trwały: tak
 - `test_files_read_safety.py` — bezpieczeństwo i odporność narzędzi odczytu: pliki nieregularne, filtry czasu przez politykę ścieżek, nazwy plików spoza UTF-8 oraz budżety wyników wyliczane z `MAX_MCP_OUTPUT_TOKENS` · tworzy: danaco-official · trwały: tak
@@ -134,6 +134,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_shell_job_policy.py` — czekanie `danaco_shell_job` ograniczone jawnym sufitem oraz powtórzenie zadania (`rerun`) przechodzące tę samą walidację argumentów i ten sam `mcp_guard` co nowe wywołanie `danaco_shell` · tworzy: danaco-official · trwały: tak
 - `test_shell_mcp.py` — serwer `danaco-shell-mcp`: `danaco_shell` i `danaco_shell_job` na rdzeniu `mcp_core`, proces stdio · tworzy: danaco-official · trwały: tak
 - `test_tasks_mcp.py` — serwer `danaco-tasks-mcp`: kontrakt narzędzi, zgodność pól z `Task*`, tablica `tasks.md`, mirror w układzie Code CLI, filtry, widoki, stronicowanie, równoległość, proces stdio · tworzy: danaco-official · trwały: tak
+- `test_tasks_progress.py` — pole `progress` w `danaco_task_create`: walidacja, wsad, kopia natywna (`metadata.progress`), pasek postępu w widokach list, board, tree, summary i w `tasks.md` (`DCC_TOOLS_TASKS_PROGRESS_BAR`), odnośniki `danaco://task/<numer>` w wyniku · tworzy: danaco-official · trwały: tak
 - `test_tasks_store.py` — magazyn zadań `tasks_store.py` i widoki `tasks_views.py` (bez rdzenia) · tworzy: danaco-official · trwały: tak
 - `test_tasks_store_gaps.py` — luki testów `tasks_store` wskazane przez testy mutacyjne: zależności, wczytywanie stanu, tworzenie wsadu, walidacja pól, zmiana z kontrolą rewizji i odczyt z historią · tworzy: danaco-official · trwały: tak
 - `test_web_http.py` — `web_http.py`: ochrona SSRF, przekierowania, pamięć podręczna, dekompresja, TLS (bez sieci) · tworzy: danaco-official · trwały: tak
@@ -313,7 +314,7 @@ Brak znanych niepowodzeń w testach tego katalogu.
 - **Test zgodności README:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   `9 passed, 1 skipped` (pominięty test wypisujący regiony)
 - **Wypisanie regionów:** polecenie z rozdziału 8 z `DCC_README_DUMP=1` · wynik oczekiwany: kod
-  wyjścia `0`, regiony 26 narzędzi i wykaz 148 zmiennych
+  wyjścia `0`, regiony 26 narzędzi i wykaz 149 zmiennych
 - **Pojedynczy plik testów:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   podsumowanie `N passed`
 - **Wykaz plików:**
