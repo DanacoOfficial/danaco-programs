@@ -249,6 +249,7 @@ CASES: list[Case] = [
     Case(S, "danaco_shell", {"command": "echo x", "progress_regex": "("}),
     Case(S, "danaco_shell", {"command": "echo x", "notify": "none"}),
     Case(S, "danaco_shell", {"command": "true", "background": True, "notify": "error"}),
+    Case(A, "danaco_agent_stop", {"number": 999}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 
