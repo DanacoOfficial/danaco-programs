@@ -51,6 +51,10 @@ class Context:
         found = re.search(r"JOB (job-\d+)", self.texts.get("danaco_shell:background", ""))
         return found.group(1) if found else "job-0"
 
+    def job_of(self, tag: str) -> str:
+        found = re.search(r"JOB (job-\d+)", self.texts.get(f"danaco_shell:{tag}", ""))
+        return found.group(1) if found else "job-0"
+
 
 @dataclass
 class Case:
@@ -270,6 +274,15 @@ CASES: list[Case] = [
     Case(T, "danaco_report", {"action": "show", "limit": 3}),
     Case(T, "danaco_report", {"action": "export", "export_format": "pdf"}),
     Case(T, "danaco_report", {"action": "export", "export_format": "md", "verbosity": "quiet"}),
+    # danaco_shell_job: nowa akcja wait_any i pole progress_regex (zrzuty dopisane po zmianie)
+    Case(S, "danaco_shell_job", {"action": "status", "wait_s": 10, "until": "exit"}),
+    Case(S, "danaco_shell_job", {"action": "wait_any", "wait_s": 1}),
+    Case(S, "danaco_shell", {"command": "sleep 20", "background": True}, tag="waiting"),
+    Case(S, "danaco_shell_job", {"action": "wait_any"}),
+    Case(S, "danaco_shell_job", {"action": "list", "progress_regex": "(\\d+)%"}),
+    Case(S, "danaco_shell_job", {"action": "status", "progress_regex": "("}),
+    Case(S, "danaco_shell_job", lambda ctx: {"action": "stop", "job_id": ctx.job_of("waiting")}),
+    Case(S, "danaco_shell_job", {"action": "wait_any", "wait_s": 1, "format": "json"}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 

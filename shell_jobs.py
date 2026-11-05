@@ -700,6 +700,7 @@ class ManagerOptions(TypedDict, total=False):
     python: str | None
     on_finish: Callable[[Job], None] | None
     on_change: Callable[[str], None] | None
+    on_state: Callable[[Job, str], None] | None
 
 
 class StartOptions(TypedDict, total=False):
@@ -730,6 +731,7 @@ class JobManager:
         self.python = options.get("python") or sys.executable
         self.on_finish = options.get("on_finish")
         self.on_change = options.get("on_change")  # powiadomienie o zmianie stanu zadania (pulpit sesji); jego błąd jest pomijany
+        self.on_state = options.get("on_state")    # (zadanie, powód): start, exit, stop, stall — zasób stanu zadania; jego błąd jest pomijany
         self.session_dir = os.path.join(jobs_dir, safe_name(session))
         self._events: dict[str, threading.Event] = {}
         self._lock = threading.Lock()
@@ -739,6 +741,29 @@ class JobManager:
         if self.on_change is not None:
             with contextlib.suppress(Exception):  # dodatek pulpitu sesji: błąd nie zmienia przebiegu zadania
                 self.on_change(reason)
+
+    def _state_changed(self, job: Job, reason: str) -> None:
+        """Zgłasza zmianę stanu konkretnego zadania (`job-start`, `job-exit`, `job-stop`, `job-stall`) wywołaniu zwrotnemu `on_state`."""
+        if self.on_state is not None:
+            with contextlib.suppress(Exception):  # dodatek zasobów: błąd nie zmienia przebiegu zadania
+                self.on_state(job, reason)
+
+    def _watch_stall(self, job: Job, event: threading.Event) -> None:
+        """Wątek-demon zadania w tle: raz na okres bezczynności zgłasza `job-stall`, gdy brak wyjścia trwa dłużej niż `stall_s`."""
+        announced = False
+        while not event.is_set():
+            limit = self.stall_s
+            if limit <= 0:
+                wait = 5.0
+            elif job.idle_s() >= limit:
+                if not announced:
+                    announced = True
+                    self._state_changed(job, "job-stall")
+                wait = min(float(limit), 5.0)
+            else:
+                announced = False
+                wait = min(max(0.2, limit - job.idle_s() + 0.2), 30.0)
+            event.wait(wait)
 
     # -- katalog sesji i stan katalogu roboczego
     def ensure_dirs(self) -> None:
@@ -828,6 +853,7 @@ class JobManager:
                 "durationMs": 0, "runnerError": f"{error.__class__.__name__}: {error}"})
             self.refresh(job)
             self._changed("job-exit")
+            self._state_changed(job, "job-exit")
             return job
         finally:
             os.close(runner_log)
@@ -836,7 +862,10 @@ class JobManager:
         event = threading.Event()
         self._events[job.job_id] = event
         threading.Thread(target=self._await_runner, args=(proc, job, event), daemon=True).start()
+        if job.background:
+            threading.Thread(target=self._watch_stall, args=(job, event), daemon=True).start()
         self._changed("job-start")
+        self._state_changed(job, "job-start")
         return job
 
     def _await_runner(self, proc: subprocess.Popen[bytes], job: Job, event: threading.Event) -> None:
@@ -844,6 +873,7 @@ class JobManager:
         self.refresh(job)
         event.set()
         self._changed("job-exit")
+        self._state_changed(job, "job-exit")
         if self.on_finish is not None:
             with contextlib.suppress(Exception):  # błąd wywołania zwrotnego (dowolnego rodzaju) nie może zatrzymać obsługi zadania
                 self.on_finish(job)
@@ -914,6 +944,18 @@ class JobManager:
             else:
                 time.sleep(min(remaining, 0.1))
 
+    def wait_any(self, jobs: list[Job], timeout: float) -> Job | None:
+        """Czeka do `timeout` s na zakończenie któregokolwiek z `jobs`; zwraca najwcześniej zakończone albo None po upływie czasu."""
+        end = time.monotonic() + max(0.0, timeout)
+        while True:
+            done = [job for job in jobs if self.refresh(job).finished]
+            if done:
+                return min(done, key=lambda job: (job.ended or float("inf"), job.started))
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                return None
+            time.sleep(min(remaining, 0.05))
+
     @staticmethod
     def _poll(job: Job, positions: list[int], paths: list[str], pattern: re.Pattern[str] | None) -> tuple[bool, tuple[int, ...]]:
         """Jeden odczyt nowego wyjścia (przesuwa `positions`): (czy jest zdarzenie, przesunięcia początku odczytu)."""
@@ -981,6 +1023,7 @@ class JobManager:
                 pass
             self.wait_done(job, 2)
         self._changed("job-stop")
+        self._state_changed(job, "job-stop")
         return job
 
     def purge(self, older_than_s: float = 0) -> int:
