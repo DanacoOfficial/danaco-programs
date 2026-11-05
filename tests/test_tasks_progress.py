@@ -41,8 +41,9 @@ class ProgressCase(tasks_base.TasksResourceCase):
 
     @staticmethod
     def parsed(result: dict) -> dict:
-        """Dane z wyniku w formacie json: pierwszy blok to wiersz podpisu rdzenia, potem dokument JSON."""
-        return json.loads(result["content"][0]["text"].split("\n", 1)[1])
+        """Dane z wyniku w formacie json: dokument JSON zaczyna się od pierwszego wiersza `{` (wiersz podpisu rdzenia jest opcjonalny)."""
+        lines = result["content"][0]["text"].splitlines()
+        return json.loads(next(line for line in lines if line.startswith("{")))
 
     @staticmethod
     def links(result: dict) -> list[str]:
@@ -109,7 +110,7 @@ class LinkTests(ProgressCase):
         self.assertEqual(self.links(single), [tasks_base.ONE])
         etag = self.parsed(server.call("danaco_task_get", {"taskId": "1", "format": "json"}))["etag"]
         unchanged = server.call("danaco_task_get", {"taskId": "1", "unchanged_since": etag})
-        self.assertTrue(self.first_text(unchanged).startswith("= "))
+        self.assertIn(f"= {etag}", self.first_text(unchanged).splitlines())
         self.assertEqual(self.links(unchanged), [])
         missing = server.call("danaco_task_get", {"taskId": "999"})
         self.assertTrue(missing["isError"])
