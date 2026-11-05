@@ -224,13 +224,16 @@
    "properties": {
     "state": {
      "default": "all",
-     "description": "Filtr stanu agentów: all, working, finished, failed albo stopped. Domyślnie all.",
+     "description": "Filtr stanu agentów: all, working, finished, failed (obejmuje stan error) albo stopped. Domyślnie all.",
      "enum": [
       "all",
       "working",
       "finished",
       "failed",
-      "stopped"
+      "stopped",
+      "error",
+      "starting",
+      "ready"
      ],
      "type": "string"
     }
