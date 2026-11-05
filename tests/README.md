@@ -302,7 +302,7 @@ Brak znanych niepowodzeń w testach tego katalogu.
 - **Test zgodności README:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   `6 passed, 1 skipped` (pominięty test wypisujący regiony)
 - **Wypisanie regionów:** polecenie z rozdziału 8 z `DCC_README_DUMP=1` · wynik oczekiwany: kod
-  wyjścia `0`, regiony 25 narzędzi i wykaz 137 zmiennych
+  wyjścia `0`, regiony 25 narzędzi i wykaz 139 zmiennych
 - **Pojedynczy plik testów:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   podsumowanie `N passed`
 - **Wykaz plików:**
