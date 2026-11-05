@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Błąd argumentów: Kategoria „nieistniejaca” nie istnieje. Dostępne kategorie: data, devops, video.

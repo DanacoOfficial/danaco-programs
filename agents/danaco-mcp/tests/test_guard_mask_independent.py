@@ -1,0 +1,95 @@
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
+"""Maskowanie wyników narzędzi jest niezależne od głowy `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`: wyłącza je wyłącznie
+`DCC_TOOLS_CORE_MASK_RESULTS=0` (`danaco_read`, `danaco_grep`, `danaco_shell`). Głowa CORE nadal wyłącza dziennik aktywności."""
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from unittest import mock
+
+MCP = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MCP))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import mcp_core as core
+import test_files_mcp as files_base
+import test_shell_mcp as shell_base
+
+VALUE = "abcdefghijklmnopqrstuvwxyz123456"
+LINE = f"TOKEN={VALUE}\n"
+MARKER = "[ZAMASKOWANO"
+HEAD = "DANACO_CODE_CLI_TOOLS_CORE_ENABLED"
+SWITCH = "DCC_TOOLS_CORE_MASK_RESULTS"
+
+
+@contextmanager
+def variables(**values: str | None) -> Iterator[None]:
+    """Środowisko z podanymi zmiennymi; wartość `None` usuwa zmienną."""
+    with mock.patch.dict(os.environ):
+        for name, value in values.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        yield
+
+
+#: Trzy ustawienia z opisu M1: (opis, zmienne, czy wartość ma pozostać widoczna).
+SCENARIOS = (
+    ("głowa CORE=0 nie wyłącza filtra", {HEAD: "0", SWITCH: None}, False),
+    ("MASK_RESULTS=0 wyłącza filtr", {HEAD: "0", SWITCH: "0"}, True),
+    ("MASK_RESULTS=0 wyłącza filtr przy głowie CORE włączonej", {HEAD: None, SWITCH: "0"}, True),
+    ("ustawienia domyślne maskują", {HEAD: None, SWITCH: None}, False),
+    ("MASK_RESULTS=1 maskuje", {HEAD: "0", SWITCH: "1"}, False),
+    ("nieczytelna wartość MASK_RESULTS zostawia maskowanie", {HEAD: None, SWITCH: "może"}, False),
+)
+
+
+class ReadMaskIndependentTests(files_base.FilesCase):
+    def test_read_follows_only_the_mask_switch(self):
+        path = self.put("settings.cfg", LINE)
+        for description, values, visible in SCENARIOS:
+            with self.subTest(description), variables(**values):
+                text = self.body("danaco_read", {"file_path": path})
+                self.assertEqual(VALUE in text, visible, text)
+                self.assertEqual(MARKER in text, not visible, text)
+
+    @unittest.skipUnless(files_base.HAVE_RG, "rg niedostępny")
+    def test_grep_follows_only_the_mask_switch(self):
+        self.put("settings.cfg", LINE)
+        arguments = {"pattern": "TOKEN", "path": str(self.work), "output_mode": "content"}
+        for description, values, visible in SCENARIOS:
+            with self.subTest(description), variables(**values):
+                text = core.strip_mark(self.ok("danaco_grep", arguments)["content"][0]["text"])
+                self.assertEqual(VALUE in text, visible, text)
+                self.assertEqual(MARKER in text, not visible, text)
+
+
+class ShellMaskIndependentTests(shell_base.ShellCase):
+    def test_shell_follows_only_the_mask_switch(self):
+        path = self.root / "settings.cfg"
+        path.write_text(LINE, encoding="utf-8")
+        for description, values, visible in SCENARIOS:
+            with self.subTest(description), variables(**values):
+                text = self.text(self.run_shell(f"cat {path}"))
+                self.assertEqual(VALUE in text, visible, text)
+                self.assertEqual(MARKER in text, not visible, text)
+
+
+class HeadStillSwitchesActivityTests(unittest.TestCase):
+    def test_core_head_zero_still_disables_the_activity_view(self):
+        import activity
+        with variables(**{HEAD: "0", "DCC_TOOLS_CORE_ACTIVITY_LEVEL": None, "DCC_TOOLS_CORE_ACTIVITY_VIEW": None}):
+            self.assertFalse(activity.view_enabled())
+            self.assertTrue(core.mask_results_enabled())
+        with variables(**{HEAD: None, "DCC_TOOLS_CORE_ACTIVITY_LEVEL": None, "DCC_TOOLS_CORE_ACTIVITY_VIEW": None, SWITCH: "0"}):
+            self.assertTrue(activity.view_enabled())
+            self.assertFalse(core.mask_results_enabled())
+
+
+if __name__ == "__main__":
+    unittest.main()

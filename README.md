@@ -3,7 +3,7 @@
 ## Cel
 Katalog programów Danaco: jedno miejsce, w którym leżą wszystkie programy narzędziowe używane przez agentów, administratorów i usługi Danaco (kompilatory, konwertery, skanery, renderery, modele AI i ich wrappery).
 Programy działają wyłącznie na danaco-nexus; na danaco-server i na innych maszynach nic się nie instaluje.
-Inne serwery i konta korzystają z nich zdalnie przez serwer MCP `danaco-programs-mcp` (narzędzia `categories`, `list`, `search`, `describe`, `run`), który wykonuje polecenia na nexusie (decyzje Danaco Official nr 32 i 40).
+Inne serwery i konta korzystają z nich zdalnie przez serwer MCP `danaco-programs-mcp` (narzędzia `danaco_programs_search`, `danaco_programs_catalog`, `danaco_programs_describe`, `danaco_programs_run`, `danaco_vm_catalog` i narzędzia kategorii `danaco_programs_<kategoria>`; kod w `agents/danaco-mcp/`), który wykonuje polecenia na nexusie (decyzje Danaco Official nr 32 i 40).
 Na nexusie programy uruchamia się po nazwie: polecenia leżą w `bin/`, pierwszym katalogu PATH.
 Szukanie programu do zadania: `grep -i <temat> /danaco-nexus/danaco-programs/INDEX.md` albo narzędzie `search`.
 Usługi działające stale (systemd, produkcja) są w `/danaco-nexus/danaco-services`, nie tutaj.
@@ -22,9 +22,9 @@ Pierwszy poziom katalogu; wnętrza opisują własne `README.md` poszczególnych 
 |---|---|---|---|
 | `README.md` | ten opis (w repozytorium `danaco-programs` obok `.gitignore`, `catalog/` i `bin/`) | danaco-official | tak |
 | `INDEX.md` | dowiązanie do `catalog/INDEX.md` (wygenerowany indeks programów) | `catalog/build_index.py` | tak |
-| `.gitignore` | zakres repozytorium `DanacoGroup/danaco-programs`: tylko `README.md`, `catalog/` i `bin/`; programy i modele zostają poza gitem | danaco-official | tak |
+| `.gitignore` | zakres repozytorium `DanacoGroup/danaco-programs`: `README.md`, `catalog/`, `bin/`, opis `agents/README.md` i kod serwerów MCP `agents/danaco-mcp/`; programy i modele zostają poza gitem | danaco-official | tak |
 | `3d/` | Modelowanie, render, fotogrametria i konwersja 3D (Blender i pokrewne). | danaco-official | tak |
-| `agents/` | Własne narzędzia Danaco (`narzedzia-danaco`) i `skill-creator`. | danaco-official | tak |
+| `agents/` | Własne narzędzia Danaco (`narzedzia-danaco`), `skill-creator` i kod serwerów MCP Danaco (`danaco-mcp/`). | danaco-official | tak |
 | `ai/` | Modele i narzędzia AI: osadzenia, generowanie obrazu i wideo, serwery MCP. | danaco-official | tak |
 | `applications/` | Kopie wzorcowe aplikacji biznesowych (CMS, CRM, ERP, sklepy, analityka) do zakładania instancji w projekcie klienta; nie działają stale. | danaco-official | tak |
 | `security/` | Skanery podatności, sekretów i zależności oraz narzędzia testów bezpieczeństwa. | danaco-official | tak |
@@ -77,7 +77,7 @@ Podobne katalogi rozróżnia kryterium:
 7. Zmianę `catalog/` i `bin/` zatwierdza się w repozytorium `DanacoGroup/danaco-programs`; push wyłącznie własnych commitów.
 
 ## Zasady
-- Przy pracy katalog jest tylko do odczytu, jak `/usr`: wyjątki to `catalog/` (rejestr) i `bin/` (wrappery). Dane robocze idą do pamięci konta, `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
+- Przy pracy katalog jest tylko do odczytu, jak `/usr`: wyjątki to `catalog/` (rejestr), `bin/` (wrappery) i `agents/danaco-mcp/` (kod serwerów MCP, zmieniany wyłącznie przez git jako root). Dane robocze idą do pamięci konta, `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
 - Pamięci podręczne programów (npm, Maven, Gradle, pnpm, Cargo, Bazelisk, Android `sdkmanager` i inne) zapisują się w `/danaco-nexus/danaco-cache/accounts/<konto>`: zmienne w `/etc/security/pam_env.conf` i `/etc/profile.d/51-danaco-cache.sh` (zawsze w obu) oraz `bin/.zapis-konta.sh` we wrapperze; programy piszące po własnym katalogu (Flutter, Lighthouse `smokehouse`) uruchamia `bin/.warstwa-zapisu.sh` z warstwą zapisu `bwrap`.
 - Kontrola zapisu: `danaco-programs-write-check.timer` (codziennie) uruchamia próby z `catalog/write-probes.tsv` jako konta i w sandboksie Nexusa; raport w `catalog/write-check.md`, stan jednostki `failed` oznacza naruszenie.
 - Usuwanie wyłącznie przez kosz (`rm` z `bin/`); stara wersja programu przy aktualizacji idzie do kosza.

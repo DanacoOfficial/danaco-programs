@@ -3,7 +3,7 @@
 ## Cel
 
 Jedno źródło prawdy o programach w `/danaco-nexus/danaco-programs`: każde polecenie z PATH ma tu wpis.
-Czyta go serwer MCP `danaco-programs` (narzędzia `szukaj`, `opis`, `dzialy`, `lista`); z rejestru powstaje
+Czyta go serwer MCP `danaco-programs-mcp` (narzędzia `danaco_programs_search`, `danaco_programs_describe`, `danaco_programs_catalog` i narzędzia kategorii; kod w `agents/danaco-mcp/`); z rejestru powstaje
 też indeks na dysku — nie trafia do żadnego `CLAUDE.md` ani kontekstu sesji.
 
 ## Kto korzysta
@@ -136,6 +136,8 @@ przepisy): `skill-standard.md`. Pliki `skills/indeks.json`, `skills/lista.tsv` i
 ## Repozytorium
 
 `/danaco-nexus/danaco-programs` jest repozytorium git `DanacoGroup/danaco-programs` (prywatne). Śledzone są tylko
-`katalog/`, `bin/` i `README.md` szafki; programy, modele i pliki generowane są poza gitem (`.gitignore`).
+`catalog/`, `bin/`, `README.md` szafki, `agents/README.md` i kod serwerów MCP `agents/danaco-mcp/`; programy, modele i pliki generowane są poza gitem (`.gitignore`).
+Po `pull` ze zmianą w `agents/danaco-mcp/`: `agents/danaco-mcp/deploy/danaco-mcp-deploy --check` i
+`PYTHONDONTWRITEBYTECODE=1 python3 -I -m pytest agents/danaco-mcp/tests -q`.
 Zmiany katalogu idą przez gałąź i PR do `main`; po scaleniu wersję z `main` wdraża admin
 (`sudo git -C /danaco-nexus/danaco-programs pull`, potem `build_index.py`).

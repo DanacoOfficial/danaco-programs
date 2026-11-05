@@ -1,0 +1,5 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+## 1. Pierwsze zadanie [pending, normal]
+rev=1
+Opis pierwszego zadania.
+r1 <TS> created

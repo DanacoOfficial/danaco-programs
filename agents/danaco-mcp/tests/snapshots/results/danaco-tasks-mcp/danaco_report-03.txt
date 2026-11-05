@@ -1,0 +1,15 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Wykonane
+  Pierwsza pozycja [1]
+Problemy
+  Druga pozycja [2]
+  task_create wsad: Podaj subject albo tasks.
+  task_get 999: Nie ma zadań: 999.
+  task_list list: Pole status przyjmuje wyłącznie wartości: pending, in_progress, completed, blocked, cancelled, open, all; podano 'nieistniejacy'.
+  task_update 1: Zadanie 1 ma rewizję 3, a oczekiwano 1.
+  task_update -: Pole taskId jest wymagane.
+Następne
+  W toku 1: Pierwsze zadanie
+  Do podjęcia 5: Ciche
+  Do podjęcia 6: Json
+  Do podjęcia 7: Markdown

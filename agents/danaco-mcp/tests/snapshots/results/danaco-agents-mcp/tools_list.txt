@@ -1,0 +1,263 @@
+[
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": true,
+   "readOnlyHint": false,
+   "title": "Uruchomienie agenta w tle"
+  },
+  "description": "Uruchamia agenta w tle jako osobny proces Danaco Code CLI na koncie tej sesji; agent nie widzi rozmowy; zwraca numer agenta.\n\n# Instrukcje\n- task musi być samowystarczalne: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik.\n- Narzędzie obsługuje pracę niezależną, równoległą albo długą, której wynik nie jest potrzebny w bieżącym kroku.\n- Wynik zawiera numer agenta, typ, model, katalog roboczy i zakres zapisu. Po zakończeniu tury przychodzi zdarzenie systemowe „[danaco-agent] #N”; wynik zwraca `danaco_agent_result`.\n- Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (odczyt bez zmian), wykonawca (wydzielona część zadania do końca), weryfikator (sprawdzenie wyniku bez zmian), orkiestrator (prowadzi we własnej sesji podagentów i przepływy pracy); pozostała wartość enum tworzy plan bez zmian plików.\n- `role` ustawia wartości domyślne roli; `write_scope` to jedyne katalogi zapisu agenta, rozłączne z zakresami pracujących agentów; `worktree` daje osobne drzewo git na osobnej gałęzi.\n\nNIE należy używać do krótkiego odczytu ani jednego polecenia; służą do tego `danaco_read` i `danaco_shell`. NIE należy używać do pracy wymagającej kontekstu rozmowy. Agent w tle nie uruchamia kolejnych agentów; na serwerze pracuje łącznie najwyżej 1000 agentów w tle.\n\nPrzykład: task „Sprawdź testy w /ścieżka/projekt; nie zmieniaj plików; wynik zapisz w /ścieżka/raport.md”, type „rozpoznanie”.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "budget_usd": {
+     "default": 0,
+     "description": "Budżet w USD łącznie ze wznowieniami; po przekroczeniu agent zostaje zatrzymany. Domyślnie 0 (wartość z roli).",
+     "maximum": 1000.0,
+     "minimum": 0,
+     "type": "number"
+    },
+    "description": {
+     "description": "Krótki opis celu do wykazu agentów. Domyślnie początek task.",
+     "maxLength": 120,
+     "type": "string"
+    },
+    "directory": {
+     "description": "Katalog roboczy agenta jako ścieżka bezwzględna. Domyślnie katalog roboczy tej sesji.",
+     "maxLength": 4096,
+     "type": "string"
+    },
+    "effort": {
+     "description": "Wysiłek modelu: low, medium, high, xhigh albo max. Domyślnie wartość z roli albo konta.",
+     "enum": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "type": "string"
+    },
+    "max_turns": {
+     "default": 0,
+     "description": "Limit tur agenta. Domyślnie 0 (wartość z roli, bez roli brak limitu).",
+     "maximum": 1000,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "model": {
+     "description": "Model agenta: nazwa krótka albo pełny identyfikator z listy konta (sonnet-5-5, opus-5-5, opus-4-8). Domyślnie model roli, konta albo typu.",
+     "examples": [
+      "sonnet-5-5"
+     ],
+     "maxLength": 200,
+     "type": "string"
+    },
+    "notify": {
+     "description": "Powiadomienie dziennika do klienta po zmianie stanu agenta: finish (zakończenie, błąd, zatrzymanie), error (tylko błąd) albo none. Domyślnie wartość DCC_BACKGROUND_AGENTS_NOTIFY (finish).",
+     "enum": [
+      "none",
+      "finish",
+      "error"
+     ],
+     "type": "string"
+    },
+    "role": {
+     "description": "Rola ustawiająca wartości domyślne pozostałych pól. Domyślnie brak roli.",
+     "enum": [
+      "researcher",
+      "executor",
+      "controller",
+      "debugger"
+     ],
+     "type": "string"
+    },
+    "task": {
+     "description": "Pełne zadanie: cel, zakres, zakazy, ścieżki bezwzględne i oczekiwany wynik.Domyślnie brak (wymagany).",
+     "maxLength": 100000,
+     "minLength": 20,
+     "type": "string"
+    },
+    "type": {
+     "description": "Typ agenta i jego uprawnienia. Domyślnie typ z roli, bez roli typ domyślny konta.",
+     "enum": [
+      "ogolny",
+      "orkiestrator",
+      "planowanie",
+      "rozpoznanie",
+      "weryfikator",
+      "wykonawca"
+     ],
+     "type": "string"
+    },
+    "worktree": {
+     "description": "Przydziela agentowi własny git worktree na osobnej gałęzi. Domyślnie wartość z roli (executor i debugger: true).",
+     "type": "boolean"
+    },
+    "write_scope": {
+     "description": "Jedyne katalogi zapisu agenta, rozłączne z zakresami pracujących agentów. Domyślnie zakres z roli albo konta.",
+     "items": {
+      "minLength": 1,
+      "type": "string"
+     },
+     "maxItems": 10,
+     "type": "array"
+    }
+   },
+   "required": [
+    "task"
+   ],
+   "type": "object"
+  },
+  "name": "danaco_agent_start",
+  "title": "Uruchomienie agenta w tle"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Wynik agenta w tle"
+  },
+  "description": "Zwraca stan i wynik agenta w tle tej sesji; wynik jest skrócony do 40 wierszy i 4000 znaków, pełny leży w pliku.\n\n# Instrukcje\n- Należy użyć po zdarzeniu „[danaco-agent] #N” albo przed decyzją zależną od wyniku agenta.\n- `wait_s` czeka do końca bieżącej tury agenta, najwyżej podaną liczbę sekund.\n- `full` równe true zwraca wynik do granicy wyniku narzędzia; całość leży w pliku z pola `resultPath`.\n\nNIE należy odpytywać cyklicznie; zdarzenie o końcu tury przychodzi samo. NIE należy używać do wykazu agentów; służy do tego `danaco_agent_list`.\n\nPrzykłady: number 3; number 3, wait_s 600.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "full": {
+     "default": false,
+     "description": "Zwraca wynik do granicy wyniku narzędzia zamiast skróconego. Domyślnie false.",
+     "type": "boolean"
+    },
+    "number": {
+     "description": "Numer agenta w tej sesji z wyniku uruchomienia albo wykazu. Domyślnie brak (wymagany).",
+     "examples": [
+      3
+     ],
+     "minimum": 1,
+     "type": "integer"
+    },
+    "wait_s": {
+     "default": 0,
+     "description": "Najdłuższy czas oczekiwania na koniec bieżącej tury agenta (s). Domyślnie 0.",
+     "maximum": 1800,
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "number"
+   ],
+   "type": "object"
+  },
+  "name": "danaco_agent_result",
+  "title": "Wynik agenta w tle"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Wiadomość do agenta w tle"
+  },
+  "description": "Przesyła wiadomość agentowi w tle tej sesji: działający dostaje ją przy najbliższym kroku, zakończony zostaje wznowiony.\n\n# Instrukcje\n- Należy użyć do decyzji, o którą agent prosi, korekty zadania albo kolejnego etapu tej samej pracy.\n- Wznowienie zakończonego agenta działa w tej samej sesji Code CLI (`--resume`) i zachowuje jego kontekst.\n- Wynik zawiera stan agenta i informację, czy wiadomość czeka na krok, czy wznowiła agenta.\n\nNIE należy używać do nowej, niezależnej pracy; służy do tego `danaco_agent_start`.\n\nPrzykład: number 3, text „Zastosuj wariant B i zakończ raportem.”",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "number": {
+     "description": "Numer agenta w tej sesji z wyniku uruchomienia albo wykazu. Domyślnie brak (wymagany).",
+     "examples": [
+      3
+     ],
+     "minimum": 1,
+     "type": "integer"
+    },
+    "text": {
+     "description": "Treść wiadomości dla agenta. Domyślnie brak (wymagany).",
+     "maxLength": 50000,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "number",
+    "text"
+   ],
+   "type": "object"
+  },
+  "name": "danaco_agent_send",
+  "title": "Wiadomość do agenta w tle"
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Zatrzymanie agenta w tle"
+  },
+  "description": "Zatrzymuje agenta w tle tej sesji: kończy proces agenta i zachowuje sesję do wznowienia.\n\n# Instrukcje\n- Należy użyć, gdy praca agenta jest zbędna, wykracza poza zadanie albo przekracza budżet.\n- Zatrzymanego agenta wznawia `danaco_agent_send`; ponowne zatrzymanie zwraca ten sam stan.\n\nNIE należy zatrzymywać agenta, aby odczytać wynik; służy do tego `danaco_agent_result`.\n\nPrzykład: number 3.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "number": {
+     "description": "Numer agenta w tej sesji z wyniku uruchomienia albo wykazu. Domyślnie brak (wymagany).",
+     "examples": [
+      3
+     ],
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "number"
+   ],
+   "type": "object"
+  },
+  "name": "danaco_agent_stop",
+  "title": "Zatrzymanie agenta w tle"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Wykaz agentów w tle"
+  },
+  "description": "Zwraca wykaz agentów w tle uruchomionych przez tę sesję: numer, stan, cel, typ, model, czas, koszt i plik wyniku.\n\n# Instrukcje\n- Należy użyć po wznowieniu sesji, przed uruchomieniem kolejnego agenta (zakresy zapisu) albo gdy numer agenta jest nieznany.\n- `state` filtruje wykaz: all, working, finished (gotowy albo zakończony), failed albo stopped.\n\nNIE należy używać do wyniku jednego agenta; służy do tego `danaco_agent_result`.\n\nPrzykłady: bez argumentów; state „working”.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "state": {
+     "default": "all",
+     "description": "Filtr stanu agentów: all, working, finished, failed (obejmuje stan error) albo stopped. Domyślnie all.",
+     "enum": [
+      "all",
+      "working",
+      "finished",
+      "failed",
+      "stopped",
+      "error",
+      "starting",
+      "ready"
+     ],
+     "type": "string"
+    },
+    "wait_s": {
+     "default": 0,
+     "description": "Najdłuższy czas oczekiwania na zmianę stanu dowolnego agenta tej sesji (s); wykaz wraca po zmianie albo po upływie czasu, a 0 zwraca go od razu. Domyślnie 0.",
+     "maximum": 600,
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "danaco_agent_list",
+  "title": "Wykaz agentów w tle"
+ }
+]

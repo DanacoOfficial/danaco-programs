@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+ERR ssrf_blocked: Adres docelowy jest zablokowany przez politykę sieci (adres pętli zwrotnej).
+hint: Nie należy szukać obejścia.

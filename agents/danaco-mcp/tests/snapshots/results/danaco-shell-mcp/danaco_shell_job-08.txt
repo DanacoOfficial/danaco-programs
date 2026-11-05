@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+ERR not_found: Zadanie job-9999 nie istnieje w tej sesji.
+hint: Lista zadań: danaco_shell_job z action=list.

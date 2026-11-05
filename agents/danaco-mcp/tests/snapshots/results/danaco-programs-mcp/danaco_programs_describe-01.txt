@@ -1,0 +1,6 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+[skill opcjonalny] jq to proste narzędzie o oczywistym działaniu: przeczytanie opisu i skilla nie jest warunkiem użycia programu.
+
+jq — kategoria data [skill opcjonalny]
+ścieżka: -
+filtruje JSON

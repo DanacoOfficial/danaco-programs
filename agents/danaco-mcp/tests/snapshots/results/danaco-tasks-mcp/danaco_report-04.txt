@@ -1,0 +1,4 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+events=36 errors=5
+tools task_list=10 task_update=9 task_create=7 task_get=7 report=3
+tasks pending=5 in_progress=1

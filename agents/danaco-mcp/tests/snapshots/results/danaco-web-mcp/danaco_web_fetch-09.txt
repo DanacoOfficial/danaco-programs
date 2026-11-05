@@ -1,0 +1,7 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+@ etag=<ETAG>
+HTTP/1.0 200 OK
+server: snapshot
+date: <TS>
+content-type: text/html; charset=utf-8
+content-length: 489
