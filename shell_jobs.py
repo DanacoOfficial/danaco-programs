@@ -639,6 +639,7 @@ class ManagerOptions(TypedDict, total=False):
     stall_s: int
     python: str | None
     on_finish: Callable[[Job], None] | None
+    on_change: Callable[[str], None] | None
 
 
 class StartOptions(TypedDict, total=False):
@@ -666,9 +667,16 @@ class JobManager:
         self.jobs_max, self.keep_days, self.stall_s = options.get("jobs_max", 8), options.get("keep_days", 2), options.get("stall_s", 300)
         self.python = options.get("python") or sys.executable
         self.on_finish = options.get("on_finish")
+        self.on_change = options.get("on_change")  # powiadomienie o zmianie stanu zadania (pulpit sesji); jego błąd jest pomijany
         self.session_dir = os.path.join(jobs_dir, safe_name(session))
         self._events: dict[str, threading.Event] = {}
         self._lock = threading.Lock()
+
+    def _changed(self, reason: str) -> None:
+        """Zgłasza zmianę stanu zadania (`start`, `exit`, `stop`) wywołaniu zwrotnemu `on_change`, jeśli ustawiono."""
+        if self.on_change is not None:
+            with contextlib.suppress(Exception):  # dodatek pulpitu sesji: błąd nie zmienia przebiegu zadania
+                self.on_change(reason)
 
     # -- katalog sesji i stan katalogu roboczego
     def ensure_dirs(self) -> None:
@@ -756,6 +764,7 @@ class JobManager:
                 "exitCode": 127, "signal": "", "timedOut": False, "stopped": False, "usage": {}, "ended": time.time(),
                 "durationMs": 0, "runnerError": f"{error.__class__.__name__}: {error}"})
             self.refresh(job)
+            self._changed("job-exit")
             return job
         finally:
             os.close(runner_log)
@@ -764,12 +773,14 @@ class JobManager:
         event = threading.Event()
         self._events[job.job_id] = event
         threading.Thread(target=self._await_runner, args=(proc, job, event), daemon=True).start()
+        self._changed("job-start")
         return job
 
     def _await_runner(self, proc: subprocess.Popen[bytes], job: Job, event: threading.Event) -> None:
         proc.wait()
         self.refresh(job)
         event.set()
+        self._changed("job-exit")
         if self.on_finish is not None:
             with contextlib.suppress(Exception):  # błąd wywołania zwrotnego (dowolnego rodzaju) nie może zatrzymać obsługi zadania
                 self.on_finish(job)
@@ -906,6 +917,7 @@ class JobManager:
             except OSError:
                 pass
             self.wait_done(job, 2)
+        self._changed("job-stop")
         return job
 
     def purge(self, older_than_s: float = 0) -> int:
@@ -955,6 +967,27 @@ class JobManager:
             except OSError:
                 continue
         return removed
+
+
+def _last_line(text: str, limit: int) -> str | None:
+    lines = [line.strip() for line in text.replace("\r", "\n").split("\n") if line.strip()]
+    return lines[-1][:limit] if lines else None
+
+
+def read_state(jobs_dir: str, session: str) -> list[dict[str, Any]]:
+    """Zadania sesji z plików katalogu `jobs_dir` (bez uruchamiania czegokolwiek i bez zmiany plików): lista
+    {id, label, state, since, exit_code, progress_pct, last_progress}; `state` jak w `Job.state` (running, done, failed, stopped, lost),
+    `since` = ISO UTC startu, `last_progress` = ostatni niepusty wiersz pliku postępu (≤ 80 znaków). Brak katalogu daje pustą listę.
+    Funkcja nie importuje rdzenia; czyta ją pulpit sesji (`session_summary.py`)."""
+    manager = JobManager(jobs_dir, session)
+    rows: list[dict[str, Any]] = []
+    for job in manager.list_jobs():
+        progress = tail_of(job.progress_path, 1024)
+        percent = percent_from(progress, tail_of(job.stdout_path, 1024)) if job.state == "running" else None
+        rows.append({"id": job.job_id, "label": job.label, "state": job.state,
+                     "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(job.started)), "exit_code": job.exit_code,
+                     "progress_pct": percent, "last_progress": _last_line(progress, 80)})
+    return rows
 
 
 def with_cwd_tracking(command: str, state_file: str) -> str:
