@@ -30,6 +30,7 @@ import results_output  # noqa: E402
 import session_summary  # noqa: E402
 from module_loader import load_module  # noqa: E402
 
+os.environ.pop("DCC_BACKGROUND_AGENTS_ALLOWED_MODELS", None)  # lista modeli w opisie `model` ma pochodzić z agents.json, jak w zrzutach, nie ze środowiska sesji
 AGENTS = load_module("danaco_agents_mcp_watch", MCP / "danaco-agents-mcp.py")
 SESSION = "s1"
 ACCOUNT = "danaco-official"
