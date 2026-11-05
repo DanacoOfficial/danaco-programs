@@ -1574,7 +1574,8 @@ Sekcja `gateway` ma wartość `null` bez odczytu widoku bramy.
   poleceniach, nagłówki z kluczem oraz wartości zmiennych o nazwach z poświadczeniem (dłuższe niż 16
   znaków) zastępuje zapis `[ZAMASKOWANO: <rodzaj>]`. Rodzaje (bez wartości) trafiają do dziennika
   bezpieczeństwa (zdarzenie `masked`) i do szczegółów zdarzenia w dzienniku aktywności. Filtr
-  działa, dopóki głowa `DANACO_CODE_CLI_TOOLS_CORE_ENABLED` nie jest równa `0`.
+  wyłącza wyłącznie `DCC_TOOLS_CORE_MASK_RESULTS=0`; głowa `DANACO_CODE_CLI_TOOLS_CORE_ENABLED` nie
+  ma na niego wpływu.
 - **Kontrola adresów sieci:** `danaco_web_fetch` odrzuca adresy lokalne i prywatne oraz hosty z
   `DCC_TOOLS_WEB_HOSTS_DENIED` kodem `ssrf_blocked`; `DCC_TOOLS_WEB_LOCAL_ALLOWED=1` zdejmuje
   kontrolę adresów lokalnych i prywatnych.
@@ -1694,7 +1695,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(134). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(135). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -1776,6 +1777,9 @@ porównuje nazwy zmiennych z kodem i z wykazem.
 - **`DCC_TOOLS_CORE_GUARDS_DIR`:** typ: tekst · domyślna: `danaco-server-config/guards` · dozwolone:
   ścieżka katalogu · Katalog guardów (secrets_guard.py), z którego narzędzia czytają listę ścieżek
   chronionych.
+- **`DCC_TOOLS_CORE_MASK_RESULTS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  treść wyników przechodzi maskowanie poświadczeń (mcp_guard.mask_result) niezależnie od głowy
+  DANACO_CODE_CLI_TOOLS_CORE_ENABLED.
 - **`DCC_TOOLS_CORE_META`:** typ: tekst · domyślna: `min` · dozwolone: `none`, `min`, `full` ·
   Zakres bloku meta w wyniku. Obszar nadpisuje go zmienną DCC_TOOLS_<OBSZAR>_META.
 - **`DCC_TOOLS_CORE_READ_TOOL`:** typ: tekst · domyślna: `mcp__danaco-files-mcp__danaco_read` ·
@@ -2121,7 +2125,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 134 zmiennych, z
+nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 135 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, a z `activity.STATUS_LABELS` stany dziennika.
 
 Odtworzenie regionów parametrów po zmianie schematu narzędzia (zapis w README):

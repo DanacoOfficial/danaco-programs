@@ -145,6 +145,13 @@ def area_enabled(area: str) -> bool:
     return os.environ.get(f"DANACO_CODE_CLI_TOOLS_{area.upper()}_ENABLED", "1").strip() != "0"
 
 
+def mask_results_enabled() -> bool:
+    """Czy treść wyniku przechodzi maskowanie poświadczeń: wyłącza je wyłącznie `DCC_TOOLS_CORE_MASK_RESULTS=0`.
+
+    Głowa `DANACO_CODE_CLI_TOOLS_CORE_ENABLED` nie ma wpływu; nieczytelna wartość zmiennej zostawia maskowanie włączone."""
+    return setting("CORE", "MASK_RESULTS", default=True, kind="bool") is not False
+
+
 def allowed_tools(area: str) -> tuple[str, ...] | None:
     """Narzędzia obszaru dozwolone dla konta; None = wszystkie. Lista `DCC_MAIN_AGENT_<OBSZAR>_TOOLS_ALLOWED` obowiązuje tylko
     przy włączonej głowie `DANACO_CODE_CLI_MAIN_AGENT_<OBSZAR>_TOOLS_FILTER_ENABLED=1`."""
@@ -1127,7 +1134,7 @@ class Server:
             call.ctx = self._context(spec, arg, call.request_id)
             timer = self._start_timer(call)
             call.result = _as_result(spec.handler(arg, call.ctx))
-            if spec.mask_output and area_enabled("CORE"):
+            if spec.mask_output and mask_results_enabled():
                 _mask_result(spec.name, call.result)
         except ToolError as caught:
             call.error, call.status = {"code": caught.code, "message": caught.message, "hint": caught.hint}, "error"

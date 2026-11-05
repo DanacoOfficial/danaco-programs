@@ -143,10 +143,12 @@ class WebMaskingTests(web_base.WebServerCase):
 
 
 class CoreSwitchTests(files_base.FilesCase):
-    def test_core_head_variable_set_to_zero_turns_the_filter_off(self):
+    def test_only_mask_results_set_to_zero_turns_the_filter_off(self):
         path = self.put("settings.cfg", f"API_SECRET={LONG_VALUE}\n")
         self.assertIn("[ZAMASKOWANO: ", self.body("danaco_read", {"file_path": path}))
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_ENABLED": "0"}):
+            self.assertIn("[ZAMASKOWANO: ", self.body("danaco_read", {"file_path": path}))
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_MASK_RESULTS": "0"}):
             self.assertIn(LONG_VALUE, self.body("danaco_read", {"file_path": path}))
 
 
