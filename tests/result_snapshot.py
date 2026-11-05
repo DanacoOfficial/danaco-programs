@@ -244,6 +244,11 @@ CASES: list[Case] = [
     Case(T, "danaco_status", {"sections": ["tasks", "results"], "format": "json", "fields": ["tasks", "results"]}),
     Case(T, "danaco_status", {"sections": ["tasks", "jobs", "agents", "results"], "format": "markdown"}),
     Case(T, "danaco_status", {"sections": ["tasks"], "format": "compact"}),
+    # danaco_shell: nowe pola progress_regex i notify (zrzuty dopisane po zmianie); tekst wyniku z nowym polem jest identyczny jak bez niego
+    Case(S, "danaco_shell", {"command": "printf '10%%\\n50%%\\n'", "progress_regex": "(\\d+)%"}),
+    Case(S, "danaco_shell", {"command": "echo x", "progress_regex": "("}),
+    Case(S, "danaco_shell", {"command": "echo x", "notify": "none"}),
+    Case(S, "danaco_shell", {"command": "true", "background": True, "notify": "error"}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 
