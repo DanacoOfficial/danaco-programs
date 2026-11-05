@@ -172,8 +172,8 @@ def task_get(arg: dict, ctx: core.Context) -> core.ToolResult:
     with_blockers = flag(arg, "with_blockers")
     cards, entries = [], []
     for view in views:
-        blockers = [{"id": b, "status": tasks[b]["status"], "subject": tasks[b]["subject"]} for b in view["blockedBy"]
-                    if with_blockers and b in tasks]
+        blockers = [{"id": b, "status": tasks[b]["status"], "subject": tasks[b]["subject"], **get_progress_item(tasks[b])}
+                    for b in view["blockedBy"] if with_blockers and b in tasks]
         history = history_slice(view, mode, since_rev)
         cards.append((tv.render_card(view, tasks, blockers, False, history, limit), tv.render_card(view, tasks, blockers, True, history, limit)))
         entries.append({**view, "history": history, **({"blockers": blockers} if blockers else {})})
@@ -182,9 +182,23 @@ def task_get(arg: dict, ctx: core.Context) -> core.ToolResult:
         data = flatten_fields({**entries[0], "task": builtin_view(views[0])}, ctx)
     else:
         data = {"tasks": entries}
-    return core.ToolResult(data=data, text=text, markdown=markdown, etag=cache.etag(text), digest="Odczytano zadanie"
-                           if len(views) == 1 else f"Odczytano {len(views)} zadań", target=f"{views[0]['id']} {views[0]['subject']}",
-                           ref=views[0]["id"])
+    result = core.ToolResult(data=data, text=text, markdown=markdown, etag=cache.etag(text), digest="Odczytano zadanie"
+                             if len(views) == 1 else f"Odczytano {len(views)} zadań", target=f"{views[0]['id']} {views[0]['subject']}",
+                             ref=views[0]["id"])
+    get_add_links(result, views)
+    return result
+
+
+def get_progress_item(task: dict) -> dict:
+    """Pole `progress` zadania blokującego w danych wyniku, tylko gdy zadanie ma poprawny postęp."""
+    percent = tv.get_progress_value(task)
+    return {} if percent is None else {"progress": percent}
+
+
+def get_add_links(result: core.ToolResult, views: list[dict]) -> None:
+    """Odnośniki `resource_link` `danaco://task/<id>` do kart zadań wyniku (taskId i ids); liczbę ogranicza rdzeń (RESULT_LINKS_MAX)."""
+    for view in views:
+        result.add_link(f"{TASK_PREFIX}{view['id']}", f"{view['id']} {view['subject']}", "text/markdown", f"task-{view['id']}")
 
 
 def list_filters(arg: dict, include_done: bool) -> dict:
@@ -540,7 +554,7 @@ def get_spec() -> core.ToolSpec:
              "tasks": {"type": "array"}, "activeForm": {"type": "string"}, "due": {"type": "string"}, "done_when": {"type": "string"},
              "done_summary": {"type": "string"}, "parent_id": {"type": "string"}, "estimate_min": {"type": "integer"},
              "metadata": {"type": "object"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"},
-             "closed_at": {"type": "string"}}, "task",
+             "closed_at": {"type": "string"}, "progress": {"type": "integer"}}, "task",
             levels={"ids": "S", "history": "S", "since_rev": "S", "with_blockers": "S", "description_max_chars": "F"},
             target=lambda a: str(a.get("taskId") or "-")))
 
