@@ -1895,7 +1895,7 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   Największy wymiar obrazu przekazywanego modelowi, w pikselach.
 - **`DCC_TOOLS_FILES_READ_IMAGE_MODE`:** typ: tekst · domyślna: `block` · dozwolone: `block`,
   `describe` · Postać odczytu obrazu: blok obrazu dla modelu albo opis tekstowy.
-- **`DCC_TOOLS_FILES_READ_MAX_CHARS`:** typ: liczba · domyślna: `10000` · dozwolone: `1..10000` ·
+- **`DCC_TOOLS_FILES_READ_MAX_CHARS`:** typ: liczba · domyślna: `10000` · dozwolone: `200..10000` ·
   Największa liczba znaków wyniku danaco_read; nadwyżka trafia do pliku.
 - **`DCC_TOOLS_FILES_READ_MAX_COLUMNS`:** typ: liczba · domyślna: `4000` · dozwolone: liczba ≥ 1 ·
   Największa długość wiersza w odczycie, w znakach.
@@ -2008,7 +2008,7 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   Największa liczba bajtów pobieranych z jednego adresu.
 - **`DCC_TOOLS_WEB_FETCH_OUTLINE_THRESHOLD`:** typ: liczba · domyślna: `0` · dozwolone: liczba ≥ 0 ·
   Próg znaków, od którego pobranie zwraca zarys strony; 0 wyłącza.
-- **`DCC_TOOLS_WEB_FETCH_PAGE_BYTES`:** typ: liczba · domyślna: `9500` · dozwolone: `1..9700` ·
+- **`DCC_TOOLS_WEB_FETCH_PAGE_BYTES`:** typ: liczba · domyślna: `9500` · dozwolone: `200..9700` ·
   Rozmiar jednej strony wyniku pobrania w bajtach.
 - **`DCC_TOOLS_WEB_FETCH_RETRIES`:** typ: liczba · domyślna: `1` · dozwolone: liczba ≥ 0 · Liczba
   powtórzeń pobrania po błędzie połączenia.
@@ -2144,7 +2144,10 @@ pytest -q -p no:cacheprovider \
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
 nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 136 zmiennych, z
-`mcp_core.ERROR_CODES` listę kodów błędów, a z `activity.STATUS_LABELS` stany dziennika.
+`mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
+`mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
+nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
+oczekiwanych niezaliczonych testów w kryterium „Wszystkie testy”.
 
 Odtworzenie regionów parametrów po zmianie schematu narzędzia (zapis w README):
 
@@ -2166,9 +2169,9 @@ pytest -q -s -p no:cacheprovider -k dump \
 Kryteria odbioru:
 
 - **Zgodność README z kodem:** polecenie z drugiego bloku tego rozdziału · wynik oczekiwany:
-  `6 passed, 1 skipped`
+  `9 passed, 1 skipped`
 - **Wszystkie testy:** polecenie z pierwszego bloku tego rozdziału · wynik oczekiwany:
-  `1129 passed, 17 skipped, 2 failed`
+  `1171 passed, 17 skipped, 0 failed`; kod wyjścia `0`
 - **Wykaz plików:**
   `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-config/danaco-mcp-programs-config`
   · wynik oczekiwany: `spoza wykazu 0`, `wpisy bez pliku 0`, `opisy niepełne 0`

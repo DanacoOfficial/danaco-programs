@@ -419,6 +419,19 @@ class ReadmeContractTest(unittest.TestCase):
         with open(README, encoding="utf-8") as stream:
             self.assertNotIn("DCC_TOOLS__", stream.read())
 
+    def test_all_tests_criterion_does_not_expect_failures(self):
+        with open(README, encoding="utf-8") as stream:
+            lines = stream.read().splitlines()
+        start = next(i for i, line in enumerate(lines) if line.startswith("- **Wszystkie testy:**"))
+        criterion = [lines[start]]
+        for line in lines[start + 1:]:
+            if not line.startswith("  "):
+                break
+            criterion.append(line)
+        text = " ".join(criterion)
+        self.assertIn("0 failed", text)
+        self.assertEqual([count for count in re.findall(r"(\d+)\s+failed", text) if int(count) > 0], [])
+
     def test_parameter_lists_match_tools_list(self):
         for tool, table in self.rows.items():
             expected = render_region(table)

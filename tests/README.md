@@ -108,6 +108,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_mcp_guard.py` — `mcp_guard.py`: `check_path` (`..`, dowiązania, ścieżki względne, lista awaryjna), `filter_paths`, dziennik decyzji, `mask` na wielu wzorcach, odrzucanie ścieżek z reguł `permissions` profili (wejście: `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/fixtures/removed-permission-rules.json`) · tworzy: danaco-official · trwały: tak
 - `test_mcp_guard_policy.py` — polityka ścieżek `mcp_guard` pod kątem mutacji: odmowa przy błędzie (fail-closed), katalog roboczy przekazywany do `secrets_guard`, ścieżki względne w zmiennej chronionej, ładowanie guardu, dziennik decyzji i reguły wykluczeń · tworzy: danaco-official · trwały: tak
 - `test_output_masking.py` — wspólny filtr rdzenia maskujący poświadczenia w wynikach `danaco_read`, `danaco_grep`, `danaco_shell`, `danaco_shell_job` i `danaco_web_fetch` (zapis `[ZAMASKOWANO: <rodzaj>]`, wpis w dzienniku bezpieczeństwa i w szczegółach zdarzenia) · tworzy: danaco-official · trwały: tak
+- `test_guard_mask_independent.py` — maskowanie wyników `danaco_read`, `danaco_grep` i `danaco_shell` niezależne od głowy `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`: wyłącza je wyłącznie `DCC_TOOLS_CORE_MASK_RESULTS=0` · tworzy: danaco-official · trwały: tak
 - `test_cache.py` — `cache.py`: `etag`, „bez zmian”, LRU w pamięci i na dysku, migawki kursora z TTL · tworzy: danaco-official · trwały: tak
 - `test_activity.py` — `activity.py`: digest po polsku, wiersz czytelny, `activity.jsonl` i `activity.md`, `seq`, poziomy, retencja · tworzy: danaco-official · trwały: tak
 - `test_results_output.py` — `results_output.py`: `save_to` (ścieżki względne i bezwzględne, kolizje, dowiązania, ścieżki chronione) · tworzy: danaco-official · trwały: tak
@@ -117,7 +118,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_import_contract.py` — kontrakt importów z pliku `.importlinter` sprawdzany analizą AST: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi · tworzy: danaco-official · trwały: tak
 - `test_markings.py` — oznaczenia D-23: znacznik krótki w pierwszym wierszu każdego wyniku narzędzia, literał pełny `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official` w wyniku `verbose`, w dzienniku aktywności, w zapisanym wyniku, w plikach zapisywanych na polecenie (nagłówek, pole `_danaco`, sidecar, metadane notatnika), w nagłówkach kodu i w każdym dokumencie `.md` katalogu MCP; obiekt `_danaco` w metadanych wyniku · tworzy: danaco-official · trwały: tak
 - `test_minor_findings.py` — drobne ustalenia przeglądu kodu: typy pól wyszukiwania, limit rozwinięć klamer, `stat` dowiązań, wynik wsadu bez sukcesu, kontrola pliku po otwarciu, lista zapasowa bez `secrets_guard`, numery przypisów i wybór bloków w renderze strony · tworzy: danaco-official · trwały: tak
-- `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (134 zmienne), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
+- `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (136 zmiennych), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`, macierz pól wspólnych z `mcp_core.COMMON_MATRIX`, brak nierozwiniętego szablonu nazw zmiennych i kryterium „Wszystkie testy” bez niezaliczonych; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
 - `test_files_mcp.py` — serwer `danaco-files-mcp`: loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`, rejestr odczytów, obrona ścieżek chronionych (w tym `..` i dowiązania), obrazy i PDF, czysty wynik, proces stdio · tworzy: danaco-official · trwały: tak
 - `test_files_read_tools.py` — logika odczytu plików: `files_ops.py`, `files_search.py`, `files_state.py` (bez rdzenia i guarda) · tworzy: danaco-official · trwały: tak
 - `test_files_read_safety.py` — bezpieczeństwo i odporność narzędzi odczytu: pliki nieregularne, filtry czasu przez politykę ścieżek, nazwy plików spoza UTF-8 oraz budżety wyników wyliczane z `MAX_MCP_OUTPUT_TOKENS` · tworzy: danaco-official · trwały: tak
@@ -178,8 +179,8 @@ usuwają go po zakończeniu.
   `python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write`,
   który zapisuje `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`
 - **Testy ochrony:** `test_mcp_guard.py`, `test_mcp_guard_policy.py`,
-  `test_grep_protection_layers.py`, `test_files_read_safety.py` i `test_output_masking.py`
-  sprawdzają odrzucanie ścieżek chronionych (`..`, dowiązania, ścieżki względne), maskowanie
+  `test_grep_protection_layers.py`, `test_files_read_safety.py`, `test_output_masking.py` i
+  `test_guard_mask_independent.py` sprawdzają odrzucanie ścieżek chronionych (`..`, dowiązania, ścieżki względne), maskowanie
   poświadczeń w wynikach oraz zachowanie przy błędzie (fail-closed)
 - **Dane wejściowe testów:** plik
   `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/fixtures/removed-permission-rules.json`
