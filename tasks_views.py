@@ -336,6 +336,18 @@ def render_view(view: str, items: list[dict], by_id: dict, markdown: bool, group
     return render_markdown_list(items, by_id) if markdown else render_list(items, by_id, group_by, progress_bar)
 
 
+def get_progress_value(task: dict) -> int | None:
+    """Postęp zadania w procentach (0–100), gdy zadanie ma poprawne pole `progress`; inaczej None (karta bez wiersza postępu)."""
+    value = task.get("progress")
+    return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 100 else None
+
+
+def get_progress_suffix(task: dict) -> str:
+    """Sufiks ` · <n> %` wiersza zadania blokującego; pusty, gdy zadanie nie ma postępu."""
+    percent = get_progress_value(task)
+    return "" if percent is None else f" · {percent} %"
+
+
 def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, markdown: bool = False, history: list | None = None,
                 description_max: int = 0) -> str:
     """Karta jednego zadania: temat, pary pól, opis, blokady z ich stanem i historia (ostatnie wpisy)."""
@@ -352,7 +364,7 @@ def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, mar
     lines = [title + (f" [{task['status']}, {task.get('priority', 'normal')}]" if markdown else "")] + ([line] if line else [])
     lines += _card_notes(task, description)
     for blocker in blockers or []:
-        lines.append(f"blocker {blocker['id']} {blocker['status']} {blocker['subject']}")
+        lines.append(f"blocker {blocker['id']} {blocker['status']} {blocker['subject']}{get_progress_suffix(blocker)}")
     for entry in history or []:
         lines.append(history_line(entry))
     return "\n".join(lines)
@@ -365,6 +377,9 @@ def _card_notes(task: dict, description: str) -> list[str]:
         lines.append(f"activeForm={kv(task['activeForm'])}")
     if task.get("done_when"):
         lines.append(f"done_when={kv(task['done_when'])}")
+    percent = get_progress_value(task)
+    if percent is not None:
+        lines.append(f"postęp: {percent} % [{'█' * (percent // 10)}{'░' * (10 - percent // 10)}]")
     if description:
         lines.append(description)
     if task.get("done_summary"):

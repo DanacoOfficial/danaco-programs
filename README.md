@@ -1360,7 +1360,8 @@ odrzucana.
 
 #### `danaco_task_get`
 
-Zwraca kartę zadania: pola, opis, blokady i ostatnie wpisy historii zmian.
+Zwraca kartę zadania: pola, opis, blokady i ostatnie wpisy historii zmian. Karta zadania z polem progress ma wiersz postępu;
+wynik niesie odnośniki resource_link do kart zadań.
 
 <!-- generowane: parametry danaco_task_get -->
 - **`taskId`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Numer zadania
