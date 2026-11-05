@@ -19,6 +19,7 @@ SERVER = Path(__file__).resolve().parents[1] / "danaco-programs-mcp.py"
 S, C, D, R, V = ("danaco_programs_search", "danaco_programs_catalog", "danaco_programs_describe", "danaco_programs_run",
                  "danaco_vm_catalog")
 TOOLS = {S, C, D, R, V}
+CATEGORY_TOOLS = {f"danaco_programs_{category}" for category in ("code", "danaco", "data", "video")}  # kategorie katalogu testowego
 RETIRED = ("search", "describe", "run", "categories", "list", "vms", "vm", "programs_data")
 POLISH_NAMES = {"szukaj", "opis", "uruchom", "dzialy", "lista", "maszyny", "maszyna", "zapytanie", "dzial", "nazwa", "pelny",
                 "polecenie", "pliki", "wyniki_do", "zostaw", "limit_s", "strefa", "zone"}
@@ -97,7 +98,11 @@ class ServerTests(unittest.TestCase):
 
     def test_tools_list_names_and_parameters(self):
         tools = self.session([])[1]["result"]["tools"]
-        self.assertEqual({t["name"] for t in tools}, TOOLS)
+        self.assertEqual({t["name"] for t in tools}, TOOLS | CATEGORY_TOOLS)
+        for name in CATEGORY_TOOLS:  # narzędzie „otwórz kategorię”: jedno opcjonalne pole query
+            by_category = next(t for t in tools if t["name"] == name)
+            self.assertEqual(list(by_category["inputSchema"]["properties"]), ["query"], name)
+            self.assertNotIn("required", by_category["inputSchema"], name)
         names = {t["name"] for t in tools} | {p for t in tools for p in t["inputSchema"]["properties"]}
         self.assertEqual(names & POLISH_NAMES, set())
         by_name = {t["name"]: t for t in tools}
@@ -151,18 +156,42 @@ class ServerTests(unittest.TestCase):
         self.assertFalse(r[5]["result"]["isError"])
         self.assertIn("- jq", self.text(r[5]))
 
+    def catalog_resource(self) -> str:
+        """Tekst zasobu `danaco://programs/catalog` (resources/read) w sesji na katalogu testowym."""
+        lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+                 {"jsonrpc": "2.0", "id": 2, "method": "resources/read", "params": {"uri": "danaco://programs/catalog"}}]
+        out = subprocess.run([sys.executable, str(SERVER)], input="\n".join(json.dumps(m) for m in lines) + "\n", text=True,
+                             capture_output=True, env=self.env, check=True, timeout=60).stdout
+        return next(json.loads(line) for line in out.splitlines() if json.loads(line)["id"] == 2)["result"]["contents"][0]["text"]
+
     def test_instructions_stage_one_groups_limited_and_below_description_limit(self):
+        """Instrukcja serwera jest krótka (zasady trzech poziomów); wykaz kategorii z limitem opisu leży w zasobie katalogu."""
         instructions = self.session([])[0]["result"]["instructions"]
-        self.assertIn("Kategorie (4, razem 5 programów):", instructions)
-        group_lines = [w for w in instructions.splitlines() if re.match(r"^- (data|video|code|danaco) \(", w)]
+        self.assertNotIn("Kategorie (4, razem 5 programów):", instructions)
+        self.assertIn("danaco_programs_<kategoria>", instructions)
+        resource = self.catalog_resource()
+        self.assertIn("Kategorie (4, razem 5 programów):", resource)
+        group_lines = [w for w in resource.splitlines() if re.match(r"^- (data|video|code|danaco) \(", w)]
         self.assertEqual(len(group_lines), 4)
         for line in group_lines:
             self.assertLessEqual(len(line), 500 + 40, line[:60])
         self.assertTrue(next(w for w in group_lines if w.startswith("- data")).endswith("…"))
         self.assertLess(len(instructions), 40000)
+        self.assertLess(len(resource), 40000)
         for forbidden in ("punkt końcow", "szukaj", "uruchom`", "dawn", "Claude", "dostawc"):  # nazwy-ok
             self.assertNotIn(forbidden, instructions)
         self.assertIsNone(re.search(r"w(l|ł)a(s|ś)ciciel|owner|miejsc[aeu]", instructions, re.IGNORECASE))  # nazwy-ok
+
+    def test_category_tool_reuses_catalog_listing_and_search(self):
+        """Narzędzie kategorii bez query daje wykaz jak `catalog` z category, z query wynik `search` zawężony do kategorii."""
+        r = self.session([("danaco_programs_data", {}), (C, {"category": "data"}), ("danaco_programs_data", {"query": "jq"}),
+                          (S, {"query": "jq", "category": "data", "limit": 30}), ("danaco_programs_data", {"query": "j"}),
+                          ("danaco_programs_data", {"kategoria": "data"})])
+        self.assertEqual(self.text(r[2]), self.text(r[3]))
+        self.assertEqual(self.text(r[4]), self.text(r[5]))
+        self.assertIn("- jq", self.text(r[4]))
+        self.assertTrue(r[6]["result"]["isError"])  # query krótsze niż 2 znaki
+        self.assertTrue(r[7]["result"]["isError"])  # pole spoza schematu
 
     def test_list_stage_two_limits_line_length(self):
         r = self.session([(C, {"category": "data"}), (C, {"category": "code"})])
