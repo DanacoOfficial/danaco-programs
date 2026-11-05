@@ -606,7 +606,8 @@ wznowiony.
 
 #### `danaco_agent_stop`
 
-Kończy proces agenta i zachowuje jego sesję do wznowienia.
+Kończy proces agenta i zachowuje jego sesję do wznowienia. Wynik niesie odnośniki resource_link do
+stanu i wyniku częściowego agenta.
 
 <!-- generowane: parametry danaco_agent_stop -->
 - **`number`:** `integer 1…` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie · Numer
