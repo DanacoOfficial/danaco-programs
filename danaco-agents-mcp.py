@@ -13,6 +13,7 @@ nadrzędnego. Protokół, walidację argumentów i filtr narzędzi konta daje ws
 
 import os
 import sys
+import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -20,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import agent_watch as W
 import background_agents as A
 import mcp_core as core
+import mcp_notify
 
 VERSION = "3.0"
 TOOL_NAMES = {"start": "danaco_agent_start", "result": "danaco_agent_result", "send": "danaco_agent_send",
@@ -123,10 +125,46 @@ def tool_stop(arg: dict) -> str:
     return A.agent_description(A.zatrzymaj(session_id(), agent_number(arg)), False)
 
 
+def list_wait_message(session: str, begin: float) -> str:
+    """Opis postępu czekania `danaco_agent_list`: liczba pracujących agentów i czas od początku czekania (`G:MM:SS`)."""
+    working = sum(1 for a in A.session_agents(session) if a.get("stan") in A.WORKING_STATES)
+    seconds = int(max(time.monotonic() - begin, 0))
+    return f"czekam na zmianę stanu · {working} pracuje · {seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
+
+
+def list_wait(session: str, wait_s: int) -> None:
+    """Czeka do `wait_s` s na zmianę stanu dowolnego agenta sesji (postęp: `mcp_notify.ticker`); bez agentów wraca od razu."""
+    if wait_s <= 0 or not A.session_agents(session):
+        return
+    begin = time.monotonic()
+    with mcp_notify.ticker(lambda: list_wait_message(session, begin), total=wait_s):
+        A.list_wait_for_change(session, wait_s)
+
+
+def list_links(agents: list[dict]) -> None:
+    """Odnośniki wyniku: wykaz agentów (`danaco://agents`) i stan każdego agenta z wykazu (`danaco://agent/<n>/status`)."""
+    core.add_call_link(W.AGENTS_URI, "wykaz agentów", "text/markdown", "wykaz agentów")
+    for a in agents:
+        core.add_call_link(W.STATUS_URI.format(number=a["nr"]), f"stan agenta #{a['nr']}", "text/markdown", f"agent {a['nr']} — stan")
+
+
+def list_selected(state: str) -> list[dict]:
+    """Agenci sesji w stanie wg filtru `state`."""
+    allowed = LIST_FILTERS[state]
+    return [a for a in A.session_agents(session_id()) if allowed is None or a.get("stan") in allowed]
+
+
 def tool_list(arg: dict) -> str:
     state = choice_argument(arg, "state", tuple(LIST_FILTERS), "all")
-    allowed = LIST_FILTERS[state]
-    agents = [a for a in A.session_agents(session_id()) if allowed is None or a.get("stan") in allowed]
+    wait_s = number_argument(arg, "wait_s", 0, 0, 600)
+    list_wait(session_id(), wait_s)
+    agents = list_selected(state)
+    list_links(agents)
+    return list_render(state, agents)
+
+
+def list_render(state: str, agents: list[dict]) -> str:
+    """Wykaz `agents` (już przefiltrowanych wg `state`) w układzie wyniku `danaco_agent_list`; bez czekania i bez odnośników."""
     if not agents:
         return (f"Agenci tej sesji w stanie {state}: brak." if state != "all"
                 else f"Agenci tej sesji: brak. Agenta uruchamia {tool_ref('start')}.")
@@ -269,7 +307,10 @@ def tool_definitions() -> dict:
                              None),
         TOOL_NAMES["list"]: (tool_list, "Wykaz agentów w tle", LIST_TEXT.format(**refs), schema({
             "state": {"type": "string", "enum": list(LIST_FILTERS), "default": "all",
-                      "description": "Filtr stanu agentów: all, working, finished, failed (obejmuje stan error) albo stopped. Domyślnie all."}}), READ_ONLY, None),
+                      "description": "Filtr stanu agentów: all, working, finished, failed (obejmuje stan error) albo stopped. Domyślnie all."},
+            "wait_s": {"type": "integer", "minimum": 0, "maximum": 600, "default": 0,
+                       "description": "Najdłuższy czas oczekiwania na zmianę stanu dowolnego agenta tej sesji (s); wykaz wraca po zmianie "
+                                      "albo po upływie czasu. Domyślnie 0 (wykaz od razu)."}}), READ_ONLY, None),
     }
 
 
@@ -289,7 +330,7 @@ SERVER = core.Server("danaco-agents-mcp", VERSION, tool_definitions,
 
 
 #: Zasoby agentów: stan i wynik agenta sesji oraz wykaz jak `danaco_agent_list {}`; rejestrowane przed `initialize`.
-W.register_resources(lambda: tool_list({}))
+W.register_resources(lambda: list_render("all", list_selected("all")))
 
 
 def tools_list() -> list[dict]:
