@@ -7,13 +7,14 @@ narzędzia i obsługę wywołań na rdzeniu `mcp_core` (wymaga modułów `mcp_co
 
 Zmienne `DCC_TOOLS_WEB_*`: FETCH_MAX_BYTES, FETCH_TIMEOUT_S, FETCH_CACHE_TTL_S, FETCH_MAIN_ONLY, FETCH_LINKS, FETCH_IMAGES,
 FETCH_OUTLINE_THRESHOLD, FETCH_REVALIDATE, FETCH_BATCH, FETCH_BATCH_MAX, FETCH_RETRIES, FETCH_COMPRESSION, FETCH_USER_AGENT,
-FETCH_PAGE_BYTES, LOCAL_ALLOWED, HOSTS_DENIED. Głowa grupy `DANACO_CODE_CLI_TOOLS_WEB_ENABLED` jest obsługiwana przez rdzeń.
+FETCH_PAGE_BYTES, LOCAL_ALLOWED, HOSTS_DENIED, PROGRESS_MIN_BYTES. Głowa grupy `DANACO_CODE_CLI_TOOLS_WEB_ENABLED` jest obsługiwana przez rdzeń.
 """
 from __future__ import annotations
 
 import dataclasses
 import os
 import sys
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 sys.dont_write_bytecode = True
@@ -22,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import cache
 import mcp_core as core
 import mcp_guard
+import mcp_notify
 import web_http
 import web_render
 
@@ -101,7 +103,59 @@ def _options(arg: dict, fmt: str, main_only: bool) -> web_render.RenderOptions:
         links_filter=core.text_argument(arg, "links_filter", high=300), same_host=core.boolean_argument(arg, "same_host", False),
         outline_first=core.boolean_argument(arg, "outline_first", False),
         outline_threshold=int(_setting("FETCH_OUTLINE_THRESHOLD", 0, "int")),
-        charset=core.text_argument(arg, "charset", high=40))
+        charset=core.text_argument(arg, "charset", high=40), table=_table_argument(arg, fmt))
+
+
+def _table_argument(arg: dict, fmt: str) -> int:
+    """Numer tabeli (od 1) z pola table; 0 = wszystkie. Pole wymaga result_format=tables."""
+    if arg.get("table") is None:
+        return 0
+    if fmt != "tables":
+        raise core.ArgumentError("table wymaga result_format=tables")
+    return core.integer_argument(arg, "table", 1, 1, 10**6)
+
+
+def _progress_message(host: str, received: int, total: int | None) -> str:
+    """Opis postępu pobrania: `pobieram <host> · <MB> MB z <MB> MB` (bez całości, gdy brak Content-Length)."""
+    def megabytes(value: float) -> str:
+        return f"{value / 1048576:.1f}".replace(".", ",") + " MB"
+
+    if total:
+        return f"pobieram {host} · {megabytes(received)} z {megabytes(total)}"
+    return f"pobieram {host} · {megabytes(received)}"
+
+
+class _Progress:
+    """Powiadomienia postępu jednego pobrania (PW-01): bajty po przekroczeniu progu i ponowienia; wartość `progress` rośnie."""
+
+    def __init__(self, url: str) -> None:
+        self.host = urllib.parse.urlsplit(url.strip()).hostname or "host"
+        self.minimum = max(0, int(_setting("PROGRESS_MIN_BYTES", 262144, "int")))
+        self.last = 0.0
+
+    def _send(self, value: float, total: float | None, message: str) -> None:
+        if value <= self.last:
+            value, total = self.last + 1, None
+        if total is not None and value > total:
+            total = None
+        self.last = value
+        mcp_notify.progress(value, total, message)
+
+    def bytes_read(self, received: int, total: int | None) -> None:
+        if received > self.minimum:
+            self._send(received, total, _progress_message(self.host, received, total))
+
+    def retry(self, number: int, attempts: int, reason: str) -> None:
+        self._send(number, attempts, f"ponawiam ({number}/{attempts}) po {reason}")
+
+
+def _progress_hooks(url: str) -> dict:
+    """Haki postępu dla `web_http.fetch`; puste poza wywołaniem z tokenem postępu (np. w wątkach pobierania wsadowego)."""
+    ctx = mcp_notify.current()
+    if ctx is None or ctx.token is None:
+        return {}
+    progress = _Progress(url)
+    return {"on_progress": progress.bytes_read, "on_retry": progress.retry}
 
 
 def _fetch_one(url: str, request: FetchRequest, cfg: web_http.FetchConfig) -> tuple:
@@ -109,7 +163,8 @@ def _fetch_one(url: str, request: FetchRequest, cfg: web_http.FetchConfig) -> tu
     fmt = request.options.result_format
     try:
         resp = web_http.fetch(url, method=request.method, headers=request.headers, cfg=cfg, cache_mode=request.cache_mode,
-                              follow_redirects=request.follow, timeout=request.timeout, retries=request.retries)
+                              follow_redirects=request.follow, timeout=request.timeout, retries=request.retries,
+                              **_progress_hooks(url))
         if fmt not in ("headers", "meta"):
             failure = http_error(resp)
             if failure:
@@ -227,7 +282,9 @@ def _fetch_properties() -> tuple:
         "url": _string("Adres http lub https do pobrania. Domyślnie brak (wymagany)."),
         "method": {"type": "string", "enum": ["GET", "HEAD"], "description": "Metoda: GET albo HEAD (HEAD wymaga result_format headers lub meta; domyślnie headers). Domyślnie GET."},
         "result_format": {"type": "string", "enum": list(web_render.RESULT_FORMATS),
-                          "description": "Treść: markdown, text, raw, headers, links, headings, meta. Domyślnie markdown."},
+                          "description": "Wynik: markdown/text/raw/headers/links/headings/meta/tables. Domyślnie markdown."},
+        "table": {"type": "integer", "minimum": 1,
+                  "description": "Numer tabeli (od 1) przy result_format=tables. Domyślnie wszystkie."},
         "main_only": {"type": "boolean", "description": "Zwraca tylko treść główną, bez nawigacji, stopek i skryptów. Domyślnie true."},
         "links": {"type": "string", "enum": ["inline", "list", "none"],
                   "description": "Odnośniki: inline (w tekście), list (przypisy) albo none (usunięte). Domyślnie inline."},
@@ -256,7 +313,7 @@ def _fetch_properties() -> tuple:
                     "description": "Dodatkowe nagłówki żądania {nazwa: wartość} z listy dozwolonej. Domyślnie brak."},
     }
     levels = {"links": "S", "images": "S", "section": "S", "find": "S", "find_context": "S", "json_path": "S", "outline_first": "S",
-              "cache": "S", "retries": "S", "links_filter": "S", "same_host": "S", "charset": "F", "headers": "S"}
+              "cache": "S", "retries": "S", "links_filter": "S", "same_host": "S", "charset": "F", "headers": "S", "table": "S"}
     if batch_enabled():
         props["urls"] = {"type": "array", "items": {"type": "string"},
                          "description": "Dodatkowe adresy pobierane równolegle razem z url, w jednym wyniku. Domyślnie brak."}
@@ -269,6 +326,7 @@ FETCH_DESCRIPTION = """Pobiera stronę lub dane spod adresu http/https i zwraca 
 # Instrukcje
 - Wynik to sama treść strony, bez streszczenia modelem; długą stronę czytają offset z max_bytes.
 - Informację bez treści zwracają result_format=headers, result_format=meta i method=HEAD.
+- result_format=tables zwraca tabele HTML jako tabele markdown z numerem i nagłówkiem sekcji; table wybiera jedną z nich.
 - Adresy prywatne, lokalne i metadane chmury są zablokowane; host jest sprawdzany ponownie po każdym przekierowaniu.
 - Powtórne pobranie tego samego adresu korzysta z pamięci podręcznej (ETag, If-Modified-Since); cache=bypass wymusza pobranie.
 - Pierwszy wiersz wyniku (@ etag=…) zawiera etag; unchanged_since o wartości etag zwraca wynik bez treści, gdy strona nie zmieniła się.

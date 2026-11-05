@@ -12,7 +12,10 @@ from typing import Any
 
 from web_http import Response, WebError
 
-RESULT_FORMATS = ("markdown", "text", "raw", "headers", "links", "headings", "meta")
+RESULT_FORMATS = ("markdown", "text", "raw", "headers", "links", "headings", "meta", "tables")
+TABLE_CELL_MAX = 200     # znaków tekstu komórki w result_format=tables (dalej „…”)
+TABLE_HEADING_MAX = 80   # znaków nagłówka sekcji przy tabeli
+TABLE_COLSPAN_MAX = 100  # największe powtórzenie komórki z colspan
 MAX_DEPTH = 120          # głębokość drzewa HTML; głębsze elementy są spłaszczane
 MAX_NODES = 150000       # liczba elementów drzewa HTML
 MAX_MATCH_CHARS = 50000  # część bloku przeszukiwana wyrażeniem find
@@ -784,6 +787,7 @@ class RenderOptions:
     outline_first: bool = False
     outline_threshold: int = 0
     charset: str = ""
+    table: int = 0           # numer tabeli przy result_format=tables; 0 = wszystkie
 
 
 @dataclasses.dataclass
@@ -838,7 +842,7 @@ def render_response(resp: Response, options: RenderOptions) -> Rendered:
         raise WebError("binary", f"Typ treści {ctype.split(';')[0] or 'nieznany'} nie jest tekstem.",
                        'Dla result_format="headers" albo "meta" odpowiedź jest dostępna; plik pobierz poleceniem powłoki.')
     text, charset = decode_body(resp.body, ctype, options.charset)
-    if (options.section or options.find) and fmt not in ("markdown", "text"):
+    if (options.section or options.find) and fmt not in ("markdown", "text", "tables"):
         raise WebError("invalid_argument", "Pola section i find działają dla result_format markdown albo text.")
     if options.json_path and kind != "json":
         raise WebError("invalid_argument", "Pole json_path działa tylko dla odpowiedzi JSON.")
@@ -858,7 +862,7 @@ def _render_json(resp: Response, options: RenderOptions, text: str, data, charse
     fmt = options.result_format
     if fmt == "meta":
         return Rendered(_meta_text(_basic_meta(resp, charset)), kind="json", charset=charset)
-    if fmt in ("links", "headings"):
+    if fmt in ("links", "headings", "tables"):
         raise WebError("invalid_argument", f"Pole result_format={fmt} wymaga odpowiedzi HTML.")
     if fmt == "raw" and not options.json_path:
         return Rendered(text.replace("\r\n", "\n"), kind="json", charset=charset)
@@ -902,6 +906,105 @@ def _html_links(doc: Document, base: str, options: RenderOptions) -> list[str]:
     return rows
 
 
+def _plain_text(node: Node) -> str:
+    """Tekst wewnętrzny poddrzewa po zwinięciu białych znaków (bez odnośników, obrazów i pól formularzy); elementy blokowe,
+    tabele zagnieżdżone i `br` rozdzielają słowa spacją."""
+    parts: list[str] = []
+
+    def collect(current: Node) -> None:
+        for child in current.children:
+            if isinstance(child, str):
+                parts.append(child)
+            elif child.tag not in IGNORED_TAGS:
+                separated = child.tag in BLOCK_TAGS or child.tag in HEADINGS or child.tag in ("br", "table", "ul", "ol", "li", "pre", "td", "th")
+                parts.append(" " if separated else "")
+                collect(child)
+                parts.append(" " if separated else "")
+
+    collect(node)
+    return _WS.sub(" ", "".join(parts)).strip()
+
+
+def _cell_markdown(cell: Node) -> str:
+    """Tekst komórki tabeli: zwinięte białe znaki, najwyżej TABLE_CELL_MAX znaków (dalej „…”), `|` jako `\\|`."""
+    text = _plain_text(cell)
+    if len(text) > TABLE_CELL_MAX:
+        text = text[:TABLE_CELL_MAX] + "…"
+    return text.replace("|", "\\|")
+
+
+def _colspan(cell: Node) -> int:
+    try:
+        return min(TABLE_COLSPAN_MAX, max(1, int(cell.attrs.get("colspan", "1").strip())))
+    except ValueError:
+        return 1
+
+
+def table_markdown(table: Node) -> str:
+    """Tabela HTML jako tabela markdown (nagłówek z `thead` albo z pierwszego wiersza złożonego z `th`, inaczej `kol. 1 | kol. 2 | …`);
+    komórka z `colspan` jest powtarzana, tabele zagnieżdżone są spłaszczone do tekstu komórki. Pusty napis, gdy tabela nie ma wierszy."""
+    rows: list[tuple[bool, bool, list[str]]] = []  # (wiersz w thead, wszystkie komórki th, teksty komórek)
+    for row in _table_rows(table)[0]:
+        cells = [c for c in row.children if isinstance(c, Node) and c.tag in ("td", "th")]
+        texts = [text for cell in cells for text in [_cell_markdown(cell)] * _colspan(cell)]
+        if texts:
+            rows.append((row.parent is not None and row.parent.tag == "thead", all(c.tag == "th" for c in cells), texts))
+    if not rows:
+        return ""
+    width = max(len(texts) for _, _, texts in rows)
+    head = next((i for i, row in enumerate(rows) if row[0]), 0 if rows[0][1] else None)
+    header = [f"kol. {i}" for i in range(1, width + 1)] if head is None else rows[head][2]
+    body = [row[2] for i, row in enumerate(rows) if i != head]
+    lines = ["|" + "|".join(f" {value} " for value in header + [""] * (width - len(header))) + "|", "|" + "|".join(["---"] * width) + "|"]
+    lines += ["|" + "|".join(f" {value} " for value in texts + [""] * (width - len(texts))) + "|" for texts in body]
+    return "\n".join(lines)
+
+
+def _tables_with_headings(root: Node) -> list[tuple[Node, str]]:
+    """Tabele poddrzewa w kolejności dokumentu (bez zagnieżdżonych) z tekstem ostatniego nagłówka h1–h6 przed każdą (≤ TABLE_HEADING_MAX)."""
+    found: list[tuple[Node, str]] = []
+    heading = ""
+
+    def walk(node: Node) -> None:
+        nonlocal heading
+        for child in node.children:
+            if not isinstance(child, Node):
+                continue
+            if child.tag in HEADINGS:
+                heading = re.sub(r"\s*[¶#]+\s*$", "", _plain_text(child)).strip()
+                if len(heading) > TABLE_HEADING_MAX:
+                    heading = heading[:TABLE_HEADING_MAX - 1].rstrip() + "…"
+            elif child.tag == "table":
+                found.append((child, heading))
+            else:
+                walk(child)
+
+    walk(root)
+    return found
+
+
+def _render_tables(doc: Document, options: RenderOptions, title: str, charset: str) -> Rendered:
+    """`result_format=tables`: tabele HTML jako bloki `## Tabela <n>[ — nagłówek]` i tabela markdown; section i find działają na tych blokach."""
+    root = select_main(doc, options.main_only)
+    tables = [(heading, markdown) for node, heading in _tables_with_headings(root) if (markdown := table_markdown(node))]
+    if options.table > len(tables):
+        raise WebError("not_found", f"tabela {options.table}; strona ma {len(tables)} tabel")
+    if not tables:
+        return Rendered("OK 0 tabel", title, "html", charset)
+    blocks: list[Block] = []
+    for number, (heading, markdown) in enumerate(tables, 1):
+        if not options.table or options.table == number:
+            blocks += [Block(2, f"Tabela {number}" + (f" — {heading}" if heading else "")), Block(0, markdown)]
+    matches = 0
+    if options.section:
+        blocks = pick_section(blocks, options.section)
+    if options.find:
+        blocks, matches = pick_matches(blocks, options.find, max(0, options.find_context))
+        if not matches:
+            return Rendered("0", title, "html", charset)
+    return Rendered(join_blocks(blocks, True), title, "html", charset, matches=matches)
+
+
 def _html_content(doc: Document, base: str, options: RenderOptions, title: str, charset: str) -> Rendered:
     """Treść HTML jako markdown albo tekst z wyborem sekcji (`section`), fragmentów (`find`) i zarysem dużej strony."""
     markdown = options.result_format == "markdown"
@@ -936,6 +1039,8 @@ def _render_html(resp: Response, options: RenderOptions, text: str, charset: str
         blocks, _ = html_blocks(doc, base, False, False, "none", "drop")
         rows = [f"{b.level}\t{b.text}" for b in blocks if b.level]
         return Rendered("\n".join(rows) if rows else "0", title, "html", charset, matches=len(rows))
+    if fmt == "tables":
+        return _render_tables(doc, options, title, charset)
     return _html_content(doc, base, options, title, charset)
 
 
@@ -948,6 +1053,8 @@ def _render_plain(resp: Response, options: RenderOptions, text: str, kind: str, 
         return Rendered("\n".join(urls) if urls else "0", kind=kind, charset=charset, matches=len(urls))
     if fmt == "headings":
         raise WebError("invalid_argument", "Pole result_format=headings wymaga odpowiedzi HTML.")
+    if fmt == "tables":
+        raise WebError("invalid_argument", "Pole result_format=tables wymaga odpowiedzi HTML.")
     body = text.replace("\r\n", "\n").strip("\n")
     if options.find:
         blocks, hits = pick_matches(_paragraph_blocks(body), options.find, max(0, options.find_context))

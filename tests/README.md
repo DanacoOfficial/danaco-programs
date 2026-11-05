@@ -119,7 +119,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_import_contract.py` — kontrakt importów z pliku `.importlinter` sprawdzany analizą AST: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi · tworzy: danaco-official · trwały: tak
 - `test_markings.py` — oznaczenia D-23: znacznik krótki w pierwszym wierszu każdego wyniku narzędzia, literał pełny `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official` w wyniku `verbose`, w dzienniku aktywności, w zapisanym wyniku, w plikach zapisywanych na polecenie (nagłówek, pole `_danaco`, sidecar, metadane notatnika), w nagłówkach kodu i w każdym dokumencie `.md` katalogu MCP; obiekt `_danaco` w metadanych wyniku · tworzy: danaco-official · trwały: tak
 - `test_minor_findings.py` — drobne ustalenia przeglądu kodu: typy pól wyszukiwania, limit rozwinięć klamer, `stat` dowiązań, wynik wsadu bez sukcesu, kontrola pliku po otwarciu, lista zapasowa bez `secrets_guard`, numery przypisów i wybór bloków w renderze strony · tworzy: danaco-official · trwały: tak
-- `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (139 zmiennych), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`, macierz pól wspólnych z `mcp_core.COMMON_MATRIX`, brak nierozwiniętego szablonu nazw zmiennych i kryterium „Wszystkie testy” bez niezaliczonych; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
+- `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (140 zmiennych), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`, macierz pól wspólnych z `mcp_core.COMMON_MATRIX`, brak nierozwiniętego szablonu nazw zmiennych i kryterium „Wszystkie testy” bez niezaliczonych; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
 - `test_files_mcp.py` — serwer `danaco-files-mcp`: loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`, rejestr odczytów, obrona ścieżek chronionych (w tym `..` i dowiązania), obrazy i PDF, czysty wynik, proces stdio · tworzy: danaco-official · trwały: tak
 - `test_files_read_tools.py` — logika odczytu plików: `files_ops.py`, `files_search.py`, `files_state.py` (bez rdzenia i guarda) · tworzy: danaco-official · trwały: tak
 - `test_files_read_safety.py` — bezpieczeństwo i odporność narzędzi odczytu: pliki nieregularne, filtry czasu przez politykę ścieżek, nazwy plików spoza UTF-8 oraz budżety wyników wyliczane z `MAX_MCP_OUTPUT_TOKENS` · tworzy: danaco-official · trwały: tak
@@ -137,6 +137,8 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_web_http.py` — `web_http.py`: ochrona SSRF, przekierowania, pamięć podręczna, dekompresja, TLS (bez sieci) · tworzy: danaco-official · trwały: tak
 - `test_web_mcp.py` — serwer `danaco-web-mcp`: schemat, wywołania na lokalnym serwerze HTTP, mapowanie błędów, `save_to`, stronicowanie, proces stdio · tworzy: danaco-official · trwały: tak
 - `test_web_render.py` — `web_render.py`: dekodowanie, konwersja HTML na markdown i tekst, treść główna, sekcje, JSON, stronicowanie · tworzy: danaco-official · trwały: tak
+- `test_web_tables.py` — `danaco_web_fetch`: `result_format=tables` i pole `table` (numer, nagłówek sekcji, `colspan`, ucięcie komórki, `main_only`, stronicowanie, `unchanged_since`), powiadomienia postępu pobrania i ponowień (`DCC_TOOLS_WEB_PROGRESS_MIN_BYTES`) · tworzy: danaco-official · trwały: tak
+- `fixtures/web/` — strony HTML próbne testu tabel (`tables.html`, `no-tables.html`) · tworzy: danaco-official · trwały: tak
 - `web_fixtures.py` — strony próbne, lokalny serwer HTTP i klasa bazowa testów `danaco_web_fetch` · tworzy: danaco-official · trwały: tak
 - `tools_list_snapshot.py` — zrzut odpowiedzi serwera (`initialize`, `ping`, `tools/list`, błędy protokołu) do porównania bajt w bajt przed i po zmianie · tworzy: danaco-official · trwały: tak
 - `result_snapshot.py` — zrzut wyników 25 narzędzi (pierwszy blok `text`, `isError`, typy bloków `content`) i `tools/list` serwera agentów do porównania bajt w bajt; `--write` zapisuje zrzuty, bez opcji porównuje; `--results-dir` wskazuje katalog zrzutów · tworzy: danaco-official · trwały: tak
@@ -307,7 +309,7 @@ Brak znanych niepowodzeń w testach tego katalogu.
 - **Test zgodności README:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   `6 passed, 1 skipped` (pominięty test wypisujący regiony)
 - **Wypisanie regionów:** polecenie z rozdziału 8 z `DCC_README_DUMP=1` · wynik oczekiwany: kod
-  wyjścia `0`, regiony 25 narzędzi i wykaz 139 zmiennych
+  wyjścia `0`, regiony 25 narzędzi i wykaz 140 zmiennych
 - **Pojedynczy plik testów:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   podsumowanie `N passed`
 - **Wykaz plików:**

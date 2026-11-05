@@ -1140,15 +1140,17 @@ pamięcią podręczną i konwersją do markdown.
 #### `danaco_web_fetch`
 
 Pobiera stronę lub dane spod adresu http/https i zwraca treść jako markdown, tekst, nagłówki HTTP,
-odnośniki albo metadane.
+odnośniki albo metadane. `result_format=tables` zwraca tabele HTML jako tabele markdown.
 
 <!-- generowane: parametry danaco_web_fetch -->
 - **`url`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Adres http lub
   https do pobrania.
 - **`method`:** `enum GET/HEAD` · wymagany: nie · domyślna: GET · poziom: basic · Metoda: GET albo
   HEAD (HEAD wymaga result_format headers lub meta; domyślnie headers).
-- **`result_format`:** `enum markdown/text/raw/headers/links/headings/meta` · wymagany: nie ·
-  domyślna: markdown · poziom: basic · Treść: markdown, text, raw, headers, links, headings, meta.
+- **`result_format`:** `enum markdown/text/raw/headers/links/headings/meta/tables` · wymagany: nie ·
+  domyślna: markdown · poziom: basic · Wynik: markdown/text/raw/headers/links/headings/meta/tables.
+- **`table`:** `integer 1…` · wymagany: nie · domyślna: wszystkie · poziom: standard · Numer tabeli
+  (od 1) przy result_format=tables.
 - **`main_only`:** `boolean` · wymagany: nie · domyślna: true · poziom: basic · Zwraca tylko treść
   główną, bez nawigacji, stopek i skryptów.
 - **`links`:** `enum inline/list/none` · wymagany: nie · domyślna: inline · poziom: standard ·
@@ -1759,7 +1761,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(139). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(140). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -2085,6 +2087,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   przecinkami · Hosty zawsze odrzucane przez danaco_web_fetch.
 - **`DCC_TOOLS_WEB_LOCAL_ALLOWED`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1 =
   zdejmuje ochronę SSRF dla adresów prywatnych, lokalnych i adresów metadanych.
+- **`DCC_TOOLS_WEB_PROGRESS_MIN_BYTES`:** typ: liczba · domyślna: `262144` · dozwolone: liczba ≥ 0 ·
+  Od ilu bajtów pobrania danaco_web_fetch wysyła powiadomienia postępu; 0 oznacza zawsze.
 <!-- /generowane -->
 
 ### Sprzątanie
@@ -2206,7 +2210,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 139 zmiennych, z
+nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 140 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani

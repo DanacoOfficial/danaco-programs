@@ -96,7 +96,7 @@ class SchemaTests(WebServerCase):
         for field in ("url", "method", "result_format", "main_only", "section", "find", "json_path", "max_bytes", "offset",
                       "follow_redirects", "cache", "headers", "format", "save_to", "unchanged_since"):
             self.assertIn(field, schema["properties"], field)
-        self.assertEqual(schema["properties"]["result_format"]["enum"], ["markdown", "text", "raw", "headers", "links", "headings", "meta"])
+        self.assertEqual(schema["properties"]["result_format"]["enum"], ["markdown", "text", "raw", "headers", "links", "headings", "meta", "tables"])
         self.assertNotIn("urls", schema["properties"])
         self.assertTrue(tool["annotations"]["readOnlyHint"])
         self.assertIn("# Instrukcje", tool["description"])

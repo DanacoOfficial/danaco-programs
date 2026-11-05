@@ -28,6 +28,7 @@ import threading
 import time
 import urllib.parse
 import zlib
+from collections.abc import Callable
 from typing import Any, NamedTuple, TypedDict, Unpack
 
 DEFAULT_USER_AGENT = "DanacoAgent/1.0"
@@ -512,8 +513,13 @@ def _read_body(resp: http.client.HTTPResponse, encoding: str, plan: RequestPlan)
     limit = plan.max_bytes
     decoder = _decoder(encoding)
     out = bytearray()
+    received = 0
+    declared = resp.getheader("Content-Length", "") or ""
+    total = int(declared) if declared.isdigit() else None
     while True:
         chunk, interrupted = _read_chunk(resp, plan)
+        received += len(chunk)
+        _notify(plan.on_progress, received, total)
         if interrupted:
             if decoder is None:
                 out += chunk[: limit + 1 - len(out)]
@@ -541,6 +547,15 @@ class RequestPlan:
     conditional: dict[str, str]
     deadline: float = 0.0     # chwila (time.monotonic) końca łącznego limitu czasu: połączenie, nagłówki, treść i powtórzenia
     expired: bool = False     # ustawiane przez wątek nadzorczy po wymuszeniu zamknięcia połączenia
+    on_progress: Callable[[int, int | None], None] | None = None  # (odebrane bajty, Content-Length albo None) po każdym odczycie treści
+    on_retry: Callable[[int, int, str], None] | None = None       # (numer próby, liczba prób, przyczyna) przed powtórzeniem
+
+
+def _notify(hook: Callable[..., None] | None, *args: Any) -> None:
+    """Wywołuje hak postępu; błąd haka nie przerywa pobierania."""
+    if hook is not None:
+        with contextlib.suppress(Exception):
+            hook(*args)
 
 
 def _remaining(plan: RequestPlan) -> float:
@@ -668,6 +683,8 @@ class FetchOptions(TypedDict, total=False):
     timeout: float | None
     max_bytes: int | None
     retries: int | None
+    on_progress: Callable[[int, int | None], None] | None
+    on_retry: Callable[[int, int, str], None] | None
 
 
 class CacheQuery(NamedTuple):
@@ -713,10 +730,12 @@ def _request_with_retries(url: str, plan: RequestPlan, cfg: FetchConfig, first_i
             resp = _request_chain(url, plan, cfg, first_ips if attempt == 0 else None)
         except WebError as error:
             if error.retryable and attempt + 1 < attempts:
+                _notify(plan.on_retry, attempt + 2, attempts, "błędzie sieci")
                 _pause(plan, min(2.0, 0.5 * (2 ** attempt)))
                 continue
             raise
         if resp.status in RETRY_STATUSES and attempt + 1 < attempts:
+            _notify(plan.on_retry, attempt + 2, attempts, str(resp.status))
             wait = resp.headers.get("retry-after", "")
             _pause(plan, min(5.0, float(wait)) if wait.isdigit() else min(2.0, 0.5 * (2 ** attempt)))
             continue
@@ -781,7 +800,8 @@ def fetch(url: str, **options: Unpack[FetchOptions]) -> Response:
         return hit
     if cache_mode == "only" and not entry:
         raise WebError("not_found", "Brak adresu w pamięci podręcznej.", 'Użyj cache="use" albo cache="bypass".')
-    plan = RequestPlan(method, custom, options.get("follow_redirects", True), timeout, limit, conditional, deadline)
+    plan = RequestPlan(method, custom, options.get("follow_redirects", True), timeout, limit, conditional, deadline,
+                       on_progress=options.get("on_progress"), on_retry=options.get("on_retry"))
     resp = _request_with_retries(url, plan, cfg, first_ips, int(cfg.retries if retries_value is None else retries_value))
     if resp.status == 304 and entry and store:
         meta = dict(entry[0], fetched_at=query.now)
