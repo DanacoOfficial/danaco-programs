@@ -6,7 +6,8 @@ wierszem `activity.md` i polem `structuredContent.activity` odpowiedzi — rdze�
 każdym wywołaniu, więc żadne narzędzie nie może tego pominąć.
 
 Pola zdarzenia (klucze angielskie; pola puste pomijane): v, seq, ts, session, agent, tool, kind, phase, status, target, digest,
-elapsed_ms, ref, corr, parent, note, detail, exit_code. Wartości `status` w danych: ok, unchanged, error, denied, limit, running,
+elapsed_ms, ref, corr, parent, note, detail, exit_code, truncated (tylko `true`, gdy tekst wyniku ucięto do limitu; czyta je pulpit sesji
+`session.json`, `session_summary.py`). Wartości `status` w danych: ok, unchanged, error, denied, limit, running,
 exited, stopped; w wierszu czytelnym wyświetlane po polsku: OK, BEZ ZMIAN, BŁĄD, ODMOWA, LIMIT, W TOKU, KOD <n>, ZATRZYMANO.
 Status `exited` oznacza zadanie zakończone kodem wyjścia ≠ 0 (pole `exit_code`), a `stopped` zadanie zatrzymane na żądanie;
 żaden z nich nie jest błędem narzędzia (`error`).
@@ -205,6 +206,7 @@ class EventOptions(TypedDict, total=False):
     detail: list[str] | None
     agent: int | None
     exit_code: int | None
+    truncated: bool
 
 
 def _exit_code(status: str, exit_code: int | None) -> int | None:
@@ -229,7 +231,7 @@ def make_event(session: str, tool: str, kind: str, status: str, target: str = ""
         "digest": clip(mcp_guard.mask(digest), digest_limit()), "elapsed_ms": options.get("elapsed_ms"),
         "ref": options.get("ref") or None, "corr": options.get("corr") or None, "parent": options.get("parent") or None,
         "note": clip(options.get("note", ""), 160) or None, "exit_code": _exit_code(event_status, options.get("exit_code")),
-        "detail": _detail_rows(options.get("detail"), event_status),
+        "detail": _detail_rows(options.get("detail"), event_status), "truncated": True if options.get("truncated") else None,
     }
     return {k: v for k, v in event.items() if v not in (None, "", [])}
 
@@ -292,7 +294,7 @@ def _fit(event: dict[str, Any]) -> bytes:
                 break
         else:
             break
-    minimal = {k: event[k] for k in ("v", "seq", "ts", "tool", "status") if k in event}
+    minimal = {k: event[k] for k in ("v", "seq", "ts", "tool", "status", "truncated") if k in event}
     return (json.dumps(minimal, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
 
 
@@ -317,9 +319,19 @@ def record(event: dict[str, Any], force: bool = False) -> dict[str, Any]:
             _append(os.path.join(directory, "activity.md"), (format_row(ordered) + "\n").encode("utf-8"),
                     header=(mcp_core.MARK_FULL + "\n").encode("utf-8"))
             prune_once()
+        refresh_summary(ordered.get("session", ""))
         return ordered
     except OSError:
         return event
+
+
+def refresh_summary(session: str) -> None:
+    """Zgłasza zdarzenie pulpitowi sesji (`session_summary.refresh`, plik session.json); żaden błąd nie wraca do wywołującego."""
+    try:
+        import session_summary  # import w funkcji: pulpit czyta ten moduł (cykl)
+        session_summary.refresh("activity", session=session)
+    except Exception:  # noqa: BLE001 — pulpit jest dodatkiem: jego błąd nie może zmienić wyniku narzędzia
+        pass
 
 
 STRUCTURED_FILE = "structured.jsonl"

@@ -6,6 +6,7 @@ root_packages =
     cache
     activity
     results_output
+    session_summary
     files_state
     files_ops
     files_read_tools
@@ -19,8 +20,11 @@ root_packages =
     web_render
 
 # Moduły narzędzi nie importują się wzajemnie poza rdzeniem (mcp_core, mcp_guard, cache, activity,
-# results_output, mcp_environment, files_state). Grupa zadań obejmuje report_tool, bo raport jest
+# results_output, session_summary, mcp_environment, files_state). Grupa zadań obejmuje report_tool, bo raport jest
 # składany z magazynu zadań i działa w tym samym serwerze (danaco-tasks-mcp).
+# session_summary (pulpit session.json) należy do rdzenia i nie importuje narzędzi: stan zadań, zadań w tle i agentów czytają
+# funkcje read_state(...) modułów tasks_store, shell_jobs i agent_registry (bez importu rdzenia), a rdzeń rozwiązuje ich nazwy
+# dopiero w chwili odczytu (PW-05: wariant read_state zamiast wyjątku w kontrakcie).
 
 [importlinter:contract:pliki]
 name = Narzedzia plikow nie importuja innych narzedzi
@@ -96,6 +100,7 @@ source_modules =
     cache
     activity
     results_output
+    session_summary
     files_state
 forbidden_modules =
     files_ops
