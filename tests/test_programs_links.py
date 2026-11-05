@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TESTS = Path(__file__).resolve().parent
 MCP = TESTS.parent
@@ -145,7 +146,11 @@ class SearchLinksTests(unittest.TestCase):
         self.assertEqual(links[0]["description"], "SKILL.md")
 
     def test_tools_list_unchanged(self):
-        self.assertEqual(tools_list_snapshot.dump("programs"), TOOLS_LIST_BASELINE.read_bytes())
+        with mock.patch.dict(os.environ):  # zmienne `DCC_TOOLS_*` z innych testów zmieniają schemat (np. structured output)
+            for variable in [name for name in os.environ if name.startswith("DCC_TOOLS_")]:
+                del os.environ[variable]
+            dumped = tools_list_snapshot.dump("programs")
+        self.assertEqual(dumped, TOOLS_LIST_BASELINE.read_bytes())
 
     def test_tools_list_search_schema_has_no_new_fields(self):
         lines = [json.loads(line) for line in TOOLS_LIST_BASELINE.read_text(encoding="utf-8").splitlines()]
