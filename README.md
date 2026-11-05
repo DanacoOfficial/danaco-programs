@@ -1246,7 +1246,11 @@ odnośniki albo metadane. `result_format=tables` zwraca tabele HTML jako tabele 
 
 Zadania sesji (magazyn JSON w katalogu `DCC_TOOLS_TASKS_DIR`, tablica `tasks.md` w katalogu wyników)
 i raport sesji. Nazwy pól wejścia zadań są zgodne z wbudowanymi narzędziami zadań Code CLI
-(tworzenie, odczyt, lista i aktualizacja zadania).
+(tworzenie, odczyt, lista i aktualizacja zadania). Pole `progress` (postęp zadania w procentach, 0–100;
+100 nie zmienia statusu) jest przechowywane w magazynie, zapisywane w kopii natywnej jako
+`metadata.progress` i widoczne w danych `format=json`; przy `DCC_TOOLS_TASKS_PROGRESS_BAR=1` widoki
+list, board i tree dopisują na końcu wiersza pasek `[████░░░░░░] 40 %`, a widok summary wiersz
+`Postęp: <k> zadań z postępem, średnio <n> %`.
 
 #### `danaco_task_create`
 
@@ -1290,6 +1294,9 @@ odrzucana.
   pracy w minutach.
 - **`parent_id`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Numer zadania
   nadrzędnego (widok tree).
+- **`progress`:** `integer 0…100` · wymagany: nie · domyślna: brak · poziom: standard · Postęp
+  zadania w procentach (0–100); 100 nie zmienia statusu. Widoczny w tablicy tasks.md i w widokach
+  list, board, tree jako pasek.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
@@ -1644,7 +1651,9 @@ spoza `A-Za-z0-9._-` zastępuje `_`; sesja bez identyfikatora: `bez-sesji`) o uk
 
   Wszystkie napisy mają najwyżej 200 znaków i przechodzą przez `mask`. Brakujące źródło (np. magazyn
   zadań) daje zera albo pustą listę.
-- **`tasks.md`:** tablica zadań sesji (zapisywana przy `DCC_TOOLS_TASKS_BOARD_SYNC=1`)
+- **`tasks.md`:** tablica zadań sesji (zapisywana przy `DCC_TOOLS_TASKS_BOARD_SYNC=1`); gdy choć jedno
+  zadanie ma pole `progress` i `DCC_TOOLS_TASKS_PROGRESS_BAR=1`, wiersz takiego zadania ma wpis
+  `Postęp [████░░░░░░] 40 %` (tablica bez postępów jest bez zmian)
 - **`reports/`:** wpisy ręczne (`items.jsonl`) i nagłówek (`meta.json`) raportu sesji
 - **`files/`:** pliki zapisane przez pole `save_to` ze ścieżką względną
 
@@ -1911,7 +1920,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(148). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(149). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -2219,6 +2228,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   ścieżka katalogu · Katalog kopii zadań w układzie Code CLI (widoczność zadań w oknie aplikacji).
 - **`DCC_TOOLS_TASKS_NATIVE_SYNC`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
   każda zmiana zadań jest kopiowana do katalogu NATIVE_DIR (widoczność zadań w oknie aplikacji).
+- **`DCC_TOOLS_TASKS_PROGRESS_BAR`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  widoki zadań i tablica tasks.md pokazują pasek postępu przy zadaniach z polem progress.
 - **`DCC_TOOLS_WEB_FETCH_BATCH`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1 =
   danaco_web_fetch przyjmuje pole urls (pobranie wielu adresów).
 - **`DCC_TOOLS_WEB_FETCH_BATCH_MAX`:** typ: liczba · domyślna: `8` · dozwolone: liczba ≥ 1 ·
@@ -2374,7 +2385,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 148 zmiennych, z
+nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 149 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
