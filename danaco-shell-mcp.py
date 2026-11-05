@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import dataclasses
 import os
+import pathlib
 import re
 import sys
 import tempfile
@@ -31,7 +32,7 @@ import shell_jobs
 VERSION = "1.0.0"
 AREA = "SHELL"
 OUTPUT_MODES = ("auto", "head_tail", "head", "tail", "stderr", "errors", "summary", "none")
-ACTIONS = ("status", "output", "stop", "list", "rerun", "purge")
+ACTIONS = ("status", "output", "stop", "list", "rerun", "purge", "wait_any")
 UNTIL = ("exit", "output", "any")
 RESULT_LIMIT = core.RESULT_LIMIT
 UNLIMITED_CHARS = 1 << 30
@@ -117,7 +118,8 @@ def manager() -> shell_jobs.JobManager:
         created = mgr is None
         if mgr is None:
             mgr = shell_jobs.JobManager(directory, session, on_finish=finish_event,
-                                        on_change=lambda reason: session_summary.refresh(reason, session=session))
+                                        on_change=lambda reason: session_summary.refresh(reason, session=session),
+                                        on_state=lambda job, reason: mcp_resources.notify_updated(job_uri(job.job_id, "status")))
             _MANAGERS[(session, directory)] = mgr
     mgr.jobs_max = max(1, int(shell_setting("JOBS_MAX", default=8, kind="int")))
     mgr.keep_days = float(shell_setting("JOBS_KEEP_DAYS", default=2, kind="float"))
@@ -406,6 +408,79 @@ def background_links(result: core.ToolResult, job: shell_jobs.Job) -> None:
             result.add_link(path, f"zadanie {job.job_id}: {kind}", "text/plain", f"{job.job_id} {kind}")
 
 
+JOB_ID_RE = re.compile(r"job-\d+")
+JOBS_URI = "danaco://jobs"
+
+
+def job_uri(job_id: str, kind: str) -> str:
+    """Adres zasobu zadania: `danaco://job/<id>/stdout|stderr|status`."""
+    return f"danaco://job/{job_id}/{kind}"
+
+
+def status_link(result: core.ToolResult, job_id: str) -> None:
+    """Odnośnik `danaco://job/<id>/status`, gdy ten proces obsługuje taki zasób."""
+    uri = job_uri(job_id, "status")
+    if mcp_resources.is_registered(uri):
+        result.add_link(uri, f"zadanie {job_id}: status", "text/plain", f"{job_id} status")
+
+
+def jobs_link(result: core.ToolResult) -> None:
+    """Odnośnik `danaco://jobs` (wykaz zadań), gdy ten proces obsługuje taki zasób."""
+    if mcp_resources.is_registered(JOBS_URI):
+        result.add_link(JOBS_URI, "wykaz zadań w tle", "text/plain", "jobs")
+
+
+def resource_job(params: dict) -> shell_jobs.Job:
+    """Zadanie z parametru `id` adresu zasobu: ValueError dla identyfikatora spoza `job-N` (-32602), FileNotFoundError dla nieznanego (-32002)."""
+    job_id = params.get("id", "")
+    if not JOB_ID_RE.fullmatch(job_id):
+        raise ValueError("identyfikator zadania musi mieć postać job-N.")
+    try:
+        return manager().get(job_id)
+    except shell_jobs.JobNotFound:
+        raise FileNotFoundError(job_id) from None
+
+
+def read_job_stream(kind: str):
+    def reading(_uri: str, params: dict):
+        job = resource_job(params)
+        path = job.stdout_path if kind == "stdout" else job.stderr_path
+        if not os.path.isfile(path):
+            raise FileNotFoundError(path)
+        return pathlib.Path(path), "text/plain"
+    return reading
+
+
+def read_job_status(_uri: str, params: dict):
+    """Tekst jak `action=status` (wiersz stanu zadania)."""
+    job = resource_job(params)
+    mgr = manager()
+    return status_row(mgr, mgr.refresh(job)), "text/plain"
+
+
+def read_jobs(_uri: str, _params: dict):
+    """Tekst jak `action=list`."""
+    return list_jobs_result(manager()).text, "text/plain"
+
+
+def list_job_resources(kind: str):
+    def listing() -> list[dict]:
+        return [{"uri": job_uri(job.job_id, kind), "name": f"{job.job_id} {kind}"} for job in manager().list_jobs(background_only=True)]
+    return listing
+
+
+def register_resources() -> None:
+    """Rejestruje zasoby zadań (`danaco://job/{id}/stdout|stderr|status`, `danaco://jobs`); serwer woła przed `initialize`, idempotentnie."""
+    for kind, description, read_fn in (("stdout", "Wyjście standardowe zadania w tle.", read_job_stream("stdout")),
+                                       ("stderr", "Wyjście błędów zadania w tle.", read_job_stream("stderr")),
+                                       ("status", "Wiersz stanu zadania w tle.", read_job_status)):
+        mcp_resources.register(mcp_resources.Provider(job_uri("{id}", kind), f"job {kind}", description, "text/plain",
+                                                      list_job_resources(kind), read_fn, subscribable=kind == "status"))
+    mcp_resources.register(mcp_resources.Provider(
+        JOBS_URI, "jobs", "Wykaz zadań w tle tej sesji.", "text/plain",
+        lambda: [{"uri": JOBS_URI, "name": "jobs"}], read_jobs))
+
+
 def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: ShellRequest) -> core.ToolResult:
     label = request.label or " ".join(mcp_guard.mask(request.command).split())[:40]
     started = time.monotonic()
@@ -524,6 +599,14 @@ def wait_ceiling() -> int:
     return max(0, int(shell_setting("JOBS_WAIT_MAX_S", default=120, kind="int")))
 
 
+def wait_message(job: shell_jobs.Job, pattern, until: str, started: float) -> str:
+    """Opis postępu czekania na zdarzenie zadania: `<job_id> · czekam na zakończenie|/wzorzec/|wyjście · hh:mm:ss`, z ` · <p> %`, gdy jest procent."""
+    what = f"/{pattern.pattern}/" if pattern is not None else ("zakończenie" if until == "exit" else "wyjście")
+    text = f"{job.job_id} · czekam na {what} · {hhmmss(time.monotonic() - started)}"
+    percent = job.progress_pct
+    return text if percent is None else f"{text} · {percent:g} %"
+
+
 def wait_for_event(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict, offsets: tuple[int, int], default_until: str):
     """Czeka na zdarzenie (wzorzec, nowe wyjście, koniec zadania) nie dłużej niż `wait_ceiling()`: bez `wait_s` także przy
     `until` i `wait_for`, z `wait_s` ponad sufit czas jest ucinany do sufitu.
@@ -536,15 +619,25 @@ def wait_for_event(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict, o
     else:
         seconds = min(core.integer_argument(arg, "wait_s", 0, 0, 86400), wait_max)
     if seconds > 0:
-        offsets = mgr.wait_event(job, offsets, timeout=seconds, until=until or default_until, pattern=pattern)
+        started = time.monotonic()
+        with mcp_notify.ticker(lambda: wait_message(job, pattern, until or default_until, started), total=seconds):
+            offsets = mgr.wait_event(job, offsets, timeout=seconds, until=until or default_until, pattern=pattern)
     return pattern, offsets
 
 
-def list_jobs_result(mgr: shell_jobs.JobManager) -> core.ToolResult:
+def explicit_progress_regex(arg: dict) -> str:
+    """Wyrażenie `progress_regex` podane w wywołaniu `danaco_shell_job` (zwalidowane) albo pusty napis; zmienna i wartość zapisana przy
+    starcie zadania nie są tu używane, bo nie zmieniają tekstu wyniku."""
+    return progress_regex_argument(arg) if arg.get("progress_regex") else ""
+
+
+def list_jobs_result(mgr: shell_jobs.JobManager, regex: str = "") -> core.ToolResult:
     jobs = mgr.list_jobs(background_only=True)
     rows = []
     for job in jobs:
-        row = status_row(mgr, job)
+        if regex:
+            job.progress_regex = regex  # tylko w pamięci tego wywołania, plik zadania bez zmian
+        row = status_row(mgr, job, with_percent=bool(regex))
         rows.append(row + (f" {core.kv_value(job.label)}" if job.label else ""))
     listed = ("jobId", "label", "state", "ageSeconds", "idleSeconds", "exitCode", "stalled", "percent")
     data = {"jobs": [{k: v for k, v in job_data(mgr, job).items() if k in listed} for job in jobs]}
@@ -602,10 +695,12 @@ def rerun_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, ctx: core.
         raise core.ToolError("limit", str(error), "Zatrzymaj zbędne zadanie: action=stop albo poczekaj.") from None
     cwd = request.cwd
     line = f"JOB {fresh.job_id}"
-    return core.ToolResult(data={"jobId": fresh.job_id, "state": "running", "stdoutPath": fresh.stdout_path,
-                                 "stderrPath": fresh.stderr_path, "cwd": cwd}, confirm={"quiet": line, "compact": line},
-                           allow_save=False, status="running", target=fresh.job_id, ref=fresh.job_id,
-                           digest=f"Ponowiono zadanie {job.job_id} jako {fresh.job_id}")
+    result = core.ToolResult(data={"jobId": fresh.job_id, "state": "running", "stdoutPath": fresh.stdout_path,
+                                   "stderrPath": fresh.stderr_path, "cwd": cwd}, confirm={"quiet": line, "compact": line},
+                             allow_save=False, status="running", target=fresh.job_id, ref=fresh.job_id,
+                             digest=f"Ponowiono zadanie {job.job_id} jako {fresh.job_id}")
+    background_links(result, fresh)
+    return result
 
 
 def read_offsets(arg: dict) -> tuple[int, int]:
@@ -626,10 +721,12 @@ def read_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict, 
     pattern, offsets = wait_for_event(mgr, job, arg, offsets, "exit" if action == "status" else "any")
     mgr.refresh(job)
     data = job_data(mgr, job)
-    row = status_row(mgr, job)
+    row = status_row(mgr, job, with_percent=bool(arg.get("progress_regex")))
     lost = job.state == "lost"
     if action == "status":
-        return core.ToolResult(data=data, text=row, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, is_error=lost)
+        result = core.ToolResult(data=data, text=row, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, is_error=lost)
+        background_links(result, job)
+        return result
     options = output_options(arg, pattern=pattern or regex_argument(arg, "output_filter"))
     if ctx.save_to:
         options.limit = UNLIMITED_CHARS
@@ -645,7 +742,36 @@ def read_job_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, arg: dict, 
     result = core.ToolResult(data=data, text=text, digest=digest_for_job(job), target=job.job_id, ref=job.job_id, truncated=out.truncated,
                              is_error=lost, verbatim=out.text)
     result.next_cursor = shell_jobs.format_cursor(out.stdout_offset, out.stderr_offset)
+    background_links(result, job)
     return result
+
+
+def wait_any_result(mgr: shell_jobs.JobManager, arg: dict) -> core.ToolResult:
+    """`action=wait_any`: czeka do `wait_s` na zakończenie dowolnego zadania w tle, które działało w chwili wywołania; zwraca wynik jak
+    `status` najwcześniej zakończonego zadania, a bez zakończenia (albo bez zadań w toku) `OK 0` i wiersz `w toku: <identyfikatory>`."""
+    regex = explicit_progress_regex(arg)
+    seconds = min(core.integer_argument(arg, "wait_s", 0, 0, 86400), wait_ceiling())
+    running = mgr.running_background()
+    done = None
+    if running:
+        started = time.monotonic()
+        with mcp_notify.ticker(lambda: f"czekam na zakończenie · {sum(1 for job in running if not job.finished)} w toku · "
+                                       f"{hhmmss(time.monotonic() - started)}", total=seconds):
+            done = mgr.wait_any(running, seconds)
+    if done is not None:
+        if regex:
+            done.progress_regex = regex
+        result = core.ToolResult(data=job_data(mgr, done), text=status_row(mgr, done, with_percent=bool(regex)), digest=digest_for_job(done),
+                                 target=done.job_id, ref=done.job_id, is_error=done.state == "lost")
+        background_links(result, done)
+        return result
+    waiting = [job for job in running if not job.finished]
+    listed = ("jobId", "label", "state", "ageSeconds", "idleSeconds")
+    data = {"jobs": [{k: v for k, v in job_data(mgr, job).items() if k in listed} for job in waiting]}
+    digest = (f"Żadne z {len(waiting)} {activity.plural(len(waiting), 'zadania', 'zadań', 'zadań')} w tle nie zakończyło się"
+              if waiting else "Brak zadań w tle w toku")
+    text = "OK 0" + (f"\nw toku: {', '.join(job.job_id for job in waiting)}" if waiting else "")
+    return core.ToolResult(data=data, text=text, digest=digest, target="wait_any")
 
 
 def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
@@ -654,14 +780,26 @@ def tool_shell_job(arg: dict, ctx: core.Context) -> core.ToolResult:
         raise core.ArgumentError(f"Pole action jest wymagane: {', '.join(ACTIONS)}.")
     mgr = manager()
     if action == "list":
-        return list_jobs_result(mgr)
+        result = list_jobs_result(mgr, explicit_progress_regex(arg))
+        jobs_link(result)
+        for item in result.data.get("jobs", []):
+            status_link(result, item["jobId"])
+        return result
     if action == "purge":
-        return purge_jobs_result(mgr, arg)
+        result = purge_jobs_result(mgr, arg)
+        jobs_link(result)
+        return result
+    if action == "wait_any":
+        return wait_any_result(mgr, arg)
     job = find_job(mgr, arg, required=action in ("stop", "rerun"))
     if action == "stop":
-        return stop_job_result(mgr, job, arg)
+        result = stop_job_result(mgr, job, arg)
+        status_link(result, job.job_id)
+        return result
     if action == "rerun":
         return rerun_job_result(mgr, job, ctx)
+    if action in ("status", "output") and arg.get("progress_regex"):
+        job.progress_regex = explicit_progress_regex(arg)  # tylko w pamięci tego wywołania, plik zadania bez zmian
     return read_job_result(mgr, job, arg, ctx, action)
 
 
@@ -691,6 +829,9 @@ SHELL_JOB_TEXT = """Obsługuje job w tle uruchomione przez danaco_shell: stan, w
 - stop wysyła signal do grupy procesów, a po grace_s sekundach KILL; rerun uruchamia to samo polecenie jako nowy job.
 - Stan to wiersz: RUN, DONE, FAIL, STOP albo STALL (brak wyjścia dłużej niż 300 s), job_id, kod wyjścia i wiek w sekundach.
 - Zakończone job są usuwane po DCC_TOOLS_SHELL_JOBS_KEEP_DAYS dobach (domyślnie 2).
+- wait_any czeka do wait_s na zakończenie dowolnego job w tle i zwraca jego stan jak status; po upływie czasu zwraca OK 0 i wiersz „w toku”.
+- progress_regex (grupa 1 liczbowa, przykład: (\\d+)%) dopisuje do wiersza stanu procent postępu.
+- Wyniki niosą odnośniki danaco://job/<id>/stdout, stderr i status oraz danaco://jobs.
 
 NIE należy używać do uruchamiania nowych poleceń; służy do tego danaco_shell. NIE należy odpytywać job w pętli bez wait_s. NIE należy stosować rerun do poleceń nieidempotentnych (wdrożenie, zapis do bazy, wysyłka) bez potwierdzenia.
 
@@ -749,7 +890,8 @@ SHELL_RESULT = {
 
 SHELL_JOB_PROPERTIES = {
     "action": {"type": "string", "enum": list(ACTIONS),
-               "description": "Operacja: status, output, stop, list, rerun albo purge. Domyślnie brak (wymagany)."},
+               "description": "Operacja: status, output, stop, list, rerun albo purge. Wartość wait_any czeka do wait_s na zakończenie dowolnego "
+                              "zadania w tle tej sesji i zwraca jego wynik jak status; bez zadań w toku zwraca OK 0. Domyślnie brak (wymagany)."},
     "job_id": {"type": "string",
                "description": "Identyfikator job w formacie job-N. Domyślnie ostatni job w tle; stop i rerun wymagają wartości."},
     "since": {"type": "integer", "minimum": 0,
@@ -776,9 +918,13 @@ SHELL_JOB_PROPERTIES = {
                 "description": "Sekundy zwłoki przed wysłaniem KILL przy action=stop. Domyślnie 5."},
     "older_than_s": {"type": "integer", "minimum": 0,
                      "description": "Dla action=purge: usuwa zakończone job starsze niż podana liczba sekund. Domyślnie 0 (wszystkie zakończone)."},
+    "progress_regex": {"type": "string", "maxLength": shell_jobs.PROGRESS_REGEX_MAX,
+                       "description": "Dla status i output: wyrażenie regularne z grupą 1 liczbową, przykład: (\\d+)%; ostatnie trafienie w wyjściu "
+                                      "zadania daje procent na końcu wiersza stanu i w powiadomieniu postępu. Domyślnie wartość zapisana przy "
+                                      "starcie zadania albo DCC_TOOLS_SHELL_PROGRESS_REGEX (bez dopisku w wierszu stanu)."},
 }
 SHELL_JOB_LEVELS = {k: STANDARD_LEVEL for k in ("wait_for", "until", "output", "output_filter", "filter_context", "dedupe_lines",
-                                                "signal", "grace_s")}
+                                                "signal", "grace_s", "progress_regex")}
 SHELL_JOB_LEVELS["older_than_s"] = FULL_LEVEL
 SHELL_JOB_RESULT = {
     "jobId": {"type": "string"}, "label": {"type": "string"}, "state": {"type": "string"}, "exitCode": {"type": "integer"},
@@ -810,6 +956,7 @@ def tools_list() -> list[dict]:
 
 
 def main() -> None:
+    register_resources()
     SERVER.serve()
 
 
