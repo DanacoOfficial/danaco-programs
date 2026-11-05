@@ -44,7 +44,7 @@ launch_file() { # launch_file ACCOUNT CONFIG: launch.json profilu głównego kon
 	if [ -n "$2" ]; then echo "$2/launch.json"; else echo "$PROFILES/danaco-official/$1/launch.json"; fi
 }
 user_file() { # user_file ACCOUNT CONFIG: .claude.json katalogu konfiguracji konta albo katalogu próbnego
-	if [ -n "$2" ]; then echo "$2/.claude.json"; else echo "$(getent passwd "$1" | cut -d: -f6)/../config/.claude.json"; fi
+	if [ -n "$2" ]; then echo "$2/.claude.json"; else echo "$ROOT/danaco-cache/accounts/$1/code-cli/.claude.json"; fi
 }
 reader() { [ -n "$1" ] || [ "$(id -u)" = 0 ] || echo sudo -n; }
 mcp_current() { # mcp_current ACCOUNT CONFIG NAME: wpis z launch.json (JSON, klucze posortowane), "null" gdy brak
