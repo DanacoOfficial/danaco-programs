@@ -6,8 +6,8 @@ przed otwarciem pliku. Moduł jest wspólny dla wszystkich serwerów MCP (`mcp_c
 
 Lista ścieżek chronionych:
 1. `secrets_guard.secret_path` z katalogu guardów — to samo źródło prawdy co hook (`dcc_access_control_agent.py`, import jak
-   w `secret_attempts`). Katalogi szukane w kolejności: `DCC_TOOLS_CORE_GUARDS_DIR`, `<repozytorium>/danaco-server-config/guards`,
-   `/danaco-nexus/danaco-config/danaco-server-config/guards`; obok katalogu guardów dodawany jest katalog `hooks` (moduł
+   w `secret_attempts`). Katalogi szukane w kolejności: `DCC_TOOLS_CORE_GUARDS_DIR`, `<korzeń konfiguracji>/danaco-server-config/guards`
+   (korzeń: `DANACO_CONFIG_ROOT`, a bez niej `/<serwer>/danaco-config`; `mcp_environment.config_root`); obok katalogu guardów dodawany jest katalog `hooks` (moduł
    `hook_messages`). Ścieżki wyszukiwania są przywracane po imporcie.
 2. `DCC_TOOLS_FILES_PATHS_PROTECTED` — dodatkowe ścieżki (lista rozdzielona dwukropkami); zawsze uzupełnia punkt 1.
 3. Katalogi `.gnupg` zawsze; gdy `secrets_guard` nie da się zaimportować (fallback), także `.sekrety` i `.ssh` jako człony
@@ -53,10 +53,8 @@ class PolicyDenied(Exception):
 
 
 def _guard_directories() -> list[str]:
-    here = os.path.dirname(os.path.realpath(__file__))
     candidates = [os.environ.get("DCC_TOOLS_CORE_GUARDS_DIR", ""),
-                  os.path.join(os.path.dirname(here), "danaco-server-config", "guards"),
-                  "/danaco-nexus/danaco-config/danaco-server-config/guards"]
+                  os.path.join(mcp_environment.config_root(), "danaco-server-config", "guards")]
     result = []
     for directory in candidates:
         if directory and os.path.isfile(os.path.join(directory, "secrets_guard.py")) and directory not in result:
