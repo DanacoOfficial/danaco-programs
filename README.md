@@ -554,7 +554,8 @@ Wykonuje polecenie bash z programami katalogu na danaco-nexus. Wynik tekstowy sk
 
 Bez pola `pool` zwraca wykaz maszyn wirtualnych, z polem `pool` szczegóły puli i skill maszyny.
 Narzędzie nie podlega przydziałowi programów; pole `pool` przyjmuje też wspólną nazwę pul
-`design-studio`.
+`design-studio`. Wynik niesie odnośniki resource_link do skilla puli, skilla wspólnego i vms.json.
+Bez `pool` wynik niesie jeden odnośnik `danaco://programs/vms`.
 
 <!-- generowane: parametry danaco_vm_catalog -->
 - **`pool`:**
