@@ -167,7 +167,7 @@ class BlockOrderTests(files_tests.FilesCase):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_IMAGE_MODE": "block"}), served("danaco://session/"):
             result = self.ok("danaco_read", {"file_path": path, "save_to": ""})
             plain = self.ok("danaco_read", {"file_path": path})
-        self.assertEqual([b["type"] for b in plain["content"]], ["text", "image"])
+        self.assertEqual([b["type"] for b in plain["content"]], ["text", "image", "resource_link"])  # odnośnik do pliku źródłowego obrazu
         self.assertEqual([b["type"] for b in result["content"]][:2], ["text", "image"])
 
 

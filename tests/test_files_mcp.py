@@ -166,7 +166,7 @@ class ProcessImageTests(unittest.TestCase):
             done = subprocess.run([sys.executable, str(MCP / "danaco-files-mcp.py")], input=json.dumps(request) + "\n", text=True,
                                   capture_output=True, env=environment, timeout=60, check=True)
         content = json.loads(done.stdout.splitlines()[0])["result"]["content"]
-        self.assertEqual([block["type"] for block in content], ["text", "image"])
+        self.assertEqual([block["type"] for block in content], ["text", "image", "resource_link"])  # odnośnik file:// do pliku źródłowego obrazu
         self.assertEqual(base64.b64decode(content[1]["data"]), png_bytes(5, 3))
 
 
@@ -658,7 +658,7 @@ class ImageToolTests(FilesCase):
     def test_describe_mode_returns_text_only(self):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_IMAGE_MODE": "describe"}):
             result = self.ok("danaco_read", {"file_path": self.put("a.png", png_bytes(6, 4))})
-        self.assertEqual(len(result["content"]), 1)
+        self.assertEqual([block["type"] for block in result["content"]], ["text", "resource_link"])  # bez bloku obrazu; odnośnik do pliku źródłowego
         self.assertRegex(strip_etag(core.strip_mark(result["content"][0]["text"])), r"^obraz 6x4 image/png \d+B$")
 
     def test_oversized_image_without_converter_is_reported_not_dumped(self):
@@ -740,7 +740,7 @@ class PlainTextResultTests(FilesCase):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_DEDUPE": "auto"}):
             first = self.ok("danaco_read", {"file_path": path})
             second = self.ok("danaco_read", {"file_path": path})
-        self.assertEqual([block["type"] for block in first["content"]], ["text", "image"])
+        self.assertEqual([block["type"] for block in first["content"]], ["text", "image", "resource_link"])
         self.assertEqual([block["type"] for block in second["content"]], ["text"])
         self.assertRegex(core.strip_mark(second["content"][0]["text"]), r"^= [0-9a-f]{12}")
 
@@ -922,7 +922,7 @@ class ReviewFixTests(FilesCase):
         self.assertEqual([block["type"] for block in unchanged["content"]], ["text"])
         saved = self.ok("danaco_read", {"file_path": path, "save_to": "image-note.txt"})
         self.assertEqual([block["type"] for block in saved["content"] if block["type"] != "resource_link"], ["text"])  # odnośnik do pliku save_to dochodzi po tekście
-        self.assertEqual(len(self.ok("danaco_read", {"file_path": path})["content"]), 2)
+        self.assertEqual(len(self.ok("danaco_read", {"file_path": path})["content"]), 3)  # tekst, obraz i odnośnik do pliku źródłowego
 
     def test_pdf_image_mode_reports_omitted_pages_with_a_continuation_range(self):
         if not (ops.find_program("pdftoppm") and ops.find_program("pdfinfo")):
@@ -931,7 +931,7 @@ class ReviewFixTests(FilesCase):
         with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_PDF_IMAGE_PAGES": "1"}):
             result = self.ok("danaco_read", {"file_path": path, "pdf_mode": "image"})
         self.assertEqual(strip_etag(core.strip_mark(result["content"][0]["text"])), 'strony 1-1\n…[+1 stron, pages="2-2"]')
-        self.assertEqual(len(result["content"]), 2)
+        self.assertEqual(len(result["content"]), 3)  # tekst, jedna strona jako obraz i odnośnik do pliku źródłowego
 
 
 if __name__ == "__main__":
