@@ -41,6 +41,8 @@ import assignment
 import mcp_core as core
 import mcp_environment
 import mcp_notify
+import mcp_resources
+import programs_prompts
 import programs_run
 from assignment import category_key, fold
 from programs_run import save_output, truncate
@@ -71,6 +73,7 @@ OVERFLOW_KEEP_S = 2 * 86400
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=30"]
 VERSION = "3.0.0"
 ASSIGNMENT = assignment.from_environment()
+ASSIGNMENT_STAT = assignment.signature()
 INDEX_LOCK = threading.RLock()
 OVERFLOW_DIRECTORY = "danaco-programs-results"
 
@@ -1000,9 +1003,108 @@ def instructions() -> str:
     return "\n".join(lines)
 
 
-SERVER = core.Server("danaco-programs-mcp", VERSION, tool_definitions, instructions, names=list(TOOL_NAMES.values()),
-                     is_error=lambda data: data["type"] in ("blocked", "error"),
-                     lint_tools=(TOOL_NAMES["search"], TOOL_NAMES["catalog"], TOOL_NAMES["vm_catalog"]))
+def category_order() -> list[str]:
+    """Kolejność kategorii z categories.json (klucze pliku); pusta lista, gdy pliku brak albo jest nieczytelny."""
+    try:
+        data = json.loads(catalog_path(CATEGORIES_FILE).read_text())
+    except (OSError, ValueError):
+        return []
+    return list(data) if isinstance(data, dict) else []
+
+
+def category_listing(name: str) -> str:
+    """Programy kategorii w postaci wyniku `danaco_programs_catalog` z `category`, bez zapisu nadwyżki do pliku."""
+    key = category_key(name)
+    entries = sorted((n, e) for n, e in INDEX.entries.items() if category_key(e["_category"]) == key)
+    lines = [f"Kategoria {name} ({len(entries)}); opis i skill programu: narzędzie {tool_ref('describe')} "
+             "(obowiązkowe przed użyciem, poza programami oznaczonymi „[skill opcjonalny]”)."]
+    lines += [f"- {n}{' [skill opcjonalny]' if optional_skill(e) else ''}: "
+              f"{clip(e.get('short_description') or e.get('purpose', ''), LIST_LIMIT)}" for n, e in entries]
+    return "\n".join(lines)
+
+
+def catalog_resource_text() -> str:
+    """Zasób `danaco://programs/catalog`: etap 1 (instrukcja serwera) i etap 2 (programy) dla każdej kategorii przydziału."""
+    text = [instructions()]
+    for name, category in sorted(INDEX.categories.items()):
+        if category["count"]:
+            text += ["", f"## {name}", "", category_listing(name)]
+    return "\n".join(text)
+
+
+def reload_enabled() -> bool:
+    return core.setting("PROGRAMS", "ASSIGNMENT_RELOAD", default=False, kind="bool") is True
+
+
+PROMPTS_SOURCE = programs_prompts.Source(INDEX, category_order, clip, catalog_resource_text, lambda: tool_vms({}))
+
+
+class ProgramsServer(core.Server):
+    """Serwer programów: rdzeń oraz prompty MCP, zdolności `prompts` i `tools.listChanged` oraz przeładowanie przydziału."""
+
+    _initialize_id: Any = None
+
+    def respond(self, id_: Any, result: dict[str, Any] | None = None, error: dict[str, Any] | None = None) -> None:
+        if result is not None and self._initialize_id is not None and id_ == self._initialize_id and "capabilities" in result:
+            capabilities = dict(result["capabilities"])
+            if reload_enabled():
+                capabilities["tools"] = {"listChanged": True}
+            if programs_prompts.enabled():
+                capabilities["prompts"] = {"listChanged": True}
+            result = {**result, "capabilities": capabilities}
+        super().respond(id_, result, error)
+
+    def _initialize(self, id_: Any, params: dict[str, Any]) -> None:
+        self._initialize_id = id_
+        try:
+            super()._initialize(id_, params)
+        finally:
+            self._initialize_id = None
+
+    def reload_assignment(self) -> bool:
+        """Wczytuje przydział ponownie po zmianie pliku DANACO_ASSIGNMENT i zgłasza zmianę list; zwraca, czy przeładowano."""
+        global ASSIGNMENT, ASSIGNMENT_STAT
+        if not assignment.changed_since(ASSIGNMENT_STAT):
+            return False
+        with INDEX_LOCK:
+            ASSIGNMENT_STAT = assignment.signature()
+            ASSIGNMENT = assignment.from_environment()
+            INDEX.stamp = -1.0
+            INDEX.refresh()
+        self._send({"jsonrpc": "2.0", "method": "notifications/tools/list_changed"})
+        if programs_prompts.enabled():
+            self._send({"jsonrpc": "2.0", "method": "notifications/prompts/list_changed"})
+        mcp_resources.notify_list_changed()
+        return True
+
+    def handle(self, message: dict[str, Any], sync: bool = False) -> None:
+        method, id_ = message.get("method"), message.get("id")
+        if id_ is None:
+            return super().handle(message, sync)
+        if method in ("tools/call", "prompts/list") and reload_enabled():
+            self.reload_assignment()
+        params = message.get("params") or {}
+        if method in programs_prompts.METHODS and programs_prompts.enabled() and isinstance(params, dict):
+            try:
+                result = programs_prompts.call(str(method), params)
+            except programs_prompts.PromptError as error:
+                self.respond(id_, error={"code": error.code, "message": error.message})
+            except Exception as error:  # noqa: BLE001 — granica metody: błąd widoku katalogu wraca jako błąd JSON-RPC, serwer działa dalej
+                self.respond(id_, error={"code": -32603, "message": f"ERR internal: {error.__class__.__name__}"})
+            else:
+                self.respond(id_, result)
+            return None
+        return super().handle(message, sync)
+
+    def serve(self) -> None:
+        programs_prompts.bind(PROMPTS_SOURCE)
+        programs_prompts.register_resources()
+        super().serve()
+
+
+SERVER = ProgramsServer("danaco-programs-mcp", VERSION, tool_definitions, instructions, names=list(TOOL_NAMES.values()),
+                        is_error=lambda data: data["type"] in ("blocked", "error"),
+                        lint_tools=(TOOL_NAMES["search"], TOOL_NAMES["catalog"], TOOL_NAMES["vm_catalog"]))
 
 
 def tools_list() -> list[dict]:
