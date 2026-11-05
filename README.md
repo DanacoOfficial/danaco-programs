@@ -1677,12 +1677,30 @@ Zasoby wspólne rdzenia (serwer: każdy; zapis: adres · treść · typ · subsk
   subskrypcji
 - **`danaco://session/tasks.md`:** `<sesja>/tasks.md` · `text/markdown` · subskrypcja
 - **`danaco://session/session.json`:** `<sesja>/session.json` · `application/json` · subskrypcja
-- **`danaco://session/status`:** stan sesji z `session_summary.build()` (do czasu renderu
-  `danaco_status` treść `session.json` w bloku kodu) · `text/markdown` · subskrypcja
+- **`danaco://session/status`:** stan sesji z `session_summary.build()` w renderze Markdown
+  `status_tool.render_markdown` (jak `danaco_status` z `format=markdown`; gdy modułu renderu nie da się
+  załadować, treść `session.json` w bloku kodu) · `text/markdown` · subskrypcja
 - **`danaco://session/report.md`:** ostatni plik w `reports/` (eksport `md`, inaczej `report.md`) ·
   `text/markdown` · subskrypcja
 - **`danaco://session/files/{ścieżka}`:** plik z `files/` sesji, rekurencyjnie (ścieżka względna bez
   `..`, bez wyjścia z `files/` także przez dowiązanie) · wg rozszerzenia · bez subskrypcji
+
+Zasoby serwera `danaco-tasks-mcp` (rejestrowane przy starcie, przed `initialize`; zapis: adres · wykaz ·
+odczyt · typ · subskrypcja):
+
+- **`danaco://task/{id}`:** zadania otwarte i zamknięte w ciągu `DCC_TOOLS_TASKS_LIST_DONE_DAYS` dni ·
+  tekst karty jak `danaco_task_get {taskId, history: "last"}` · `text/markdown` · subskrypcja (`updated` po
+  zmianie tego zadania); `{id}` to od 1 do 9 cyfr, inny napis daje `-32602`, brak zadania `-32002`
+  (`ERR not_found`)
+- **`danaco://tasks`:** adres stały · tekst jak `danaco_task_list {}` (format domyślny, `compact`) ·
+  `text/plain` · subskrypcja (`updated` po każdym zapisie magazynu zadań)
+
+Powiadomienia `updated` tego serwera wychodzą z haków własnego procesu, bez czekania na obserwatora
+czasu modyfikacji: po zapisie magazynu zadań (`danaco://tasks`, `danaco://task/<id>` zmienionych albo
+usuniętych zadań oraz — przy `DCC_TOOLS_TASKS_BOARD_SYNC=1` — `danaco://session/tasks.md`) i po zapisie
+raportu przy `DCC_TOOLS_CORE_REPORT_AUTOSAVE=1` (dopisanie wpisów `danaco_report action=add`, autozapis
+`action=render`: `danaco://session/report.md`). Zasoby katalogu wyników sesji serwer zadań nie
+rejestruje drugi raz: obsługuje je rdzeń.
 
 Odczyt `resources/read` przechodzi tę samą ochronę ścieżek (`mcp_guard.check_path`), maskowanie
 (`mcp_guard.mask_result` dla `text/*`, `application/json` i `application/x-ndjson`) i dziennik
