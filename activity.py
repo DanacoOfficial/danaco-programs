@@ -355,9 +355,22 @@ def record(event: dict[str, Any], force: bool = False, notify: bool = True) -> d
         refresh_summary(ordered.get("session", ""))
         if notify:
             notify_client(ordered)
+        notify_resources(ordered.get("session", ""), ("activity.md", "activity.jsonl"))
         return ordered
     except OSError:
         return event
+
+
+def notify_resources(session: str, names: tuple[str, ...]) -> None:
+    """Zgłasza zmianę plików sesji modułowi zasobów (`mcp_resources.session_changed`), o ile jest załadowany i dotyczy to bieżącej sesji
+    procesu; bez modułu albo subskrypcji nic się nie dzieje, błąd nie wraca do wywołującego."""
+    registry = sys.modules.get("mcp_resources")
+    if registry is None or session != mcp_environment.session_id():
+        return
+    try:
+        registry.session_changed(*names)
+    except Exception:  # noqa: BLE001 — powiadomienie jest dodatkiem: jego błąd nie może zmienić wyniku narzędzia
+        pass
 
 
 def refresh_summary(session: str) -> None:

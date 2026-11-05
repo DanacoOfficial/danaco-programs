@@ -338,6 +338,7 @@ def _write(directory: str, session: str, create: bool) -> None:
             _write_atomic(os.path.join(directory, FILE_NAME), json.dumps(document, ensure_ascii=False, indent=1) + "\n")
         finally:
             os.close(descriptor)
+        activity.notify_resources(session, (FILE_NAME,))
     except (OSError, ValueError):
         pass
 

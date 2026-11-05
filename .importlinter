@@ -3,6 +3,7 @@ root_packages =
     mcp_core
     mcp_guard
     mcp_notify
+    mcp_resources
     mcp_environment
     cache
     activity
@@ -103,6 +104,7 @@ source_modules =
     mcp_core
     mcp_guard
     mcp_notify
+    mcp_resources
     mcp_environment
     cache
     activity
@@ -119,6 +121,32 @@ forbidden_modules =
     tasks_views
     report_tool
     status_tool
+    web_http
+    web_render
+
+# Moduł zasobów MCP (PW-04) importuje z rdzenia wyłącznie mcp_core, mcp_guard, activity i mcp_notify; katalog wyników sesji i pulpit session.json
+# bierze z atrybutów mcp_core. Serwery i moduły narzędzi mogą importować mcp_resources. Zdarzenia własnego procesu zgłaszają mu activity i
+# session_summary przez sys.modules (bez importu), a mcp_core ładuje go dopiero przy użyciu (importlib).
+
+[importlinter:contract:zasoby]
+name = Zasoby MCP importuja tylko mcp_core, mcp_guard, activity i mcp_notify
+type = forbidden
+source_modules =
+    mcp_resources
+forbidden_modules =
+    mcp_environment
+    cache
+    results_output
+    session_summary
+    files_state
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
     web_http
     web_render
 

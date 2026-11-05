@@ -127,12 +127,12 @@ class StdioTests(unittest.TestCase):
             golden_text = (result_snapshot.FIXTURES.parent / "initialize" / f"{kind}.json").read_text(encoding="utf-8")
             golden = json.loads(golden_text)
             with self.subTest(server=kind, level="domyślny"):
-                reply = self.start(kind).initialize_reply
+                reply = self.start(kind, DCC_TOOLS_CORE_RESOURCES="0").initialize_reply  # zdolność `resources` (PW-04) jest osobnym zagadnieniem
                 self.assertEqual(reply["result"]["capabilities"]["logging"], {})
                 del reply["result"]["capabilities"]["logging"]
                 self.assertEqual(reply, golden, "Różnica w initialize wyłącznie o klucz logging.")
             with self.subTest(server=kind, level="off"):
-                server = self.start(kind, **{LOG_VARIABLE: "off"})
+                server = self.start(kind, DCC_TOOLS_CORE_RESOURCES="0", **{LOG_VARIABLE: "off"})
                 self.assertNotIn("logging", server.initialize_reply["result"]["capabilities"])
                 self.assertEqual(server.raw[0], golden_text, "Przy off odpowiedź initialize jest bajt w bajt jak dotychczas.")
 
