@@ -1577,6 +1577,36 @@ class EditReport:
     options: EditOptions
     undo_id: str
     warnings: list[str]
+    backup_source: bytes | None = None  # bajty pliku sprzed zmiany, gdy `backup=true` i kopia powstała (do odnalezienia kopii `.bak`)
+
+
+def edit_backup_path(path: str, source: bytes | None) -> str:
+    """Najnowsza kopia `.bak` pliku `path` zrobiona z bajtów `source` (nazwa: `<plik>.<czas>.<sha8>.bak`); pusty napis, gdy jej brak."""
+    if source is None:
+        return ""
+    directory = backup_directory()
+    prefix, suffix = os.path.basename(path) + ".", f".{_sha(source)[:8]}.bak"
+    try:
+        names = [name for name in os.listdir(directory) if name.startswith(prefix) and name.endswith(suffix)]
+    except OSError:
+        return ""
+    found = [os.path.join(directory, name) for name in names]
+    return max(found, key=lambda item: (os.stat(item).st_mtime_ns, item), default="") if found else ""
+
+
+def edit_add_links(result: core.ToolResult, report: EditReport, added: int, removed: int, changed: bool) -> None:
+    """Odnośniki `resource_link` wyniku edycji: zmieniony plik (`zmieniono: +A/−B wierszy`, przy `dry_run` `podgląd (dry_run)`) i kopia."""
+    path = report.path
+    if report.options.dry_run:
+        if os.path.isfile(path):
+            result.add_link(path, "podgląd (dry_run)")
+        return
+    if not changed or not os.path.isfile(path):
+        return
+    result.add_link(path, f"zmieniono: +{added}/−{removed} wierszy")
+    backup = edit_backup_path(path, report.backup_source)
+    if backup:
+        result.add_link(backup, "kopia przed zmianą", "application/octet-stream")
 
 
 def edit_result(report: EditReport, ctx: core.Context) -> core.ToolResult:
@@ -1600,7 +1630,9 @@ def edit_result(report: EditReport, ctx: core.Context) -> core.ToolResult:
             "dry_run": options.dry_run, "identical": not changed}
     digest = (f"{'Podgląd edycji' if options.dry_run else 'Edytowano'}: " +
               _plural(replacements, "zamiana", "zamiany", "zamian") + f" (+{added} −{removed}), sha {sha[:8]}")
-    return core.ToolResult(data=data, confirm=confirm, text=text, verbatim=verbatim, digest=digest, control=report.warnings, target=path)
+    result = core.ToolResult(data=data, confirm=confirm, text=text, verbatim=verbatim, digest=digest, control=report.warnings, target=path)
+    edit_add_links(result, report, added, removed, changed)
+    return result
 
 
 def create_from_edit(ctx: core.Context, path: str, ops: list[EditOperation], batch: bool, options: EditOptions) -> core.ToolResult:
@@ -1635,8 +1667,11 @@ def undo_edit(ctx: core.Context, path: str, undo_id: str) -> core.ToolResult:
             _register(ctx.session, path, before, written)
             sha8 = _sha(before)[:8]
     row = f"OK undo {sha8}"
-    return core.ToolResult(data={"undone": True, "sha256": _sha(before) if before is not None else ""}, confirm={"quiet": row, "compact": row},
-                           digest="Cofnięto edycję", target=path, allow_save=False)
+    result = core.ToolResult(data={"undone": True, "sha256": _sha(before) if before is not None else ""}, confirm={"quiet": row, "compact": row},
+                             digest="Cofnięto edycję", target=path, allow_save=False)
+    if before is not None and os.path.isfile(path):
+        result.add_link(path, f"przywrócono (undo {undo_id})")
+    return result
 
 
 def edit_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
@@ -1666,7 +1701,8 @@ def edit_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
         if changed and not options.dry_run:
             undo_id = undo_save(ctx.session, path, raw, new_bytes)
             warnings += commit_write(WriteTarget(path, raw, existing_stat, ctx.session), new_bytes, backup_requested(arg))
-    return edit_result(EditReport(path, doc.text, computed.text, new_bytes, computed, options, undo_id, warnings), ctx)
+    kept = raw if changed and not options.dry_run and backup_requested(arg) else None
+    return edit_result(EditReport(path, doc.text, computed.text, new_bytes, computed, options, undo_id, warnings, kept), ctx)
 
 
 NOTEBOOK_ACTIONS = ("read", "replace", "insert", "delete", "move", "clear_outputs", "normalize", "export", "copy", "ops")
