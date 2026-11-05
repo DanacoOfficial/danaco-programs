@@ -2770,7 +2770,9 @@ Kryteria odbioru:
 
 Nie dotyczy: katalog nie jest odrębnym elementem z rejestrem zmian, a historię zmian prowadzi
 repozytorium git. Katalog został przeniesiony z repozytorium danaco-config (ostatni stan tam:
-`49d47f23`); historia została zachowana przez `git subtree`.
+`49d47f23`); historia została zachowana przez `git subtree` (417 commitów osiągalnych z `5659b9c6`).
+Historię pliku sprzed przeniesienia pokazuje `git log 5659b9c6 -- <plik>` ze ścieżką względem dawnego korzenia
+(np. `mcp_guard.py`, bez prefiksu `agents/danaco-mcp/`); `git log --follow` nie przechodzi przez scalenie subtree.
 
 ---
 
