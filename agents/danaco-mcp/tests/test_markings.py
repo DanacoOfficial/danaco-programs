@@ -221,7 +221,8 @@ class DocMarkTests(unittest.TestCase):
     """Każdy dokument `.md` narzędzi MCP niesie oznaczenie PEŁNE w polu identyfikacji `Zapisał` (kontrola W-18 zakresu kandydata)."""
 
     def doc_files(self) -> list[Path]:
-        return sorted(p for p in MCP.rglob("*.md") if p.is_file() and "mutants" not in p.parts and "__pycache__" not in p.parts)
+        # CHANGELOG.md jest generowany co godzinę przez `danaco-changelog --write` (poza git) i nie podlega znakowi.
+        return sorted(p for p in MCP.rglob("*.md") if p.is_file() and p.name != "CHANGELOG.md" and "mutants" not in p.parts and "__pycache__" not in p.parts)
 
     def test_every_tool_document_carries_the_full_mark(self) -> None:
         files = self.doc_files()
