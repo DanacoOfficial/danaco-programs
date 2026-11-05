@@ -490,6 +490,10 @@ z przydziału profilu.
 #### `danaco_programs_catalog`
 
 Bez pola `category` zwraca wykaz kategorii, z polem `category` wszystkie programy kategorii.
+Po bloku tekstowym wynik niesie bloki `resource_link`: pierwszy wskazuje zasób `danaco://programs/catalog`
+(`katalog`), a przy `category` kolejne wskazują `danaco://programs/skill/<nazwa>` po jednym dla każdego
+skilla programów kategorii (do `DCC_TOOLS_CORE_RESULT_LINKS_MAX`); przy `DCC_TOOLS_CORE_RESOURCES=0` są to
+adresy `file://` do `categories.json` i `SKILL.md`, a przy `DCC_TOOLS_CORE_RESULT_LINKS=0` bloków brak.
 
 <!-- generowane: parametry danaco_programs_catalog -->
 - **`category`:**
