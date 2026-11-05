@@ -17,6 +17,7 @@ import json
 import os
 import re
 import stat
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -26,6 +27,7 @@ import files_search as search
 import files_state
 import mcp_core as core
 import mcp_guard as guard
+import mcp_notify
 
 READ_ANNOTATIONS = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
 MAX_BATCH = 20
@@ -704,6 +706,8 @@ class _Render:
 
 def _glob_render(descriptor: dict) -> _Render:
     """Render wierszy danaco_glob z kolumnami; odczyt plików (kolumna lines) następuje tylko dla wpisów renderowanej strony, nie dla wszystkich dopasowań."""
+    if descriptor.get("kind") == "sizes":
+        return _Render(lambda item: _glob_sizes_row(item, descriptor), descriptor)
     columns, root, style = descriptor["columns"], descriptor["root"], descriptor["style"]
     return _Render(lambda entry: _glob_row(entry, columns, root, style), descriptor)
 
@@ -737,21 +741,95 @@ def _glob_data(found: search.GlobResult, entries: list[dict]) -> dict[str, Any]:
     return data
 
 
+def _glob_hms(seconds: float) -> str:
+    hours, rest = divmod(int(seconds), 3600)
+    minutes, secs = divmod(rest, 60)
+    return f"{hours:02d}:{minutes:02d}:{secs:02d}"
+
+
+def _glob_tracked_search(options: search.GlobOptions, root: str) -> search.GlobResult:
+    """Przebieg wyszukiwania z powiadomieniami postępu (PW-01): ticker opisuje liczniki aktualizowane przez pętlę przeszukiwania."""
+    state = {"seen": 0, "matched": 0}
+    started = time.monotonic()
+    options.on_progress = lambda seen, matched: state.update(seen=seen, matched=matched)
+
+    def message() -> str:
+        return f"przeszukuję · {state['seen']} wpisów · {state['matched']} trafień · {_glob_hms(time.monotonic() - started)}"
+
+    with mcp_notify.ticker(message, total=options.time_budget_s):
+        return _glob_search(options, root)
+
+
+def _glob_sizes_row(item: dict, descriptor: dict) -> str:
+    """Wiersz widoku sizes: rozmiar (wyrównany do prawej), liczba plików, dwie spacje i ścieżka wg path_style."""
+    key = item["key"]
+    path = (descriptor["root"] if key == "." else os.path.join(descriptor["root"], key)) if descriptor["style"] == "absolute" else key
+    return f"{search.glob_size_text(item['size']):>{descriptor['width']}} {item['files']}  {path}"
+
+
+def _glob_sizes_result(arg: dict, ctx, entries: list[dict], root: str, data: dict[str, Any], control: list[str],
+                       common: dict[str, Any]) -> core.ToolResult:
+    """Widok `sizes`: agregacja rozmiarów i liczby plików pasujących do wzorca wg katalogów, od największych, oraz wiersz `razem`.
+
+    Wiersz `razem` kończy ostatnią stronę (migawka kursora niesie sumy w deskryptorze renderu); `count_only` zwraca sam ten wiersz."""
+    depth = core.integer_argument(arg, "group_depth", 1, 1, 20)
+    rows, total_size, total_files = search.glob_size_groups(entries, root, depth)
+    total = search.glob_size_total_line(total_size, total_files)
+    if arg.get("count_only"):
+        return core.ToolResult(data=data, text=total, control=control, etag=cache.etag(total), allow_save=False, **common)
+    limit = core.integer_argument(arg, "limit", _setting_int(ctx, "GLOB_MAX_RESULTS", None, 1000), 1, 10**6)
+    offset = core.integer_argument(arg, "offset", 0, 0, 10**9)
+    descriptor = {"kind": "sizes", "root": root, "style": core.choice_argument(arg, "path_style", ("absolute", "relative", "factored"), "absolute"),
+                  "width": max((len(search.glob_size_text(row["size"])) for row in rows), default=0), "total_size": total_size,
+                  "total_files": total_files}
+    shown, paging, cursor = _page_items(ctx, rows, offset, limit, "glob", _glob_render(descriptor))
+    text = "\n".join(shown + ([] if paging else [total]))
+    data["truncated"] = bool(paging)
+    return core.ToolResult(data=data, text=text, control=paging + control, etag=cache.etag(text), next_cursor=cursor,
+                           truncated=bool(paging), **common)
+
+
+def _glob_sizes_descriptor(ctx) -> dict | None:
+    """Deskryptor renderu migawki kursora, gdy pochodzi z widoku `sizes`; inaczej (także przy wygasłym kursorze) None."""
+    try:
+        meta = ctx.snapshots.get(ctx.cursor, ctx.session).get("meta") or {}
+    except cache.CursorExpired:
+        return None
+    render = meta.get("render") or {}
+    return render if render.get("kind") == "sizes" else None
+
+
+def _glob_sizes_cursor_page(ctx, limit: int, descriptor: dict) -> core.ToolResult:
+    """Kolejna strona widoku `sizes`; ostatnia strona kończy się wierszem `razem`."""
+    shown, paging, cursor = _page_items(ctx, [], 0, limit, "glob")
+    tail = [] if paging else [search.glob_size_total_line(descriptor["total_size"], descriptor["total_files"])]
+    text = "\n".join(shown + tail)
+    return core.ToolResult(data={"truncated": bool(paging)}, text=text, control=paging, etag=cache.etag(text), next_cursor=cursor,
+                           truncated=bool(paging), target="glob")
+
+
 def _glob_handler(arg: dict, ctx) -> core.ToolResult:
     pattern = core.text_argument(arg, "pattern", required=True)
     if ctx.cursor:
-        return _cursor_page(ctx, core.integer_argument(arg, "limit", _setting_int(ctx, "GLOB_MAX_RESULTS", None, 1000), 1, 10**6), "glob")
+        limit = core.integer_argument(arg, "limit", _setting_int(ctx, "GLOB_MAX_RESULTS", None, 1000), 1, 10**6)
+        descriptor = _glob_sizes_descriptor(ctx)
+        return _glob_sizes_cursor_page(ctx, limit, descriptor) if descriptor else _cursor_page(ctx, limit, "glob")
+    sizes = arg.get("view") == "sizes"
+    if sizes and arg.get("type") == "d":
+        raise core.ArgumentError("Widok sizes agreguje rozmiary plików: pole type=d jest niedozwolone razem z view=sizes; należy użyć type f albo l.")
     base, relative_pattern = _split_absolute_pattern(pattern, core.text_argument(arg, "path"))
     root = _guarded(base or os.getcwd(), "list", "danaco_glob")
     _require_exists(root, base or ".", directory=True)
     options = _glob_options(arg, ctx, root, relative_pattern)
     columns = _glob_columns(arg)
-    found = _glob_search(options, root)
+    found = _glob_tracked_search(options, root)
     entries = search.sort_entries(found.entries, options.sort, options.order)
     data = _glob_data(found, entries)
     control = ["warn: przeszukiwanie przerwane po przekroczeniu limitu czasu; wynik niepełny"] if found.timed_out else []
     common: dict[str, Any] = {"hidden_by_policy": found.hidden_by_policy, "target": f"{relative_pattern} w {root}",
                               "limits_hit": ["timeout"] if found.timed_out else []}
+    if sizes:
+        return _glob_sizes_result(arg, ctx, entries, root, data, control, common)
     if arg.get("count_only"):
         return core.ToolResult(data=data, text=str(len(entries)), control=control, etag=cache.etag(str(len(entries))), allow_save=False, **common)
     if not entries:
@@ -978,6 +1056,7 @@ GLOB_DESCRIPTION = """Wyszukuje pliki i katalogi po wzorcu glob i zwraca ścież
 - Wpisy ukryte (nazwa z kropką) wymagają include_hidden=true albo kropki we wzorcu; wzorzec bezwzględny jest dozwolony.
 - Wynik ponad limit jest stronicowany; kolejną stronę zwraca cursor z wiersza końcowego wyniku.
 - Ścieżki chronione są pomijane; liczba pominiętych to hidden_by_policy.
+- view=sizes zwraca wiersz na katalog (rozmiar, liczba plików, ścieżka; od największych) i wiersz razem; group_depth ogranicza głębokość, type=d jest odrzucane.
 
 NIE należy używać do szukania treści plików; służy do tego danaco_grep.
 
@@ -1070,7 +1149,8 @@ def _glob_schema() -> tuple[dict, dict, dict]:
         "columns": prop("array", "Kolumny po ścieżce: size, mtime, mode, type, lines", "same ścieżki", items={"type": "string"}),
         "path_style": prop("string", "Ścieżki: absolute, relative albo factored (wspólny prefiks raz)", "absolute",
                            enum=["absolute", "relative", "factored"]),
-        "view": prop("string", "Widok: list albo tree (drzewo z licznikami)", "list", enum=["list", "tree"]),
+        "view": prop("string", "Widok: list, tree (drzewo z licznikami) albo sizes (drzewo katalogów z sumą rozmiarów i liczbą plików do "
+                     "głębokości group_depth, od największych)", "list", enum=["list", "tree", "sizes"]),
         "exclude_preset": prop("array", "Zestawy wykluczeń: vcs, deps, build, cache albo none", "vcs", items={"type": "string"}),
         "min_size": prop("string", "Najmniejszy rozmiar pliku (10k, 2M, 1G)", UNSET),
         "max_size": prop("string", "Największy rozmiar pliku (10k, 2M, 1G)", UNSET),

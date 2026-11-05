@@ -169,6 +169,10 @@ class GlobOptions:
     name_regex: str = ""
     time_budget_s: float = 30.0
     scan_max: int = 3_000_000
+    on_progress: Callable[[int, int], None] | None = None   # (przejrzane wpisy, trafienia), wołana co GLOB_PROGRESS_EVERY wpisów
+
+
+GLOB_PROGRESS_EVERY = 1000
 
 
 @dataclass
@@ -238,9 +242,16 @@ class _GlobScan:
             return
         self.result.entries.append(record)
 
+    def report_progress(self) -> None:
+        """Co `GLOB_PROGRESS_EVERY` przejrzanych wpisów woła wstrzykniętą funkcję postępu (liczba przejrzanych, liczba trafień)."""
+        callback = self.options.on_progress
+        if callback is not None and self.result.scanned % GLOB_PROGRESS_EVERY == 0:
+            callback(self.result.scanned, len(self.result.entries))
+
     def visit(self, entry: os.DirEntry[str], relative_dir: str, depth: int) -> tuple[str, str, int] | None:
         """Jeden wpis katalogu; zwraca podkatalog do dalszego przeglądania (ścieżka, ścieżka względna, głębokość) albo None."""
         self.result.scanned += 1
+        self.report_progress()
         name = entry.name
         relative = f"{relative_dir}/{name}" if relative_dir and relative_dir != "." else name
         try:
@@ -292,6 +303,7 @@ def glob_search(options: GlobOptions, protected: Callable[[str], bool], file_lis
     if file_list is not None:
         for path in file_list:
             scan.result.scanned += 1
+            scan.report_progress()
             scan.consider(path, os.path.relpath(path, root).replace(os.sep, "/"), "f")
         return scan.result
     prefix = static_prefix(options.pattern)
@@ -359,6 +371,42 @@ def group_counts(paths: list[str], root: str, mode: str, depth: int = 1) -> list
             key = "/".join(parts[:max(depth, 1)]) or "."
         counter[key] = counter.get(key, 0) + 1
     return sorted(counter.items(), key=lambda item: (-item[1], item[0]))
+
+
+def glob_size_text(size: int) -> str:
+    """Rozmiar czytelny dla widoku `sizes`: bajty (`300 B`) albo kB, MB, GB (podstawa 1024) z jednym miejscem po przecinku (`1,4 kB`)."""
+    if size < 1024:
+        return f"{size} B"
+    value = float(size)
+    for unit in ("kB", "MB", "GB", "TB"):
+        value /= 1024
+        if value < 1024 or unit == "TB":
+            return f"{value:.1f} {unit}".replace(".", ",")
+    return f"{size} B"
+
+
+def glob_size_groups(entries: list[dict[str, Any]], root: str, depth: int = 1) -> tuple[list[dict[str, Any]], int, int]:
+    """Agregacja plików wg katalogów do `depth` członów względem `root` (widok `sizes`).
+
+    Plik wchodzi do sum każdego katalogu nadrzędnego od głębokości 1 do `depth`; pliki leżące bezpośrednio w `root` tworzą wiersz `.`.
+    Zwraca (wiersze `{key, size, files}` malejąco po rozmiarze, a przy równych rozmiarach rosnąco po ścieżce; suma rozmiarów; liczba plików)."""
+    totals: dict[str, list[int]] = {}
+    total_size = 0
+    for entry in entries:
+        parts = os.path.relpath(entry["path"], root).split(os.sep)[:-1]
+        keys = ["/".join(parts[:level]) for level in range(1, min(len(parts), max(depth, 1)) + 1)] or ["."]
+        for key in keys:
+            cell = totals.setdefault(key, [0, 0])
+            cell[0] += entry["size"]
+            cell[1] += 1
+        total_size += entry["size"]
+    rows = [{"key": key, "size": cell[0], "files": cell[1]} for key, cell in totals.items()]
+    rows.sort(key=lambda row: (-row["size"], row["key"]))
+    return rows, total_size, len(entries)
+
+
+def glob_size_total_line(total_size: int, total_files: int) -> str:
+    return f"razem: {glob_size_text(total_size)} w {total_files} plikach"
 
 
 @dataclass
