@@ -253,6 +253,10 @@ CASES: list[Case] = [
     Case(A, "danaco_agent_list", {"state": "error"}),
     Case(A, "danaco_agent_list", {"wait_s": 5}),
     Case(A, "danaco_agent_list", {"wait_s": 601}),
+    # tasks: pole progress (wywołania z nowym polem; wiersze listy z paskiem postępu)
+    Case(T, "danaco_task_create", {"subject": "Zadanie z postępem", "progress": 40}),
+    Case(T, "danaco_task_list", {}),
+    Case(T, "danaco_task_list", {"view": "summary"}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 

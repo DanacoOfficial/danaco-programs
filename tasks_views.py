@@ -23,7 +23,8 @@ ASSIGNEE = ts.ASSIGNEE
 GROUPS = ("status", ASSIGNEE, "tag", "priority")
 BOARD_ORDER = ("in_progress", "pending", "blocked", "completed", "cancelled")
 LIST_FIELDS = ("id", "subject", "status", "priority", ASSIGNEE, "tags", "blockedBy", "blocks", "parent_id", "due", "activeForm",
-               "done_when", "estimate_min", "updated_at")
+               "done_when", "estimate_min", "updated_at", "progress")
+PROGRESS_BAR_WIDTH = 10
 
 
 def kv(value) -> str:
@@ -176,13 +177,35 @@ def progress(count: dict) -> int:
     return round(100 * count.get("completed", 0) / total) if total else 0
 
 
+def task_progress(task: dict) -> int | None:
+    """Pole `progress` zadania (0–100) albo None, gdy brak wartości."""
+    value = task.get("progress")
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def progress_bar_text(value: int) -> str:
+    """Pasek postępu `[████░░░░░░] 40 %` (10 znaków, pełny blok = 10 %)."""
+    full = max(0, min(PROGRESS_BAR_WIDTH, value // 10))
+    return f"[{'█' * full}{'░' * (PROGRESS_BAR_WIDTH - full)}] {value} %"
+
+
+def progress_stats(items: list[dict]) -> tuple[int, int]:
+    """Liczba zadań z polem `progress` i średni postęp w procentach (połówki w górę); (0, 0) bez takich zadań."""
+    values = [v for v in (task_progress(t) for t in items) if v is not None]
+    return (len(values), (2 * sum(values) + len(values)) // (2 * len(values))) if values else (0, 0)
+
+
 def summary_data(items: list[dict], by_id: dict) -> dict:
     count = counts(items)
-    return {"total": len(items), "counts": {k: v for k, v in count.items() if v}, "progress": progress(count),
+    data = {"total": len(items), "counts": {k: v for k, v in count.items() if v}, "progress": progress(count),
             "ready": [t["id"] for t in sort_tasks(items, "priority") if ts.is_ready(t, by_id)]}
+    with_progress, average = progress_stats(items)
+    if with_progress:
+        data.update({"progress_tasks": with_progress, "progress_average": average})
+    return data
 
 
-def row(task: dict, by_id: dict, indent: str = "", with_status: bool = True) -> str:
+def row(task: dict, by_id: dict, indent: str = "", with_status: bool = True, progress_bar: bool = False) -> str:
     """Wiersz zadania: `id<TAB>status<TAB>priority<TAB>temat` + pary wykonawca/wait/due/tags (tylko niepuste)."""
     cells = [task["id"]]
     if with_status:
@@ -199,38 +222,42 @@ def row(task: dict, by_id: dict, indent: str = "", with_status: bool = True) -> 
         extra.append(f"due={kv(task['due'])}")
     if task.get("tags"):
         extra.append("tags=" + ",".join(task["tags"]))
-    return indent + text + ("\t" + " ".join(extra) if extra else "")
+    line = indent + text + ("\t" + " ".join(extra) if extra else "")
+    value = task_progress(task) if progress_bar else None
+    return line if value is None else f"{line} {progress_bar_text(value)}"
 
 
-def render_list(items: list[dict], by_id: dict, group_by: str = "") -> str:
+def render_list(items: list[dict], by_id: dict, group_by: str = "", progress_bar: bool = False) -> str:
     if not items:
         return "0"
     if not group_by:
-        return "\n".join(row(t, by_id) for t in items)
+        return "\n".join(row(t, by_id, progress_bar=progress_bar) for t in items)
     lines: list[str] = []
     for name, members in group_tasks(items, group_by):
         lines.append(name)
-        lines += [row(t, by_id, "  ", with_status=group_by != "status") for t in members]
+        lines += [row(t, by_id, "  ", with_status=group_by != "status", progress_bar=progress_bar) for t in members]
     return "\n".join(lines)
 
 
-def render_summary(data: dict) -> str:
+def render_summary(data: dict, progress_bar: bool = False) -> str:
     if not data["total"]:
         return "0"
     pairs = [f"total={data['total']}"] + [f"{k}={v}" for k, v in data["counts"].items()] + [f"progress={data['progress']}%"]
     lines = [" ".join(pairs)]
     if data["ready"]:
         lines.append("ready=" + ",".join(data["ready"]))
+    if progress_bar and data.get("progress_tasks"):
+        lines.append(f"Postęp: {data['progress_tasks']} zadań z postępem, średnio {data['progress_average']} %")
     return "\n".join(lines)
 
 
-def render_board(items: list[dict], by_id: dict) -> str:
+def render_board(items: list[dict], by_id: dict, progress_bar: bool = False) -> str:
     if not items:
         return "0"
     lines: list[str] = []
     for name, members in group_tasks(items, "status"):
         lines.append(f"{name} {len(members)}")
-        lines += [row(t, by_id, "  ", with_status=False) for t in sort_tasks(members, "priority")]
+        lines += [row(t, by_id, "  ", with_status=False, progress_bar=progress_bar) for t in sort_tasks(members, "priority")]
     return "\n".join(lines)
 
 
@@ -254,10 +281,10 @@ def tree_order(items: list[dict]) -> list[tuple[int, dict]]:
     return ordered
 
 
-def render_tree(items: list[dict], by_id: dict) -> str:
+def render_tree(items: list[dict], by_id: dict, progress_bar: bool = False) -> str:
     if not items:
         return "0"
-    return "\n".join(row(t, by_id, "  " * depth) for depth, t in tree_order(items))
+    return "\n".join(row(t, by_id, "  " * depth, progress_bar=progress_bar) for depth, t in tree_order(items))
 
 
 def render_markdown_list(items: list[dict], by_id: dict) -> str:
@@ -297,16 +324,16 @@ def render_markdown_summary(data: dict) -> str:
     return "\n".join(lines)
 
 
-def render_view(view: str, items: list[dict], by_id: dict, markdown: bool, group_by: str = "") -> str:
-    """Tekst widoku `list|summary|board|tree` w postaci zwartej albo Markdown."""
+def render_view(view: str, items: list[dict], by_id: dict, markdown: bool, group_by: str = "", progress_bar: bool = False) -> str:
+    """Tekst widoku `list|summary|board|tree` w postaci zwartej albo Markdown; `progress_bar` dopisuje pasek postępu (postać zwarta)."""
     if view == "summary":
         data = summary_data(items, by_id)
-        return render_markdown_summary(data) if markdown else render_summary(data)
+        return render_markdown_summary(data) if markdown else render_summary(data, progress_bar)
     if view == "board":
-        return render_markdown_board(items, by_id) if markdown else render_board(items, by_id)
+        return render_markdown_board(items, by_id) if markdown else render_board(items, by_id, progress_bar)
     if view == "tree":
-        return render_markdown_tree(items, by_id) if markdown else render_tree(items, by_id)
-    return render_markdown_list(items, by_id) if markdown else render_list(items, by_id, group_by)
+        return render_markdown_tree(items, by_id) if markdown else render_tree(items, by_id, progress_bar)
+    return render_markdown_list(items, by_id) if markdown else render_list(items, by_id, group_by, progress_bar)
 
 
 def render_card(task: dict, by_id: dict, blockers: list[dict] | None = None, markdown: bool = False, history: list | None = None,
@@ -366,8 +393,10 @@ def board_counter(count: dict) -> str:
     return f"otwarte {count['pending'] + count['blocked']} · w toku {count['in_progress']} · zrobione {count['completed']}"
 
 
-def render_board_file(tasks: dict, session: str, rev: int, now: float) -> str:
-    """Zawartość `tasks.md` w katalogu wyników sesji: licznik na górze i sekcje wg statusu (Markdown, po polsku)."""
+def render_board_file(tasks: dict, session: str, rev: int, now: float, progress_bar: bool = False) -> str:
+    """Zawartość `tasks.md` w katalogu wyników sesji: licznik na górze i sekcje wg statusu (Markdown, po polsku).
+
+    `progress_bar`: zadania z polem `progress` dostają wpis `Postęp [pasek] n %` (tablica bez żadnego postępu jest bez zmian)."""
     items = sort_tasks(list(tasks.values()), "priority")
     by_id = tasks
     count = counts(items)
@@ -380,13 +409,13 @@ def render_board_file(tasks: dict, session: str, rev: int, now: float) -> str:
             continue
         lines += ["", f"## {titles[status]} ({len(members)})"]
         for task in members:
-            lines.append(_board_line(task, by_id))
+            lines.append(_board_line(task, by_id, progress_bar))
     if not items:
         lines += ["", "Brak zadań."]
     return "\n".join(lines) + "\n"
 
 
-def _board_line(task: dict, by_id: dict) -> str:
+def _board_line(task: dict, by_id: dict, progress_bar: bool = False) -> str:
     mark = "x" if task["status"] == "completed" else "-" if task["status"] == "cancelled" else " "
     notes = []
     if task.get(ASSIGNEE):
@@ -402,4 +431,7 @@ def _board_line(task: dict, by_id: dict) -> str:
         notes.append("tagi " + ", ".join(task["tags"]))
     if task.get("done_summary"):
         notes.append(task["done_summary"])
+    value = task_progress(task) if progress_bar else None
+    if value is not None:
+        notes.append("Postęp " + progress_bar_text(value))
     return f"- [{mark}] **{task['id']}** {task['subject']}" + (" — " + " · ".join(notes) if notes else "")

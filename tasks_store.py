@@ -48,7 +48,7 @@ ASSIGNEE = "owner"
 SETTING_DEFAULTS = {"MAX": 500, "HISTORY_KEEP": 50, "LIST_DONE_DAYS": 7, "LIST_FORMAT": "compact", "AUTO_UNBLOCK": True,
                     "BOARD_SYNC": True, "DEDUPE": False, "NATIVE_SYNC": True}
 CREATE_KEYS = ("ref", "subject", "description", "activeForm", "status", "priority", "tags", "blockedBy", "blocks", ASSIGNEE,
-               "metadata", "done_when", "due", "estimate_min", "parent_id")
+               "metadata", "done_when", "due", "estimate_min", "parent_id", "progress")
 UPDATE_KEYS = ("subject", "description", "activeForm", "status", "priority", "tags", "add_tags", "remove_tags", "addBlockedBy",
                "removeBlockedBy", "addBlocks", "removeBlocks", ASSIGNEE, "metadata", "done_when", "due", "estimate_min", "parent_id",
                "done_summary", "comment")
@@ -153,6 +153,15 @@ def clean_estimate(value: Any) -> int:
     return value
 
 
+def clean_progress(value: Any) -> int:
+    """Postęp zadania w procentach: liczba całkowita 0–100 (napis z samymi cyframi akceptowany jak w rdzeniu)."""
+    if isinstance(value, str) and value.strip().isdigit():
+        value = int(value.strip())
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 100:
+        raise StoreError("invalid_argument", "Pole progress musi być liczbą całkowitą od 0 do 100.")
+    return value
+
+
 def clean_parent(value: Any) -> str:
     text = str(value).strip().lstrip("#") if isinstance(value, (str, int)) and not isinstance(value, bool) else ""
     if text and not (ID_RE.match(text) or REF_RE.match(text)):
@@ -201,6 +210,7 @@ FIELD_CLEANERS: dict[str, Callable[[Any, str], Any]] = {
     "metadata": lambda value, key: clean_metadata(value),
     "due": lambda value, key: clean_due(value),
     "estimate_min": lambda value, key: clean_estimate(value),
+    "progress": lambda value, key: clean_progress(value),
 }
 ID_LIST_KEYS = ("blockedBy", "blocks", "addBlockedBy", "removeBlockedBy", "addBlocks", "removeBlocks")
 
@@ -314,6 +324,8 @@ class NativeMirror:
         if task.get(ASSIGNEE):
             out[ASSIGNEE] = task[ASSIGNEE]
         meta = dict(task.get("metadata") or {})
+        if task.get("progress") is not None:
+            meta["progress"] = task["progress"]
         if task["status"] == "blocked":
             meta.setdefault("danacoStatus", "blocked")
         if meta:
@@ -596,7 +608,7 @@ class TaskStore:
                   "priority": spec.get("priority", "normal"), "tags": spec.get("tags", []), "blockedBy": [],
                   "created_at": iso(now), "updated_at": iso(now), "rev": 1, "grev": "pending",
                   "history": [{"rev": 1, "ts": iso(now), "event": "created"}]}
-        for key in ("activeForm", ASSIGNEE, "done_when", "due", "estimate_min"):
+        for key in ("activeForm", ASSIGNEE, "done_when", "due", "estimate_min", "progress"):
             if spec.get(key) not in (None, ""):
                 record[key] = spec[key]
         if spec.get("metadata"):
