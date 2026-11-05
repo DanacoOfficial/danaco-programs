@@ -340,7 +340,12 @@ class LifecycleTests(WatchCase):
 
 class ContractTests(unittest.TestCase):
     def test_tools_list_unchanged(self) -> None:
-        digest = hashlib.sha256(json.dumps(AGENTS.tools_list(), ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+        """Skrót `tools/list` sprzed zmian schematów; pola dodane później (`danaco_agent_list.wait_s`) są pomijane i mają własne testy."""
+        listing = json.loads(json.dumps(AGENTS.tools_list()))
+        for tool in listing:
+            if tool["name"] == "danaco_agent_list":
+                del tool["inputSchema"]["properties"]["wait_s"]
+        digest = hashlib.sha256(json.dumps(listing, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
         self.assertEqual(digest, TOOLS_LIST_SHA256)
 
     def test_server_modules_do_not_reference_gateway_files(self) -> None:
