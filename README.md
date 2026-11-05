@@ -633,7 +633,7 @@ Zwraca stan i wynik agenta.
 #### `danaco_agent_send`
 
 Przesyła wiadomość agentowi: działający dostaje ją przy najbliższym kroku, zakończony zostaje
-wznowiony.
+wznowiony. Wynik niesie odnośnik resource_link do stanu agenta.
 
 <!-- generowane: parametry danaco_agent_send -->
 - **`number`:** `integer 1…` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie · Numer
