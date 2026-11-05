@@ -23,6 +23,7 @@ Pierwszy poziom katalogu; wnętrza opisują własne `README.md` poszczególnych 
 | `README.md` | ten opis (w repozytorium `danaco-programs` obok `.gitignore`, `catalog/` i `bin/`) | danaco-official | tak |
 | `INDEX.md` | dowiązanie do `catalog/INDEX.md` (wygenerowany indeks programów) | `catalog/build_index.py` | tak |
 | `.gitignore` | zakres repozytorium `DanacoGroup/danaco-programs`: `README.md`, `catalog/`, `bin/`, opis `agents/README.md` i kod serwerów MCP `agents/danaco-mcp/`; programy i modele zostają poza gitem | danaco-official | tak |
+| `.gitleaksignore` | odciski (fingerprint) trafień gitleaks w atrapach: syntetyczne sekrety testów serwerów MCP (`agents/danaco-mcp/`) i przykłady z dokumentacji skilli katalogu; wartości żywych sekretów nie występują | danaco-official | tak |
 | `3d/` | Modelowanie, render, fotogrametria i konwersja 3D (Blender i pokrewne). | danaco-official | tak |
 | `agents/` | Własne narzędzia Danaco (`narzedzia-danaco`), `skill-creator` i kod serwerów MCP Danaco (`danaco-mcp/`). | danaco-official | tak |
 | `ai/` | Modele i narzędzia AI: osadzenia, generowanie obrazu i wideo, serwery MCP. | danaco-official | tak |

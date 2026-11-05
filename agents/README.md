@@ -2,7 +2,7 @@
 
 ## Cel
 
-Własne narzędzia Danaco wywoływane przez agentów AI oraz kod serwerów MCP Danaco (`danaco-mcp/`), które Danaco Code CLI uruchamia w sesji z `launch.json` przez wrappery `/danaco-nexus/danaco-services/danaco-code-cli/bin/<serwer>.py`. Programu Claude Code tu nie ma: Code CLI Nexusa leży w `/danaco/uslugi/code-cli`, Claude Code kont admin i agent — w `/danaco/uzytkownik/claude-code`.
+Własne narzędzia Danaco wywoływane przez agentów AI oraz kod serwerów MCP Danaco (`danaco-mcp/`), które Danaco Code CLI uruchamia w sesji z `launch.json` przez wrappery `/danaco-nexus/danaco-services/danaco-code-cli/bin/<serwer>.py`. Programu Claude Code tu nie ma: Code CLI Nexusa leży w `/danaco-nexus/danaco-services/danaco-code-cli`, a Code CLI konta (sesje, konfiguracja) — w `/danaco-nexus/danaco-cache/accounts/<konto>/code-cli`.
 
 ## Kto korzysta
 

@@ -136,7 +136,7 @@ przepisy): `skill-standard.md`. Pliki `skills/indeks.json`, `skills/lista.tsv` i
 ## Repozytorium
 
 `/danaco-nexus/danaco-programs` jest repozytorium git `DanacoGroup/danaco-programs` (prywatne). Śledzone są tylko
-`catalog/`, `bin/`, `README.md` szafki, `agents/README.md` i kod serwerów MCP `agents/danaco-mcp/`; programy, modele i pliki generowane są poza gitem (`.gitignore`).
+`catalog/`, `bin/`, `README.md` szafki, `agents/README.md`, `.gitleaksignore` (odciski syntetycznych sekretów testów MCP i atrap katalogu) i kod serwerów MCP `agents/danaco-mcp/`; programy, modele i pliki generowane są poza gitem (`.gitignore`).
 Po `pull` ze zmianą w `agents/danaco-mcp/`: `agents/danaco-mcp/deploy/danaco-mcp-deploy --check` i
 `PYTHONDONTWRITEBYTECODE=1 python3 -I -m pytest agents/danaco-mcp/tests -q`.
 Zmiany katalogu idą przez gałąź i PR do `main`; po scaleniu wersję z `main` wdraża admin
