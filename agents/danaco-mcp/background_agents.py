@@ -41,17 +41,20 @@ import types
 import uuid
 from datetime import datetime, timezone
 
-ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-HOOK_SCRIPTS = os.path.join(ROOT, "danaco-server-config", "hooks", "work-mode", "scripts")
-CONFIG_FILE = os.path.join(ROOT, "danaco-server-config", "hooks", "work-mode", "agents.json")
-#: Role zespołu (`/zespol`, PA §A4.13): model, effort, limit tur, budżet i zakres zapisu per rola.
-ROLES_FILE = os.path.join(ROOT, "danaco-server-config", "hooks", "work-mode", "roles.json")
 sys.dont_write_bytecode = True
-if HOOK_SCRIPTS not in sys.path:
-    sys.path.insert(0, HOOK_SCRIPTS)
 MODULE_DIR = os.path.dirname(os.path.realpath(__file__))
 if MODULE_DIR not in sys.path:  # proces w tle startuje z `python3 -I`, które nie dodaje katalogu skryptu
     sys.path.insert(0, MODULE_DIR)
+
+import mcp_environment  # noqa: E402  (położenie repozytorium konfiguracji: `DANACO_CONFIG_ROOT` albo `/<serwer>/danaco-config`)
+
+CONFIG_ROOT = mcp_environment.config_root()
+HOOK_SCRIPTS = os.path.join(CONFIG_ROOT, "danaco-server-config", "hooks", "work-mode", "scripts")
+CONFIG_FILE = os.path.join(CONFIG_ROOT, "danaco-server-config", "hooks", "work-mode", "agents.json")
+#: Role zespołu (`/zespol`, PA §A4.13): model, effort, limit tur, budżet i zakres zapisu per rola.
+ROLES_FILE = os.path.join(CONFIG_ROOT, "danaco-server-config", "hooks", "work-mode", "roles.json")
+if HOOK_SCRIPTS not in sys.path:
+    sys.path.insert(0, HOOK_SCRIPTS)
 
 import account_variables as ZK  # noqa: E402  (zmienne Danaco plików kont: odczyt wartości, migawka dla agenta w tle)
 import agent_display as D  # noqa: E402  (układ komunikatów: cel, zadanie, wiadomość, konto z limitem, liczniki)
@@ -1026,7 +1029,7 @@ DIRECTORY_DESCRIPTION = """# agenci-w-tle — stan podagentów uruchamianych nar
 
 ## Cel
 Stan agentów w tle konta (F2.1): katalog sesji zlecającej, w nim numer podagenta z plikami stanu, przebiegu i skrzynki wiadomości oraz dziennik uruchomień.
-Tworzy go serwer MCP `danaco-agents-mcp` (`danaco-config/danaco-mcp-programs-config/background_agents.py`); tokenów kont modelu tu nie ma.
+Tworzy go serwer MCP `danaco-agents-mcp` (`/danaco-nexus/danaco-programs/agents/danaco-mcp/background_agents.py`); tokenów kont modelu tu nie ma.
 
 ## Kto korzysta
 Serwer MCP `danaco-agents-mcp`, proces w tle podagenta (`background_agents.py runner`), hook trybów pracy (`/team-agents-list`, `/team-agents-preview`, `/team-agents-write`).
@@ -1579,7 +1582,7 @@ def accounts_state_file() -> str:
 def account_config_files() -> list[str]:
     """Kolejne źródła `labels` i `max_state_age_s`: jawna zmienna, kopia wdrożona, repozytorium konfiguracji."""
     jawny = os.environ.get("DANACO_ACCOUNTS_CONFIG", "").strip()
-    return [p for p in (jawny, os.path.join(ROOT, "danaco-server-config", "api-gateway", "timeout-accounts", "config.json")) if p]
+    return [p for p in (jawny, os.path.join(CONFIG_ROOT, "danaco-server-config", "api-gateway", "timeout-accounts", "config.json")) if p]
 
 
 def view_context(sesja: str | None) -> dict:
