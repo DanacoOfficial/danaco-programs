@@ -115,6 +115,8 @@ Moduły rdzenia:
   `render_text`, `lint_text`
 - **`mcp_guard.py`:** `check_path(op, path)` (rzuca `PolicyDenied`, kod `protected_path`),
   `filter_paths`, `partition_paths`, `mask`, `audit`, `status`
+- **`mcp_notify.py`:** powiadomienia postępu `notifications/progress` dla wywołań z
+  `_meta.progressToken`: `open_call`, `close_call`, `progress`, `ticker`; nie importuje narzędzi
 - **`cache.py`:** `etag`, odpowiedź „bez zmian”, `ContentCache` (LRU w pamięci i na dysku),
   `SnapshotStore` (migawki dla `cursor`)
 - **`activity.py`:** digest po polsku, dziennik `activity.jsonl` i `activity.md`
@@ -367,12 +369,15 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `report_tool.py` — składanie raportu sesji z dziennika aktywności i zadań · tworzy: danaco-official · trwały: tak
 - `mcp_core.py` — wspólny rdzeń serwerów MCP: protokół, argumenty, zapis nadwyżki wyniku, `ToolSpec`, koperta wyniku, ustawienia · tworzy: danaco-official · trwały: tak
 - `mcp_guard.py` — ochrona ścieżek, maskowanie wyjścia i dziennik decyzji · tworzy: danaco-official · trwały: tak
+- `mcp_notify.py` — powiadomienia postępu (`notifications/progress`) dla wywołań z `_meta.progressToken`: kontekst wywołania, `progress`, `ticker` · tworzy: danaco-official · trwały: tak
 - `cache.py` — `etag`, „bez zmian”, pamięć podręczna LRU, migawki kursora · tworzy: danaco-official · trwały: tak
 - `activity.py` — digest po polsku i dziennik aktywności (`activity.jsonl`, `activity.md`) · tworzy: danaco-official · trwały: tak
 - `results_output.py` — katalog wyników sesji i zapis `save_to` · tworzy: danaco-official · trwały: tak
 <!-- nazwy-ok:start -->
 - `deploy/` — kontrola rejestracji serwerów MCP względem profili kont; własny opis w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/README.md` · tworzy: danaco-official · trwały: tak
 - `tests/` — testy serwerów, rdzenia, guarda, kontraktu narzędzi, rejestru, wdrożenia i zgodności README; własny opis w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md` · tworzy: danaco-official · trwały: tak
+- `tests/result_snapshot.py` — zrzut wyników 25 narzędzi do porównania bajt w bajt (`--write` zapisuje, bez opcji porównuje) · tworzy: danaco-official · trwały: tak
+- `tests/snapshots/` — dane testowe (`fixtures/`) i zrzuty wyników narzędzi (`results/`) dla `tests/result_snapshot.py` i `tests/test_byte_identity.py` · tworzy: danaco-official · trwały: tak
 <!-- nazwy-ok:end -->
 - `__pycache__/` — pamięć podręczna bajtkodu Pythona, wyłączona z repozytorium · tworzy: Python · trwały: nie
 
@@ -1431,7 +1436,9 @@ pracuje w osobnym wątku, a zapis odpowiedzi chroni `OUTPUT_LOCK`. Dla narzędzi
   przed otwarciem pliku);
 - zbudowanie koperty wyniku i renderowanie tekstu (`render_text`);
 - ucięcie wyniku powyżej progu z zapisem nadwyżki do pliku;
-- zapis zdarzenia do dziennika aktywności i koperty do `structured.jsonl`.
+- zapis zdarzenia do dziennika aktywności i koperty do `structured.jsonl`;
+- w trakcie obsługi serwer może wysyłać powiadomienia postępu (`notifications/progress`), gdy
+  wywołanie niesie `_meta.progressToken`.
 
 ### Formaty wyniku
 
@@ -1694,7 +1701,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(134). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(137). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -1778,6 +1785,12 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   chronionych.
 - **`DCC_TOOLS_CORE_META`:** typ: tekst · domyślna: `min` · dozwolone: `none`, `min`, `full` ·
   Zakres bloku meta w wyniku. Obszar nadpisuje go zmienną DCC_TOOLS_<OBSZAR>_META.
+- **`DCC_TOOLS_CORE_PROGRESS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 = serwer
+  wysyła powiadomienia postępu (notifications/progress) klientowi, który podał progressToken.
+- **`DCC_TOOLS_CORE_PROGRESS_AFTER_MS`:** typ: liczba · domyślna: `1000` · dozwolone: liczba ≥ 0 ·
+  Po ilu milisekundach trwania wywołania wysyłane jest pierwsze powiadomienie postępu.
+- **`DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS`:** typ: liczba · domyślna: `1000` · dozwolone: liczba ≥
+  100 · Najmniejszy odstęp między kolejnymi powiadomieniami postępu jednego wywołania.
 - **`DCC_TOOLS_CORE_READ_TOOL`:** typ: tekst · domyślna: `mcp__danaco-files-mcp__danaco_read` ·
   dozwolone: nazwa narzędzia · Nazwa narzędzia odczytu podawana w komunikatach o przelewie wyniku do
   pliku.
@@ -2121,7 +2134,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 134 zmiennych, z
+nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 137 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, a z `activity.STATUS_LABELS` stany dziennika.
 
 Odtworzenie regionów parametrów po zmianie schematu narzędzia (zapis w README):
