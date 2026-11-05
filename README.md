@@ -1490,6 +1490,27 @@ powtórzeń wejścia, ozdobników i metadanych technicznych.
 Odpowiedź z błędem lub z wynikiem niosącym kod wyjścia różny od zera (`danaco_shell`) ma
 `isError: true`.
 
+**Powiadomienia do klienta.** Poza wynikiem serwer wysyła powiadomienia JSON-RPC, które nie
+zmieniają tekstu wyniku: `notifications/progress` (postęp wywołania z `progressToken`) i
+`notifications/message` (dziennik serwera, zdolność `logging` w odpowiedzi `initialize`). Zdolność
+`logging` jest deklarowana, gdy `DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL` jest inna niż `off`; przy `off`
+odpowiedź `initialize` jest taka jak bez tej funkcji. Metoda `logging/setLevel` (`params.level`:
+`debug`, `info`, `notice`, `warning`, `error`, `critical`, `alert`, `emergency`) zwraca `{}` i ustawia
+poziom do końca procesu serwera; poziom ma pierwszeństwo przed zmienną, nieznany poziom daje błąd
+`-32602`, a przy `off` metoda zwraca `{}` i jest ignorowana. Powiadomienie ma pola `level`, `logger`
+i `data` (po `mask`, najwyżej 600 znaków) i nie jest zapisywane do żadnego pliku; przed `initialize`
+i po zamknięciu wejścia serwer go nie wysyła. Loggery:
+- **`danaco.activity`:** zdarzenie dziennika aktywności zapisane w tym procesie; `data` to wiersz
+  `activity.md` z wierszami przyczyny (poziomy: rozdział 7, stany dziennika aktywności); domyślnie
+  (`warning`) dochodzą stany `denied`, `limit`, `exited` i `error`, a poziom `info` włącza lustro
+  wszystkich wierszy
+- **`danaco.guard`:** poziom `notice`; `zamaskowano: <rodzaje>` po zamaskowaniu poświadczeń w wyniku
+  (bez wartości)
+- **`danaco.shell`:** zakończenie zadania w tle (`info` przy kodzie 0, `warning` przy innym) w
+  postaci `job-N zakończony: kod K, HH:MM:SS, N wierszy`; zastępuje wiersz `danaco.activity` tego
+  zdarzenia (bez dubletu) i nie powstaje przy `DCC_TOOLS_SHELL_JOBS_DIGEST=0`
+- **`danaco.agents`:** zmiany stanu agentów w tle (dodaje serwer agentów)
+
 ### Próg wyniku i zapis nadwyżki
 
 Code CLI odrzuca wynik dłuższy niż limit `MAX_MCP_OUTPUT_TOKENS`; rdzeń sam zapisuje nadwyżkę do
@@ -1676,7 +1697,9 @@ zakończone zadania starsze niż `DCC_TOOLS_SHELL_JOBS_KEEP_DAYS` dni.
 
 Pole `status` zdarzenia w `activity.jsonl`; kolumna statusu w `activity.md` ma 10 znaków. Stany
 `exited` i `stopped` nie są błędami narzędzia; wynik narzędzia po kodzie wyjścia różnym od zera ma
-nadal `isError: true`.
+nadal `isError: true`. Poziom powiadomienia `notifications/message` (rozdział 5): `error` ma poziom
+`error`; `denied`, `limit` i `exited` mają poziom `warning`; `stopped`, `ok`, `unchanged` i `running`
+mają poziom `info`.
 
 - **`ok`:** etykieta: `OK` · wywołanie zakończone powodzeniem
 - **`unchanged`:** etykieta: `BEZ ZMIAN` · odpowiedź na `unchanged_since` zgodny z etagiem
@@ -1759,7 +1782,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(139). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(143). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -1845,6 +1868,9 @@ porównuje nazwy zmiennych z kodem i z wykazem.
 - **`DCC_TOOLS_CORE_GUARDS_DIR`:** typ: tekst · domyślna: `danaco-server-config/guards` · dozwolone:
   ścieżka katalogu · Katalog guardów (secrets_guard.py), z którego narzędzia czytają listę ścieżek
   chronionych.
+- **`DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL`:** typ: tekst · domyślna: `warning` · dozwolone: `off`,
+  `error`, `warning`, `notice`, `info` · Najniższy poziom zdarzeń dziennika aktywności wysyłanych
+  klientowi jako notifications/message; off wyłącza kanał.
 - **`DCC_TOOLS_CORE_MASK_RESULTS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
   treść wyników przechodzi maskowanie poświadczeń (mcp_guard.mask_result) niezależnie od głowy
   DANACO_CODE_CLI_TOOLS_CORE_ENABLED.
@@ -2206,7 +2232,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 139 zmiennych, z
+nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 143 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
