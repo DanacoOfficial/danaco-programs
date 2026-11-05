@@ -859,7 +859,7 @@ Wynik niesie odnośniki resource_link do istniejących plików spoza listy chron
 
 #### `danaco_write`
 
-Zapisuje plik atomowo: tworzy, nadpisuje albo dopisuje treść na końcu lub na początku.
+Zapisuje plik atomowo: tworzy, nadpisuje albo dopisuje treść na końcu lub na początku. Wynik niesie odnośnik resource_link do zapisanego pliku i do kopii (backup=true).
 
 <!-- generowane: parametry danaco_write -->
 - **`file_path`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Ścieżka
