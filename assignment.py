@@ -101,3 +101,19 @@ def from_environment() -> Assignment:
 
 def _closed(error: str) -> Assignment:
     return Assignment(all=False, error=error)
+
+
+def signature() -> tuple[int, int] | None:
+    """Stan pliku przydziału (czas modyfikacji w ns, rozmiar); None bez zmiennej albo przy pliku nieczytelnym."""
+    for variable in ENV_VARIABLES:
+        if os.environ.get(variable):
+            try:
+                info = os.stat(os.environ[variable])
+            except OSError:
+                return None
+            return info.st_mtime_ns, info.st_size
+    return None
+
+
+def changed_since(stat: tuple[int, int] | None) -> bool:
+    return signature() != stat
