@@ -1587,16 +1587,22 @@ emituje adres `danaco://` tylko do zasobu, który sam obsługuje w `resources/re
 rejestruje rdzeń w każdym serwerze (przy starcie, przed `initialize`); zasoby właściwe dla obszaru
 rejestrują serwery tego obszaru i tylko one emitują do nich odnośniki.
 
-| Adres | Serwer | Treść | Typ | Subskrypcja |
-|---|---|---|---|---|
-| `danaco://overflow/{nazwa}` | każdy | plik nadwyżki wyniku (nazwa bez `/` i `..`) | `text/plain` | nie |
-| `danaco://session/activity.md` | każdy | `<sesja>/activity.md` (gdy plik istnieje) | `text/markdown` | tak |
-| `danaco://session/activity.jsonl` | każdy | `<sesja>/activity.jsonl` | `application/x-ndjson` | nie |
-| `danaco://session/tasks.md` | każdy | `<sesja>/tasks.md` | `text/markdown` | tak |
-| `danaco://session/session.json` | każdy | `<sesja>/session.json` | `application/json` | tak |
-| `danaco://session/status` | każdy | stan sesji z `session_summary.build()` (do czasu renderu `danaco_status` treść `session.json` w bloku kodu) | `text/markdown` | tak |
-| `danaco://session/report.md` | każdy | ostatni plik w `reports/` (eksport `md`, inaczej `report.md`) | `text/markdown` | tak |
-| `danaco://session/files/{ścieżka}` | każdy | plik z `files/` sesji, rekurencyjnie (ścieżka względna bez `..`, bez wyjścia z `files/` także przez dowiązanie) | wg rozszerzenia | nie |
+Zasoby wspólne rdzenia (serwer: każdy; zapis: adres · treść · typ · subskrypcja):
+
+- **`danaco://overflow/{nazwa}`:** plik nadwyżki wyniku (nazwa bez `/` i `..`) · `text/plain` · bez
+  subskrypcji
+- **`danaco://session/activity.md`:** `<sesja>/activity.md`, wykazywany gdy plik istnieje ·
+  `text/markdown` · subskrypcja
+- **`danaco://session/activity.jsonl`:** `<sesja>/activity.jsonl` · `application/x-ndjson` · bez
+  subskrypcji
+- **`danaco://session/tasks.md`:** `<sesja>/tasks.md` · `text/markdown` · subskrypcja
+- **`danaco://session/session.json`:** `<sesja>/session.json` · `application/json` · subskrypcja
+- **`danaco://session/status`:** stan sesji z `session_summary.build()` (do czasu renderu
+  `danaco_status` treść `session.json` w bloku kodu) · `text/markdown` · subskrypcja
+- **`danaco://session/report.md`:** ostatni plik w `reports/` (eksport `md`, inaczej `report.md`) ·
+  `text/markdown` · subskrypcja
+- **`danaco://session/files/{ścieżka}`:** plik z `files/` sesji, rekurencyjnie (ścieżka względna bez
+  `..`, bez wyjścia z `files/` także przez dowiązanie) · wg rozszerzenia · bez subskrypcji
 
 Odczyt `resources/read` przechodzi tę samą ochronę ścieżek (`mcp_guard.check_path`), maskowanie
 (`mcp_guard.mask_result` dla `text/*`, `application/json` i `application/x-ndjson`) i dziennik
@@ -1610,7 +1616,7 @@ wysyłana z opóźnieniem); po zamknięciu wejścia serwer nic nie wysyła. Zmia
 dziennik aktywności i pulpit sesji; zmiany dokonane przez inne procesy sesji wykrywa wątek
 sprawdzający czas modyfikacji plików co 2 s, uruchamiany dopiero przy pierwszej subskrypcji
 `danaco://session/*`. Odczyt zasobu `activity.*`, `session.json` albo `status` nie wyzwala
-powiadomienia o tym samym zasobie (wyciszenie na 3 s). Tabelę uzupełniają serwery obszarów
+powiadomienia o tym samym zasobie (wyciszenie na 3 s). Wykaz uzupełniają serwery obszarów
 (`danaco://task/{id}`, `danaco://job/…`, `danaco://agent/…`, `danaco://programs/…`).
 
 ### Pola zdarzenia dziennika aktywności
