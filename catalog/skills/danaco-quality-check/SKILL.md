@@ -226,10 +226,10 @@ cp "$SKILL_DIR/assets/lefthook.yml" . && lefthook validate && lefthook install >
 printf 'def pusta():\n    return 1\n' > sklep/pusta.py
 printf 'from sklep.pusta import pusta\n\n\ndef test_pusta():\n    assert pusta() == 2\n' > tests/test_pusta.py
 git add -A
-NO_COLOR=1 git commit -qm "zly test" 2>&1 | grep -o 'kontrola-szybka' | head -1 || true
+NO_COLOR=1 git commit -qm "zly test" 2>&1 | grep -o 'quick-check' | head -1 || true
 git log --oneline | wc -l
 # oczekiwane: All good
-# oczekiwane: kontrola-szybka
+# oczekiwane: quick-check
 # oczekiwane: 2
 ```
 

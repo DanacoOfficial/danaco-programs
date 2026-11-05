@@ -86,15 +86,15 @@ których nie chce ci się testować, to obejście (`bypass-check.py` zgłosi oba
 ```yaml
 pre-commit:
   jobs:
-    - name: kontrola-szybka
+    - name: quick-check
       run: danaco-quality-check
 pre-push:
   jobs:
-    - name: kontrola-jakosc
+    - name: quality-check
       run: danaco-quality-check --pre-merge
 ```
 
-Sprawdzone: commit z testem, który pada, został zatrzymany (wiersz `kontrola-szybka` oznaczony jako nieudany, `exit status 1`), w historii nie
+Sprawdzone: commit z testem, który pada, został zatrzymany (wiersz `quick-check` oznaczony jako nieudany, `exit status 1`), w historii nie
 przybył żaden wpis. Nie przekazuj `{staged_files}`: kontrola sama czyta zmiany z git i widzi także drzewo robocze.
 Hak działa dopiero po `lefthook install` w danym klonie (`lefthook check-install`); `LEFTHOOK=0` pomija go i musi trafić
 do raportu.

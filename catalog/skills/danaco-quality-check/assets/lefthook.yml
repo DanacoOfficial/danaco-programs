@@ -4,11 +4,11 @@
 # plik: assets/lefthook.yml
 pre-commit:
   jobs:
-    - name: kontrola-szybka
+    - name: quick-check
       run: danaco-quality-check
 pre-push:
   jobs:
-    - name: kontrola-jakosc
+    - name: quality-check
       run: danaco-quality-check --pre-merge
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
