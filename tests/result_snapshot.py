@@ -1,5 +1,5 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Zrzut wyników 25 narzędzi serwerów MCP do porównania bajt w bajt przed i po zmianie (PW-01, krok A).
+"""Zrzut wyników 26 narzędzi serwerów MCP do porównania bajt w bajt przed i po zmianie (PW-01, krok A).
 
 Użycie:
     python3 result_snapshot.py --write   zapisuje zrzuty do katalogu /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/snapshots/results/<serwer>/
@@ -231,6 +231,16 @@ CASES: list[Case] = [
     Case(T, "danaco_report", {"action": "show", "verbosity": "quiet"}),
     Case(T, "danaco_report", {"action": "show", "format": "json"}),
     Case(T, "danaco_report", {"action": "show", "format": "markdown"}),
+    # tasks: danaco_status; sekcja activity pomijana tam, gdzie wiersze dziennika niosą godzinę wywołania
+    Case(T, "danaco_status", {"sections": ["tasks", "jobs", "agents", "results"]}),
+    Case(T, "danaco_status", {"sections": ["jobs"]}),
+    Case(T, "danaco_status", {"sections": ["activity"], "activity_lines": 0}),
+    Case(T, "danaco_status", {"sections": ["x"]}),
+    Case(T, "danaco_status", {"activity_lines": 51}),
+    Case(T, "danaco_status", {"verbosity": "quiet"}),
+    Case(T, "danaco_status", {"sections": ["tasks", "results"], "format": "json", "fields": ["tasks", "results"]}),
+    Case(T, "danaco_status", {"sections": ["tasks", "jobs", "agents", "results"], "format": "markdown"}),
+    Case(T, "danaco_status", {"sections": ["tasks"], "format": "compact"}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 
