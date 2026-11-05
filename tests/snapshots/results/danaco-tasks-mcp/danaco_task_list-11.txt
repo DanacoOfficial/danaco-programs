@@ -1,0 +1,8 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+== bez terminu (6) ==
+1	in_progress	normal	Pierwsze zadanie	tags=wazne
+2	pending	normal	Wsad A	wait=1
+4	pending	normal	Wsad C	wait=2
+5	pending	normal	Ciche
+6	pending	normal	Json
+7	pending	normal	Markdown
