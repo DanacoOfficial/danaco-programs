@@ -415,6 +415,7 @@ class StoreOptions(TypedDict, total=False):
     clock: Clock
     on_change: ChangeHook | None
     notify: Callable[[str], None] | None
+    on_saved: Callable[[list[str]], None] | None
 
 
 class TaskStore:
@@ -422,7 +423,8 @@ class TaskStore:
 
     native: katalog mirror w formacie Code CLI albo None; on_change: wywoływane pod blokadą po każdym zapisie
     z pełnym stanem, zwraca ostrzeżenia (tablica tasks.md); notify: wywoływane z powodem `tasks` po każdym zapisie (pulpit sesji
-    `session.json`), jego błąd nie zmienia wyniku zmiany."""
+    `session.json`), jego błąd nie zmienia wyniku zmiany; on_saved: wywoływane po zapisie z listą numerów zmienionych i usuniętych
+    zadań (hak powiadomień o zasobach MCP serwera), jego błąd także nie zmienia wyniku."""
 
     def __init__(self, path: str, **options: Unpack[StoreOptions]) -> None:
         self.path, self.lock_path = path, path + ".lock"
@@ -432,6 +434,7 @@ class TaskStore:
         self.clock = options.get("clock", time.time)
         self.on_change = options.get("on_change")
         self.notify = options.get("notify")
+        self.on_saved = options.get("on_saved")
 
     # -- odczyt i zapis pliku
     def _fresh(self) -> dict:
@@ -485,11 +488,13 @@ class TaskStore:
             if self.mirror:
                 data["next_id"] = max(data["next_id"], self.mirror.floor() + 1)
             now = self.clock()
+            known = set(data["tasks"])
             result = fn(data, now)
             warnings: list[str] = []
             if data.pop("_changed", False):
                 data["rev"] += 1
                 changed = {tid for tid, task in data["tasks"].items() if task.get("grev") == "pending"}
+                touched = changed | (known - set(data["tasks"]))  # zmienione i usunięte w tej zmianie
                 for tid in changed:
                     data["tasks"][tid]["grev"] = data["rev"]
                 if self.mirror:
@@ -503,6 +508,9 @@ class TaskStore:
                 if self.notify:
                     with contextlib.suppress(Exception):  # pulpit sesji jest dodatkiem: jego błąd nie cofa zapisanej zmiany
                         self.notify("tasks")
+                if self.on_saved:
+                    with contextlib.suppress(Exception):  # powiadomienia o zasobach są dodatkiem: ich błąd nie cofa zapisanej zmiany
+                        self.on_saved(sorted(touched, key=lambda tid: (len(tid), tid)))
             return result, {"rev": data["rev"], "warnings": warnings}
 
     # -- odczyt
