@@ -29,6 +29,7 @@ import contextlib
 import dataclasses
 import difflib
 import errno
+import glob
 import hashlib
 import itertools
 import json
@@ -2211,12 +2212,30 @@ def notebook_confirmation(action: str, count: int, sha8: str, dry_run: bool) -> 
     return {"quiet": row, "compact": row}
 
 
+def notebook_text_exceeds_limit(text: str, ctx: core.Context) -> bool:
+    """Czy tekst wyniku przekracza limit rdzenia (`result_limit()` albo budżet tokenów) i zostanie ucięty z nadwyżką w pliku."""
+    limit = core.result_limit()
+    budget = getattr(ctx, "budget_tokens", 0) or 0
+    if budget > 0 and max(200, budget * 4) < limit:
+        limit = max(200, budget * 4)
+    return len(text) > limit
+
+
+def notebook_backup_path(path: str, raw: bytes) -> str:
+    """Najnowsza kopia `.bak` pliku `path` o skrócie `raw` w katalogu kopii (nazwa: `<plik>.<czas>.<sha8>.bak`); pusty napis, gdy brak."""
+    pattern = os.path.join(glob.escape(backup_directory()), glob.escape(os.path.basename(path)) + ".*." + _sha(raw)[:8] + ".bak")
+    found = glob.glob(pattern)
+    return max(found, key=lambda item: os.stat(item).st_mtime) if found else ""
+
+
 def _notebook_view(ctx: core.Context, arg: dict, notebook: dict, path: str, loaded: tuple[bytes, os.stat_result]) -> core.ToolResult:
     """Odczyt (`read`) albo eksport (`export`) notebooka; odczyt ostrzega o komórkach bez poprawnego id."""
     _register(ctx.session, path, loaded[0], loaded[1])
     if arg.get("action") == "export":
         return export_notebook(notebook, core.choice_argument(arg, "export_format", ("py", "md"), "py"), path)
     result = notebook_read(notebook, arg, ctx, ctx.fmt, path)
+    if notebook_text_exceeds_limit(result.text or "", ctx):
+        result.add_link(path, "notatnik")  # wynik zostanie ucięty (nadwyżka), więc odnośnik do samego pliku
     missing = len(faulty_id_positions(notebook["cells"], notebook["nbformat_minor"]))
     if missing:
         result.data["ids_missing"] = missing
@@ -2275,8 +2294,14 @@ def notebook_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
     if assigned:
         data["ids_assigned"] = assigned
     digest = f"{'Podgląd zmiany notebooka' if dry_run else 'Zmieniono notebook'}: {action}, komórek {len(notebook['cells'])}, sha {sha[:8]}"
-    return core.ToolResult(data=data, confirm=notebook_confirmation(action, len(specs), sha[:8], dry_run), digest=digest, control=warnings,
-                           target=path, allow_save=False)
+    result = core.ToolResult(data=data, confirm=notebook_confirmation(action, len(specs), sha[:8], dry_run), digest=digest, control=warnings,
+                             target=path, allow_save=False)
+    result.add_link(path, "podgląd (dry_run)" if dry_run else f"zapisano: {len(notebook['cells'])} komórek")
+    if not dry_run and backup_requested(arg):
+        backup = notebook_backup_path(path, raw)
+        if backup:
+            result.add_link(backup, "kopia")
+    return result
 
 
 def text_field(description: str) -> dict:

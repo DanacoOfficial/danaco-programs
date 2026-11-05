@@ -968,6 +968,7 @@ Wynik niesie odnośnik resource_link do zmienionego pliku (i kopii przy backup=t
 #### `danaco_notebook_edit`
 
 Odczytuje i zmienia notebook Jupyter (nbformat 4): komórki, wyjścia, eksport; zapis atomowy.
+Wynik działań zmieniających i eksportu niesie odnośnik resource_link do pliku.
 
 <!-- generowane: parametry danaco_notebook_edit -->
 - **`file_path`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Ścieżka
