@@ -108,12 +108,20 @@ def tool_result(arg: dict) -> tuple[str, dict]:
     return text, result_data(dane, text)
 
 
+def send_add_links(number: int, resumed: bool) -> None:
+    """Odnośniki wyniku `danaco_agent_send`: stan agenta, a przy wznowieniu także poprzedni wynik (gdy plik istnieje)."""
+    core.add_call_link(W.STATUS_URI.format(number=number), "stan agenta", "text/markdown", f"agent {number} — stan")
+    if resumed and os.path.isfile(W.result_path(session_id(), number)):
+        core.add_call_link(W.RESULT_URI.format(number=number), "poprzedni wynik agenta", "text/plain", f"agent {number} — wynik")
+
+
 def tool_send(arg: dict) -> str:
     number = agent_number(arg)
     text = text_argument(arg, "text", required=True, high=50000)
     dane = A.message(session_id(), number, text, "agent główny")
     resumed = dane.pop("_wznowiony", False)
     W.ensure_started(session_id(), number)  # obserwator działa także po wznowieniu agenta
+    send_add_links(number, bool(resumed))
     return (A.agent_description(dane, False, wiadomosc=text) + "\n"
             + ("Wznowiono zakończonego agenta (--resume) z tą wiadomością." if resumed
                else "Wiadomość trafi do działającego agenta przy jego najbliższym kroku."))
