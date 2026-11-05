@@ -1103,6 +1103,14 @@ Wykonuje polecenie bash na hoście sesji.
   sekundach; 0 oznacza brak limitu.
 - **`nice`:** `integer 0…19` · wymagany: nie · domyślna: 0 · poziom: full · Obniżenie priorytetu
   polecenia (nice), 0–19.
+- **`progress_regex`:** `string ≤200 zn.` · wymagany: nie · domyślna: wartość
+  DCC_TOOLS_SHELL_PROGRESS_REGEX (pusta = wyłączone) · poziom: standard · Wyrażenie regularne z
+  grupą 1 liczbową, przykład: (\d+)%; ostatnie trafienie w wyjściu daje procent postępu w
+  powiadomieniu postępu i w wierszu stanu zadania.
+- **`notify`:** `enum none/exit/error` · wymagany: nie · domyślna: wartość
+  DCC_TOOLS_SHELL_JOBS_NOTIFY (exit) · poziom: standard · Z background=true: powiadomienie dziennika
+  do klienta po zakończeniu zadania: exit (zawsze), error (tylko kod wyjścia różny od zera) albo
+  none.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
@@ -1802,7 +1810,12 @@ Sekcja `gateway` ma wartość `null` bez odczytu widoku bramy.
 Zadanie uruchomione przez `danaco_shell` z `background=true` ma identyfikator `job-N`, katalog
 `DCC_TOOLS_SHELL_JOBS_DIR` (wyjście, stan, postęp) i etykietę stanu `STALL` po
 `DCC_TOOLS_SHELL_JOBS_STALL_S` sekundach bez wyjścia. `danaco_shell_job` z `action=purge` usuwa
-zakończone zadania starsze niż `DCC_TOOLS_SHELL_JOBS_KEEP_DAYS` dni.
+zakończone zadania starsze niż `DCC_TOOLS_SHELL_JOBS_KEEP_DAYS` dni. Pole `notify` zadania (`none`,
+`exit`, `error`; domyślnie `DCC_TOOLS_SHELL_JOBS_NOTIFY`) wybiera, czy zakończenie zadania daje
+powiadomienie dziennika do klienta, a pole `progress_regex` (domyślnie
+`DCC_TOOLS_SHELL_PROGRESS_REGEX`) wydobywa z wyjścia procent postępu, który trafia do powiadomień
+postępu polecenia i do pola `progress_pct` stanu zadania (`meta.json` zapisuje oba pola, a procent
+liczy się z końca wyjścia zadania).
 
 ### Stany dziennika aktywności
 
@@ -1893,7 +1906,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(148). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(150). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -2153,6 +2166,9 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   dobach sprzątane są zakończone zadania.
 - **`DCC_TOOLS_SHELL_JOBS_MAX`:** typ: liczba · domyślna: `8` · dozwolone: liczba ≥ 1 · Największa
   liczba jednocześnie działających zadań w tle.
+- **`DCC_TOOLS_SHELL_JOBS_NOTIFY`:** typ: tekst · domyślna: `exit` · dozwolone: `none`, `exit`,
+  `error` · Domyślne powiadomienie dziennika do klienta po zakończeniu zadania w tle: exit (zawsze),
+  error (tylko kod wyjścia różny od zera) albo none; pole notify ma pierwszeństwo.
 - **`DCC_TOOLS_SHELL_JOBS_STALL_S`:** typ: liczba · domyślna: `300` · dozwolone: liczba ≥ 0 · Czas
   bez wyjścia i postępu, po którym zadanie w tle jest oznaczane jako zawieszone; 0 wyłącza.
 - **`DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S`:** typ: liczba · domyślna: `120` · dozwolone: liczba ≥ 0 ·
@@ -2171,6 +2187,9 @@ porównuje nazwy zmiennych z kodem i z wykazem.
 - **`DCC_TOOLS_SHELL_OUTPUT_MODE`:** typ: tekst · domyślna: `auto` · dozwolone: `auto`, `head_tail`,
   `head`, `tail`, `stderr`, `errors`, `summary`, `none` · Domyślny sposób skracania wyjścia
   polecenia.
+- **`DCC_TOOLS_SHELL_PROGRESS_REGEX`:** typ: tekst · domyślna: `pusta (wyłączone)` · dozwolone:
+  wyrażenie regularne z grupą 1 liczbową · Domyślne wyrażenie wydobywające procent postępu z wyjścia
+  polecenia (pole progress_regex ma pierwszeństwo).
 - **`DCC_TOOLS_SHELL_QUIET_ON_SUCCESS`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1
   = polecenie zakończone kodem 0 zwraca potwierdzenie bez wyjścia.
 - **`DCC_TOOLS_SHELL_STRIP_ANSI`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
@@ -2356,7 +2375,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 148 zmiennych, z
+nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 150 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
