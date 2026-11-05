@@ -47,6 +47,7 @@ import mcp_environment
 import mcp_guard
 import mcp_notify
 import results_output
+import session_summary
 
 sys.dont_write_bytecode = True
 
@@ -1120,6 +1121,7 @@ class Server:
         self.content_cache = cache.ContentCache()
         self._seen: collections.OrderedDict[tuple[str, str], tuple[str, float]] = collections.OrderedDict()
         self._seen_lock = threading.Lock()
+        session_summary.set_server(name)
 
     # -- wyjście
     def respond(self, id_: Any, result: dict[str, Any] | None = None, error: dict[str, Any] | None = None) -> None:
@@ -1168,6 +1170,7 @@ class Server:
 
     # -- wywołanie
     def call_tool(self, id_: Any, name: str, arg: dict[str, Any]) -> None:
+        session_summary.set_server(self.name)  # proces z kilkoma serwerami (testy) podpisuje pulpit nazwą serwera bieżącego wywołania
         if self.gate is not None:
             refusal = self.gate(name)
             if refusal:
@@ -1408,7 +1411,7 @@ class Server:
         text, limits, truncated = self._final_text(call, strict)
         if (ctx.meta if ctx else "min") != "none":
             env["meta"] = self._meta(call, truncated, limits, text)
-        event = self._log_event(call, digest)
+        event = self._log_event(call, digest, truncated)
         if activity.view_enabled():
             event = activity.record(event)
             env["activity"] = event
@@ -1433,13 +1436,14 @@ class Server:
         return text, limits, cut or result.truncated
 
     @staticmethod
-    def _log_event(call: _Call, digest: str) -> dict[str, Any]:
+    def _log_event(call: _Call, digest: str, truncated: bool = False) -> dict[str, Any]:
         result, ctx, spec = call.result, call.ctx, call.spec
         target = result.target or (spec.target(call.arg) if spec.target else _default_target(call.arg))
         return activity.make_event(call.session, spec.name, spec.kind, call.status, target, digest, elapsed_ms=call.elapsed,
                                    ref=result.ref or call.env.get("saved_to", ""), corr=call.corr, note=ctx.note if ctx else "",
                                    detail=result.detail or ([call.error["message"]] if call.error else None),
-                                   exit_code=(result.data or {}).get("exitCode") if call.status == "exited" else None)
+                                   exit_code=(result.data or {}).get("exitCode") if call.status == "exited" else None,
+                                   truncated=truncated)
 
     @staticmethod
     def _response(call: _Call, text: str, event: dict[str, Any]) -> dict[str, Any]:
@@ -1564,6 +1568,7 @@ class Server:
         deadline = time.monotonic() + SHUTDOWN_GRACE_S
         for thread in tuple(TOOL_THREADS):
             thread.join(max(0.0, deadline - time.monotonic()))
+        session_summary.flush()  # zapis końcowy pulpitu sesji przed wyjściem (krótki, mieści się w SHUTDOWN_GRACE_S)
         if any(thread.is_alive() for thread in TOOL_THREADS):
             sys.stdout.flush()
             sys.stderr.flush()

@@ -24,6 +24,7 @@ import mcp_core as core
 import mcp_environment
 import mcp_guard
 import mcp_notify
+import session_summary
 import shell_jobs
 
 VERSION = "1.0.0"
@@ -96,7 +97,8 @@ def manager() -> shell_jobs.JobManager:
         mgr = _MANAGERS.get((session, directory))
         created = mgr is None
         if mgr is None:
-            mgr = shell_jobs.JobManager(directory, session, on_finish=finish_event)
+            mgr = shell_jobs.JobManager(directory, session, on_finish=finish_event,
+                                        on_change=lambda reason: session_summary.refresh(reason, session=session))
             _MANAGERS[(session, directory)] = mgr
     mgr.jobs_max = max(1, int(shell_setting("JOBS_MAX", default=8, kind="int")))
     mgr.keep_days = float(shell_setting("JOBS_KEEP_DAYS", default=2, kind="float"))

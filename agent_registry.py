@@ -111,6 +111,21 @@ def read_entries() -> list[dict]:
     return entries
 
 
+def read_state(session: str) -> list[dict]:
+    """Agenci w tle jednej sesji z wpisów rejestru (tylko odczyt, bez treści zadania): lista {number, state, type, model,
+    started_at, cost_usd, turns, last_step}, posortowana wg numeru; `last_step` ma najwyżej 120 znaków. Brak rejestru daje pustą listę.
+    Funkcja nie importuje rdzenia; czyta ją pulpit sesji (`session_summary.py`)."""
+    rows = []
+    for entry in read_entries():
+        if entry.get("session") != session:
+            continue
+        usage = entry.get("usage") if isinstance(entry.get("usage"), dict) else {}
+        rows.append({"number": entry.get("number"), "state": entry.get("state"), "type": entry.get("type"), "model": entry.get("model"),
+                     "started_at": entry.get("started_at"), "cost_usd": usage.get("cost_usd", 0), "turns": usage.get("turns", 0),
+                     "last_step": str(entry.get("last_step") or "")[:120]})
+    return sorted(rows, key=lambda row: (not isinstance(row["number"], int), row["number"] if isinstance(row["number"], int) else 0))
+
+
 def running_count() -> int:
     return sum(1 for entry in read_entries() if is_running(entry))
 

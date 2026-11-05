@@ -8,6 +8,7 @@ NativeMirror odtwarza zadania w układzie katalogu zadań Code CLI (pliki numer.
 """
 from __future__ import annotations
 
+import calendar
 import contextlib
 import fcntl
 import hashlib
@@ -413,13 +414,15 @@ class StoreOptions(TypedDict, total=False):
     native: str | None
     clock: Clock
     on_change: ChangeHook | None
+    notify: Callable[[str], None] | None
 
 
 class TaskStore:
     """Magazyn zadań jednej sesji.
 
     native: katalog mirror w formacie Code CLI albo None; on_change: wywoływane pod blokadą po każdym zapisie
-    z pełnym stanem, zwraca ostrzeżenia (tablica tasks.md)."""
+    z pełnym stanem, zwraca ostrzeżenia (tablica tasks.md); notify: wywoływane z powodem `tasks` po każdym zapisie (pulpit sesji
+    `session.json`), jego błąd nie zmienia wyniku zmiany."""
 
     def __init__(self, path: str, **options: Unpack[StoreOptions]) -> None:
         self.path, self.lock_path = path, path + ".lock"
@@ -428,6 +431,7 @@ class TaskStore:
         self.mirror = NativeMirror(native) if native else None
         self.clock = options.get("clock", time.time)
         self.on_change = options.get("on_change")
+        self.notify = options.get("notify")
 
     # -- odczyt i zapis pliku
     def _fresh(self) -> dict:
@@ -496,6 +500,9 @@ class TaskStore:
                 self._save(data)
                 if self.on_change:
                     warnings += self.on_change(data)
+                if self.notify:
+                    with contextlib.suppress(Exception):  # pulpit sesji jest dodatkiem: jego błąd nie cofa zapisanej zmiany
+                        self.notify("tasks")
             return result, {"rev": data["rev"], "warnings": warnings}
 
     # -- odczyt
@@ -816,3 +823,48 @@ class TaskStore:
         self._check_known(data["tasks"], changes)
         self._blocked_by(task, changes, diff)
         self._blocks(data["tasks"], task, changes, diff, now)
+
+
+def _due_epoch(text: str) -> float | None:
+    """Termin `RRRR-MM-DD[THH:MM[:SS]][Z]` jako sekundy epoki UTC; sama data upływa z końcem doby; None dla pustego albo niepoprawnego."""
+    match = re.match(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?Z?$", text or "")
+    if not match:
+        return None
+    parts = [int(g) if g else 0 for g in match.groups()]
+    try:
+        moment = calendar.timegm((parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], 0, 0, 0))
+    except (ValueError, OverflowError):
+        return None
+    return float(moment + (86400 if len(text) == 10 else 0))
+
+
+def read_state(path: str, now: float | None = None) -> dict[str, int]:
+    """Liczniki zadań z pliku stanu sesji (bez blokady i bez zmian pliku): total, open, pending, in_progress, blocked, ready, done,
+    cancelled, overdue. `ready` = pending bez otwartych blokad, `overdue` = otwarte z terminem `due` wcześniejszym niż `now`.
+    Brak pliku albo plik nieczytelny daje same zera. Funkcja nie importuje rdzenia; czyta ją pulpit sesji (`session_summary.py`)."""
+    counts = dict.fromkeys(("total", "open", "pending", "in_progress", "blocked", "ready", "done", "cancelled", "overdue"), 0)
+    try:
+        with open(path, encoding="utf-8") as stream:
+            tasks = json.load(stream).get("tasks")
+    except (OSError, ValueError, AttributeError):
+        return counts
+    if not isinstance(tasks, dict):
+        return counts
+    now = time.time() if now is None else now
+    tasks = {str(tid): task for tid, task in tasks.items() if isinstance(task, dict)}
+    counts["total"] = len(tasks)
+    for task in tasks.values():
+        status = task.get("status")
+        if status in OPEN:
+            counts["open"] += 1
+            counts[status] += 1
+            due = _due_epoch(str(task.get("due") or ""))
+            if due is not None and due < now:
+                counts["overdue"] += 1
+        elif status == "completed":
+            counts["done"] += 1
+        elif status == "cancelled":
+            counts["cancelled"] += 1
+        if is_ready(task, tasks):
+            counts["ready"] += 1
+    return counts

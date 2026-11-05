@@ -19,6 +19,7 @@ import mcp_core as core
 import mcp_environment
 import report_tool as rt
 import results_output
+import session_summary
 import tasks_store as ts
 import tasks_views as tv
 
@@ -71,7 +72,8 @@ def store_path(session: str) -> str:
 def make_store(session: str) -> ts.TaskStore:
     return ts.TaskStore(store_path(session), max_tasks=int(core.setting(AREA, "MAX", default=DEFAULTS["MAX"], kind="int")),
                         history_keep=int(core.setting(AREA, "HISTORY_KEEP", default=DEFAULTS["HISTORY_KEEP"], kind="int")),
-                        native=native_dir(session), on_change=lambda data: write_board(session, data))
+                        native=native_dir(session), on_change=lambda data: write_board(session, data),
+                        notify=lambda reason: session_summary.refresh(reason, session=session))
 
 
 def warn_lines(warnings: list[str]) -> list[str]:
