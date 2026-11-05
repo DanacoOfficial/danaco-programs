@@ -119,7 +119,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_import_contract.py` — kontrakt importów z pliku `.importlinter` sprawdzany analizą AST: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi · tworzy: danaco-official · trwały: tak
 - `test_markings.py` — oznaczenia D-23: znacznik krótki w pierwszym wierszu każdego wyniku narzędzia, literał pełny `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official` w wyniku `verbose`, w dzienniku aktywności, w zapisanym wyniku, w plikach zapisywanych na polecenie (nagłówek, pole `_danaco`, sidecar, metadane notatnika), w nagłówkach kodu i w każdym dokumencie `.md` katalogu MCP; obiekt `_danaco` w metadanych wyniku · tworzy: danaco-official · trwały: tak
 - `test_minor_findings.py` — drobne ustalenia przeglądu kodu: typy pól wyszukiwania, limit rozwinięć klamer, `stat` dowiązań, wynik wsadu bez sukcesu, kontrola pliku po otwarciu, lista zapasowa bez `secrets_guard`, numery przypisów i wybór bloków w renderze strony · tworzy: danaco-official · trwały: tak
-- `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (148 zmiennych), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`, macierz pól wspólnych z `mcp_core.COMMON_MATRIX`, brak nierozwiniętego szablonu nazw zmiennych i kryterium „Wszystkie testy” bez niezaliczonych; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
+- `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy narzędzi, regiony parametrów na poziomach `basic`, `standard`, `full`), z kodem (149 zmiennych), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`, macierz pól wspólnych z `mcp_core.COMMON_MATRIX`, brak nierozwiniętego szablonu nazw zmiennych i kryterium „Wszystkie testy” bez niezaliczonych; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
 - `test_files_mcp.py` — serwer `danaco-files-mcp`: loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`, rejestr odczytów, obrona ścieżek chronionych (w tym `..` i dowiązania), obrazy i PDF, czysty wynik, proces stdio · tworzy: danaco-official · trwały: tak
 - `test_files_read_tools.py` — logika odczytu plików: `files_ops.py`, `files_search.py`, `files_state.py` (bez rdzenia i guarda) · tworzy: danaco-official · trwały: tak
 - `test_files_read_safety.py` — bezpieczeństwo i odporność narzędzi odczytu: pliki nieregularne, filtry czasu przez politykę ścieżek, nazwy plików spoza UTF-8 oraz budżety wyników wyliczane z `MAX_MCP_OUTPUT_TOKENS` · tworzy: danaco-official · trwały: tak
@@ -128,6 +128,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_files_write_tools.py` — `danaco_write`, `danaco_edit`, `danaco_notebook_edit`: schemat, koperty wyników, czysty wynik, cofanie, kopie · tworzy: danaco-official · trwały: tak
 - `test_grep_protection_layers.py` — warstwy ochrony wyniku `danaco_grep` (filtr wyniku i wykluczenie w poleceniu `rg`): znacznik z drzewa chronionego nie pojawia się w wyniku, a wyłączenie obu warstw go ujawnia · tworzy: danaco-official · trwały: tak
 - `test_report.py` — `danaco_report`: wpisy ręczne, składanie raportu z dziennika aktywności i zadań, statystyki, konfiguracja, zakresy · tworzy: danaco-official · trwały: tak
+- `test_report_activity_export.py` — `danaco_report` action=activity (filtry stanów i narzędzi, limit, kursor, maskowanie) i action=export (md, html, json, odnośniki `resource_link`), pola dotyczące jednej akcji, tożsamość tekstu istniejących akcji · tworzy: danaco-official · trwały: tak
 - `test_status_tool.py` — `danaco_status`: rejestracja i przełączniki, układ tekstu, sekcje, quiet, etag z `unchanged_since`, format json, `fields`, błędy argumentów, odnośniki, zdarzenie dziennika i czyste funkcje renderujące · tworzy: danaco-official · trwały: tak
 - `test_shell_jobs.py` — `shell_jobs.py`: zadania w tle (prawdziwe procesy), czyszczenie wyjścia, tryby wyjścia · tworzy: danaco-official · trwały: tak
 - `test_shell_jobs_runner.py` — gałęzie runnera zadań powłoki (`shell_jobs.runner_main` i funkcje pomocnicze) wykonywane w procesie testu: dekodowanie statusu, oczekiwanie z pidfd i bez, limity czasu, przekazywanie sygnałów, limity zasobów i pełny przebieg `runner_main` · tworzy: danaco-official · trwały: tak
@@ -313,7 +314,7 @@ Brak znanych niepowodzeń w testach tego katalogu.
 - **Test zgodności README:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   `9 passed, 1 skipped` (pominięty test wypisujący regiony)
 - **Wypisanie regionów:** polecenie z rozdziału 8 z `DCC_README_DUMP=1` · wynik oczekiwany: kod
-  wyjścia `0`, regiony 26 narzędzi i wykaz 148 zmiennych
+  wyjścia `0`, regiony 26 narzędzi i wykaz 149 zmiennych
 - **Pojedynczy plik testów:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   podsumowanie `N passed`
 - **Wykaz plików:**

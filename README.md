@@ -1451,11 +1451,15 @@ zmiany”.
 
 Składa raport sesji (wykonane, problemy, decyzje, następne) z dziennika aktywności i zadań bez
 udziału modelu. Wpisy ręczne i nagłówek raportu leżą w podkatalogu `reports/` katalogu wyników
-sesji.
+sesji. `action=activity` wypisuje zdarzenia dziennika aktywności (wiersze jak w `activity.md`;
+filtry `statuses`, `tools`, `limit`; starsze zdarzenia przez `cursor`), a `action=export` zapisuje
+raport do pliku `reports/report.<md|html|json>` (`export_format`, domyślnie
+`DCC_TOOLS_CORE_REPORT_EXPORT_FORMAT`) i zwraca odnośnik `resource_link`.
 
 <!-- generowane: parametry danaco_report -->
-- **`action`:** `enum add/show/render/stats/config` · wymagany: tak · domyślna: brak (wymagany) ·
-  poziom: basic · Operacja raportu: add, show, render, stats albo config.
+- **`action`:** `enum add/show/render/stats/config/activity/export` · wymagany: tak · domyślna: brak
+  (wymagany) · poziom: basic · Operacja raportu: add, show, render, stats, config, activity
+  (zdarzenia dziennika) albo export (zapis raportu do pliku w reports/ i odnośnik).
 - **`title`:** `string ≤120 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: standard · Tytuł
   raportu zapisywany przy add.
 - **`summary`:** `string ≤600 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: standard ·
@@ -1466,6 +1470,16 @@ sesji.
   Zakres danych: session, today albo all.
 - **`since`:** `string` · wymagany: nie · domyślna: bez granicy · poziom: standard · Dolna granica
   czasu UTC w formacie RRRR-MM-DD albo RRRR-MM-DDTGG:MM:SSZ.
+- **`statuses`:** `array[string] ≤8` · wymagany: nie · domyślna: wszystkie · poziom: standard · Dla
+  activity: stany dziennika do pokazania (ok, unchanged, error, denied, limit, running, exited,
+  stopped); najwyżej 8.
+- **`tools`:** `array[string] ≤30` · wymagany: nie · domyślna: wszystkie · poziom: standard · Dla
+  activity: nazwy narzędzi z przedrostkiem danaco_ albo bez; najwyżej 30.
+- **`limit`:** `integer 1…500` · wymagany: nie · domyślna: 50 · poziom: standard · Dla activity:
+  liczba ostatnich zdarzeń, 1–500.
+- **`export_format`:** `enum md/html/json` · wymagany: nie · domyślna: wartość
+  DCC_TOOLS_CORE_REPORT_EXPORT_FORMAT (md) · poziom: standard · Dla export: postać pliku raportu
+  (md, html albo json).
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
@@ -1645,7 +1659,9 @@ spoza `A-Za-z0-9._-` zastępuje `_`; sesja bez identyfikatora: `bez-sesji`) o uk
   Wszystkie napisy mają najwyżej 200 znaków i przechodzą przez `mask`. Brakujące źródło (np. magazyn
   zadań) daje zera albo pustą listę.
 - **`tasks.md`:** tablica zadań sesji (zapisywana przy `DCC_TOOLS_TASKS_BOARD_SYNC=1`)
-- **`reports/`:** wpisy ręczne (`items.jsonl`) i nagłówek (`meta.json`) raportu sesji
+- **`reports/`:** wpisy ręczne (`items.jsonl`) i nagłówek (`meta.json`) raportu sesji oraz pliki
+  eksportu `danaco_report action=export` (`report.md`, `report.html`, `report.json`; kolejny eksport
+  tej samej postaci nadpisuje plik, a `report.md` jest też plikiem autozapisu)
 - **`files/`:** pliki zapisane przez pole `save_to` ze ścieżką względną
 
 Pole `save_to`: ścieżka względna wskazuje plik w `files/` (po rozwiązaniu nie może z niego wyjść,
@@ -1911,7 +1927,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(148). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(149). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -2019,6 +2035,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   raport sesji jest zapisywany do pliku przy każdym wywołaniu danaco_report z zakresem sesji.
 - **`DCC_TOOLS_CORE_REPORT_ENABLED`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
   serwer danaco-tasks-mcp udostępnia narzędzie danaco_report.
+- **`DCC_TOOLS_CORE_REPORT_EXPORT_FORMAT`:** typ: tekst · domyślna: `md` · dozwolone: `md`, `html`,
+  `json` · Domyślna postać pliku zapisywanego przez danaco_report action=export.
 - **`DCC_TOOLS_CORE_REPORT_MAX_LINES`:** typ: liczba · domyślna: `40` · dozwolone: liczba ≥ 1 ·
   Największa liczba wierszy raportu sesji w wyniku danaco_report.
 - **`DCC_TOOLS_CORE_RESOURCES`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
@@ -2374,7 +2392,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 148 zmiennych, z
+nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 149 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
