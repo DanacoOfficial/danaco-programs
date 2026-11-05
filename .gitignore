@@ -1,11 +1,18 @@
-# Repozytorium DanacoGroup/danaco-programs obejmuje wyłącznie katalog programów (katalog/),
-# polecenia (bin/) i opis szafki (README.md). Same programy i modele zostają poza gitem.
+# Repozytorium DanacoGroup/danaco-programs obejmuje katalog programów (catalog/), polecenia (bin/),
+# opis szafki (README.md) oraz kod własnych serwerów MCP Danaco (agents/danaco-mcp/). Same programy
+# i modele zostają poza gitem.
 /*
 !/.gitignore
 !/README.md
 !/catalog/
 !/bin/
 !/.gitleaksignore
+
+# Kod własnych serwerów MCP Danaco (wyjątek dwupoziomowy: git nie wchodzi do ignorowanego katalogu)
+!/agents/
+/agents/*
+!/agents/README.md
+!/agents/danaco-mcp/
 
 # Pliki generowane przez catalog/build_index.py
 /catalog/INDEX.md
