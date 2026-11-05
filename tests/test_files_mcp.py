@@ -921,7 +921,7 @@ class ReviewFixTests(FilesCase):
         unchanged = self.ok("danaco_read", {"file_path": path, "unchanged_since": etag})
         self.assertEqual([block["type"] for block in unchanged["content"]], ["text"])
         saved = self.ok("danaco_read", {"file_path": path, "save_to": "image-note.txt"})
-        self.assertEqual([block["type"] for block in saved["content"]], ["text"])
+        self.assertEqual([block["type"] for block in saved["content"] if block["type"] != "resource_link"], ["text"])  # odnośnik do pliku save_to dochodzi po tekście
         self.assertEqual(len(self.ok("danaco_read", {"file_path": path})["content"]), 2)
 
     def test_pdf_image_mode_reports_omitted_pages_with_a_continuation_range(self):

@@ -11,6 +11,7 @@ Układ katalogu wyników: katalog sesji z plikami `activity.jsonl`, `activity.md
 - plik 0660 (katalogi 0770), tworzony atomowo (`O_EXCL`); kolizja nazwy → sufiks `-2`, `-3`… (chyba że
   `DCC_TOOLS_CORE_SAVE_TO_OVERWRITE=1`, wtedy nadpisanie przez plik tymczasowy i `os.replace`).
 Odpowiedź po zapisie: `saved_to`, rozmiar, skrót i podgląd `DCC_TOOLS_CORE_SAVE_PREVIEW_LINES` (10) pierwszych wierszy.
+Po zapisie rdzeń dostaje odnośnik do pliku (`zapis save_to (<rozmiar>)`): ścieżka względna → zasób sesji `files/`, bezwzględna → plik.
 """
 from __future__ import annotations
 
@@ -96,6 +97,26 @@ def _create(target: str, overwrite: bool) -> tuple[int, str]:
             candidate = f"{stem}-{index}{extension}"
 
 
+def size_text(size: int) -> str:
+    """Rozmiar pliku w opisie odnośnika: bajty, KB albo MB z jednym miejscem po przecinku."""
+    if size < 1024:
+        return f"{size} B"
+    if size < 1024 * 1024:
+        return f"{size / 1024:.1f} KB".replace(".", ",")
+    return f"{size / (1024 * 1024):.1f} MB".replace(".", ",")
+
+
+def _note_saved_link(core: Any, save_to: str, session: str, written: str, size: int) -> None:
+    """Odnośnik rdzenia do zapisanego pliku (`zapis save_to (<rozmiar>)`): ścieżka względna → zasób sesji `files/`, bezwzględna → plik."""
+    description = f"zapis save_to ({size_text(size)})"
+    base = os.path.realpath(os.path.join(session_dir(session), "files"))
+    target = os.path.realpath(written)
+    if not os.path.isabs(os.path.expanduser(save_to.strip())) and _inside(target, base) and target != base:
+        core.note_link(written, description, "session", os.path.relpath(target, base))
+    else:
+        core.note_link(written, description, "file")
+
+
 def save_text(text: str, save_to: str, session: str, tool: str = "", preview_lines: int | None = None, full_preview: bool = False) -> dict[str, Any]:
     """Zapisuje `text` i zwraca {saved_to, bytes, sha8, lines, preview}; podgląd = pierwsze wiersze (całość przy verbose)."""
     target = resolve_save_target(save_to, session, tool)
@@ -120,6 +141,7 @@ def save_text(text: str, save_to: str, session: str, tool: str = "", preview_lin
         count = int(os.environ.get("DCC_TOOLS_CORE_SAVE_PREVIEW_LINES", "10")) if preview_lines is None else preview_lines
     except ValueError:
         count = 10
+    _note_saved_link(mcp_core, save_to, session, written, len(data))
     lines = text.splitlines()
     return {"saved_to": written, "bytes": len(data), "sha8": hashlib.sha256(data).hexdigest()[:8], "lines": len(lines),
             "preview": "\n".join(lines if full_preview else lines[: max(0, count)])}

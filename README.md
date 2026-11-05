@@ -145,7 +145,13 @@ Zasady rdzenia:
 - **Wynik narzędzia nowego typu:** `ToolResult.blocks` dodaje bloki `content` (obraz) po bloku
   tekstowym, tylko w odpowiedzi bez błędu; `ToolResult.is_error` ustawia `isError: true` i
   `ok: false` przy wyniku niosącym treść; klucz `unchanged` koperty jest zarezerwowany dla rdzenia;
-  zapis `save_to` jest dla hooków celem zapisu
+  zapis `save_to` jest dla hooków celem zapisu; `ToolResult.links` (`ToolResult.add_link(ścieżka,
+  opis)`) niesie odnośniki do plików wyniku, które rdzeń dokłada jako bloki `resource_link` po
+  tekście i blokach obrazu (tylko w odpowiedzi bez błędu i bez „bez zmian”, najwyżej
+  `DCC_TOOLS_CORE_RESULT_LINKS_MAX`, bez powtórzeń `uri`); rdzeń sam dodaje odnośniki do pliku
+  nadwyżki (`store_overflow`) i do pliku `save_to`; serwery narzędzi krotkowych przekazują odnośniki
+  kluczem `links` danych albo wywołaniem `add_call_link`; adres `danaco://` jest emitowany tylko do
+  zasobu zarejestrowanego w procesie, inaczej odnośnik jest adresem `file://`
 - **Rama i treść dosłowna:** `lint_text` sprawdza wyłącznie ramę dodaną przez narzędzie (wiersze
   sterujące, nagłówki wyniku, potwierdzenia, echo wejścia); treść pobraną albo odczytaną narzędzie
   oznacza w `ToolResult.verbatim`; naruszenia trafiają do dziennika bezpieczeństwa (zdarzenie
@@ -1473,6 +1479,9 @@ powtórzeń wejścia, ozdobników i metadanych technicznych.
 - **`…[+<N>L, plik=<ścieżka>]`:** ostatni wiersz wyniku uciętego powyżej progu; reszta leży w pliku
 - **`@ <narzędzie> <czas>ms etag=<etag> cached=<0 albo 1>`:** wiersz nagłówkowy przy
   `verbosity=verbose`
+- **`resource_link`:** blok `content` po tekście z odnośnikiem do pliku wyniku (nadwyżka, save_to,
+  zapisany plik, wyjście zadania); pola `uri`, `name`, `mimeType`, `description` (do 80 znaków);
+  wyłącza go `DCC_TOOLS_CORE_RESULT_LINKS=0`
 
 Odpowiedź z błędem lub z wynikiem niosącym kod wyjścia różny od zera (`danaco_shell`) ma
 `isError: true`.
@@ -1825,6 +1834,11 @@ porównuje nazwy zmiennych z kodem i z wykazem.
 - **`DCC_TOOLS_CORE_RESULTS_DIR`:** typ: tekst · domyślna: `$TMPDIR/danaco-tools/activity` ·
   dozwolone: ścieżka katalogu · Korzeń wyników widocznych dla Danaco Official: dziennik aktywności,
   tablica zadań, raporty i pliki save_to.
+- **`DCC_TOOLS_CORE_RESULT_LINKS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  wynik narzędzia niesie po bloku tekstowym bloki resource_link do plików wyniku (nadwyżka, save_to,
+  zapisane pliki, wyjścia zadań).
+- **`DCC_TOOLS_CORE_RESULT_LINKS_MAX`:** typ: liczba · domyślna: `20` · dozwolone: liczba ≥ 1 ·
+  Największa liczba bloków resource_link w jednym wyniku.
 - **`DCC_TOOLS_CORE_RESULT_MARGIN_PCT`:** typ: liczba · domyślna: `20` · dozwolone: `0..90` ·
   Margines w procentach odejmowany od sufitu znaków wyniku wyliczonego z limitu tokenów.
 - **`DCC_TOOLS_CORE_RESULT_MAX_CHARS`:** typ: liczba · domyślna: `10000` · dozwolone: liczba ≥ 500 ·
