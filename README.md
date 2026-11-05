@@ -468,6 +468,8 @@ serwerach kopiuje katalog z nexusa, a `danaco_programs_run` wykonuje zadanie na 
 `ssh danaco-nexus` w katalogu
 `/danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>` (podkatalogi `input` i
 `output`; w poleceniu `$INPUT_DIR` i `$OUTPUT_DIR`).
+Wyniki danaco_programs_search, danaco_programs_catalog i danaco_programs_describe niosą odnośniki
+resource_link do skilli (danaco://programs/skill/…).
 
 #### `danaco_programs_search`
 
