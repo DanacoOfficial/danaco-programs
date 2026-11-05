@@ -21,6 +21,7 @@ root_packages =
     status_tool
     web_http
     web_render
+    agent_watch
 
 # Moduły narzędzi nie importują się wzajemnie poza rdzeniem (mcp_core, mcp_guard, cache, activity,
 # results_output, session_summary, mcp_environment, files_state). Grupa zadań obejmuje report_tool, bo raport jest
@@ -176,3 +177,41 @@ forbidden_modules =
     status_tool
     web_http
     web_render
+
+# Obserwator rejestru i zasoby agentów (serwer danaco-agents-mcp): moduł agent_watch importuje z rdzenia mcp_core, mcp_notify, mcp_resources
+# i session_summary oraz moduły agentów (background_agents, agent_registry, agent_display); nie importuje narzędzi innych serwerów, a rdzeń nie importuje agent_watch.
+
+[importlinter:contract:agenci]
+name = Obserwator agentow nie importuje narzedzi innych serwerow
+type = forbidden
+source_modules =
+    agent_watch
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+    web_http
+    web_render
+
+[importlinter:contract:rdzen-agenci]
+name = Rdzen nie importuje obserwatora agentow
+type = forbidden
+source_modules =
+    mcp_core
+    mcp_guard
+    mcp_notify
+    mcp_resources
+    mcp_environment
+    cache
+    activity
+    results_output
+    session_summary
+    files_state
+forbidden_modules =
+    agent_watch
