@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import base64
 import dataclasses
+import importlib
 import json
 import mimetypes
 import os
@@ -612,8 +613,15 @@ def _list_status() -> list[dict[str, Any]]:
 
 
 def _read_status(uri: str, params: dict[str, str]) -> ReadResult:
-    """Stan sesji z `session_summary.build()`; do czasu renderu markdown (PW-56) treść `session.json` w bloku kodu."""
+    """Stan sesji z `session_summary.build()` w renderze Markdown `status_tool.render_markdown` (PW-50/PW-56); gdy modułu renderu nie da się
+    załadować, treść `session.json` w bloku kodu."""
     document = mcp_core.session_summary.build(_session_dir())
+    try:
+        renderer = importlib.import_module("status_tool").render_markdown
+    except ImportError:
+        renderer = None
+    if renderer is not None:
+        return renderer(document).rstrip("\n") + "\n", "text/markdown"
     text = "```json\n" + json.dumps(document, ensure_ascii=False, indent=1) + "\n```\n"
     return text, "text/markdown"
 

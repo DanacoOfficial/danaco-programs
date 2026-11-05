@@ -158,7 +158,7 @@ class CapabilityTests(StdioCase):
                 status = server.request("resources/read", {"uri": "danaco://session/status"})["result"]["contents"][0]
                 self.assertEqual(status["uri"], "danaco://session/status")
                 self.assertEqual(status["mimeType"], "text/markdown")
-                self.assertIn('"schema_version"', status["text"])
+                self.assertIn("### Zadania", status["text"])  # render Markdown z `status_tool.render_markdown`
 
 
 class OverflowResourceTests(StdioCase):
@@ -653,8 +653,12 @@ class ObserverTests(ModuleCase):
     def test_status_resource_is_markdown_with_session_summary(self):
         content = mcp_resources.read("danaco://session/status")["contents"][0]
         self.assertEqual(content["mimeType"], "text/markdown")
-        document = json.loads(content["text"].removeprefix("```json\n").removesuffix("\n```\n"))
+        document = core.session_summary.build(str(self.directory))
         self.assertEqual((document["schema_version"], document["session"]), (1, SESSION))
+        self.assertTrue(content["text"].startswith("### Zadania\n"), content["text"])  # odczyt zasobu dopisuje własne zdarzenie do dziennika
+        for heading in ("### Joby", "### Agenci", "### Ostatnie (", "### Wyniki"):
+            self.assertIn(heading, content["text"])
+        self.assertNotIn("```json", content["text"])
 
     def test_overflow_listing_covers_recent_text_files_of_all_server_directories(self):
         default = self.root / core.DEFAULT_OVERFLOW_DIR
