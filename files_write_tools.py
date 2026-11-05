@@ -1414,9 +1414,35 @@ def write_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
                 prepare_parent(path, request.make_parents)
             warnings += commit_write(WriteTarget(path, raw, existing_stat, ctx.session), outcome.new_bytes, request.keep_backup,
                                      request.permissions)
-    report = WriteReport(path, request.mode, raw is None, identical and request.skip_identical, request.dry_run, added, removed,
-                         request.diff_mode, warnings)
+    skipped = identical and request.skip_identical
+    copy = write_backup_copy(path, raw) if request.keep_backup and raw is not None and not request.dry_run and not skipped else ""
+    report = WriteReport(path, request.mode, raw is None, skipped, request.dry_run, added, removed,
+                         request.diff_mode, warnings, copy)
     return write_result(report, outcome)
+
+
+def write_backup_copy(path: str, raw: bytes) -> str:
+    """Ścieżka kopii `.bak` utworzonej przez `commit_write` dla `raw` (najnowsza o nazwie `<plik>.<czas>.<sha8>.bak`); pusty napis, gdy brak."""
+    suffix = f".{_sha(raw)[:8]}.bak"
+    directory, base = backup_directory(), os.path.basename(path) + "."
+    try:
+        names = [name for name in os.listdir(directory) if name.startswith(base) and name.endswith(suffix)]
+        return max((os.path.join(directory, name) for name in names), key=os.path.getmtime, default="")
+    except OSError:
+        return ""
+
+
+def write_result_links(result: core.ToolResult, report: "WriteReport", size: int) -> None:
+    """Odnośniki `resource_link` do zapisanego pliku (gdy istnieje) i do kopii sprzed zapisu (PW-34 Z1)."""
+    if report.dry_run:
+        if report.created:
+            return
+        description = "podgląd (dry_run)"
+    else:
+        description = "bez zmian" if report.identical else f"zapisano {size} B"
+    result.add_link(report.path, description)
+    if report.backup_copy:
+        result.add_link(report.backup_copy, "kopia przed zapisem")
 
 
 def prepare_parent(path: str, make_parents: bool) -> None:
@@ -1442,6 +1468,7 @@ class WriteReport:
     removed: int
     diff_mode: str
     warnings: list[str]
+    backup_copy: str = ""
 
 
 def write_result(report: WriteReport, outcome: WriteOutcome) -> core.ToolResult:
@@ -1457,8 +1484,10 @@ def write_result(report: WriteReport, outcome: WriteOutcome) -> core.ToolResult:
     verb = "Utworzono" if report.created else {"append": "Dopisano do", "prepend": "Dopisano na początku"}.get(report.mode, "Zapisano")
     digest = ("Treść identyczna, zapis pominięto" if report.identical else
               f"{'Podgląd zapisu' if report.dry_run else verb}: {size} B (+{report.added} −{report.removed}), sha {sha[:8]}")
-    return core.ToolResult(data=data, confirm=confirm, text=text, verbatim=verbatim, digest=digest, control=report.warnings,
-                           target=report.path, allow_save=False)
+    result = core.ToolResult(data=data, confirm=confirm, text=text, verbatim=verbatim, digest=digest, control=report.warnings,
+                             target=report.path, allow_save=False)
+    write_result_links(result, report, size)
+    return result
 
 
 WHITESPACE_MODES = ("exact", "trailing", "indent", "normalize")
