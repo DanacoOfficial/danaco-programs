@@ -1215,15 +1215,20 @@ class Server:
         do plików wyniku i nie trafia do `structuredContent` ani do dziennika."""
         text, data = result
         links = data.get("links") if isinstance(data, dict) else None
-        if isinstance(data, dict) and "links" in data:
-            data = {key: value for key, value in data.items() if key != "links"}
+        blocks = data.get("content_blocks") if isinstance(data, dict) else None  # bloki po tekście, przed odnośnikami
+        log_extra = data.get("log_extra") if isinstance(data, dict) else None  # pola tylko dla structured.jsonl
+        if isinstance(data, dict) and any(key in data for key in ("links", "content_blocks", "log_extra")):
+            data = {key: value for key, value in data.items() if key not in ("links", "content_blocks", "log_extra")}
         failed = bool(self.is_error(data)) if self.is_error else False
         message: dict[str, Any] = {"content": [{"type": "text", "text": text}]}
+        if isinstance(blocks, list) and not failed:
+            message["content"].extend(blocks)
         if structured_output():
             message["structuredContent"] = data  # schematy wyniku narzędzi tego rodzaju są stałe; oznaczenie niesie `_meta.danaco`
         message["isError"] = failed
         append_result_links(message["content"], links if isinstance(links, list) else None, failed)
-        activity.record_structured(session_id(), str(id_), name, data, "error" if failed else "ok")
+        logged = {**data, **log_extra} if isinstance(data, dict) and isinstance(log_extra, dict) else data
+        activity.record_structured(session_id(), str(id_), name, logged, "error" if failed else "ok")
         self.respond(id_, message)
 
     def _context(self, spec: ToolSpec, arg: dict[str, Any], request_id: str) -> Context:

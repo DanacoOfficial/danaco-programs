@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import assignment
 import mcp_core as core
 import mcp_environment
+import mcp_notify
 import programs_run
 from assignment import category_key, fold
 from programs_run import save_output, truncate
@@ -528,15 +529,22 @@ def stage_job(job: RunJob) -> tuple[str, dict] | None:
         return run_outcome("error", f"Nie można założyć katalogu zadania na {NEXUS}: {prepared.stderr.strip()[-500:]}", job=job.job)
     if not job.files:
         return None
+    total = len(job.files)
+    many = total > 5  # powyżej pięciu plików każdy plik jest wysyłany osobno i raportowany
     if not job.remote:  # na nexusie wystarczą dowiązania - bez kopiowania dużych plików
-        for path in job.files:
+        for index, path in enumerate(job.files, 1):
             os.symlink(path, os.path.join(job.job_dir, "input", os.path.basename(path.rstrip("/"))))
+            if many:
+                mcp_notify.progress(1, 3, f"1/3 wysyłam pliki ({index}/{total})")
         return None
-    sent = subprocess.run(["rsync", "-a", "-e", " ".join(SSH), *job.files, f"{NEXUS}:{job.job_dir}/input/"],
-                          stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=job.timeout, env=job.environment,
-                          check=False)
-    if sent.returncode != 0:
-        return run_outcome("error", f"Wysyłanie plików na {NEXUS} nie powiodło się: {sent.stderr.strip()[-800:]}", job=job.job)
+    for index, batch in enumerate([[path] for path in job.files] if many else [job.files], 1):
+        sent = subprocess.run(["rsync", "-a", "-e", " ".join(SSH), *batch, f"{NEXUS}:{job.job_dir}/input/"],
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=job.timeout, env=job.environment,
+                              check=False)
+        if sent.returncode != 0:
+            return run_outcome("error", f"Wysyłanie plików na {NEXUS} nie powiodło się: {sent.stderr.strip()[-800:]}", job=job.job)
+        if many:
+            mcp_notify.progress(1, 3, f"1/3 wysyłam pliki ({index}/{total})")
     return None
 
 
@@ -587,10 +595,20 @@ def run_report(job: RunJob, code: int, stdout: str, stderr: str, fetch_error: st
                  ("".join(f"\n- {p}" for p in fetched_files[:MAX_RESULT_FILES])) +
                  ("\n- …" if len(fetched_files) > MAX_RESULT_FILES else ""))
     kind = _run_kind(code, fetch_error)
+    listed = [str(p) for p in fetched_files[:MAX_RESULT_FILES]]
+    extras: dict[str, Any] = {"links": programs_run.result_links(stdout_path, stderr_path, listed)}
+    preview = programs_run.preview_entries(job.results_dir, listed)
+    if preview:
+        extras["log_extra"] = {"preview": preview}
+    if kind == "success" and core.setting("PROGRAMS", "RUN_PREVIEW_IMAGES", default=False, kind="bool") is True:
+        image = programs_run.preview_image_block(
+            listed, int(core.setting("FILES", "READ_IMAGE_MAX_BYTES", default=3_500_000, kind="int")),
+            int(core.setting("FILES", "READ_IMAGE_MAX_DIM", default=2000, kind="int")))
+        if image:
+            extras["content_blocks"] = [image]
     return run_outcome(kind, deliver("\n\n".join(parts), "run"), exitCode=code, durationMs=int((time.time() - job.start) * 1000),
                        bytes=size, truncated=bool(stdout_path or stderr_path), stdoutPath=stdout_path or None,
-                       stderrPath=stderr_path or None, resultsDir=job.results_dir,
-                       files=[str(p) for p in fetched_files[:MAX_RESULT_FILES]], job=job.job)
+                       stderrPath=stderr_path or None, resultsDir=job.results_dir, files=listed, job=job.job, **extras)
 
 
 def tool_run(arg: dict) -> tuple[str, dict]:
@@ -615,11 +633,17 @@ def tool_run(arg: dict) -> tuple[str, dict]:
     results_dir = os.path.abspath(os.path.expanduser(requested_results or os.path.join(os.getcwd(), "nexus-results", name)))
     job = RunJob(command, files, timeout, name, f"{EXCHANGE}/{account}/{socket.gethostname()}/{name}", results_dir, not LOCAL,
                  command_env())
+    mcp_notify.progress(1, 3, f"1/3 wysyłam pliki ({len(files)})")
     failure = stage_job(job)
     if failure:
         return failure
-    code, stdout, stderr = execute_job(job)
+    begin = time.monotonic()
+    with mcp_notify.ticker(lambda: "2/3 wykonuję na danaco-nexus · " + time.strftime("%H:%M:%S", time.gmtime(time.monotonic() - begin)),
+                           total=3):
+        code, stdout, stderr = execute_job(job)
     fetch_error = fetch_results(job)
+    fetched = [p for p in pathlib.Path(job.results_dir).rglob("*") if p.is_file()]
+    mcp_notify.progress(3, 3, f"3/3 pobieram wyniki ({len(fetched)} plików, {sum(p.stat().st_size for p in fetched) / 1e6:.1f} MB)")
     if not keep_job and not fetch_error:
         on_nexus(job, f"/usr/bin/rm -rf -- {shlex.quote(job.job_dir)}", 300)  # /usr/bin/rm: sprzątanie z pominięciem kosza
     return run_report(job, code, stdout, stderr, fetch_error)
