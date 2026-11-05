@@ -246,11 +246,19 @@ def list_page(arg: dict, ctx: core.Context, ordered_ids: list[str]) -> tuple[lis
     return page, following or ""
 
 
+def list_timeline_footer(ctx: core.Context, next_cursor: str) -> str:
+    """Wiersz `…[+<liczba pozostałych wierszy zadań>L, cursor=<kursor>]` pod stroną widoku timeline."""
+    _items, _following, total = ctx.snapshots.page(next_cursor, 1, ctx.session)
+    return f"…[+{max(0, total - int(next_cursor.rsplit('.', 1)[1]))}L, cursor={next_cursor}]"
+
+
 def task_list(arg: dict, ctx: core.Context) -> core.ToolResult:
     view = core.choice_argument(arg, "view", tv.VIEWS, "list")
     sort = core.choice_argument(arg, "sort", tv.SORTS, "id")
     order = core.choice_argument(arg, "order", ("asc", "desc"), "asc")
     group_by = core.choice_argument(arg, "group_by", tv.GROUPS, "")
+    if view == "timeline" and group_by:
+        raise core.ArgumentError("group_by nie łączy się z view=timeline")
     data_in = make_store(ctx.session).snapshot()
     tasks = data_in["tasks"]
     blocks = ts.blocks_map(tasks)
@@ -259,25 +267,55 @@ def task_list(arg: dict, ctx: core.Context) -> core.ToolResult:
     filters = list_filters(arg, flag(arg, "include_done"))
     selected, hidden = tv.filter_tasks(views, tasks, now=time.time(), **filters)
     selected = tv.sort_tasks(selected, sort, order)
-    ids, next_cursor = list_page(arg, ctx, [v["id"] for v in selected]) if view == "list" else ([v["id"] for v in selected], "")
+    moment = time.time()
+    if view == "timeline":
+        selected = tv.timeline_sorted(selected, moment)
+    ids, next_cursor = list_page(arg, ctx, [v["id"] for v in selected]) if view in ("list", "timeline") else ([v["id"] for v in selected], "")
     page = [index[i] for i in ids if i in index]
     preference = arg.get("format") or core.setting(AREA, "LIST_FORMAT", default=DEFAULTS["LIST_FORMAT"], choices=LIST_PREFERENCES)
     bar = progress_bar_enabled()
-    text = tv.render_view(view, page, tasks, preference == "markdown", group_by, bar)
-    markdown = tv.render_view(view, page, tasks, True, group_by, bar)
+    text = tv.render_view(view, page, tasks, preference == "markdown", group_by, bar, moment)
+    markdown = tv.render_view(view, page, tasks, True, group_by, bar, moment)
+    if view == "timeline" and next_cursor:
+        footer = list_timeline_footer(ctx, next_cursor)
+        text, markdown = f"{text}\n{footer}", f"{markdown}\n{footer}"
     data: dict = {"total": len(selected), "returned": len(page), "rev": data_in["rev"]}
     if view == "summary":
         data.update(tv.summary_data(selected, tasks))
+    elif view == "timeline":
+        data["groups"] = [{**g, "tasks": [tv.lean(t) for t in g["tasks"]]} for g in tv.timeline_groups(page, moment)]
     else:
         data["tasks"] = [tv.lean(t) for t in page]
     if hidden:
         data["hidden_done"] = hidden
     noun = activity.plural(hidden, "ukończone zadanie starsze", "ukończone zadania starsze", "ukończonych zadań starszych")
     control = [f"hint: {hidden} {noun} niż {filters['done_days']} dni ukryto (include_done=true pokazuje je)"] if hidden else []
-    return core.ToolResult(data=flatten_fields(data, ctx), text=markdown if preference == "markdown" else text, markdown=markdown,
-                           etag=cache.etag(text + json.dumps(data.get("tasks", []), sort_keys=True)), next_cursor=next_cursor,
-                           digest=f"{len(selected)} {activity.plural(len(selected), 'zadanie', 'zadania', 'zadań')}", target=view,
-                           control=control, truncated=bool(next_cursor))
+    result = core.ToolResult(data=flatten_fields(data, ctx), text=markdown if preference == "markdown" else text, markdown=markdown,
+                             etag=cache.etag(text + json.dumps(data.get("tasks", []), sort_keys=True)
+                                             + (json.dumps(data["groups"], sort_keys=True) if "groups" in data else "")),
+                             next_cursor=next_cursor, digest=f"{len(selected)} {activity.plural(len(selected), 'zadanie', 'zadania', 'zadań')}",
+                             target=view, control=control, truncated=bool(next_cursor))
+    list_add_links(result, ctx.session, page)
+    return result
+
+
+def list_add_links(result: core.ToolResult, session: str, page: list[dict]) -> None:
+    """Odnośniki wyniku listy: `danaco://tasks`, `danaco://session/tasks.md` (gdy plik istnieje) i `danaco://task/<id>` zadań strony wyniku;
+    adres `danaco://` tylko wtedy, gdy ten proces obsługuje go w `resources/read`."""
+    if core._resource_registered(TASKS_URI):  # noqa: SLF001 — rdzeń rozstrzyga, czy adres danaco:// jest obsługiwany w tym procesie
+        result.add_link(TASKS_URI, "wykaz zadań", "text/plain")
+    board = os.path.join(results_output.session_dir(session), "tasks.md")
+    if core._resource_registered(BOARD_URI):  # noqa: SLF001
+        if os.path.isfile(board):
+            item = core.link_item(BOARD_URI, "tablica zadań sesji", "text/markdown")
+            item["path"] = board
+            result.links.append(item)
+    elif os.path.isfile(board):
+        result.add_link(board, "tablica zadań sesji", "text/markdown")
+    for task in page:
+        uri = TASK_PREFIX + task["id"]
+        if core._resource_registered(uri):  # noqa: SLF001
+            result.add_link(uri, f"zadanie {task['id']}: {task['subject']}"[:200], "text/markdown", f"{task['id']} {task['subject']}")
 
 
 def update_digest(outcome: dict, changes: dict) -> str:
@@ -498,7 +536,9 @@ LIST_DESCRIPTION = (
     "- Zadania zamknięte (completed, cancelled) starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni (domyślnie 7) są ukryte; "
     "include_done=true albo jawny status pokazuje je.\n"
     "- Wiersz: numer, status, priorytet, temat, potem pary klucz=wartość: przypisanie, wait (zadania blokujące), due i tags. Pusty wynik to 0.\n"
-    "- Kolejną stronę widoku list wskazuje offset albo cursor (pole next_cursor danych strukturalnych).\n\n"
+    "- Kolejną stronę widoku list wskazuje offset albo cursor (pole next_cursor danych strukturalnych).\n"
+    "- Widok timeline grupuje zadania według terminu due (po terminie, dziś, ten tydzień, później, bez terminu) z sumą estimate_min "
+    "na grupę; nie łączy się z group_by.\n\n"
     "NIE należy wywoływać po każdej zmianie; wynik danaco_task_create i danaco_task_update zawiera potwierdzenie. "
     "NIE należy używać do odczytu karty zadania; służy do tego danaco_task_get.\n\n"
     "Przykład: status „open”, ready true, sort „priority”.")
@@ -595,7 +635,7 @@ def list_spec() -> core.ToolSpec:
                         "description": "Filtr statusu: wartość statusu, open (pending, in_progress, blocked) albo all. Domyślnie all."},
              ts.ASSIGNEE: text_property("Filtr po przypisaniu zadania: numer agenta albo nazwa adresata. Domyślnie brak."),
              "tag": text_property("Filtr tagu: dokładna nazwa tagu. Domyślnie brak."),
-             "view": {"type": "string", "enum": list(tv.VIEWS), "description": "Widok: list, summary, board albo tree. Domyślnie list."},
+             "view": {"type": "string", "enum": list(tv.VIEWS), "description": "Widok: list, summary, board, tree albo timeline (zadania według terminu due: po terminie, dziś, ten tydzień, później, bez terminu, z sumą estimate_min na grupę). Domyślnie list."},
              "ready": {"type": "boolean", "description": "Zwraca tylko zadania pending bez otwartych zadań blokujących. Domyślnie false."},
              "include_done": {"type": "boolean", "description": "Pokazuje także zadania zamknięte ponad 7 dni temu. Domyślnie false."},
              "sort": {"type": "string", "enum": list(tv.SORTS), "description": "Sortowanie: priority, updated, created albo id. Domyślnie id."},
@@ -610,7 +650,7 @@ def list_spec() -> core.ToolSpec:
             [], {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
             {"tasks": {"type": ["array", "string"]}, "total": {"type": "integer"}, "returned": {"type": "integer"}, "rev": {"type": "integer"},
              "counts": {"type": "object"}, "progress": {"type": "integer"}, "ready": {"type": ["array", "string"]},
-             "hidden_done": {"type": "integer"}}, "task",
+             "hidden_done": {"type": "integer"}, "groups": {"type": "array"}}, "task",
             common=["verbosity", "fields", "format", "meta", "budget_tokens", "unchanged_since", "cursor", "save_to"],
             levels={"view": "S", "ready": "S", "include_done": "S", "sort": "S", "order": "S", "group_by": "S", "search": "S",
                     "overdue": "S", "changed_since": "S", "limit": "S", "offset": "S", "parent_id": "F"},

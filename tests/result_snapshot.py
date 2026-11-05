@@ -257,6 +257,11 @@ CASES: list[Case] = [
     Case(T, "danaco_task_create", {"subject": "Zadanie z postępem", "progress": 40}),
     Case(T, "danaco_task_list", {}),
     Case(T, "danaco_task_list", {"view": "summary"}),
+    # tasks: danaco_task_list view=timeline (zadania próbne bez terminu due, więc jedna grupa „bez terminu”)
+    Case(T, "danaco_task_list", {"view": "timeline"}),
+    Case(T, "danaco_task_list", {"view": "timeline", "format": "json"}),
+    Case(T, "danaco_task_list", {"view": "timeline", "format": "markdown"}),
+    Case(T, "danaco_task_list", {"view": "timeline", "group_by": "status"}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 

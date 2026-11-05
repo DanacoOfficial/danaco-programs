@@ -17,7 +17,7 @@ import tasks_store as ts
 
 sys.dont_write_bytecode = True
 
-VIEWS = ("list", "summary", "board", "tree")
+VIEWS = ("list", "summary", "board", "tree", "timeline")
 SORTS = ("priority", "updated", "created", "id")
 ASSIGNEE = ts.ASSIGNEE
 GROUPS = ("status", ASSIGNEE, "tag", "priority")
@@ -324,8 +324,72 @@ def render_markdown_summary(data: dict) -> str:
     return "\n".join(lines)
 
 
-def render_view(view: str, items: list[dict], by_id: dict, markdown: bool, group_by: str = "", progress_bar: bool = False) -> str:
-    """Tekst widoku `list|summary|board|tree` w postaci zwartej albo Markdown; `progress_bar` dopisuje pasek postępu (postać zwarta)."""
+TIMELINE_GROUPS = ("po terminie", "dziś", "ten tydzień", "później", "bez terminu")
+
+
+def timeline_group(task: dict, now: float) -> str:
+    """Grupa osi czasu wg daty `due` (UTC): po terminie, dziś, ten tydzień (do niedzieli włącznie), później albo bez terminu."""
+    due = parse_time(str(task.get("due", "")))
+    if due is None:
+        return TIMELINE_GROUPS[4]
+    today = int(now // 86400)
+    day = int(due // 86400)
+    sunday = today + (6 - (today + 3) % 7)  # doba 0 epoki (1970-01-01) była czwartkiem
+    if day < today:
+        return TIMELINE_GROUPS[0]
+    if day == today:
+        return TIMELINE_GROUPS[1]
+    return TIMELINE_GROUPS[2] if day <= sunday else TIMELINE_GROUPS[3]
+
+
+def timeline_sorted(items: list[dict], now: float) -> list[dict]:
+    """Zadania w kolejności osi czasu: grupa, termin `due` rosnąco, potem kolejność wejściowa (sortowanie stabilne)."""
+    def key(task: dict) -> tuple[int, float]:
+        due = parse_time(str(task.get("due", "")))
+        return TIMELINE_GROUPS.index(timeline_group(task, now)), due if due is not None else 0.0
+    return sorted(items, key=key)
+
+
+def timeline_groups(items: list[dict], now: float) -> list[dict]:
+    """Niepuste grupy osi czasu: `{name, count, estimate_min, tasks}` w kolejności grup; zadania wg `timeline_sorted`."""
+    members: dict[str, list[dict]] = {}
+    for task in timeline_sorted(items, now):
+        members.setdefault(timeline_group(task, now), []).append(task)
+    return [{"name": name, "count": len(members[name]), "estimate_min": sum(int(t.get("estimate_min") or 0) for t in members[name]),
+             "tasks": members[name]} for name in TIMELINE_GROUPS if name in members]
+
+
+def timeline_header(group: dict) -> str:
+    return f"== {group['name']} ({group['count']})" + (f" · {group['estimate_min']} min" if group["estimate_min"] else "") + " =="
+
+
+def render_timeline(items: list[dict], by_id: dict, now: float) -> str:
+    if not items:
+        return "0"
+    lines: list[str] = []
+    for group in timeline_groups(items, now):
+        lines.append(timeline_header(group))
+        lines += [row(t, by_id) for t in group["tasks"]]
+    return "\n".join(lines)
+
+
+def render_markdown_timeline(items: list[dict], by_id: dict, now: float) -> str:
+    if not items:
+        return "Brak zadań."
+    lines: list[str] = []
+    for group in timeline_groups(items, now):
+        lines.append("## " + timeline_header(group).strip("= "))
+        lines += [f"- {t['id']}. [{t['status']}] {t['subject']}" + (f" (due {t['due']})" if t.get("due") else "") for t in group["tasks"]]
+    return "\n".join(lines)
+
+
+def render_view(view: str, items: list[dict], by_id: dict, markdown: bool, group_by: str = "", progress_bar: bool = False,
+                now: float | None = None) -> str:
+    """Tekst widoku `list|summary|board|tree|timeline` w postaci zwartej albo Markdown; `progress_bar` dopisuje pasek postępu (postać zwarta),
+    `now` ustala chwilę odniesienia osi czasu."""
+    if view == "timeline":
+        moment = time.time() if now is None else now
+        return render_markdown_timeline(items, by_id, moment) if markdown else render_timeline(items, by_id, moment)
     if view == "summary":
         data = summary_data(items, by_id)
         return render_markdown_summary(data) if markdown else render_summary(data, progress_bar)

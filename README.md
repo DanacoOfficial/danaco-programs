@@ -1400,8 +1400,9 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
   po przypisaniu zadania: numer agenta albo nazwa adresata.
 - **`tag`:** `string` · wymagany: nie · domyślna: brak · poziom: basic · Filtr tagu: dokładna nazwa
   tagu.
-- **`view`:** `enum list/summary/board/tree` · wymagany: nie · domyślna: list · poziom: standard ·
-  Widok: list, summary, board albo tree.
+- **`view`:** `enum list/summary/board/tree/timeline` · wymagany: nie · domyślna: list · poziom:
+  standard · Widok: list, summary, board, tree albo timeline (zadania według terminu due: po
+  terminie, dziś, ten tydzień, później, bez terminu, z sumą estimate_min na grupę).
 - **`ready`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca tylko zadania
   pending bez otwartych zadań blokujących.
 - **`include_done`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Pokazuje
@@ -1442,6 +1443,15 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
   w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
+
+Widok `timeline` grupuje zadania wg daty `due` (UTC) w kolejności: po terminie, dziś, ten tydzień (do niedzieli
+włącznie), później, bez terminu. Nagłówek grupy ma postać `== <grupa> (<liczba>) · <suma estimate_min> min ==` (suma
+pomijana, gdy 0); wiersze jak w widoku `list`, w grupie rosnąco wg `due`, potem wg `sort`. `limit`, `offset` i `cursor`
+liczą wiersze zadań (nagłówki nie), a strona z kolejną częścią kończy się wierszem `…[+<n>L, cursor=<kursor>]`.
+`group_by` z `timeline` kończy się błędem `invalid_argument`; `format=json` niesie pole `groups`
+(`name`, `count`, `estimate_min`, `tasks`). Wynik bez błędu niesie odnośniki `resource_link`: `danaco://tasks`,
+`danaco://session/tasks.md` (gdy plik istnieje) i `danaco://task/<id>` zadań strony wyniku (do
+`DCC_TOOLS_CORE_RESULT_LINKS_MAX`).
 
 #### `danaco_task_update`
 
