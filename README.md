@@ -170,10 +170,15 @@ Zasady rdzenia:
 - **Opis narzędzia:** pierwsze zdanie do 160 znaków, całość do 2000 znaków, sekcja `# Instrukcje`,
   zakazy `NIE`/`NIGDY`, przykłady; nazwy innych narzędzi wstawia serwer z tabeli `TOOL_NAMES`
 - **Schemat wejścia:** `additionalProperties: false`, opis każdego pola pełnym zdaniem z wartością
-  domyślną; pola nie-skalarne (`type: array` albo `type: object`: `ranges`, `edits`, `paths`,
-  `tags`, `headers`) mają opis z wartością domyślną, a ich ścieżki plikowe pozostają na wierzchu
-  wejścia (hooki czytają tylko pola napisowe i listy napisów); serwery `danaco-programs-mcp` i
-  `danaco-agents-mcp` mają pola nie-skalarne wyłącznie `files` i `write_scope`
+  domyślną; pola nie-skalarne (`type: array` albo `type: object`, między innymi `ranges`, `around`,
+  `known`, `paths`, `exclude`, `columns`, `edits`, `line_range`, `in_lines`, `ops`, `index_range`,
+  `cell_ids`, `env`, `headers`, `tags`, `blockedBy`, `blocks`, `metadata`, `ids`, `add_tags`,
+  `remove_tags`, `addBlockedBy`, `removeBlockedBy`, `addBlocks`, `removeBlocks`, `tasks`, `items`)
+  mają opis z wartością domyślną, a ich ścieżki plikowe pozostają na wierzchu wejścia (hooki czytają
+  tylko pola napisowe i listy napisów). W polu `known` (`danaco_read`, `danaco_stat`) ścieżki są
+  kluczami obiektu i hook ich nie widzi; pliki z `known` są zawsze także w `file_path` albo `paths`.
+  Serwery `danaco-programs-mcp` i `danaco-agents-mcp` mają pola nie-skalarne wyłącznie `files` i
+  `write_scope`
 - **Walidacja:** serwer odrzuca pola spoza schematu i wartości spoza zakresu komunikatem
   `Błąd argumentów: …` (`isError: true`); liczby i wartości logiczne podane napisem przyjmuje
 - **Adnotacje:** każde narzędzie ma `title` i `annotations` (`readOnlyHint`, `destructiveHint`,
@@ -197,13 +202,14 @@ wartość `wszystkie`.
 
 Pole spoza widocznego poziomu jest odrzucane komunikatem, który podaje poziom, na którym pole jest
 dostępne. Opisy pól wspólnych mają najwyżej 80 znaków (`DCC_TOOLS_CORE_SCHEMA_COMPACT=1`). Przy
-kolizji z polem własnym `format` (`danaco_web_fetch`) pole wspólne nazywa się `result_format`.
+kolizji z polem wspólnym `format` pole własne `danaco_web_fetch` nazywa się `result_format`.
 
 ### Pola wspólne
 
 Rdzeń dokłada do narzędzi własnych pola wspólne według macierzy `COMMON_MATRIX`
 (`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_core.py`):
 
+<!-- generowane: macierz -->
 - **`verbosity`:** poziom `basic` · narzędzia: wszystkie narzędzia własne
 - **`fields`:** poziom `standard` · narzędzia: `danaco_read`, `danaco_glob`, `danaco_grep`,
   `danaco_stat`, `danaco_shell`, `danaco_shell_job`, `danaco_web_fetch`, `danaco_task_get`,
@@ -211,17 +217,19 @@ Rdzeń dokłada do narzędzi własnych pola wspólne według macierzy `COMMON_MA
 - **`format`:** poziom `standard` · narzędzia: wszystkie poza `danaco_write` i `danaco_edit`
 - **`meta`:** poziom `full` · narzędzia: wszystkie narzędzia własne
 - **`budget_tokens`:** poziom `full` · narzędzia: `danaco_read`, `danaco_glob`, `danaco_grep`,
-  `danaco_shell`, `danaco_shell_job`, `danaco_web_fetch`, `danaco_notebook_edit`,
+  `danaco_notebook_edit`, `danaco_shell`, `danaco_shell_job`, `danaco_web_fetch`,
   `danaco_task_list`, `danaco_report`
 - **`unchanged_since`:** poziom `standard` · narzędzia: `danaco_read`, `danaco_glob`, `danaco_grep`,
-  `danaco_web_fetch`, `danaco_notebook_edit`, `danaco_task_get`, `danaco_task_list`, `danaco_stat`
+  `danaco_stat`, `danaco_notebook_edit`, `danaco_web_fetch`, `danaco_task_get`, `danaco_task_list`,
+  `danaco_report`
 - **`cursor`:** poziom `standard` · narzędzia: `danaco_glob`, `danaco_grep`, `danaco_shell_job`,
-  `danaco_report`, `danaco_task_list`
-- **`save_to`:** poziom `standard` · narzędzia: `danaco_glob`, `danaco_grep`, `danaco_read`,
-  `danaco_notebook_edit`, `danaco_shell`, `danaco_shell_job`, `danaco_web_fetch`,
-  `danaco_task_list`, `danaco_edit`, `danaco_report`
+  `danaco_task_list`, `danaco_report`
+- **`save_to`:** poziom `standard` · narzędzia: `danaco_read`, `danaco_glob`, `danaco_grep`,
+  `danaco_edit`, `danaco_notebook_edit`, `danaco_shell`, `danaco_shell_job`, `danaco_web_fetch`,
+  `danaco_task_list`, `danaco_report`
 - **`note`:** poziom `full` · narzędzia: `danaco_write`, `danaco_edit`, `danaco_notebook_edit`,
   `danaco_shell`, `danaco_task_create`, `danaco_task_update`
+<!-- /generowane -->
 
 Pełny zestaw pól każdego narzędzia podaje jego wykaz parametrów w rozdziale 4.
 
@@ -388,6 +396,9 @@ pole „domyślna”, pole „poziom” i opis:
 - **domyślna:** `brak` oznacza brak wartości; wartość opisana słowami jest zachowaniem przy
   pominięciu pola
 - **poziom:** `basic`, `standard`, `full` albo `wszystkie`
+
+Wykazy odpowiadają `tools/list` przy domyślnych wartościach zmiennych; pola włączane zmienną
+(`urls` przy `DCC_TOOLS_WEB_FETCH_BATCH=1`) nie są w nich ujęte.
 
 Regiony między znacznikami `<!-- generowane: parametry … -->` i `<!-- /generowane -->` odtwarza
 polecenie z rozdziału 11; ręczna edycja regionu jest nadpisywana. Opis pola jest opisem z
@@ -572,8 +583,9 @@ Zwraca wykaz agentów uruchomionych przez tę sesję: numer, stan, cel, typ, mod
 wyniku.
 
 <!-- generowane: parametry danaco_agent_list -->
-- **`state`:** `enum all/working/finished/failed/stopped` · wymagany: nie · domyślna: all · poziom:
-  wszystkie · Filtr stanu agentów: all, working, finished, failed albo stopped.
+- **`state`:** `enum all/working/finished/failed/stopped/error/starting/ready` · wymagany: nie ·
+  domyślna: all · poziom: wszystkie · Filtr stanu agentów: all, working, finished, failed (obejmuje
+  stan error) albo stopped.
 <!-- /generowane -->
 
 ### Serwer `danaco-files-mcp`
@@ -1320,9 +1332,8 @@ Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree.
 #### `danaco_task_update`
 
 Zmienia status, pola i zależności jednego lub wielu zadań albo usuwa zadanie (`status=deleted`).
-Pole pominięte w wywołaniu nie zmienia wartości zadania. Wartości po etykiecie „domyślna” pól
-`priority` i `description` są treścią opisu pola w `tools/list`, a nie wartością przypisywaną przy
-pominięciu.
+Pole pominięte w wywołaniu nie zmienia wartości zadania; wykaz podaje dla takich pól „domyślna: bez
+zmiany”.
 
 <!-- generowane: parametry danaco_task_update -->
 - **`taskId`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Numer
@@ -1412,6 +1423,8 @@ sesji.
   tokenów wyniku; 0 wyłącza.
 - **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
   poprzedniego wyniku; zgodny daje wynik bez treści.
+- **`cursor`:** `string` · wymagany: nie · domyślna: od początku · poziom: standard · Wartość cursor
+  lub next_cursor z poprzedniego wyniku.
 - **`save_to`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Plik zapisu wyniku;
   w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
@@ -1490,7 +1503,8 @@ spoza `A-Za-z0-9._-` zastępuje `_`; sesja bez identyfikatora: `bez-sesji`) o uk
 - **`activity.md`:** te same zdarzenia jako wiersze czytelne
   `<HH:MM:SS>Z <STATUS:10> <narzędzie:13> <cel> — <digest> [<czas>]` (do 200 znaków) i najwyżej
   `DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES` wierszy `  > przyczyna` dla stanów `error`, `denied`,
-  `limit`, `exited`
+  `limit`, `exited`; `<narzędzie:13>` to nazwa bez prefiksu `danaco_` (kolumna ma 13 znaków, dłuższa
+  nazwa nie jest ucinana)
 - **`structured.jsonl`:** pełna koperta wyniku na wywołanie: `request_id` JSON-RPC, `tool`,
   `session`, `status`, `seq` wiersza dziennika, `data`; poświadczenia zamaskowane, napisy przycięte
   do 4000 znaków; plik nie powstaje przy `DCC_TOOLS_CORE_ACTIVITY_LEVEL=off` ani

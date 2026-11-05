@@ -253,6 +253,25 @@ class ReportServerTests(base.ServerCase):
         self.assertTrue(core.strip_mark(saved["content"][0]["text"]).startswith("OK "))
         self.assertIn("Do podjęcia 1: Zadanie", Path(saved["structuredContent"]["saved_to"]).read_text(encoding="utf-8"))
 
+    def test_render_pages_lines_above_the_section_limit_with_cursor(self):
+        self.report(action="add", items=[{"kind": "done", "text": f"a{n}"} for n in range(1, 6)])
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_REPORT_MAX_LINES": "2"}):
+            first = self.report(action="render")
+            self.assertEqual(core.strip_mark(first["content"][0]["text"]).split("\n"), ["Wykonane", "  a1", "  a2", "  … +3"])
+            cursor = first["structuredContent"]["next_cursor"]
+            second = self.report(action="render", cursor=cursor)
+            self.assertEqual(core.strip_mark(second["content"][0]["text"]).split("\n"), ["Wykonane", "  a3", "  a4"])
+            third = self.report(action="render", cursor=second["structuredContent"]["next_cursor"])
+            self.assertEqual(core.strip_mark(third["content"][0]["text"]).split("\n"), ["Wykonane", "  a5"])
+            self.assertNotIn("next_cursor", third["structuredContent"])
+            self.assertEqual(third["structuredContent"]["total"], 3)
+
+    def test_render_within_the_limit_has_no_cursor_and_cursor_is_checked(self):
+        self.report(action="add", items=[{"kind": "done", "text": "a1"}])
+        self.assertNotIn("next_cursor", self.report(action="render")["structuredContent"])
+        self.assertTrue(self.report_text(action="render", cursor="nieistniejacy.0").startswith("ERR cursor_expired: "))
+        self.assertTrue(self.report_text(action="stats", cursor="nieistniejacy.0").startswith("ERR invalid_argument: "))
+
     def test_stats_counts_real_calls(self):
         self.create("a")
         self.call("danaco_task_get", {"taskId": "99"})

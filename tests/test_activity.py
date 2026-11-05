@@ -76,6 +76,18 @@ class ActivityTests(unittest.TestCase):
             self.assertRegex(line, ROW_RE, status)
             self.assertEqual(line[10:20], f"{label:<10}")
 
+    def test_tool_column_is_thirteen_wide_and_holds_the_name_without_prefix(self):
+        names = ("read", "glob", "grep", "write", "edit", "notebook_edit", "stat", "shell", "shell_job", "web_fetch", "task_create",
+                 "task_get", "task_list", "task_update", "report", "programs_search", "programs_catalog", "programs_describe",
+                 "programs_run", "vm_catalog", "agent_start", "agent_result", "agent_send", "agent_stop", "agent_list")
+        for name in names:
+            with self.subTest(tool=name):
+                event = activity.make_event("s1", f"danaco_{name}", "read", "ok", "cel", "Opis", elapsed_ms=200)
+                self.assertEqual(event["tool"], name)
+                row = activity.format_row(dict(event, ts="2026-11-03T05:12:01Z"))
+                self.assertEqual(row[21:34], f"{name[:13]:<13}")  # kolumna po `<HH:MM:SS>Z <STATUS:10> `
+                self.assertNotIn("danaco_", row[:34])
+
     def test_exited_and_stopped_statuses_are_not_errors(self):
         exited = activity.make_event("s1", "danaco_shell_job", "exec", "exited", "job-2", "Zadanie testy zakończone z kodem 1, 4,2 s",
                                      elapsed_ms=4200, detail=["FAILED tests/test_a.py::test_b"], exit_code=1)

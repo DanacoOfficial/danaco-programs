@@ -323,11 +323,26 @@ def report_show(ctx: core.Context, sessions: list[str], start: str) -> core.Tool
                            digest=f"{len(items)} {activity.plural(len(items), 'wpis', 'wpisy', 'wpisów')} raportu", target="show")
 
 
+def report_max_lines() -> int:
+    return int(core.setting("CORE", "REPORT_MAX_LINES", default=rt.DEFAULT_MAX_LINES, kind="int"))
+
+
+def report_page(ctx: core.Context) -> core.ToolResult:
+    """Kolejna strona pozycji raportu ponad `REPORT_MAX_LINES` z migawki wskazanej przez `cursor` (wielkość strony = REPORT_MAX_LINES)."""
+    page, following, total = ctx.snapshots.page(ctx.cursor, report_max_lines() or rt.DEFAULT_MAX_LINES, ctx.session)
+    sections = rt.page_sections(page)
+    text = rt.render_report_text({"sections": sections})
+    return core.ToolResult(data={"sections": sections, "total": total}, text=text, etag=cache.etag(text), next_cursor=following or "",
+                           target="render", digest=f"Dalszy ciąg raportu: {len(page)} {activity.plural(len(page), 'pozycja', 'pozycje', 'pozycji')}")
+
+
 def report_render(ctx: core.Context, sessions: list[str], start: str, scope: str) -> core.ToolResult:
     tasks, notes = report_tasks(sessions, start)
-    report = rt.build_report(rt.collect_events(sessions, start), tasks, rt.collect_items(sessions, start),
-                             rt.ReportLog(rt.reports_dir(ctx.session)).meta(),
-                             int(core.setting("CORE", "REPORT_MAX_LINES", default=rt.DEFAULT_MAX_LINES, kind="int")), notes)
+    events, items, meta = rt.collect_events(sessions, start), rt.collect_items(sessions, start), rt.ReportLog(rt.reports_dir(ctx.session)).meta()
+    max_lines = report_max_lines()
+    report = rt.build_report(events, tasks, items, meta, max_lines, notes)
+    overflow = rt.overflow_lines(rt.build_report(events, tasks, items, meta, 0, notes)["sections"], max_lines)
+    next_cursor = ctx.snapshots.put(overflow, session=ctx.session) if overflow else ""
     text = rt.render_report_text(report)
     markdown = rt.render_report_markdown(report, ts.iso(time.time()))
     data = dict(report)
@@ -341,7 +356,7 @@ def report_render(ctx: core.Context, sessions: list[str], start: str, scope: str
             control = [f"warn: raport nie został zapisany: {error.strerror or error.__class__.__name__}"]
     count = sum(len(v) for v in report["sections"].values())
     return core.ToolResult(data=data, text=text, markdown=markdown, etag=cache.etag(text), target="render", control=control,
-                           digest=f"Raport: {count} {activity.plural(count, 'pozycja', 'pozycje', 'pozycji')}")
+                           next_cursor=next_cursor, digest=f"Raport: {count} {activity.plural(count, 'pozycja', 'pozycje', 'pozycji')}")
 
 
 def report_stats(sessions: list[str], start: str) -> core.ToolResult:
@@ -371,6 +386,10 @@ def report(arg: dict, ctx: core.Context) -> core.ToolResult:
         raise core.ToolError("disabled", "Raport jest wyłączony (DCC_TOOLS_CORE_REPORT_ENABLED=0 albo DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0).")
     action = core.choice_argument(arg, "action", ("add", "show", "render", "stats", "config"), "", blank_default=False)
     scope = core.choice_argument(arg, "scope", rt.SCOPES, "session")
+    if ctx.cursor:
+        if action != "render":
+            raise core.ToolError("invalid_argument", "Pole cursor dotyczy wyłącznie action=render.", 'Przykład: action="render", cursor="<next_cursor>".')
+        return report_page(ctx)
     if action == "add":
         return report_add(arg, ctx)
     if action == "config":
@@ -608,7 +627,7 @@ def report_spec() -> core.ToolSpec:
             {"added": {"type": "integer"}, "total": {"type": "integer"}, "title": {"type": "string"}, "summary": {"type": "string"},
              "items": {"type": "array"}, "sections": {"type": "object"}, "sources": {"type": "object"}, "report_file": {"type": "string"},
              "stats": {"type": "object"}, "config": {"type": "array"}},
-            "report", common=["verbosity", "fields", "format", "meta", "budget_tokens", "unchanged_since", "save_to"],
+            "report", common=["verbosity", "fields", "format", "meta", "budget_tokens", "unchanged_since", "cursor", "save_to"],
             levels={"scope": "S", "since": "S", "title": "S", "summary": "S"},
             target=lambda a: str(a.get("action") or "-")))
 

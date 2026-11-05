@@ -226,6 +226,19 @@ def build_report(events: list[dict], tasks: list[dict], items: list[dict], meta:
     return report
 
 
+def overflow_lines(sections: dict[str, list[str]], max_lines: int) -> list[list[str]]:
+    """Pozycje sekcji ponad `max_lines` jako pary [rodzaj, wiersz] w kolejności sekcji; to treść stronicowana przez `cursor`."""
+    if max_lines <= 0:
+        return []
+    return [[kind, line] for kind in KINDS for line in sections.get(kind, [])[max_lines:]]
+
+
+def page_sections(entries: list[list[str]]) -> dict[str, list[str]]:
+    """Strona pozycji [rodzaj, wiersz] zgrupowana w sekcje raportu (tylko niepuste, w kolejności `KINDS`)."""
+    return {kind: [line for entry_kind, line in entries if entry_kind == kind] for kind in KINDS
+            if any(entry_kind == kind for entry_kind, _ in entries)}
+
+
 def render_report_text(report: dict) -> str:
     """Tekst zwarty: tytuł, streszczenie i sekcje (nagłówek bez wcięcia, pozycje z wcięciem dwóch spacji)."""
     lines = [report[k] for k in ("title", "summary") if report.get(k)]

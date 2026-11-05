@@ -6,7 +6,9 @@ katalogu (zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*`), `mcp_core.ERROR_CO
 
 Parametry narzędzi stoją w README jako listy `- **`parametr`:** …` między znacznikami
 `<!-- generowane: parametry NARZĘDZIE -->` i `<!-- /generowane -->`, a zmienne sterujące jako lista między znacznikami
-`<!-- generowane: zmienne -->` i `<!-- /generowane -->`. Regiony parametrów odtwarza z `tools/list`, a region zmiennych
+`<!-- generowane: zmienne -->` i `<!-- /generowane -->`, a macierz pól wspólnych (rozdział 2) jako lista między znacznikami
+`<!-- generowane: macierz -->` i `<!-- /generowane -->` (odtwarzana z `mcp_core.COMMON_MATRIX` zawężonej do narzędzi własnych).
+Regiony parametrów odtwarza z `tools/list`, a region zmiennych
 z wykazu `/danaco-nexus/danaco-config/danaco-code-cli-config/variables/code-cli-variables.json` (typ, wartość domyślna,
 opis, dozwolone wartości) jedno polecenie:
 `python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write` (zapis w README).
@@ -66,7 +68,14 @@ VARIABLE_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
 #: Wykonane podmiany redakcyjne: (miejsce, zapis przed podmianą). Test zgłasza je jako ostrzeżenia.
 REPLACEMENT_LOG: list[tuple[str, str]] = []
 VARIABLES_REGION = "zmienne"
-REGION_START = re.compile(r"^<!-- generowane: (?:parametry (danaco_[a-z_]+)|(zmienne)) -->$")
+MATRIX_REGION = "macierz"
+REGION_START = re.compile(r"^<!-- generowane: (?:parametry (danaco_[a-z_]+)|(zmienne)|(macierz)) -->$")
+#: Kolejność nazw narzędzi własnych (skróconych) w wierszach macierzy pól wspólnych w rozdziale 2.
+MATRIX_TOOL_ORDER = ("read", "glob", "grep", "stat", "write", "edit", "notebook_edit", "shell", "shell_job", "web_fetch", "task_create",
+                     "task_get", "task_list", "task_update", "report")
+MATRIX_LEVEL_NAMES = {"V": "basic", "S": "standard", "F": "full"}
+MATRIX_ALL = "wszystkie narzędzia własne"
+MATRIX_ITEM = re.compile(r"^- \*\*`([a-z_]+)`:\*\* poziom `(basic|standard|full)` · narzędzia: (.+)$")
 REGION_END = "<!-- /generowane -->"
 LINE_WIDTH = 100
 ITEM_NAME = re.compile(r"^- \*\*`([^`]+)`:\*\*")
@@ -238,7 +247,7 @@ def readme_regions(text: str) -> dict[str, list[str]]:
     for line in text.splitlines():
         start = REGION_START.match(line)
         if start:
-            current = start.group(1) or start.group(2)
+            current = start.group(1) or start.group(2) or start.group(3)
             result[current] = []
         elif line == REGION_END:
             current = None
@@ -247,15 +256,65 @@ def readme_regions(text: str) -> dict[str, list[str]]:
     return result
 
 
+def own_tools(rows: dict[str, list[list[str]]]) -> list[str]:
+    """Nazwy skrócone narzędzi własnych (mają pole `verbosity`) w kolejności `MATRIX_TOOL_ORDER`; pozostałe na końcu alfabetycznie."""
+    found = sorted(name.removeprefix("danaco_") for name, table in rows.items() if any(row[0] == "verbosity" for row in table))
+    return sorted(found, key=lambda name: (MATRIX_TOOL_ORDER.index(name) if name in MATRIX_TOOL_ORDER else len(MATRIX_TOOL_ORDER), name))
+
+
+def matrix_expected(own: list[str]) -> dict[str, tuple[str, list[str]]]:
+    """Macierz `COMMON_MATRIX` zawężona do narzędzi własnych: pole → (poziom, nazwy skrócone w kolejności `own`).
+
+    Nazwy z macierzy, których nie ma wśród narzędzi własnych (np. `web_search`), są pomijane."""
+    return {field: (MATRIX_LEVEL_NAMES[mcp_core.COMMON_LEVELS[field]], [name for name in own if who is None or name in who])
+            for field, who in mcp_core.COMMON_MATRIX.items()}
+
+
+def matrix_tools_text(names: list[str], own: list[str]) -> str:
+    missing = [name for name in own if name not in names]
+    if not missing:
+        return MATRIX_ALL
+    if len(missing) <= 2:
+        return "wszystkie poza " + " i ".join(f"`danaco_{name}`" for name in missing)
+    return ", ".join(f"`danaco_{name}`" for name in names)
+
+
+def render_matrix(own: list[str]) -> list[str]:
+    """Region macierzy pól wspólnych (rozdział 2): jedna pozycja listy na pole, w kolejności `COMMON_MATRIX`."""
+    lines: list[str] = []
+    for field, (level, names) in matrix_expected(own).items():
+        lines += render_text_item(f"- **`{field}`:** poziom `{level}` · narzędzia: {matrix_tools_text(names, own)}")
+    return lines
+
+
+def parse_matrix(lines: list[str], own: list[str]) -> dict[str, tuple[str, list[str]]]:
+    """Macierz odczytana z regionu README (niezależnie od zawinięcia): pole → (poziom, nazwy skrócone w kolejności `own`)."""
+    result: dict[str, tuple[str, list[str]]] = {}
+    for item in parse_region_lines(lines):
+        found = MATRIX_ITEM.match(item)
+        if found is None:
+            raise AssertionError(f"Pozycja macierzy w nieznanej postaci: {item}")
+        field, level, text = found.groups()
+        named = re.findall(r"`danaco_([a-z_]+)`", text)
+        names = own if text == MATRIX_ALL else [n for n in own if n not in named] if text.startswith("wszystkie poza ") else named
+        result[field] = (level, [n for n in own if n in names])
+    return result
+
+
 def regenerate(text: str, rows: dict[str, list[list[str]]]) -> str:
-    """README z regionami parametrów odtworzonymi z `tools/list` i regionem zmiennych z `readme_variables.tsv`."""
+    """README z regionami parametrów odtworzonymi z `tools/list`, regionem zmiennych z wykazu zmiennych i regionem macierzy pól wspólnych."""
     out: list[str] = []
     skipping = False
     for line in text.splitlines():
         start = REGION_START.match(line)
         if start:
             out.append(line)
-            out += render_variables(variable_rows()) if start.group(2) else render_region(rows[start.group(1)])
+            if start.group(2):
+                out += render_variables(variable_rows())
+            elif start.group(3):
+                out += render_matrix(own_tools(rows))
+            else:
+                out += render_region(rows[start.group(1)])
             skipping = True
         elif line == REGION_END:
             skipping = False
@@ -339,8 +398,26 @@ class ReadmeContractTest(unittest.TestCase):
         print("\n".join(format_replacements()))
 
     def test_tool_names_match_tools_list(self):
-        self.assertEqual(set(self.documented) - {VARIABLES_REGION}, set(self.rows))
+        self.assertEqual(set(self.documented) - {VARIABLES_REGION, MATRIX_REGION}, set(self.rows))
         self.assertEqual(len(self.rows), 25)
+
+    def test_common_field_matrix_matches_code_and_tools_list(self):
+        own = own_tools(self.rows)
+        self.assertEqual(set(own), set(MATRIX_TOOL_ORDER), "Zbiór narzędzi własnych różni się od MATRIX_TOOL_ORDER")
+        region = self.documented.get(MATRIX_REGION)
+        self.assertIsNotNone(region, "Brak regionu macierzy pól wspólnych w README")
+        self.assertEqual(region, render_matrix(own), "Region macierzy różni się od COMMON_MATRIX; polecenie odtworzenia: "
+                         "python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write")
+        expected = matrix_expected(own)
+        self.assertEqual(parse_matrix(region, own), expected)  # zdania README oznaczają dokładnie to, co COMMON_MATRIX
+        self.assertEqual(list(expected), list(mcp_core.COMMON_MATRIX))
+        for field, (_level, names) in expected.items():  # macierz odpowiada schematom z tools/list (pola własne narzędzia pomijane)
+            actual = [name for name in own if any(row[0] == field for row in self.rows[f"danaco_{name}"])]
+            self.assertEqual(actual, names, f"Pole wspólne {field}: tools/list różni się od COMMON_MATRIX")
+
+    def test_readme_has_no_unresolved_variable_template(self):
+        with open(README, encoding="utf-8") as stream:
+            self.assertNotIn("DCC_TOOLS__", stream.read())
 
     def test_parameter_lists_match_tools_list(self):
         for tool, table in self.rows.items():

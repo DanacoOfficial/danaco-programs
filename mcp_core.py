@@ -550,8 +550,8 @@ COMMON_MATRIX: dict[str, set[str] | None] = {
                "task_list", "task_update", "stat", "report"},
     "meta": _ALL,
     "budget_tokens": {"read", "glob", "grep", "shell", "shell_job", "web_fetch", "web_search", "notebook_edit", "task_list", "report"},
-    "unchanged_since": {"read", "glob", "grep", "web_fetch", "web_search", "notebook_edit", "task_get", "task_list", "stat"},
-    "cursor": {"glob", "grep", "shell_job", "web_search", "report"},
+    "unchanged_since": {"read", "glob", "grep", "web_fetch", "web_search", "notebook_edit", "task_get", "task_list", "stat", "report"},
+    "cursor": {"glob", "grep", "shell_job", "web_search", "report", "task_list"},
     "save_to": {"glob", "grep", "read", "notebook_edit", "shell", "shell_job", "web_fetch", "web_search", "task_list", "edit", "report"},
     "note": {"write", "edit", "notebook_edit", "shell", "task_create", "task_update"},
 }

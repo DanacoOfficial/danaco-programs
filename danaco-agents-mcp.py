@@ -27,7 +27,7 @@ TOOL_NAMES = {"start": "danaco_agent_start", "result": "danaco_agent_result", "s
 STATE_NAMES = {"uruchamianie": "starting", "pracuje": "working", "gotowy": "ready", "zakonczony": "finished",
                "blad": "error", "zatrzymany": "stopped"}
 LIST_FILTERS = {"all": None, "working": A.WORKING_STATES, "finished": ("gotowy", "zakonczony"), "failed": ("blad",),
-                "stopped": ("zatrzymany",)}
+                "stopped": ("zatrzymany",), "error": ("blad",), "starting": ("uruchamianie",), "ready": ("gotowy",)}
 
 
 def tool_ref(key: str) -> str:
@@ -266,7 +266,7 @@ def tool_definitions() -> dict:
                              None),
         TOOL_NAMES["list"]: (tool_list, "Wykaz agentów w tle", LIST_TEXT.format(**refs), schema({
             "state": {"type": "string", "enum": list(LIST_FILTERS), "default": "all",
-                      "description": "Filtr stanu agentów: all, working, finished, failed albo stopped. Domyślnie all."}}), READ_ONLY, None),
+                      "description": "Filtr stanu agentów: all, working, finished, failed (obejmuje stan error) albo stopped. Domyślnie all."}}), READ_ONLY, None),
     }
 
 

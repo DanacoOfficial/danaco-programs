@@ -93,6 +93,17 @@ class McpServerTests(unittest.TestCase):
         self.assertIn("Pola pelny nie należą do narzędzia", odpowiedzi[2]["result"]["content"][0]["text"])
         self.assertEqual(odpowiedzi[6]["error"]["code"], -32602)
 
+    def test_agent_list_state_filter_accepts_error_starting_and_ready(self) -> None:
+        """Enum `state` zachowuje dotychczasowe wartości i dodaje error (synonim failed), starting oraz ready."""
+        nowe = ("error", "starting", "ready")
+        odpowiedzi = self.mcp_session([("danaco_agent_list", {"state": stan}) for stan in nowe])
+        pole = next(t for t in odpowiedzi[1]["result"]["tools"] if t["name"] == "danaco_agent_list")["inputSchema"]["properties"]["state"]
+        self.assertEqual(pole["enum"], ["all", "working", "finished", "failed", "stopped", *nowe])
+        self.assertIn("failed (obejmuje stan error)", pole["description"])
+        for odpowiedz, stan in zip(odpowiedzi[2:], nowe):
+            self.assertFalse(odpowiedz["result"]["isError"], odpowiedz)
+            self.assertIn(f"w stanie {stan}: brak", odpowiedz["result"]["content"][0]["text"])
+
     @unittest.skip(REASON_RETIRED)
     def test_server_registry_and_subagent_profiles(self) -> None:
         rejestr = (MCP / "servers.tsv").read_text(encoding="utf-8")
