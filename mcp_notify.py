@@ -1,9 +1,9 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Powiadomienia postępu serwerów MCP (`notifications/progress`) dla wywołań z `_meta.progressToken`; tekst wyniku bez zmian.
+"""Powiadomienia serwerów MCP: postęp (`notifications/progress`, wywołania z `_meta.progressToken`) i dziennik (`logging`); tekst wyniku bez zmian.
 
 Moduł rdzenia: nie importuje narzędzi, z rdzenia używa tylko `mcp_core` (ustawienia) i `mcp_guard` (maskowanie). Kontekst wywołania
 leży w `threading.local` (wątek na wywołanie); Server otwiera go (`open_call`) i zamyka (`close_call`), narzędzia wołają `progress`
-albo `ticker`. Ustawienia: DCC_TOOLS_CORE_PROGRESS, DCC_TOOLS_CORE_PROGRESS_AFTER_MS, DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS.
+albo `ticker`. Ustawienia: DCC_TOOLS_CORE_PROGRESS, DCC_TOOLS_CORE_PROGRESS_AFTER_MS, DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS. Dziennik: DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL (`log`, `logging/setLevel`).
 """
 from __future__ import annotations
 
@@ -143,3 +143,65 @@ def ticker(message_fn: Callable[[], str], total: float | None = None, step_s: fl
     finally:
         stop.set()
         thread.join(TICKER_JOIN_S)
+
+
+LEVELS = ("debug", "info", "notice", "warning", "error", "critical", "alert", "emergency")
+LOG_DATA_MAX = 600
+LOG_VARIABLE_CHOICES = ("off", "error", "warning", "notice", "info")
+LOG_DEFAULT_LEVEL = "warning"
+
+_log_state: dict[str, Any] = {"level": None, "send": None, "mask": None}
+
+
+def attach(send: Callable[[dict[str, Any]], None], mask: Callable[[str], str]) -> None:
+    """Server woła przy `initialize` (od tej chwili jest klient); `mask` wstrzykuje Server."""
+    _log_state["send"], _log_state["mask"] = send, mask
+
+
+def detach() -> None:
+    """Server woła po zamknięciu wejścia: `log` nic już nie wysyła."""
+    _log_state["send"] = None
+
+
+def _core_setting(param: str, default: Any, kind: str = "str", choices: tuple[str, ...] | None = None) -> Any:
+    import mcp_core as core  # noqa: PLC0415 — mcp_core importuje ten moduł, więc import dopiero w chwili użycia
+
+    return core.setting("CORE", param, default=default, kind=kind, choices=choices)
+
+
+def _variable_level() -> str:
+    return str(_core_setting("LOG_NOTIFY_LEVEL", LOG_DEFAULT_LEVEL, choices=LOG_VARIABLE_CHOICES))
+
+
+def channel_enabled() -> bool:
+    return _variable_level() != "off"
+
+
+def set_level(level: str) -> None:
+    """Poziom z `logging/setLevel` (do końca procesu); przy `off` zmiennej ignorowany."""
+    if level in LEVELS and channel_enabled():
+        _log_state["level"] = level
+
+
+def effective_level() -> str | None:
+    """Poziom z `logging/setLevel` albo ze zmiennej; None, gdy kanał wyłączony."""
+    variable = _variable_level()
+    return None if variable == "off" else (_log_state["level"] or variable)
+
+
+def log(level: str, logger: str, text: str, detail: list[str] | None = None) -> None:
+    """Wysyła `notifications/message` (`data` po `mask`, ≤ 600 znaków); bez klienta, przy `off` i poniżej poziomu nic nie robi."""
+    send, mask = _log_state["send"], _log_state["mask"]
+    if send is None or level not in LEVELS:
+        return
+    try:
+        threshold = effective_level()
+        if threshold is None or LEVELS.index(level) < LEVELS.index(threshold):
+            return
+        rows = [str(line) for line in (detail or [])][: max(0, int(_core_setting("ACTIVITY_VIEW_DETAIL_LINES", 3, kind="int")))]
+        data = "\n".join([str(text), *rows])
+        data = (mask(data) if mask is not None else data)[:LOG_DATA_MAX]
+        send({"jsonrpc": "2.0", "method": "notifications/message", "params": {"level": level, "logger": logger, "data": data}})
+    except Exception:  # noqa: BLE001 — dziennik jest dodatkiem: jego błąd nie zmienia przebiegu narzędzia
+        return
+

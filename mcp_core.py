@@ -1121,6 +1121,7 @@ class Server:
         self.content_cache = cache.ContentCache()
         self._seen: collections.OrderedDict[tuple[str, str], tuple[str, float]] = collections.OrderedDict()
         self._seen_lock = threading.Lock()
+        self.log_level: str | None = None  # poziom z `logging/setLevel` (ma pierwszeństwo nad DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL)
         session_summary.set_server(name)
 
     # -- wyjście
@@ -1499,6 +1500,8 @@ class Server:
             self._initialize(id_, params)
         elif method == "ping":
             self.respond(id_, {})
+        elif method == "logging/setLevel":
+            self._set_level(id_, params)
         elif method == "tools/list":
             self.respond(id_, {"tools": self.tools_list()})
         elif method == "tools/call":
@@ -1509,8 +1512,23 @@ class Server:
     def _initialize(self, id_: Any, params: dict[str, Any]) -> None:
         version = params.get("protocolVersion") or "2025-06-18"
         instructions = self._instructions() if callable(self._instructions) else self._instructions
-        self.respond(id_, {"protocolVersion": version, "capabilities": {"tools": {"listChanged": False}},
+        capabilities: dict[str, Any] = {"tools": {"listChanged": False}}
+        if mcp_notify.channel_enabled():
+            capabilities["logging"] = {}
+        mcp_notify.attach(self._send, mcp_guard.mask)
+        self.respond(id_, {"protocolVersion": version, "capabilities": capabilities,
                            "serverInfo": {"name": self.name, "version": self.version}, "instructions": instructions})
+
+    def _set_level(self, id_: Any, params: dict[str, Any]) -> None:
+        """`logging/setLevel`: poziom trafia do `Server.log_level` i `mcp_notify`; nieznany poziom to błąd -32602."""
+        level = params.get("level")
+        if level not in mcp_notify.LEVELS:
+            self.respond(id_, error={"code": -32602, "message": f"Nieznany poziom: {level}. Poziomy: {', '.join(mcp_notify.LEVELS)}."})
+            return
+        if mcp_notify.channel_enabled():
+            self.log_level = level
+            mcp_notify.set_level(level)
+        self.respond(id_, {})
 
     def _tools_call(self, id_: Any, params: dict[str, Any], sync: bool) -> None:
         name = params.get("name")
@@ -1558,6 +1576,7 @@ class Server:
                     self.handle(item)
                 else:
                     self.respond(None, error={"code": -32600, "message": "Komunikat JSON-RPC musi być obiektem."})
+        mcp_notify.detach()
         self._finish_calls()
 
     @staticmethod
