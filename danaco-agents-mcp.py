@@ -177,6 +177,7 @@ def tool_result(arg: dict) -> tuple[str, dict]:
     wait_s = number_argument(arg, "wait_s", 0, 0, 1800)
     full = boolean_argument(arg, "full", False)
     if wait_s > 0:
+        A.load(session_id(), number)  # nieznany agent: błąd przed startem tickera, więc bez powiadomień postępu
         with mcp_notify.ticker(result_progress_message(session_id(), number), total=wait_s):
             dane = A.result(session_id(), number, wait_s)
     else:

@@ -43,7 +43,7 @@ class ProgressUpdateTests(UpdateProgressCase):
         self.assertEqual((task["progress"], task["rev"]), (70, before + 1))
         self.assertEqual(task["history"][-1]["changes"], {"progress": [None, 70]})
         card = self.first_text(server.call("danaco_task_get", {"taskId": "1"}))
-        self.assertIn("progress=70%", card)
+        self.assertIn("postęp: 70 % [███████░░░]", card)
 
     def test_ids_set_the_same_progress_for_all_tasks(self):
         """Test 2: z `ids` ten sam postęp trafia do obu zadań."""

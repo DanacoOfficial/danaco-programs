@@ -35,7 +35,9 @@ AGENTS = load_module("danaco_agents_mcp_watch", MCP / "danaco-agents-mcp.py")
 SESSION = "s1"
 ACCOUNT = "danaco-official"
 RESULT_TEXT = "wynik próbny agenta\nkolejny wiersz\n"
-TOOLS_LIST_SHA256 = "7fe98bb383a2f93947ade33d9a48019cf6c83f962016b1a15addc5435fa0a9f4"  # od dodania pola `notify` w danaco_agent_start
+TOOLS_LIST_SNAPSHOT = TESTS / "snapshots" / "results" / "danaco-agents-mcp" / "tools_list.txt"
+TOOLS_LIST_SHA256 = hashlib.sha256(json.dumps(json.loads(TOOLS_LIST_SNAPSHOT.read_text(encoding="utf-8")), ensure_ascii=False,
+                                              sort_keys=True).encode("utf-8")).hexdigest()  # zrzut `tools/list` serwera (result_snapshot.py)
 LAUNCH_ENABLED = {"DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED": "1"}
 
 
@@ -341,11 +343,8 @@ class LifecycleTests(WatchCase):
 
 class ContractTests(unittest.TestCase):
     def test_tools_list_unchanged(self) -> None:
-        """Skrót `tools/list` sprzed zmian schematów; pola dodane później (`danaco_agent_list.wait_s`) są pomijane i mają własne testy."""
+        """`tools/list` załadowanego serwera jest tożsame ze zrzutem `tools_list.txt` (jedno źródło dla wszystkich testów serwera agentów)."""
         listing = json.loads(json.dumps(AGENTS.tools_list()))
-        for tool in listing:
-            if tool["name"] == "danaco_agent_list":
-                del tool["inputSchema"]["properties"]["wait_s"]
         digest = hashlib.sha256(json.dumps(listing, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
         self.assertEqual(digest, TOOLS_LIST_SHA256)
 

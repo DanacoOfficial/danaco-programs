@@ -4,7 +4,7 @@
 |---|---|
 | **Nazwa** | Zrzuty wyników narzędzi MCP — dane testowe i wzorce |
 | **Grupa** | Danaco Config / Danaco MCP Programs Config |
-| **Opis** | Dane wejściowe (`fixtures/`) i zrzuty wyników 25 narzędzi serwerów<br>MCP (`results/`) dla `result_snapshot.py` i `test_byte_identity.py`.<br>Zrzut zawiera pierwszy blok tekstu wyniku, wartość `isError` i typy<br>bloków `content` każdego przypadku, a dla serwera agentów także<br>`tools/list`. Test porównuje wyniki bajt w bajt, więc dowodzi, że<br>zmiany kodu nie zmieniają tekstu wyników narzędzi. Fragmenty zmienne<br>w czasie (czasy, daty, ścieżki, losowe identyfikatory) są<br>normalizowane. |
+| **Opis** | Dane wejściowe (`fixtures/`) i zrzuty wyników 26 narzędzi serwerów<br>MCP (`results/`) dla `result_snapshot.py` i `test_byte_identity.py`.<br>Zrzut zawiera pierwszy blok tekstu wyniku, wartość `isError` i typy<br>bloków `content` każdego przypadku, a dla serwera agentów także<br>`tools/list`. Test porównuje wyniki bajt w bajt, więc dowodzi, że<br>zmiany kodu nie zmieniają tekstu wyników narzędzi. Fragmenty zmienne<br>w czasie (czasy, daty, ścieżki, losowe identyfikatory) są<br>normalizowane. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
 | **Data** | 2026-11-05 |

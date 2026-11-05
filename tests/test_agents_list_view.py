@@ -53,10 +53,9 @@ class SchemaTests(ListCase):
         self.assertTrue(properties["wait_s"]["description"].endswith("Domyślnie 0."))
         self.assertFalse(self.tool()["inputSchema"]["additionalProperties"])
 
-    def test_rest_of_tools_list_equals_state_before_change(self) -> None:
+    def test_tools_list_matches_the_snapshot(self) -> None:
+        """`tools/list` z polem `wait_s` jest tożsame ze zrzutem `tools_list.txt` serwera (jedno źródło dla testów serwera agentów)."""
         listing = copy.deepcopy(AGENTS.tools_list())
-        entry = next(t for t in listing if t["name"] == TOOL)
-        del entry["inputSchema"]["properties"]["wait_s"]
         digest = hashlib.sha256(json.dumps(listing, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
         self.assertEqual(digest, base.TOOLS_LIST_SHA256)
 

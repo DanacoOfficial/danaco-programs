@@ -27,11 +27,12 @@ import mcp_notify  # noqa: E402
 import mcp_resources  # noqa: E402
 from module_loader import load_module  # noqa: E402
 
+os.environ.pop("DCC_BACKGROUND_AGENTS_ALLOWED_MODELS", None)  # lista modeli w opisie `model` z agents.json, jak w zrzutach
 AGENTS = load_module("danaco_agents_mcp_start_notify", MCP / "danaco-agents-mcp.py")
 SESSION = "s1"
 ACCOUNT = "danaco-official"
 TASK = "Zadanie próbne dla pola notify; bez zmian plików, wynik w katalogu agenta."
-TOOLS_LIST_SHA256_BEFORE_NOTIFY = "b8aaaef6eade333a755a81fbf691d7a13fa8b1602d67601334673793822cda6f"
+TOOLS_LIST_SNAPSHOT = TESTS / "snapshots" / "results" / "danaco-agents-mcp" / "tools_list.txt"
 LAUNCH_ENABLED = {"DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED": "1"}
 
 
@@ -110,12 +111,11 @@ class StartNotifySchemaTests(unittest.TestCase):
         self.assertNotIn("notify", schema["required"])
         self.assertIs(schema["additionalProperties"], False)
 
-    def test_rest_of_tools_list_is_identical_to_state_before_notify(self) -> None:
+    def test_tools_list_matches_the_snapshot(self) -> None:
+        """`tools/list` z polem `notify` jest tożsame ze zrzutem `tools_list.txt` serwera (jedno źródło dla testów serwera agentów)."""
         listing = copy.deepcopy(AGENTS.tools_list())
-        start = next(t for t in listing if t["name"] == "danaco_agent_start")
-        del start["inputSchema"]["properties"]["notify"]
-        digest = hashlib.sha256(json.dumps(listing, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
-        self.assertEqual(digest, TOOLS_LIST_SHA256_BEFORE_NOTIFY)
+        snapshot = json.loads(TOOLS_LIST_SNAPSHOT.read_text(encoding="utf-8"))
+        self.assertEqual(json.dumps(listing, ensure_ascii=False, sort_keys=True), json.dumps(snapshot, ensure_ascii=False, sort_keys=True))
 
 
 class StartNotifyTests(StartNotifyCase):
