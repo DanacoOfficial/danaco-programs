@@ -258,7 +258,10 @@ Pełny zestaw pól każdego narzędzia podaje jego wykaz parametrów w rozdziale
 - **Etap 2:** `danaco_programs_catalog` z `category` zwraca programy kategorii · limit: 250 znaków
   na program
 - **Etap 3:** `danaco_programs_describe` zwraca kartę programu i skill · limit: 1500 znaków opisu;
-  skill w całości do granicy wyniku
+  skill w całości do granicy wyniku; skill w całości jest też zasobem `danaco://programs/skill/<nazwa>`.
+  Po tekście wynik niesie bloki `resource_link` (kolejność: skill, plik programu, wpis rejestru): do SKILL.md
+  (także przy `include_skill=false`), do pliku programu `file://<path>` (tylko gdy plik istnieje lokalnie, na
+  danaco-nexus) i do wpisu rejestru `file://…/registry/<kategoria>.json`
 
 Opis serwera (instrukcja i opisy narzędzi) mieści się w 40000 znaków
 (`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH`); `prompts/list` jest osobną metodą i nie wchodzi do tego
