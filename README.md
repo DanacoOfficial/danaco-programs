@@ -117,6 +117,10 @@ Moduły rdzenia:
   `filter_paths`, `partition_paths`, `mask`, `audit`, `status`
 - **`mcp_notify.py`:** powiadomienia postępu `notifications/progress` dla wywołań z
   `_meta.progressToken`: `open_call`, `close_call`, `progress`, `ticker`; nie importuje narzędzi
+- **`mcp_resources.py`:** zasoby MCP (`danaco://…`), subskrypcje: `Provider`, `register`,
+  `list_resources`, `list_templates`, `read`, `subscribe`, `unsubscribe`, `notify_updated`,
+  `notify_list_changed`, `is_registered`; rejestruje zasoby wspólne rdzenia (`register_core`);
+  importuje z rdzenia tylko `mcp_core`, `mcp_guard` i `activity`
 - **`cache.py`:** `etag`, odpowiedź „bez zmian”, `ContentCache` (LRU w pamięci i na dysku),
   `SnapshotStore` (migawki dla `cursor`)
 - **`activity.py`:** digest po polsku, dziennik `activity.jsonl` i `activity.md`
@@ -387,6 +391,7 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `mcp_core.py` — wspólny rdzeń serwerów MCP: protokół, argumenty, zapis nadwyżki wyniku, `ToolSpec`, koperta wyniku, ustawienia · tworzy: danaco-official · trwały: tak
 - `mcp_guard.py` — ochrona ścieżek, maskowanie wyjścia i dziennik decyzji · tworzy: danaco-official · trwały: tak
 - `mcp_notify.py` — powiadomienia postępu (`notifications/progress`) dla wywołań z `_meta.progressToken`: kontekst wywołania, `progress`, `ticker` · tworzy: danaco-official · trwały: tak
+- `mcp_resources.py` — zasoby MCP (`resources/*`, adresy `danaco://…`): rejestr dostawców, odczyt z ochroną ścieżek i maskowaniem, subskrypcje, powiadomienia `notifications/resources/updated` i `notifications/resources/list_changed`, obserwator mtime plików sesji · tworzy: danaco-official · trwały: tak
 - `cache.py` — `etag`, „bez zmian”, pamięć podręczna LRU, migawki kursora · tworzy: danaco-official · trwały: tak
 - `activity.py` — digest po polsku i dziennik aktywności (`activity.jsonl`, `activity.md`) · tworzy: danaco-official · trwały: tak
 - `results_output.py` — katalog wyników sesji i zapis `save_to` · tworzy: danaco-official · trwały: tak
@@ -1570,6 +1575,44 @@ także przez dowiązanie); ścieżka bezwzględna jest dozwolona wyłącznie w k
 daje sufiks `-2`, `-3` (z `DCC_TOOLS_CORE_SAVE_TO_OVERWRITE=1` plik jest nadpisywany). Odpowiedź
 podaje `saved_to`, rozmiar, skrót i pierwsze `DCC_TOOLS_CORE_SAVE_PREVIEW_LINES` wierszy podglądu.
 
+### Zasoby sesji
+
+Przy `DCC_TOOLS_CORE_RESOURCES=1` (domyślnie) każdy serwer deklaruje w `initialize` zdolność
+`resources` (`subscribe` i `listChanged` równe `true`) i obsługuje metody `resources/list`,
+`resources/templates/list`, `resources/read`, `resources/subscribe` i `resources/unsubscribe`
+(bez stronicowania, najwyżej 500 pozycji; nadwyżka jest ucinana, a opis pozycji dostaje dopisek
+„(pierwsze 500)”). Przy `0` odpowiedź `initialize` jest taka jak dawniej, metody `resources/*` zwracają
+błąd metody nieznanej (`-32601`), a odnośniki `resource_link` wskazują adresy `file://`. Serwer
+emituje adres `danaco://` tylko do zasobu, który sam obsługuje w `resources/read`. Zasoby wspólne
+rejestruje rdzeń w każdym serwerze (przy starcie, przed `initialize`); zasoby właściwe dla obszaru
+rejestrują serwery tego obszaru i tylko one emitują do nich odnośniki.
+
+| Adres | Serwer | Treść | Typ | Subskrypcja |
+|---|---|---|---|---|
+| `danaco://overflow/{nazwa}` | każdy | plik nadwyżki wyniku (nazwa bez `/` i `..`) | `text/plain` | nie |
+| `danaco://session/activity.md` | każdy | `<sesja>/activity.md` (gdy plik istnieje) | `text/markdown` | tak |
+| `danaco://session/activity.jsonl` | każdy | `<sesja>/activity.jsonl` | `application/x-ndjson` | nie |
+| `danaco://session/tasks.md` | każdy | `<sesja>/tasks.md` | `text/markdown` | tak |
+| `danaco://session/session.json` | każdy | `<sesja>/session.json` | `application/json` | tak |
+| `danaco://session/status` | każdy | stan sesji z `session_summary.build()` (do czasu renderu `danaco_status` treść `session.json` w bloku kodu) | `text/markdown` | tak |
+| `danaco://session/report.md` | każdy | ostatni plik w `reports/` (eksport `md`, inaczej `report.md`) | `text/markdown` | tak |
+| `danaco://session/files/{ścieżka}` | każdy | plik z `files/` sesji, rekurencyjnie (ścieżka względna bez `..`, bez wyjścia z `files/` także przez dowiązanie) | wg rozszerzenia | nie |
+
+Odczyt `resources/read` przechodzi tę samą ochronę ścieżek (`mcp_guard.check_path`), maskowanie
+(`mcp_guard.mask_result` dla `text/*`, `application/json` i `application/x-ndjson`) i dziennik
+aktywności (`tool: resource`, `kind: read`, `target: <adres>`) co `danaco_read`. Zasób większy niż
+`DCC_TOOLS_CORE_RESOURCES_MAX_BYTES` (1 MiB) jest ucinany do pełnego wiersza z dopiskiem
+`…[+<N> bajtów, plik=<ścieżka>]`. Kody błędów: `-32002` (`ERR not_found` i `ERR protected_path`),
+`-32602` (adres nieprawidłowy, np. `..`), `-32603` (błąd wewnętrzny). Subskrypcja nieistniejącego
+adresu nie jest błędem. Powiadomienie `notifications/resources/updated {"uri"}` wychodzi tylko dla
+adresu subskrybowanego, najczęściej co 500 ms dla tego samego adresu (ostatnia zmiana w oknie jest
+wysyłana z opóźnieniem); po zamknięciu wejścia serwer nic nie wysyła. Zmiany własnego procesu zgłaszają
+dziennik aktywności i pulpit sesji; zmiany dokonane przez inne procesy sesji wykrywa wątek
+sprawdzający czas modyfikacji plików co 2 s, uruchamiany dopiero przy pierwszej subskrypcji
+`danaco://session/*`. Odczyt zasobu `activity.*`, `session.json` albo `status` nie wyzwala
+powiadomienia o tym samym zasobie (wyciszenie na 3 s). Tabelę uzupełniają serwery obszarów
+(`danaco://task/{id}`, `danaco://job/…`, `danaco://agent/…`, `danaco://programs/…`).
+
 ### Pola zdarzenia dziennika aktywności
 
 Pole `status` zdarzenia w `activity.jsonl` opisuje rozdział 7. Pozostałe pola zdarzenia: `v`, `seq`,
@@ -1640,6 +1683,9 @@ Sekcja `gateway` ma wartość `null` bez odczytu widoku bramy.
   bezpieczeństwa (zdarzenie `masked`) i do szczegółów zdarzenia w dzienniku aktywności. Filtr
   wyłącza wyłącznie `DCC_TOOLS_CORE_MASK_RESULTS=0`; głowa `DANACO_CODE_CLI_TOOLS_CORE_ENABLED` nie
   ma na niego wpływu.
+- **Zasoby MCP:** `resources/read` przechodzi tę samą ochronę ścieżek, maskowanie i dziennik co
+  `danaco_read`; nazwa pliku nadwyżki i ścieżka w `danaco://session/files/` nie mogą zawierać `..`
+  ani wychodzić z katalogu (także przez dowiązanie symboliczne)
 - **Kontrola adresów sieci:** `danaco_web_fetch` odrzuca adresy lokalne i prywatne oraz hosty z
   `DCC_TOOLS_WEB_HOSTS_DENIED` kodem `ssrf_blocked`; `DCC_TOOLS_WEB_LOCAL_ALLOWED=1` zdejmuje
   kontrolę adresów lokalnych i prywatnych.
@@ -1759,7 +1805,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(139). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(144). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -1865,6 +1911,12 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   serwer danaco-tasks-mcp udostępnia narzędzie danaco_report.
 - **`DCC_TOOLS_CORE_REPORT_MAX_LINES`:** typ: liczba · domyślna: `40` · dozwolone: liczba ≥ 1 ·
   Największa liczba wierszy raportu sesji w wyniku danaco_report.
+- **`DCC_TOOLS_CORE_RESOURCES`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  serwery udostępniają zasoby sesji (resources/list, resources/read, subskrypcje) pod adresami
+  danaco://.
+- **`DCC_TOOLS_CORE_RESOURCES_MAX_BYTES`:** typ: liczba · domyślna: `1048576` · dozwolone: liczba ≥
+  1024 · Największy zasób zwracany w całości przez resources/read; większy jest ucinany z wierszem o
+  nadwyżce.
 - **`DCC_TOOLS_CORE_RESULTS_DIR`:** typ: tekst · domyślna: `$TMPDIR/danaco-tools/activity` ·
   dozwolone: ścieżka katalogu · Korzeń wyników widocznych dla Danaco Official: dziennik aktywności,
   tablica zadań, raporty i pliki save_to.
@@ -2206,7 +2258,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 139 zmiennych, z
+nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 144 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
