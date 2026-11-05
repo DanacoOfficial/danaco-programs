@@ -904,6 +904,7 @@ Zapisuje plik atomowo: tworzy, nadpisuje albo dopisuje treść na końcu lub na 
 #### `danaco_edit`
 
 Edytuje plik: zamienia fragment, zastępuje zakres wierszy albo wstawia tekst; zapis atomowy.
+Wynik niesie odnośnik resource_link do zmienionego pliku (i kopii przy backup=true).
 
 <!-- generowane: parametry danaco_edit -->
 - **`file_path`:** `string` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Ścieżka
