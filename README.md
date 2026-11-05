@@ -615,6 +615,11 @@ Zwraca stan i wynik agenta.
   leży w `wynik.txt` w katalogu agenta
 - **`structuredContent` przy `DCC_TOOLS_CORE_STRUCTURED_OUTPUT=1`:** pola `number`, `state`, `type`,
   `model`, `description`, `duration`, `costUsd`, `resultPath`, `message`
+- **Odnośniki `resource_link`:** `danaco://agent/<n>/result` (gdy istnieje `wynik.txt`, także gdy wynik nie
+  został ucięty) i `danaco://agent/<n>/status`; przy stanie `error` dodatkowo `file://` katalogu agenta
+  („katalog agenta: dzienniki”); wynik z błędem (agent nieznany) bez odnośników. W czasie `wait_s`
+  (klient podał `progressToken`) powiadomienia postępu: `agent <n> (<typ>) · <stan> · <hh:mm:ss> ·
+  ostatni krok: <do 60 znaków>`; wpis rejestru jest czytany nie częściej niż co 2 s.
 
 <!-- generowane: parametry danaco_agent_result -->
 - **`number`:** `integer 1…` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie · Numer

@@ -12,7 +12,9 @@ nadrzędnego. Protokół, walidację argumentów i filtr narzędzi konta daje ws
 """
 
 import os
+import pathlib
 import sys
+import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -20,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import agent_watch as W
 import background_agents as A
 import mcp_core as core
+import mcp_notify
 
 VERSION = "3.0"
 TOOL_NAMES = {"start": "danaco_agent_start", "result": "danaco_agent_result", "send": "danaco_agent_send",
@@ -116,12 +119,70 @@ def result_data(dane: dict, text: str) -> dict:
             "message": text}
 
 
+RESULT_STEP_MAX = 60       # najwyżej tyle znaków ostatniego kroku w powiadomieniu postępu
+RESULT_REFRESH_S = 2.0     # najrzadszy odstęp odczytu wpisu rejestru przez opis postępu
+
+
+def result_clock(text: str) -> str:
+    """Czas pracy agenta jako `hh:mm:ss` (z `M:SS` albo `H:MM:SS` obserwatora); `-` bez czasu początku."""
+    parts = text.split(":")
+    if len(parts) not in (2, 3) or not all(p.isdigit() for p in parts):
+        return "-"
+    hours, minutes, seconds = ([0] if len(parts) == 2 else []) + [int(p) for p in parts]
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
+def result_progress_message(session: str, number: int):
+    """Funkcja opisu postępu oczekiwania `wait_s`: `agent <n> (<typ>) · <stan> · <hh:mm:ss> · ostatni krok: <…>`.
+
+    Wpis rejestru sesji jest czytany nie częściej niż co RESULT_REFRESH_S; bez wpisu opis pochodzi z `agent.json` agenta."""
+    cache: dict = {"at": None, "row": None}
+
+    def row() -> dict:
+        now = time.monotonic()
+        if cache["at"] is None or now - cache["at"] >= RESULT_REFRESH_S:
+            entry = W.entry_for(session, number)
+            if entry is None:
+                try:
+                    dane = A.load(session, number)
+                    entry = {"number": number, "state": STATE_NAMES.get(str(dane.get("stan")), "error"), "type": dane.get("typ"),
+                             "last_step": dane.get("ostatni_krok"), "clock": A.duration(dane)}
+                except A.AgentError:
+                    entry = {"number": number}
+            cache["at"], cache["row"] = now, entry
+        return cache["row"]
+
+    def message() -> str:
+        entry = row()
+        clock = result_clock(str(entry["clock"]) if "clock" in entry else W.elapsed(entry))
+        step = A.truncate(entry.get("last_step"), RESULT_STEP_MAX) or "-"
+        return f"agent {number} ({entry.get('type') or '-'}) · {entry.get('state') or '-'} · {clock} · ostatni krok: {step}"
+
+    return message
+
+
+def result_add_links(dane: dict) -> None:
+    """Odnośniki `resource_link` wyniku: pełny `wynik.txt` (gdy plik istnieje), status agenta, a przy błędzie katalog agenta."""
+    number = int(dane["nr"])
+    directory = A.agent_dir(dane["sesja"], number)
+    if os.path.isfile(os.path.join(directory, W.RESULT_FILE)):
+        core.add_call_link(W.RESULT_URI.format(number=number), "pełny wynik.txt", "text/plain", f"agent-{number}-result")
+    core.add_call_link(W.STATUS_URI.format(number=number), f"stan agenta {number}", "application/json", f"agent-{number}-status")
+    if STATE_NAMES.get(str(dane.get("stan"))) == "error":
+        core.add_call_link(pathlib.Path(directory).as_uri(), "katalog agenta: dzienniki", "inode/directory", f"agent-{number}-dir")
+
+
 def tool_result(arg: dict) -> tuple[str, dict]:
     number = agent_number(arg)
     wait_s = number_argument(arg, "wait_s", 0, 0, 1800)
     full = boolean_argument(arg, "full", False)
-    dane = A.result(session_id(), number, wait_s)
+    if wait_s > 0:
+        with mcp_notify.ticker(result_progress_message(session_id(), number), total=wait_s):
+            dane = A.result(session_id(), number, wait_s)
+    else:
+        dane = A.result(session_id(), number, wait_s)
     text = A.agent_description(dane, True, full is True)
+    result_add_links(dane)
     return text, result_data(dane, text)
 
 
