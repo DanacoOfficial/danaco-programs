@@ -51,7 +51,7 @@ CREATE_KEYS = ("ref", "subject", "description", "activeForm", "status", "priorit
                "metadata", "done_when", "due", "estimate_min", "parent_id")
 UPDATE_KEYS = ("subject", "description", "activeForm", "status", "priority", "tags", "add_tags", "remove_tags", "addBlockedBy",
                "removeBlockedBy", "addBlocks", "removeBlocks", ASSIGNEE, "metadata", "done_when", "due", "estimate_min", "parent_id",
-               "done_summary", "comment")
+               "done_summary", "comment", "progress")
 SINGLE_ONLY = ("subject", "description")
 
 
@@ -153,6 +153,13 @@ def clean_estimate(value: Any) -> int:
     return value
 
 
+def update_clean_progress(value: Any) -> int:
+    """Postęp zadania w procentach: liczba całkowita 0…100 (wartość logiczna jest odrzucana)."""
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 100:
+        raise StoreError("invalid_argument", "Pole progress musi być liczbą całkowitą procent od 0 do 100.")
+    return value
+
+
 def clean_parent(value: Any) -> str:
     text = str(value).strip().lstrip("#") if isinstance(value, (str, int)) and not isinstance(value, bool) else ""
     if text and not (ID_RE.match(text) or REF_RE.match(text)):
@@ -201,6 +208,7 @@ FIELD_CLEANERS: dict[str, Callable[[Any, str], Any]] = {
     "metadata": lambda value, key: clean_metadata(value),
     "due": lambda value, key: clean_due(value),
     "estimate_min": lambda value, key: clean_estimate(value),
+    "progress": lambda value, key: update_clean_progress(value),
 }
 ID_LIST_KEYS = ("blockedBy", "blocks", "addBlockedBy", "removeBlockedBy", "addBlocks", "removeBlocks")
 
@@ -747,11 +755,11 @@ class TaskStore:
 
     def _scalars(self, task: dict, changes: dict, diff: dict) -> None:
         for key in ("subject", "description", "activeForm", "status", "priority", ASSIGNEE, "done_when", "due", "estimate_min",
-                    "done_summary"):
+                    "done_summary", "progress"):
             if key not in changes:
                 continue
             new = changes[key]
-            old = task.get(key, "" if key != "estimate_min" else None)
+            old = task.get(key, "" if key not in ("estimate_min", "progress") else None)
             if new != old and not (new in ("", None) and old in ("", None)):
                 diff[key] = [old, new]
                 if new in ("", None):
