@@ -19,6 +19,7 @@ trybie O_APPEND na plik (wiersz JSON ≤ 1000 B). Zmienne: DCC_TOOLS_CORE_ACTIVI
 DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS (14), DCC_TOOLS_CORE_DIGEST_MAX_CHARS (280), DCC_TOOLS_CORE_ACTIVITY_VIEW (1),
 DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX (120), DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES (3),
 DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON (all|errors|mutations; zdarzenia dołączające blok dla użytkownika przy ACTIVITY_VIEW_BLOCK=1).
+Zapisane zdarzenie trafia też do klienta jako `notifications/message` (logger danaco.activity; poziomy w NOTIFY_LEVELS).
 """
 from __future__ import annotations
 
@@ -33,6 +34,7 @@ from typing import Any, TypedDict, Unpack
 
 import mcp_environment
 import mcp_guard
+import mcp_notify
 import results_output
 
 sys.dont_write_bytecode = True
@@ -321,8 +323,23 @@ def should_record(event: dict[str, Any], level: str | None = None) -> bool:
     return level == "all" or event.get("kind") in MUTATING or event.get("status") in ("denied", "error", "limit")
 
 
-def record(event: dict[str, Any], force: bool = False) -> dict[str, Any]:
-    """Nadaje `seq`, dopisuje do activity.jsonl i activity.md sesji; zwraca zdarzenie (z `seq`). Błędy zapisu są połykane."""
+NOTIFY_LEVELS = {"error": "error", "denied": "warning", "limit": "warning", "exited": "warning", "stopped": "info", "ok": "info",
+                 "unchanged": "info", "running": "info"}
+
+
+def notify_client(event: dict[str, Any]) -> None:
+    """Zdarzenie zapisane do dziennika trafia do klienta jako `notifications/message` (logger `danaco.activity`)."""
+    try:
+        row = format_row(event).split("\n")[0]
+        mcp_notify.log(NOTIFY_LEVELS.get(event.get("status", "ok"), "info"), "danaco.activity", row, detail=event.get("detail") or None)
+    except Exception:  # noqa: BLE001 — powiadomienie jest dodatkiem: jego błąd nie zmienia wyniku narzędzia
+        pass
+
+
+def record(event: dict[str, Any], force: bool = False, notify: bool = True) -> dict[str, Any]:
+    """Nadaje `seq`, dopisuje do activity.jsonl i activity.md sesji; zwraca zdarzenie (z `seq`). Błędy zapisu są połykane.
+
+    `notify=False` pomija powiadomienie klienta (zdarzenie ma własne źródło, np. zakończenie zadania w tle)."""
     if not (force or should_record(event)):
         return event
     try:
@@ -336,6 +353,8 @@ def record(event: dict[str, Any], force: bool = False) -> dict[str, Any]:
                     header=(mcp_core.MARK_FULL + "\n").encode("utf-8"))
             prune_once()
         refresh_summary(ordered.get("session", ""))
+        if notify:
+            notify_client(ordered)
         return ordered
     except OSError:
         return event

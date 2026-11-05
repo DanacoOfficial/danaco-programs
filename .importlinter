@@ -123,6 +123,8 @@ forbidden_modules =
     web_render
 
 # Moduł powiadomień postępu importuje z rdzenia wyłącznie mcp_core (ustawienia) i mcp_guard (maskowanie); narzędzia mogą importować mcp_notify.
+# Dziennik do klienta (logging): activity, mcp_guard i serwery (danaco-shell-mcp) importują mcp_notify; cykl mcp_notify ↔ mcp_guard
+# nie powstaje, bo mcp_guard importuje mcp_notify w chwili użycia (w funkcji), a funkcję maskującą wstrzykuje Server (mcp_notify.attach).
 
 [importlinter:contract:powiadomienia]
 name = Powiadomienia postepu importuja tylko mcp_core i mcp_guard

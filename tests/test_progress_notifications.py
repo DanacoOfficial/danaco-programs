@@ -339,7 +339,8 @@ class ServerIntegrationTests(unittest.TestCase):
 
     def test_initialize_does_not_declare_progress(self) -> None:
         server, out = self.make_server(lambda _arg: "x")
-        server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, sync=True)
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL": "off"}):  # domyślnie dochodzi zdolność `logging`
+            server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, sync=True)
         self.assertEqual(out[0]["result"]["capabilities"], {"tools": {"listChanged": False}})
 
 

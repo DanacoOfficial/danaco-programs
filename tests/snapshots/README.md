@@ -76,6 +76,8 @@ Wszystkie pozycje leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `README.md` — ten opis · tworzy: danaco-official · trwały: tak
 - `fixtures/` — dane wejściowe przypadków · tworzy: danaco-official · trwały: tak
 - `results/` — zrzuty wyników narzędzi, po jednym katalogu na serwer z `servers.tsv` · tworzy: danaco-official · trwały: tak
+- `initialize/` — surowa odpowiedź `initialize` serwerów `danaco-files-mcp` i `danaco-shell-mcp` sprzed dodania zdolności `logging` (czyta ją `test_logging_notify.py`) · tworzy: danaco-official · trwały: tak
+- `initialize/files.json`, `initialize/shell.json` — zrzuty odpowiedzi `initialize` jednego serwera, jeden wiersz JSON-RPC · tworzy: danaco-official · trwały: tak
 <!-- nazwy-ok:start -->
 - `fixtures/plik.txt` — plik tekstowy o 120 wierszach i stałej zawartości (odczyt, wycinki, edycja) · tworzy: danaco-official · trwały: tak
 - `fixtures/plik.json` — dokument JSON (wybór ścieżką `json_path`) · tworzy: danaco-official · trwały: tak
