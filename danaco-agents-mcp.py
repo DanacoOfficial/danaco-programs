@@ -310,7 +310,7 @@ def tool_definitions() -> dict:
                       "description": "Filtr stanu agentów: all, working, finished, failed (obejmuje stan error) albo stopped. Domyślnie all."},
             "wait_s": {"type": "integer", "minimum": 0, "maximum": 600, "default": 0,
                        "description": "Najdłuższy czas oczekiwania na zmianę stanu dowolnego agenta tej sesji (s); wykaz wraca po zmianie "
-                                      "albo po upływie czasu. Domyślnie 0 (wykaz od razu)."}}), READ_ONLY, None),
+                                      "albo po upływie czasu, a 0 zwraca go od razu. Domyślnie 0."}}), READ_ONLY, None),
     }
 
 

@@ -50,7 +50,7 @@ class SchemaTests(ListCase):
         self.assertEqual(properties["state"]["enum"], STATE_VALUES)
         self.assertEqual({k: properties["wait_s"][k] for k in ("type", "minimum", "maximum", "default")},
                          {"type": "integer", "minimum": 0, "maximum": 600, "default": 0})
-        self.assertIn("Domyślnie 0", properties["wait_s"]["description"])
+        self.assertTrue(properties["wait_s"]["description"].endswith("Domyślnie 0."))
         self.assertFalse(self.tool()["inputSchema"]["additionalProperties"])
 
     def test_rest_of_tools_list_equals_state_before_change(self) -> None:

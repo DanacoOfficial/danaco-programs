@@ -244,6 +244,9 @@ CASES: list[Case] = [
     Case(T, "danaco_status", {"sections": ["tasks", "results"], "format": "json", "fields": ["tasks", "results"]}),
     Case(T, "danaco_status", {"sections": ["tasks", "jobs", "agents", "results"], "format": "markdown"}),
     Case(T, "danaco_status", {"sections": ["tasks"], "format": "compact"}),
+    Case(A, "danaco_agent_list", {"state": "error"}),
+    Case(A, "danaco_agent_list", {"wait_s": 5}),
+    Case(A, "danaco_agent_list", {"wait_s": 601}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 
