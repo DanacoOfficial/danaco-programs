@@ -126,6 +126,10 @@ def read_state(session: str) -> list[dict]:
     return sorted(rows, key=lambda row: (not isinstance(row["number"], int), row["number"] if isinstance(row["number"], int) else 0))
 
 
+#: Nazwa funkcji odczytu sekcji `agents` pulpitu sesji wg specyfikacji; kod ma ją od początku jako `read_state` (alias, bez zmiany zachowania).
+read_session_agents = read_state
+
+
 def running_count() -> int:
     return sum(1 for entry in read_entries() if is_running(entry))
 
@@ -162,7 +166,9 @@ def entry_from_agent(key: str, agent: dict) -> dict:
             "model": agent.get("model"), "goal": goal[:120], "state": STATE_NAMES.get(agent.get("stan"), "error"),
             "pid": agent.get("pid_runnera"), "started_at": agent.get("start"), "ended_at": agent.get("koniec"),
             "last_step": str(agent.get("ostatni_krok") or "")[:160], "model_account": agent.get("konto_modelu"),
-            "usage": usage_of(agent), "updated_at": now_iso()}
+            "usage": usage_of(agent), "updated_at": now_iso(),
+            # komunikat błędu (≤160 znaków) tylko dla agenta w błędzie; czyta go obserwator rejestru (powiadomienie o błędzie)
+            **({"error": " ".join(str(agent.get("blad")).split())[:160]} if agent.get("blad") and STATE_NAMES.get(agent.get("stan"), "error") == "error" else {})}
 
 
 def entry_path(key: str) -> str:
