@@ -1,8 +1,15 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Lista dozwolona zmiennych środowiska serwerów MCP i ich poleceń."""
+"""Lista dozwolona zmiennych środowiska serwerów MCP i ich poleceń oraz położenie repozytorium konfiguracji.
+
+Repozytorium konfiguracji (hooki trybów pracy, guardy, wykaz zmiennych Code CLI) leży poza tym katalogiem:
+`server_name()` to nazwa serwera (`socket.gethostname()` bez domeny), `config_root()` to korzeń repozytorium
+konfiguracji: zmienna środowiska serwera `DANACO_CONFIG_ROOT`, a bez niej `/<serwer>/danaco-config`.
+`DANACO_CONFIG_ROOT` przechodzi przez filtr środowiska (prefiks `DANACO_`); nie jest zmienną `DCC_TOOLS_*`.
+"""
 from __future__ import annotations
 
 import os
+import socket
 import sys
 import tempfile
 
@@ -36,6 +43,16 @@ def env_int(name: str, default: int) -> int:
 def temp_dir() -> str:
     """Katalog tymczasowy procesu: `TMPDIR`, a bez niej katalog systemowy (`tempfile.gettempdir`)."""
     return os.environ.get("TMPDIR") or tempfile.gettempdir()
+
+
+def server_name() -> str:
+    """Nazwa serwera: nazwa hosta bez domeny (`danaco-nexus`)."""
+    return socket.gethostname().split(".")[0]
+
+
+def config_root() -> str:
+    """Korzeń repozytorium konfiguracji: `DANACO_CONFIG_ROOT`, a bez niej `/<serwer>/danaco-config`."""
+    return os.environ.get("DANACO_CONFIG_ROOT") or f"/{server_name()}/danaco-config"
 
 
 def session_id() -> str:
