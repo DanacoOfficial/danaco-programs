@@ -404,6 +404,7 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `background_agents.py` — logika agentów w tle: stan, proces w tle (`runner`), wiadomości, wznowienie, widoki poleceń `/team-agents-list`, `/team-agents-preview`, `/team-agents-write` i powiadomień · tworzy: danaco-official · trwały: tak
 - `agent_registry.py` — rejestr agentów wszystkich sesji: pułap łączny, guard głębokości, dane podglądu (`publish` dla usługi `danaco-agents-preview`) · tworzy: danaco-official · trwały: tak
 - `agent_display.py` — układ komunikatów o agentach (cel, zadanie, wiadomość, konto z limitem, liczniki); nie czyta tokenów kont · tworzy: danaco-official · trwały: tak
+- `agent_watch.py` — obserwator rejestru agentów sesji (wątek-demon co 2 s: powiadomienia `notifications/message` logger `danaco.agents`, `notifications/resources/updated`, odświeżenie `session.json`) i zasoby `danaco://agent/{number}/status`, `danaco://agent/{number}/result`, `danaco://agents` · tworzy: danaco-official · trwały: tak
 - `danaco-files-mcp.py` — serwer MCP narzędzi plikowych · tworzy: danaco-official · trwały: tak
 - `files_read_tools.py` — narzędzia `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat` · tworzy: danaco-official · trwały: tak
 - `files_write_tools.py` — narzędzia `danaco_write`, `danaco_edit`, `danaco_notebook_edit` · tworzy: danaco-official · trwały: tak
@@ -1713,6 +1714,18 @@ Zasoby wspólne rdzenia (serwer: każdy; zapis: adres · treść · typ · subsk
 - **`danaco://session/files/{ścieżka}`:** plik z `files/` sesji, rekurencyjnie (ścieżka względna bez
   `..`, bez wyjścia z `files/` także przez dowiązanie) · wg rozszerzenia · bez subskrypcji
 
+Zasoby serwera `danaco-agents-mcp` (tylko ten serwer; adresy w wykazie dotyczą wyłącznie agentów tej
+sesji, a numer spoza sesji daje `-32002` bez ujawniania, czy istnieje u innej sesji; `{number}` to
+same cyfry, inaczej `-32602`):
+
+- **`danaco://agent/{number}/status`:** stan agenta z wpisu rejestru (numer, stan, typ, rola, model,
+  cel, start, koniec, czas, koszt, tury, tokeny, ostatni krok; bez treści zadania) · `text/markdown` ·
+  subskrypcja
+- **`danaco://agent/{number}/result`:** plik `wynik.txt` agenta w stanie `finished`, `error` albo
+  `stopped` (wykazywany, gdy plik istnieje) · `text/plain` · subskrypcja
+- **`danaco://agents`:** wykaz agentów sesji jak `danaco_agent_list {}` · `text/markdown` · bez
+  subskrypcji
+
 Odczyt `resources/read` przechodzi tę samą ochronę ścieżek (`mcp_guard.check_path`), maskowanie
 (`mcp_guard.mask_result` dla `text/*`, `application/json` i `application/x-ndjson`) i dziennik
 aktywności (`tool: resource`, `kind: read`, `target: <adres>`) co `danaco_read`. Zasób większy niż
@@ -1837,6 +1850,8 @@ Sekcja `gateway` ma wartość `null` bez odczytu widoku bramy.
 - **Zatrzymanie:** `danaco_agent_stop` kończy proces agenta i zachowuje jego sesję do wznowienia
 - **Wynik:** `danaco_agent_result` skraca wynik do 40 wierszy i 4000 znaków (`full=true`: najwyżej
   10000 znaków); całość leży w `wynik.txt` w katalogu agenta
+- **Powiadomienie:** zmiana stanu agenta jest wysyłana do klienta jako `notifications/message`
+  (logger `danaco.agents`) zgodnie z polem `notify`
 
 ### Zadanie powłoki w tle
 

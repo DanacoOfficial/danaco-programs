@@ -17,6 +17,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
+import agent_watch as W
 import background_agents as A
 import mcp_core as core
 
@@ -82,6 +83,7 @@ def tool_start(arg: dict) -> str:
                     max_turns=number_argument(arg, "max_turns", 0, 0, A.MAX_TURNS),
                     budget_usd=number_argument(arg, "budget_usd", 0, 0, A.MAX_BUDGET_USD, integer=False),
                     write_scope=scope, worktree=boolean_argument(arg, "worktree", None))
+    W.ensure_started(session_id(), dane.get("nr"))  # obserwator rejestru: powiadomienia o zmianie stanu agenta
     text = A.agent_description(dane, False, z_zadaniem=True)
     if dane["stan"] not in A.WORKING_STATES:
         return text
@@ -111,6 +113,7 @@ def tool_send(arg: dict) -> str:
     text = text_argument(arg, "text", required=True, high=50000)
     dane = A.message(session_id(), number, text, "agent główny")
     resumed = dane.pop("_wznowiony", False)
+    W.ensure_started(session_id(), number)  # obserwator działa także po wznowieniu agenta
     return (A.agent_description(dane, False, wiadomosc=text) + "\n"
             + ("Wznowiono zakończonego agenta (--resume) z tą wiadomością." if resumed
                else "Wiadomość trafi do działającego agenta przy jego najbliższym kroku."))
@@ -283,6 +286,10 @@ def gate(name: str) -> str | None:
 SERVER = core.Server("danaco-agents-mcp", VERSION, tool_definitions,
                      lambda: INSTRUCTIONS.format(**{key: tool_ref(key) for key in TOOL_NAMES}), names=list(TOOL_NAMES.values()),
                      gate=gate, known_errors=(A.AgentError,))
+
+
+#: Zasoby agentów: stan i wynik agenta sesji oraz wykaz jak `danaco_agent_list {}`; rejestrowane przed `initialize`.
+W.register_resources(lambda: tool_list({}))
 
 
 def tools_list() -> list[dict]:
