@@ -14,7 +14,7 @@ shift
 projekt=$(cd "$projekt" && pwd)
 migawka=$(mktemp -d)
 cleanup() {
-  for plik in "${XDG_CACHE_HOME:-$HOME/.cache}"/quality-check/*/projekt.txt; do
+  for plik in "${XDG_CACHE_HOME:-$HOME/.cache}"/quality-check/*/project.txt; do
     if [ -f "$plik" ] && grep -qF "$migawka" "$plik"; then rm -r -- "$(dirname "$plik")"; fi
   done
   rm -r -- "$migawka"

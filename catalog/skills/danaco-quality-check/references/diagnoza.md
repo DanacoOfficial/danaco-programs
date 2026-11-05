@@ -48,7 +48,7 @@ swoim projekcie.
 ## Czyszczenie pamięci projektu
 
 ```
-grep -l "$(pwd)" "$XDG_CACHE_HOME"/quality-check/*/projekt.txt
+grep -l "$(pwd)" "$XDG_CACHE_HOME"/quality-check/*/project.txt
 rm -r "$XDG_CACHE_HOME/quality-check/<hash>"
 ```
 

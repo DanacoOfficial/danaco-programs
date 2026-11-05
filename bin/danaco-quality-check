@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # danaco-quality-check 2.0 - testy dotkniete zmiana (sekundy) + tryb jakosci: pokrycie zmian, mutacje, wydmuszki.
-# Modul: <programy>/kod/quality-check/quality_check, srodowisko: <programy>/kod/quality-check/srodowisko. Pomoc: danaco-quality-check --help
+# Modul: <programy>/code/quality-check/quality_check, srodowisko: <programy>/code/quality-check/srodowisko. Pomoc: danaco-quality-check --help
 set -u
 TU="$(dirname "$(readlink -f "$0")")"
-KOD="$(readlink -f "$TU/../kod/quality-check")"
+CODE_DIR="$(readlink -f "$TU/../code/quality-check")"
 : "${TMPDIR:=$DANACO_KONTO/tmp}"
 : "${XDG_CACHE_HOME:=$DANACO_KONTO/xdg}"
 export TMPDIR XDG_CACHE_HOME PYTHONDONTWRITEBYTECODE=1
 export PATH="$TU:/danaco-nexus/danaco-programs/bin:/danaco-nexus/danaco-programs/code/node/bin:/danaco-nexus/danaco-programs/code/go/go/bin:/danaco-nexus/danaco-programs/code/rust/cargo/bin:/danaco-nexus/danaco-programs/code/python/ruff:$PATH"
-PY="$KOD/srodowisko/bin/python"
+PY="$CODE_DIR/srodowisko/bin/python"
 [ -x "$PY" ] || PY="$(command -v python3)"
-PYTHONPATH="$KOD${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m quality_check "$@"
+PYTHONPATH="$CODE_DIR${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m quality_check "$@"

@@ -40,14 +40,14 @@ w czasie wykonania. Po zmianie danych: `--bez-cache` albo `--pelna`.
 
 ## Pamięć podręczna
 
-Wszystko poza `.quality-check.toml` trafia do `$XDG_CACHE_HOME/quality-check/<hash>/` (plik `projekt.txt`
+Wszystko poza `.quality-check.toml` trafia do `$XDG_CACHE_HOME/quality-check/<hash>/` (plik `project.txt`
 mówi, którego projektu dotyczy): wyniki i mapa importów Pythona, `pycache`, baza hypothesis,
 konfiguracja vitest, `tsbuildinfo`, `target` Rusta, katalogi mutantów (usuwane po przebiegu).
 pytest działa z `-p no:cacheprovider`, ruff z `--no-cache`. Mutanty nigdy nie trafiają do plików
 projektu. Czyszczenie pamięci projektu:
 
 ```bash
-grep -l "$(pwd)" "$XDG_CACHE_HOME"/quality-check/*/projekt.txt     # katalog <hash> tego projektu
+grep -l "$(pwd)" "$XDG_CACHE_HOME"/quality-check/*/project.txt     # katalog <hash> tego projektu
 rm -r "$XDG_CACHE_HOME/quality-check/<hash>"
 ```
 
