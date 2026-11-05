@@ -347,6 +347,14 @@ def link_item(path_or_uri: str, description: str = "", mime: str = "", name: str
     return {"uri": path_or_uri, "name": name, "mime": mime, "description": description}
 
 
+RESOURCE_METHODS = ("resources/list", "resources/templates/list", "resources/read", "resources/subscribe", "resources/unsubscribe")
+
+
+def resources_enabled() -> bool:
+    """`DCC_TOOLS_CORE_RESOURCES` (domyślnie 1): serwer udostępnia zasoby sesji (`resources/*`, zdolność `resources` w `initialize`)."""
+    return bool(setting("CORE", "RESOURCES", default=True, kind="bool") is True)
+
+
 def result_links_enabled() -> bool:
     """`DCC_TOOLS_CORE_RESULT_LINKS` (domyślnie 1): wynik niesie bloki `resource_link` po bloku tekstowym."""
     return bool(setting("CORE", "RESULT_LINKS", default=True, kind="bool") is True)
@@ -1503,14 +1511,65 @@ class Server:
             self.respond(id_, {"tools": self.tools_list()})
         elif method == "tools/call":
             self._tools_call(id_, params, sync)
+        elif method in RESOURCE_METHODS and resources_enabled():
+            self._resources_call(id_, str(method), params, sync)
         else:
             self.respond(id_, error={"code": -32601, "message": f"Nieobsługiwana metoda: {method}"})
 
     def _initialize(self, id_: Any, params: dict[str, Any]) -> None:
         version = params.get("protocolVersion") or "2025-06-18"
         instructions = self._instructions() if callable(self._instructions) else self._instructions
-        self.respond(id_, {"protocolVersion": version, "capabilities": {"tools": {"listChanged": False}},
+        capabilities: dict[str, Any] = {"tools": {"listChanged": False}}
+        if resources_enabled():
+            capabilities["resources"] = {"subscribe": True, "listChanged": True}
+        self.respond(id_, {"protocolVersion": version, "capabilities": capabilities,
                            "serverInfo": {"name": self.name, "version": self.version}, "instructions": instructions})
+
+    # -- zasoby MCP (moduł mcp_resources; ładowany dopiero przy użyciu)
+    def _attach_resources(self) -> Any:
+        """Moduł `mcp_resources` związany z wysyłką tego serwera, z zarejestrowanymi zasobami rdzenia (idempotentnie)."""
+        module = importlib.import_module("mcp_resources")
+        module.bind(self._send)
+        module.register_core()
+        return module
+
+    def _resources_call(self, id_: Any, method: str, params: dict[str, Any], sync: bool) -> None:
+        """Metody wykazów i subskrypcji (krótkie) działają w wątku głównym; odczyt zasobu działa w wątku na żądanie jak `tools/call`
+        (odczyt pliku do 1 MiB, zapis zdarzenia aktywności i odświeżenie pulpitu mogą trwać)."""
+        try:
+            module = self._attach_resources()
+        except Exception as error:  # noqa: BLE001 — granica metody: błąd ładowania modułu wraca jako błąd JSON-RPC
+            self.respond(id_, error={"code": -32603, "message": f"ERR internal: {error.__class__.__name__}"})
+            return
+        if method != "resources/read" or sync:
+            self._resources_dispatch(module, id_, method, params)
+            return
+        thread = threading.Thread(target=self._resources_dispatch, args=(module, id_, method, params), daemon=True)
+        TOOL_THREADS[:] = [t for t in TOOL_THREADS if t.is_alive()]
+        if len(TOOL_THREADS) >= MAX_PARALLEL_CALLS:
+            self.respond(id_, error={"code": -32603, "message": f"ERR limit: Zbyt wiele równoległych wywołań ({MAX_PARALLEL_CALLS})."})
+            return
+        TOOL_THREADS.append(thread)
+        thread.start()
+
+    def _resources_dispatch(self, module: Any, id_: Any, method: str, params: dict[str, Any]) -> None:
+        try:
+            if method == "resources/list":
+                result: dict[str, Any] = {"resources": module.list_resources()}
+            elif method == "resources/templates/list":
+                result = {"resourceTemplates": module.list_templates()}
+            elif method == "resources/read":
+                result = module.read(params.get("uri"))
+            else:
+                (module.subscribe if method == "resources/subscribe" else module.unsubscribe)(params.get("uri"))
+                result = {}
+        except module.ResourceError as error:
+            self.respond(id_, error={"code": error.code, "message": error.message})
+            return
+        except Exception as error:  # noqa: BLE001 — granica metody: dowolny błąd dostawcy wraca jako błąd wewnętrzny, serwer działa dalej
+            self.respond(id_, error={"code": -32603, "message": f"ERR internal: {error.__class__.__name__}"})
+            return
+        self.respond(id_, result)
 
     def _tools_call(self, id_: Any, params: dict[str, Any], sync: bool) -> None:
         name = params.get("name")
@@ -1544,6 +1603,8 @@ class Server:
 
     def serve(self) -> None:
         mcp_environment.restart_with_allowed_environment()
+        if resources_enabled():
+            self._attach_resources()  # zasoby rdzenia rejestrowane przed `initialize`; odnośniki `danaco://` są emitowane tylko do nich
         for line in sys.stdin:
             line = line.strip()
             if not line:
@@ -1565,6 +1626,9 @@ class Server:
         """Po końcu wejścia czeka na trwające wywołania nie dłużej niż `SHUTDOWN_GRACE_S`; zawieszone kończy razem z procesem.
 
         Wątki demoniczne giną z procesem, więc odpowiedzi trwających wywołań nie są gubione, o ile mieszczą się w czasie."""
+        registry = sys.modules.get("mcp_resources")
+        if registry is not None:
+            registry.close()  # po zamknięciu wejścia nie wychodzą już powiadomienia o zasobach
         deadline = time.monotonic() + SHUTDOWN_GRACE_S
         for thread in tuple(TOOL_THREADS):
             thread.join(max(0.0, deadline - time.monotonic()))
