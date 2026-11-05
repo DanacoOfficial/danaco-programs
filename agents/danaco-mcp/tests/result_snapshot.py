@@ -2,11 +2,11 @@
 """Zrzut wyników 26 narzędzi serwerów MCP do porównania bajt w bajt przed i po zmianie (PW-01, krok A).
 
 Użycie:
-    python3 result_snapshot.py --write   zapisuje zrzuty do katalogu /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/snapshots/results/<serwer>/
+    python3 result_snapshot.py --write   zapisuje zrzuty do katalogu /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/snapshots/results/<serwer>/
     python3 result_snapshot.py           porównuje bieżące wyniki ze zrzutami i wypisuje różnice (kod 1 przy różnicach)
 
 Każdy serwer z servers.tsv startuje jak w README rozdz. 8 (`env -i`, PYTHONDONTWRITEBYTECODE=1, /usr/bin/python3 -I)
-w ustalonym środowisku próbnym (katalog tymczasowy, dane z katalogu /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/snapshots/fixtures). Dla przypadku `CASES` zapisywany jest
+w ustalonym środowisku próbnym (katalog tymczasowy, dane z katalogu /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/snapshots/fixtures). Dla przypadku `CASES` zapisywany jest
 pierwszy blok `text` odpowiedzi (`<narzędzie>-<nr>.txt`) oraz `isError` i typy bloków `content` (`<narzędzie>-<nr>.json`).
 Normalizowane są wyłącznie fragmenty zmienne w czasie: czasy w milisekundach, daty ISO, katalog tymczasowy i adres lokalnego
 serwera testowego.
