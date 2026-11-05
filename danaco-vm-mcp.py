@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer MCP (stdio) maszyn wirtualnych Danaco: jedna pula na proces (sys.argv[1]).
 
 Pule: windows | android | linux | design-studio. Backend: polecenie `danaco-vm [--zadanie ID] <pula> <operacja> ...`

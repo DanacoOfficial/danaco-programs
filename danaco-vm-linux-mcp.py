@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Uruchamia serwer MCP maszyn wirtualnych dla puli linux (plik /danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv nie przenosi argumentów)."""
 import os
 import runpy
