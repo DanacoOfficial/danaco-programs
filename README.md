@@ -1523,11 +1523,15 @@ zmiany”.
 
 Składa raport sesji (wykonane, problemy, decyzje, następne) z dziennika aktywności i zadań bez
 udziału modelu. Wpisy ręczne i nagłówek raportu leżą w podkatalogu `reports/` katalogu wyników
-sesji.
+sesji. `action=activity` wypisuje zdarzenia dziennika aktywności (wiersze jak w `activity.md`;
+filtry `statuses`, `tools`, `limit`; starsze zdarzenia przez `cursor`), a `action=export` zapisuje
+raport do pliku `reports/report.<md|html|json>` (`export_format`, domyślnie
+`DCC_TOOLS_CORE_REPORT_EXPORT_FORMAT`) i zwraca odnośnik `resource_link`.
 
 <!-- generowane: parametry danaco_report -->
-- **`action`:** `enum add/show/render/stats/config` · wymagany: tak · domyślna: brak (wymagany) ·
-  poziom: basic · Operacja raportu: add, show, render, stats albo config.
+- **`action`:** `enum add/show/render/stats/config/activity/export` · wymagany: tak · domyślna: brak
+  (wymagany) · poziom: basic · Operacja raportu: add, show, render, stats, config, activity
+  (zdarzenia dziennika) albo export (zapis raportu do pliku w reports/ i odnośnik).
 - **`title`:** `string ≤120 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: standard · Tytuł
   raportu zapisywany przy add.
 - **`summary`:** `string ≤600 zn.` · wymagany: nie · domyślna: bez zmiany · poziom: standard ·
@@ -1538,6 +1542,16 @@ sesji.
   Zakres danych: session, today albo all.
 - **`since`:** `string` · wymagany: nie · domyślna: bez granicy · poziom: standard · Dolna granica
   czasu UTC w formacie RRRR-MM-DD albo RRRR-MM-DDTGG:MM:SSZ.
+- **`statuses`:** `array[string] ≤8` · wymagany: nie · domyślna: wszystkie · poziom: standard · Dla
+  activity: stany dziennika do pokazania (ok, unchanged, error, denied, limit, running, exited,
+  stopped); najwyżej 8.
+- **`tools`:** `array[string] ≤30` · wymagany: nie · domyślna: wszystkie · poziom: standard · Dla
+  activity: nazwy narzędzi z przedrostkiem danaco_ albo bez; najwyżej 30.
+- **`limit`:** `integer 1…500` · wymagany: nie · domyślna: 50 · poziom: standard · Dla activity:
+  liczba ostatnich zdarzeń, 1–500.
+- **`export_format`:** `enum md/html/json` · wymagany: nie · domyślna: wartość
+  DCC_TOOLS_CORE_REPORT_EXPORT_FORMAT (md) · poziom: standard · Dla export: postać pliku raportu
+  (md, html albo json).
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
@@ -1719,7 +1733,9 @@ spoza `A-Za-z0-9._-` zastępuje `_`; sesja bez identyfikatora: `bez-sesji`) o uk
 - **`tasks.md`:** tablica zadań sesji (zapisywana przy `DCC_TOOLS_TASKS_BOARD_SYNC=1`); gdy choć jedno
   zadanie ma pole `progress` i `DCC_TOOLS_TASKS_PROGRESS_BAR=1`, wiersz takiego zadania ma wpis
   `Postęp [████░░░░░░] 40 %` (tablica bez postępów jest bez zmian)
-- **`reports/`:** wpisy ręczne (`items.jsonl`) i nagłówek (`meta.json`) raportu sesji
+- **`reports/`:** wpisy ręczne (`items.jsonl`) i nagłówek (`meta.json`) raportu sesji oraz pliki
+  eksportu `danaco_report action=export` (`report.md`, `report.html`, `report.json`; kolejny eksport
+  tej samej postaci nadpisuje plik, a `report.md` jest też plikiem autozapisu)
 - **`files/`:** pliki zapisane przez pole `save_to` ze ścieżką względną
 
 Pole `save_to`: ścieżka względna wskazuje plik w `files/` (po rozwiązaniu nie może z niego wyjść,
@@ -2126,6 +2142,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   raport sesji jest zapisywany do pliku przy każdym wywołaniu danaco_report z zakresem sesji.
 - **`DCC_TOOLS_CORE_REPORT_ENABLED`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
   serwer danaco-tasks-mcp udostępnia narzędzie danaco_report.
+- **`DCC_TOOLS_CORE_REPORT_EXPORT_FORMAT`:** typ: tekst · domyślna: `md` · dozwolone: `md`, `html`,
+  `json` · Domyślna postać pliku zapisywanego przez danaco_report action=export.
 - **`DCC_TOOLS_CORE_REPORT_MAX_LINES`:** typ: liczba · domyślna: `40` · dozwolone: liczba ≥ 1 ·
   Największa liczba wierszy raportu sesji w wyniku danaco_report.
 - **`DCC_TOOLS_CORE_RESOURCES`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =

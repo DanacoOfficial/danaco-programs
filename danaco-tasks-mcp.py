@@ -417,8 +417,102 @@ def report_max_lines() -> int:
     return int(core.setting("CORE", "REPORT_MAX_LINES", default=rt.DEFAULT_MAX_LINES, kind="int"))
 
 
+def report_link(result: core.ToolResult, session: str, name: str = "report.md") -> core.ToolResult:
+    """Dokłada odnośnik do pliku raportu sesji (`danaco://session/report.md`), gdy plik istnieje; bez zarejestrowanego zasobu odnośnik jest `file://`."""
+    path = os.path.join(rt.reports_dir(session), name)
+    if os.path.isfile(path):
+        result.add_link(REPORT_URI if mcp_resources.is_registered(REPORT_URI) else path, "raport sesji")
+    return result
+
+
+def report_link_status(result: core.ToolResult) -> core.ToolResult:
+    """Odnośnik do stanu sesji (`danaco://session/status`) dla wyniku `stats`."""
+    uri = mcp_resources.SESSION_PREFIX + "status"
+    if mcp_resources.is_registered(uri):
+        result.add_link(uri, "stan sesji")
+    return result
+
+
+def report_activity_arguments(arg: dict) -> tuple[list[str], list[str], int]:
+    """Pola action=activity: stany, narzędzia i liczba zdarzeń (domyślnie 50, 1–500)."""
+    statuses, tools = rt.report_clean_statuses(arg.get("statuses")), rt.report_clean_tools(arg.get("tools"))
+    try:
+        limit = core.integer_argument({"limit": arg["limit"]} if arg.get("limit") is not None else {}, "limit", rt.ACTIVITY_LIMIT_DEFAULT,
+                                      1, rt.ACTIVITY_LIMIT_MAX)
+    except core.ArgumentError as error:
+        raise rt.report_argument_error(str(error)) from None
+    return statuses, tools, limit
+
+
+def report_activity(arg: dict, ctx: core.Context, sessions: list[str], start: str) -> core.ToolResult:
+    statuses, tools, limit = report_activity_arguments(arg)
+    events = rt.collect_events(sessions, start)
+    shown, older = rt.report_select_events(events, statuses, tools, limit)
+    shown = [rt.report_mask_event(e) for e in shown]
+    next_cursor = ctx.snapshots.put(older, {"view": rt.ACTIVITY_VIEW, "total": len(events)}, session=ctx.session) if older else ""
+    text = rt.report_activity_text(shown, len(events))
+    return core.ToolResult(data={"events": shown, "total": len(events), "returned": len(shown)}, text=text, etag=cache.etag(text),
+                           next_cursor=next_cursor, target="activity",
+                           digest=f"{len(shown)} {activity.plural(len(shown), 'zdarzenie', 'zdarzenia', 'zdarzeń')} dziennika")
+
+
+def report_activity_page(arg: dict, ctx: core.Context) -> core.ToolResult:
+    """Starsze zdarzenia dziennika z migawki `cursor` (strona = `limit`, domyślnie 50), w kolejności czasu."""
+    _statuses, _tools, limit = report_activity_arguments({"limit": arg.get("limit")})
+    meta = ctx.snapshots.get(ctx.cursor, ctx.session).get("meta", {})
+    if meta.get("view") != rt.ACTIVITY_VIEW:
+        raise core.ToolError("invalid_argument", "Kursor pochodzi z innej akcji raportu niż activity.", 'Przykład: action="render", cursor="<next_cursor>".')
+    page, following, _count = ctx.snapshots.page(ctx.cursor, limit, ctx.session)
+    shown = [rt.report_mask_event(e) for e in reversed(page)]
+    text = rt.report_activity_text(shown, int(meta.get("total", len(shown))))
+    return core.ToolResult(data={"events": shown, "total": int(meta.get("total", len(shown))), "returned": len(shown)}, text=text,
+                           etag=cache.etag(text), next_cursor=following or "", target="activity",
+                           digest=f"Starsze zdarzenia dziennika: {len(shown)}")
+
+
+def report_export_format(arg: dict) -> str:
+    value = arg.get("export_format")
+    if value is not None and value not in rt.EXPORT_FORMATS:
+        raise rt.report_argument_error(f"export_format przyjmuje wyłącznie wartości: {', '.join(rt.EXPORT_FORMATS)}; podano {value!r}.")
+    return str(core.setting("CORE", "REPORT_EXPORT_FORMAT", value, default=rt.EXPORT_DEFAULT_FORMAT, choices=rt.EXPORT_FORMATS))
+
+
+def report_export(arg: dict, ctx: core.Context, sessions: list[str], start: str) -> core.ToolResult:
+    """Zapisuje raport do `reports/report.<md|html|json>` (atomowo, 0660; nadpisuje poprzedni eksport tej postaci) i zwraca odnośnik."""
+    export_format = report_export_format(arg)
+    tasks, notes = report_tasks(sessions, start)
+    events, items = rt.collect_events(sessions, start), rt.collect_items(sessions, start)
+    meta = rt.ReportLog(rt.reports_dir(ctx.session)).meta()
+    report = rt.build_report(events, tasks, items, meta, report_max_lines(), notes)
+    generated = ts.iso(time.time())
+    if export_format == "html":
+        content = rt.report_render_html(report, tasks, events, generated, ctx.session)
+    elif export_format == "json":
+        content = rt.report_render_json(report, generated, ctx.session)
+    else:
+        content = rt.mark_markdown(rt.render_report_markdown(report, generated))
+    path = rt.report_export_path(ctx.session, export_format)
+    try:
+        ts.atomic_write(path, content)
+    except OSError as error:
+        raise core.ToolError("internal", f"Eksport raportu nie został zapisany: {error.strerror or error.__class__.__name__}.") from None
+    size = os.path.getsize(path)
+    if export_format == "md":
+        rt.saved()
+    confirm = f"OK export {path} ({size} B)"
+    result = core.ToolResult(data={"export_file": path, "export_format": export_format, "export_bytes": size},
+                             confirm={"quiet": confirm, "compact": confirm}, target="export", allow_save=False,
+                             digest=f"Wyeksportowano raport ({export_format}, {size} B)")
+    if export_format == "md":
+        return report_link(result, ctx.session)
+    result.add_link(path, f"raport sesji ({export_format})")
+    return result
+
+
 def report_page(ctx: core.Context) -> core.ToolResult:
     """Kolejna strona pozycji raportu ponad `REPORT_MAX_LINES` z migawki wskazanej przez `cursor` (wielkość strony = REPORT_MAX_LINES)."""
+    if ctx.snapshots.get(ctx.cursor, ctx.session).get("meta", {}).get("view") == rt.ACTIVITY_VIEW:
+        raise core.ToolError("invalid_argument", "Kursor pochodzi z action=activity.", 'Przykład: action="activity", cursor="<next_cursor>".')
     page, following, total = ctx.snapshots.page(ctx.cursor, report_max_lines() or rt.DEFAULT_MAX_LINES, ctx.session)
     sections = rt.page_sections(page)
     text = rt.render_report_text({"sections": sections})
@@ -475,21 +569,30 @@ def report_enabled() -> bool:
 def report(arg: dict, ctx: core.Context) -> core.ToolResult:
     if not report_enabled():
         raise core.ToolError("disabled", "Raport jest wyłączony (DCC_TOOLS_CORE_REPORT_ENABLED=0 albo DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0).")
-    action = core.choice_argument(arg, "action", ("add", "show", "render", "stats", "config"), "", blank_default=False)
+    if arg.get("action") in (None, ""):
+        core.choice_argument(arg, "action", rt.ACTIONS_BASE, "", blank_default=False)  # brak action: komunikat z pięcioma pierwotnymi wartościami
+    action = core.choice_argument(arg, "action", rt.ACTIONS, "", blank_default=False)
     scope = core.choice_argument(arg, "scope", rt.SCOPES, "session")
+    rt.report_check_scope_of_fields(arg, action)
     if ctx.cursor:
-        if action != "render":
+        if action not in ("render", "activity"):
             raise core.ToolError("invalid_argument", "Pole cursor dotyczy wyłącznie action=render.", 'Przykład: action="render", cursor="<next_cursor>".')
-        return report_page(ctx)
+        return report_page(ctx) if action == "render" else report_activity_page(arg, ctx)
     if action == "add":
-        return report_add(arg, ctx)
+        return report_link(report_add(arg, ctx), ctx.session)
     if action == "config":
         return report_config()
     start = rt.scope_start(scope, arg.get("since") or "", time.time())
     sessions = rt.scope_sessions(scope, ctx.session)
     if action == "show":
-        return report_show(ctx, sessions, start)
-    return report_render(ctx, sessions, start, scope) if action == "render" else report_stats(sessions, start)
+        return report_link(report_show(ctx, sessions, start), ctx.session)
+    if action == "activity":
+        return report_activity(arg, ctx, sessions, start)
+    if action == "export":
+        return report_export(arg, ctx, sessions, start)
+    if action == "render":
+        return report_link(report_render(ctx, sessions, start, scope), ctx.session)
+    return report_link_status(report_stats(sessions, start))
 
 
 def text_property(description: str, **extra) -> dict:
@@ -569,6 +672,8 @@ REPORT_DESCRIPTION = (
     "render zwraca raport i przy scope=session zapisuje plik report.md w katalogu wyników sesji.\n"
     "- stats zwraca liczniki zdarzeń: errors (błędy narzędzi i limity), denied (odmowy), exited (polecenia z kodem wyjścia różnym od 0), "
     "stopped (zatrzymane), unchanged (wyniki bez zmian).\n"
+    "- activity wypisuje zdarzenia dziennika aktywności (filtry statuses, tools, limit; starsze zdarzenia przez cursor); "
+    "export zapisuje raport do reports/report.<md|html|json> (export_format) i zwraca odnośnik.\n"
     "- Zadania pochodzą z katalogu DCC_TOOLS_TASKS_DIR; przy domyślnym katalogu raport obejmuje zadania bieżącej sesji, "
     "a zdarzenia wszystkich sesji z zakresu.\n\n"
     "NIE należy przepisywać raportu ręcznie do wyniku ani wpisywać do niego treści poufnych. "
@@ -714,8 +819,9 @@ def report_spec() -> core.ToolSpec:
     return (
         core.ToolSpec(
             "danaco_report", report, "Raport sesji", REPORT_DESCRIPTION,
-            {"action": {"type": "string", "enum": ["add", "show", "render", "stats", "config"],
-                        "description": "Operacja raportu: add, show, render, stats albo config. Domyślnie brak (wymagany)."},
+            {"action": {"type": "string", "enum": list(rt.ACTIONS),
+                        "description": "Operacja raportu: add, show, render, stats, config, activity (zdarzenia dziennika) albo export "
+                                       "(zapis raportu do pliku w reports/ i odnośnik). Domyślnie brak (wymagany)."},
              "title": text_property("Tytuł raportu zapisywany przy add. Domyślnie bez zmiany.", maxLength=rt.TITLE_MAX),
              "summary": text_property("Streszczenie raportu zapisywane przy add. Domyślnie bez zmiany.", maxLength=rt.SUMMARY_MAX),
              "items": {"type": "array", "maxItems": rt.ITEMS_PER_CALL, "items": {"type": "object", "additionalProperties": False, "properties": {
@@ -723,13 +829,25 @@ def report_spec() -> core.ToolSpec:
                  "ref": {"type": "string"}}, "required": ["kind", "text"]},
                  "description": "Wpisy dla add {kind: done, problem, decision albo next; text; ref opcjonalny}. Domyślnie brak."},
              "scope": {"type": "string", "enum": list(rt.SCOPES), "description": "Zakres danych: session, today albo all. Domyślnie session."},
-             "since": text_property("Dolna granica czasu UTC w formacie RRRR-MM-DD albo RRRR-MM-DDTGG:MM:SSZ. Domyślnie bez granicy.")},
+             "since": text_property("Dolna granica czasu UTC w formacie RRRR-MM-DD albo RRRR-MM-DDTGG:MM:SSZ. Domyślnie bez granicy."),
+             "statuses": {"type": "array", "maxItems": rt.ACTIVITY_STATUSES_MAX, "items": {"type": "string"},
+                          "description": "Dla activity: stany dziennika do pokazania (ok, unchanged, error, denied, limit, running, exited, "
+                                         "stopped); najwyżej 8. Domyślnie wszystkie."},
+             "tools": {"type": "array", "maxItems": rt.ACTIVITY_TOOLS_MAX, "items": {"type": "string"},
+                       "description": "Dla activity: nazwy narzędzi z przedrostkiem danaco_ albo bez; najwyżej 30. Domyślnie wszystkie."},
+             "limit": {"type": "integer", "minimum": 1, "maximum": rt.ACTIVITY_LIMIT_MAX,
+                       "description": "Dla activity: liczba ostatnich zdarzeń, 1–500. Domyślnie 50."},
+             "export_format": {"type": "string", "enum": list(rt.EXPORT_FORMATS),
+                               "description": "Dla export: postać pliku raportu (md, html albo json). Domyślnie wartość "
+                                              "DCC_TOOLS_CORE_REPORT_EXPORT_FORMAT (md)."}},
             ["action"], {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
             {"added": {"type": "integer"}, "total": {"type": "integer"}, "title": {"type": "string"}, "summary": {"type": "string"},
              "items": {"type": "array"}, "sections": {"type": "object"}, "sources": {"type": "object"}, "report_file": {"type": "string"},
-             "stats": {"type": "object"}, "config": {"type": "array"}},
+             "stats": {"type": "object"}, "config": {"type": "array"}, "events": {"type": "array"}, "returned": {"type": "integer"},
+             "export_file": {"type": "string"}, "export_format": {"type": "string"}, "export_bytes": {"type": "integer"}},
             "report", common=["verbosity", "fields", "format", "meta", "budget_tokens", "unchanged_since", "cursor", "save_to"],
-            levels={"scope": "S", "since": "S", "title": "S", "summary": "S"},
+            levels={"scope": "S", "since": "S", "title": "S", "summary": "S", "statuses": "S", "tools": "S", "limit": "S",
+                    "export_format": "S"},
             target=lambda a: str(a.get("action") or "-")))
 
 
