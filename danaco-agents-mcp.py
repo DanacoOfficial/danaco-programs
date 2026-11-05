@@ -119,8 +119,18 @@ def tool_send(arg: dict) -> str:
                else "Wiadomość trafi do działającego agenta przy jego najbliższym kroku."))
 
 
+def stop_links(session: str, number: int) -> None:
+    """Odnośniki wyniku `danaco_agent_stop`: stan agenta oraz wynik częściowy, gdy plik `wynik.txt` istnieje."""
+    core.add_call_link(W.STATUS_URI.format(number=number), f"Stan agenta #{number}", "text/markdown", f"agent-{number}-status")
+    if os.path.isfile(W.result_path(session, number)):
+        core.add_call_link(W.RESULT_URI.format(number=number), f"Wynik częściowy agenta #{number}", "text/plain", f"agent-{number}-result")
+
+
 def tool_stop(arg: dict) -> str:
-    return A.agent_description(A.zatrzymaj(session_id(), agent_number(arg)), False)
+    session, number = session_id(), agent_number(arg)
+    text = A.agent_description(A.zatrzymaj(session, number), False)
+    stop_links(session, number)
+    return text
 
 
 def tool_list(arg: dict) -> str:
