@@ -616,12 +616,15 @@ Kończy proces agenta i zachowuje jego sesję do wznowienia.
 #### `danaco_agent_list`
 
 Zwraca wykaz agentów uruchomionych przez tę sesję: numer, stan, cel, typ, model, czas, koszt i plik
-wyniku.
+wyniku. `wait_s` czeka na zmianę stanu; wynik niesie odnośniki do stanu agentów.
 
 <!-- generowane: parametry danaco_agent_list -->
 - **`state`:** `enum all/working/finished/failed/stopped/error/starting/ready` · wymagany: nie ·
   domyślna: all · poziom: wszystkie · Filtr stanu agentów: all, working, finished, failed (obejmuje
   stan error) albo stopped.
+- **`wait_s`:** `integer 0…600` · wymagany: nie · domyślna: 0 · poziom: wszystkie · Najdłuższy czas
+  oczekiwania na zmianę stanu dowolnego agenta tej sesji (s); wykaz wraca po zmianie albo po upływie
+  czasu, a 0 zwraca go od razu.
 <!-- /generowane -->
 
 ### Serwer `danaco-files-mcp`
