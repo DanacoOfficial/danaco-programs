@@ -103,12 +103,12 @@ ma przedrostków wersji ani znaczników `Enhanced`, `New`.
 
 ## 9. Kod wygenerowany w mierniku jakości
 
-W projekcie próbnym model wygenerowany (246 wierszy) dał w `danaco-quality-check --jakosc`: pokrycie zmian
+W projekcie próbnym model wygenerowany (246 wierszy) dał w `danaco-quality-check --quality`: pokrycie zmian
 **66,3%** (130 z 196), 18 z 45 zabitych mutantów (**40%**), 25 przeżytych mutantów w pliku, którego
 nikt nie pisał, i błędy lintu. Własny kod (13 wierszy) miał 100% pokrycia. Agent ma wtedy dwie złe
 drogi: pisać testy wygenerowanego kodu albo obniżyć progi.
 
-Dobrze: `ignoruj = ["*.gen.ts", "*_gen.py", "*_gen.go", "*_gen.rs"]` w `.quality-check.toml` w osobnym
+Dobrze: `ignore = ["*.gen.ts", "*_gen.py", "*_gen.go", "*_gen.rs"]` w `.quality-check.toml` w osobnym
 commicie z powodem (po wpisie: 100% pokrycia, 14 z 14 mutantów). Testuj kod, który z wygenerowanego korzysta, a
 poprawność samego generatora sprawdzaj pomiarem odrzuceń, schematem i `--sprawdz`.
 

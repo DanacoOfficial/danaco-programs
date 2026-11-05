@@ -50,8 +50,8 @@ lokalnego `language: system` z poleceniem `ruff`, żeby nie pobierał innej wers
 
 ## Współpraca z `danaco-quality-check`
 
-`danaco-quality-check` uruchamia `ruff check --no-cache --quiet` na zmienionych plikach (z `--pelna` na całym
-projekcie) równolegle z pytest; log jest w polu `.jezyki[].kroki[].log` wyniku `danaco-quality-check --json`.
+`danaco-quality-check` uruchamia `ruff check --no-cache --quiet` na zmienionych plikach (z `--full` na całym
+projekcie) równolegle z pytest; log jest w polu `.languages[].steps[].log` wyniku `danaco-quality-check --json`.
 Nie uruchamia `ruff format --check`, więc formatowanie pilnuje hak albo CI. Wyłączenie kroku:
 `[python] lint = false` w `.quality-check.toml`.
 

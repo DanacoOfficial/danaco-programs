@@ -1,6 +1,6 @@
 ---
 name: danaco-release-check
-description: "Kontrola wydania Danaco: program danaco-release-check sprawdza, czy projekt jest gotowy do pełnej budowy oficjalnej i publikacji (czysty git, brak otwartych pozycji - [ ] w planie, zaliczony przebieg danaco-quality-check --przed-scaleniem; kod 0 gotowy, 1 z powodami, --json), a hook hak-wydanie blokuje polecenia wydania (gh release, npm i cargo publish, goreleaser release, fastlane, autoninja na profilu oficjalnym i wzorce projektu) bez zgody właściciela /wydanie i bez gotowości. Używaj zawsze, gdy pada „czy można wydać”, „release”, „publikacja”, „pełna budowa”, „/wydanie”, gdy hook odmówił polecenia wydania albo trzeba dopisać własne polecenie wydania projektu. Szybkie testy po edycji to danaco-quality-check."
+description: "Kontrola wydania Danaco: program danaco-release-check sprawdza, czy projekt jest gotowy do pełnej budowy oficjalnej i publikacji (czysty git, brak otwartych pozycji - [ ] w planie, zaliczony przebieg danaco-quality-check --pre-merge; kod 0 gotowy, 1 z powodami, --json), a hook hak-wydanie blokuje polecenia wydania (gh release, npm i cargo publish, goreleaser release, fastlane, autoninja na profilu oficjalnym i wzorce projektu) bez zgody właściciela /wydanie i bez gotowości. Używaj zawsze, gdy pada „czy można wydać”, „release”, „publikacja”, „pełna budowa”, „/wydanie”, gdy hook odmówił polecenia wydania albo trzeba dopisać własne polecenie wydania projektu. Szybkie testy po edycji to danaco-quality-check."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -34,7 +34,7 @@ Kod wyjścia programu: `0` gotowy, `1` niegotowy (powody), `2` błąd użycia (z
 |---|---|---|
 | kiedy | po każdej edycji i przed commitem | plan zamknięty i właściciel wpisał `/wydanie <wersja>` |
 | kompilacja | cele dotknięte zmianą, profil testowy lub debug | profil oficjalny, wszystkie platformy |
-| testy | `danaco-quality-check` | `danaco-quality-check --przed-scaleniem`, `-race`, E2E, maszyna Windows |
+| testy | `danaco-quality-check` | `danaco-quality-check --pre-merge`, `-race`, E2E, maszyna Windows |
 | pakowanie i publikacja | nigdy | raz |
 
 ## Przepisy
@@ -102,7 +102,7 @@ printf '{"prompt":"/wydanie-stan","cwd":"%s"}' "$PWD" | sh /danaco-nexus/danaco-
   katalogu `danaco-wydanie` hook odrzuca.
 - Polecenie wydania bez znacznika → `deny` z prośbą o `/wydanie`. Ze znacznikiem hook uruchamia
   `danaco-release-check --bez-kontroli-jakosci --json`: gotowy → `allow`, niegotowy → `deny` z powodami.
-  Test `danaco-quality-check --przed-scaleniem` uruchom sam przed publikacją — hook go pomija dla szybkości.
+  Test `danaco-quality-check --pre-merge` uruchom sam przed publikacją — hook go pomija dla szybkości.
 - Wzorce domyślne: `gh release create`, `goreleaser … release`, `npm`/`pnpm`/`yarn publish`,
   `cargo publish`, `twine upload`, `fastlane` z `supply`/`deliver`/`pilot`, `track: production`,
   `xcrun altool|notarytool … upload`, skrypty `release-*.sh`, `package.sh`, `gn gen … release`,
@@ -121,7 +121,7 @@ Wpięcie w innym koncie lub projekcie należy do właściciela:
 
 ```toml
 plan = "PLAN.md"                  # plik z pozycjami - [ ] / - [x]
-galaz_glowna = "main"             # dla danaco-quality-check --przed-scaleniem
+galaz_glowna = "main"             # dla danaco-quality-check --pre-merge
 polecenia_wydania = [             # dodatkowe wzorce (regex, bez rozróżniania wielkości liter)
   "scripts/release\\.sh",
 ]
@@ -135,7 +135,7 @@ polecenia_wydania = [             # dodatkowe wzorce (regex, bez rozróżniania 
 | odmowa „projekt NIEGOTOWY” ze zgodą | brudny git albo otwarte pozycje planu | zatwierdź zmiany, zamknij plan |
 | hook odmawia polecenia, które tylko zawiera tekst wzorca (np. w `grep` albo teście) | hook dopasowuje tekst całego polecenia | przenieś tekst do pliku; nie zmieniaj wzorców, żeby przejść |
 | gotowy przy projekcie bez testów | danaco-quality-check z kodem 2 (nierozpoznany projekt) liczy się jako zaliczona | upewnij się, że projekt ma testy rozpoznawane przez kontrolę |
-| program pełny trwa minutami | `danaco-quality-check --przed-scaleniem` z mutacjami | w pętli `--szybko` albo `--bez-kontroli-jakosci`, pełny test raz na końcu |
+| program pełny trwa minutami | `danaco-quality-check --pre-merge` z mutacjami | w pętli `--szybko` albo `--bez-kontroli-jakosci`, pełny test raz na końcu |
 | `Nie katalog: …` (kod 2) | zła ścieżka | katalog główny repozytorium |
 
 Nie uruchamiaj pełnej budowy oficjalnej ani publikacji „żeby sprawdzić” — do sprawdzeń jest

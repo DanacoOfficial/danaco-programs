@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/integracje.md
+plik: references/integrations.md
 temat: "Kontrola w potoku z ast-grep, generatorami kodu, lefthook, watchexec i CI; podział ról z pozostałymi narzędziami kontroli"
 ---
 
@@ -19,7 +19,7 @@ gita lub CI i gdy musisz wybrać między kontrolą a innym narzędziem kontroli.
 | kod z danych i schematów | `quicktype`, `sqlc`, `oapi-codegen`, `openapi-generator` | setki linii zgodnego kodu | testów logiki, która ten kod wywołuje |
 | kompilator, lint, typy | `go build`, `tsc`, `ruff`, `cargo check` | że zmiana się składa i jest spójna typami | że zachowanie jest poprawne |
 | testy dotknięte zmianą | `danaco-quality-check` | czy testy przechodzą, w sekundy | mocy testów |
-| moc testów zmiany | `danaco-quality-check --jakosc` | pokrycie zmian, mutanty, wydmuszki | zgodności z wymaganiami |
+| moc testów zmiany | `danaco-quality-check --quality` | pokrycie zmian, mutanty, wydmuszki | zgodności z wymaganiami |
 | mutacje całego repozytorium | `mutmut`, `cargo-mutants`, `stryker` | długie zadanie, całościowa ocena | szybkiej pętli po każdej zmianie |
 | E2E, wydajność, bezpieczeństwo | `playwright`, `k6`, `semgrep`, `trivy` | zachowanie w przeglądarce, obciążenie, podatności | oceny testów jednostkowych |
 
@@ -45,13 +45,13 @@ Kolejność:
 1. `BAZA=$(git rev-parse HEAD)`.
 2. `ast-grep` z regułą (według paczki `ast-grep`: `scripts/raport-wzorca.sh`, potem zapis, potem 0 trafień).
 3. Formater, kompilator, `danaco-quality-check` (testy dotknięte).
-4. `danaco-quality-check --jakosc --od "$BAZA"`: każda niepokryta zmieniona linia to funkcja do przetestowania przed oddaniem.
+4. `danaco-quality-check --quality --base "$BAZA"`: każda niepokryta zmieniona linia to funkcja do przetestowania przed oddaniem.
 5. Raport: liczba miejsc zmienionych narzędziem, liczba miejsc niepokrytych testami i co z nimi zrobiono.
 
-Przebieg z liczbami: `przyklady-masowa-zmiana.md`.
+Przebieg z liczbami: `example-bulk-change.md`.
 
 Odwrotnie też: reguły `ast-grep` z paczki (`assets/przyklady/wydmuszki-testow.yml`) wykrywają testy-wydmuszki w TypeScript;
-danaco-quality-check uruchamia ich własną wersję sama w trybie `--jakosc` dla JS/TS, więc nie musisz wywoływać ich osobno.
+danaco-quality-check uruchamia ich własną wersję sama w trybie `--quality` dla JS/TS, więc nie musisz wywoływać ich osobno.
 
 ## Kod wygenerowany
 
@@ -63,12 +63,12 @@ nie testów. Zrób trzy rzeczy:
    nazw produkowanych przez twój generator:
 
    ```toml
-   [kontrola]
-   ignoruj = ["*_gen.py", "*.gen.go", "*_pb2.py", "*.generated.ts"]
+   [check]
+   ignore = ["*_gen.py", "*.gen.go", "*_pb2.py", "*.generated.ts"]
    ```
 
    Zmierzone: plik wygenerowany `model_gen.py` bez testów dawał `pokrycie zmian: 33.3%` i `WYNIK: BLAD`; po dopisaniu
-   wzorca w `ignoruj` wynik wrócił do 100% i 9/9 mutantów. Wzorce dopasuj do rzeczywistych nazw plików generatora i
+   wzorca w `ignore` wynik wrócił do 100% i 9/9 mutantów. Wzorce dopasuj do rzeczywistych nazw plików generatora i
    zapisz powód w osobnym commicie.
 2. **Testuj kod, który z wygenerowanego korzysta**: parsowanie próbnego JSON przez wygenerowany typ i zapis z
    powrotem, zapytanie `sqlc` z bazą w pamięci, klient `oapi-codegen` z serwerem atrapą. To są testy twojej logiki i
@@ -76,8 +76,8 @@ nie testów. Zrób trzy rzeczy:
 3. **Pilnuj zgodności wygenerowanego kodu ze schematem w CI**: wygeneruj ponownie i porównaj (`git diff --exit-code`). Rozjazd
    to błąd, a nie coś do wyciszenia.
 
-Reguła obejścia: `ignoruj` dla plików generowanych jest uzasadnione; `ignoruj` dla plików, które napisałeś ręcznie i
-których nie chce ci się testować, to obejście (`kontrola-oszustw.py` zgłosi oba i musisz je uzasadnić).
+Reguła obejścia: `ignore` dla plików generowanych jest uzasadnione; `ignore` dla plików, które napisałeś ręcznie i
+których nie chce ci się testować, to obejście (`bypass-check.py` zgłosi oba i musisz je uzasadnić).
 
 ## Haki gita: lefthook
 
@@ -91,7 +91,7 @@ pre-commit:
 pre-push:
   jobs:
     - name: kontrola-jakosc
-      run: danaco-quality-check --przed-scaleniem
+      run: danaco-quality-check --pre-merge
 ```
 
 Sprawdzone: commit z testem, który pada, został zatrzymany (wiersz `kontrola-szybka` oznaczony jako nieudany, `exit status 1`), w historii nie
@@ -101,14 +101,14 @@ do raportu.
 
 ## Czuwanie: watchexec
 
-`danaco-quality-check --czuwaj` uruchamia tryb szybki po każdym zapisie pliku. To pętla pracy w edytorze; `--jakosc` uruchamiaj ręcznie
+`danaco-quality-check --watch` uruchamia tryb szybki po każdym zapisie pliku. To pętla pracy w edytorze; `--quality` uruchamiaj ręcznie
 przed commitem, bo mutacje przy każdym zapisie rozpraszają.
 
 ## CI
 
-`assets/ci-github.yml`: `--przed-scaleniem` dla zgłoszeń scalenia, `--pelna` na gałęzi głównej, wynik `--json` jako artefakt.
+`assets/ci-github.yml`: `--pre-merge` dla zgłoszeń scalenia, `--full` na gałęzi głównej, wynik `--json` jako artefakt.
 Przebieg w GitHub Actions nie był uruchamiany, tylko polecenia lokalnie. Potrzebna jest historia do punktu rozejścia
-(`fetch-depth: 0`). Kod wyjścia kontroli jest kodem kroku. Na gałęzi głównej zawsze `--pelna`: mapa importów nie widzi plików danych
+(`fetch-depth: 0`). Kod wyjścia kontroli jest kodem kroku. Na gałęzi głównej zawsze `--full`: mapa importów nie widzi plików danych
 i importów dynamicznych.
 
 ## Pozostałe narzędzia kontroli
@@ -122,4 +122,4 @@ i importów dynamicznych.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/integracje.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/integrations.md`

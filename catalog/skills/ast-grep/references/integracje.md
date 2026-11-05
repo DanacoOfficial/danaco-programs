@@ -14,7 +14,7 @@ formatery, albo gdy skan jest wolny.
 ## Podział ról z kontrolą
 
 `danaco-quality-check` (kontrola jakości zmiany: testy dotknięte zmianą, lint, typy, pokrycie, mutanty) woła ast-grep
-sama, ale tylko do jednego celu: w trybie `--jakosc` i `--przed-scaleniem` dla JS i TS szuka w
+sama, ale tylko do jednego celu: w trybie `--quality` i `--pre-merge` dla JS i TS szuka w
 zmienionych plikach testów-wydmuszek (test bez asercji, tautologia, test pominięty, oczekiwanie bez
 dopasowania) regułami przekazanymi przez `--inline-rules`. Własnych reguł projektu `danaco-quality-check` nie
 uruchamia, a `.quality-check.toml` nie przyjmuje dodatkowych poleceń. Dlatego wpinasz oba narzędzia obok siebie:
@@ -22,10 +22,10 @@ uruchamia, a `.quality-check.toml` nie przyjmuje dodatkowych poleceń. Dlatego w
 | Etap | Co uruchomić |
 |---|---|
 | po każdej zmianie kodu | `danaco-quality-check` (szybkie testy i lint dotknięte zmianą) |
-| po napisaniu testów | `danaco-quality-check --jakosc` |
-| masowa zmiana ast-grep | `scripts/refaktor-bezpieczny.sh` z `-s` kompilatorem i testami, potem `danaco-quality-check --od <początek zadania>` |
+| po napisaniu testów | `danaco-quality-check --quality` |
+| masowa zmiana ast-grep | `scripts/refaktor-bezpieczny.sh` z `-s` kompilatorem i testami, potem `danaco-quality-check --base <początek zadania>` |
 | przed commitem | hak (`lefthook` lub `pre-commit`) z `ast-grep scan --error` na plikach ze zmiany |
-| przed scaleniem i w CI | `danaco-quality-check --przed-scaleniem` oraz `ast-grep test` i `ast-grep scan` całego repozytorium |
+| przed scaleniem i w CI | `danaco-quality-check --pre-merge` oraz `ast-grep test` i `ast-grep scan` całego repozytorium |
 
 Reguły wydmuszek (`assets/przyklady/wydmuszki-testow.yml`) możesz uruchomić samodzielnie:
 `ast-grep scan -r assets/przyklady/wydmuszki-testow.yml testy/`.

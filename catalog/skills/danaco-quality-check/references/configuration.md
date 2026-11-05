@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/konfiguracja.md
+plik: references/configuration.md
 temat: "Wybór testów dotkniętych zmianą, pamięć podręczna i konfiguracja .quality-check.toml"
 ---
 
@@ -13,17 +13,17 @@ albo za dużo testów i przy sprzątaniu pamięci.
 
 ## Jak tryb szybki wybiera testy
 
-Zbiór zmian to `git diff <od>` (zatwierdzone po `<od>`, indeks i drzewo robocze) plus pliki
-nieśledzone, bez artefaktów narzędzi. Domyślne `<od>` to `HEAD`. Założenie: stan `<od>` przeszedł
+Zbiór zmian to `git diff <base>` (zatwierdzone po `<base>`, indeks i drzewo robocze) plus pliki
+nieśledzone, bez artefaktów narzędzi. Domyślne `<base>` to `HEAD`. Założenie: stan `<base>` przeszedł
 kontrolę. Katalog bez repozytorium git przełącza kontrolę w tryb pełny.
 
 - **Python.** Kontrola parsuje importy każdego pliku `*.py` (także względne i
   `importlib.import_module("stała")`) względem korzeni `.`, `src/`, `lib/`
-  (`[python] zrodla`). Plik testów jest wybrany, gdy przechodnie domknięcie jego importów
+  (`[python] source_roots`). Plik testów jest wybrany, gdy przechodnie domknięcie jego importów
   i `conftest.py` zawiera zmieniony plik. Zmiana `pyproject.toml`, `setup.cfg`, `pytest.ini`,
   `tox.ini` albo `setup.py` wybiera wszystko. Wynik pliku testów, którego wszystkie testy
   przeszły, jest pamiętany pod hashem domknięcia, konfiguracji, wersji Pythona i argumentów.
-  pytest-xdist włącza się, gdy szacowany czas szeregowy przekracza `xdist_od_s` (2 s);
+  pytest-xdist włącza się, gdy szacowany czas szeregowy przekracza `xdist_threshold_s` (2 s);
   `@pytest.mark.xdist_group` trzyma testy w jednym procesie. Lint: `ruff check --no-cache`
   zmienionych plików; `mypy` przy `QUALITY_CHECK_MYPY=1`. Interpreter: `[python] interpreter`,
   `QUALITY_CHECK_PYTHON`, `.venv/bin/python` projektu, na końcu środowisko kontroli.
@@ -36,7 +36,7 @@ kontrolę. Katalog bez repozytorium git przełącza kontrolę w tryb pełny.
   `cargo nextest run -p …` (zapasowo `cargo test`).
 
 Mapa importów nie widzi plików danych (JSON, CSV, szablony) ani importów z nazwą wyliczaną
-w czasie wykonania. Po zmianie danych: `--bez-cache` albo `--pelna`.
+w czasie wykonania. Po zmianie danych: `--no-cache` albo `--full`.
 
 ## Pamięć podręczna
 
@@ -57,18 +57,18 @@ Plik opcjonalny. Nieznana sekcja lub klucz kończy się kodem 2 — literówka n
 cichu. Wartości domyślne:
 
 ```toml
-[kontrola]
-jakosc = false            # true: każde wywołanie działa jak --jakosc (wyłącza --bez-jakosci)
-od = "HEAD"
-galaz_glowna = ""         # dla --przed-scaleniem; puste = origin/main, origin/master, main, master
-jezyki = []               # puste = wykryj
-ignoruj = []              # np. ["migrations/*", "*_pb2.py"]
+[check]
+quality = false            # true: każde wywołanie działa jak --quality (wyłącza --no-quality)
+base = "HEAD"
+main_branch = ""         # dla --pre-merge; puste = origin/main, origin/master, main, master
+languages = []               # puste = wykryj
+ignore = []              # np. ["migrations/*", "*_pb2.py"]
 
 [python]
 interpreter = ""
 pytest_args = []
-zrodla = []               # puste = ".", "src", "lib"
-xdist_od_s = 2.0
+source_roots = []               # puste = ".", "src", "lib"
+xdist_threshold_s = 2.0
 lint = true
 mypy = false
 
@@ -83,44 +83,44 @@ vet = true
 [rust]
 nextest = true
 
-[jakosc]
-pokrycie_min = 100.0
-mutacje_min = 80.0
-mutacje_max = 400
-zakres = "linie"          # "funkcje" mutuje całe funkcje ze zmianą
-timeout_mnoznik = 4.0
+[quality]
+coverage_min = 100.0
+mutation_score_min = 80.0
+mutants_max = 400
+scope = "lines"          # "functions" mutuje całe funkcje ze zmianą
+timeout_multiplier = 4.0
 timeout_min_s = 5.0
-stale_w_wywolaniach = true
-napisy = false
-wydmuszki = "blad"        # "ostrzezenie" | "wylacz"
-snapshoty_max = 5
-hypothesis_propozycje = false
+constants_in_calls = true
+strings = false
+vacuous_tests = "error"        # "warning" | "disabled"
+snapshots_max = 5
+hypothesis_suggestions = false
 ```
 
 Próg zmienia się w osobnym commicie z komentarzem, dlaczego (moduł generowany, kod testowany
-w E2E). Pliki wyłączone z oceny idą do `ignoruj`, nie do progów. Agent nie obniża progów, żeby
-przejść kontrolę. Gotowy plik z komentarzami: `assets/quality-check.toml`. Kod wygenerowany narzędziem (`ignoruj`):
-`integracje.md`.
+w E2E). Pliki wyłączone z oceny idą do `ignore`, nie do progów. Agent nie obniża progów, żeby
+przejść kontrolę. Gotowy plik z komentarzami: `assets/quality-check.toml`. Kod wygenerowany narzędziem (`ignore`):
+`integrations.md`.
 
 ## Haki, watchexec i CI
 
-Gotowe pliki: `assets/lefthook.yml` (szybka kontrola przy `pre-commit`, `--przed-scaleniem` przy `pre-push`) i
-`assets/ci-github.yml`. Zasady wpięcia, w tym sprawdzony przebieg zatrzymanego commitu i uwagi o `--pelna` w CI:
-`integracje.md`. Nie przekazuj `{staged_files}`: kontrola sama czyta git i uwzględnia także drzewo robocze.
-`danaco-quality-check --czuwaj` uruchamia `watchexec -w <katalog> --restart --clear --debounce 200ms -e py,ts,tsx,js,jsx,mjs,go,rs,toml,json -- kontrola`;
-w trakcie pracy wystarcza tryb szybki, `--jakosc` uruchamiaj przed commitem.
+Gotowe pliki: `assets/lefthook.yml` (szybka kontrola przy `pre-commit`, `--pre-merge` przy `pre-push`) i
+`assets/ci-github.yml`. Zasady wpięcia, w tym sprawdzony przebieg zatrzymanego commitu i uwagi o `--full` w CI:
+`integrations.md`. Nie przekazuj `{staged_files}`: kontrola sama czyta git i uwzględnia także drzewo robocze.
+`danaco-quality-check --watch` uruchamia `watchexec -w <katalog> --restart --clear --debounce 200ms -e py,ts,tsx,js,jsx,mjs,go,rs,toml,json -- kontrola`;
+w trakcie pracy wystarcza tryb szybki, `--quality` uruchamiaj przed commitem.
 
 ## Zmierzone czasy (projekt z 1200 testami po 10 ms, 32 rdzenie, 29.09.2026)
 
 | Przebieg | Czas |
 |---|---|
 | `pytest -n0` bez kontroli | 14,1 s |
-| `danaco-quality-check --pelna`, zimna / ciepła pamięć | 4,2 s / 2,6 s |
+| `danaco-quality-check --full`, zimna / ciepła pamięć | 4,2 s / 2,6 s |
 | `danaco-quality-check` po zmianie jednego modułu (200 testów z 1200) | 1,0 s |
 | `danaco-quality-check` powtórnie bez zmian | 0,06 s |
-| `danaco-quality-check --jakosc`, 2 moduły w całości zmienione (120 mutantów) | 3,1 s |
+| `danaco-quality-check --quality`, 2 moduły w całości zmienione (120 mutantów) | 3,1 s |
 
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/konfiguracja.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/configuration.md`

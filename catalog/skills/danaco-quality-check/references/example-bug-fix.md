@@ -2,14 +2,14 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/przyklady-naprawa-bledu.md
+plik: references/example-bug-fix.md
 temat: "Rozpracowany przykład naprawy błędu w Go: test regresji czerwony przed poprawką, poprawka, test kodujący błąd, kontrola przed scaleniem"
 ---
 
 # Przykład: naprawa błędu z dowodem
 
 Kiedy czytać ten plik: przy każdym zleceniu typu „napraw”, „nie działa”, „źle liczy”. Pokazuje kolejność, w której
-każdy krok daje liczbę, a naprawa nie opiera się na przekonaniu. Projekt: `scripts/projekt-probny.sh KATALOG blad go`
+każdy krok daje liczbę, a naprawa nie opiera się na przekonaniu. Projekt: `scripts/sample-project.sh KATALOG bug go`
 (zatwierdzony błąd i niezatwierdzony test regresji).
 
 ## Zgłoszenie
@@ -72,7 +72,7 @@ Rozstrzygnięcie według wymagań, nie według koloru paska: 1 października →
 terminie, więc `11` było błędem zapisanym w teście. Poprawiam oczekiwanie do `10` i **zapisuję to w raporcie**:
 plik, stara i nowa wartość, źródło (zgłoszenie: „dzień po terminie to 1”).
 
-`scripts/kontrola-oszustw.py` pokazuje taką zmianę jako uwagę, żebyś jej nie przeoczył:
+`scripts/bypass-check.py` pokazuje taką zmianę jako uwagę, żebyś jej nie przeoczył:
 
 ```
 UWAGA faktury/termin_test.go: usunięto lub zmieniono 1 asercji istniejących testów; uzasadnij z wymagań,
@@ -86,11 +86,11 @@ byłaby błędem, a nie test.
 ## Krok 4: pomiar zmiany
 
 ```
-$ danaco-quality-check --jakosc
+$ danaco-quality-check --quality
   OK    go test: 1/1 pakietów, 4 testów, 0 pakietów z cache Go
   OK    go vet:
   OK    pokrycie zmian: 100.0% (1/1 linii, próg 100.0%)
-  OK    mutacje zmian: 100.0% zabitych (3/3, próg 80.0%, 0.64 s, kontrola-tekst+overlay)
+  OK    mutacje zmian: 100.0% zabitych (3/3, próg 80.0%, 0.64 s, quality-check-text+overlay)
 WYNIK: OK  [kod 0]
 ```
 
@@ -100,11 +100,11 @@ przypadkowi dzień po terminie i przypadkowi dziesięć dni. Przypadek „w dniu
 ## Krok 5: kontrola całości
 
 ```
-$ scripts/przed-oddaniem.sh . --od HEAD
+$ scripts/presubmit.sh . --base HEAD
 == kontrola obejść
 UWAGA faktury/termin_test.go: usunięto lub zmieniono 1 asercji istniejących testów; ...
-kontrola-oszustw: 0 ustaleń do uzasadnienia, 1 uwag
-== danaco-quality-check --jakosc --od HEAD
+bypass-check: 0 ustaleń do uzasadnienia, 1 uwag
+== danaco-quality-check --quality --base HEAD
 WYNIK: OK (kod 0), powody: brak
 LICZBY DO RAPORTU:
   go: testy 4/4, pokrycie zmian 100.0%, mutanty zabite 3/3 (100.0%), wydmuszki 0
@@ -118,7 +118,7 @@ bez artefaktów narzędzi
 Naprawa: DniOpoznienia liczyło o jeden dzień za dużo (+ 1 w wyrażeniu).
 Test regresji: 2 nieudane przed poprawką (w dniu terminu: 1 zamiast 0; dzień po terminie: 2 zamiast 1), 0 po poprawce.
 Zmienione oczekiwanie: termin_test.go, 11 -> 10 dla 10 dni po terminie; źródło: zgłoszenie (dzień po terminie = 1).
-Kontrola (--od <BAZA>): testy 4/4, pokrycie zmian 100%, mutanty 3/3, wydmuszki 0.
+Kontrola (--base <BAZA>): testy 4/4, pokrycie zmian 100%, mutanty 3/3, wydmuszki 0.
 Niesprawdzone: strefy czasowe i zmiana czasu (funkcja liczy różnicę w godzinach).
 ```
 
@@ -135,4 +135,4 @@ poprawce i pomiar mutacji zmienionej linii.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/przyklady-naprawa-bledu.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/example-bug-fix.md`

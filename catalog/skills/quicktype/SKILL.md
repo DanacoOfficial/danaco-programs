@@ -28,7 +28,7 @@ Zmierzone (10.10.2026, odpowiedzi faktur, `references/pomiary.md`):
 | typy z 3 próbek | 290 z 400 odrzuconych |
 | 12 próbek, domyślne wnioskowanie wyliczeń | 54 z 400 odrzuconych (rzadkie wartości statusu) |
 | 12 próbek, `--no-enums`, schemat dopracowany | **0 z 400** odrzuconych |
-| kod wygenerowany w mierniku `danaco-quality-check` | pokrycie 66,3% i mutanty 40%; po `ignoruj` 100% i 100% |
+| kod wygenerowany w mierniku `danaco-quality-check` | pokrycie 66,3% i mutanty 40%; po `ignore` 100% i 100% |
 | zmiana 240 rzutowań w 60 plikach (`ast-grep`) | 0,06 s, 0 trafień po, `tsc` czysto |
 
 ## Kiedy quicktype, a kiedy inny generator
@@ -61,7 +61,7 @@ Reguły biznesowe nie wynikają z danych: pisze je człowiek wokół wygenerowan
    `zbuduj-typy.sh --sprawdz` w haku i CI wykrywa każdą ręczną łatkę.
 5. **Zmiana formatu dostawcy to decyzja, nie regeneracja.** Przed regeneracją `roznica-schematow.py` pokazuje
    zmiany po polsku; błąd dostawcy nie wchodzi do kontraktu.
-6. **Kod wygenerowany poza miernikiem, kod konsumenta pod nim.** `ignoruj` w `.quality-check.toml`, testy kodu,
+6. **Kod wygenerowany poza miernikiem, kod konsumenta pod nim.** `ignore` w `.quality-check.toml`, testy kodu,
    który korzysta z modelu; `ast-grep` zamienia rzutowania na konwertery i blokuje nowe.
 7. **Raport z liczbami z ostatniego przebiegu** i lista niesprawdzonego (`references/kryteria-jakosci.md`).
 
@@ -71,8 +71,8 @@ Reguły biznesowe nie wynikają z danych: pisze je człowiek wokół wygenerowan
 2. Próbki do `kontrakt/probki/`, zestaw sprawdzający osobno (`references/probki-i-schemat.md`).
 3. `scripts/zbuduj-typy.sh` bez poprawek: przeczytaj ostrzeżenia i `schemat.surowy.json`.
 4. Plik poprawek, ponowne generowanie, `scripts/kontrola-kontraktu.sh` do zera.
-5. Wpięcie: `ignoruj`, hak `--sprawdz`, reguły ast-grep, kompilator (`references/potok-kontrola-ast-grep.md`).
-6. Kod konsumenta na konwerterach; `danaco-quality-check --jakosc` na kodzie pisanym ręcznie.
+5. Wpięcie: `ignore`, hak `--sprawdz`, reguły ast-grep, kompilator (`references/potok-kontrola-ast-grep.md`).
+6. Kod konsumenta na konwerterach; `danaco-quality-check --quality` na kodzie pisanym ręcznie.
 7. Raport.
 
 Szczegóły decyzji na każdym kroku: `references/przeplyw-pracy.md`.
@@ -232,9 +232,9 @@ skrypt z argumentami `. 60 4` buduje drzewo z pomiaru (240 miejsc w 60 plikach).
 # limit: 300
 bash "$SKILL_DIR/scripts/projekt-z-wygenerowanym.sh" projekt slaby
 cd projekt
-danaco-quality-check --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80 || true
+danaco-quality-check --quality 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80 || true
 cp "$SKILL_DIR/assets/quality-check.toml" .quality-check.toml
-danaco-quality-check --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80
+danaco-quality-check --quality 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-80
 # oczekiwane: pokrycie zmian: 66.3% (130/196
 # oczekiwane: mutacje zmian: 40.0% zabitych (18/45
 # oczekiwane: WYNIK: BLAD
@@ -243,7 +243,7 @@ danaco-quality-check --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK
 # oczekiwane: WYNIK: OK
 ```
 
-246 wierszy wygenerowanych zrujnowało pokrycie i mutanty, a po `ignoruj` kontrola mierzy tylko 13 wierszy
+246 wierszy wygenerowanych zrujnowało pokrycie i mutanty, a po `ignore` kontrola mierzy tylko 13 wierszy
 ręcznych i wskazuje realną lukę (zaokrąglenie do groszy). Wariant `dobry` dopisuje test, który ją zamyka
 (14 z 14).
 
@@ -367,7 +367,7 @@ Pełne opcje języków: `references/jezyki-i-zaleznosci.md`.
 ### assets/
 
 - `assets/poprawki-faktura.json`: wzór pliku poprawek (nazwy, wyliczenia, mapa, daty, wzorce).
-- `assets/quality-check.toml`: `ignoruj` dla plików wygenerowanych; kopiuj jako `.quality-check.toml`.
+- `assets/quality-check.toml`: `ignore` dla plików wygenerowanych; kopiuj jako `.quality-check.toml`.
 - `assets/lefthook.yml`: hak przed commitem z `--sprawdz` i ast-grep.
 - `assets/ci-github.yml`: krok CI z `--sprawdz`, różnicą schematów, ast-grep, `tsc` i kontrolą.
 - `assets/ast-grep/sgconfig.yml`: konfiguracja zestawu; kopiuj katalog jako `.ast-grep`.

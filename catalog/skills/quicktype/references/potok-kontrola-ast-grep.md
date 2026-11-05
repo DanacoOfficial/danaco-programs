@@ -30,30 +30,30 @@ Bez konfiguracji kontrola mierzy wygenerowany model jak własny kod. Zmierzone n
 (`scripts/projekt-z-wygenerowanym.sh`; model Pythona 246 wierszy, rozliczenia 13 wierszy, 4 testy):
 
 ```
-bez ignoruj:   pokrycie zmian 66,3% (130/196)  mutacje 40,0% (18/45)  ruff: BLAD  WYNIK: BLAD
-z ignoruj:     pokrycie zmian 100,0% (9/9)     mutacje 85,7% (12/14)  ruff: OK    WYNIK: OK
+bez ignore:   pokrycie zmian 66,3% (130/196)  mutacje 40,0% (18/45)  ruff: BLAD  WYNIK: BLAD
+z ignore:     pokrycie zmian 100,0% (9/9)     mutacje 85,7% (12/14)  ruff: OK    WYNIK: OK
 po dodaniu testu zaokrąglenia:                 mutacje 100,0% (14/14)
 ```
 
 Konfiguracja (`assets/quality-check.toml`, plik `.quality-check.toml` w korzeniu projektu):
 
 ```toml
-[kontrola]
-ignoruj = ["*.gen.ts", "*_gen.py", "*_gen.go", "*_gen.rs"]
+[check]
+ignore = ["*.gen.ts", "*_gen.py", "*_gen.go", "*_gen.rs"]
 ```
 
 Zasady:
 
 1. Wzorce odpowiadają nazwom z `zbuduj-typy.sh`. Plik wygenerowany o innej nazwie nie zostanie pominięty
-   i obniży pokrycie, więc nazwij go zgodnie ze wzorcem, a nie rozszerzaj `ignoruj` na ślepo.
-2. `ignoruj` dla plików generowanych jest uzasadnione; `ignoruj` dla ręcznych plików, których nie chce
-   się testować, to obejście (`scripts/kontrola-oszustw.py` w paczce kontroli zgłosi oba i wymaga
+   i obniży pokrycie, więc nazwij go zgodnie ze wzorcem, a nie rozszerzaj `ignore` na ślepo.
+2. `ignore` dla plików generowanych jest uzasadnione; `ignore` dla ręcznych plików, których nie chce
+   się testować, to obejście (`scripts/bypass-check.py` w paczce kontroli zgłosi oba i wymaga
    uzasadnienia). Zmianę wpisu zatwierdzaj osobnym commitem z powodem.
 3. Własny kod wokół wygenerowanego ma testy zabijające mutanty. W projekcie próbnym przeżyły dwa:
    zmiana liczby miejsc zaokrąglenia w `suma_netto`. Test z przypadkiem `ilosc=3`, `cena_netto=1,2345`
    (oczekiwane `3,7`) zabił je obydwa.
 4. Na czystym drzewie kontrola nic nie uruchamia (`uruchomione 0`): po commicie generowania użyj
-   `--od "$BAZA"` z rewizją początku zadania.
+   `--base "$BAZA"` z rewizją początku zadania.
 5. Dla TypeScript tryb jakości kontroli ma ograniczenia (pokrycie i mutacje przez `stryker`); wydmuszki
    i tryb szybki działają. Szczegóły w opisie programu `danaco-quality-check`.
 
@@ -127,7 +127,7 @@ Zmierzone: commit, w którym ktoś dopisał ręcznie wiersz do `faktura.gen.ts`,
 `lefthook install` w danym klonie; `LEFTHOOK=0` pomija go i musi trafić do raportu.
 
 `assets/ci-github.yml` w CI robi to samo i dokłada różnicę schematu względem gałęzi głównej
-(`roznica-schematow.py`), ast-grep na całym `src`, `tsc` i `danaco-quality-check --przed-scaleniem`. Polecenia sprawdzono
+(`roznica-schematow.py`), ast-grep na całym `src`, `tsc` i `danaco-quality-check --pre-merge`. Polecenia sprawdzono
 lokalnie; przebieg w GitHub Actions nie był uruchamiany.
 
 ## Kolejność kontroli przed oddaniem
@@ -135,7 +135,7 @@ lokalnie; przebieg w GitHub Actions nie był uruchamiany.
 1. `zbuduj-typy.sh --sprawdz` (kod 0).
 2. `kontrola-kontraktu.sh` (zero odrzuceń i niezgodności, zero typów dowolnych).
 3. `ast-grep scan` (0 trafień) i `tsc --noEmit` (0 błędów).
-4. `danaco-quality-check --jakosc` na kodzie konsumenta, z `--od` początku zadania.
+4. `danaco-quality-check --quality` na kodzie konsumenta, z `--base` początku zadania.
 5. Raport z liczbami z tego przebiegu.
 
 ---

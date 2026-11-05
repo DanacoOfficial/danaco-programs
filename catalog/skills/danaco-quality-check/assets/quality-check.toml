@@ -4,15 +4,15 @@
 # plik: assets/quality-check.toml
 # Plik .quality-check.toml w korzeniu projektu. Wszystkie klucze są opcjonalne; nieznany klucz kończy kontrolę kodem 2.
 # Wartości poniżej to domyślne, poza oznaczonymi przykładami. Zmianę progu zatwierdzaj osobnym commitem z powodem.
-[kontrola]
-od = "HEAD"
+[check]
+base = "HEAD"
 # Kod wygenerowany narzędziem (nagłówek "generated"), którego nie piszesz ręcznie i nie testujesz jednostkowo.
-# Przykład: ignoruj = ["*_gen.py", "*.gen.go", "*_pb2.py", "*.generated.ts"]
-ignoruj = []
+# Przykład: ignore = ["*_gen.py", "*.gen.go", "*_pb2.py", "*.generated.ts"]
+ignore = []
 
 [python]
-zrodla = []
-xdist_od_s = 2.0
+source_roots = []
+xdist_threshold_s = 2.0
 lint = true
 
 [js]
@@ -25,11 +25,11 @@ vet = true
 [rust]
 nextest = true
 
-[jakosc]
-pokrycie_min = 100.0
-mutacje_min = 80.0
-mutacje_max = 400
-wydmuszki = "blad"
+[quality]
+coverage_min = 100.0
+mutation_score_min = 80.0
+mutants_max = 400
+vacuous_tests = "error"
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
 # Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/quality-check.toml`

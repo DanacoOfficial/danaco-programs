@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/audyt-istniejacych-testow.md
+plik: references/existing-tests-audit.md
 temat: "Ocena testów istniejącego modułu albo cudzej gałęzi: migawka z modułem jako zmianą, przegląd gałęzi przed scaleniem, priorytety poprawek"
 ---
 
@@ -14,33 +14,33 @@ przed scaleniem oraz gdy zmieniasz kod, który wygląda na pokryty, a nie masz p
 ## Dlaczego zwykła kontrola tu nie wystarcza
 
 Kontrola mutuje i mierzy tylko linie zmienione względem rewizji odniesienia. Moduł zatwierdzony dawno temu nie ma
-zmian, więc `danaco-quality-check --jakosc` na czystym drzewie nie uruchomi niczego (`zmienione pliki 0`). Dwa sposoby:
+zmian, więc `danaco-quality-check --quality` na czystym drzewie nie uruchomi niczego (`zmienione pliki 0`). Dwa sposoby:
 
 | Sytuacja | Sposób |
 |---|---|
-| gałąź z nową pracą (twoja lub cudza) | `danaco-quality-check --przed-scaleniem` albo `--jakosc --od <punkt rozejścia>` |
-| stary, zatwierdzony moduł | `scripts/audyt-modulu.sh KATALOG ŚCIEŻKA...` |
+| gałąź z nową pracą (twoja lub cudza) | `danaco-quality-check --pre-merge` albo `--quality --base <punkt rozejścia>` |
+| stary, zatwierdzony moduł | `scripts/module-audit.sh KATALOG ŚCIEŻKA...` |
 
 ## Przegląd gałęzi
 
 ```
 git switch gałąź-do-przeglądu
-danaco-quality-check --przed-scaleniem
+danaco-quality-check --pre-merge
 ```
 
 Wynik dotyczy wszystkich linii, które gałąź zmienia względem głównej (punkt rozejścia, nie jej wierzchołek). Gotowy
-raport do komentarza w przeglądzie: `scripts/raport-zadania.py` z wynikiem `--json`. Dla przeglądu podaj:
+raport do komentarza w przeglądzie: `scripts/task-report.py` z wynikiem `--json`. Dla przeglądu podaj:
 które testy dodane w gałęzi są wydmuszkami, które zmienione linie nie są wykonane, które mutanty przeżyły i jakiego
 przypadku brakuje. Zalecenie brzmi „dopisz test na wejście X, bo mutant Y przeżył”, a nie „dodaj więcej testów”.
 
 ## Stary moduł: migawka z modułem jako zmianą
 
-`scripts/audyt-modulu.sh` robi kopię plików projektu (śledzonych i nowych, bez ignorowanych) w katalogu tymczasowym,
-zakłada w niej repozytorium, w którym wskazane ścieżki są dla gita **nowe**, i uruchamia `danaco-quality-check --jakosc`. Oryginał
+`scripts/module-audit.sh` robi kopię plików projektu (śledzonych i nowych, bez ignorowanych) w katalogu tymczasowym,
+zakłada w niej repozytorium, w którym wskazane ścieżki są dla gita **nowe**, i uruchamia `danaco-quality-check --quality`. Oryginał
 się nie zmienia, pamięć kontroli dla migawki jest usuwana na końcu.
 
 ```
-scripts/audyt-modulu.sh . sklep tests
+scripts/module-audit.sh . sklep tests
 ```
 
 Podaj kod modułu **i** jego testy: wydmuszki są oceniane tylko w testach uznanych za dodane.
@@ -61,10 +61,10 @@ zaokrąglenia, bo 123,0 ma zero miejsc po przecinku. To dokładnie ten rodzaj br
 ## Jak czytać audyt
 
 1. Najpierw wydmuszki (`WYDMUSZKA`): te testy nic nie sprawdzają, więc pokrycie przez nie jest iluzją.
-2. Potem linie `niepokryte`: logika bez żadnego testu.
+2. Potem linie `uncovered`: logika bez żadnego testu.
 3. Potem przeżyłe mutanty pogrupowane według funkcji: funkcja z kilkoma przeżyłymi mutantami wymaga jednej tabeli
    przypadków, nie kilku osobnych testów.
-4. Mutanty równoważne odseparuj (`mutanty-rownowazne.md`), zanim policzysz „dług testowy”.
+4. Mutanty równoważne odseparuj (`equivalent-mutants.md`), zanim policzysz „dług testowy”.
 
 ## Priorytety poprawek
 
@@ -87,4 +87,4 @@ i ile z nich to tabele.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/audyt-istniejacych-testow.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/existing-tests-audit.md`

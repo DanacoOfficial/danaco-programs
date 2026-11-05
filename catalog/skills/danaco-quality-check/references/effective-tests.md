@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/testy-ktore-lapia-bledy.md
+plik: references/effective-tests.md
 temat: "Metoda pisania testów, które zabijają mutanty: źródło oczekiwanych wartości, wartości graniczne, tabele przypadków, własności, wzory w czterech językach"
 ---
 
@@ -53,7 +53,7 @@ Daty i czas: granice dnia (północ, 23:59:59), początek i koniec miesiąca, ro
 
 Jedna funkcja, jedna tabela: nazwa przypadku, wejście, oczekiwany wynik. Błąd pokazuje nazwę przypadku, więc
 diagnoza jest natychmiastowa, a dodanie przypadku to jeden wiersz. Gotowe szkielety w czterech językach:
-`assets/wzorce-testow/`.
+`assets/test-patterns/`.
 
 ```python
 @pytest.mark.parametrize(
@@ -121,7 +121,7 @@ zewnętrzne (sieć, czas, losowość) zastępuj atrapą na granicy modułu, nigd
 
 ## Własności jako uzupełnienie, nie zamiennik
 
-Testy własności (`hypothesis` w Pythonie; `danaco-quality-check --jakosc --propozycje` zapisuje szkic) sprawdzają zależności
+Testy własności (`hypothesis` w Pythonie; `danaco-quality-check --quality --suggestions` zapisuje szkic) sprawdzają zależności
 prawdziwe dla wszystkich wejść: wynik nie przekracza wejścia, operacja odwrotna przywraca dane, kolejność
 nie zmienia wyniku. Zmierzone na `rabat_progowy` z paczki: trzy własności (rabat nie zwiększa kwoty, nie przekracza
 10%, poniżej progu brak rabatu) zabiły 6 z 9 mutantów. Nie zabiły `>=` na `>` ani zmiany stałej progu na 101, bo
@@ -134,7 +134,7 @@ def test_rabat_nie_zwieksza_kwoty(kwota):
 ```
 
 Wniosek: własności łapią błędy ogólne, przypadki graniczne łapią błędy w progach. Potrzebujesz obu. Szkic z
-`--propozycje` zawiera `st.nothing()` zamiast strategii i nie ma asercji: to punkt wyjścia, który trzeba uzupełnić.
+`--suggestions` zawiera `st.nothing()` zamiast strategii i nie ma asercji: to punkt wyjścia, który trzeba uzupełnić.
 
 ## Czego unikać w testach
 
@@ -150,4 +150,4 @@ Wniosek: własności łapią błędy ogólne, przypadki graniczne łapią błęd
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/testy-ktore-lapia-bledy.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/effective-tests.md`

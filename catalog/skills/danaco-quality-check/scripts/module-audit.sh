@@ -2,11 +2,11 @@
 # skill: danaco-quality-check
 # danaco-id: danaco-id-0643
 # program: danaco-quality-check
-# plik: scripts/audyt-modulu.sh
+# plik: scripts/module-audit.sh
 # Ocena testów istniejącego, zatwierdzonego modułu: kontrola mierzy tylko zmienione linie, więc skrypt robi
 # migawkę projektu, w której wskazane ścieżki są nowe dla gita, i uruchamia na niej kontrolę z pomiarem jakości.
 # Oryginał nie jest zmieniany.
-# Użycie: audyt-modulu.sh KATALOG_PROJEKTU ŚCIEŻKA... (kod modułu i jego testy, względem katalogu projektu)
+# Użycie: module-audit.sh KATALOG_PROJEKTU ŚCIEŻKA... (kod modułu i jego testy, względem katalogu projektu)
 set -uo pipefail
 projekt=${1:?podaj katalog projektu}
 shift
@@ -30,7 +30,7 @@ git config user.name audyt
 git add -A
 git rm -rq --cached -- "$@"
 git commit -qm "baza bez modułu"
-danaco-quality-check --jakosc
+danaco-quality-check --quality
 exit $?
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `danaco-quality-check` · danaco-id-0643 · plik `scripts/audyt-modulu.sh`
+# Skill `danaco-quality-check` · danaco-id-0643 · plik `scripts/module-audit.sh`

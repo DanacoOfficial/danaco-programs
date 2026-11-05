@@ -34,7 +34,7 @@ miernika i testować to, co napisał człowiek.
 ### Pomiar 1: bez konfiguracji
 
 ```bash
-cd projekt && danaco-quality-check --jakosc
+cd projekt && danaco-quality-check --quality
 ```
 
 ```
@@ -59,8 +59,8 @@ WYNIK: BLAD (python:ruff, python:pokrycie, python:mutacje)
 sprawdzana poleceniem `zbuduj-typy.sh --sprawdz`”:
 
 ```toml
-[kontrola]
-ignoruj = ["*.gen.ts", "*_gen.py", "*_gen.go", "*_gen.rs"]
+[check]
+ignore = ["*.gen.ts", "*_gen.py", "*_gen.go", "*_gen.rs"]
 ```
 
 ```
@@ -100,9 +100,9 @@ WYNIK: OK
 
 | Ustawienie | Pokrycie zmian | Mutanty | Co mówi |
 |---|---|---|---|
-| bez `ignoruj` | 66,3% | 40,0% | szum z pliku wygenerowanego |
-| `ignoruj`, słaby test | 100,0% | 85,7% | realna luka w zaokrągleniu |
-| `ignoruj`, test zaokrąglenia | 100,0% | 100,0% | kod konsumenta sprawdzony |
+| bez `ignore` | 66,3% | 40,0% | szum z pliku wygenerowanego |
+| `ignore`, słaby test | 100,0% | 85,7% | realna luka w zaokrągleniu |
+| `ignore`, test zaokrąglenia | 100,0% | 100,0% | kod konsumenta sprawdzony |
 
 ## Część 2: 240 rzutowań zamienionych w 0,06 s
 

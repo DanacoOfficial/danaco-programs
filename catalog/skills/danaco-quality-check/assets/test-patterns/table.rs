@@ -1,7 +1,7 @@
 // skill: kontrola
 // danaco-id: danaco-id-0643
 // program: kontrola
-// plik: assets/wzorce-testow/tabela.rs
+// plik: assets/test-patterns/table.rs
 // Wzór testu tabelarycznego (Rust), do modułu testów w pliku z funkcją `odsetki`.
 // Wartości oczekiwane pochodzą z wymagania: 8% rocznie do 30 dni zwłoki włącznie, 12% od 31 dnia, wynik do groszy.
 #[test]
@@ -21,4 +21,4 @@ fn odsetki_tabela() {
 }
 
 // © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-// Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/wzorce-testow/tabela.rs`
+// Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/test-patterns/table.rs`

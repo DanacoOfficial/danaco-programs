@@ -9,7 +9,7 @@ pre-commit:
 pre-push:
   jobs:
     - name: kontrola-jakosc
-      run: danaco-quality-check --przed-scaleniem
+      run: danaco-quality-check --pre-merge
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
 # Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/lefthook.yml`

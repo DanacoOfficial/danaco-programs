@@ -27,7 +27,7 @@ wygenerowanego kodu; przy pisaniu raportu z liczbami.
 | idempotencja | dwa kolejne przebiegi dają identyczne pliki | `--sprawdz` zaraz po generowaniu |
 | nazwy typów | opis dziedziny, bez `Wca`, liczby mnogiej dla elementu, przyrostków wersji | przegląd `schemat.json` |
 | reguły ast-grep | 0 trafień (`ts-json-parse-rzutowanie` i pokrewne) | `ast-grep scan -c .ast-grep/sgconfig.yml src` |
-| pokrycie zmian kodu konsumenta | 100% | `danaco-quality-check --jakosc` z `ignoruj` dla plików wygenerowanych |
+| pokrycie zmian kodu konsumenta | 100% | `danaco-quality-check --quality` z `ignore` dla plików wygenerowanych |
 | mutanty kodu konsumenta | co najmniej 80% zabitych | to samo |
 | zmiany schematu względem poprzedniego | każda wyjaśniona w raporcie | `scripts/roznica-schematow.py` |
 
@@ -43,7 +43,7 @@ wygenerowanego kodu; przy pisaniu raportu z liczbami.
 | nazwy | `Wca`, `Pozycje`, `Nazwa` | `Podmiot`, `Pozycja`, pole `string` |
 | zmiana formatu dostawcy | odkryta w produkcji | wykryta różnicą schematów w CI |
 | zmiana generatora | ręczna łatka pliku | zmiana poprawek lub próbek, regeneracja |
-| miernik jakości | wygenerowane 246 wierszy obniża pokrycie do 66,3% | `ignoruj`, mierzony własny kod |
+| miernik jakości | wygenerowane 246 wierszy obniża pokrycie do 66,3% | `ignore`, mierzony własny kod |
 | raport | „typy wygenerowane, działają” | liczby z ostatniego przebiegu i lista niesprawdzonego |
 
 ## Lista kontrolna przed oddaniem
@@ -54,9 +54,9 @@ wygenerowanego kodu; przy pisaniu raportu z liczbami.
 4. `kontrola-kontraktu.sh` z kodem 0 i wyniki w raporcie.
 5. Kompilator czysty dla wszystkich wygenerowanych języków.
 6. `zbuduj-typy.sh --sprawdz` z kodem 0 (w haku i CI).
-7. `ignoruj` w `.quality-check.toml` ma wzorce nazw wygenerowanych plików i uzasadnienie w commicie.
+7. `ignore` w `.quality-check.toml` ma wzorce nazw wygenerowanych plików i uzasadnienie w commicie.
 8. Kod konsumenta używa konwerterów; reguły ast-grep przechodzą; kompilator czysty.
-9. `danaco-quality-check --jakosc` dla kodu konsumenta: pokrycie 100%, mutanty co najmniej 80%.
+9. `danaco-quality-check --quality` dla kodu konsumenta: pokrycie 100%, mutanty co najmniej 80%.
 10. Zmiany schematu względem poprzedniej wersji wylistowane i wyjaśnione.
 11. Lista niesprawdzonego: brakujący zestaw sprawdzający, języki bez kompilatora, rzadkie wartości
     wyliczeń spoza dokumentacji, zależności wykonania (np. `zod`, `serde`, `jackson`).

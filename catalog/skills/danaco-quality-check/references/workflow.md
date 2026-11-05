@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/przeplyw-pracy.md
+plik: references/workflow.md
 temat: "Od zlecenia do raportu: kolejność kroków, wybór trybu na każdym etapie, rytm commitów, kod bez testów"
 ---
 
@@ -29,10 +29,10 @@ choćby pokrycie wynosiło 100%. Zmierzone na próbce z tej paczki: dwa testy da
 | 2 | Mały krok zmiany (jedna funkcja, jedna poprawka) | edycja | zmiana mieści się w kilkudziesięciu liniach |
 | 3 | Szybka kontrola | `danaco-quality-check` | `WYNIK: OK`; czerwone testy napraw od razu |
 | 4 | Testy zmiany (przed kodem przy naprawie błędu, zaraz po kodzie przy funkcji) | edycja | `danaco-quality-check` zielona |
-| 5 | Pomiar mocy testów | `danaco-quality-check --jakosc` | pokrycie zmian 100%, mutacje co najmniej 80%, zero wydmuszek |
-| 6 | Zamknięcie pętli zadań | `scripts/raport-zadania.py` | lista zadań pusta |
-| 7 | Kontrola całości | `scripts/przed-oddaniem.sh --od "$BAZA"` | kod 0, brak ustaleń o obejściach |
-| 8 | Raport | `assets/szablon-raportu.md` | liczby z kroku 7, nic spoza pomiaru |
+| 5 | Pomiar mocy testów | `danaco-quality-check --quality` | pokrycie zmian 100%, mutacje co najmniej 80%, zero wydmuszek |
+| 6 | Zamknięcie pętli zadań | `scripts/task-report.py` | lista zadań pusta |
+| 7 | Kontrola całości | `scripts/presubmit.sh --base "$BAZA"` | kod 0, brak ustaleń o obejściach |
+| 8 | Raport | `assets/report-template.md` | liczby z kroku 7, nic spoza pomiaru |
 
 Kroki 2–3 powtarzasz w pętli wiele razy, kroki 4–6 po każdym zakończonym kawałku, krok 7 raz przed oddaniem.
 Szybka kontrola trwa od ułamka sekundy do kilku sekund, więc nie ma powodu jej opuszczać.
@@ -42,34 +42,34 @@ Szybka kontrola trwa od ułamka sekundy do kilku sekund, więc nie ma powodu jej
 | Sytuacja | Tryb | Dlaczego |
 |---|---|---|
 | zmieniłeś kod, nie ruszałeś testów | `danaco-quality-check` | tylko testy dotknięte zmianą, reszta z pamięci |
-| dopisałeś lub zmieniłeś test | `danaco-quality-check --jakosc` | tylko pomiar mutacji mówi, czy test coś wykrywa |
-| zmiana w pliku danych, szablonie, konfiguracji | `danaco-quality-check --bez-cache` albo `--pelna` | mapa importów nie widzi plików danych |
-| drzewo czyste po commicie, a chcesz sprawdzić całe zadanie | `danaco-quality-check --jakosc --od "$BAZA"` | bez `--od` kontrola porównuje z `HEAD` i nic nie widzi |
-| przed scaleniem do gałęzi głównej | `danaco-quality-check --przed-scaleniem` | porównanie z punktem rozejścia gałęzi |
-| CI na gałęzi głównej | `danaco-quality-check --pelna --json` | wszystkie testy, bez pamięci wyników |
-| praca przez wiele godzin przy edytorze | `danaco-quality-check --czuwaj` | szybka kontrola po każdym zapisie |
-| masz moduł z testami, ale nikt ich nie oceniał | `scripts/audyt-modulu.sh` | danaco-quality-check mierzy tylko zmienione linie; skrypt robi je „nowymi” |
+| dopisałeś lub zmieniłeś test | `danaco-quality-check --quality` | tylko pomiar mutacji mówi, czy test coś wykrywa |
+| zmiana w pliku danych, szablonie, konfiguracji | `danaco-quality-check --no-cache` albo `--full` | mapa importów nie widzi plików danych |
+| drzewo czyste po commicie, a chcesz sprawdzić całe zadanie | `danaco-quality-check --quality --base "$BAZA"` | bez `--base` kontrola porównuje z `HEAD` i nic nie widzi |
+| przed scaleniem do gałęzi głównej | `danaco-quality-check --pre-merge` | porównanie z punktem rozejścia gałęzi |
+| CI na gałęzi głównej | `danaco-quality-check --full --json` | wszystkie testy, bez pamięci wyników |
+| praca przez wiele godzin przy edytorze | `danaco-quality-check --watch` | szybka kontrola po każdym zapisie |
+| masz moduł z testami, ale nikt ich nie oceniał | `scripts/module-audit.sh` | danaco-quality-check mierzy tylko zmienione linie; skrypt robi je „nowymi” |
 
 ## Rytm commitów
 
 Kontrola porównuje z rewizją odniesienia, domyślnie `HEAD`. Po commicie drzewo jest czyste i tryb szybki nie ma
 czego uruchamiać (`uruchomione 0`). Dlatego:
 
-- zrób commit dopiero po zielonym `danaco-quality-check --jakosc`, a przed pierwszą zmianą zapisz `BAZA`;
-- po commicie pośrednim sprawdzaj całość przez `--od "$BAZA"`, nie przez gołe `danaco-quality-check`;
+- zrób commit dopiero po zielonym `danaco-quality-check --quality`, a przed pierwszą zmianą zapisz `BAZA`;
+- po commicie pośrednim sprawdzaj całość przez `--base "$BAZA"`, nie przez gołe `danaco-quality-check`;
 - wynik `uruchomione 0` przy zmianie, o której wiesz, że istnieje, jest sygnałem alarmowym, nie sukcesem
   (czyste drzewo, plik danych, zły katalog).
 
 ## Naprawa błędu: test najpierw czerwony
 
 Przy błędzie kolejność jest odwrócona: najpierw test, który błąd ujawnia, i dopiero potem poprawka. Czerwony test
-udowadnia, że odtworzyłeś błąd, a nie coś podobnego. Pełny przebieg z liczbami: `przyklady-naprawa-bledu.md`.
+udowadnia, że odtworzyłeś błąd, a nie coś podobnego. Pełny przebieg z liczbami: `example-bug-fix.md`.
 
 ## Funkcja nowa: wymagania, potem kod, potem tabela
 
 Piszesz tabelę przypadków z wartościami wyliczonymi z wymagań (nie z uruchomienia kodu), potem kod, potem
-`danaco-quality-check --jakosc`. Jeśli piszesz kod pierwszy, tabelę układaj z wymagań, nie przez patrzenie na kod: kto patrzy
-na kod, dopisuje przypadki, które kod już obsługuje. Przebieg: `przyklady-nowa-funkcja.md`.
+`danaco-quality-check --quality`. Jeśli piszesz kod pierwszy, tabelę układaj z wymagań, nie przez patrzenie na kod: kto patrzy
+na kod, dopisuje przypadki, które kod już obsługuje. Przebieg: `example-new-feature.md`.
 
 ## Kod bez testów
 
@@ -78,7 +78,7 @@ Kontrola nie stworzy testów, ocenia te, które są. Gdy zmieniasz kod bez test�
 1. Najpierw testy charakteryzujące obecne zachowanie dla funkcji, którą ruszasz (wejścia graniczne, błędy);
    wartości oczekiwane z uruchomienia istniejącego kodu są tu dopuszczalne, bo opisujesz stan zastany, i tak
    to nazwij w nazwie testu.
-2. `danaco-quality-check --jakosc` na testach charakteryzujących (jako zmiana względem `HEAD`), poprawki testów do progu.
+2. `danaco-quality-check --quality` na testach charakteryzujących (jako zmiana względem `HEAD`), poprawki testów do progu.
 3. Dopiero potem właściwa zmiana i jej testy.
 
 ## Ile to trwa
@@ -88,9 +88,9 @@ Pomiary z tej paczki (10.10.2026, 32 rdzenie, projekty próbne):
 | Przebieg | Czas |
 |---|---|
 | Python, `danaco-quality-check` po zmianie jednej funkcji | 0,6–0,8 s (pierwszy przebieg do 2,7 s) |
-| Python, `danaco-quality-check --jakosc`, 9 mutantów | 1,4–2,0 s |
-| Go, `danaco-quality-check --jakosc`, 15 mutantów | 1,3–1,9 s |
-| Rust, `danaco-quality-check --jakosc`, 17 mutantów (cargo-mutants) | 3 s |
+| Python, `danaco-quality-check --quality`, 9 mutantów | 1,4–2,0 s |
+| Go, `danaco-quality-check --quality`, 15 mutantów | 1,3–1,9 s |
+| Rust, `danaco-quality-check --quality`, 17 mutantów (cargo-mutants) | 3 s |
 | TypeScript, `danaco-quality-check` (tryb szybki) | 0,5–1,9 s |
 | powtórka bez zmian | 0,15 s |
 
@@ -100,4 +100,4 @@ dziel pracę na kawałki i mierz każdy osobno.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/przeplyw-pracy.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/workflow.md`

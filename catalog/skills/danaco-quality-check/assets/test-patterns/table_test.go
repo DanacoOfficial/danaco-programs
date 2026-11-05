@@ -1,7 +1,7 @@
 // skill: kontrola
 // danaco-id: danaco-id-0643
 // program: kontrola
-// plik: assets/wzorce-testow/tabela_test.go
+// plik: assets/test-patterns/table_test.go
 package faktury
 
 import "testing"
@@ -33,4 +33,4 @@ func TestOdsetkiTabela(t *testing.T) {
 }
 
 // © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-// Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/wzorce-testow/tabela_test.go`
+// Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/test-patterns/table_test.go`

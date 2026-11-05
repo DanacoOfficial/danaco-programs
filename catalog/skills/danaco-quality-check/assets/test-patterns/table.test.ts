@@ -1,7 +1,7 @@
 // skill: kontrola
 // danaco-id: danaco-id-0643
 // program: kontrola
-// plik: assets/wzorce-testow/tabela.test.ts
+// plik: assets/test-patterns/table.test.ts
 // Wzór testu tabelarycznego (vitest). Wartości oczekiwane pochodzą z wymagania:
 // odsetki 8% rocznie do 30 dni zwłoki włącznie, 12% od 31 dnia, wynik do groszy.
 import { expect, test } from "vitest";
@@ -20,4 +20,4 @@ test.each([
 });
 
 // © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-// Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/wzorce-testow/tabela.test.ts`
+// Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/test-patterns/table.test.ts`

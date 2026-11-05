@@ -103,12 +103,12 @@ Projekt próbny (`scripts/projekt-z-wygenerowanym.sh`): model Pythona wygenerowa
 
 | Ustawienie kontroli | Pokrycie zmian | Mutanty zabite | Lint | Wynik |
 |---|---|---|---|---|
-| bez `ignoruj` | 66,3% (130/196) | 40,0% (18/45) | błąd w pliku wygenerowanym | BLAD |
-| `ignoruj = ["*_gen.py"]`, słabe testy | 100,0% (9/9) | 85,7% (12/14) | czysto | OK, 2 mutanty do zabicia |
-| `ignoruj`, dopisany przypadek zaokrąglenia | 100,0% (9/9) | 100,0% (14/14) | czysto | OK |
+| bez `ignore` | 66,3% (130/196) | 40,0% (18/45) | błąd w pliku wygenerowanym | BLAD |
+| `ignore = ["*_gen.py"]`, słabe testy | 100,0% (9/9) | 85,7% (12/14) | czysto | OK, 2 mutanty do zabicia |
+| `ignore`, dopisany przypadek zaokrąglenia | 100,0% (9/9) | 100,0% (14/14) | czysto | OK |
 
-25 z 27 przeżytych mutantów bez `ignoruj` leżało w pliku wygenerowanym i nic nie mówiło o jakości
-własnego kodu; pozostałe 2 dotyczyły rozliczeń. Z `ignoruj` kontrola mierzy wyłącznie to, co napisał człowiek, i wskazuje realną lukę
+25 z 27 przeżytych mutantów bez `ignore` leżało w pliku wygenerowanym i nic nie mówiło o jakości
+własnego kodu; pozostałe 2 dotyczyły rozliczeń. Z `ignore` kontrola mierzy wyłącznie to, co napisał człowiek, i wskazuje realną lukę
 (zaokrąglenie do groszy).
 
 ## 6. Zmiana masowa po wygenerowaniu (ast-grep)

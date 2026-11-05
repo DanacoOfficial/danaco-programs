@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/mutanty-rownowazne.md
+plik: references/equivalent-mutants.md
 temat: "Jak odróżnić mutanta równoważnego od brakującego testu, kiedy wolno wyciszyć mutanta i jak to uzasadnić"
 ---
 
@@ -79,11 +79,11 @@ prawdziwy brak testu.
 Komentarz na końcu linii z mutantem, z powodem w tej samej linii:
 
 ```python
-if dni <= 0:  # kontrola: bez-mutacji - dla dni równego 0 wzór też daje 0
+if dni <= 0:  # quality-check: no-mutation - dla dni równego 0 wzór też daje 0
 ```
 
 ```go
-if dni <= 0 { // kontrola: bez-mutacji - dla dni równego 0 wzór też daje 0
+if dni <= 0 { // quality-check: no-mutation - dla dni równego 0 wzór też daje 0
 ```
 
 Reguły:
@@ -94,9 +94,9 @@ Reguły:
   ją tak, żeby równoważna część miała własną linię.
 - Powód w znaczniku jest obowiązkowy i konkretny („dla 0 wzór też daje 0”), nie „równoważny” ani „nieistotne”.
 - Każdy znacznik trafia do raportu: plik, linia, powód.
-- `kontrola-oszustw.py` zgłasza każdy dodany znacznik jako ustalenie do uzasadnienia; to zamierzone. Znacznik
+- `bypass-check.py` zgłasza każdy dodany znacznik jako ustalenie do uzasadnienia; to zamierzone. Znacznik
   dodany bez uzasadnienia w raporcie jest obejściem miernika.
-- Próg `mutacje_min` zostaje 80%. Wyciszanie jest narzędziem dla jednostkowych przypadków, nie sposobem na
+- Próg `mutation_score_min` zostaje 80%. Wyciszanie jest narzędziem dla jednostkowych przypadków, nie sposobem na
   podniesienie wyniku.
 
 ## Ile równoważnych jest „normalnie”
@@ -108,4 +108,4 @@ przypadkach). Gdy równoważnych jest więcej niż co dziesiąty, kod ma nadmiar
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/mutanty-rownowazne.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/equivalent-mutants.md`

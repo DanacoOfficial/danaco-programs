@@ -43,7 +43,7 @@ W CI, które nie ma dostępu do serwera Danaco, workflow GitHub jest jedyną śc
 1. `gitleaks` na zmianie i historii;
 2. `semgrep` tylko na nowe trafienia (`--baseline-commit`) — szybka odpowiedź w PR;
 3. `osv-scanner` albo `trivy` na zależności i obraz;
-4. `danaco-quality-check --przed-scaleniem` — testy, lint, typy, mutanty zmiany (paczka `danaco-quality-check`);
+4. `danaco-quality-check --pre-merge` — testy, lint, typy, mutanty zmiany (paczka `danaco-quality-check`);
 5. **CodeQL**: na gałęzi głównej i w nocy (`schedule`), przed wydaniem jako kontrola `--blokuj error`;
 6. po wdrożeniu na test: `zap`.
 

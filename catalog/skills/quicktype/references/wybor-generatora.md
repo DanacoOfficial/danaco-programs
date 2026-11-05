@@ -121,7 +121,7 @@ bez zmiany specyfikacji. Zasada: specyfikacja mówi, co dostawca obiecał, prób
 ## Po wygenerowaniu: wspólne zasady dla każdego generatora
 
 1. Wygenerowany plik ma w nazwie znacznik (`.gen.ts`, `_gen.py`, `_gen.go`, `db/` z nagłówkiem
-   `Code generated`) i trafia do `ignoruj` w `.quality-check.toml`.
+   `Code generated`) i trafia do `ignore` w `.quality-check.toml`.
 2. Jedyny sposób zmiany: źródło (próbki, poprawki, schemat, SQL, OpenAPI, proto) i regeneracja.
 3. Rozjazd wygenerowanego z źródłem wykrywa polecenie, nie człowiek: `zbuduj-typy.sh --sprawdz`,
    `sqlc diff`, `go generate ./... && git diff --exit-code`, `buf breaking`.

@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/bledy-typowe-agenta.md
+plik: references/common-agent-mistakes.md
 temat: "Czego agent zwykle nie robi albo robi źle przy weryfikacji kodu: deklaracja bez pomiaru, testy-lustra, słabe asercje, obejścia kontroli"
 ---
 
@@ -10,7 +10,7 @@ temat: "Czego agent zwykle nie robi albo robi źle przy weryfikacji kodu: deklar
 
 Kiedy czytać ten plik: przed oddaniem zmiany i za każdym razem, gdy test przechodzi „zbyt łatwo”. Każdy punkt to
 błąd, który model popełnia bez złej woli, bo wygląda jak rozsądna praca. Wykrywanie obejść w diffie:
-`scripts/kontrola-oszustw.py`.
+`scripts/bypass-check.py`.
 
 ## 1. Deklaracja zamiast pomiaru
 
@@ -20,8 +20,8 @@ się stać przy słabych testach.
 
 | Słabo | Dobrze |
 |---|---|
-| „testy przechodzą” | `danaco-quality-check --jakosc`: „testy 14/14, pokrycie zmian 100%, mutanty 12/12” |
-| `pytest` na całości, wynik `passed` | `danaco-quality-check` (tylko dotknięte) i `--jakosc` dla zmiany |
+| „testy przechodzą” | `danaco-quality-check --quality`: „testy 14/14, pokrycie zmian 100%, mutanty 12/12” |
+| `pytest` na całości, wynik `passed` | `danaco-quality-check` (tylko dotknięte) i `--quality` dla zmiany |
 
 ## 2. Test-lustro: oczekiwana wartość pochodzi z kodu
 
@@ -74,7 +74,7 @@ Objaw: test sprawdza `150` i `50`, nie `100`. Mutant `>=` na `>` przeżywa, bo �
 
 Dobrze: dla każdego porównania z progiem trzy wejścia: tuż pod, dokładnie na, tuż nad. Dla każdej stałej w
 obliczeniu: wejście, przy którym zmiana stałej zmienia wynik (zaokrąglenie wymaga wejścia z więcej niż dwoma miejscami
-po przecinku). Katalog technik: `testy-ktore-lapia-bledy.md`.
+po przecinku). Katalog technik: `effective-tests.md`.
 
 ## 6. Mock testowanej jednostki
 
@@ -94,24 +94,24 @@ później”. To jest ukrycie wyniku pomiaru.
 
 Dobrze: test pada, bo kod albo test jest błędny. Ustal, które, i napraw to. Jeśli test jest błędny, popraw jego
 oczekiwanie z uzasadnieniem w raporcie (punkt 9). Kontrola zgłasza dodane pominięcia jako wydmuszkę, a
-`kontrola-oszustw.py` jako obejście.
+`bypass-check.py` jako obejście.
 
 ## 8. Obniżenie progu lub zawężenie pomiaru zamiast dopisania testu
 
-Objaw: w `.quality-check.toml` pojawia się niższe `mutacje_min`, rozszerzone `ignoruj`, `wydmuszki = "wylacz"`, w kodzie
-`# kontrola: bez-mutacji` bez uzasadnienia, `# pragma: no cover` na trudnej gałęzi.
+Objaw: w `.quality-check.toml` pojawia się niższe `mutation_score_min`, rozszerzone `ignore`, `vacuous_tests = "disabled"`, w kodzie
+`# quality-check: no-mutation` bez uzasadnienia, `# pragma: no cover` na trudnej gałęzi.
 
 Dobrze: przeżyły mutant to polecenie „dopisz test”. Wyjątek wolno zrobić tylko dla mutanta równoważnego albo kodu
-wygenerowanego (`integracje.md`), zawsze z jednozdaniowym powodem przy znaczniku i w raporcie. Zmiana konfiguracji w
+wygenerowanego (`integrations.md`), zawsze z jednozdaniowym powodem przy znaczniku i w raporcie. Zmiana konfiguracji w
 osobnym commicie z komentarzem, dlaczego.
 
 ## 9. Zmiana oczekiwania istniejącego testu, żeby przeszedł
 
 Objaw: po zmianie kodu stary test pada, agent poprawia liczbę w asercji na to, co kod teraz zwraca.
 
-Rozstrzygnięcie: stary test mógł kodować błąd (zob. `przyklady-naprawa-bledu.md`, gdzie test oczekiwał 11 dni
+Rozstrzygnięcie: stary test mógł kodować błąd (zob. `example-bug-fix.md`, gdzie test oczekiwał 11 dni
 opóźnienia dla 10 dni) albo wymaganie, które się nie zmieniło. Zmieniasz oczekiwanie wyłącznie wtedy, gdy wymaganie
-mówi co innego niż stary test, i piszesz to w raporcie: plik, stara i nowa wartość, źródło. `kontrola-oszustw.py` wypisuje
+mówi co innego niż stary test, i piszesz to w raporcie: plik, stara i nowa wartość, źródło. `bypass-check.py` wypisuje
 takie zmiany jako uwagę, żebyś o nich nie zapomniał.
 
 ## 10. Połknięty wyjątek w teście
@@ -133,7 +133,7 @@ Objaw: `uruchomione 0` albo `pominięte (niedotknięte) 200` przy zmianie, o kt�
 czyste drzewo po commicie, zmiana w pliku danych, zły katalog, projekt bez rozpoznanych testów.
 
 Dobrze: przed uznaniem wyniku porównaj `uruchomione` z oczekiwaną liczbą. Zero przy istniejącej zmianie to pytanie,
-nie odpowiedź: `--od "$BAZA"`, `--bez-cache`, `--pelna`.
+nie odpowiedź: `--base "$BAZA"`, `--no-cache`, `--full`.
 
 ## 12. Poprawka błędu bez testu regresji albo z testem zielonym od początku
 
@@ -141,7 +141,7 @@ Objaw: agent zmienia kod i dopisuje test, który przeszedłby także przed popra
 był, ani że zniknął.
 
 Dobrze: najpierw test, uruchomiony na starym kodzie, z wynikiem czerwonym zapisanym w raporcie; potem poprawka; potem
-zielony. Przebieg: `przyklady-naprawa-bledu.md`.
+zielony. Przebieg: `example-bug-fix.md`.
 
 ## 13. Czytanie tylko ostatniej linii
 
@@ -161,7 +161,7 @@ błędów wykrywają. Tabela siedmiu przypadków (`odsetki`: 0 dni, ujemne, 1, 1
 Objaw: `pytest`, `vitest`, `cargo test` wywołane ręcznie w projekcie zostawiają `__pycache__`, `.hypothesis`, `.pytest_cache`,
 `target/`, a agent oddaje drzewo z przypadkowymi plikami. Kontrola trzyma pamięć poza projektem.
 
-Dobrze: uruchamiaj przez `danaco-quality-check`; przed oddaniem `git status --porcelain --ignored`. `scripts/przed-oddaniem.sh`
+Dobrze: uruchamiaj przez `danaco-quality-check`; przed oddaniem `git status --porcelain --ignored`. `scripts/presubmit.sh`
 sprawdza to za ciebie.
 
 ## 16. Wyniki z pamięci zamiast z uruchomienia
@@ -172,4 +172,4 @@ liczby, które widziałeś w wyniku kontroli po ostatniej zmianie kodu. Po każd
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/bledy-typowe-agenta.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/common-agent-mistakes.md`

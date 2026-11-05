@@ -16,10 +16,10 @@ jobs:
           fetch-depth: 0
       - name: Kontrola przed scaleniem
         if: github.event_name == 'pull_request'
-        run: danaco-quality-check --przed-scaleniem --json > kontrola.json
+        run: danaco-quality-check --pre-merge --json > kontrola.json
       - name: Kontrola pełna
         if: github.event_name == 'push'
-        run: danaco-quality-check --pelna --json > kontrola.json
+        run: danaco-quality-check --full --json > kontrola.json
       - name: Wynik kontroli
         if: always()
         uses: actions/upload-artifact@v4

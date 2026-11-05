@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: assets/szablon-raportu.md
+plik: assets/report-template.md
 temat: "Szablon raportu końcowego zmiany z liczbami z kontroli"
 ---
 
@@ -13,7 +13,7 @@ Początek zadania (BAZA): <skrót rewizji>
 
 ## Kontrola
 
-Polecenie: `scripts/przed-oddaniem.sh --od <BAZA>`
+Polecenie: `scripts/presubmit.sh --base <BAZA>`
 Wynik: <OK albo BLAD>, kod <0 albo 1>
 
 | Język | Testy uruchomione/wszystkie | Pokrycie zmian | Mutanty zabite | Wydmuszki |
@@ -25,7 +25,7 @@ Wynik: <OK albo BLAD>, kod <0 albo 1>
 - Test regresji (przy naprawie błędu): czerwony przed poprawką (<liczba> nieudanych), zielony po niej.
 - Zmienione oczekiwania istniejących testów: <plik: stara wartość -> nowa; źródło w wymaganiu> albo brak.
 - Mutanty równoważne wyciszone: <plik:linia, powód> albo brak.
-- Obejścia z `kontrola-oszustw.py`: <ustalenie i uzasadnienie> albo brak.
+- Obejścia z `bypass-check.py`: <ustalenie i uzasadnienie> albo brak.
 
 ## Niesprawdzone
 
@@ -34,4 +34,4 @@ Wynik: <OK albo BLAD>, kod <0 albo 1>
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/szablon-raportu.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `assets/report-template.md`

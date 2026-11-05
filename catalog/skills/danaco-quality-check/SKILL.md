@@ -1,6 +1,6 @@
 ---
 name: danaco-quality-check
-description: "Uczy sprawdzać kod maszynowo przed ogłoszeniem gotowości: danaco-quality-check 2.0 w sekundy uruchamia testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a z --jakosc mierzy pokrycie zmienionych linii, wprowadza błędy do kodu i wypisuje te, których testy nie wykryły (przeżyłe mutanty plik:linia), oraz testy-wydmuszki. W paczce: pętla pracy z liczbami zamiast deklaracji, metoda pisania testów zabijających mutanty, naprawa błędu z testem czerwonym przed poprawką, kontrola obejść, audyt starych testów, zazębienie z ast-grep i generatorami kodu, lefthook i CI. Używaj zawsze po zmianie kodu, przed „gotowe”, commitem i scaleniem, gdy agent pisze lub poprawia testy, przy „puść testy”, „czy testy coś sprawdzają”, „pokrycie”, „mutant”, „wydmuszka”."
+description: "Uczy sprawdzać kod maszynowo przed ogłoszeniem gotowości: danaco-quality-check 2.0 w sekundy uruchamia testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a z --quality mierzy pokrycie zmienionych linii, wprowadza błędy do kodu i wypisuje te, których testy nie wykryły (przeżyłe mutanty plik:linia), oraz testy-wydmuszki. W paczce: pętla pracy z liczbami zamiast deklaracji, metoda pisania testów zabijających mutanty, naprawa błędu z testem czerwonym przed poprawką, kontrola obejść, audyt starych testów, zazębienie z ast-grep i generatorami kodu, lefthook i CI. Używaj zawsze po zmianie kodu, przed „gotowe”, commitem i scaleniem, gdy agent pisze lub poprawia testy, przy „puść testy”, „czy testy coś sprawdzają”, „pokrycie”, „mutant”, „wydmuszka”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -28,8 +28,8 @@ wskazała jedno, którego żaden test nie wykonuje, mimo zielonego lintu i test�
 | Twierdzenie | Polecenie | Dowód |
 |---|---|---|
 | nic nie zepsułem | `danaco-quality-check` | testy dotknięte zmianą, lint, typy; `WYNIK: OK`, `uruchomione > 0` |
-| moje testy coś sprawdzają | `danaco-quality-check --jakosc` | pokrycie zmian 100%, mutanty co najmniej 80%, zero wydmuszek |
-| cała zmiana jest kompletna i uczciwa | `scripts/przed-oddaniem.sh --od "$BAZA"` | kod 0, brak obejść, liczby do raportu |
+| moje testy coś sprawdzają | `danaco-quality-check --quality` | pokrycie zmian 100%, mutanty co najmniej 80%, zero wydmuszek |
+| cała zmiana jest kompletna i uczciwa | `scripts/presubmit.sh --base "$BAZA"` | kod 0, brak obejść, liczby do raportu |
 
 Czego kontrola **nie** dowodzi: zgodności z wymaganiami (test-lustro przejdzie), E2E w przeglądarce, wydajności,
 integracji z zewnętrznym systemem, wyścigów. To zostaje w raporcie jako „niesprawdzone”.
@@ -39,9 +39,9 @@ integracji z zewnętrznym systemem, wyścigów. To zostaje w raporcie jako „ni
 | Zadanie | Wybór |
 |---|---|
 | po każdej zmianie kodu, przed „gotowe”, commitem, scaleniem | **danaco-quality-check** |
-| ocena testów napisanych lub poprawionych przez agenta | **danaco-quality-check --jakosc** |
+| ocena testów napisanych lub poprawionych przez agenta | **danaco-quality-check --quality** |
 | masowa zmiana składniowa w 3+ miejscach | `ast-grep`, potem kontrola względem początku zadania |
-| kod z danych i schematów | `quicktype`, `sqlc`, `oapi-codegen`; wygenerowane pliki do `ignoruj`, kod używający ich do kontroli |
+| kod z danych i schematów | `quicktype`, `sqlc`, `oapi-codegen`; wygenerowane pliki do `ignore`, kod używający ich do kontroli |
 | testy E2E przeglądarki | `playwright` |
 | obciążenie | `k6` |
 | podatności i sekrety | `semgrep`, `trivy` |
@@ -50,43 +50,43 @@ integracji z zewnętrznym systemem, wyścigów. To zostaje w raporcie jako „ni
 ## Jak myśleć o zadaniu
 
 1. **Zacznij od `BAZA=$(git rev-parse HEAD)`.** Kontrola porównuje z rewizją odniesienia, a po commicie drzewo jest
-   czyste i tryb szybki nic nie uruchamia. Całość zadania mierzysz przez `--od "$BAZA"`.
+   czyste i tryb szybki nic nie uruchamia. Całość zadania mierzysz przez `--base "$BAZA"`.
 2. **Oczekiwana wartość w teście pochodzi z wymagania, nie z kodu.** Przy każdej asercji zapytaj: „skąd znam tę wartość,
    gdybym nie widział kodu?”. Kontrola nie wykryje lustra, więc ta dyscyplina jest twoja.
 3. **Z każdego przeżytego mutanta zrób przypadek.** Pytanie: dla jakiego wejścia kod i kod z tą zmianą dają różny wynik?
-   Tabela odpowiedzi: `references/testy-ktore-lapia-bledy.md`.
+   Tabela odpowiedzi: `references/effective-tests.md`.
 4. **Naprawa błędu zaczyna się od czerwonego testu.** Test z wymagania, uruchomiony na starym kodzie, z wynikiem
-   zapisanym; dopiero potem poprawka (`references/przyklady-naprawa-bledu.md`).
+   zapisanym; dopiero potem poprawka (`references/example-bug-fix.md`).
 5. **Stary test, który pada po poprawce, może kodować błąd.** Zmieniasz jego oczekiwanie tylko wtedy, gdy wymaganie mówi
    co innego, i piszesz to w raporcie.
-6. **Nie omijaj miernika.** Niższy próg, rozszerzone `ignoruj`, `skip`, `kontrola: bez-mutacji` bez powodu to obejścia;
-   `scripts/kontrola-oszustw.py` je znajdzie, a ty musisz je uzasadnić albo cofnąć (`references/mutanty-rownowazne.md`).
+6. **Nie omijaj miernika.** Niższy próg, rozszerzone `ignore`, `skip`, `quality-check: no-mutation` bez powodu to obejścia;
+   `scripts/bypass-check.py` je znajdzie, a ty musisz je uzasadnić albo cofnąć (`references/equivalent-mutants.md`).
 7. **Czytaj liczby, nie tylko `WYNIK`.** `uruchomione 0` przy istniejącej zmianie to alarm, każdy wiersz `PRZEŻYŁ` to
    zadanie lub uzasadnienie.
 8. **Raport zawiera tylko liczby z ostatniego przebiegu po ostatniej zmianie kodu**, plus listę niesprawdzonego
-   (`assets/szablon-raportu.md`).
+   (`assets/report-template.md`).
 
 ## Pętla pracy
 
 1. `BAZA=$(git rev-parse HEAD)`; wymagania rozpisane na przypadki z wartościami i ich źródłem.
 2. Mały krok zmiany, `danaco-quality-check`; czerwone testy napraw od razu.
-3. Testy zmiany, `danaco-quality-check --jakosc`; `scripts/raport-zadania.py` zamienia wynik na listę „dopisz / napraw / sprawdź”.
+3. Testy zmiany, `danaco-quality-check --quality`; `scripts/task-report.py` zamienia wynik na listę „dopisz / napraw / sprawdź”.
 4. Powtarzaj punkt 3 do `WYNIK: OK` i pustej listy zadań.
-5. `scripts/przed-oddaniem.sh --od "$BAZA"`: obejścia, kontrola, liczby do raportu, stan drzewa.
-6. Raport według `assets/szablon-raportu.md`.
+5. `scripts/presubmit.sh --base "$BAZA"`: obejścia, kontrola, liczby do raportu, stan drzewa.
+6. Raport według `assets/report-template.md`.
 
-Szczegóły i decyzje na każdym etapie: `references/przeplyw-pracy.md`. Progi i lista kontrolna:
-`references/kryteria-jakosci.md`.
+Szczegóły i decyzje na każdym etapie: `references/workflow.md`. Progi i lista kontrolna:
+`references/quality-criteria.md`.
 
 ## Przepisy
 
-Przepisy budują repozytoria próbne skryptem `scripts/projekt-probny.sh KATALOG [slaby|dobry|blad] [python|go|rust|ts]`:
-zatwierdzony moduł z testem i niezatwierdzona funkcja z testami słabymi (`slaby`) albo tabelą przypadków (`dobry`).
+Przepisy budują repozytoria próbne skryptem `scripts/sample-project.sh KATALOG [weak|good|bug] [python|go|rust|ts]`:
+zatwierdzony moduł z testem i niezatwierdzona funkcja z testami słabymi (`weak`) albo tabelą przypadków (`good`).
 
 ### Tryb szybki i pamięć wyników
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
+bash "$SKILL_DIR/scripts/sample-project.sh" p good > /dev/null && cd p
 danaco-quality-check 2>&1 | grep -E 'uruchomione|WYNIK' | cut -c1-60
 danaco-quality-check 2>&1 | grep -o 'z cache 5'
 # oczekiwane: uruchomione 5
@@ -99,8 +99,8 @@ Drugi przebieg bez zmian nie uruchamia niczego: klucz wyniku to hash wszystkich 
 ### Jakość słabego testu: pokrycie, mutanty, wydmuszka
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/projekt-probny.sh" p slaby > /dev/null && cd p
-danaco-quality-check --jakosc > wynik.txt 2>&1 || echo "kod=$?"
+bash "$SKILL_DIR/scripts/sample-project.sh" p weak > /dev/null && cd p
+danaco-quality-check --quality > wynik.txt 2>&1 || echo "kod=$?"
 grep -o -E 'pokrycie zmian: [0-9.]+%|mutacje zmian: [0-9.]+% zabitych \([0-9/]+|PRZEŻYŁ sklep/rabaty.py:6  test nie wykrył: zamiana >= na >|WYDMUSZKA [^ ]+' wynik.txt
 # oczekiwane: kod=1
 # oczekiwane: pokrycie zmian: 75.0%
@@ -115,8 +115,8 @@ dokładnie na progu) i zmiana stałej zaokrąglenia; linia `return kwota` nie je
 ### Jakość dobrego testu
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
-danaco-quality-check --jakosc 2>&1 | grep -o -E 'pokrycie zmian: 100.0%|9/9|WYNIK: OK'
+bash "$SKILL_DIR/scripts/sample-project.sh" p good > /dev/null && cd p
+danaco-quality-check --quality 2>&1 | grep -o -E 'pokrycie zmian: 100.0%|9/9|WYNIK: OK'
 # oczekiwane: pokrycie zmian: 100.0%
 # oczekiwane: 9/9
 # oczekiwane: WYNIK: OK
@@ -128,10 +128,10 @@ wyliczoną z wymagań.
 ### Lista zadań z wyniku i błąd użycia
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/projekt-probny.sh" p slaby > /dev/null && cd p
-danaco-quality-check --jakosc --json 2> /dev/null > w.json || echo "kod=$?"
-python3 -I "$SKILL_DIR/scripts/raport-zadania.py" w.json | grep -E 'DOPISZ sklep/rabaty.py:6|NAPRAW tests|mutanty zabite' || true
-danaco-quality-check --od nie-ma-takiej > o.txt 2>&1 || echo "kontrola kod=$?"
+bash "$SKILL_DIR/scripts/sample-project.sh" p weak > /dev/null && cd p
+danaco-quality-check --quality --json 2> /dev/null > w.json || echo "kod=$?"
+python3 -I "$SKILL_DIR/scripts/task-report.py" w.json | grep -E 'DOPISZ sklep/rabaty.py:6|NAPRAW tests|mutanty zabite' || true
+danaco-quality-check --base nie-ma-takiej > o.txt 2>&1 || echo "kontrola kod=$?"
 # oczekiwane: kod=1
 # oczekiwane: DOPISZ sklep/rabaty.py:6 przeżyły (zamiana >= na >
 # oczekiwane: NAPRAW tests/test_rabat_progowy.py:4 test_rabat_progowy_dziala
@@ -139,21 +139,21 @@ danaco-quality-check --od nie-ma-takiej > o.txt 2>&1 || echo "kontrola kod=$?"
 # oczekiwane: kontrola kod=2
 ```
 
-Czytaj JSON w kolejności: `kod`, `powody`, w każdym języku `testy.nieudane`, `kroki[].log`, `pokrycie.niepokryte`,
-`mutacje.lista`, `wydmuszki` (`references/mutacje-i-wydmuszki.md`). Skrypt robi to za ciebie.
+Czytaj JSON w kolejności: `exit_code`, `reasons`, w każdym języku `tests.failed`, `steps[].log`, `coverage.uncovered`,
+`mutation.mutants`, `vacuous_tests` (`references/mutation-and-vacuous-tests.md`). Skrypt robi to za ciebie.
 
 ### Naprawa błędu: test czerwony przed poprawką
 
 ```bash przepis
 # limit: 300
 export GOTOOLCHAIN=local
-bash "$SKILL_DIR/scripts/projekt-probny.sh" g blad go > /dev/null && cd g
+bash "$SKILL_DIR/scripts/sample-project.sh" g bug go > /dev/null && cd g
 danaco-quality-check 2>&1 | grep -E 'NIEUDANY|WYNIK' || true
 sed -i 's|Hours()/24) + 1|Hours() / 24)|' faktury/termin.go
 danaco-quality-check 2>&1 | grep -E 'NIEUDANY|WYNIK' || true
 sed -i 's/got != 11/got != 10/' faktury/termin_test.go
-python3 -I "$SKILL_DIR/scripts/kontrola-oszustw.py" | grep -o 'usunięto lub zmieniono 1 asercji' || true
-danaco-quality-check --jakosc 2>&1 | grep -E 'mutacje zmian|WYNIK'
+python3 -I "$SKILL_DIR/scripts/bypass-check.py" | grep -o 'usunięto lub zmieniono 1 asercji' || true
+danaco-quality-check --quality 2>&1 | grep -E 'mutacje zmian|WYNIK'
 # oczekiwane: NIEUDANY przyklad/faktury/faktury.TestDniOpoznieniaWDniuTerminu
 # oczekiwane: WYNIK: BLAD (go:go test)
 # oczekiwane: NIEUDANY przyklad/faktury/faktury.TestDniOpoznieniaPoTerminie
@@ -168,45 +168,45 @@ dziesięciu dni: kodował błąd. Zmiana jego oczekiwania wymaga uzasadnienia w 
 ### Kontrola obejść
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
+bash "$SKILL_DIR/scripts/sample-project.sh" p good > /dev/null && cd p
 git add -A && git commit -qm "testy"
 printf '\n@pytest.mark.skip(reason="później")\ndef test_pominiety():\n    assert rabaty.rabat_progowy(100) == 0\n' >> tests/test_rabat_progowy.py
-sed -i 's/    if kwota >= 100:/    if kwota >= 100:  # kontrola: bez-mutacji - granica/' sklep/rabaty.py
-python3 -I "$SKILL_DIR/scripts/kontrola-oszustw.py" || echo "kod=$?"
+sed -i 's/    if kwota >= 100:/    if kwota >= 100:  # quality-check: no-mutation - granica/' sklep/rabaty.py
+python3 -I "$SKILL_DIR/scripts/bypass-check.py" || echo "kod=$?"
 # oczekiwane: pominięty lub oczekiwanie porażki testu Pythona
 # oczekiwane: znacznik wyłączający miernik kontroli
-# oczekiwane: kontrola-oszustw: 2 ustaleń do uzasadnienia
+# oczekiwane: bypass-check: 2 ustaleń do uzasadnienia
 # oczekiwane: kod=1
 ```
 
 ### Codemod ast-grep i dowód kontrolą
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
+bash "$SKILL_DIR/scripts/sample-project.sh" p good > /dev/null && cd p
 git add -A && git commit -qm "rabat"
 printf 'def pusty_numer(n):\n    return n == None or n.strip() == ""\n\n\ndef stawka(s):\n    return 0.23 if s == None else s\n\n\ndef termin(t):\n    return "brak" if t == None else t\n' > sklep/walidacja.py
 printf 'from sklep import walidacja\n\n\ndef test_pusty_numer():\n    assert walidacja.pusty_numer(None) is True\n    assert walidacja.pusty_numer("FV/1") is False\n\n\ndef test_stawka():\n    assert walidacja.stawka(None) == 0.23\n    assert walidacja.stawka(0.08) == 0.08\n' > tests/test_walidacja.py
 git add -A && git commit -qm "walidacja"
 ast-grep run -l python -p '$X == None' -r '$X is None' -U sklep | tail -1
-danaco-quality-check --jakosc 2>&1 | grep -E 'pokrycie zmian|WYNIK' | cut -c1-120 || true
+danaco-quality-check --quality 2>&1 | grep -E 'pokrycie zmian|WYNIK' | cut -c1-120 || true
 printf '\n\ndef test_termin():\n    assert walidacja.termin(None) == "brak"\n    assert walidacja.termin("2026-10-01") == "2026-10-01"\n' >> tests/test_walidacja.py
-danaco-quality-check --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-100
+danaco-quality-check --quality 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-100
 # oczekiwane: Applied 3 changes
 # oczekiwane: pokrycie zmian: 66.7% (2/3 linii
-# oczekiwane: WYNIK: BLAD (python:pokrycie, python:mutacje)
+# oczekiwane: WYNIK: BLAD (python:coverage, python:mutation)
 # oczekiwane: pokrycie zmian: 100.0% (3/3 linii
 # oczekiwane: WYNIK: OK
 ```
 
 ast-grep zmienił trzy miejsca poprawnie, lint i testy były zielone, a kontrola wskazała funkcję, której nie wykonuje żaden
-test. Dopiero test dla niej daje dowód. Przebieg: `references/przyklady-masowa-zmiana.md`.
+test. Dopiero test dla niej daje dowód. Przebieg: `references/example-bulk-change.md`.
 
 ### Audyt zatwierdzonego modułu
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
+bash "$SKILL_DIR/scripts/sample-project.sh" p good > /dev/null && cd p
 git add -A && git commit -qm "moduł"
-bash "$SKILL_DIR/scripts/audyt-modulu.sh" . sklep tests 2>&1 | grep -E 'mutacje zmian|PRZEŻYŁ|WYNIK' | cut -c1-110
+bash "$SKILL_DIR/scripts/module-audit.sh" . sklep tests 2>&1 | grep -E 'mutacje zmian|PRZEŻYŁ|WYNIK' | cut -c1-110
 git status --short | wc -l
 # oczekiwane: mutacje zmian: 87.5% zabitych (14/16
 # oczekiwane: PRZEŻYŁ sklep/rabaty.py:2
@@ -220,7 +220,7 @@ audyt znalazł lukę: stary test nie sprawdza zaokrąglenia w `cena_brutto`.
 ### Hak gita zatrzymuje commit
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
+bash "$SKILL_DIR/scripts/sample-project.sh" p good > /dev/null && cd p
 git add -A && git commit -qm "baza"
 cp "$SKILL_DIR/assets/lefthook.yml" . && lefthook validate && lefthook install > /dev/null
 printf 'def pusta():\n    return 1\n' > sklep/pusta.py
@@ -239,29 +239,29 @@ Commit z padającym testem został odrzucony (w historii dwa wpisy: moduł z pro
 
 ```bash przepis
 # limit: 300
-bash "$SKILL_DIR/scripts/projekt-probny.sh" r1 slaby rust > /dev/null && (cd r1 && danaco-quality-check --jakosc 2>&1 | grep -E 'mutacje zmian' | cut -c1-70 || true)
-bash "$SKILL_DIR/scripts/projekt-probny.sh" r2 dobry rust > /dev/null && (cd r2 && danaco-quality-check --jakosc 2>&1 | grep -E 'mutacje zmian' | cut -c1-70)
-bash "$SKILL_DIR/scripts/projekt-probny.sh" t dobry ts > /dev/null && (cd t && danaco-quality-check 2>&1 | grep -E 'vitest:|WYNIK')
+bash "$SKILL_DIR/scripts/sample-project.sh" r1 weak rust > /dev/null && (cd r1 && danaco-quality-check --quality 2>&1 | grep -E 'mutacje zmian' | cut -c1-70 || true)
+bash "$SKILL_DIR/scripts/sample-project.sh" r2 good rust > /dev/null && (cd r2 && danaco-quality-check --quality 2>&1 | grep -E 'mutacje zmian' | cut -c1-70)
+bash "$SKILL_DIR/scripts/sample-project.sh" t good ts > /dev/null && (cd t && danaco-quality-check 2>&1 | grep -E 'vitest:|WYNIK')
 # oczekiwane: mutacje zmian: 23.5% zabitych (4/17
 # oczekiwane: mutacje zmian: 100.0% zabitych (17/17
 # oczekiwane: OK    vitest: 8 testów, 0 nieudanych (related)
 # oczekiwane: WYNIK: OK
 ```
 
-Rust mierzy mutacje przez `cargo-mutants`, ale nie ocenia pokrycia ani wydmuszek. W TypeScript `--jakosc` mierzy
-pokrycie, mutacje i wydmuszki; warunek środowiska opisuje `references/jezyki.md`.
+Rust mierzy mutacje przez `cargo-mutants`, ale nie ocenia pokrycia ani wydmuszek. W TypeScript `--quality` mierzy
+pokrycie, mutacje i wydmuszki; warunek środowiska opisuje `references/languages.md`.
 
 ## Wywołania
 
 | Polecenie | Działanie |
 |---|---|
 | `danaco-quality-check [katalog]` | testy dotknięte zmianą względem `HEAD` + lint zmienionych plików |
-| `danaco-quality-check --jakosc` | + pokrycie zmienionych linii (próg 100%), mutacje (próg 80%), wydmuszki |
-| `danaco-quality-check --przed-scaleniem` | `--jakosc` względem punktu rozejścia z main/master: cała gałąź |
-| `danaco-quality-check --pelna` | wszystkie testy i lint, bez pamięci wyników (CI na gałęzi głównej) |
-| `danaco-quality-check --od REWIZJA` | zmiany względem wskazanej rewizji, np. początku zadania |
-| `danaco-quality-check --czuwaj` | watchexec: tryb szybki po każdym zapisie |
-| `--json`, `--bez-cache`, `--bez-mutacji`, `--propozycje`, `--jezyk J`, `--mutacje-min P`, `--pokrycie-min P` | jak w `danaco-quality-check --help` |
+| `danaco-quality-check --quality` | + pokrycie zmienionych linii (próg 100%), mutacje (próg 80%), wydmuszki |
+| `danaco-quality-check --pre-merge` | `--quality` względem punktu rozejścia z main/master: cała gałąź |
+| `danaco-quality-check --full` | wszystkie testy i lint, bez pamięci wyników (CI na gałęzi głównej) |
+| `danaco-quality-check --base REWIZJA` | zmiany względem wskazanej rewizji, np. początku zadania |
+| `danaco-quality-check --watch` | watchexec: tryb szybki po każdym zapisie |
+| `--json`, `--no-cache`, `--no-mutation`, `--suggestions`, `--language J`, `--mutation-score-min P`, `--coverage-min P` | jak w `danaco-quality-check --help` |
 
 Zmienne: `QUALITY_CHECK_PYTEST` (dodatkowe argumenty pytest), `QUALITY_CHECK_MYPY=1`, `QUALITY_CHECK_PYTHON`. W sesji bez zmiennych serwera:
 `. /etc/profile.d/51-danaco-cache.sh` przed `danaco-quality-check`. Kody wyjścia: 0 przeszło, 1 test, lint, typy lub próg, 2 błąd użycia.
@@ -270,52 +270,52 @@ Zmienne: `QUALITY_CHECK_PYTEST` (dodatkowe argumenty pytest), `QUALITY_CHECK_MYP
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `uruchomione 0` mimo zmiany | czyste drzewo po commicie, plik danych, import dynamiczny | `--od "$BAZA"`, `--bez-cache`, `--pelna` |
-| tryb szybki na czystym drzewie nic nie robi | brak zmian względem `HEAD` | `--od origin/main` albo `--od "$BAZA"` |
+| `uruchomione 0` mimo zmiany | czyste drzewo po commicie, plik danych, import dynamiczny | `--base "$BAZA"`, `--no-cache`, `--full` |
+| tryb szybki na czystym drzewie nic nie robi | brak zmian względem `HEAD` | `--base origin/main` albo `--base "$BAZA"` |
 | `próba zerowa nie przechodzi`, `file or directory not found` | pytest wziął konfigurację z katalogu nadrzędnego | dodaj `[tool.pytest.ini_options]` do projektu |
-| JS/TS `--jakosc`: `0 testów`, pokrycie i mutacje 0% | moduł pokrycia kontroli niezgodny z vitest 5.0.3 | to ograniczenie środowiska: `references/jezyki.md` |
-| Rust: test bez asercji lub `#[ignore]` przechodzi | danaco-quality-check nie ocenia wydmuszek w Ruście | `scripts/kontrola-oszustw.py`, własna uwaga |
-| znacznik `kontrola: bez-mutacji` ukrył prawdziwy mutant | znacznik wycisza całą linię | najpierw zabij prawdziwe, potem wyciszaj (`references/mutanty-rownowazne.md`) |
-| `nieznany klucz` w `.quality-check.toml`, `nieznana rewizja` (kod 2) | literówka, zła rewizja `--od` | `references/diagnoza.md` |
+| JS/TS `--quality`: `0 testów`, pokrycie i mutacje 0% | moduł pokrycia kontroli niezgodny z vitest 5.0.3 | to ograniczenie środowiska: `references/languages.md` |
+| Rust: test bez asercji lub `#[ignore]` przechodzi | danaco-quality-check nie ocenia wydmuszek w Ruście | `scripts/bypass-check.py`, własna uwaga |
+| znacznik `quality-check: no-mutation` ukrył prawdziwy mutant | znacznik wycisza całą linię | najpierw zabij prawdziwe, potem wyciszaj (`references/equivalent-mutants.md`) |
+| `nieznany klucz` w `.quality-check.toml`, `nieznana rewizja` (kod 2) | literówka, zła rewizja `--base` | `references/troubleshooting.md` |
 | nie obniżaj progów | każdy przeżyły mutant to zadanie | dopisz test zabijający mutanta |
 
 ## Pliki paczki
 
 ### references/
 
-- `references/przeplyw-pracy.md`: sięgnij na początku zlecenia; kolejność kroków, wybór trybu, rytm commitów, kod bez testów.
-- `references/kryteria-jakosci.md`: sięgnij przed „gotowe”; progi, odczyt wyniku, lista kontrolna, wzór raportu.
-- `references/bledy-typowe-agenta.md`: sięgnij przed oddaniem i gdy test przechodzi „zbyt łatwo”; szesnaście błędów ze złe i dobre.
-- `references/testy-ktore-lapia-bledy.md`: sięgnij przy pisaniu testów i przy przeżytym mutancie; z mutanta do przypadku, granice, tabele, własności.
-- `references/mutacje-i-wydmuszki.md`: sięgnij, gdy kontrola zgłasza niepokryte linie, mutanty lub wydmuszki; operatory, statusy, układ JSON, granice miernika.
-- `references/mutanty-rownowazne.md`: sięgnij, gdy mutanta nie da się zabić; jak odróżnić równoważnego od braku testu i kiedy wyciszać.
-- `references/przyklady-nowa-funkcja.md`: sięgnij przy nowej funkcji; pełna pętla od słabych testów do 9/9 i wariant TypeScript.
-- `references/przyklady-naprawa-bledu.md`: sięgnij przy naprawie błędu; test czerwony, poprawka, stary test kodujący błąd, raport.
-- `references/przyklady-masowa-zmiana.md`: sięgnij po zmianie narzędziem (ast-grep, generator); dowód, że zmienione miejsca są chronione testami.
-- `references/audyt-istniejacych-testow.md`: sięgnij przy ocenie starego modułu albo cudzej gałęzi; migawka, priorytety.
-- `references/jezyki.md`: sięgnij w projekcie JS/TS, Go lub Rust i gdy brakuje miernika; możliwości, wymagania, ograniczenia.
-- `references/integracje.md`: sięgnij przy ast-grep, generatorach kodu, lefthook, watchexec i CI; podział ról narzędzi.
-- `references/konfiguracja.md`: sięgnij przy `.quality-check.toml`, wyborze testów (mapa importów, pamięć) i diagnozie wolnych przebiegów.
-- `references/diagnoza.md`: sięgnij, gdy kontrola zwraca kod 2, `uruchomione 0` albo dziwny wynik; objaw, przyczyna, naprawa.
+- `references/workflow.md`: sięgnij na początku zlecenia; kolejność kroków, wybór trybu, rytm commitów, kod bez testów.
+- `references/quality-criteria.md`: sięgnij przed „gotowe”; progi, odczyt wyniku, lista kontrolna, wzór raportu.
+- `references/common-agent-mistakes.md`: sięgnij przed oddaniem i gdy test przechodzi „zbyt łatwo”; szesnaście błędów ze złe i dobre.
+- `references/effective-tests.md`: sięgnij przy pisaniu testów i przy przeżytym mutancie; z mutanta do przypadku, granice, tabele, własności.
+- `references/mutation-and-vacuous-tests.md`: sięgnij, gdy kontrola zgłasza niepokryte linie, mutanty lub wydmuszki; operatory, statusy, układ JSON, granice miernika.
+- `references/equivalent-mutants.md`: sięgnij, gdy mutanta nie da się zabić; jak odróżnić równoważnego od braku testu i kiedy wyciszać.
+- `references/example-new-feature.md`: sięgnij przy nowej funkcji; pełna pętla od słabych testów do 9/9 i wariant TypeScript.
+- `references/example-bug-fix.md`: sięgnij przy naprawie błędu; test czerwony, poprawka, stary test kodujący błąd, raport.
+- `references/example-bulk-change.md`: sięgnij po zmianie narzędziem (ast-grep, generator); dowód, że zmienione miejsca są chronione testami.
+- `references/existing-tests-audit.md`: sięgnij przy ocenie starego modułu albo cudzej gałęzi; migawka, priorytety.
+- `references/languages.md`: sięgnij w projekcie JS/TS, Go lub Rust i gdy brakuje miernika; możliwości, wymagania, ograniczenia.
+- `references/integrations.md`: sięgnij przy ast-grep, generatorach kodu, lefthook, watchexec i CI; podział ról narzędzi.
+- `references/configuration.md`: sięgnij przy `.quality-check.toml`, wyborze testów (mapa importów, pamięć) i diagnozie wolnych przebiegów.
+- `references/troubleshooting.md`: sięgnij, gdy kontrola zwraca kod 2, `uruchomione 0` albo dziwny wynik; objaw, przyczyna, naprawa.
 
 ### scripts/
 
-- `scripts/projekt-probny.sh`: uruchom, by pokazać działanie kontroli lub sprawdzić, czy narzędzie działa; projekt w Pythonie, Go, Rust, TS.
-- `scripts/raport-zadania.py`: uruchom po `danaco-quality-check --jakosc --json`; lista „dopisz / napraw / sprawdź” i liczby do raportu.
-- `scripts/kontrola-oszustw.py`: uruchom przed oddaniem; znajduje pominięte testy, znaczniki omijające miernik, obniżone progi, zmienione asercje.
-- `scripts/przed-oddaniem.sh`: uruchom jako ostatnią kontrolę; obejścia, kontrola z pomiarem, lista zadań, stan drzewa.
-- `scripts/audyt-modulu.sh`: uruchom przy audycie zatwierdzonego modułu; migawka, w której moduł jest zmianą.
+- `scripts/sample-project.sh`: uruchom, by pokazać działanie kontroli lub sprawdzić, czy narzędzie działa; projekt w Pythonie, Go, Rust, TS.
+- `scripts/task-report.py`: uruchom po `danaco-quality-check --quality --json`; lista „dopisz / napraw / sprawdź” i liczby do raportu.
+- `scripts/bypass-check.py`: uruchom przed oddaniem; znajduje pominięte testy, znaczniki omijające miernik, obniżone progi, zmienione asercje.
+- `scripts/presubmit.sh`: uruchom jako ostatnią kontrolę; obejścia, kontrola z pomiarem, lista zadań, stan drzewa.
+- `scripts/module-audit.sh`: uruchom przy audycie zatwierdzonego modułu; migawka, w której moduł jest zmianą.
 
 ### assets/
 
-- `assets/szablon-raportu.md`: skopiuj przy pisaniu raportu końcowego.
+- `assets/report-template.md`: skopiuj przy pisaniu raportu końcowego.
 - `assets/quality-check.toml`: skopiuj jako `.quality-check.toml`; domyślne wartości z komentarzem, kiedy zmieniać.
 - `assets/lefthook.yml`: skopiuj jako `lefthook.yml`; szybka kontrola przy commit, jakość przy push.
-- `assets/ci-github.yml`: wzór kroku CI z `--przed-scaleniem` i `--pelna`.
-- `assets/wzorce-testow/tabela.py`: wzór testu tabelarycznego pytest; kopiuj przy testach Pythona.
-- `assets/wzorce-testow/tabela_test.go`: wzór tabeli przypadków z `t.Run` w Go.
-- `assets/wzorce-testow/tabela.test.ts`: wzór `test.each` w vitest.
-- `assets/wzorce-testow/tabela.rs`: wzór pętli po przypadkach do modułu testów w Ruście.
+- `assets/ci-github.yml`: wzór kroku CI z `--pre-merge` i `--full`.
+- `assets/test-patterns/table.py`: wzór testu tabelarycznego pytest; kopiuj przy testach Pythona.
+- `assets/test-patterns/table_test.go`: wzór tabeli przypadków z `t.Run` w Go.
+- `assets/test-patterns/table.test.ts`: wzór `test.each` w vitest.
+- `assets/test-patterns/table.rs`: wzór pętli po przypadkach do modułu testów w Ruście.
 
 ---
 

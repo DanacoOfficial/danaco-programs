@@ -26,7 +26,7 @@ Kiedy czytać ten plik: gdy zlecenie dotyka więcej niż „wzorzec w kodzie” 
 1. `gitleaks` na zmianie i historii — sekret raz ujawniony jest już ujawniony, poprawka kodu nie wystarczy;
 2. `semgrep` na zmianie — `scripts/kontrola-sast.sh KAT --baseline origin/main --blokuj ERROR`;
 3. `osv-scanner` lub `trivy` na plikach zależności i obrazie;
-4. `danaco-quality-check --przed-scaleniem` — testy dotknięte zmianą, lint, typy;
+4. `danaco-quality-check --pre-merge` — testy dotknięte zmianą, lint, typy;
 5. po wdrożeniu na środowisko testowe: `zap`.
 
 Semgrep i `danaco-quality-check` nie wołają się nawzajem: `danaco-quality-check` uruchamia ast-grep tylko do wykrywania testów-wydmuszek,

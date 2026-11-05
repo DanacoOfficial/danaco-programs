@@ -42,7 +42,7 @@ kompilacji lub odrzuca poprawne dane, gdy skrypty paczki kończą się kodem ró
 | kod 2, „brak definicji X” | poprawka wskazuje nazwę, której schemat surowy nie ma | skrypt wypisuje dostępne nazwy; zmień poprawkę |
 | kod 2, „brak pola Definicja.pole” | pole zniknęło z próbek albo zmieniło nazwę | zaktualizuj poprawkę; to sygnał zmiany formatu |
 | `--sprawdz` kod 1, „ROZJAZD” | ręczna zmiana pliku wygenerowanego albo zmiana próbek bez regeneracji | zregeneruj bez `--sprawdz`, obejrzyj `git diff`; ręczne zmiany przenieś do poprawek |
-| nazwa pliku wynikowego nie pasuje do `ignoruj` | inna nazwa typu głównego | wzorzec z `-t`: `Faktura` daje `faktura.gen.ts`, `faktura_gen.py`; dopasuj `.quality-check.toml` |
+| nazwa pliku wynikowego nie pasuje do `ignore` | inna nazwa typu głównego | wzorzec z `-t`: `Faktura` daje `faktura.gen.ts`, `faktura_gen.py`; dopasuj `.quality-check.toml` |
 | „nieobsługiwany język” | język spoza listy skryptu | wywołaj `quicktype` bezpośrednio z `-s schema schemat.json -l JĘZYK` |
 
 ## scripts/kontrola-kontraktu.sh
@@ -70,9 +70,9 @@ kompilacji lub odrzuca poprawne dane, gdy skrypty paczki kończą się kodem ró
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| pokrycie zmian poniżej 100% i przeżyte mutanty w plikach `.gen.*` | plik wygenerowany jest w mierniku | `ignoruj` w `.quality-check.toml` (`assets/quality-check.toml`) |
-| `uruchomione 0` | czyste drzewo po commicie | `--od` z rewizją początku zadania |
-| `ruff` zgłasza błędy w pliku wygenerowanym | plik jest w zakresie lintu | `ignoruj` obejmuje także lint zmienionych plików |
+| pokrycie zmian poniżej 100% i przeżyte mutanty w plikach `.gen.*` | plik wygenerowany jest w mierniku | `ignore` w `.quality-check.toml` (`assets/quality-check.toml`) |
+| `uruchomione 0` | czyste drzewo po commicie | `--base` z rewizją początku zadania |
+| `ruff` zgłasza błędy w pliku wygenerowanym | plik jest w zakresie lintu | `ignore` obejmuje także lint zmienionych plików |
 
 ---
 

@@ -2,7 +2,7 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/przyklady-masowa-zmiana.md
+plik: references/example-bulk-change.md
 temat: "Rozpracowany przykład: codemod ast-grep sprawdzony kontrolą; jak wykryć zmienione miejsca, których żaden test nie wykonuje"
 ---
 
@@ -39,13 +39,13 @@ Składnia jest poprawna, lint i testy zielone, a pytanie „czy zmienione miejsc
 Kontrola mierzy dokładnie to, bo ocenia zmienione linie względem `BAZA`:
 
 ```
-$ danaco-quality-check --jakosc
+$ danaco-quality-check --quality
   OK    pytest: 2 testów, 0 nieudanych
   OK    ruff: zmienione pliki
   BLAD  pokrycie zmian: 66.7% (2/3 linii, próg 100.0%) - niepokryte: sklep/walidacja.py:14
-  BLAD  mutacje zmian: 66.7% zabitych (2/3, próg 80.0%, 0.73 s, kontrola-ast)
+  BLAD  mutacje zmian: 66.7% zabitych (2/3, próg 80.0%, 0.73 s, quality-check-ast)
     PRZEŻYŁ sklep/walidacja.py:14  zamiana is na is not - ŻADEN test nie wykonuje tej linii   | if termin is None:
-WYNIK: BLAD (python:pokrycie, python:mutacje)  [kod 1]
+WYNIK: BLAD (python:coverage, python:mutation)  [kod 1]
 ```
 
 Z trzech zmienionych linii jedna (`termin_lub_brak`) nie jest chroniona żadnym testem. Gdyby reguła była za szeroka
@@ -60,9 +60,9 @@ def test_termin_lub_brak():
 ```
 
 ```
-$ danaco-quality-check --jakosc
+$ danaco-quality-check --quality
   OK    pokrycie zmian: 100.0% (3/3 linii, próg 100.0%)
-  OK    mutacje zmian: 100.0% zabitych (3/3, próg 80.0%, 0.95 s, kontrola-ast)
+  OK    mutacje zmian: 100.0% zabitych (3/3, próg 80.0%, 0.95 s, quality-check-ast)
 WYNIK: OK  [kod 0]
 ```
 
@@ -72,7 +72,7 @@ Test ma dwa wejścia, bo mutant `is` na `is not` wymaga obu gałęzi: `None` i w
 
 ```
 Zmiana: 3 porównania == None -> is None (ast-grep, 3 trafienia przed, 0 po).
-Kontrola (--od <BAZA>): testy dotknięte zmianą 3 z 5, pokrycie zmian 100%, mutanty 3/3.
+Kontrola (--base <BAZA>): testy dotknięte zmianą 3 z 5, pokrycie zmian 100%, mutanty 3/3.
 Niechronione przed zmianą: termin_lub_brak (brak testu); dopisano test_termin_lub_brak.
 ```
 
@@ -82,7 +82,7 @@ Niechronione przed zmianą: termin_lub_brak (brak testu); dopisano test_termin_l
   zmieniłeś, ktokolwiek sprawdza.
 - Im większa zmiana narzędziem, tym więcej miejsc bez testu. Zmiana w 478 miejscach, którą `ast-grep` potrafi zrobić w
   ułamku sekundy, jest dobra dokładnie tak, jak dobre jest pokrycie tych miejsc.
-- Wynik `niepokryte` nie oznacza, że zmiana jest błędna. Oznacza, że nie masz dowodu, że jest dobra. Dla niepokrytych
+- Wynik `uncovered` nie oznacza, że zmiana jest błędna. Oznacza, że nie masz dowodu, że jest dobra. Dla niepokrytych
   miejsc napisz test albo wskaż w raporcie, że ich nie dowiodłeś.
 - Jeśli niepokrytych miejsc jest zbyt wiele na test przed oddaniem (stary moduł bez testów), dziel: przetestuj te, które
   zmienia reguła, zostaw resztę kodu. Nie obniżaj progu.
@@ -96,4 +96,4 @@ zmienionych plikach, więc krok kontrolny jest identyczny.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/przyklady-masowa-zmiana.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/example-bulk-change.md`

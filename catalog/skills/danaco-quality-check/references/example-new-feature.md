@@ -2,15 +2,15 @@
 skill: danaco-quality-check
 danaco-id: danaco-id-0643
 program: danaco-quality-check
-plik: references/przyklady-nowa-funkcja.md
+plik: references/example-new-feature.md
 temat: "Rozpracowany przykład: nowa funkcja z pierwszą próbą testów, listą zadań z kontroli i tabelą przypadków; wariant TypeScript"
 ---
 
 # Przykład: nowa funkcja od słabych testów do 9/9
 
 Kiedy czytać ten plik: przed pierwszą nową funkcją w zleceniu, żeby zobaczyć, jak wygląda pełna pętla, i gdy
-chcesz porównać własną pracę z wzorcem. Projekt z przykładu: `scripts/projekt-probny.sh KATALOG slaby` (wariant
-`dobry` zawiera końcowy stan).
+chcesz porównać własną pracę z wzorcem. Projekt z przykładu: `scripts/sample-project.sh KATALOG weak` (wariant
+`good` zawiera końcowy stan).
 
 ## Zlecenie
 
@@ -36,10 +36,10 @@ def test_rabat_duzy():
 `pytest` jest zielony, wydaje się, że jest „gotowe”. Pierwsze uruchomienie kontroli:
 
 ```
-$ danaco-quality-check --jakosc
+$ danaco-quality-check --quality
   OK    pytest: 3 testów, 0 nieudanych
   BLAD  pokrycie zmian: 75.0% (3/4 linii, próg 100.0%) - niepokryte: sklep/rabaty.py:8
-  BLAD  mutacje zmian: 33.3% zabitych (3/9, próg 80.0%, 0.56 s, kontrola-ast)
+  BLAD  mutacje zmian: 33.3% zabitych (3/9, próg 80.0%, 0.56 s, quality-check-ast)
     PRZEŻYŁ sklep/rabaty.py:6  test nie wykrył: zamiana >= na > (2 testów przeszło)
     PRZEŻYŁ sklep/rabaty.py:6  test nie wykrył: zamiana stałej 100 na 101 (2 testów przeszło)
     PRZEŻYŁ sklep/rabaty.py:6  test nie wykrył: zamiana stałej 100 na 0 (2 testów przeszło)
@@ -47,10 +47,10 @@ $ danaco-quality-check --jakosc
     PRZEŻYŁ sklep/rabaty.py:7  test nie wykrył: zamiana stałej 2 na 0 (2 testów przeszło)
     PRZEŻYŁ sklep/rabaty.py:8  zwrot None zamiast `kwota` - ŻADEN test nie wykonuje tej linii
   WYDMUSZKA tests/test_rabat_progowy.py:4 test_rabat_progowy_dziala - test bez asercji
-WYNIK: BLAD (python:pokrycie, python:mutacje, python:wydmuszki)  [kod 1]
+WYNIK: BLAD (python:coverage, python:mutation, python:vacuous_tests)  [kod 1]
 ```
 
-`scripts/raport-zadania.py` zamienia to na zadania:
+`scripts/task-report.py` zamienia to na zadania:
 
 ```
 [python] DOPISZ test wchodzący w linie: sklep/rabaty.py:8
@@ -85,10 +85,10 @@ def test_rabat_progowy(kwota, oczekiwana):
 ```
 
 ```
-$ danaco-quality-check --jakosc
+$ danaco-quality-check --quality
   OK    pytest: 5 testów, 0 nieudanych
   OK    pokrycie zmian: 100.0% (4/4 linii, próg 100.0%)
-  OK    mutacje zmian: 100.0% zabitych (9/9, próg 80.0%, 0.73 s, kontrola-ast)
+  OK    mutacje zmian: 100.0% zabitych (9/9, próg 80.0%, 0.73 s, quality-check-ast)
 WYNIK: OK  [kod 0]
 ```
 
@@ -103,7 +103,7 @@ zaokrąglania przyjętych w projekcie. Kontrola nie wykryje błędu wymagania; w
 
 ## Wariant TypeScript (tryb szybki)
 
-Ten sam przebieg dla `odsetki(kwota, dni)` w TypeScript, projekt: `scripts/projekt-probny.sh KATALOG dobry ts`.
+Ten sam przebieg dla `odsetki(kwota, dni)` w TypeScript, projekt: `scripts/sample-project.sh KATALOG good ts`.
 Tryb szybki sprawdza testy, `oxlint` i `tsc` w kilka sekund:
 
 ```
@@ -115,10 +115,10 @@ $ kontrola
 WYNIK: OK  [kod 0]
 ```
 
-Pomiar mocy testów (`--jakosc`) działa w JS/TS tak samo jak w Pythonie (pokrycie, mutacje, wydmuszki). Zasady wyboru przypadków są takie same jak w Pythonie: `test.each`
-z tabelą trzech punktów na próg (`assets/wzorce-testow/tabela.test.ts`).
+Pomiar mocy testów (`--quality`) działa w JS/TS tak samo jak w Pythonie (pokrycie, mutacje, wydmuszki). Zasady wyboru przypadków są takie same jak w Pythonie: `test.each`
+z tabelą trzech punktów na próg (`assets/test-patterns/table.test.ts`).
 
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `danaco-quality-check` · danaco-id-0643 · plik `references/przyklady-nowa-funkcja.md`
+Skill `danaco-quality-check` · danaco-id-0643 · plik `references/example-new-feature.md`

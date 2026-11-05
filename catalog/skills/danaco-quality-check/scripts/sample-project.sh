@@ -2,21 +2,21 @@
 # skill: danaco-quality-check
 # danaco-id: danaco-id-0643
 # program: danaco-quality-check
-# plik: scripts/projekt-probny.sh
+# plik: scripts/sample-project.sh
 # Tworzy repozytorium próbne z jedną zatwierdzoną funkcją i niezatwierdzoną zmianą wraz z testami,
 # żeby pokazać tryby kontroli bez ryzyka dla prawdziwego projektu.
-# Użycie: projekt-probny.sh KATALOG [WARIANT] [JĘZYK]
+# Użycie: sample-project.sh KATALOG [WARIANT] [JĘZYK]
 #   JĘZYK:   python (domyślnie) | go | rust | ts
-#   WARIANT: slaby (testy bez mocy), dobry (tabela przypadków granicznych),
-#            blad (tylko go: zatwierdzony błąd i niezatwierdzony test regresji, który go ujawnia)
+#   WARIANT: weak (testy bez mocy), good (tabela przypadków granicznych),
+#            bug (tylko go: zatwierdzony błąd i niezatwierdzony test regresji, który go ujawnia)
 set -euo pipefail
 katalog=${1:?podaj katalog}
-wariant=${2:-slaby}
+wariant=${2:-weak}
 jezyk=${3:-python}
 
-case "$wariant" in slaby | dobry | blad) ;; *) echo "nieznany wariant: $wariant" >&2; exit 2 ;; esac
-if [ "$wariant" = blad ] && [ "$jezyk" != go ]; then
-  echo "wariant blad jest tylko dla go" >&2
+case "$wariant" in weak | good | bug) ;; *) echo "nieznany wariant: $wariant" >&2; exit 2 ;; esac
+if [ "$wariant" = bug ] && [ "$jezyk" != go ]; then
+  echo "wariant bug jest tylko dla go" >&2
   exit 2
 fi
 
@@ -26,15 +26,15 @@ git init -q
 git config user.email kontrola@przyklad.invalid
 git config user.name kontrola
 
-zatwierdz() { git add -A && git commit -qm "$1"; }
+commit_all() { git add -A && git commit -qm "$1"; }
 
-projekt_python() {
+create_python_project() {
   mkdir -p sklep tests
   printf '[project]\nname = "sklep"\nversion = "0.1.0"\n\n[tool.pytest.ini_options]\ntestpaths = ["tests"]\n' > pyproject.toml
   : > sklep/__init__.py
   printf 'def cena_brutto(netto, stawka):\n    return round(netto * (1 + stawka), 2)\n' > sklep/rabaty.py
   printf 'from sklep import rabaty\n\n\ndef test_cena_brutto():\n    assert rabaty.cena_brutto(100, 0.23) == 123.0\n' > tests/test_rabaty.py
-  zatwierdz "Moduł cen"
+  commit_all "Moduł cen"
   cat >> sklep/rabaty.py <<'KOD'
 
 
@@ -43,7 +43,7 @@ def rabat_progowy(kwota):
         return round(kwota * 0.9, 2)
     return kwota
 KOD
-  if [ "$wariant" = dobry ]; then
+  if [ "$wariant" = good ]; then
     cat > tests/test_rabat_progowy.py <<'KOD'
 import pytest
 
@@ -72,7 +72,7 @@ KOD
   fi
 }
 
-projekt_go() {
+create_go_project() {
   mkdir -p faktury
   printf 'module przyklad/faktury\n\ngo 1.22\n' > go.mod
   cat > faktury/vat.go <<'KOD'
@@ -95,7 +95,7 @@ func TestBrutto(t *testing.T) {
 	}
 }
 KOD
-  if [ "$wariant" = blad ]; then
+  if [ "$wariant" = bug ]; then
     cat > faktury/termin.go <<'KOD'
 package faktury
 
@@ -125,7 +125,7 @@ func TestDniOpoznieniaPoTerminie(t *testing.T) {
 	}
 }
 KOD
-    zatwierdz "Moduł cen i opóźnienia"
+    commit_all "Moduł cen i opóźnienia"
     cat > faktury/termin_regresja_test.go <<'KOD'
 package faktury
 
@@ -151,7 +151,7 @@ func TestDniOpoznieniaDzienPoTerminie(t *testing.T) {
 KOD
     return
   fi
-  zatwierdz "Moduł cen"
+  commit_all "Moduł cen"
   cat >> faktury/vat.go <<'KOD'
 
 func Odsetki(kwota float64, dni int) float64 {
@@ -165,7 +165,7 @@ func Odsetki(kwota float64, dni int) float64 {
 	return math.Round(kwota*stawka*float64(dni)/365*100) / 100
 }
 KOD
-  if [ "$wariant" = dobry ]; then
+  if [ "$wariant" = good ]; then
     cat > faktury/odsetki_test.go <<'KOD'
 package faktury
 
@@ -210,7 +210,7 @@ KOD
   fi
 }
 
-projekt_rust() {
+create_rust_project() {
   mkdir -p src
   printf '[package]\nname = "faktury"\nversion = "0.1.0"\nedition = "2021"\n' > Cargo.toml
   printf 'target/\n' > .gitignore
@@ -229,7 +229,7 @@ mod testy_brutto {
     }
 }
 KOD
-  zatwierdz "Moduł cen"
+  commit_all "Moduł cen"
   cat > src/lib.rs <<'KOD'
 pub fn brutto(netto: f64, stawka: f64) -> f64 {
     (netto * (1.0 + stawka) * 100.0).round() / 100.0
@@ -255,7 +255,7 @@ mod testy_brutto {
     #[test]
     fn odsetki_poprawne() {
 KOD
-  if [ "$wariant" = dobry ]; then
+  if [ "$wariant" = good ]; then
     cat >> src/lib.rs <<'KOD'
         let przypadki = [
             (1000.0, 0, 0.0),
@@ -281,7 +281,7 @@ KOD
   fi
 }
 
-projekt_ts() {
+create_ts_project() {
   mkdir -p src test node_modules
   printf '{"name":"faktury","version":"1.0.0","type":"module","devDependencies":{"vitest":"*"}}\n' > package.json
   printf '{"compilerOptions":{"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","strict":true,"noEmit":true,"skipLibCheck":true},"include":["src","test"]}\n' > tsconfig.json
@@ -300,7 +300,7 @@ test("brutto z podstawową stawką", () => {
   expect(brutto(100, 0.23)).toBe(123);
 });
 KOD
-  zatwierdz "Moduł cen"
+  commit_all "Moduł cen"
   cat >> src/vat.ts <<'KOD'
 
 export function odsetki(kwota: number, dni: number): number {
@@ -309,7 +309,7 @@ export function odsetki(kwota: number, dni: number): number {
   return Math.round(((kwota * stawka * dni) / 365) * 100) / 100;
 }
 KOD
-  if [ "$wariant" = dobry ]; then
+  if [ "$wariant" = good ]; then
     cat > test/odsetki.test.ts <<'KOD'
 import { expect, test } from "vitest";
 import { odsetki } from "../src/vat";
@@ -339,12 +339,12 @@ KOD
 }
 
 case "$jezyk" in
-  python) projekt_python ;;
-  go) projekt_go ;;
-  rust) projekt_rust ;;
-  ts) projekt_ts ;;
+  python) create_python_project ;;
+  go) create_go_project ;;
+  rust) create_rust_project ;;
+  ts) create_ts_project ;;
   *) echo "nieznany język: $jezyk" >&2; exit 2 ;;
 esac
 echo "projekt próbny ($jezyk, $wariant): $katalog"
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `danaco-quality-check` · danaco-id-0643 · plik `scripts/projekt-probny.sh`
+# Skill `danaco-quality-check` · danaco-id-0643 · plik `scripts/sample-project.sh`

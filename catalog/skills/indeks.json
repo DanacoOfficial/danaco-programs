@@ -724,7 +724,7 @@
     "danaco-quality-check": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Uczy sprawdzać kod maszynowo przed ogłoszeniem gotowości: danaco-quality-check 2.0 w sekundy uruchamia testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a z --jakosc mierzy pokrycie zmienionych linii, wprowadza błędy do kodu i wypisuje te, których testy nie wykryły (przeżyłe mutanty plik:lini",
+      "opis": "Uczy sprawdzać kod maszynowo przed ogłoszeniem gotowości: danaco-quality-check 2.0 w sekundy uruchamia testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a z --quality mierzy pokrycie zmienionych linii, wprowadza błędy do kodu i wypisuje te, których testy nie wykryły (przeżyłe mutanty plik:lini",
       "polecenia": [
         "danaco-quality-check"
       ]
@@ -1676,7 +1676,7 @@
     "danaco-release-check": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Kontrola wydania Danaco: program danaco-release-check sprawdza, czy projekt jest gotowy do pełnej budowy oficjalnej i publikacji (czysty git, brak otwartych pozycji - [ ] w planie, zaliczony przebieg danaco-quality-check --przed-scaleniem; kod 0 gotowy, 1 z powodami, --json), a hook hak-wydanie blokuje polecenia wydania (gh ",
+      "opis": "Kontrola wydania Danaco: program danaco-release-check sprawdza, czy projekt jest gotowy do pełnej budowy oficjalnej i publikacji (czysty git, brak otwartych pozycji - [ ] w planie, zaliczony przebieg danaco-quality-check --pre-merge; kod 0 gotowy, 1 z powodami, --json), a hook hak-wydanie blokuje polecenia wydania (gh ",
       "polecenia": [
         "danaco-release-check"
       ]
