@@ -1437,6 +1437,9 @@ zmiany”.
   pracy w minutach, od 0.
 - **`parent_id`:** `string` · wymagany: nie · domyślna: bez zmiany · poziom: standard · Numer
   zadania nadrzędnego (widok tree).
+- **`progress`:** `integer 0…100` · wymagany: nie · domyślna: bez zmiany · poziom: standard · Nowy
+  postęp zadania w procentach, 0–100; 100 nie zmienia statusu, a status completed nie zmienia
+  postępu.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
