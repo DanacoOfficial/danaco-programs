@@ -339,8 +339,15 @@ class ServerIntegrationTests(unittest.TestCase):
 
     def test_initialize_does_not_declare_progress(self) -> None:
         server, out = self.make_server(lambda _arg: "x")
-        server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, sync=True)
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES": "0"}):  # zdolność `resources` jest osobnym zagadnieniem
+            server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, sync=True)
         self.assertEqual(out[0]["result"]["capabilities"], {"tools": {"listChanged": False}})
+
+    def test_initialize_with_resources_adds_only_the_resources_capability(self) -> None:
+        server, out = self.make_server(lambda _arg: "x")
+        server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, sync=True)
+        self.assertEqual(out[0]["result"]["capabilities"], {"tools": {"listChanged": False},
+                                                            "resources": {"subscribe": True, "listChanged": True}})
 
 
 if __name__ == "__main__":
