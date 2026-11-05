@@ -125,6 +125,19 @@ def audit(event: dict[str, Any]) -> None:
             os.close(fd)
     except (OSError, TypeError, ValueError):
         pass
+    if event.get("event") == "masked":
+        _notify_masked(event.get("kinds"))
+
+
+def _notify_masked(kinds: Any) -> None:
+    """Zdarzenie `masked` trafia też do klienta (`notice`, logger `danaco.guard`): same rodzaje, bez wartości."""
+    try:
+        import mcp_notify  # noqa: PLC0415 — mcp_notify importuje ten moduł, więc import dopiero w chwili użycia
+
+        names = list(kinds) if isinstance(kinds, (dict, list, tuple)) else []
+        mcp_notify.log("notice", "danaco.guard", "zamaskowano: " + ", ".join(str(name) for name in names))
+    except Exception:  # noqa: BLE001 — powiadomienie jest dodatkiem: jego błąd nie zmienia przebiegu zapisu dziennika
+        pass
 
 
 def _announce_source() -> None:
