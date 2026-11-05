@@ -251,6 +251,8 @@ Pełny zestaw pól każdego narzędzia podaje jego wykaz parametrów w rozdziale
 
 ### Ujawnianie katalogu w trzech etapach
 
+- **Etap 0: prompty:** skille przydziału jako `prompts/list`; `prompts/get` zwraca `SKILL.md` ·
+  polecenia ukośnikowe klienta `/mcp__danaco-programs-mcp__<skill>`, bez trzech etapów poniżej
 - **Etap 1:** instrukcja serwera z kategoriami i liczbą programów · limit: 500 znaków opisu na
   kategorię
 - **Etap 2:** `danaco_programs_catalog` z `category` zwraca programy kategorii · limit: 250 znaków
@@ -259,7 +261,22 @@ Pełny zestaw pól każdego narzędzia podaje jego wykaz parametrów w rozdziale
   skill w całości do granicy wyniku
 
 Opis serwera (instrukcja i opisy narzędzi) mieści się w 40000 znaków
-(`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH`).
+(`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH`); `prompts/list` jest osobną metodą i nie wchodzi do tego
+limitu.
+
+Etap 0 (moduł `programs_prompts.py`): przy `DCC_TOOLS_PROGRAMS_PROMPTS=1` (domyślnie) `initialize`
+deklaruje zdolność `prompts` (`listChanged` równe `true`). Metoda `prompts/list` zwraca po jednej
+pozycji na skill z przydziału profilu: skille programów i skille wspólne bez programu (tak jak
+`danaco_programs_search` z `kind=skills`), w kolejności kategorii z `categories.json`, potem nazwy;
+najwyżej `DCC_TOOLS_PROGRAMS_PROMPTS_MAX` (100) pozycji. Pozycja ma pola `name` (nazwa katalogu
+skilla zawężona do `[a-zA-Z0-9_-]`, do 64 znaków; znak spoza zbioru zastępuje `-`, kolizja dostaje
+sufiks `-2`, `-3`), `title` (nazwa programu albo skilla), `description` (`short_description` wpisu
+do 250 znaków; dla skilla wspólnego pierwsze zdanie `SKILL.md`) i opcjonalny argument `zadanie`.
+Metoda `prompts/get` (`name`, `arguments.zadanie`) zwraca `SKILL.md` w całości (do
+`DCC_TOOLS_CORE_RESOURCES_MAX_BYTES`, po maskowaniu poświadczeń) jako pierwszy komunikat roli `user`
+oraz, gdy podano zadanie, komunikat `Zadanie: <zadanie>`. Skill spoza przydziału albo nieistniejący
+kończy się błędem `-32602` z komunikatem `ERR not_found: skill …`. Przy `0` odpowiedź `initialize`
+jest taka jak dawniej, a metody `prompts/*` zwracają błąd metody nieznanej (`-32601`).
 
 ### Układ katalogu programów
 
@@ -334,7 +351,18 @@ Zasady przydziału:
 - zmienna wskazuje plik nieczytelny albo niepoprawny: katalog pusty i ostrzeżenie w instrukcji
   serwera;
 - `danaco_programs_catalog`, `danaco_programs_search`, `danaco_programs_describe` i instrukcja serwera pokazują wyłącznie programy z przydziału oraz ich skille; skille wspólne (bez programu) zostają widoczne;
-- `danaco_programs_run` odmawia polecenia (wynik `type: blocked`), w którym któreś słowo (po odcięciu ścieżki) jest nazwą programu katalogu spoza przydziału; wrappery z `aliases` podlegają przydziałowi pozycji głównej; to kontrola komunikatu, a granicę stanowi ścieżka poleceń profilu.
+- `danaco_programs_run` odmawia polecenia (wynik `type: blocked`), w którym któreś słowo (po odcięciu ścieżki) jest nazwą programu katalogu spoza przydziału; wrappery z `aliases` podlegają przydziałowi pozycji głównej; to kontrola komunikatu, a granicę stanowi ścieżka poleceń profilu;
+- prompty (`prompts/list`, `prompts/get`) i zasoby `danaco://programs/…` obejmują wyłącznie skille
+  z przydziału oraz skille wspólne bez programu.
+
+Przeładowanie przydziału (`DCC_TOOLS_PROGRAMS_ASSIGNMENT_RELOAD`, domyślnie `0`): przy `1`
+`initialize` deklaruje `tools.listChanged` równe `true`, a serwer przy każdym `tools/call` i
+`prompts/list` porównuje czas modyfikacji i rozmiar pliku `DANACO_ASSIGNMENT`. Po zmianie wczytuje
+przydział ponownie (plik niepoprawny daje katalog pusty z opisem błędu w instrukcji, jak przy
+starcie), odświeża listy i wysyła `notifications/tools/list_changed`,
+`notifications/prompts/list_changed` (przy włączonych promptach) i
+`notifications/resources/list_changed` (przy włączonych zasobach). Przy `0` nic z tego nie
+następuje, a `initialize` nie ma `tools.listChanged` równego `true`.
 
 ### Filtr narzędzi konta
 
@@ -368,7 +396,8 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `danaco-programs-mcp.py` — serwer MCP programów i maszyn · tworzy: danaco-official · trwały: tak
 - `danaco-programs.py` — wywołanie programów katalogu z wiersza poleceń · tworzy: danaco-official · trwały: tak
 - `programs_run.py` — elementy narzędzia `run` wspólne dla serwerów katalogu programów: ucięcie i zapis wyjścia oraz konto na nexusie · tworzy: danaco-official · trwały: tak
-- `assignment.py` — wczytanie i ocena przydziału programów, normalizacja nazw kategorii · tworzy: danaco-official · trwały: tak
+- `assignment.py` — wczytanie i ocena przydziału programów, normalizacja nazw kategorii, stan pliku przydziału do przeładowania (`signature`, `changed_since`) · tworzy: danaco-official · trwały: tak
+- `programs_prompts.py` — prompty MCP serwera `danaco-programs-mcp` (`prompts/list`, `prompts/get`: skille przydziału) i zasoby `danaco://programs/catalog`, `danaco://programs/skill/{nazwa}`, `danaco://programs/vms` · tworzy: danaco-official · trwały: tak
 - `mcp_environment.py` — lista dozwolona zmiennych środowiska serwerów MCP i poleceń `danaco_programs_run` · tworzy: danaco-official · trwały: tak
 - `danaco-agents-mcp.py` — serwer MCP agentów w tle · tworzy: danaco-official · trwały: tak
 - `danaco-agents.py` — wywołanie agentów w tle z wiersza poleceń · tworzy: danaco-official · trwały: tak
@@ -1699,6 +1728,18 @@ sprawdzający czas modyfikacji plików co 2 s, uruchamiany dopiero przy pierwsze
 powiadomienia o tym samym zasobie (wyciszenie na 3 s). Wykaz uzupełniają serwery obszarów
 (`danaco://task/{id}`, `danaco://job/…`, `danaco://agent/…`, `danaco://programs/…`).
 
+Zasoby serwera `danaco-programs-mcp` (rejestruje je ten serwer przy starcie, przed `initialize`,
+niezależnie od `DCC_TOOLS_PROGRAMS_PROMPTS`; zapis: adres · treść · typ · subskrypcja):
+
+- **`danaco://programs/catalog`:** etap 1 (ten sam wykaz co instrukcja serwera) i etap 2 (programy
+  każdej kategorii przydziału, jak `danaco_programs_catalog` z `category`), do
+  `DCC_TOOLS_CORE_RESOURCES_MAX_BYTES` · `text/markdown` · bez subskrypcji
+- **`danaco://programs/skill/{nazwa}`:** `catalog/skills/<katalog>/SKILL.md` skilla z przydziału
+  (nazwy jak w `prompts/list`; ochrona ścieżek i maskowanie jak w każdym zasobie; skill spoza
+  przydziału daje `-32002` `ERR not_found`) · `text/markdown` · bez subskrypcji
+- **`danaco://programs/vms`:** wykaz maszyn wirtualnych jak wynik `danaco_vm_catalog` bez `pool` ·
+  `text/markdown` · bez subskrypcji
+
 ### Pola zdarzenia dziennika aktywności
 
 Pole `status` zdarzenia w `activity.jsonl` opisuje rozdział 7. Pozostałe pola zdarzenia: `v`, `seq`,
@@ -1893,7 +1934,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(148). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(151). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -2134,6 +2175,14 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   · 1 = zapis identycznej treści jest pomijany.
 - **`DCC_TOOLS_FILES_WRITE_VALIDATE`:** typ: tekst · domyślna: `warn` · dozwolone: `off`, `warn`,
   `reject` · Walidacja składni po zapisie: `warn` ostrzega, `reject` odrzuca zapis.
+- **`DCC_TOOLS_PROGRAMS_ASSIGNMENT_RELOAD`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0`
+  · 1 = serwer programów przeładowuje przydział po zmianie pliku DANACO_ASSIGNMENT i wysyła
+  notifications/tools/list_changed.
+- **`DCC_TOOLS_PROGRAMS_PROMPTS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  serwer danaco-programs-mcp udostępnia skille z przydziału jako prompty MCP (polecenia ukośnikowe
+  klienta).
+- **`DCC_TOOLS_PROGRAMS_PROMPTS_MAX`:** typ: liczba · domyślna: `100` · dozwolone: liczba ≥ 1 ·
+  Największa liczba promptów na liście prompts/list.
 - **`DCC_TOOLS_PROGRAMS_RUN_PREVIEW_IMAGES`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`,
   `0` · 1 = wynik danaco_programs_run dołącza pierwszy obraz z plików wyniku jako blok image.
 - **`DCC_TOOLS_SHELL_COLLAPSE_CR`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
@@ -2260,7 +2309,9 @@ porównuje nazwy zmiennych z kodem i z wykazem.
 - **Profile Danaco Code CLI:** `/danaco-nexus/danaco-config/danaco-code-cli-config`, sekcje
   `mcp_servers` i `programs`
 - **Hook `danaco-programs-hook`:** zalicza `danaco_programs_describe` i `danaco_vm_catalog` z polem
-  `pool`
+  `pool`; zalicza po nazwie narzędzia w wywołaniu klienta (PostToolUse), więc nie zalicza
+  `prompts/get` — skill odczytany jako prompt nie zwalnia z odczytu karty programu
+  narzędziem `danaco_programs_describe`
 - **Hook trybów pracy:** `/danaco-nexus/danaco-config/danaco-server-config/hooks/work-mode`
   importuje `background_agents.py`
 - **Aplikacja desktop:** odczyt `preview.json` i katalogu wyników
@@ -2356,7 +2407,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 148 zmiennych, z
+nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 151 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
