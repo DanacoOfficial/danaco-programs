@@ -1286,7 +1286,7 @@ class Server:
         content: list[dict[str, Any]] = [{"type": "text", "text": text}]
         if not call.failed and not env.get("unchanged") and not env.get("saved_to"):
             content.extend(result.blocks)  # bloki (np. obraz) tylko przy treści wydanej modelowi w tej odpowiedzi
-        if setting("CORE", "ACTIVITY_VIEW_BLOCK", default=False, kind="bool") and activity.view_enabled():
+        if setting("CORE", "ACTIVITY_VIEW_BLOCK", default=False, kind="bool") and activity.view_enabled() and activity.block_wanted(event):
             content.append({"type": "text", "text": activity.format_row(event), "annotations": {"audience": ["user"]}})
         activity.record_structured(call.session, call.request_id, call.spec.name, {k: v for k, v in env.items() if k != "activity"},
                                    call.status, event.get("seq"))

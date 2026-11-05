@@ -1695,7 +1695,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(135). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(136). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -1731,6 +1731,10 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   Wiersze aktywności narzędzi widoczne w oknie aplikacji.
 - **`DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` ·
   1 = wiersz aktywności jest dołączany do wyniku narzędzia jako blok dla użytkownika.
+- **`DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON`:** typ: tekst · domyślna: `all` · dozwolone: `all`,
+  `errors`, `mutations` · Które zdarzenia dołączają wiersz aktywności do wyniku jako blok dla
+  użytkownika (przy ACTIVITY_VIEW_BLOCK=1): wszystkie, tylko error/denied/limit/exited albo tylko
+  operacje zmieniające.
 - **`DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES`:** typ: liczba · domyślna: `3` · dozwolone: liczba ≥
   0 · Największa liczba wierszy przyczyny pod wierszem aktywności zakończonym błędem, odmową lub
   limitem.
@@ -2125,7 +2129,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 135 zmiennych, z
+nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 136 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, a z `activity.STATUS_LABELS` stany dziennika.
 
 Odtworzenie regionów parametrów po zmianie schematu narzędzia (zapis w README):

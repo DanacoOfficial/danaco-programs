@@ -616,6 +616,31 @@ class ActivityIntegrationTests(ServerCase):
         self.assertEqual(content[1]["annotations"], {"audience": ["user"]})
         self.assertEqual(len(self.result("danaco_read", {"file_path": "/a"})["content"]), 1)
 
+    def user_blocks(self, name: str, arguments: dict, **values: str) -> int:
+        """Liczba bloków dla użytkownika (annotations.audience = user) w wyniku przy ACTIVITY_VIEW_BLOCK=1 i podanych zmiennych."""
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK": "1", **values}):
+            content = self.result(name, arguments)["content"]
+        return sum(1 for block in content if block.get("annotations") == {"audience": ["user"]})
+
+    def test_block_on_errors_attaches_the_block_only_to_failed_events(self):
+        errors = {"DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON": "errors"}
+        self.assertEqual(self.user_blocks("danaco_read", {"file_path": "/a"}, **errors), 0)
+        self.assertEqual(self.user_blocks("danaco_read", {"file_path": "protected"}, **errors), 1)
+
+    def test_block_on_mutations_attaches_the_block_only_to_changing_operations(self):
+        mutations = {"DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON": "mutations"}
+        self.assertEqual(self.user_blocks("danaco_write", {"file_path": "/a", "content": "x"}, **mutations), 1)
+        self.assertEqual(self.user_blocks("danaco_read", {"file_path": "/a"}, **mutations), 0)
+
+    def test_block_on_all_and_unset_keep_the_block_for_every_event(self):
+        for values in ({}, {"DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON": "all"}, {"DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON": "nieznana"}):
+            self.assertEqual(self.user_blocks("danaco_read", {"file_path": "/a"}, **values), 1, values)
+            self.assertEqual(self.user_blocks("danaco_read", {"file_path": "protected"}, **values), 1, values)
+
+    def test_block_on_has_no_effect_without_the_view_block_switch(self):
+        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON": "all"}):
+            self.assertEqual(len(self.result("danaco_read", {"file_path": "/a"})["content"]), 1)
+
     def test_start_event_for_long_operation(self):
         slow = core.ToolSpec("danaco_shell", lambda arg, ctx: (time.sleep(0.3), core.ToolResult(text="x"))[1], "P", "Opis.",
                              {"command": {"type": "string", "description": "Polecenie."}}, ["command"], {}, {}, "exec")

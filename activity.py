@@ -16,7 +16,8 @@ Wiersz czytelny (activity.md; czcionka o stałej szerokości, ≤ 200 znaków):
 plus najwyżej `DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES` wierszy `  > przyczyna` (tylko error/denied/limit/exited). Zapis: jeden `write` w
 trybie O_APPEND na plik (wiersz JSON ≤ 1000 B). Zmienne: DCC_TOOLS_CORE_ACTIVITY_LEVEL (off|mutations|all; domyślnie all),
 DCC_TOOLS_CORE_ACTIVITY_KEEP_DAYS (14), DCC_TOOLS_CORE_DIGEST_MAX_CHARS (280), DCC_TOOLS_CORE_ACTIVITY_VIEW (1),
-DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX (120), DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES (3).
+DCC_TOOLS_CORE_ACTIVITY_VIEW_TARGET_MAX (120), DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES (3),
+DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON (all|errors|mutations; zdarzenia dołączające blok dla użytkownika przy ACTIVITY_VIEW_BLOCK=1).
 """
 from __future__ import annotations
 
@@ -41,6 +42,8 @@ MUTATING = ("write", "exec", "net", "task")
 STATUS_LABELS = {"ok": "OK", "unchanged": "BEZ ZMIAN", "error": "BŁĄD", "denied": "ODMOWA", "limit": "LIMIT", "running": "W TOKU",
                  "exited": "KOD", "stopped": "ZATRZYMANO"}
 DETAIL_STATUSES = ("error", "denied", "limit", "exited")
+BLOCK_ERROR_STATUSES = DETAIL_STATUSES  # `ACTIVITY_VIEW_BLOCK_ON=errors`
+BLOCK_MUTATING = ("write", "exec", "task", "report")  # `ACTIVITY_VIEW_BLOCK_ON=mutations`
 STATUS_WIDTH = 10
 ROW_LIMIT = 200
 JSON_LIMIT = 1000
@@ -56,6 +59,19 @@ def activity_level() -> str:
 def view_enabled() -> bool:
     return mcp_environment.core_enabled() \
         and os.environ.get("DCC_TOOLS_CORE_ACTIVITY_VIEW", "1").strip() != "0" and activity_level() != "off"
+
+
+def block_wanted(event: dict[str, Any]) -> bool:
+    """Czy zdarzenie dołącza wiersz aktywności do wyniku jako blok dla użytkownika (przy `ACTIVITY_VIEW_BLOCK=1`).
+
+    `DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON`: `all` (domyślnie) — każde zdarzenie; `errors` — status error, denied, limit albo exited;
+    `mutations` — rodzaj write, exec, task albo report. Nieznana wartość działa jak `all`."""
+    mode = os.environ.get("DCC_TOOLS_CORE_ACTIVITY_VIEW_BLOCK_ON", "all").strip().lower()
+    if mode == "errors":
+        return event.get("status") in BLOCK_ERROR_STATUSES
+    if mode == "mutations":
+        return event.get("kind") in BLOCK_MUTATING
+    return True
 
 
 def plural(count: float, one: str, few: str, many: str) -> str:
