@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Nazwa** | Testy serwerów MCP — testy narzędzi Danaco |
-| **Grupa** | Danaco Config / Danaco MCP Programs Config |
-| **Opis** | Testy dziesięciu serwerów MCP narzędzi Danaco (w tym czterech serwerów maszyn wirtualnych): rdzenia, warstwy<br>ochrony ścieżek, rejestru agentów w tle, narzędzi plikowych,<br>powłoki, sieci i zadań oraz skryptu wdrożenia na koncie próbnym.<br>Test zgodności porównuje README katalogu z odpowiedzią tools/list<br>i z kodem, a generator odtwarza regiony parametrów i zmiennych.<br>Testy działają w katalogu tymczasowym, który same usuwają, i<br>uruchamia je pytest 9 w Pythonie 3.13. |
+| **Grupa** | Danaco Programs / Agents |
+| **Opis** | Testy dziesięciu serwerów MCP narzędzi Danaco (w tym czterech<br>serwerów maszyn wirtualnych): rdzenia, warstwy ochrony ścieżek,<br>rejestru agentów w tle, narzędzi plikowych, powłoki, sieci i<br>zadań oraz skryptu wdrożenia na koncie próbnym. Test zgodności<br>porównuje README katalogu z odpowiedzią tools/list i z kodem,<br>a generator odtwarza regiony parametrów i zmiennych. Testy<br>działają w katalogu tymczasowym, który same usuwają, i uruchamia<br>je pytest 9 w Pythonie 3.13. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
 | **Data** | 2026-11-03 |
@@ -13,11 +13,11 @@
 
 | | |
 |---|---|
-| **Ścieżka** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests` |
-| **Zależności** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config` (kod serwerów, rdzenia i guarda, plik `README.md`, plik `servers.tsv`)<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` (test `test_deploy.sh`)<br>`/usr/bin/python3` (procesy serwerów uruchamiane przez testy)<br>`pytest` 9 w Pythonie 3.13 (uruchamianie testów) |
-| **Dokumenty powiązane** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/README.md` |
-| **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_core.py` (`ERROR_CODES`)<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/activity.py` (`STATUS_LABELS`)<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/readme_variables.tsv` |
-| **Zasada nadrzędna** | przy rozbieżności rozstrzyga kod katalogu `/danaco-nexus/danaco-config/danaco-mcp-programs-config`, a test niezgodny z kodem podlega poprawie |
+| **Ścieżka** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests` |
+| **Zależności** | `/danaco-nexus/danaco-programs/agents/danaco-mcp` (kod serwerów, rdzenia i guarda, plik `README.md`, plik `servers.tsv`)<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy` (test `test_deploy.sh`)<br>`/usr/bin/python3` (procesy serwerów uruchamiane przez testy)<br>`/danaco-nexus/danaco-config` albo korzeń z `DANACO_CONFIG_ROOT` (repozytorium konfiguracji: hooki, guardy, wykaz zmiennych)<br>`pytest` 9 w Pythonie 3.13 (uruchamianie testów) |
+| **Dokumenty powiązane** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/README.md`<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/README.md` |
+| **Źródła normatywne** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/servers.tsv`<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/mcp_core.py` (`ERROR_CODES`)<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/activity.py` (`STATUS_LABELS`)<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/readme_variables.tsv` |
+| **Zasada nadrzędna** | przy rozbieżności rozstrzyga kod katalogu `/danaco-nexus/danaco-programs/agents/danaco-mcp`, a test niezgodny z kodem podlega poprawie |
 | **Zapisał** | `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official, 2026-11-03` |
 | **Autoryzował** | `oczekuje na zatwierdzenie Danaco Official` |
 
@@ -40,13 +40,13 @@
 
 ## 1. Przeznaczenie i zakres
 
-Katalog `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests` zawiera testy 6 serwerów MCP
-katalogu `/danaco-nexus/danaco-config/danaco-mcp-programs-config` (`danaco-programs-mcp`,
+Katalog `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests` zawiera testy 6 serwerów MCP
+katalogu `/danaco-nexus/danaco-programs/agents/danaco-mcp` (`danaco-programs-mcp`,
 `danaco-agents-mcp`, `danaco-files-mcp`, `danaco-shell-mcp`, `danaco-web-mcp`, `danaco-tasks-mcp`),
 rdzenia (`mcp_core.py`), warstwy ochrony (`mcp_guard.py`), rejestru agentów w tle
 (`agent_registry.py`), skryptu
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` (konto próbne)
-oraz zgodności `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md` z kodem. Testy
+`/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy` (konto próbne)
+oraz zgodności `/danaco-nexus/danaco-programs/agents/danaco-mcp/README.md` z kodem. Testy
 działają w katalogu tymczasowym i same go usuwają.
 
 Terminy dokumentu:
@@ -75,7 +75,7 @@ skryptem powłoki uruchamianym bezpośrednio, nie przez pytest.
 - **Zrzut odpowiedzi:** `tools_list_snapshot.py` zapisuje odpowiedź serwera (`initialize`, `ping`,
   `tools/list`, błędy protokołu) do porównania bajt w bajt przed i po zmianie
 - **Kontrakt importów:** `test_import_contract.py` sprawdza analizą AST kontrakt z pliku
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/.importlinter` bez programu lint-imports
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/.importlinter` bez programu lint-imports
 - **Serwer HTTP testów sieci:** `web_fixtures.py` uruchamia lokalny serwer HTTP ze stronami próbnymi
   i udostępnia klasę bazową testów `danaco_web_fetch`
 - **Zgodność README:** `test_readme_contract.py` porównuje `README.md` z `tools/list` serwerów, z
@@ -92,7 +92,7 @@ Nie dotyczy: testy nie nadają uprawnień, a uruchamia je każde konto z prawem 
 
 ## 4. Struktura zawartości
 
-Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests`:
+Wszystkie pliki leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests`:
 
 - `README.md` — ten opis · tworzy: danaco-official · trwały: tak
 - `module_loader.py` — ładowanie modułów serwerów o nazwach z myślnikami (`danaco-*-mcp.py`) · tworzy: danaco-official · trwały: tak
@@ -125,7 +125,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_team_agents.py` — parametry zespołu `danaco_agent_start` (role, effort, max_turns, budget_usd, write_scope, worktree); moduł pomijany (`unittest.SkipTest` na początku pliku), więc w wyniku liczony jako pominięty · tworzy: danaco-official · trwały: tak
 - `test_mcp_core.py` — rdzeń `mcp_core.py`: argumenty, schemat, hierarchia ustawień, zapis nadwyżki wyniku, protokół i równoległe wywołania, `ToolSpec` (poziomy schematu, pola wspólne, koperta, formaty, `unchanged_since`, `save_to`, `fields`, budżet, błędy zwarte, dziennik aktywności) oraz filtr środowiska zmiennych sterujących · tworzy: danaco-official · trwały: tak
 - `test_mcp_core_branches.py` — gałęzie rdzenia `mcp_core` pomijane przez pozostałe testy: ustawienia, przelew do pliku, wybór pól zagnieżdżonych, wynik w postaciach skróconych, błędne argumenty, zapis odpowiedzi ze znakami zastępczymi i pętla `serve` w procesie testu · tworzy: danaco-official · trwały: tak
-- `test_mcp_guard.py` — `mcp_guard.py`: `check_path` (`..`, dowiązania, ścieżki względne, lista awaryjna), `filter_paths`, dziennik decyzji, `mask` na wielu wzorcach, odrzucanie ścieżek z reguł `permissions` profili (wejście: `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/fixtures/removed-permission-rules.json`) · tworzy: danaco-official · trwały: tak
+- `test_mcp_guard.py` — `mcp_guard.py`: `check_path` (`..`, dowiązania, ścieżki względne, lista awaryjna), `filter_paths`, dziennik decyzji, `mask` na wielu wzorcach, odrzucanie ścieżek z reguł `permissions` profili (wejście: `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/fixtures/removed-permission-rules.json`) · tworzy: danaco-official · trwały: tak
 - `test_mcp_guard_policy.py` — polityka ścieżek `mcp_guard` pod kątem mutacji: odmowa przy błędzie (fail-closed), katalog roboczy przekazywany do `secrets_guard`, ścieżki względne w zmiennej chronionej, ładowanie guardu, dziennik decyzji i reguły wykluczeń · tworzy: danaco-official · trwały: tak
 - `test_output_masking.py` — wspólny filtr rdzenia maskujący poświadczenia w wynikach `danaco_read`, `danaco_grep`, `danaco_shell`, `danaco_shell_job` i `danaco_web_fetch` (zapis `[ZAMASKOWANO: <rodzaj>]`, wpis w dzienniku bezpieczeństwa i w szczegółach zdarzenia) · tworzy: danaco-official · trwały: tak
 - `test_guard_mask_independent.py` — maskowanie wyników `danaco_read`, `danaco_grep` i `danaco_shell` niezależne od głowy `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`: wyłącza je wyłącznie `DCC_TOOLS_CORE_MASK_RESULTS=0` · tworzy: danaco-official · trwały: tak
@@ -178,7 +178,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_progress_notifications.py` — powiadomienia postępu `notifications/progress`: serwer `danaco-shell-mcp` po stdio (token tekstowy, liczbowy i obiektowy, brak `_meta`, wyłączenie, odstęp, `AFTER_MS`, wywołania równoległe, brak komunikatów po odpowiedzi) oraz moduł `mcp_notify` i integracja z `Server` w procesie testu · tworzy: danaco-official · trwały: tak
 - `test_logging_notify.py` — dziennik serwera do klienta `notifications/message` i metoda `logging/setLevel`: zdolność `logging` w `initialize` (domyślnie i przy `off`, zgodność ze zrzutem `snapshots/initialize/`), odmowa w `danaco-files-mcp`, poziom `info`, wyłączenie, maskowanie (`danaco.guard`), zakończenie zadania w tle (`danaco.shell`), błąd `-32602` · tworzy: danaco-official · trwały: tak
 - `snapshots/` — dane testowe (`fixtures/`), zrzuty wyników narzędzi (`results/`) dla `result_snapshot.py` i zrzuty odpowiedzi `initialize` (`initialize/`) · tworzy: danaco-official · trwały: tak
-- `test_deploy.sh` — skrypt powłoki: kontrola `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` na koncie próbnym (`--account-config`); uruchamia się bezpośrednio, nie przez pytest · tworzy: danaco-official · trwały: tak
+- `test_deploy.sh` — skrypt powłoki: kontrola `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy` na koncie próbnym (`--account-config`); uruchamia się bezpośrednio, nie przez pytest · tworzy: danaco-official · trwały: tak
 - `result_snapshot.py` — zrzut tekstu wyników narzędzi wszystkich serwerów z `servers.tsv` (pierwszy blok `text`, `isError`, typy bloków `content`) do porównania bajt w bajt; `--write` zapisuje zrzuty, bez opcji porównuje · tworzy: danaco-official · trwały: tak
 - `test_result_links.py` — bloki `resource_link` w wyniku: odnośniki rdzenia (nadwyżka, `save_to`), `ToolResult.links`, serwery krotkowe, zmienne `DCC_TOOLS_CORE_RESULT_LINKS` i `DCC_TOOLS_CORE_RESULT_LINKS_MAX`, kolejność bloków i zasada adresów `danaco://` · tworzy: danaco-official · trwały: tak
 - `test_resources.py` — zasoby MCP (PW-04): zdolność `resources` i metody `resources/*` w każdym serwerze po stdio, zasób nadwyżki (odczyt, ucięcie do `DCC_TOOLS_CORE_RESOURCES_MAX_BYTES`, maskowanie, ochrona ścieżek, `-32602` i `-32002`), zasoby `danaco://session/*` (odczyt z tego samego serwera, `files/`, `status`), dziennik odczytu, przełącznik `DCC_TOOLS_CORE_RESOURCES=0`, subskrypcje i powiadomienia (odstęp 500 ms, zamknięcie), obserwator mtime (zmiana w innym procesie w ≤3 s, brak wątku bez subskrypcji, brak pętli po odczycie) oraz `mcp_resources.is_registered` · tworzy: danaco-official · trwały: tak
@@ -213,7 +213,7 @@ code-cli-variables.json ──┘              ▼
 - **Wyjście testu:** zaliczenie albo niezgodność regionu, zmiennej, kodu błędu lub stanu z
   komunikatem o poleceniu odtworzenia
 - **Wyjście generatora:** region parametrów każdego z 26 narzędzi i region zmiennych w pliku
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/README.md`
 
 Pozostałe testy tworzą katalog tymczasowy, zapisują w nim dane próbne (sesje, pliki, dzienniki) i
 usuwają go po zakończeniu.
@@ -223,14 +223,14 @@ usuwają go po zakończeniu.
 ## 6. Bezpieczeństwo
 
 - **Zakres zapisu:** testy zapisują wyłącznie w katalogu tymczasowym; wyjątek stanowi
-  `python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write`,
-  który zapisuje `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`
+  `python3 /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py --write`,
+  który zapisuje `/danaco-nexus/danaco-programs/agents/danaco-mcp/README.md`
 - **Testy ochrony:** `test_mcp_guard.py`, `test_mcp_guard_policy.py`,
   `test_grep_protection_layers.py`, `test_files_read_safety.py`, `test_output_masking.py` i
   `test_guard_mask_independent.py` sprawdzają odrzucanie ścieżek chronionych (`..`, dowiązania, ścieżki względne), maskowanie
   poświadczeń w wynikach oraz zachowanie przy błędzie (fail-closed)
 - **Dane wejściowe testów:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/fixtures/removed-permission-rules.json`
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/fixtures/removed-permission-rules.json`
   zawiera reguły odmowy ścieżek i poleceń (`path_deny`, `command_deny`, `agent_launch_deny`) oraz
   reguły dozwolone (`command_allow`) usunięte z profili; plik nie zawiera poświadczeń
 - **Środowisko procesów:** testy `test_server.py` i `test_agent_registry.py` sprawdzają, że
@@ -247,13 +247,13 @@ usuwa go po zakończeniu.
 
 ## 8. Eksploatacja i utrzymanie
 
-Katalog roboczy poleceń: `/danaco-nexus/danaco-config/danaco-mcp-programs-config` (pytest 9, Python
+Katalog roboczy poleceń: `/danaco-nexus/danaco-programs/agents/danaco-mcp` (pytest 9, Python
 3.13).
 
 Wszystkie testy:
 
 ```bash
-cd /danaco-nexus/danaco-config/danaco-mcp-programs-config
+cd /danaco-nexus/danaco-programs/agents/danaco-mcp
 export PYTHONDONTWRITEBYTECODE=1
 pytest -q -p no:cacheprovider tests
 ```
@@ -261,7 +261,7 @@ pytest -q -p no:cacheprovider tests
 Test zgodności README:
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 cd "$R"
 export PYTHONDONTWRITEBYTECODE=1
 pytest -q -p no:cacheprovider \
@@ -271,14 +271,14 @@ pytest -q -p no:cacheprovider \
 Odtworzenie regionów README po zmianie schematu narzędzia albo wykazu zmiennych (zapis w README):
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 python3 "$R/tests/test_readme_contract.py" --write
 ```
 
 Wypisanie regionów README na standardowe wyjście bez zapisu:
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 cd "$R"
 export PYTHONDONTWRITEBYTECODE=1 DCC_README_DUMP=1
 pytest -q -s -p no:cacheprovider -k dump \
@@ -288,7 +288,7 @@ pytest -q -s -p no:cacheprovider -k dump \
 Pojedynczy plik testów (dowolny plik `test_*.py`):
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 cd "$R"
 export PYTHONDONTWRITEBYTECODE=1
 pytest -q -p no:cacheprovider "$R/tests/test_agents.py"
@@ -297,7 +297,7 @@ pytest -q -p no:cacheprovider "$R/tests/test_agents.py"
 Test skryptu wdrożenia (uruchamiany bezpośrednio):
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 bash "$R/tests/test_deploy.sh"
 ```
 
@@ -307,14 +307,19 @@ domyślna, dozwolone wartości, opis) i uruchomienia generatora README.
 
 Testy działają w katalogu tymczasowym i same go usuwają.
 
+Hooki trybów pracy, guardy i wykaz zmiennych Code CLI testy czytają z repozytorium konfiguracji, które
+leży poza tym katalogiem. Jego korzeń wyznacza `mcp_environment.config_root()`: zmienna środowiska
+`DANACO_CONFIG_ROOT`, a bez niej `/danaco-nexus/danaco-config`. Do przebiegu na innej gałęzi albo
+kopii tego repozytorium służy `export DANACO_CONFIG_ROOT=<korzeń>` przed poleceniem pytest.
+
 ---
 
 ## 9. Elementy zależne
 
-- **Administrator:** uruchamia testy przed wdrożeniem obszaru `danaco-mcp-programs-config`
+- **Administrator:** uruchamia testy przed wdrożeniem obszaru `/danaco-nexus/danaco-programs/agents/danaco-mcp`
 - **Agenci zmieniający kod serwerów lub dokumentację README:** uruchamiają test zgodności README i
   generator README
-- **README katalogu:** `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md` zawiera
+- **README katalogu:** `/danaco-nexus/danaco-programs/agents/danaco-mcp/README.md` zawiera
   regiony odtwarzane przez generator
 
 ---
@@ -349,19 +354,50 @@ Brak znanych niepowodzeń w testach tego katalogu.
 - **Pojedynczy plik testów:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   podsumowanie `N passed`
 - **Wykaz plików:**
-  `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-config/danaco-mcp-programs-config`
+  `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-programs/agents/danaco-mcp`
   · wynik oczekiwany: `spoza wykazu 0`, `wpisy bez pliku 0`, `opisy niepełne 0`
 - **Standard README:**
-  `/usr/local/sbin/danaco-directory-check --scope /danaco-nexus/danaco-config/danaco-mcp-programs-config --report PLIK`
+  `/usr/local/sbin/danaco-directory-check --scope /danaco-nexus/danaco-programs/agents/danaco-mcp --report PLIK`
   · wynik oczekiwany: sekcja „Opisy niezgodne ze standardem README” pliku `PLIK` nie zawiera ścieżki
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md`
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/README.md`
 
 ---
 
 ## 12. Rejestr zmian
 
 Nie dotyczy: katalog nie jest odrębnym elementem z rejestrem zmian, a historię zmian prowadzi
-repozytorium git.
+repozytorium git. Katalog został przeniesiony z repozytorium danaco-config (ostatni stan tam:
+`49d47f23`); historia została zachowana przez `git subtree`.
+
+---
+
+## Cel
+
+Katalog zawiera testy serwerów MCP narzędzi Danaco, test zgodności README z kodem, zrzuty wyników do
+porównania bajt w bajt i dane testowe. Testy czytają hooki, guardy i wykaz zmiennych z repozytorium
+konfiguracji wskazanego przez `DANACO_CONFIG_ROOT`.
+
+## Kto korzysta
+
+Administrator uruchamia testy przed wdrożeniem, a agenci zmieniający kod serwerów lub dokumentację
+uruchamiają test zgodności README i generator regionów README.
+
+## Wykaz
+
+Pełny wykaz stoi w rozdziale 4; skrót według grup:
+
+- `test_*.py` — testy pytest serwerów, rdzenia, ochrony ścieżek, agentów w tle i zgodności README · tworzy: danaco-official · trwały: tak
+- `test_deploy.sh` — test skryptu wdrożenia na koncie próbnym, uruchamiany bezpośrednio · tworzy: danaco-official · trwały: tak
+- `module_loader.py`, `web_fixtures.py`, `tools_list_snapshot.py`, `result_snapshot.py` — moduły pomocnicze testów i zrzutów · tworzy: danaco-official · trwały: tak
+- `fixtures/` — dane wejściowe testów · tworzy: danaco-official · trwały: tak
+- `snapshots/` — zrzuty wyników narzędzi i dane testu tożsamości bajtowej; własny opis w `snapshots/README.md` · tworzy: danaco-official · trwały: tak
+- `README.md` — ten opis · tworzy: danaco-official · trwały: tak
+
+## Sprzątanie
+
+Testy działają w katalogu tymczasowym i same go usuwają; wyniki pytest zapisuje się w `$TMPDIR`. Przy
+`PYTHONDONTWRITEBYTECODE=1` i `-p no:cacheprovider` nie powstają `__pycache__` ani `.pytest_cache`;
+powstałe usuwa się przez `rm -rf` z pełną ścieżką. Nowy plik dopisuje się do wykazu w rozdziale 4.
 
 ---
 

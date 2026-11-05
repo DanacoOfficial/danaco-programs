@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Nazwa** | Zrzuty wyników narzędzi MCP — dane testowe i wzorce |
-| **Grupa** | Danaco Config / Danaco MCP Programs Config |
+| **Grupa** | Danaco Programs / Agents |
 | **Opis** | Dane wejściowe (`fixtures/`) i zrzuty wyników 26 narzędzi stałych serwerów<br>MCP (`results/`; bez narzędzi kategorii i narzędzi maszyn wirtualnych) dla `result_snapshot.py` i `test_byte_identity.py`.<br>Zrzut zawiera pierwszy blok tekstu wyniku, wartość `isError` i typy<br>bloków `content` każdego przypadku, a dla serwera agentów także<br>`tools/list`. Test porównuje wyniki bajt w bajt, więc dowodzi, że<br>zmiany kodu nie zmieniają tekstu wyników narzędzi. Fragmenty zmienne<br>w czasie (czasy, daty, ścieżki, losowe identyfikatory) są<br>normalizowane. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
@@ -13,10 +13,10 @@
 
 | | |
 |---|---|
-| **Ścieżka** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/snapshots` |
-| **Zależności** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/result_snapshot.py` (generator i porównanie zrzutów)<br>`/usr/bin/python3` (procesy serwerów uruchamiane przez generator) |
-| **Dokumenty powiązane** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md` |
-| **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/result_snapshot.py` (lista przypadków `CASES`) |
+| **Ścieżka** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/snapshots` |
+| **Zależności** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/result_snapshot.py` (generator i porównanie zrzutów)<br>`/usr/bin/python3` (procesy serwerów uruchamiane przez generator) |
+| **Dokumenty powiązane** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/README.md` |
+| **Źródła normatywne** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/result_snapshot.py` (lista przypadków `CASES`) |
 | **Zasada nadrzędna** | zrzut zmienia się wyłącznie na wyraźne polecenie, razem z uzasadnieniem zmiany tekstu wyniku narzędzia |
 | **Zapisał** | `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official, 2026-11-05` |
 | **Autoryzował** | `oczekuje na zatwierdzenie Danaco Official` |
@@ -71,7 +71,7 @@ sztuczny token służący do sprawdzenia maskowania i odrzucania ścieżek chron
 
 ## 4. Struktura zawartości
 
-Wszystkie pozycje leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/snapshots`:
+Wszystkie pozycje leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/snapshots`:
 
 - `README.md` — ten opis · tworzy: danaco-official · trwały: tak
 - `fixtures/` — dane wejściowe przypadków · tworzy: danaco-official · trwały: tak
@@ -133,7 +133,7 @@ trwałe. Zmiana zrzutu wymaga jawnego polecenia, bo oznacza zmianę tekstu wynik
 Porównanie (kod 1 przy różnicach) i zapis zrzutów:
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 cd "$R"
 python3 tests/result_snapshot.py
 python3 tests/result_snapshot.py --write
@@ -171,7 +171,34 @@ pomijany.
 
 ## 12. Rejestr zmian
 
-Nie dotyczy: historię zmian prowadzi repozytorium git.
+Nie dotyczy: historię zmian prowadzi repozytorium git. Katalog został przeniesiony z repozytorium
+danaco-config (ostatni stan tam: `49d47f23`); historia została zachowana przez `git subtree`.
+
+---
+
+## Cel
+
+Katalog zawiera zrzuty wyników narzędzi serwerów MCP i dane próbne, względem których test tożsamości
+bajtowej porównuje bieżące wyniki.
+
+## Kto korzysta
+
+Test `tests/test_byte_identity.py`, test `tests/test_logging_notify.py` i program
+`tests/result_snapshot.py`.
+
+## Wykaz
+
+Pełny wykaz stoi w rozdziale 4:
+
+- `fixtures/` — dane wejściowe przypadków · tworzy: danaco-official · trwały: tak
+- `results/` — zrzuty wyników, po jednym katalogu na serwer · tworzy: danaco-official · trwały: tak
+- `initialize/` — zrzuty odpowiedzi `initialize` · tworzy: danaco-official · trwały: tak
+- `README.md` — ten opis · tworzy: danaco-official · trwały: tak
+
+## Sprzątanie
+
+Zrzuty zmienia się wyłącznie na wyraźne polecenie, razem z uzasadnieniem zmiany tekstu wyniku. Pliki
+robocze porównania powstają w `$TMPDIR`. Nowy plik dopisuje się do wykazu w rozdziale 4.
 
 ---
 

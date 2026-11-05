@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Nazwa** | Danaco MCP Programs Config — serwery MCP narzędzi Danaco |
-| **Grupa** | Danaco Config / Danaco MCP Programs Config |
+| **Grupa** | Danaco Programs / Agents |
 | **Opis** | Katalog serwerów MCP narzędzi Danaco: dziesięć serwerów stdio<br>(JSON-RPC 2.0, biblioteka standardowa Pythona) z 84 narzędziami<br>programów, agentów w tle, plików, powłoki, sieci, zadań<br>i maszyn wirtualnych.<br>Wspólny rdzeń zapisuje dziennik aktywności i katalog wyników,<br>a warstwa ochrony odrzuca ścieżki chronione i maskuje<br>poświadczenia. Serwery trafiają do sesji wyłącznie z pliku<br>uruchomienia profilu Danaco Code CLI (launch.json), a zgodność<br>opisu z kodem sprawdza test README. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
@@ -13,11 +13,11 @@
 
 | | |
 |---|---|
-| **Ścieżka** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config` |
-| **Zależności** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/usr/bin/python3` (biblioteka standardowa, bez pakietów zewnętrznych)<br>`/danaco-nexus/danaco-programs/catalog` (katalog programów)<br>`/danaco-nexus/danaco-config/danaco-code-cli-config` (profile i `launch.json`)<br>`/danaco-nexus/danaco-config/danaco-code-cli-config/variables/code-cli-variables.json` (wykaz zmiennych)<br>`/danaco-nexus/danaco-config/danaco-server-config/hooks/work-mode/agents.json` (modele i limity agentów) |
-| **Dokumenty powiązane** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/README.md` |
-| **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_core.py` (`ERROR_CODES`, `COMMON_MATRIX`)<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/activity.py` (`STATUS_LABELS`)<br>odpowiedź `tools/list` każdego serwera z `servers.tsv` |
-| **Zasada nadrzędna** | przy rozbieżności rozstrzygają odpowiedź `tools/list` i kod katalogu, które sprawdza test `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py` |
+| **Ścieżka** | `/danaco-nexus/danaco-programs/agents/danaco-mcp` |
+| **Zależności** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/servers.tsv`<br>`/usr/bin/python3` (biblioteka standardowa, bez pakietów zewnętrznych)<br>`/danaco-nexus/danaco-programs/catalog` (katalog programów)<br>`/danaco-nexus/danaco-config/danaco-code-cli-config` (profile i `launch.json`)<br>`/danaco-nexus/danaco-config/danaco-code-cli-config/variables/code-cli-variables.json` (wykaz zmiennych)<br>`/danaco-nexus/danaco-config/danaco-server-config/hooks/work-mode/agents.json` (modele i limity agentów) |
+| **Dokumenty powiązane** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/README.md`<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/README.md` |
+| **Źródła normatywne** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/servers.tsv`<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/mcp_core.py` (`ERROR_CODES`, `COMMON_MATRIX`)<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/activity.py` (`STATUS_LABELS`)<br>odpowiedź `tools/list` każdego serwera z `servers.tsv` |
+| **Zasada nadrzędna** | przy rozbieżności rozstrzygają odpowiedź `tools/list` i kod katalogu, które sprawdza test `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py` |
 | **Zapisał** | `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official, 2026-11-03` |
 | **Autoryzował** | `oczekuje na zatwierdzenie Danaco Official` |
 
@@ -40,7 +40,7 @@
 
 ## 1. Przeznaczenie i zakres
 
-Katalog `/danaco-nexus/danaco-config/danaco-mcp-programs-config` zawiera 10 serwerów MCP (stdio,
+Katalog `/danaco-nexus/danaco-programs/agents/danaco-mcp` zawiera 10 serwerów MCP (stdio,
 JSON-RPC 2.0, tylko biblioteka standardowa Pythona) z 84 narzędziami: 16 własnych narzędzi
 plikowych, powłoki, sieci, zadań, raportu i stanu sesji, 5 narzędzi programów, 16 narzędzi
 kategorii katalogu programów (`danaco_programs_<kategoria>`), 5 narzędzi agentów w tle oraz 42
@@ -53,42 +53,42 @@ Serwery trafiają do sesji wyłącznie z pliku uruchomienia profilu (`launch.jso
 Serwery katalogu:
 
 - **`danaco-programs-mcp`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-programs-mcp.py` · narzędzia (5
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-programs-mcp.py` · narzędzia (5
   stałych i po jednym na kategorię katalogu, na danaco-nexus 5 + 16): `danaco_programs_search`,
   `danaco_programs_catalog`, `danaco_programs_describe`, `danaco_programs_run`,
   `danaco_vm_catalog` oraz `danaco_programs_<kategoria>` (`3d`, `ai`, `audio`, `code`, `danaco`,
   `data`, `devops`, `diagnostics`, `documents`, `graphics`, `images`, `mobile`, `security`,
   `tests`, `video`, `web`)
 - **`danaco-agents-mcp`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-agents-mcp.py` · narzędzia (5):
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-agents-mcp.py` · narzędzia (5):
   `danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`,
   `danaco_agent_list`
 - **`danaco-files-mcp`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-files-mcp.py` · narzędzia (7):
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-files-mcp.py` · narzędzia (7):
   `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`, `danaco_write`, `danaco_edit`,
   `danaco_notebook_edit`
 - **`danaco-shell-mcp`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-shell-mcp.py` · narzędzia (2):
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-shell-mcp.py` · narzędzia (2):
   `danaco_shell`, `danaco_shell_job`
 - **`danaco-web-mcp`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-web-mcp.py` · narzędzia (1):
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-web-mcp.py` · narzędzia (1):
   `danaco_web_fetch`
 - **`danaco-tasks-mcp`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-tasks-mcp.py` · narzędzia (6):
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-tasks-mcp.py` · narzędzia (6):
   `danaco_task_create`, `danaco_task_get`, `danaco_task_list`, `danaco_task_update`, `danaco_report`,
   `danaco_status`
 - **`danaco-vm-windows`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-vm-windows-mcp.py` · narzędzia (9):
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-vm-windows-mcp.py` · narzędzia (9):
   `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`, `screenshot`, `input`
 - **`danaco-vm-android`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-vm-android-mcp.py` · narzędzia (13):
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-vm-android-mcp.py` · narzędzia (13):
   `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`, `screenshot`, `input`, `install`,
   `run`, `ui`, `logcat`
 - **`danaco-vm-linux`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-vm-linux-mcp.py` · narzędzia (7):
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-vm-linux-mcp.py` · narzędzia (7):
   `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`
 - **`danaco-vm-design-studio`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-vm-design-studio-mcp.py` ·
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/danaco-vm-design-studio-mcp.py` ·
   narzędzia (13): `info`, `status`, `start`, `stop`, `exec`, `upload`, `get`, `screenshot`,
   `input`, `sheet`, `render`, `preview`, `profile`
 
@@ -119,8 +119,8 @@ Terminy dokumentu:
 - **agent w tle** — osobny proces Danaco Code CLI uruchamiany przez bramę API na zlecenie sesji
 
 Zakres: opis obejmuje serwery, rdzeń, warstwę ochrony, rejestr agentów, wdrożenie i testy katalogu.
-Katalogi `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy` i
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests` mają własne pliki README.
+Katalogi `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy` i
+`/danaco-nexus/danaco-programs/agents/danaco-mcp/tests` mają własne pliki README.
 
 ---
 
@@ -159,7 +159,7 @@ Dwa rodzaje narzędzi w jednym `Server`:
 - **Narzędzia serwerów `danaco-programs-mcp` i `danaco-agents-mcp`:** przekazują do rdzenia krotki
   `(obsługa, tytuł, opis, schemat, adnotacje, schemat wyniku)`; ich `tools/list` jest identyczny
   bajt w bajt przy `DCC_TOOLS_CORE_STRUCTURED_OUTPUT=1` (zrzut porównawczy:
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/tools_list_snapshot.py`)
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/tools_list_snapshot.py`)
 - **Pozostałe narzędzia:** opisuje `ToolSpec`; rdzeń dokłada pola wspólne, buduje kopertę wyniku
   (przy `DCC_TOOLS_CORE_STRUCTURED_OUTPUT=1` także `outputSchema`, wymagane tylko `ok`; pola `meta`,
   `digest`, `saved_to`, `unchanged`, `etag`, `next_cursor`, `error`, `activity`), renderuje tekst
@@ -247,7 +247,7 @@ kolizji z polem wspólnym `format` pole własne `danaco_web_fetch` nazywa się `
 ### Pola wspólne
 
 Rdzeń dokłada do narzędzi własnych pola wspólne według macierzy `COMMON_MATRIX`
-(`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_core.py`):
+(`/danaco-nexus/danaco-programs/agents/danaco-mcp/mcp_core.py`):
 
 <!-- generowane: macierz -->
 - **`verbosity`:** poziom `basic` · narzędzia: wszystkie narzędzia własne
@@ -320,7 +320,7 @@ jest taka jak dawniej, a metody `prompts/*` zwracają błąd metody nieznanej (`
 ### Środowisko serwera i poleceń
 
 Serwer uruchamia się ponownie z samymi zmiennymi z listy dozwolonej
-(`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_environment.py`;
+(`/danaco-nexus/danaco-programs/agents/danaco-mcp/mcp_environment.py`;
 `CLAUDE_CODE_MCP_ALLOWLIST_ENV=0` zostaje, filtr działa w serwerze), a polecenia
 `danaco_programs_run` dziedziczą wyłącznie zestaw systemowy. Zmienne niosące poświadczenia (`TOKEN`,
 `SECRET`, `PASSWORD`, `API_KEY`, `AUTH` w nazwie) nie przechodzą nigdy, w tym
@@ -402,7 +402,7 @@ pełny.
 
 - **Na sesję:** `DCC_BACKGROUND_AGENTS_RUNNING_LIMIT` (`limit_jednoczesnych` z `agents.json`)
 - **Łącznie na serwerze:** 1000 agentów pracujących we wszystkich sesjach i kontach (`TOTAL_LIMIT` w
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/agent_registry.py`); 1001. agent jest
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/agent_registry.py`); 1001. agent jest
   odrzucany także przy wznowieniu zakończonego agenta
 - **Głębokość 1:** agent w tle nie uruchamia kolejnych agentów w tle (zmienna `DANACO_SUBAGENT=1`
   albo sesja zapisana w rejestrze jako agent)
@@ -416,17 +416,17 @@ Powiadomienie domyślne: `DCC_BACKGROUND_AGENTS_NOTIFY` (`agents.json`).
 
 ## 4. Struktura zawartości
 
-Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-config`:
+Wykaz plików i katalogów `/danaco-nexus/danaco-programs/agents/danaco-mcp`:
 
 - `README.md` — ten opis · tworzy: danaco-official · trwały: tak
-- `.importlinter` — kontrakt importów: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi (sprawdza go `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_import_contract.py`) · tworzy: danaco-official · trwały: tak
+- `.importlinter` — kontrakt importów: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi (sprawdza go `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_import_contract.py`) · tworzy: danaco-official · trwały: tak
 - `servers.tsv` — serwery MCP: nazwa i plik · tworzy: danaco-official · trwały: tak
 - `danaco-programs-mcp.py` — serwer MCP programów, kategorii katalogu (`danaco_programs_<kategoria>`) i wykazu maszyn · tworzy: danaco-official · trwały: tak
 - `danaco-programs.py` — wywołanie programów katalogu z wiersza poleceń · tworzy: danaco-official · trwały: tak
 - `programs_run.py` — elementy narzędzia `run` wspólne dla serwerów katalogu programów: ucięcie i zapis wyjścia oraz konto na nexusie · tworzy: danaco-official · trwały: tak
 - `assignment.py` — wczytanie i ocena przydziału programów, normalizacja nazw kategorii, stan pliku przydziału do przeładowania (`signature`, `changed_since`) · tworzy: danaco-official · trwały: tak
 - `programs_prompts.py` — prompty MCP serwera `danaco-programs-mcp` (`prompts/list`, `prompts/get`: skille przydziału) i zasoby `danaco://programs/catalog`, `danaco://programs/skill/{nazwa}`, `danaco://programs/vms` · tworzy: danaco-official · trwały: tak
-- `mcp_environment.py` — lista dozwolona zmiennych środowiska serwerów MCP i poleceń `danaco_programs_run` · tworzy: danaco-official · trwały: tak
+- `mcp_environment.py` — lista dozwolona zmiennych środowiska serwerów MCP i poleceń `danaco_programs_run` oraz położenie repozytorium konfiguracji (`server_name`, `config_root`, zmienna środowiska `DANACO_CONFIG_ROOT`) · tworzy: danaco-official · trwały: tak
 - `danaco-agents-mcp.py` — serwer MCP agentów w tle · tworzy: danaco-official · trwały: tak
 - `danaco-agents.py` — wywołanie agentów w tle z wiersza poleceń · tworzy: danaco-official · trwały: tak
 - `background_agents.py` — logika agentów w tle: stan, proces w tle (`runner`), wiadomości, wznowienie, widoki poleceń `/team-agents-list`, `/team-agents-preview`, `/team-agents-write` i powiadomień · tworzy: danaco-official · trwały: tak
@@ -463,8 +463,8 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `results_output.py` — katalog wyników sesji i zapis `save_to` · tworzy: danaco-official · trwały: tak
 - `session_summary.py` — pulpit sesji `session.json` w katalogu wyników: liczniki, trwające wywołania, zadania, zadania w tle, agenci, ostatnie zdarzenia i ostrzeżenia, budowane z plików sesji · tworzy: danaco-official · trwały: tak
 <!-- nazwy-ok:start -->
-- `deploy/` — kontrola rejestracji serwerów MCP względem profili kont; własny opis w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/README.md` · tworzy: danaco-official · trwały: tak
-- `tests/` — testy serwerów, rdzenia, guarda, kontraktu narzędzi, rejestru, wdrożenia i zgodności README; własny opis w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md` · tworzy: danaco-official · trwały: tak
+- `deploy/` — kontrola rejestracji serwerów MCP względem profili kont; własny opis w `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/README.md` · tworzy: danaco-official · trwały: tak
+- `tests/` — testy serwerów, rdzenia, guarda, kontraktu narzędzi, rejestru, wdrożenia i zgodności README; własny opis w `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/README.md` · tworzy: danaco-official · trwały: tak
 - `tests/result_snapshot.py` — zrzut wyników 26 narzędzi do porównania bajt w bajt (`--write` zapisuje, bez opcji porównuje) · tworzy: danaco-official · trwały: tak
 - `tests/snapshots/` — dane testowe (`fixtures/`) i zrzuty wyników narzędzi (`results/`) dla `tests/result_snapshot.py` i `tests/test_byte_identity.py` · tworzy: danaco-official · trwały: tak
 <!-- nazwy-ok:end -->
@@ -475,7 +475,7 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 Wykaz parametrów 26 narzędzi stałych (bez narzędzi kategorii `danaco_programs_<kategoria>` i bez
 narzędzi maszyn wirtualnych, opisanych w ich serwerach) jest generowany z odpowiedzi `tools/list`
 i porównywany z kodem testem
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py` (rozdział
+`/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py` (rozdział
 11). Każda pozycja zawiera po nazwie parametru, rozdzielone znakiem „ · ”: typ, pole „wymagany”,
 pole „domyślna”, pole „poziom” i opis:
 
@@ -492,7 +492,7 @@ Regiony między znacznikami `<!-- generowane: parametry … -->` i `<!-- /genero
 polecenie z rozdziału 11; ręczna edycja regionu jest nadpisywana. Opis pola jest opisem z
 `tools/list` z jedną normalizacją: zapisy wprowadzające przykład generator zastępuje zapisem
 „przykład:” (lista `EDITORIAL_REPLACEMENTS` w pliku
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py`). Każdą
+`/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py`). Każdą
 wykonaną podmianę zgłasza test jako ostrzeżenie z nazwą narzędzia i pola; przy opisach zgodnych ze
 standardem liczba podmian wynosi 0, a README odpowiada `tools/list` co do treści.
 
@@ -2021,7 +2021,7 @@ miejsca w pułapie łącznym) i `preview.json`.
 
 Dane podglądu dla aplikacji desktop zapisuje plik `preview.json` (0640, grupa `danaco-official`),
 wyłącznie usługa `danaco-agents-preview`
-(`python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/agent_registry.py publish`,
+(`python3 /danaco-nexus/danaco-programs/agents/danaco-mcp/agent_registry.py publish`,
 odświeżanie co 2 s; `publish --once` zapisuje jednorazowo, `agent_registry.py preview` wypisuje dane
 bez zapisu). Usługa scala wpisy rejestru z widokiem sesji bramy API
 (`/run/danaco-api-gateway/sessions.json`) i dopisuje konto z puli oraz liczniki żądań i tokenów.
@@ -2055,8 +2055,9 @@ Sekcja `gateway` ma wartość `null` bez odczytu widoku bramy.
 
 - **Ochrona ścieżek:** każde narzędzie dotykające systemu plików woła
   `mcp_guard.check_path(op, path)` przed otwarciem pliku. Lista chroniona pochodzi z `secrets_guard`
-  (katalog guardów z `DCC_TOOLS_CORE_GUARDS_DIR`, repozytorium obok albo
-  `/danaco-nexus/danaco-config/danaco-server-config/guards`), uzupełnionego o
+  (katalog guardów z `DCC_TOOLS_CORE_GUARDS_DIR`, a w drugiej kolejności
+  `<korzeń konfiguracji>/danaco-server-config/guards`; korzeń to `DANACO_CONFIG_ROOT`, a bez niej
+  `/danaco-nexus/danaco-config`), uzupełnionego o
   `DCC_TOOLS_FILES_PATHS_PROTECTED` (dwukropki) i katalogi `.gnupg`. Bez `secrets_guard` działa
   lista awaryjna (`.sekrety`, `.ssh`, `.gnupg`), a `mcp_guard.status()` i pierwszy wpis dziennika
   (`guard_source`) to zgłaszają. Ścieżka jest rozwiązywana (`~`, względna wobec katalogu roboczego,
@@ -2156,7 +2157,7 @@ Serwer uruchamia się jako proces stdio; klient wysyła `initialize`, `notificat
 `tools/list` ma `id` równy 2):
 
 ```bash
-cd /danaco-nexus/danaco-config/danaco-mcp-programs-config
+cd /danaco-nexus/danaco-programs/agents/danaco-mcp
 M1='{"jsonrpc":"2.0","id":1,"method":"initialize",'
 M1+='"params":{"protocolVersion":"2025-06-18",'
 M1+='"capabilities":{},"clientInfo":'
@@ -2172,7 +2173,7 @@ Kod wyjścia serwera po zamknięciu wejścia wynosi `0`.
 
 ### Plik servers.tsv
 
-Plik `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv` wymienia serwery; kolumny
+Plik `/danaco-nexus/danaco-programs/agents/danaco-mcp/servers.tsv` wymienia serwery; kolumny
 rozdziela tabulator (nazwa serwera, plik w katalogu):
 
 ```
@@ -2198,13 +2199,13 @@ Nazwa serwera daje prefiks narzędzi `mcp__<serwer>__…`. Kolejny serwer dopisu
 Serwery z `servers.tsv` trafiają do sesji wyłącznie z pliku uruchomienia profilu (`launch.json`,
 sekcja `mcp_servers`, render profilu w `/danaco-nexus/danaco-config/danaco-code-cli-config`);
 launcher podaje je przez `--mcp-config`. Skrypt
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` porównuje pliki
+`/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy` porównuje pliki
 uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `servers.tsv`:
 
-- **`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy --check`:**
+- **`/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy --check`:**
   porównanie bez zmian; zgłasza różnice i rejestracje zakresu user w `.claude.json` katalogu
   konfiguracji konta · kod wyjścia: `0` bez różnic, `1` przy różnicach
-- **`sudo /danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy`:** usuwa
+- **`sudo /danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy`:** usuwa
   rejestracje zakresu user na bieżącym serwerze · kod wyjścia: `0` po wykonaniu, `1` bez uprawnień
   roota
 - **`--server danaco-nexus` albo `--server danaco-server`:** wskazuje serwer (domyślnie nazwa hosta)
@@ -2213,6 +2214,26 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
   `danaco-official danaco-agent`)
 - **`--account-config KATALOG`:** katalog próbny z plikami `launch.json` i `.claude.json` zamiast
   kont (bez roota)
+
+Plik `launch.json` profilu głównego konta skrypt wyszukuje w kolejności: dawny układ
+`/danaco-nexus/danaco-services/danaco-code-cli/profiles/danaco-official/<konto>/launch.json`, a gdy
+go nie ma, wdrożony układ `/etc/danaco/<konto>/danaco-official/<konto>/launch.json` (czytany przez
+`sudo -n`). Gdy nie istnieje żaden z nich, porównanie zgłasza wpis `null`.
+
+### Zmienna środowiska serwera DANACO_CONFIG_ROOT
+
+Kod katalogu leży poza repozytorium konfiguracji (hooki trybów pracy, guardy, wykaz zmiennych Code CLI),
+dlatego położenie tego repozytorium wyznacza `mcp_environment.config_root()`:
+
+- **`DANACO_CONFIG_ROOT`:** zmienna środowiska serwera (tekst, ścieżka bezwzględna) · domyślnie
+  `/<serwer>/danaco-config`, gdzie `<serwer>` to nazwa hosta bez domeny (`mcp_environment.server_name()`,
+  na serwerze `danaco-nexus` `/danaco-nexus/danaco-config`) · wskazuje korzeń repozytorium konfiguracji, z którego
+  `background_agents.py` czyta `danaco-server-config/hooks/work-mode` (skrypty, `agents.json`, `roles.json`),
+  a `mcp_guard.py` guardy z `danaco-server-config/guards` (obok kandydata `DCC_TOOLS_CORE_GUARDS_DIR`); testy
+  czytają z niego także hooki, guardy i `danaco-code-cli-config/variables/code-cli-variables.json`
+- Zmienna nie należy do rodziny `DCC_TOOLS_*` ani `DANACO_CODE_CLI_TOOLS_*`: nie jest zmienną sterującą narzędzi,
+  nie występuje w wykazie `code-cli-variables.json` i nie ma jej w regionie generowanym poniżej. Przechodzi przez
+  filtr środowiska serwera (prefiks `DANACO_`).
 
 ### Zmienne sterujące
 
@@ -2609,7 +2630,7 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   importuje `background_agents.py`
 - **Aplikacja desktop:** odczyt `preview.json` i katalogu wyników
 - **Skrypt wdrożenia:**
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy`
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy`
 - **Kontrola `danaco-config-drift-check`:** monitor configuration drift (rozbieżność plików na
   serwerze względem wzorca w repozytorium)
 
@@ -2620,7 +2641,7 @@ porównuje nazwy zmiennych z kodem i z wykazem.
 ### Kody błędów
 
 Lista zamknięta w `ERROR_CODES`
-(`/danaco-nexus/danaco-config/danaco-mcp-programs-config/mcp_core.py`). Kod spoza listy jest
+(`/danaco-nexus/danaco-programs/agents/danaco-mcp/mcp_core.py`). Kod spoza listy jest
 zastępowany kodem `internal`.
 
 - **`not_found`:** plik, ścieżka, zadanie albo zasób nie istnieje
@@ -2678,21 +2699,25 @@ zastępowany kodem `internal`.
 
 ## 11. Weryfikacja i kryteria odbioru
 
-Katalog roboczy poleceń: `/danaco-nexus/danaco-config/danaco-mcp-programs-config` (pytest 9, Python
+Katalog roboczy poleceń: `/danaco-nexus/danaco-programs/agents/danaco-mcp` (pytest 9, Python
 3.13).
 
 Wszystkie testy:
 
 ```bash
-cd /danaco-nexus/danaco-config/danaco-mcp-programs-config
+cd /danaco-nexus/danaco-programs/agents/danaco-mcp
 export PYTHONDONTWRITEBYTECODE=1
 pytest -q -p no:cacheprovider tests
 ```
 
-Kod wyjścia `0` oznacza komplet zaliczony. Test zgodności tego dokumentu z kodem:
+Kod wyjścia `0` oznacza komplet zaliczony. Testy czytają hooki trybów pracy, guardy i wykaz zmiennych
+Code CLI z repozytorium konfiguracji: korzeń wskazuje zmienna środowiska `DANACO_CONFIG_ROOT`
+(rozdział 8), a bez niej `/danaco-nexus/danaco-config`. Do przebiegu na innej gałęzi tego
+repozytorium służy `export DANACO_CONFIG_ROOT=<korzeń>` przed poleceniem. Test zgodności tego
+dokumentu z kodem:
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 cd "$R"
 export PYTHONDONTWRITEBYTECODE=1
 pytest -q -p no:cacheprovider \
@@ -2711,14 +2736,14 @@ oczekiwanych niezaliczonych testów w kryterium „Wszystkie testy”.
 Odtworzenie regionów parametrów po zmianie schematu narzędzia (zapis w README):
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 python3 "$R/tests/test_readme_contract.py" --write
 ```
 
 Wypisanie regionów parametrów i listy zmiennych na standardowe wyjście bez zapisu:
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 cd "$R"
 export PYTHONDONTWRITEBYTECODE=1 DCC_README_DUMP=1
 pytest -q -s -p no:cacheprovider -k dump \
@@ -2732,19 +2757,54 @@ Kryteria odbioru:
 - **Wszystkie testy:** polecenie z pierwszego bloku tego rozdziału · wynik oczekiwany:
   `1930 passed, 17 skipped, 0 failed`; kod wyjścia `0`
 - **Wykaz plików:**
-  `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-config/danaco-mcp-programs-config`
+  `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-programs/agents/danaco-mcp`
   · wynik oczekiwany: `spoza wykazu 0`, `wpisy bez pliku 0`, `opisy niepełne 0`
 - **Standard README:**
-  `/usr/local/sbin/danaco-directory-check --scope /danaco-nexus/danaco-config/danaco-mcp-programs-config --report PLIK`
+  `/usr/local/sbin/danaco-directory-check --scope /danaco-nexus/danaco-programs/agents/danaco-mcp --report PLIK`
   · wynik oczekiwany: sekcja „Opisy niezgodne ze standardem README” pliku `PLIK` nie zawiera ścieżki
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/README.md`
 
 ---
 
 ## 12. Rejestr zmian
 
 Nie dotyczy: katalog nie jest odrębnym elementem z rejestrem zmian, a historię zmian prowadzi
-repozytorium git.
+repozytorium git. Katalog został przeniesiony z repozytorium danaco-config (ostatni stan tam:
+`49d47f23`); historia została zachowana przez `git subtree`.
+
+---
+
+## Cel
+
+Katalog zawiera kod dziesięciu serwerów MCP narzędzi Danaco (programy, agenci w tle, pliki, powłoka,
+sieć, zadania i cztery pule maszyn wirtualnych), wspólny rdzeń, warstwę ochrony ścieżek, skrypt kontroli
+wdrożenia i testy. Leży w szafce programów `/danaco-nexus/danaco-programs/agents`; repozytorium
+konfiguracji (hooki, guardy, wykaz zmiennych) pozostaje poza nim, a jego położenie wyznacza
+`DANACO_CONFIG_ROOT`.
+
+## Kto korzysta
+
+Danaco Code CLI uruchamia serwery z pliku `launch.json` profilu (plik `servers.tsv` wskazuje programy).
+Agenci Danaco Official zmieniają kod i dokumentację, administrator uruchamia testy i kontrolę wdrożenia
+(`deploy/danaco-mcp-deploy --check`).
+
+## Wykaz
+
+Pełny wykaz plików i katalogów stoi w rozdziale 4; skrót według grup:
+
+- `danaco-*-mcp.py` — programy startowe serwerów MCP (jeden plik na serwer, wspólny serwer maszyn wirtualnych `danaco-vm-mcp.py`) · tworzy: danaco-official · trwały: tak
+- `servers.tsv` — wykaz serwerów MCP: nazwa i plik · tworzy: danaco-official · trwały: tak
+- `mcp_*.py` — rdzeń serwerów MCP: protokół, środowisko i położenie repozytorium konfiguracji, ochrona ścieżek, powiadomienia, zasoby · tworzy: danaco-official · trwały: tak
+- `deploy/` — kontrola rejestracji serwerów w profilach kont; własny opis w `deploy/README.md` · tworzy: danaco-official · trwały: tak
+- `tests/` — testy, zrzuty wyników i dane testowe; własny opis w `tests/README.md` · tworzy: danaco-official · trwały: tak
+- `README.md` — ten opis · tworzy: danaco-official · trwały: tak
+
+## Sprzątanie
+
+Katalog podlega wersjonowaniu w git: zmiany wchodzą przez commit, a plików nie usuwa się poza gitem.
+Wyniki testów i pliki robocze trafiają do `$TMPDIR`, nie do tego katalogu. Przy `PYTHONDONTWRITEBYTECODE=1`
+nie powstają katalogi `__pycache__`; powstałe usuwa się przez `rm -rf` z pełną ścieżką. Nowy plik dopisuje
+się do wykazu w rozdziale 4.
 
 ---
 

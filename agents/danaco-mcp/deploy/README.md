@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Nazwa** | Wdrożenie serwerów MCP — kontrola rejestracji w profilach kont |
-| **Grupa** | Danaco Config / Danaco MCP Programs Config |
+| **Grupa** | Danaco Programs / Agents |
 | **Opis** | Katalog skryptu danaco-mcp-deploy, który porównuje serwery MCP<br>z pliku servers.tsv z sekcją mcp_servers pliku launch.json<br>profili głównych kont Danaco Code CLI (danaco-official i<br>danaco-agent) i usuwa rejestracje zakresu user z pliku<br>.claude.json kont. Tryb --check zgłasza różnice i kończy się<br>kodem 1, a opcja --account-config pozwala uruchomić skrypt<br>na koncie próbnym bez uprawnień roota. Skrypt nie kopiuje<br>plików serwerów i nie zapisuje plików launch.json. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
@@ -13,10 +13,10 @@
 
 | | |
 |---|---|
-| **Ścieżka** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy` |
-| **Zależności** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv` (wykaz serwerów)<br>`/danaco-nexus/danaco-services/danaco-code-cli/profiles/danaco-official` (pliki `launch.json` profili kont)<br>`danaco-code-cli-admin render` (tworzy sekcję `mcp_servers` pliku `launch.json`)<br>`/usr/bin/python3` i `sudo` (odczyt plików kont) |
-| **Dokumenty powiązane** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md` |
-| **Źródła normatywne** | `/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv`<br>`/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` |
+| **Ścieżka** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy` |
+| **Zależności** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/servers.tsv` (wykaz serwerów)<br>`/danaco-nexus/danaco-services/danaco-code-cli/profiles/danaco-official` (pliki `launch.json` profili kont, dawny układ)<br>`/etc/danaco/<konto>/danaco-official/<konto>` (pliki `launch.json` profili kont, wdrożony układ)<br>`danaco-code-cli-admin render` (tworzy sekcję `mcp_servers` pliku `launch.json`)<br>`/usr/bin/python3` i `sudo` (odczyt plików kont) |
+| **Dokumenty powiązane** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/README.md`<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/README.md` |
+| **Źródła normatywne** | `/danaco-nexus/danaco-programs/agents/danaco-mcp/servers.tsv`<br>`/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy` |
 | **Zasada nadrzędna** | przy rozbieżności rozstrzyga wynik polecenia `danaco-mcp-deploy --check` |
 | **Zapisał** | `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official, 2026-11-03` |
 | **Autoryzował** | `oczekuje na zatwierdzenie Danaco Official` |
@@ -40,18 +40,20 @@
 
 ## 1. Przeznaczenie i zakres
 
-Katalog `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy` zawiera skrypt
+Katalog `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy` zawiera skrypt
 `danaco-mcp-deploy`, który porównuje serwery MCP z pliku
-`/danaco-nexus/danaco-config/danaco-mcp-programs-config/servers.tsv` z sekcją `mcp_servers` pliku
+`/danaco-nexus/danaco-programs/agents/danaco-mcp/servers.tsv` z sekcją `mcp_servers` pliku
 `launch.json` profili głównych kont Danaco Code CLI i usuwa rejestracje zakresu user z pliku
 `.claude.json` katalogu konfiguracji konta.
 
 Terminy dokumentu:
 
 - **serwer MCP** — proces stdio, który udostępnia modelowi narzędzia; każdy serwer ma nazwę i plik w
-  katalogu `/danaco-nexus/danaco-config/danaco-mcp-programs-config`
+  katalogu `/danaco-nexus/danaco-programs/agents/danaco-mcp`
 - **profil główny** — profil Danaco Code CLI konta `danaco-official` albo `danaco-agent`, zapisany w
-  `/danaco-nexus/danaco-services/danaco-code-cli/profiles/danaco-official/<konto>`
+  `/danaco-nexus/danaco-services/danaco-code-cli/profiles/danaco-official/<konto>` (dawny układ) albo
+  `/etc/danaco/<konto>/danaco-official/<konto>` (wdrożony układ); skrypt używa pierwszego istniejącego
+  pliku `launch.json`, a gdy nie ma żadnego, porównanie zgłasza wpis `null`
 - **`launch.json`** — plik uruchomienia profilu; sekcja `mcp_servers` wymienia serwery MCP, które
   launcher podaje sesji przez `--mcp-config`
 - **wzorzec wpisu** — oczekiwany wpis serwera w `launch.json` z polami `alwaysLoad` równym `true`,
@@ -117,7 +119,7 @@ zapis --account-config     nie   tak
 
 ## 4. Struktura zawartości
 
-Wszystkie pozycje leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy`:
+Wszystkie pozycje leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy`:
 
 - `README.md` — ten opis · tworzy: danaco-official · trwały: tak
 - `danaco-mcp-deploy` — porównanie serwerów MCP z `servers.tsv` z plikami `launch.json` profili kont i usunięcie rejestracji zakresu user · tworzy: danaco-official · trwały: tak
@@ -127,7 +129,7 @@ Wszystkie pozycje leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 ## 5. Przepływy danych
 
 - **Wzorce wpisów:** dla każdego wiersza `servers.tsv` skrypt sprawdza istnienie pliku serwera w
-  katalogu `/danaco-nexus/danaco-config/danaco-mcp-programs-config` i buduje wzorzec wpisu; brak
+  katalogu `/danaco-nexus/danaco-programs/agents/danaco-mcp` i buduje wzorzec wpisu; brak
   pliku serwera kończy skrypt komunikatem `Brak programu serwera MCP NAZWA: ŚCIEŻKA` i kodem 1
 - **Porównanie:** dla każdego konta i każdego serwera skrypt odczytuje wpis
   `mcp_servers.mcpServers.NAZWA` pliku `launch.json` (klucze posortowane) i porównuje go ze wzorcem;
@@ -175,7 +177,7 @@ launch.json bez serwerów ──render──► launch.json zgodny
 
 ## 8. Eksploatacja i utrzymanie
 
-Katalog roboczy poleceń: `/danaco-nexus/danaco-config/danaco-mcp-programs-config`.
+Katalog roboczy poleceń: `/danaco-nexus/danaco-programs/agents/danaco-mcp`.
 
 Opcje:
 
@@ -192,7 +194,7 @@ Opcje:
 Polecenia:
 
 ```bash
-R=/danaco-nexus/danaco-config/danaco-mcp-programs-config
+R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 "$R/deploy/danaco-mcp-deploy" --check
 sudo "$R/deploy/danaco-mcp-deploy"
 "$R/deploy/danaco-mcp-deploy" --help
@@ -205,7 +207,7 @@ Skrypt niczego nie tworzy poza zmianą pliku `.claude.json` kont.
 ## 9. Elementy zależne
 
 - **Kontrola `danaco-config-drift-check`:** uruchamia `--check` programów wdrożenia
-- **Test `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_deploy.sh`:** sprawdza
+- **Test `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_deploy.sh`:** sprawdza
   skrypt na koncie próbnym (`--account-config`)
 - **Polecenie `danaco-code-cli-admin render`:** tworzy sekcję `mcp_servers` pliku `launch.json`;
   naprawia różnice zgłoszone przez skrypt
@@ -236,7 +238,7 @@ Objawy:
 - **`dawna rejestracja zakresu user: NAZWY w PLIK`** — przyczyna: niepusty klucz `mcpServers` w
   `.claude.json`; naprawa: `sudo danaco-mcp-deploy`
 - **`Brak programu serwera MCP NAZWA`** — przyczyna: plik z `servers.tsv` nie istnieje w katalogu
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config`; naprawa: przywrócenie pliku albo
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp`; naprawa: przywrócenie pliku albo
   usunięcie wiersza z `servers.tsv`
 - **`Nieobsługiwany serwer: NAZWA`** — przyczyna: wartość `--server` poza `danaco-nexus` i
   `danaco-server`
@@ -248,15 +250,15 @@ Objawy:
 Kryteria odbioru po wdrożeniu (po `danaco-code-cli-admin render` na obu serwerach):
 
 - **Zgodność profili z `servers.tsv`:**
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy --check` · wynik
+  `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy --check` · wynik
   oczekiwany: wiersz `Różnic: 0.` i kod wyjścia 0
 - **Brak rejestracji zakresu user:** to samo polecenie · wynik oczekiwany: brak wierszy
   `dawna rejestracja zakresu user`
 - **Skrypt na koncie próbnym:**
-  `bash /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_deploy.sh` · wynik
+  `bash /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_deploy.sh` · wynik
   oczekiwany: kod wyjścia 0
 - **Opis katalogu:**
-  `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-config/danaco-mcp-programs-config`
+  `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-programs/agents/danaco-mcp`
   · wynik oczekiwany: `spoza wykazu 0`, `wpisy bez pliku 0`, `niezgodne 0`
 
 Stan przed wdrożeniem: `--check` zgłasza `Różnic: 8.` i kończy się kodem 1 (rozdział 10).
@@ -266,7 +268,33 @@ Stan przed wdrożeniem: `--check` zgłasza `Różnic: 8.` i kończy się kodem 1
 ## 12. Rejestr zmian
 
 Nie dotyczy: katalog nie jest odrębnym elementem z rejestrem zmian, a historię zmian prowadzi
-repozytorium git.
+repozytorium git. Katalog został przeniesiony z repozytorium danaco-config (ostatni stan tam:
+`49d47f23`); historia została zachowana przez `git subtree`.
+
+---
+
+## Cel
+
+Katalog zawiera skrypt `danaco-mcp-deploy`, który porównuje serwery MCP z `servers.tsv` z plikami
+`launch.json` profili głównych kont Danaco Code CLI i usuwa dawne rejestracje zakresu user.
+
+## Kto korzysta
+
+Administrator uruchamia skrypt przez `sudo` (`--check` bez zmian), a kontrola
+`danaco-config-drift-check` uruchamia `--check`. Test `tests/test_deploy.sh` sprawdza skrypt na koncie
+próbnym.
+
+## Wykaz
+
+Pełny wykaz stoi w rozdziale 4:
+
+- `danaco-mcp-deploy` — skrypt porównania i usunięcia rejestracji zakresu user · tworzy: danaco-official · trwały: tak
+- `README.md` — ten opis · tworzy: danaco-official · trwały: tak
+
+## Sprzątanie
+
+Skrypt nie tworzy plików w tym katalogu. Wyniki prób (`--account-config`) trafiają do katalogu próbnego w
+`$TMPDIR`, który wywołujący usuwa po próbie. Nowy plik dopisuje się do wykazu w rozdziale 4.
 
 ---
 
