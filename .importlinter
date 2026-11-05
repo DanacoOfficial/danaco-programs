@@ -2,6 +2,7 @@
 root_packages =
     mcp_core
     mcp_guard
+    mcp_notify
     mcp_environment
     cache
     activity
@@ -92,12 +93,37 @@ type = forbidden
 source_modules =
     mcp_core
     mcp_guard
+    mcp_notify
     mcp_environment
     cache
     activity
     results_output
     files_state
 forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    web_http
+    web_render
+
+# Moduł powiadomień postępu importuje z rdzenia wyłącznie mcp_core (ustawienia) i mcp_guard (maskowanie); narzędzia mogą importować mcp_notify.
+
+[importlinter:contract:powiadomienia]
+name = Powiadomienia postepu importuja tylko mcp_core i mcp_guard
+type = forbidden
+source_modules =
+    mcp_notify
+forbidden_modules =
+    mcp_environment
+    cache
+    activity
+    results_output
+    files_state
     files_ops
     files_read_tools
     files_search

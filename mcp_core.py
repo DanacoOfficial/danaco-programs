@@ -38,6 +38,7 @@ import activity
 import cache
 import mcp_environment
 import mcp_guard
+import mcp_notify
 import results_output
 
 sys.dont_write_bytecode = True
@@ -975,6 +976,11 @@ class Server:
             message["error"] = error
         else:
             message["result"] = _stamp_result(result)
+        mcp_notify.response_started(id_)
+        self._send(message)
+
+    def _send(self, message: dict[str, Any]) -> None:
+        """Jedyna ścieżka zapisu komunikatu JSON-RPC na wyjście (odpowiedzi i powiadomienia), pod `OUTPUT_LOCK`."""
         if self._emit:
             self._emit(message)
             return
@@ -1347,17 +1353,27 @@ class Server:
                                                                f"{', '.join(names)}."})
             return
         arguments = params.get("arguments") or {}
+        meta = params.get("_meta")
+        token = meta.get("progressToken") if isinstance(meta, dict) else None
         if sync:
-            self.call_tool(id_, name, arguments)
+            self._run_call(id_, name, arguments, token)
             return
         # Osobny wątek: jedna sesja z kilkoma agentami nie czeka na cudzy długi czas wywołania.
-        thread = threading.Thread(target=self.call_tool, args=(id_, name, arguments), daemon=True)
+        thread = threading.Thread(target=self._run_call, args=(id_, name, arguments, token), daemon=True)
         TOOL_THREADS[:] = [t for t in TOOL_THREADS if t.is_alive()]
         if len(TOOL_THREADS) >= MAX_PARALLEL_CALLS:
             self.error_result(id_, f"ERR limit: Zbyt wiele równoległych wywołań ({MAX_PARALLEL_CALLS}).\nhint: Należy poczekać na zakończenie poprzednich.")
             return
         TOOL_THREADS.append(thread)
         thread.start()
+
+    def _run_call(self, id_: Any, name: str, arguments: dict[str, Any], token: Any) -> None:
+        """Obsługa `tools/call` z kontekstem powiadomień postępu (`mcp_notify`); kontekst zamykany także po wyjątku."""
+        mcp_notify.open_call(token, self._send, id_, self.area or "CORE")
+        try:
+            self.call_tool(id_, name, arguments)
+        finally:
+            mcp_notify.close_call()
 
     def serve(self) -> None:
         mcp_environment.restart_with_allowed_environment()
