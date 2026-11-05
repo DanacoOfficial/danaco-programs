@@ -6,6 +6,7 @@ build_stats i config_rows są czyste; ReportLog i collect_events wykonują odczy
 """
 from __future__ import annotations
 
+import html
 import json
 import os
 import sys
@@ -347,3 +348,130 @@ def masked_value(name: str, value: str) -> str:
 
 def render_config_text(rows: list[dict]) -> str:
     return "\n".join(f"{r['name']}\t{r['value']}\t{r['source']}" for r in rows)
+
+
+ACTIONS_BASE = ("add", "show", "render", "stats", "config")
+ACTIONS = ACTIONS_BASE + ("activity", "export")
+ACTIVITY_STATUSES = ("ok", "unchanged", "error", "denied", "limit", "running", "exited", "stopped")
+ACTIVITY_STATUSES_MAX = 8
+ACTIVITY_TOOLS_MAX = 30
+ACTIVITY_LIMIT_DEFAULT = 50
+ACTIVITY_LIMIT_MAX = 500
+ACTIVITY_ONLY_FIELDS = ("statuses", "tools", "limit")
+ACTIVITY_VIEW = "activity"
+EXPORT_FORMATS = ("md", "html", "json")
+EXPORT_DEFAULT_FORMAT = "md"
+EXPORT_EVENTS_MAX = 50
+EXPORT_STYLE = ("body{font:14px/1.5 sans-serif;max-width:60em;margin:2em auto;padding:0 1em}"
+                "table{border-collapse:collapse}td,th{border:1px solid #999;padding:.2em .6em;text-align:left}"
+                "pre{background:#f4f4f4;padding:.6em;overflow:auto}footer{color:#555;margin-top:2em}")
+TASK_PROGRESS = {"completed": "100%", "in_progress": "w toku", "cancelled": "—"}
+
+
+def report_argument_error(message: str, hint: str = "") -> ts.StoreError:
+    return ts.StoreError("invalid_argument", f"Błąd argumentów: {message}", hint)
+
+
+def report_check_scope_of_fields(arg: dict, action: str) -> None:
+    """Pola `statuses`, `tools` i `limit` dotyczą wyłącznie action=activity, a `export_format` wyłącznie action=export."""
+    if action != "activity":
+        for name in ACTIVITY_ONLY_FIELDS:
+            if arg.get(name) is not None:
+                raise report_argument_error(f"{name} dotyczy action=activity.")
+    if action != "export" and arg.get("export_format") is not None:
+        raise report_argument_error("export_format dotyczy action=export.")
+
+
+def report_clean_statuses(value) -> list[str]:
+    """Stany dziennika z pola `statuses` (najwyżej 8, wyłącznie ze stanów dziennika); brak wartości = wszystkie (lista pusta)."""
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise report_argument_error("statuses musi być listą napisów.", 'Przykład: statuses=["error","denied"].')
+    if len(value) > ACTIVITY_STATUSES_MAX:
+        raise report_argument_error(f"statuses przyjmuje najwyżej {ACTIVITY_STATUSES_MAX} stanów.")
+    cleaned = [item.strip().lower() for item in value]
+    unknown = [item for item in cleaned if item not in ACTIVITY_STATUSES]
+    if unknown:
+        raise report_argument_error(f"nieznany stan w statuses: {', '.join(repr(item) for item in unknown)}. "
+                                    f"Dozwolone: {', '.join(ACTIVITY_STATUSES)}.")
+    return list(dict.fromkeys(cleaned))
+
+
+def report_clean_tools(value) -> list[str]:
+    """Nazwy narzędzi z pola `tools` bez przedrostka `danaco_` (najwyżej 30); brak wartości = wszystkie (lista pusta)."""
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
+        raise report_argument_error("tools musi być listą niepustych napisów.", 'Przykład: tools=["read","danaco_shell"].')
+    if len(value) > ACTIVITY_TOOLS_MAX:
+        raise report_argument_error(f"tools przyjmuje najwyżej {ACTIVITY_TOOLS_MAX} nazw.")
+    return list(dict.fromkeys(item.strip().lower().removeprefix("danaco_") for item in value))
+
+
+def report_select_events(events: list[dict], statuses: list[str], tools: list[str], limit: int) -> tuple[list[dict], list[dict]]:
+    """Zdarzenia po filtrach: (ostatnie `limit` w kolejności czasu, starsze od najnowszego do najstarszego)."""
+    chosen = [e for e in events if (not statuses or e.get("status", "ok") in statuses) and (not tools or e.get("tool", "") in tools)]
+    cut = max(0, len(chosen) - limit)
+    return chosen[cut:], list(reversed(chosen[:cut]))
+
+
+def report_mask_event(event: dict) -> dict:
+    """Kopia zdarzenia z zamaskowanymi poświadczeniami w polach tekstowych (także w `detail`)."""
+    return {key: (mcp_guard.mask(value) if isinstance(value, str) else [mcp_guard.mask(str(line)) for line in value]
+                  if isinstance(value, list) else value) for key, value in event.items()}
+
+
+def report_activity_text(shown: list[dict], total: int) -> str:
+    """Wiersze jak w activity.md (najnowsze na końcu), zamaskowane; nagłówek `activity: <n> z <m> zdarzeń`, gdy filtr ucinał."""
+    if not shown and not total:
+        return "0"
+    rows = [mcp_guard.mask(activity.format_row(event)) for event in shown]
+    header = [f"activity: {len(shown)} z {total} zdarzeń"] if len(shown) < total else []
+    return "\n".join(header + rows)
+
+
+def report_task_rows(tasks: list[dict]) -> list[list[str]]:
+    """Wiersze tabeli zadań [numer, status, temat, postęp, termin] wg numeru zadania."""
+    ordered = sorted(tasks, key=lambda t: (len(str(t.get("id", ""))), str(t.get("id", ""))))
+    return [[str(t.get("id", "")), str(t.get("status", "")), str(t.get("subject", "")),
+             TASK_PROGRESS.get(t.get("status", ""), "0%"), str(t.get("due", "") or "—")] for t in ordered]
+
+
+def report_escape(text: str) -> str:
+    return html.escape(mcp_guard.mask(str(text)), quote=True)
+
+
+def report_render_html(report: dict, tasks: list[dict], events: list[dict], generated: str, session: str) -> str:
+    """Jeden plik HTML bez skryptów i zasobów zewnętrznych; każda treść przechodzi przez `mask` i `html.escape`."""
+    title = report.get("title") or "Raport sesji"
+    parts = ["<!DOCTYPE html>", '<html lang="pl"><head><meta charset="utf-8">', f"<title>{report_escape(title)}</title>",
+             f"<style>{EXPORT_STYLE}</style></head><body>", f"<h1>{report_escape(title)}</h1>"]
+    if report.get("summary"):
+        parts.append(f"<p>{report_escape(report['summary'])}</p>")
+    for kind in KINDS:
+        lines = report["sections"].get(kind, [])
+        parts.append(f"<h2>{SECTION_TITLES[kind]}</h2>")
+        parts.append("<ul>" + "".join(f"<li>{report_escape(line)}</li>" for line in lines) + "</ul>" if lines else "<p>Brak.</p>")
+    parts.append("<h2>Zadania</h2>")
+    rows = report_task_rows(tasks)
+    if rows:
+        head = "".join(f"<th>{name}</th>" for name in ("Numer", "Status", "Temat", "Postęp", "Termin"))
+        body = "".join("<tr>" + "".join(f"<td>{report_escape(cell)}</td>" for cell in row) + "</tr>" for row in rows)
+        parts.append(f"<table><tr>{head}</tr>{body}</table>")
+    else:
+        parts.append("<p>Brak.</p>")
+    parts.append("<h2>Ostatnie zdarzenia</h2>")
+    recent = events[-EXPORT_EVENTS_MAX:]
+    parts.append(f"<pre>{report_escape(chr(10).join(activity.format_row(e) for e in recent))}</pre>" if recent else "<p>Brak.</p>")
+    parts.append(f"<footer>Wygenerowano {report_escape(generated)}; sesja {report_escape(session)}.</footer></body></html>")
+    return "\n".join(parts) + "\n"
+
+
+def report_render_json(report: dict, generated: str, session: str) -> str:
+    """Struktura koperty `render`: ok, sekcje, tytuł, streszczenie i źródła; dodatkowo `generated_at` i `session`."""
+    return json.dumps({"ok": True, **report, "generated_at": generated, "session": session}, ensure_ascii=False, indent=1) + "\n"
+
+
+def report_export_path(session: str, export_format: str) -> str:
+    return os.path.join(reports_dir(session), f"report.{export_format}")
