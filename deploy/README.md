@@ -133,8 +133,8 @@ Wszystkie pozycje leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
   `mcp_servers.mcpServers.NAZWA` pliku `launch.json` (klucze posortowane) i porównuje go ze wzorcem;
   brak pliku `launch.json` daje wartość `null`, plik nieczytelny daje wartość `nieczytelny`; obie
   wartości są różnicą
-- **Rejestracje zakresu user:** skrypt odczytuje klucz `mcpServers` pliku `.claude.json` katalogu
-  konfiguracji konta; niepusty zbiór nazw jest wpisem rejestracji zakresu user
+- **Rejestracje zakresu user:** skrypt odczytuje klucz `mcpServers` pliku `.claude.json` konta
+  (`$ROOT/danaco-cache/accounts/<konto>/code-cli/.claude.json`); niepusty zbiór nazw jest wpisem rejestracji zakresu user
 - **Raport:** wiersz `Serwer: SERWER; repozytorium: KATALOG`, po jednym wierszu na różnicę
   (`różnica (launch.json): NAZWA w PLIK (WARTOŚĆ) <- WZORZEC; naprawa: danaco-code-cli-admin render`)
   i na rejestrację zakresu user (`dawna rejestracja zakresu user: NAZWY w PLIK`)
