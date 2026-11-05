@@ -487,6 +487,18 @@ Wykonuje polecenie bash z programami katalogu na danaco-nexus. Wynik tekstowy sk
   `exitCode`, `durationMs`, `bytes`, `truncated`, `stdoutPath`, `stderrPath`, `resultsDir`, `files`,
   `job`; pole `type` ma wartość `success` (kod 0 i pobrane wyniki), `timeout` (kod 124), `blocked`
   (program spoza przydziału) albo `error` (pozostałe przypadki)
+- **Odnośniki `resource_link` do output-stdout.txt, output-stderr.txt i plików wyników (z rodzajem i
+  rozmiarem w opisie); przy `DCC_TOOLS_PROGRAMS_RUN_PREVIEW_IMAGES=1` pierwszy obraz jako blok
+  `image`:** odnośniki do `output-stdout.txt` i `output-stderr.txt` występują, gdy wyjście przekroczyło
+  limit odpowiedzi i zostało zapisane; po nich następują pliki z wykazu „Wyniki:” w jego kolejności, z
+  opisem `obraz, 12 kB`, `pdf, 1,2 MB`, `tekst, 300 B`, `wideo, …`, `audio, …` albo `plik, …` (rodzaj po
+  rozszerzeniu); liczbę bloków ogranicza `DCC_TOOLS_CORE_RESULT_LINKS_MAX`, a przy `type: blocked` i
+  `error` bloków nie ma; blok `image` (limity `DCC_TOOLS_FILES_READ_IMAGE_MAX_DIM` i
+  `…_MAX_BYTES`) leży między tekstem a odnośnikami i występuje tylko przy `type: success`; pole
+  `preview` (`name`, `kind`, `bytes` pierwszych 5 rozpoznanych plików) trafia wyłącznie do
+  `structured.jsonl`
+- **Postęp:** przy `progressToken` powiadomienia `1/3 wysyłam pliki`, `2/3 wykonuję na danaco-nexus ·
+  gg:mm:ss` i `3/3 pobieram wyniki`; tekst wyniku bez zmian
 
 <!-- generowane: parametry danaco_programs_run -->
 - **`command`:** `string ≤20000 zn.` · wymagany: tak · domyślna: brak (wymagany) · poziom: wszystkie
@@ -1759,7 +1771,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 ### Zmienne sterujące
 
 Wykaz zawiera wszystkie zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie katalogu
-(139). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
+(140). Wartość domyślna pochodzi z kodu. `$TMPDIR` oznacza zmienną środowiska serwera (na kontach
 Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/tmp`; `/tmp`, gdy zmiennej brak), a
 `$DANACO_SESSION` katalog sesji Danaco Code CLI. Wartości logiczne zapisuje się jako `1` i `0`,
 listy rozdziela przecinkami albo dwukropkami (`…_PATHS_PROTECTED`, `…_SAVE_TO_ROOTS`).
@@ -1988,6 +2000,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   · 1 = zapis identycznej treści jest pomijany.
 - **`DCC_TOOLS_FILES_WRITE_VALIDATE`:** typ: tekst · domyślna: `warn` · dozwolone: `off`, `warn`,
   `reject` · Walidacja składni po zapisie: `warn` ostrzega, `reject` odrzuca zapis.
+- **`DCC_TOOLS_PROGRAMS_RUN_PREVIEW_IMAGES`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`,
+  `0` · 1 = wynik danaco_programs_run dołącza pierwszy obraz z plików wyniku jako blok image.
 - **`DCC_TOOLS_SHELL_COLLAPSE_CR`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
   Zwijanie przerysowań wiersza (znak powrotu karetki) w wyjściu polecenia.
 - **`DCC_TOOLS_SHELL_COLLAPSE_REPEATS`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` ·
@@ -2206,7 +2220,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 139 zmiennych, z
+nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 140 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
