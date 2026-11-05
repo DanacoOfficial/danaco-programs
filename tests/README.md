@@ -128,6 +128,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_files_write_tools.py` — `danaco_write`, `danaco_edit`, `danaco_notebook_edit`: schemat, koperty wyników, czysty wynik, cofanie, kopie · tworzy: danaco-official · trwały: tak
 - `test_grep_protection_layers.py` — warstwy ochrony wyniku `danaco_grep` (filtr wyniku i wykluczenie w poleceniu `rg`): znacznik z drzewa chronionego nie pojawia się w wyniku, a wyłączenie obu warstw go ujawnia · tworzy: danaco-official · trwały: tak
 - `test_report.py` — `danaco_report`: wpisy ręczne, składanie raportu z dziennika aktywności i zadań, statystyki, konfiguracja, zakresy · tworzy: danaco-official · trwały: tak
+- `test_status_tool.py` — `danaco_status`: rejestracja i przełączniki, układ tekstu, sekcje, quiet, etag z `unchanged_since`, format json, `fields`, błędy argumentów, odnośniki, zdarzenie dziennika i czyste funkcje renderujące · tworzy: danaco-official · trwały: tak
 - `test_shell_jobs.py` — `shell_jobs.py`: zadania w tle (prawdziwe procesy), czyszczenie wyjścia, tryby wyjścia · tworzy: danaco-official · trwały: tak
 - `test_shell_jobs_runner.py` — gałęzie runnera zadań powłoki (`shell_jobs.runner_main` i funkcje pomocnicze) wykonywane w procesie testu: dekodowanie statusu, oczekiwanie z pidfd i bez, limity czasu, przekazywanie sygnałów, limity zasobów i pełny przebieg `runner_main` · tworzy: danaco-official · trwały: tak
 - `test_shell_job_policy.py` — czekanie `danaco_shell_job` ograniczone jawnym sufitem oraz powtórzenie zadania (`rerun`) przechodzące tę samą walidację argumentów i ten sam `mcp_guard` co nowe wywołanie `danaco_shell` · tworzy: danaco-official · trwały: tak
@@ -142,8 +143,8 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `fixtures/web/` — strony HTML próbne testu tabel (`tables.html`, `no-tables.html`) · tworzy: danaco-official · trwały: tak
 - `web_fixtures.py` — strony próbne, lokalny serwer HTTP i klasa bazowa testów `danaco_web_fetch` · tworzy: danaco-official · trwały: tak
 - `tools_list_snapshot.py` — zrzut odpowiedzi serwera (`initialize`, `ping`, `tools/list`, błędy protokołu) do porównania bajt w bajt przed i po zmianie · tworzy: danaco-official · trwały: tak
-- `result_snapshot.py` — zrzut wyników 25 narzędzi (pierwszy blok `text`, `isError`, typy bloków `content`) i `tools/list` serwera agentów do porównania bajt w bajt; `--write` zapisuje zrzuty, bez opcji porównuje; `--results-dir` wskazuje katalog zrzutów · tworzy: danaco-official · trwały: tak
-- `test_byte_identity.py` — tożsamość bajtowa wyników 25 narzędzi względem zrzutów z `snapshots/results/` (jeden podtest na przypadek `CASES`; pomijany, gdy brak katalogu zrzutów) · tworzy: danaco-official · trwały: tak
+- `result_snapshot.py` — zrzut wyników 26 narzędzi (pierwszy blok `text`, `isError`, typy bloków `content`) i `tools/list` serwera agentów do porównania bajt w bajt; `--write` zapisuje zrzuty, bez opcji porównuje; `--results-dir` wskazuje katalog zrzutów · tworzy: danaco-official · trwały: tak
+- `test_byte_identity.py` — tożsamość bajtowa wyników 26 narzędzi względem zrzutów z `snapshots/results/` (jeden podtest na przypadek `CASES`; pomijany, gdy brak katalogu zrzutów) · tworzy: danaco-official · trwały: tak
 - `test_progress_notifications.py` — powiadomienia postępu `notifications/progress`: serwer `danaco-shell-mcp` po stdio (token tekstowy, liczbowy i obiektowy, brak `_meta`, wyłączenie, odstęp, `AFTER_MS`, wywołania równoległe, brak komunikatów po odpowiedzi) oraz moduł `mcp_notify` i integracja z `Server` w procesie testu · tworzy: danaco-official · trwały: tak
 - `snapshots/` — dane testowe (`fixtures/`) i zrzuty wyników narzędzi (`results/`) dla `result_snapshot.py` · tworzy: danaco-official · trwały: tak
 - `test_deploy.sh` — skrypt powłoki: kontrola `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/danaco-mcp-deploy` na koncie próbnym (`--account-config`); uruchamia się bezpośrednio, nie przez pytest · tworzy: danaco-official · trwały: tak
@@ -177,7 +178,7 @@ code-cli-variables.json ──┘              ▼
   `mcp_core.ERROR_CODES`; `activity.STATUS_LABELS`; plik `readme_variables.tsv`
 - **Wyjście testu:** zaliczenie albo niezgodność regionu, zmiennej, kodu błędu lub stanu z
   komunikatem o poleceniu odtworzenia
-- **Wyjście generatora:** region parametrów każdego z 25 narzędzi i region zmiennych w pliku
+- **Wyjście generatora:** region parametrów każdego z 26 narzędzi i region zmiennych w pliku
   `/danaco-nexus/danaco-config/danaco-mcp-programs-config/README.md`
 
 Pozostałe testy tworzą katalog tymczasowy, zapisują w nim dane próbne (sesje, pliki, dzienniki) i
@@ -305,12 +306,12 @@ Brak znanych niepowodzeń w testach tego katalogu.
 ## 11. Weryfikacja i kryteria odbioru
 
 - **Wszystkie testy:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` przy braku
-  niepowodzeń i podsumowanie `N passed, M skipped`; stan bieżący: 1156 zaliczonych, 17 pominiętych,
+  niepowodzeń i podsumowanie `N passed, M skipped`; stan bieżący: 1435 zaliczonych, 17 pominiętych,
   0 niezaliczonych (brak znanych niepowodzeń — rozdział 10)
 - **Test zgodności README:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
-  `6 passed, 1 skipped` (pominięty test wypisujący regiony)
+  `9 passed, 1 skipped` (pominięty test wypisujący regiony)
 - **Wypisanie regionów:** polecenie z rozdziału 8 z `DCC_README_DUMP=1` · wynik oczekiwany: kod
-  wyjścia `0`, regiony 25 narzędzi i wykaz 140 zmiennych
+  wyjścia `0`, regiony 26 narzędzi i wykaz 140 zmiennych
 - **Pojedynczy plik testów:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
   podsumowanie `N passed`
 - **Wykaz plików:**

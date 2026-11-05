@@ -1,0 +1,3 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+ERR invalid_argument: Błąd argumentów: Pole activity_lines musi mieścić się w zakresie od 0 do 50; podano 51.
+hint: Przykład: sections=["jobs","agents"], activity_lines=5.

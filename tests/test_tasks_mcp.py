@@ -86,8 +86,8 @@ class ContractTests(ServerCase):
         return {tool["name"]: tool for tool in self.server.tools_list()}
 
     def test_tool_set_and_report_switch(self):
-        self.assertEqual(sorted(self.tools()), ["danaco_report", "danaco_task_create", "danaco_task_get", "danaco_task_list",
-                                                "danaco_task_update"])
+        self.assertEqual(sorted(self.tools()), ["danaco_report", "danaco_status", "danaco_task_create", "danaco_task_get",
+                                                "danaco_task_list", "danaco_task_update"])
         with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_REPORT_ENABLED": "0"}):
             self.assertNotIn("danaco_report", self.tools())
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_ENABLED": "0"}):
@@ -604,7 +604,7 @@ class ProcessTests(unittest.TestCase):
                         call(5, "danaco_nieznane", {}))
             second = run(call(4, "danaco_task_list", {}))
             self.assertEqual(first[1]["result"]["serverInfo"]["name"], "danaco-tasks-mcp")
-            self.assertEqual(len(first[2]["result"]["tools"]), 5)
+            self.assertEqual(len(first[2]["result"]["tools"]), 6)
             self.assertEqual(core.strip_mark(first[3]["result"]["content"][0]["text"]), "OK 1")
             self.assertEqual(first[5]["error"]["code"], -32602)
             self.assertEqual(core.strip_mark(second[4]["result"]["content"][0]["text"]), "1\tpending\tnormal\tz procesu")

@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"tasks":{"total":6,"open":6,"pending":5,"in_progress":1,"blocked":0,"ready":3,"done":0,"cancelled":0,"overdue":0},"results":{"files":0,"reports":2,"overflow":0},"results_dir":"<TMP>/activity/proces-<PID>"}

@@ -1,5 +1,5 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Tożsamość bajtowa wyników 25 narzędzi (PW-01): pierwszy blok `text`, `isError` i typy bloków `content` każdego przypadku `CASES`
+"""Tożsamość bajtowa wyników 26 narzędzi (PW-01): pierwszy blok `text`, `isError` i typy bloków `content` każdego przypadku `CASES`
 muszą być identyczne ze zrzutami z katalogu snapshots/results (zapisanymi przez `result_snapshot.py --write` przed zmianami kodu).
 """
 from __future__ import annotations

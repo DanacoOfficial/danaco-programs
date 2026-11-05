@@ -4,7 +4,7 @@
 |---|---|
 | **Nazwa** | Danaco MCP Programs Config — serwery MCP narzędzi Danaco |
 | **Grupa** | Danaco Config / Danaco MCP Programs Config |
-| **Opis** | Katalog serwerów MCP narzędzi Danaco: sześć serwerów stdio<br>(JSON-RPC 2.0, biblioteka standardowa Pythona) z 25 narzędziami<br>programów, agentów w tle, plików, powłoki, sieci i zadań.<br>Wspólny rdzeń zapisuje dziennik aktywności i katalog wyników,<br>a warstwa ochrony odrzuca ścieżki chronione i maskuje<br>poświadczenia. Serwery trafiają do sesji wyłącznie z pliku<br>uruchomienia profilu Danaco Code CLI (launch.json), a zgodność<br>opisu z kodem sprawdza test README. |
+| **Opis** | Katalog serwerów MCP narzędzi Danaco: sześć serwerów stdio<br>(JSON-RPC 2.0, biblioteka standardowa Pythona) z 26 narzędziami<br>programów, agentów w tle, plików, powłoki, sieci i zadań.<br>Wspólny rdzeń zapisuje dziennik aktywności i katalog wyników,<br>a warstwa ochrony odrzuca ścieżki chronione i maskuje<br>poświadczenia. Serwery trafiają do sesji wyłącznie z pliku<br>uruchomienia profilu Danaco Code CLI (launch.json), a zgodność<br>opisu z kodem sprawdza test README. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
 | **Data** | 2026-11-03 |
@@ -41,8 +41,9 @@
 ## 1. Przeznaczenie i zakres
 
 Katalog `/danaco-nexus/danaco-config/danaco-mcp-programs-config` zawiera 6 serwerów MCP (stdio,
-JSON-RPC 2.0, tylko biblioteka standardowa Pythona) z 25 narzędziami: 15 własnych narzędzi
-plikowych, powłoki, sieci, zadań i raportu oraz 5 narzędzi programów i 5 narzędzi agentów w tle.
+JSON-RPC 2.0, tylko biblioteka standardowa Pythona) z 26 narzędziami: 16 własnych narzędzi
+plikowych, powłoki, sieci, zadań, raportu i stanu sesji oraz 5 narzędzi programów i 5 narzędzi
+agentów w tle.
 Serwery trafiają do sesji wyłącznie z pliku uruchomienia profilu (`launch.json`, sekcja
 `mcp_servers`).
 
@@ -67,8 +68,9 @@ Serwery katalogu:
   `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-web-mcp.py` · narzędzia (1):
   `danaco_web_fetch`
 - **`danaco-tasks-mcp`:** plik
-  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-tasks-mcp.py` · narzędzia (5):
-  `danaco_task_create`, `danaco_task_get`, `danaco_task_list`, `danaco_task_update`, `danaco_report`
+  `/danaco-nexus/danaco-config/danaco-mcp-programs-config/danaco-tasks-mcp.py` · narzędzia (6):
+  `danaco_task_create`, `danaco_task_get`, `danaco_task_list`, `danaco_task_update`, `danaco_report`,
+  `danaco_status`
 
 Narzędzie `danaco_web_search` nie istnieje w żadnym serwerze. Pełna nazwa narzędzia w sesji ma
 postać `mcp__<serwer>__<narzędzie>`; przykład: `mcp__danaco-files-mcp__danaco_read`.
@@ -223,7 +225,7 @@ Rdzeń dokłada do narzędzi własnych pola wspólne według macierzy `COMMON_MA
 - **`verbosity`:** poziom `basic` · narzędzia: wszystkie narzędzia własne
 - **`fields`:** poziom `standard` · narzędzia: `danaco_read`, `danaco_glob`, `danaco_grep`,
   `danaco_stat`, `danaco_shell`, `danaco_shell_job`, `danaco_web_fetch`, `danaco_task_get`,
-  `danaco_task_list`, `danaco_report`
+  `danaco_task_list`, `danaco_report`, `danaco_status`
 - **`format`:** poziom `standard` · narzędzia: wszystkie poza `danaco_write` i `danaco_edit`
 - **`meta`:** poziom `full` · narzędzia: wszystkie narzędzia własne
 - **`budget_tokens`:** poziom `full` · narzędzia: `danaco_read`, `danaco_glob`, `danaco_grep`,
@@ -231,7 +233,7 @@ Rdzeń dokłada do narzędzi własnych pola wspólne według macierzy `COMMON_MA
   `danaco_task_list`, `danaco_report`
 - **`unchanged_since`:** poziom `standard` · narzędzia: `danaco_read`, `danaco_glob`, `danaco_grep`,
   `danaco_stat`, `danaco_notebook_edit`, `danaco_web_fetch`, `danaco_task_get`, `danaco_task_list`,
-  `danaco_report`
+  `danaco_report`, `danaco_status`
 - **`cursor`:** poziom `standard` · narzędzia: `danaco_glob`, `danaco_grep`, `danaco_shell_job`,
   `danaco_task_list`, `danaco_report`
 - **`save_to`:** poziom `standard` · narzędzia: `danaco_read`, `danaco_glob`, `danaco_grep`,
@@ -380,10 +382,11 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `danaco-web-mcp.py` — serwer MCP pobierania stron: `danaco_web_fetch` · tworzy: danaco-official · trwały: tak
 - `web_http.py` — klient http: kontrola adresów, przekierowania, pamięć podręczna, ponowienia · tworzy: danaco-official · trwały: tak
 - `web_render.py` — konwersja stron do markdown, tekstu, odnośników i nagłówków · tworzy: danaco-official · trwały: tak
-- `danaco-tasks-mcp.py` — serwer MCP zadań i raportu: `danaco_task_*`, `danaco_report` · tworzy: danaco-official · trwały: tak
+- `danaco-tasks-mcp.py` — serwer MCP zadań, raportu i stanu sesji: `danaco_task_*`, `danaco_report`, `danaco_status` · tworzy: danaco-official · trwały: tak
 - `tasks_store.py` — magazyn zadań: pola, zależności, historia, rewizje · tworzy: danaco-official · trwały: tak
 - `tasks_views.py` — widoki zadań: list, summary, board, tree, tablica `tasks.md` · tworzy: danaco-official · trwały: tak
 - `report_tool.py` — składanie raportu sesji z dziennika aktywności i zadań · tworzy: danaco-official · trwały: tak
+- `status_tool.py` — narzędzie `danaco_status`: pulpit sesji z `session.json` · tworzy: danaco-official · trwały: tak
 - `mcp_core.py` — wspólny rdzeń serwerów MCP: protokół, argumenty, zapis nadwyżki wyniku, `ToolSpec`, koperta wyniku, ustawienia · tworzy: danaco-official · trwały: tak
 - `mcp_guard.py` — ochrona ścieżek, maskowanie wyjścia i dziennik decyzji · tworzy: danaco-official · trwały: tak
 - `mcp_notify.py` — powiadomienia postępu (`notifications/progress`) dla wywołań z `_meta.progressToken`: kontekst wywołania, `progress`, `ticker` · tworzy: danaco-official · trwały: tak
@@ -394,14 +397,14 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 <!-- nazwy-ok:start -->
 - `deploy/` — kontrola rejestracji serwerów MCP względem profili kont; własny opis w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/README.md` · tworzy: danaco-official · trwały: tak
 - `tests/` — testy serwerów, rdzenia, guarda, kontraktu narzędzi, rejestru, wdrożenia i zgodności README; własny opis w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md` · tworzy: danaco-official · trwały: tak
-- `tests/result_snapshot.py` — zrzut wyników 25 narzędzi do porównania bajt w bajt (`--write` zapisuje, bez opcji porównuje) · tworzy: danaco-official · trwały: tak
+- `tests/result_snapshot.py` — zrzut wyników 26 narzędzi do porównania bajt w bajt (`--write` zapisuje, bez opcji porównuje) · tworzy: danaco-official · trwały: tak
 - `tests/snapshots/` — dane testowe (`fixtures/`) i zrzuty wyników narzędzi (`results/`) dla `tests/result_snapshot.py` i `tests/test_byte_identity.py` · tworzy: danaco-official · trwały: tak
 <!-- nazwy-ok:end -->
 - `__pycache__/` — pamięć podręczna bajtkodu Pythona, wyłączona z repozytorium · tworzy: Python · trwały: nie
 
 ### Wykaz narzędzi i parametrów
 
-Wykaz parametrów 25 narzędzi jest generowany z odpowiedzi `tools/list` i porównywany z kodem testem
+Wykaz parametrów 26 narzędzi jest generowany z odpowiedzi `tools/list` i porównywany z kodem testem
 `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py` (rozdział
 11). Każda pozycja zawiera po nazwie parametru, rozdzielone znakiem „ · ”: typ, pole „wymagany”,
 pole „domyślna”, pole „poziom” i opis:
@@ -1476,6 +1479,30 @@ sesji.
   w wyniku tylko ścieżka i podgląd.
 <!-- /generowane -->
 
+#### `danaco_status`
+
+Zwraca pulpit sesji w jednym wywołaniu: zadania, zadania powłoki w tle, agentów, ostatnie zdarzenia
+dziennika, katalog wyników i ostrzeżenia. Dane pochodzą wyłącznie z `session_summary.build` (ten sam
+obiekt co plik `session.json`), a etag nie zmienia się od własnych wywołań narzędzia, więc
+`unchanged_since` daje tanie odpytywanie. Przełącznik: `DCC_TOOLS_CORE_STATUS_ENABLED`.
+
+<!-- generowane: parametry danaco_status -->
+- **`sections`:** `array[string] ≤6` · wymagany: nie · domyślna: wszystkie · poziom: basic · Sekcje
+  pulpitu do zwrócenia: tasks, jobs, agents, activity, results, warnings; najwyżej 6.
+- **`activity_lines`:** `integer 0…50` · wymagany: nie · domyślna: 10 · poziom: basic · Liczba
+  ostatnich wierszy dziennika aktywności w sekcji activity.
+- **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
+  Szczegółowość wyniku: quiet, normal albo verbose.
+- **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
+  wyniku do zwrócenia; reszta pomijana.
+- **`format`:** `enum text/json/markdown/compact` · wymagany: nie · domyślna: text · poziom:
+  standard · Format tekstu wyniku: text, json, markdown albo compact.
+- **`meta`:** `enum none/min/full` · wymagany: nie · domyślna: min · poziom: full · Zakres bloku
+  meta: none, min albo full.
+- **`unchanged_since`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Etag
+  poprzedniego wyniku; zgodny daje wynik bez treści.
+<!-- /generowane -->
+
 ---
 
 ## 5. Przepływy danych
@@ -1805,7 +1832,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
 <!-- generowane: zmienne -->
 - **`DANACO_CODE_CLI_TOOLS_CORE_ENABLED`:** typ: przełącznik · domyślna: `1 (grupa włączona)` ·
   dozwolone: `1`, `0` · Głowa grupy: włącza wspólne funkcje rdzenia serwerów MCP Danaco (wiersze
-  aktywności w oknie aplikacji i narzędzie danaco_report); przy `0` obie są wyłączone.
+  aktywności w oknie aplikacji oraz narzędzia danaco_report i danaco_status); przy `0` wszystkie są
+  wyłączone.
 - **`DANACO_CODE_CLI_TOOLS_FILES_ENABLED`:** typ: przełącznik · domyślna: `1 (grupa włączona)` ·
   dozwolone: `1`, `0` · Głowa grupy: włącza narzędzia obszaru pliki serwerów MCP Danaco; przy `0`
   narzędzia obszaru zwracają błąd „obszar wyłączony”.
@@ -1923,6 +1951,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   `standard`, `full` · Które pola wspólne schemat narzędzi udostępnia modelowi.
 - **`DCC_TOOLS_CORE_SESSION_SUMMARY`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
   katalog wyników sesji ma plik session.json z pulpitem sesji odświeżanym po każdym zdarzeniu.
+- **`DCC_TOOLS_CORE_STATUS_ENABLED`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  serwer danaco-tasks-mcp udostępnia narzędzie danaco_status.
 - **`DCC_TOOLS_CORE_STRUCTURED_OUTPUT`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1
   = odpowiedź niesie structuredContent i outputSchema; wtedy Code CLI podaje modelowi dane
   strukturalne zamiast tekstu.
@@ -2242,7 +2272,7 @@ pytest -q -p no:cacheprovider \
 ```
 
 Test porównuje z `tools/list` (poziomy `basic`, `standard`, `full` każdego serwera z `servers.tsv`)
-nazwy 25 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 140 zmiennych, z
+nazwy 26 narzędzi i wiersz po wierszu wykazy parametrów, z kodem katalogu listę 140 zmiennych, z
 `mcp_core.ERROR_CODES` listę kodów błędów, z `activity.STATUS_LABELS` stany dziennika, a z
 `mcp_core.COMMON_MATRIX` macierz pól wspólnych z rozdziału 2; sprawdza też, że README nie zawiera
 nierozwiniętego szablonu nazw zmiennych (nazwa z podwójnym podkreślnikiem po `DCC_TOOLS`) ani
@@ -2270,7 +2300,7 @@ Kryteria odbioru:
 - **Zgodność README z kodem:** polecenie z drugiego bloku tego rozdziału · wynik oczekiwany:
   `9 passed, 1 skipped`
 - **Wszystkie testy:** polecenie z pierwszego bloku tego rozdziału · wynik oczekiwany:
-  `1171 passed, 17 skipped, 0 failed`; kod wyjścia `0`
+  `1435 passed, 17 skipped, 0 failed`; kod wyjścia `0`
 - **Wykaz plików:**
   `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-config/danaco-mcp-programs-config`
   · wynik oczekiwany: `spoza wykazu 0`, `wpisy bez pliku 0`, `opisy niepełne 0`
