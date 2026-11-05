@@ -368,6 +368,27 @@ def choice_argument(arg: dict, name: str, default: str, allowed: tuple[str, ...]
     return core.choice_argument(arg, name, allowed, default, blank_default=False)
 
 
+def search_skill_links(results: list[tuple[int, str, str, str, str]]) -> None:
+    """Dokłada odnośniki `resource_link` do skilli pozycji wyniku (kolejność wyniku; powtórzenia usuwa rdzeń): `danaco://programs/skill/<nazwa>`
+    dla zasobu obsługiwanego przez ten proces, inaczej `file://` pliku SKILL.md."""
+    try:
+        by_directory = {skill.directory: skill for skill in programs_prompts.skills()}
+    except programs_prompts.PromptError:
+        by_directory = {}
+    prompts_on = programs_prompts.enabled()
+    for _, name, _category, _description, kind in results:
+        directory = name if kind == "skill" else INDEX.entry_skill(name)
+        meta = INDEX.skills.get(directory or "")
+        if not meta:
+            continue
+        skill = by_directory.get(directory)
+        uri = programs_prompts.SKILL_PREFIX + skill.name if skill else ""
+        if not uri or not mcp_resources.is_registered(uri):
+            uri = pathlib.Path(meta["file"]).as_uri()
+        description = f"SKILL.md · prompt /mcp__danaco-programs-mcp__{skill.name}" if skill and prompts_on else "SKILL.md"
+        core.add_call_link(uri, description, "text/markdown", directory)
+
+
 def tool_search(arg: dict) -> str:
     query = text_argument(arg, "query", required=True, low=2, high=200)
     limit = integer_argument(arg, "limit", 15, 1, 60)
@@ -389,6 +410,7 @@ def tool_search(arg: dict) -> str:
             if optional_skill(INDEX.entries[name]):
                 mark += " [skill opcjonalny]"
             lines.append(f"- {name}{mark} [{category}]: {clip(description, LIST_LIMIT)}")
+    search_skill_links(results)
     return deliver(with_warning("\n".join(lines)), "search")
 
 
