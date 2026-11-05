@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import activity
 import mcp_core as core
+import mcp_environment
 import results_output
 from test_files_write_tools import Base
 from test_mcp_core import BODY, ServerCase
@@ -190,7 +191,7 @@ class CodeFileMarkTests(unittest.TestCase):
     """Każdy plik kodu narzędzi MCP, skryptów hooków trybów pracy i plików guard dotkniętych przez kandydata ma oznaczenie PEŁNE
     w pierwszych trzech wierszach (po shebangu); dowiązania symboliczne są sprawdzane przez plik docelowy."""
 
-    REPOSITORY = MCP.parent
+    REPOSITORY = Path(mcp_environment.config_root())  # repozytorium konfiguracji (hooki i guardy), poza katalogiem narzędzi
     GUARDS = ("config_guard.py", "disk_guard.py", "guard.py", "secrets_guard.py")
 
     def code_files(self) -> list[Path]:
@@ -204,7 +205,7 @@ class CodeFileMarkTests(unittest.TestCase):
     def test_every_code_file_has_the_full_mark_in_the_first_three_lines(self) -> None:
         files = self.code_files()
         self.assertGreater(len(files), 100)
-        missing = [str(p.relative_to(self.REPOSITORY)) for p in files
+        missing = [str(p) for p in files
                    if LITERAL_FULL not in "\n".join(p.read_text(encoding="utf-8").splitlines()[:3])]
         self.assertEqual(missing, [])
 

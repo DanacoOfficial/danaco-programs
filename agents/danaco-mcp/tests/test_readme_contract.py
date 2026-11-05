@@ -9,9 +9,9 @@ Parametry narzędzi stoją w README jako listy `- **`parametr`:** …` między z
 `<!-- generowane: zmienne -->` i `<!-- /generowane -->`, a macierz pól wspólnych (rozdział 2) jako lista między znacznikami
 `<!-- generowane: macierz -->` i `<!-- /generowane -->` (odtwarzana z `mcp_core.COMMON_MATRIX` zawężonej do narzędzi własnych).
 Regiony parametrów odtwarza z `tools/list`, a region zmiennych
-z wykazu `/danaco-nexus/danaco-config/danaco-code-cli-config/variables/code-cli-variables.json` (typ, wartość domyślna,
-opis, dozwolone wartości) jedno polecenie:
-`python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write` (zapis w README).
+z wykazu `<korzeń konfiguracji>/danaco-code-cli-config/variables/code-cli-variables.json` (korzeń: `DANACO_CONFIG_ROOT`, a bez niej
+`/danaco-nexus/danaco-config`; typ, wartość domyślna, opis, dozwolone wartości) jedno polecenie:
+`python3 /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py --write` (zapis w README).
 `DCC_README_DUMP=1 pytest -s -k dump` na tym pliku wypisuje te same regiony na standardowe wyjście bez zapisu.
 Test porównuje regiony z README wiersz po wierszu, nazwy zmiennych z kodem, a kody błędów i stany dziennika po nazwach.
 Opisy pól trafiają do README z jedną normalizacją (`EDITORIAL_REPLACEMENTS`): zapisy „np.” i „na przykład” zastępuje „przykład:”.
@@ -34,6 +34,7 @@ sys.path.insert(0, ROOT)
 
 import activity
 import mcp_core
+import mcp_environment
 
 REQUEST = "\n".join(json.dumps(m) for m in (
     {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {},
@@ -63,7 +64,7 @@ EDITORIAL_REPLACEMENTS = ((", np. ", ", przykład: "), (" np. ", " przykład: ")
                           (", na przykład ", ", przykład: "), (" na przykład ", " przykład: "),
                           ("został odczytany wcześniej w tej sesji", "został odczytany w tej sesji"),
                           ("„w toku”", "`W TOKU`"))
-VARIABLES_FILE = os.path.normpath(os.path.join(ROOT, "..", "danaco-code-cli-config", "variables", "code-cli-variables.json"))
+VARIABLES_FILE = os.path.join(mcp_environment.config_root(), "danaco-code-cli-config", "variables", "code-cli-variables.json")
 VARIABLE_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
 #: Wykonane podmiany redakcyjne: (miejsce, zapis przed podmianą). Test zgłasza je jako ostrzeżenia.
 REPLACEMENT_LOG: list[tuple[str, str]] = []
@@ -465,7 +466,7 @@ class ReadmeContractTest(unittest.TestCase):
         region = self.documented.get(MATRIX_REGION)
         self.assertIsNotNone(region, "Brak regionu macierzy pól wspólnych w README")
         self.assertEqual(region, render_matrix(own), "Region macierzy różni się od COMMON_MATRIX; polecenie odtworzenia: "
-                         "python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write")
+                         "python3 /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py --write")
         expected = matrix_expected(own)
         self.assertEqual(parse_matrix(region, own), expected)  # zdania README oznaczają dokładnie to, co COMMON_MATRIX
         self.assertEqual(list(expected), list(mcp_core.COMMON_MATRIX))
@@ -495,7 +496,7 @@ class ReadmeContractTest(unittest.TestCase):
             expected = render_region(table)
             self.assertEqual(self.documented.get(tool), expected,
                              f"Region parametrów {tool} różni się od tools/list; polecenie odtworzenia: "
-                             "python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write")
+                             "python3 /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py --write")
 
     def test_variables_match_code(self):
         documented = readme_variables()
@@ -503,14 +504,15 @@ class ReadmeContractTest(unittest.TestCase):
         self.assertEqual(set(documented), code_variables())
         catalog = catalog_variables()
         outside = {name for name in set(catalog) - code_variables()
-                   if "danaco-mcp-programs-config" in catalog[name].get("reader", "")}
+                   if "danaco-mcp-programs-config" in catalog[name].get("reader", "")
+                   or "agents/danaco-mcp" in catalog[name].get("reader", "")}
         self.assertEqual(outside, set(), "Zmienna w code-cli-variables.json z czytnikiem w tym katalogu, której kod nie czyta")
         rows = variable_rows()
         self.assertEqual([row[0] for row in rows], documented)
         self.assertTrue(all(len(row) == 5 and all(row) for row in rows), "Zmienna bez typu, wartości domyślnej albo opisu")
         self.assertEqual(self.documented.get(VARIABLES_REGION), render_variables(rows),
                          "Region zmiennych różni się od code-cli-variables.json; polecenie odtworzenia: "
-                         "python3 /danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/test_readme_contract.py --write")
+                         "python3 /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py --write")
 
     def test_error_codes_match_core(self):
         self.assertEqual(item_names(readme_section_items("Kody błędów")), list(mcp_core.ERROR_CODES))

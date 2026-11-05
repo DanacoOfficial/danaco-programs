@@ -16,7 +16,10 @@ from unittest import mock
 TESTS = Path(__file__).resolve().parent
 MCP = TESTS.parent
 sys.dont_write_bytecode = True
-sys.path[:0] = [str(MCP), str(TESTS), str(MCP.parent / "danaco-server-config" / "hooks" / "work-mode" / "scripts")]
+sys.path.insert(0, str(MCP))
+import mcp_environment  # noqa: E402
+
+sys.path[:0] = [str(MCP), str(TESTS), str(Path(mcp_environment.config_root()) / "danaco-server-config" / "hooks" / "work-mode" / "scripts")]
 
 import agent_watch as W  # noqa: E402
 import background_agents as A  # noqa: E402

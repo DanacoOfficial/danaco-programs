@@ -19,10 +19,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[2]
-MCP = ROOT / "danaco-mcp-programs-config"
-HOOK_SCRIPTS = ROOT / "danaco-server-config" / "hooks" / "work-mode" / "scripts"
+MCP = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(MCP))
+import mcp_environment  # noqa: E402
+
+ROOT = Path(mcp_environment.config_root())  # repozytorium konfiguracji: DANACO_CONFIG_ROOT albo /<serwer>/danaco-config
+HOOK_SCRIPTS = ROOT / "danaco-server-config" / "hooks" / "work-mode" / "scripts"
 sys.path[:0] = [str(MCP), str(HOOK_SCRIPTS)]
 
 import account_variables as ZK  # noqa: E402
