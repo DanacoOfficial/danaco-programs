@@ -68,8 +68,24 @@ def agent_number(arg: dict) -> int:
     return number_argument(arg, "number", None, 1, 100000)
 
 
+def start_notify_default() -> str:
+    """Domyślny tryb powiadomień: zmienna konta `DCC_BACKGROUND_AGENTS_NOTIFY`, potem `default_notification` z `agents.json`, potem `finish`."""
+    value = str(os.environ.get(W.NOTIFY_VARIABLE, "") or "").strip().lower()
+    if value in W.NOTIFY_VALUES:
+        return value
+    configured = str(A.load_config().get("default_notification") or "").strip().lower()
+    return configured if configured in W.NOTIFY_VALUES else W.NOTIFY_DEFAULT
+
+
+def start_add_links(number: int) -> None:
+    """Odnośniki wyniku uruchomienia: stan agenta (zasób) i katalog agenta z plikiem `wynik.txt` po zakończeniu."""
+    core.add_call_link(f"danaco://agent/{number}/status", "stan agenta", "text/plain", f"agent #{number}")
+    core.add_call_link(A.agent_dir(session_id(), number), "katalog agenta: wynik.txt po zakończeniu", "inode/directory", f"katalog agenta #{number}")
+
+
 def tool_start(arg: dict) -> str:
     task = text_argument(arg, "task", required=True, low=20)
+    notify = choice_argument(arg, "notify", W.NOTIFY_VALUES, start_notify_default())
     scope = arg.get("write_scope")
     if scope is not None and (not isinstance(scope, list) or not all(isinstance(p, str) and p.strip() for p in scope)
                               or len(scope) > A.MAX_SCOPE_DIRS):
@@ -82,8 +98,9 @@ def tool_start(arg: dict) -> str:
                     effort=choice_argument(arg, "effort", tuple(A.EFFORTY)),
                     max_turns=number_argument(arg, "max_turns", 0, 0, A.MAX_TURNS),
                     budget_usd=number_argument(arg, "budget_usd", 0, 0, A.MAX_BUDGET_USD, integer=False),
-                    write_scope=scope, worktree=boolean_argument(arg, "worktree", None))
+                    write_scope=scope, worktree=boolean_argument(arg, "worktree", None), notify=notify)
     W.ensure_started(session_id(), dane.get("nr"))  # obserwator rejestru: powiadomienia o zmianie stanu agenta
+    start_add_links(int(dane["nr"]))
     text = A.agent_description(dane, False, z_zadaniem=True)
     if dane["stan"] not in A.WORKING_STATES:
         return text
@@ -229,6 +246,9 @@ def tool_definitions() -> dict:
                             "description": "Krótki opis celu do wykazu agentów. Domyślnie początek task."},
             "type": {"type": "string", "enum": sorted(config["miejsca"]),
                      "description": "Typ agenta i jego uprawnienia. Domyślnie typ z roli, bez roli typ domyślny konta."},
+            "notify": {"type": "string", "enum": list(W.NOTIFY_VALUES),
+                       "description": "Powiadomienie dziennika do klienta po zmianie stanu agenta: finish (zakończenie, błąd, zatrzymanie), "
+                                      "error (tylko błąd) albo none. Domyślnie wartość DCC_BACKGROUND_AGENTS_NOTIFY (finish)."},
             "role": {"type": "string", "enum": ["researcher", "executor", "controller", "debugger"],
                      "description": "Rola ustawiająca wartości domyślne pozostałych pól. Domyślnie brak roli."},
             "model": {"type": "string", "maxLength": 200,

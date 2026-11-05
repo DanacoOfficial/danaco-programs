@@ -30,6 +30,7 @@ TOTAL_LIMIT = 1000
 RUNNING_STATES = ("starting", "working")
 STATE_NAMES = {"uruchamianie": "starting", "pracuje": "working", "gotowy": "ready", "zakonczony": "finished",
                "blad": "error", "zatrzymany": "stopped"}
+NOTIFY_VALUES = ("none", "finish", "error")
 FINAL_KEEP_S = 86400
 SUBAGENT_PROJECT_DIR = "subagent"
 ORCHESTRATOR_PROJECT_DIR = "orchestrator"
@@ -168,7 +169,9 @@ def entry_from_agent(key: str, agent: dict) -> dict:
             "last_step": str(agent.get("ostatni_krok") or "")[:160], "model_account": agent.get("konto_modelu"),
             "usage": usage_of(agent), "updated_at": now_iso(),
             # komunikat błędu (≤160 znaków) tylko dla agenta w błędzie; czyta go obserwator rejestru (powiadomienie o błędzie)
-            **({"error": " ".join(str(agent.get("blad")).split())[:160]} if agent.get("blad") and STATE_NAMES.get(agent.get("stan"), "error") == "error" else {})}
+            **({"error": " ".join(str(agent.get("blad")).split())[:160]} if agent.get("blad") and STATE_NAMES.get(agent.get("stan"), "error") == "error" else {}),
+            # tryb powiadomień o zmianie stanu (none | finish | error) z `danaco_agent_start`; wpis bez pola czyta się jak wartość domyślna obserwatora
+            **({"notify": agent["notify"]} if agent.get("notify") in NOTIFY_VALUES else {})}
 
 
 def entry_path(key: str) -> str:

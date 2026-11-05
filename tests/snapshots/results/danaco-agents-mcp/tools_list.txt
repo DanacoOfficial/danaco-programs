@@ -54,6 +54,15 @@
      "maxLength": 200,
      "type": "string"
     },
+    "notify": {
+     "description": "Powiadomienie dziennika do klienta po zmianie stanu agenta: finish (zakończenie, błąd, zatrzymanie), error (tylko błąd) albo none. Domyślnie wartość DCC_BACKGROUND_AGENTS_NOTIFY (finish).",
+     "enum": [
+      "none",
+      "finish",
+      "error"
+     ],
+     "type": "string"
+    },
     "role": {
      "description": "Rola ustawiająca wartości domyślne pozostałych pól. Domyślnie brak roli.",
      "enum": [
