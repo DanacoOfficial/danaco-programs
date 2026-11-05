@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"jobId":"job-7","state":"done","ageSeconds":<N>,"idleSeconds":<N>,"stalled":false,"cwd":"<TMP>","stdoutPath":"<TMP>/jobs/proces-<PID>/job-7/stdout.txt","stderrPath":"<TMP>/jobs/proces-<PID>/job-7/stderr.txt","progressPath":"<TMP>/jobs/proces-<PID>/job-7/progress","durationMs":<N>,"exitCode":0,"timedOut":false,"usage":{<USAGE>},"digest":"Zadanie job-7: zakończone, kod 0"}

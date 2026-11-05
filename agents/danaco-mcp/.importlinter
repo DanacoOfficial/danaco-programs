@@ -1,0 +1,247 @@
+[importlinter]
+root_packages =
+    mcp_core
+    mcp_guard
+    mcp_notify
+    mcp_resources
+    programs_prompts
+    mcp_environment
+    cache
+    activity
+    results_output
+    session_summary
+    files_state
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+    web_http
+    web_render
+    agent_watch
+
+# Moduły narzędzi nie importują się wzajemnie poza rdzeniem (mcp_core, mcp_guard, cache, activity,
+# results_output, session_summary, mcp_environment, files_state). Grupa zadań obejmuje report_tool, bo raport jest
+# składany z magazynu zadań i działa w tym samym serwerze (danaco-tasks-mcp).
+# session_summary (pulpit session.json) należy do rdzenia i nie importuje narzędzi: stan zadań, zadań w tle i agentów czytają
+# funkcje read_state(...) modułów tasks_store, shell_jobs i agent_registry (bez importu rdzenia), a rdzeń rozwiązuje ich nazwy
+# dopiero w chwili odczytu (PW-05: wariant read_state zamiast wyjątku w kontrakcie).
+
+[importlinter:contract:pliki]
+name = Narzedzia plikow nie importuja innych narzedzi
+type = forbidden
+source_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+forbidden_modules =
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+    web_http
+    web_render
+
+[importlinter:contract:powloka]
+name = Narzedzia powloki nie importuja innych narzedzi
+type = forbidden
+source_modules =
+    shell_jobs
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+    web_http
+    web_render
+
+[importlinter:contract:zadania]
+name = Narzedzia zadan i raportu nie importuja innych narzedzi
+type = forbidden
+source_modules =
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    web_http
+    web_render
+
+[importlinter:contract:siec]
+name = Narzedzia sieci nie importuja innych narzedzi
+type = forbidden
+source_modules =
+    web_http
+    web_render
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+
+[importlinter:contract:rdzen]
+name = Rdzen nie importuje narzedzi
+type = forbidden
+source_modules =
+    mcp_core
+    mcp_guard
+    mcp_notify
+    mcp_resources
+    mcp_environment
+    cache
+    activity
+    results_output
+    session_summary
+    files_state
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+    web_http
+    web_render
+
+# Prompty i zasoby katalogu programów (PW-10): programs_prompts importuje wyłącznie mcp_core, mcp_guard, assignment i mcp_resources;
+# widok katalogu dostaje od serwera danaco-programs-mcp (bez importu serwera).
+
+[importlinter:contract:prompty]
+name = Prompty serwera programow importuja tylko mcp_core, mcp_guard, assignment i mcp_resources
+type = forbidden
+source_modules =
+    programs_prompts
+forbidden_modules =
+    mcp_notify
+    mcp_environment
+    cache
+    activity
+    results_output
+    session_summary
+    files_state
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+    web_http
+    web_render
+    programs_run
+
+# Moduł zasobów MCP (PW-04) importuje z rdzenia wyłącznie mcp_core, mcp_guard, activity i mcp_notify; katalog wyników sesji i pulpit session.json
+# bierze z atrybutów mcp_core. Serwery i moduły narzędzi mogą importować mcp_resources. Zdarzenia własnego procesu zgłaszają mu activity i
+# session_summary przez sys.modules (bez importu), a mcp_core ładuje go dopiero przy użyciu (importlib).
+
+[importlinter:contract:zasoby]
+name = Zasoby MCP importuja tylko mcp_core, mcp_guard, activity i mcp_notify
+type = forbidden
+source_modules =
+    mcp_resources
+forbidden_modules =
+    mcp_environment
+    cache
+    results_output
+    session_summary
+    files_state
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    web_http
+    web_render
+
+# Moduł powiadomień postępu importuje z rdzenia wyłącznie mcp_core (ustawienia) i mcp_guard (maskowanie); narzędzia mogą importować mcp_notify.
+# Dziennik do klienta (logging): activity, mcp_guard i serwery (danaco-shell-mcp) importują mcp_notify; cykl mcp_notify ↔ mcp_guard
+# nie powstaje, bo mcp_guard importuje mcp_notify w chwili użycia (w funkcji), a funkcję maskującą wstrzykuje Server (mcp_notify.attach).
+
+[importlinter:contract:powiadomienia]
+name = Powiadomienia postepu importuja tylko mcp_core i mcp_guard
+type = forbidden
+source_modules =
+    mcp_notify
+forbidden_modules =
+    mcp_environment
+    cache
+    activity
+    results_output
+    files_state
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+    web_http
+    web_render
+
+# Obserwator rejestru i zasoby agentów (serwer danaco-agents-mcp): moduł agent_watch importuje z rdzenia mcp_core, mcp_notify, mcp_resources
+# i session_summary oraz moduły agentów (background_agents, agent_registry, agent_display); nie importuje narzędzi innych serwerów, a rdzeń nie importuje agent_watch.
+
+[importlinter:contract:agenci]
+name = Obserwator agentow nie importuje narzedzi innych serwerow
+type = forbidden
+source_modules =
+    agent_watch
+forbidden_modules =
+    files_ops
+    files_read_tools
+    files_search
+    files_write_tools
+    shell_jobs
+    tasks_store
+    tasks_views
+    report_tool
+    status_tool
+    web_http
+    web_render
+
+[importlinter:contract:rdzen-agenci]
+name = Rdzen nie importuje obserwatora agentow
+type = forbidden
+source_modules =
+    mcp_core
+    mcp_guard
+    mcp_notify
+    mcp_resources
+    mcp_environment
+    cache
+    activity
+    results_output
+    session_summary
+    files_state
+forbidden_modules =
+    agent_watch

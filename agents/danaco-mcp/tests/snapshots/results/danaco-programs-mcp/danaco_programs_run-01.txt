@@ -1,0 +1,8 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Zadanie <RUN> na danaco-nexus (lokalnie): kod wyjścia 0, czas <N> s.
+
+--- stdout ---
+ok
+
+
+Wyniki: 0 plików, 0.0 MB w <TMP>/nexus-results/<RUN>

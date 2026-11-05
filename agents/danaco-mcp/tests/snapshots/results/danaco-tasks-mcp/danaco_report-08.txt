@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"items":[{"ts":"<TS>","kind":"done","text":"Pierwsza pozycja","ref":"1"},{"ts":"<TS>","kind":"problem","text":"Druga pozycja","ref":"2"}],"total":2,"etag":"<ETAG>","digest":"2 wpisy raportu"}

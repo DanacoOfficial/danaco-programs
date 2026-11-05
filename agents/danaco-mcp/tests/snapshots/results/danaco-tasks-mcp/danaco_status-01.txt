@@ -1,0 +1,5 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+Zadania: 6 otwarte (1 w toku, 0 zablokowane, 3 gotowe) · 0 zamkniętych
+Joby: brak
+Agenci: brak
+Wyniki: <TMP>/activity/proces-<PID> (files: 0, reports: 2, nadwyżki: 0)

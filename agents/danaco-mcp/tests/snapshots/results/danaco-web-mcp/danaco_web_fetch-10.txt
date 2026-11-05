@@ -1,0 +1,13 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+# Nagłówek główny
+
+Pierwszy akapit z [odnośnikiem](http://<HOST>/inna.html) i [drugim odnośnikiem](https://example.com/zewnetrzny).
+
+## Sekcja pierwsza
+
+Treść sekcji pierwszej.
+
+## Sekcja druga
+
+- Pozycja jeden
+- Pozycja dwa

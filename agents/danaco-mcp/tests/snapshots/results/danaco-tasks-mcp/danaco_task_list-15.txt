@@ -1,0 +1,9 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+## bez terminu (7)
+- 1. [in_progress] Pierwsze zadanie
+- 2. [pending] Wsad A
+- 4. [pending] Wsad C
+- 5. [pending] Ciche
+- 6. [pending] Json
+- 7. [pending] Markdown
+- 8. [pending] Zadanie z postępem

@@ -1,0 +1,2 @@
+Danaco Agent [danaco-agent-5-0] · Danaco Code CLI
+{"ok":true,"created":["6"],"rev":4,"task":{"id":"6","subject":"Json"},"digest":"Utworzono zadanie"}
