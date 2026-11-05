@@ -826,6 +826,7 @@ wiersze.
 #### `danaco_stat`
 
 Zwraca metadane wielu ścieżek bez czytania treści: istnienie, typ, rozmiar, czas, skrót.
+Wynik niesie odnośniki resource_link do istniejących plików spoza listy chronionej.
 
 <!-- generowane: parametry danaco_stat -->
 - **`paths`:** `array[string]` · wymagany: tak · domyślna: brak (wymagany) · poziom: basic · Ścieżki
