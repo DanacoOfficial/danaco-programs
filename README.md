@@ -1133,8 +1133,10 @@ Obsługuje zadania w tle uruchomione przez `danaco_shell`: stan, wyjście przyro
 ponowienie i sprzątanie.
 
 <!-- generowane: parametry danaco_shell_job -->
-- **`action`:** `enum status/output/stop/list/rerun/purge` · wymagany: tak · domyślna: brak
-  (wymagany) · poziom: basic · Operacja: status, output, stop, list, rerun albo purge.
+- **`action`:** `enum status/output/stop/list/rerun/purge/wait_any` · wymagany: tak · domyślna: brak
+  (wymagany) · poziom: basic · Operacja: status, output, stop, list, rerun albo purge. Wartość
+  wait_any czeka do wait_s na zakończenie dowolnego zadania w tle tej sesji i zwraca jego wynik jak
+  status; bez zadań w toku zwraca OK 0.
 - **`job_id`:** `string` · wymagany: nie · domyślna: ostatni job w tle; stop i rerun wymagają
   wartości · poziom: basic · Identyfikator job w formacie job-N.
 - **`since`:** `integer 0…` · wymagany: nie · domyślna: 0 · poziom: basic · Bajt, od którego czytać
@@ -1162,6 +1164,10 @@ ponowienie i sprzątanie.
   przed wysłaniem KILL przy action=stop.
 - **`older_than_s`:** `integer 0…` · wymagany: nie · domyślna: 0 (wszystkie zakończone) · poziom:
   full · Dla action=purge: usuwa zakończone job starsze niż podana liczba sekund.
+- **`progress_regex`:** `string ≤200 zn.` · wymagany: nie · domyślna: wartość zapisana przy starcie
+  zadania albo DCC_TOOLS_SHELL_PROGRESS_REGEX (bez dopisku w wierszu stanu) · poziom: standard · Dla
+  status i output: wyrażenie regularne z grupą 1 liczbową, przykład: (\d+)%; ostatnie trafienie w
+  wyjściu zadania daje procent na końcu wiersza stanu i w powiadomieniu postępu.
 - **`verbosity`:** `enum quiet/normal/verbose` · wymagany: nie · domyślna: normal · poziom: basic ·
   Szczegółowość wyniku: quiet, normal albo verbose.
 - **`fields`:** `array[string]` · wymagany: nie · domyślna: wszystkie · poziom: standard · Nazwy pól
@@ -1692,6 +1698,18 @@ Zasoby wspólne rdzenia (serwer: każdy; zapis: adres · treść · typ · subsk
 - **`danaco://session/files/{ścieżka}`:** plik z `files/` sesji, rekurencyjnie (ścieżka względna bez
   `..`, bez wyjścia z `files/` także przez dowiązanie) · wg rozszerzenia · bez subskrypcji
 
+Zasoby serwera `danaco-shell-mcp` (`{id}` musi mieć postać `job-N`, inaczej `-32602`; nieznane
+zadanie daje `-32002`; wykaz obejmuje zadania w tle bieżącej sesji):
+
+- **`danaco://job/{id}/stdout`:** plik stdout zadania (maskowanie i limit jak wyżej) · `text/plain` ·
+  bez subskrypcji
+- **`danaco://job/{id}/stderr`:** plik stderr zadania · `text/plain` · bez subskrypcji
+- **`danaco://job/{id}/status`:** wiersz stanu jak `danaco_shell_job` z `action=status` · `text/plain` ·
+  subskrypcja; `notifications/resources/updated` wychodzi przy starcie, zakończeniu i zatrzymaniu
+  zadania oraz po przejściu w stan `STALL`
+- **`danaco://jobs`:** wykaz zadań jak `danaco_shell_job` z `action=list` · `text/plain` · bez
+  subskrypcji
+
 Odczyt `resources/read` przechodzi tę samą ochronę ścieżek (`mcp_guard.check_path`), maskowanie
 (`mcp_guard.mask_result` dla `text/*`, `application/json` i `application/x-ndjson`) i dziennik
 aktywności (`tool: resource`, `kind: read`, `target: <adres>`) co `danaco_read`. Zasób większy niż
@@ -1815,7 +1833,12 @@ zakończone zadania starsze niż `DCC_TOOLS_SHELL_JOBS_KEEP_DAYS` dni. Pole `not
 powiadomienie dziennika do klienta, a pole `progress_regex` (domyślnie
 `DCC_TOOLS_SHELL_PROGRESS_REGEX`) wydobywa z wyjścia procent postępu, który trafia do powiadomień
 postępu polecenia i do pola `progress_pct` stanu zadania (`meta.json` zapisuje oba pola, a procent
-liczy się z końca wyjścia zadania).
+liczy się z końca wyjścia zadania). Przy polu `progress_regex` wiersz stanu zadania kończy się
+procentem postępu. `danaco_shell_job` z `action=wait_any` czeka do `wait_s` na zakończenie
+dowolnego zadania w tle i zwraca jego stan jak `status`; bez zakończenia zwraca `OK 0` i wiersz
+`w toku: job-N, …`. Wyniki `danaco_shell_job` niosą odnośniki `danaco://job/<id>/stdout`, `stderr`
+i `status` (`list`: `danaco://jobs` i `status` każdego zadania; `stop`: `status`; `purge`:
+`danaco://jobs`).
 
 ### Stany dziennika aktywności
 
