@@ -832,14 +832,54 @@ def tool_catalog(arg: dict) -> str:
     return tool_list({"category": category}) if category else tool_categories({})
 
 
+def vm_catalog_skill_path(directory: str) -> pathlib.Path:
+    """Plik SKILL.md skilla maszyny: wpis indeksu albo plik SKILL.md w katalogu skilli katalogu programów."""
+    file = INDEX.skills.get(directory, {}).get("file")
+    return pathlib.Path(file) if file else catalog_path(SKILLS_DIR) / directory / "SKILL.md"
+
+
+def vm_catalog_skill_uri(directory: str, path: pathlib.Path) -> str:
+    """`danaco://programs/skill/<nazwa>`, gdy zasób skilla jest zarejestrowany w tym procesie, inaczej adres `file://` pliku."""
+    try:
+        match = next((s for s in programs_prompts.skills() if s.directory == directory), None)
+    except Exception:  # noqa: BLE001 — widok skilli nie jest podłączony albo katalog nieczytelny: odnośnik do pliku
+        match = None
+    uri = programs_prompts.SKILL_PREFIX + match.name if match else ""
+    return uri if uri and mcp_resources.is_registered(uri) else path.as_uri()
+
+
+def vm_catalog_add_links(data: dict, pools: list[str]) -> None:
+    """Odnośniki wyniku z `pool`: skill każdej puli (jedna pozycja na skill), skill wspólny i definicja pul `vms.json`."""
+    seen: set[str] = set()
+    for pool in pools:
+        skill = str(data["vms"][pool].get("skill") or "")
+        path = vm_catalog_skill_path(skill) if skill else None
+        if path is not None and skill not in seen and path.is_file():
+            seen.add(skill)
+            core.add_call_link(vm_catalog_skill_uri(skill, path), f"skill puli {pool}", "text/markdown", skill)
+    common = str(data.get("common_skill") or "")
+    common_path = vm_catalog_skill_path(common) if common else None
+    if common_path is not None and common not in seen and common_path.is_file():
+        core.add_call_link(vm_catalog_skill_uri(common, common_path), "skill wspólny maszyn wirtualnych", "text/markdown", common)
+    definition = catalog_path(VMS_FILE)
+    if definition.is_file():
+        core.add_call_link(definition.as_uri(), "definicja pul", "application/json", VMS_FILE)
+
+
 def tool_vm_catalog(arg: dict) -> str:
     """Bez `pool` wykaz maszyn, z `pool` szczegóły puli i jej skill."""
     pool = text_argument(arg, "pool", high=60)
     if not pool:
         if "include_skill" in arg:
             raise ArgumentError("Pole include_skill działa wyłącznie razem z polem pool.")
-        return tool_vms({})
-    return tool_vm({"pool": pool, "include_skill": arg.get("include_skill", True)})
+        text = tool_vms({})
+        if mcp_resources.is_registered(programs_prompts.VMS_URI):
+            core.add_call_link(programs_prompts.VMS_URI, "wykaz maszyn wirtualnych", "text/markdown", "vms")
+        return text
+    text = tool_vm({"pool": pool, "include_skill": arg.get("include_skill", True)})
+    data = load_vms()
+    vm_catalog_add_links(data, pools_named(data, pool.strip().lower()))
+    return text
 
 
 SEARCH_TEXT = """Wyszukuje programy i skille katalogu Danaco według zadania, tematu albo nazwy; obejmuje wyłącznie programy z przydziału profilu.
