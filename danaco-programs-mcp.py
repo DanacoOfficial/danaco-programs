@@ -826,10 +826,40 @@ def schema(properties: dict, required: list[str] | None = None) -> dict:
     return core.schema(properties, required, required_first=False)
 
 
+def catalog_link(uri: str, fallback: pathlib.Path | str, description: str, name: str) -> None:
+    """Odnośnik wyniku `danaco_programs_catalog`: adres `danaco://` zasobu obsługiwanego w tym procesie, inaczej plik (`file://`)."""
+    target = uri if mcp_resources.is_registered(uri) else str(fallback)
+    if target.startswith(("danaco://", "/")):
+        core.add_call_link(target, description, "text/markdown" if target.startswith("danaco://") or target.endswith(".md") else "application/json",
+                           name)
+
+
+def catalog_skill_links(category: str) -> None:
+    """Odnośniki do skilli programów kategorii (jeden na skill, w kolejności nazw programów); bez podłączonego źródła promptów brak."""
+    key = category_key(category)
+    try:
+        by_directory = {skill.directory: skill for skill in programs_prompts.skills()}
+    except programs_prompts.PromptError:
+        return
+    seen: set[str] = set()
+    for name, entry in sorted(INDEX.entries.items()):
+        if category_key(entry["_category"]) != key:
+            continue
+        skill = by_directory.get(INDEX.entry_skill(name) or "")
+        if skill is None or skill.name in seen:
+            continue
+        seen.add(skill.name)
+        catalog_link(programs_prompts.SKILL_PREFIX + skill.name, skill.file, skill.description, skill.name)
+
+
 def tool_catalog(arg: dict) -> str:
-    """Bez `category` wykaz kategorii, z `category` programy tej kategorii."""
+    """Bez `category` wykaz kategorii, z `category` programy tej kategorii; po tekście odnośniki do zasobu katalogu i skilli."""
     category = text_argument(arg, "category", high=60)
-    return tool_list({"category": category}) if category else tool_categories({})
+    text = tool_list({"category": category}) if category else tool_categories({})
+    catalog_link(programs_prompts.CATALOG_URI, catalog_path(CATEGORIES_FILE), "kategorie i programy przydziału (etap 1+2)", "katalog")
+    if category:
+        catalog_skill_links(category)
+    return text
 
 
 def tool_vm_catalog(arg: dict) -> str:
