@@ -27,6 +27,10 @@ import test_mcp_core as fixtures
 import tools_list_snapshot as snapshot
 
 LEGACY_SERVERS = {"danaco-programs-mcp", "danaco-agents-mcp"}
+# Serwery maszyn wirtualnych (krotki bez pól wspólnych jak serwery istniejące); nazwy narzędzi (`info`, `exec`, …) są wpisane w uprawnieniach
+# `tools.json` kont jako `mcp__danaco-vm-<pula>__<narzędzie>`, więc nie mają przedrostka `danaco_`, a rozróżnia je przedrostek serwera.
+VM_SERVERS = {"danaco-vm-windows", "danaco-vm-android", "danaco-vm-linux", "danaco-vm-design-studio"}
+TUPLE_SERVERS = LEGACY_SERVERS | VM_SERVERS
 SENTENCE = re.compile(r"^[A-ZĄĆĘŁŃÓŚŹŻ].*[.)]$")
 
 
@@ -63,7 +67,7 @@ class ContractMixin(unittest.TestCase):
     def check_tool(self, server: str, tool: dict, legacy: bool) -> None:
         name = tool["name"]
         self.assertRegex(f"mcp__{server}__{name}", r"^[a-zA-Z0-9_-]{1,64}$")
-        self.assertTrue(name.startswith("danaco_"), name)
+        self.assertTrue(name.startswith("danaco_") or server in VM_SERVERS, name)
         description = tool["description"]
         self.assertLessEqual(len(description), 2000, name)
         self.assertLessEqual(len(description.split("\n", 1)[0]), 160, name)
@@ -109,7 +113,7 @@ class RegisteredServersContract(ContractMixin, unittest.TestCase):
             self.assertEqual(len(names), len(set(names)), server)
             for tool in tools:
                 with self.subTest(server=server, tool=tool["name"]):
-                    self.check_tool(server, tool, server in LEGACY_SERVERS)
+                    self.check_tool(server, tool, server in TUPLE_SERVERS)
 
     def test_output_schema_only_when_structured_output_is_enabled(self):
         for server, path in registered_servers():
@@ -117,14 +121,14 @@ class RegisteredServersContract(ContractMixin, unittest.TestCase):
             enabled = list_tools(path, structured=True)
             for tool in enabled:
                 with self.subTest(server=server, tool=tool["name"]):
-                    self.check_tool(server, tool, server in LEGACY_SERVERS)
+                    self.check_tool(server, tool, server in TUPLE_SERVERS)
             if server in LEGACY_SERVERS:
                 self.assertTrue(any("outputSchema" in t for t in enabled), server)
 
     def test_legacy_servers_expose_no_common_fields(self):
-        """Serwery istniejące nie dostają pól wspólnych (tools/list bez zmian)."""
+        """Serwery istniejące i serwery maszyn wirtualnych nie dostają pól wspólnych (tools/list bez zmian)."""
         for server, path in registered_servers():
-            if server not in LEGACY_SERVERS:
+            if server not in TUPLE_SERVERS:
                 continue
             for tool in list_tools(path):
                 with self.subTest(server=server, tool=tool["name"]):
