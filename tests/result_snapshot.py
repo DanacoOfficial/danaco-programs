@@ -244,6 +244,11 @@ CASES: list[Case] = [
     Case(T, "danaco_status", {"sections": ["tasks", "results"], "format": "json", "fields": ["tasks", "results"]}),
     Case(T, "danaco_status", {"sections": ["tasks", "jobs", "agents", "results"], "format": "markdown"}),
     Case(T, "danaco_status", {"sections": ["tasks"], "format": "compact"}),
+    # tasks: danaco_report action=activity i action=export (wiersze dziennika niosą godzinę wywołania, więc tylko błędy i eksport)
+    Case(T, "danaco_report", {"action": "activity", "statuses": ["x"]}),
+    Case(T, "danaco_report", {"action": "show", "limit": 3}),
+    Case(T, "danaco_report", {"action": "export", "export_format": "pdf"}),
+    Case(T, "danaco_report", {"action": "export", "export_format": "md", "verbosity": "quiet"}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 
