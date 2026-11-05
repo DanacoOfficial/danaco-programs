@@ -14,6 +14,7 @@ import re
 import sys
 import tempfile
 import threading
+import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -22,6 +23,7 @@ import activity
 import mcp_core as core
 import mcp_environment
 import mcp_guard
+import mcp_notify
 import shell_jobs
 
 VERSION = "1.0.0"
@@ -318,8 +320,27 @@ def failed_foreground_result(job: shell_jobs.Job, result: core.ToolResult, out: 
     return result
 
 
+PROGRESS_COUNT_MAX_BYTES = 64 * 1024 * 1024  # powyżej tego rozmiaru wyjścia licznik wierszy w postępie jest pomijany (liczenie byłoby drogie)
+
+
+def hhmmss(seconds: float) -> str:
+    total = int(seconds)
+    return f"{total // 3600:02d}:{total % 3600 // 60:02d}:{total % 60:02d}"
+
+
+def progress_message(job: shell_jobs.Job, label: str, started: float) -> str:
+    """Opis postępu polecenia na pierwszym planie: nazwa, czas i liczba wierszy wyjścia zebranych do tej pory."""
+    paths = [job.stdout_path] if job.merge_stderr else [job.stdout_path, job.stderr_path]
+    if all(shell_jobs.file_size(path) <= PROGRESS_COUNT_MAX_BYTES for path in paths):
+        return f"{label} · {hhmmss(time.monotonic() - started)} · {sum(shell_jobs.file_lines(path) for path in paths)} wierszy"
+    return f"{label} · {hhmmss(time.monotonic() - started)}"
+
+
 def foreground_result(mgr: shell_jobs.JobManager, job: shell_jobs.Job, request: ShellRequest) -> core.ToolResult:
-    mgr.wait_done(job, request.timeout_s + 30)  # limit czasu pilnuje runner; zapas dla zabicia grupy
+    label = request.label or " ".join(mcp_guard.mask(request.command).split())[:40]
+    started = time.monotonic()
+    with mcp_notify.ticker(lambda: progress_message(job, label, started), total=request.timeout_s):
+        mgr.wait_done(job, request.timeout_s + 30)  # limit czasu pilnuje runner; zapas dla zabicia grupy
     if not job.finished:
         mgr.stop(job, "KILL", 2)
     options = request.options
