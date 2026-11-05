@@ -13,6 +13,7 @@ metadane trafiają do `structuredContent`.
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import os
 import re
@@ -28,6 +29,8 @@ import files_state
 import mcp_core as core
 import mcp_guard as guard
 import mcp_notify
+
+STAT_HASH_PROGRESS_BYTES = 64 * 1024 * 1024  # `danaco_stat`: powyżej tej sumy rozmiarów haszowanych plików idzie powiadomienie postępu
 
 READ_ANNOTATIONS = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
 MAX_BATCH = 20
@@ -1013,6 +1016,23 @@ def _stat_row(entry: dict, columns: list[str], want_hash: bool, known: dict[str,
     return "\t".join([path, *cells] if cells else [path, "1"])
 
 
+def _stat_hash_plan(paths: list[str], columns: list[str], want_hash: bool, known: dict[str, str]) -> tuple[int, int]:
+    """Liczba i łączny rozmiar plików zwykłych, których sha256 policzy `danaco_stat` (do powiadomień postępu); błąd ścieżki daje pominięcie."""
+    count = size = 0
+    scanning = bool({"sha256", "lines", "encoding", "eol"} & set(columns))
+    for original in paths:
+        if not (scanning or want_hash or original in known) or guard.is_protected(original):
+            continue
+        try:
+            info = os.lstat(guard.canonical(original)[0])
+        except Exception:  # noqa: BLE001 — plan jest pomocniczy; właściwy błąd zgłosi pętla wywołania
+            continue
+        if stat.S_ISREG(info.st_mode):
+            count += 1
+            size += info.st_size
+    return count, size
+
+
 def _stat_handler(arg: dict, ctx) -> core.ToolResult:
     paths = _string_list(arg.get("paths"), "paths", MAX_STAT_PATHS)
     if not paths:
@@ -1026,18 +1046,24 @@ def _stat_handler(arg: dict, ctx) -> core.ToolResult:
     entries: list[dict] = []
     rows: list[str] = []
     hidden = 0
-    for original in paths:
-        if guard.is_protected(original):
-            hidden += 1
-            entries.append({"path": original, "protected": True})
-            rows.append(f"{original}\tprotected")
-            guard.audit({"event": "path", "tool": "danaco_stat", "op": "stat", "decision": "deny"})
-            continue
-        _guarded(original, "stat", "danaco_stat")
-        entry = search.stat_entry(guard.canonical(original)[0], columns, want_hash or original in known)  # lstat: dowiązanie jest typu l
-        entry["path"] = original
-        entries.append(entry)
-        rows.append(_stat_row(entry, columns, want_hash, known))
+    hash_total, hash_bytes = _stat_hash_plan(paths, columns, want_hash, known)
+    hash_done = [0]
+    progress = mcp_notify.ticker(lambda: f"liczę sha256 · {hash_done[0]}/{hash_total}") if hash_bytes > STAT_HASH_PROGRESS_BYTES else contextlib.nullcontext()
+    with progress:
+        for original in paths:
+            if guard.is_protected(original):
+                hidden += 1
+                entries.append({"path": original, "protected": True})
+                rows.append(f"{original}\tprotected")
+                guard.audit({"event": "path", "tool": "danaco_stat", "op": "stat", "decision": "deny"})
+                continue
+            _guarded(original, "stat", "danaco_stat")
+            entry = search.stat_entry(guard.canonical(original)[0], columns, want_hash or original in known)  # lstat: dowiązanie jest typu l
+            entry["path"] = original
+            if "sha256" in entry:
+                hash_done[0] += 1
+            entries.append(entry)
+            rows.append(_stat_row(entry, columns, want_hash, known))
     if len(paths) == 1 and hidden:
         raise guard.PolicyDenied()
     text = "\n".join(rows)
@@ -1046,7 +1072,11 @@ def _stat_handler(arg: dict, ctx) -> core.ToolResult:
         data["entries"] = entries
     if hidden:
         data["hidden_by_policy"] = hidden
-    return core.ToolResult(data=data, text=text, etag=cache.etag(text), hidden_by_policy=hidden, target=f"{len(paths)} ścieżek")
+    result = core.ToolResult(data=data, text=text, etag=cache.etag(text), hidden_by_policy=hidden, target=f"{len(paths)} ścieżek")
+    for entry in entries:  # odnośniki: istniejące pliki zwykłe spoza listy chronionej (katalogi i dowiązania — bez bloku)
+        if entry.get("exists") and entry.get("type") == "f" and not entry.get("protected"):
+            result.add_link(guard.canonical(entry["path"])[0], "", "", os.path.basename(entry["path"]))
+    return result
 
 
 READ_DESCRIPTION = """Czyta plik tekstowy, obraz, PDF albo notebook i zwraca treść z numerami wierszy; odczyt jest zapisywany w stanie sesji.
