@@ -3,14 +3,17 @@
 """Serwer MCP (stdio) katalogu programów Danaco: /danaco-nexus/danaco-programs na danaco-nexus.
 
 Źródła: /danaco-nexus/danaco-programs/catalog/registry/<kategoria>.json (wpisy narzędzi), /danaco-nexus/danaco-programs/catalog/skills/<nazwa>/SKILL.md (pełne instrukcje), categories.json, aliases.json,
-vms.json. Narzędzia (nazwy w TOOL_NAMES): `danaco_programs_search`, `danaco_programs_catalog`, `danaco_programs_describe`,
-`danaco_programs_run`, `danaco_vm_catalog`. Schematy wejścia są płaskie i nie dopuszczają pól spoza schematu; `run` zwraca
-też `structuredContent` zgodny z RUN_OUTPUT_SCHEMA.
+vms.json. Narzędzia wspólne (nazwy w TOOL_NAMES): `danaco_programs_search`, `danaco_programs_catalog`, `danaco_programs_describe`,
+`danaco_programs_run`, `danaco_vm_catalog` (te pięć zwraca tekst jak w 3.0.0: serwer jest współdzielony przez profile). Do tego po jednym
+narzędziu „otwórz kategorię” `danaco_programs_<kategoria>` na każdą kategorię objętą przydziałem (fabryka `category_handler`
+nad INDEX.categories). Schematy wejścia są płaskie i nie dopuszczają pól spoza schematu; `run` zwraca też `structuredContent`
+zgodny z RUN_OUTPUT_SCHEMA. Wykaz maszyn wirtualnych daje `danaco_vm_catalog`; instrukcja serwera ma o nim tylko jednozdaniowe wskazanie.
 
 Ujawnianie katalogu w trzech etapach:
-1. instrukcja serwera: wykaz kategorii, najwyżej GROUP_LIMIT znaków opisu na kategorię;
-2. katalog z polem category: programy kategorii, najwyżej LIST_LIMIT znaków na program;
-3. karta programu: opis najwyżej DESCRIBE_LIMIT znaków i skill.
+1. narzędzie kategorii (opis = pierwsze zdanie opisu kategorii, najwyżej CATEGORY_TEXT_LIMIT znaków) zwraca programy kategorii,
+   najwyżej LIST_LIMIT znaków opisu na program; opcjonalne `query` zawęża wykaz; instrukcja serwera jest krótka;
+2. karta programu: opis najwyżej DESCRIBE_LIMIT znaków i skill (`danaco_programs_describe`);
+3. uruchomienie (`danaco_programs_run`).
 Wynik narzędzia nie przekracza RESULT_LIMIT znaków; nadwyżka leży w pliku, którego ścieżkę podaje odpowiedź.
 
 Tryby (DANACO_PROGRAMS_MODE: local | remote; domyślnie po nazwie hosta):
@@ -63,19 +66,22 @@ else:
 REGISTRY_DIR, SKILLS_DIR = "registry", "skills"
 VMS_FILE, CATEGORIES_FILE, ALIASES_FILE = "vms.json", "categories.json", "aliases.json"
 EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cache/system/programs-jobs")
-GROUP_LIMIT = 500  # etap 1: znaków opisu kategorii w instrukcji serwera
-LIST_LIMIT = 250  # etap 2: znaków opisu programu w `list` i `search`
-DESCRIBE_LIMIT = 1500  # etap 3: znaków opisu programu w `describe`
+GROUP_LIMIT = 500  # znaków opisu kategorii w `catalog` bez category i opisu maszyny w `vm_catalog`
+CATEGORY_TEXT_LIMIT = 160  # etap 1: znaków opisu narzędzia kategorii (pierwsze zdanie opisu kategorii)
+LIST_LIMIT = 250  # etap 1: znaków opisu programu w wykazie kategorii i w `search`
+DESCRIBE_LIMIT = 1500  # etap 2: znaków opisu programu w `describe`
+CATEGORY_QUERY_LIMIT = 30  # pozycji wyniku narzędzia kategorii z polem `query`
 RESULT_LIMIT = 10000  # znaków wyniku narzędzia (MAX_MCP_OUTPUT_TOKENS=4000); reszta w pliku
 SKILL_MARGIN = 700  # znaków zapasu na nagłówek skilla, wskazanie pliku i wykaz materiałów dodatkowych
 MAX_RESULT_FILES = 20  # plików wyszczególnionych w odpowiedzi `run`
 OVERFLOW_KEEP_S = 2 * 86400
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=30"]
-VERSION = "3.0.0"
+VERSION = "4.1.0"
 ASSIGNMENT = assignment.from_environment()
 ASSIGNMENT_STAT = assignment.signature()
 INDEX_LOCK = threading.RLock()
 OVERFLOW_DIRECTORY = "danaco-programs-results"
+CATEGORY_TOOL_PREFIX = "danaco_programs_"
 
 
 def command_env(**extra: str) -> dict[str, str]:
@@ -117,15 +123,19 @@ WHERE_PROGRAMS = (
     "polecenie wykonuje się tam w katalogu $OUTPUT_DIR, a zawartość $OUTPUT_DIR wraca do `results_dir`."
 )
 INSTRUCTIONS_INTRO = (
-    "Programy Danaco działają wyłącznie na danaco-nexus (/danaco-nexus/danaco-programs). Katalog ma trzy poziomy: poniżej są "
-    "kategorie z opisem zawartości; {catalog} z polem category otwiera kategorię (programy z krótkim opisem); {describe} daje "
-    "kartę programu i skill. Przed pierwszym użyciem programu w sesji obowiązkowo należy odczytać {describe} (karta i skill); "
-    "bez tego uruchomienie programu jest blokowane. Dotyczy to każdego programu w poleceniu, także podstawowych z pułapkami "
-    "tego serwera (grep, sed, find, rm, git, ssh), dlatego polecenie należy sprawdzić przed wysłaniem. Wyjątek: proste "
-    "narzędzia o oczywistym działaniu (ls, cat, wc, sort i podobne) mają skill opcjonalny; {catalog} i {describe} oznaczają je "
-    "„[skill opcjonalny]”, a ich kartę odczytuje się tylko w razie potrzeby. Skill wspólny kilku programów odczytuje się raz: "
-    "dla kolejnych programów z tym skillem wystarczy {describe} z include_skill równym false. Przed instalacją albo uznaniem, "
-    "że programu brak, należy otworzyć właściwą kategorię. " + WHERE_PROGRAMS
+    "Programy Danaco działają wyłącznie na danaco-nexus (/danaco-nexus/danaco-programs). Katalog ma trzy poziomy: (1) każda "
+    "kategoria ma własne narzędzie `danaco_programs_<kategoria>` z opisem jej zawartości, które zwraca programy kategorii "
+    "z krótkim opisem (pole query zawęża wykaz); {search} szuka w całym katalogu, a {catalog} bez pola category podaje "
+    "wykaz kategorii; (2) {describe} daje kartę programu i skill; (3) {run} uruchamia programy. Maszyny wirtualne "
+    "(Windows, Android, Linux, design-studio) opisuje {vm_catalog}: przed wejściem na maszynę obowiązkowo należy "
+    "odczytać jej skill. Przed pierwszym użyciem "
+    "programu w sesji obowiązkowo należy odczytać {describe} (karta i skill); bez tego uruchomienie programu jest "
+    "blokowane. Dotyczy to każdego programu w poleceniu, także podstawowych z pułapkami tego serwera (grep, sed, find, rm, "
+    "git, ssh), dlatego polecenie należy sprawdzić przed wysłaniem. Wyjątek: proste narzędzia o oczywistym działaniu (ls, "
+    "cat, wc, sort i podobne) mają skill opcjonalny; wykazy i {describe} oznaczają je „[skill opcjonalny]”, a ich kartę "
+    "odczytuje się tylko w razie potrzeby. Skill wspólny kilku programów odczytuje się raz: dla kolejnych programów z tym "
+    "skillem wystarczy {describe} z include_skill równym false. Przed instalacją albo uznaniem, że programu brak, należy "
+    "otworzyć właściwą kategorię. " + WHERE_PROGRAMS
 )
 
 
@@ -436,7 +446,7 @@ def trim_description(text: str, limit: int) -> str:
 
 
 def describe_card(name: str, entry: dict) -> str:
-    """Karta programu (etap 3): nagłówek i opis szczegółowy w granicach DESCRIBE_LIMIT; pełny wpis w pliku rejestru."""
+    """Karta programu (etap 2): nagłówek i opis szczegółowy w granicach DESCRIBE_LIMIT; pełny wpis w pliku rejestru."""
     header = [f"{name} — kategoria {entry['_category']}" + (" [skill opcjonalny]" if optional_skill(entry) else ""),
               f"ścieżka: {entry.get('path', '-')}" + (f" | wersja: {entry['version']}" if entry.get("version") else "")
               + (f" | zweryfikowano: {entry['verified']}" if entry.get("verified") else "")]
@@ -972,6 +982,35 @@ def tool_vm_catalog(arg: dict) -> str:
     return text
 
 
+def category_tool_name(category: str) -> str:
+    """Nazwa narzędzia „otwórz kategorię”: danaco_programs_<kategoria> (znaki spoza a-z i 0-9 zamieniane na „_”)."""
+    return CATEGORY_TOOL_PREFIX + re.sub(r"[^a-z0-9]+", "_", category_key(category)).strip("_")
+
+
+def category_handler(category: str):
+    """Fabryka obsługi narzędzia kategorii: bez `query` wykaz programów kategorii, z `query` wyszukiwanie w jej obrębie."""
+    def handler(arg: dict) -> str:
+        query = text_argument(arg, "query", low=2, high=200)
+        if query:
+            return tool_search({"query": query, "category": category, "limit": CATEGORY_QUERY_LIMIT})
+        return tool_list({"category": category})
+    handler.__name__ = f"tool_category_{category_key(category)}"
+    return handler
+
+
+def category_text(category: str, info: dict) -> str:
+    """Opis narzędzia kategorii w układzie kontraktu opisów: pierwszy wiersz to pierwsze zdanie opisu kategorii z categories.json
+    (najwyżej CATEGORY_TEXT_LIMIT znaków), dalej `# Instrukcje` i zdanie „NIE …”."""
+    description = " ".join(str(info.get("description", "")).split())
+    first = re.split(r"(?<=[.!?])\s", description, maxsplit=1)[0]
+    summary = clip(first, CATEGORY_TEXT_LIMIT) or f"Programy kategorii {category}."
+    refs = {key: tool_ref(key) for key in TOOL_NAMES}
+    return (f"{summary}\n\n# Instrukcje\n"
+            "- Bez pola `query` zwraca wszystkie programy kategorii z oznaczeniem „[skill opcjonalny]” i jednym zdaniem przeznaczenia; "
+            f"pole `query` zawęża wykaz do programów pasujących do słów kluczowych.\n- Przed użyciem programu należy odczytać jego kartę "
+            f"narzędziem {refs['describe']}.\n\nNIE należy używać do szukania w całym katalogu; służy do tego {refs['search']}.")
+
+
 SEARCH_TEXT = """Wyszukuje programy i skille katalogu Danaco według zadania, tematu albo nazwy; obejmuje wyłącznie programy z przydziału profilu.
 
 # Instrukcje
@@ -1057,7 +1096,10 @@ RUN_OUTPUT_SCHEMA = {
 
 
 def tool_definitions() -> dict:
-    """Narzędzia serwera: nazwa -> (obsługa, tytuł, opis, schemat wejścia, adnotacje, schemat wyniku albo None)."""
+    """Narzędzia serwera: nazwa -> (obsługa, tytuł, opis, schemat wejścia, adnotacje, schemat wyniku albo None).
+
+    Cztery narzędzia wspólne (TOOL_NAMES) i po jednym narzędziu „otwórz kategorię” na każdą kategorię z INDEX.categories.
+    """
     INDEX.refresh()
     refs = {key: tool_ref(key) for key in TOOL_NAMES}
     categories = sorted(INDEX.categories)
@@ -1071,7 +1113,7 @@ def tool_definitions() -> dict:
                                                    "(wykaz wszystkich maszyn).", "examples": ["windows"]}
     if pools:
         pool_field["enum"] = pools
-    return {
+    definitions = {
         TOOL_NAMES["search"]: (tool_search, "Wyszukiwanie programów Danaco", SEARCH_TEXT.format(**refs), schema({
             "query": {"type": "string", "minLength": 2, "maxLength": 200,
                       "description": "Słowa kluczowe zadania, tematu albo nazwy po polsku lub angielsku. "
@@ -1114,18 +1156,33 @@ def tool_definitions() -> dict:
                               "description": "Dołącza skill maszyny; działa tylko z pool. Domyślnie true."}}),
             READ_ONLY, None),
     }
+    query_field = {"query": {"type": "string", "minLength": 2, "maxLength": 200,
+                             "description": "Słowa kluczowe zawężające wykaz do programów tej kategorii. Domyślnie brak; "
+                                            "wtedy narzędzie zwraca wszystkie programy kategorii."}}
+    for category in categories:
+        name = category_tool_name(category)
+        if name in definitions:  # kategoria nie może przesłonić narzędzia wspólnego
+            continue
+        definitions[name] = (category_handler(category), f"Kategoria {category}",
+                             category_text(category, INDEX.categories[category]), schema(query_field), READ_ONLY, None)
+    return definitions
 
 
 def instructions() -> str:
-    """Etap 1: zasady, kategorie objęte przydziałem (najwyżej GROUP_LIMIT znaków opisu każdej) i maszyny wirtualne."""
+    """Zasady serwera: intro (3 poziomy, bramka skilla) i zasada przydziału; kategorie są osobnymi narzędziami."""
     INDEX.refresh()
     lines = [INSTRUCTIONS_INTRO.format(**{key: tool_ref(key) for key in TOOL_NAMES})]
     if ASSIGNMENT.error:
         lines += ["", f"UWAGA: przydział programów tego profilu jest nieczytelny ({ASSIGNMENT.error}), więc katalog jest pusty."]
     elif ASSIGNMENT.restricts:
-        lines += ["", ("Katalog jest ograniczony przydziałem programów tego profilu: poniższy wykaz zawiera tylko programy "
+        lines += ["", ("Katalog jest ograniczony przydziałem programów tego profilu: wykazy zawierają tylko programy "
                        f"z przydziału, a {tool_ref('run')} nie wykona innych.")]
-    lines += ["", f"Kategorie ({len(INDEX.categories)}, razem {len(INDEX.entries)} programów):"]
+    return "\n".join(lines)
+
+
+def catalog_overview() -> str:
+    """Wykaz kategorii (z liczbą programów i opisem) oraz maszyn wirtualnych; treść dawnej instrukcji serwera, teraz tylko w zasobie katalogu."""
+    lines = [f"Kategorie ({len(INDEX.categories)}, razem {len(INDEX.entries)} programów):"]
     lines += [category_line(n, c) for n, c in sorted(INDEX.categories.items())]
     vms = vms_listing(load_vms())
     if vms:
@@ -1155,7 +1212,7 @@ def category_listing(name: str) -> str:
 
 def catalog_resource_text() -> str:
     """Zasób `danaco://programs/catalog`: etap 1 (instrukcja serwera) i etap 2 (programy) dla każdej kategorii przydziału."""
-    text = [instructions()]
+    text = [instructions(), "", catalog_overview()]
     for name, category in sorted(INDEX.categories.items()):
         if category["count"]:
             text += ["", f"## {name}", "", category_listing(name)]
@@ -1232,7 +1289,7 @@ class ProgramsServer(core.Server):
         super().serve()
 
 
-SERVER = ProgramsServer("danaco-programs-mcp", VERSION, tool_definitions, instructions, names=list(TOOL_NAMES.values()),
+SERVER = ProgramsServer("danaco-programs-mcp", VERSION, tool_definitions, instructions,
                         is_error=lambda data: data["type"] in ("blocked", "error"),
                         lint_tools=(TOOL_NAMES["search"], TOOL_NAMES["catalog"], TOOL_NAMES["vm_catalog"]))
 
