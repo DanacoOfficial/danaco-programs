@@ -231,6 +231,9 @@ CASES: list[Case] = [
     Case(T, "danaco_report", {"action": "show", "verbosity": "quiet"}),
     Case(T, "danaco_report", {"action": "show", "format": "json"}),
     Case(T, "danaco_report", {"action": "show", "format": "markdown"}),
+    # nowe wartości enum (zrzuty dopisane po zmianie; istniejące zrzuty bez zmian)
+    Case(F, "danaco_read", {"file_path": f"{FX}/sample_module.py", "syntax": "symbols"}),
+    Case(F, "danaco_read", {"file_path": f"{FX}/plik.txt", "syntax": "symbols"}),
 ]
 TOOLS_LIST_SERVERS = ("danaco-agents-mcp",)  # danaco_agent_start uruchamia proces, więc zapisywany jest tylko `tools/list` serwera
 

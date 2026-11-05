@@ -612,7 +612,13 @@ zmian (`stale`) i zapisem atomowym. `danaco_read` obsługuje obrazy (blok `image
 #### `danaco_read`
 
 Czyta plik tekstowy, obraz, PDF lub notatnik i zwraca treść; odczyt jest rejestrowany dla kontroli
-zmian.
+zmian. Wynik odczytu obrazu i PDF niesie po treści blok `resource_link` `file://` do pliku
+źródłowego (opis „plik źródłowy”); wynik „bez zmian” (`= <etag>`) i odczyt tekstu go nie mają.
+Wywołanie z `progressToken` zgłasza postęp: `renderuję stronę i z n` (`pdf_mode=image`),
+`czytam i/n: <nazwa>` (odczyt wielu plików) oraz `przetwarzam <nazwa> · hh:mm:ss` (PDF tekstowy
+powyżej 5 stron, obraz powyżej 1 MB). `syntax=symbols` zwraca wiersze `<wiersz>: <rodzaj>
+<Klasa.metoda>(<argumenty>)` dla klas i funkcji Pythona; dla pozostałych plików wynik jest taki jak
+dla `syntax=outline`.
 
 <!-- generowane: parametry danaco_read -->
 - **`file_path`:** `string` · wymagany: nie · domyślna: brak (wymagany, gdy paths jest pominięty) ·
@@ -631,8 +637,9 @@ zmian.
   {pattern: wyrażenie regularne, context: 0–100, domyślnie 3}.
 - **`paths`:** `array[string]` · wymagany: nie · domyślna: brak · poziom: standard · Dodatkowe pliki
   do odczytu; razem z file_path najwyżej 20.
-- **`syntax`:** `enum outline` · wymagany: nie · domyślna: brak · poziom: standard · Wartość outline
-  zwraca zarys pliku.
+- **`syntax`:** `enum outline/symbols` · wymagany: nie · domyślna: brak · poziom: standard · Wartość
+  outline zwraca zarys pliku; symbols zwraca wyłącznie listę funkcji i klas Pythona z numerami
+  wierszy (bez treści).
 - **`symbol`:** `string` · wymagany: nie · domyślna: brak · poziom: standard · Funkcja lub klasa
   Pythona do odczytu (Klasa.metoda).
 - **`header_only`:** `boolean` · wymagany: nie · domyślna: false · poziom: standard · Zwraca tylko

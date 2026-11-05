@@ -465,6 +465,29 @@ def outline_for(path: str, text: str, lines: list[str]) -> tuple[list[tuple[int,
     return regex_outline(lines), "wzorce"
 
 
+def python_symbol_rows(text: str) -> list[str]:
+    """Wiersze `<wiersz>: <rodzaj> <Klasa.metoda>(<argumenty>)` dla klas i funkcji Pythona (ten sam parser `ast` co zarys), bez treści;
+    SyntaxError przechodzi do wywołującego."""
+    rows: list[str] = []
+    for start, _end, _depth, _kind, signature, qualified in _python_nodes(ast.parse(text)):
+        head, bracket, tail = signature.partition("(")
+        name = qualified.rsplit(".", 1)[-1]
+        rows.append(f"{start}: {head[:len(head) - len(name)]}{qualified}{bracket}{tail}")
+    return rows
+
+
+def symbols_for(path: str, text: str, lines: list[str]) -> tuple[list[str], str]:
+    """Wykaz symboli (`syntax=symbols`): plik Pythona daje wiersze symboli, każdy inny plik dokładnie wynik zarysu (`outline_for`).
+    Zwraca (wiersze, metoda: ast albo metoda zarysu)."""
+    if os.path.splitext(path)[1].lower() in (".py", ".pyi"):
+        try:
+            return python_symbol_rows(text), "ast"
+        except SyntaxError:
+            pass
+    rows, method = outline_for(path, text, lines)
+    return format_outline(rows), method
+
+
 def format_outline(rows: list[tuple[int, int | None, int, str]]) -> list[str]:
     return [f"{start}-{end}\t{'  ' * depth}{label}" if end and end != start else f"{start}\t{'  ' * depth}{label}"
             for start, end, depth, label in rows]

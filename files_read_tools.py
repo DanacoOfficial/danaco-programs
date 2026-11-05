@@ -29,6 +29,7 @@ import files_state
 import mcp_core as core
 import mcp_guard as guard
 import mcp_notify
+import mcp_notify as notify
 
 STAT_HASH_PROGRESS_BYTES = 64 * 1024 * 1024  # `danaco_stat`: powyżej tej sumy rozmiarów haszowanych plików idzie powiadomienie postępu
 
@@ -270,8 +271,17 @@ def _select_since(ctx, arg: dict, real: str, scan: dict, text: str, lines: list[
     return window
 
 
+def _read_symbols_selection(real: str, text: str, lines: list[str]) -> Selection:
+    """`syntax=symbols`: wiersz na klasę lub funkcję Pythona (bez treści); inne pliki dają ten sam wynik co `syntax=outline`.
+    Wygrywa z `symbol` i pozostałymi selektorami, tak jak dziś `outline`."""
+    rows, method = ops.symbols_for(real, text, lines)
+    return Selection(mode="outline", rows=rows or ["0"], extra={"outline": method})
+
+
 def _select(ctx, arg: dict, real: str, scan: dict, text: str, lines: list[str]) -> Selection:
     chosen = _chosen_selectors(arg)
+    if arg.get("syntax") == "symbols":
+        return _read_symbols_selection(real, text, lines)
     if _wants_outline(ctx, arg, len(lines), bool(chosen)):
         rows, method = ops.outline_for(real, text, lines)
         return Selection(mode="outline", rows=ops.format_outline(rows) or ["0"], extra={"outline": method})
@@ -391,6 +401,30 @@ def _image_block(data: bytes, mime: str) -> dict:
     return {"type": "image", "data": base64.b64encode(data).decode("ascii"), "mimeType": mime}
 
 
+READ_BUSY_PDF_PAGES = 5          # PDF tekstowy o większej liczbie stron zgłasza postęp tickerem
+READ_BUSY_IMAGE_BYTES = 1 << 20  # obraz większy niż 1 MB zgłasza postęp tickerem
+
+
+def _read_clock(seconds: float) -> str:
+    whole = int(seconds)
+    return f"{whole // 3600:02d}:{whole % 3600 // 60:02d}:{whole % 60:02d}"
+
+
+def _read_busy(real: str, active: bool = True):
+    """Ticker postępu wokół wywołania programu pomocniczego: `przetwarzam <nazwa pliku> · hh:mm:ss`; bez tokena albo przy `active=False` nic nie robi."""
+    if not active:
+        return contextlib.nullcontext()
+    begin = time.monotonic()
+    name = os.path.basename(real)
+    return notify.ticker(lambda: f"przetwarzam {name} · {_read_clock(time.monotonic() - begin)}")
+
+
+def _read_source_link(done: dict, result: core.ToolResult) -> None:
+    """Obraz i PDF niosą odnośnik `file://` do pliku źródłowego; tekst nie (ścieżka jest w wywołaniu)."""
+    if done["meta"].get("kind") in ("image", "pdf"):
+        result.add_link(done["path"], "plik źródłowy")
+
+
 def _read_image(ctx, real: str, scan: dict, mime: str) -> dict:
     mode = ctx.setting("READ_IMAGE_MODE", None, "block", choices=("block", "describe"))
     with ops.open_regular(real, _verify_opened) as stream:
@@ -399,8 +433,9 @@ def _read_image(ctx, real: str, scan: dict, mime: str) -> dict:
     _record(ctx, real, scan, partial=True, ranges=[])
     if mode == "describe":
         return {"meta": meta, "out": [f"obraz {width}x{height} {mime} {scan['size']}B"], "control": []}
-    prepared = ops.prepare_image(real, mime, _setting_int(ctx, "READ_IMAGE_MAX_BYTES", None, 3_500_000),
-                                 _setting_int(ctx, "READ_IMAGE_MAX_DIM", None, 2000))
+    with _read_busy(real, scan["size"] > READ_BUSY_IMAGE_BYTES):
+        prepared = ops.prepare_image(real, mime, _setting_int(ctx, "READ_IMAGE_MAX_BYTES", None, 3_500_000),
+                                     _setting_int(ctx, "READ_IMAGE_MAX_DIM", None, 2000))
     if prepared.get("error"):
         raise core.ToolError("too_large", prepared["error"], "Zmniejsz obraz programem magick albo ustaw DCC_TOOLS_FILES_READ_IMAGE_MODE=describe.")
     meta.update(width=prepared["width"], height=prepared["height"], mime=prepared["mime"], converted=prepared["converted"])
@@ -410,7 +445,9 @@ def _read_image(ctx, real: str, scan: dict, mime: str) -> dict:
 def _pdf_pages_as_images(ctx, real: str, scan: dict, meta: dict, pages: list[int]) -> dict:
     limit = _setting_int(ctx, "READ_PDF_IMAGE_PAGES", None, 3)
     blocks = []
-    for page in pages[:limit]:
+    rendered = pages[:limit]
+    for index, page in enumerate(rendered, 1):
+        notify.progress(index, len(rendered), f"renderuję stronę {index} z {len(rendered)}")
         data = ops.pdf_render(real, page, 100)
         if not data:
             raise core.ToolError("invalid_argument", f"Nie udało się wyrenderować strony {page} (pdftoppm).",
@@ -440,7 +477,8 @@ def _pdf_pages(ctx, arg: dict, real: str) -> tuple[int, list[int], int]:
 
 def _pdf_text_lines(real: str, pages: list[int]) -> tuple[list[str], list[str]]:
     """(wiersze tekstu stron z nagłówkami `[strona N]`, linie sterujące); skan bez warstwy tekstu daje pustą listę i wskazówkę."""
-    texts, error = ops.pdf_text(real, pages[0], pages[-1])
+    with _read_busy(real, len(pages) > READ_BUSY_PDF_PAGES):
+        texts, error = ops.pdf_text(real, pages[0], pages[-1])
     if error:
         raise core.ToolError("invalid_argument", f"Odczyt tekstu PDF nie powiódł się: {error}",
                              "Plik PDF może być uszkodzony albo zaszyfrowany; pdf_mode=image zwraca strony jako obrazy.")
@@ -539,8 +577,10 @@ def _read_single(arg: dict, ctx, requested: str, max_chars: int) -> core.ToolRes
             data["overflow_file"] = stored
     etag = cache.etag(f"{text}\0{meta['sha256'][:12]}")
     literal = "" if done.get("header") or done.get("blocks") else text
-    return core.ToolResult(data=data, text=text, verbatim=literal, control=done["control"], etag=etag, blocks=done.get("blocks", []),
-                           truncated=bool(meta.get("truncated")), target=done["path"], ref=done["path"])
+    outcome = core.ToolResult(data=data, text=text, verbatim=literal, control=done["control"], etag=etag, blocks=done.get("blocks", []),
+                              truncated=bool(meta.get("truncated")), target=done["path"], ref=done["path"])
+    _read_source_link(done, outcome)
+    return outcome
 
 
 def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.ToolResult:
@@ -551,7 +591,9 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
     entries: list[dict] = []
     blocks: list[dict] = []
     denied = 0
-    for original in requested:
+    links: list[dict] = []
+    for position, original in enumerate(requested, 1):
+        notify.progress(position, len(requested), f"czytam {position}/{len(requested)}: {os.path.basename(original) or original}")
         entry: dict = {"path": original}
         groups.append(original)
         try:
@@ -571,6 +613,8 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
             groups += ["  " + _header_line(meta)] if done.get("header") else done["out"]
             groups += ["  " + line for line in done["control"]]
             blocks += done.get("blocks", [])
+            if meta.get("kind") in ("image", "pdf"):
+                links.append(core.link_item(done["path"], "plik źródłowy"))
         except guard.PolicyDenied:
             denied += 1
             entry["error"] = "protected_path"
@@ -583,12 +627,13 @@ def _read_batch(arg: dict, ctx, requested: list[str], max_chars: int) -> core.To
     read_count = sum(1 for entry in entries if "error" not in entry)
     return core.ToolResult(data={"files": entries, "files_read": read_count}, text=text, verbatim=text, etag=cache.etag(text),
                            hidden_by_policy=denied,
-                           blocks=blocks,
+                           blocks=blocks, links=links,
                            target=f"{len(requested)} plików", digest=f"Odczytano {read_count} z {len(requested)} plików.",
                            status="ok" if read_count else "error", is_error=read_count == 0)
 
 
 def _read_handler(arg: dict, ctx) -> core.ToolResult:
+    core.choice_argument(arg, "syntax", ("outline", "symbols"), "")  # nieznana wartość to Błąd argumentów
     requested = [core.text_argument(arg, "file_path")] if arg.get("file_path") else []
     requested += [path for path in _string_list(arg.get("paths"), "paths", MAX_BATCH) if path not in requested]
     if not requested:
@@ -1086,6 +1131,7 @@ READ_DESCRIPTION = """Czyta plik tekstowy, obraz, PDF albo notebook i zwraca tre
 - Bez selektora wynik ma najwyżej 2000 wierszy i max_chars znaków; dalszą część zwraca offset równy next_offset.
 - Pierwszy wiersz wyniku (@ etag=…) zawiera etag; unchanged_since o wartości etag zwraca wynik bez treści, gdy plik nie zmienił się.
 - Ścieżki chronione są odrzucane bez ujawnienia zawartości.
+- syntax=symbols zwraca tylko listę funkcji i klas Pythona z numerami wierszy, bez treści.
 
 NIE należy czytać plików binarnych ani katalogów; do listy plików służy danaco_glob, do treści wielu plików danaco_grep.
 
@@ -1139,7 +1185,8 @@ def _read_schema() -> tuple[dict, dict, dict]:
         "around": prop("object", "Okolice trafień {pattern: wyrażenie regularne, context: 0–100, domyślnie 3}", UNSET,
                        properties={"pattern": {"type": "string"}, "context": {"type": "integer"}}, required=["pattern"]),
         "paths": prop("array", "Dodatkowe pliki do odczytu; razem z file_path najwyżej 20", UNSET, items={"type": "string"}),
-        "syntax": prop("string", "Wartość outline zwraca zarys pliku", UNSET, enum=["outline"]),
+        "syntax": prop("string", "Wartość outline zwraca zarys pliku; symbols zwraca wyłącznie listę funkcji i klas Pythona z numerami wierszy "
+                       "(bez treści)", UNSET, enum=["outline", "symbols"]),
         "symbol": prop("string", "Funkcja lub klasa Pythona do odczytu (Klasa.metoda)", UNSET),
         "header_only": prop("boolean", "Zwraca tylko rozmiar, sha256, EOL, kodowanie i liczbę wierszy", "false"),
         "numbers": prop("boolean", "Dodaje numery wierszy", "true"),
