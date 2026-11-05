@@ -17,6 +17,7 @@ root_packages =
     tasks_store
     tasks_views
     report_tool
+    status_tool
     web_http
     web_render
 
@@ -40,6 +41,7 @@ forbidden_modules =
     tasks_store
     tasks_views
     report_tool
+    status_tool
     web_http
     web_render
 
@@ -56,6 +58,7 @@ forbidden_modules =
     tasks_store
     tasks_views
     report_tool
+    status_tool
     web_http
     web_render
 
@@ -66,6 +69,7 @@ source_modules =
     tasks_store
     tasks_views
     report_tool
+    status_tool
 forbidden_modules =
     files_ops
     files_read_tools
@@ -90,6 +94,7 @@ forbidden_modules =
     tasks_store
     tasks_views
     report_tool
+    status_tool
 
 [importlinter:contract:rdzen]
 name = Rdzen nie importuje narzedzi
@@ -113,6 +118,7 @@ forbidden_modules =
     tasks_store
     tasks_views
     report_tool
+    status_tool
     web_http
     web_render
 
@@ -137,5 +143,6 @@ forbidden_modules =
     tasks_store
     tasks_views
     report_tool
+    status_tool
     web_http
     web_render
