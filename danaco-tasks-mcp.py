@@ -55,11 +55,16 @@ def native_dir(session: str) -> str | None:
     return os.path.join(base, session) if base else None
 
 
+def progress_bar_enabled() -> bool:
+    """`DCC_TOOLS_TASKS_PROGRESS_BAR` (domyślnie 1): widoki zadań i tablica tasks.md pokazują pasek postępu przy zadaniach z polem progress."""
+    return bool(core.setting(AREA, "PROGRESS_BAR", default=True, kind="bool"))
+
+
 def write_board(session: str, data: dict) -> list[str]:
     """Zapisuje tasks.md w katalogu wyników sesji; zwraca ostrzeżenia."""
     if not core.setting(AREA, "BOARD_SYNC", default=DEFAULTS["BOARD_SYNC"], kind="bool"):
         return []
-    text = tv.render_board_file(data["tasks"], session, data["rev"], time.time())
+    text = tv.render_board_file(data["tasks"], session, data["rev"], time.time(), progress_bar_enabled())
     try:
         ts.atomic_write(os.path.join(results_output.session_dir(session, create=True), "tasks.md"), text)
     except OSError as error:
@@ -120,8 +125,22 @@ def build_create_specs(arg: dict) -> list[dict]:
     return [single]
 
 
+def create_progress_specs(specs: list) -> list:
+    """Pole progress zadań (tryb pojedynczy i elementy wsadu) jako liczba 0–100; napis z cyframi akceptowany, reszta to błąd argumentów."""
+    return [{**spec, "progress": core.integer_argument(spec, "progress", 0, 0, 100)} if isinstance(spec, dict) and spec.get("progress") is not None
+            else spec for spec in specs]
+
+
+def create_links(result: core.ToolResult, created: list[str]) -> None:
+    """Odnośniki wyniku: karta każdego utworzonego zadania i tablica sesji (przy BOARD_SYNC=1)."""
+    for tid in created:
+        result.add_link(TASK_PREFIX + tid, f"Zadanie {tid}.", "text/markdown", f"zadanie {tid}")
+    if created and core.setting(AREA, "BOARD_SYNC", default=DEFAULTS["BOARD_SYNC"], kind="bool"):
+        result.add_link(BOARD_URI, "Tablica zadań sesji.", "text/markdown", "tasks.md")
+
+
 def task_create(arg: dict, ctx: core.Context) -> core.ToolResult:
-    specs = build_create_specs(arg)
+    specs = create_progress_specs(build_create_specs(arg))
     explicit = core.boolean_argument(arg, "dedupe", None, allow_none=True)
     store = make_store(ctx.session)
     outcome = store.create(specs, dedupe=core.setting(AREA, "DEDUPE", explicit, DEFAULTS["DEDUPE"], kind="bool"))
@@ -143,8 +162,10 @@ def task_create(arg: dict, ctx: core.Context) -> core.ToolResult:
     digest = ("Utworzono zadanie" if count == 1 else f"Utworzono {count} {activity.plural(count, 'zadanie', 'zadania', 'zadań')}"
               ) if count else "Zadanie już istnieje"
     target = f"{names[0]['id']} {names[0]['subject']}" if len(names) == 1 else f"{len(names)} zadań"
-    return core.ToolResult(data=data, confirm={"quiet": confirm, "compact": confirm}, digest=digest, target=target,
-                           ref=ids[0] if ids else "", control=warn_lines(outcome["warnings"]), allow_save=False)
+    result = core.ToolResult(data=data, confirm={"quiet": confirm, "compact": confirm}, digest=digest, target=target,
+                             ref=ids[0] if ids else "", control=warn_lines(outcome["warnings"]), allow_save=False)
+    create_links(result, outcome["created"])
+    return result
 
 
 def history_slice(task: dict, mode: str, since_rev: int) -> list[dict]:
@@ -227,8 +248,9 @@ def task_list(arg: dict, ctx: core.Context) -> core.ToolResult:
     ids, next_cursor = list_page(arg, ctx, [v["id"] for v in selected]) if view == "list" else ([v["id"] for v in selected], "")
     page = [index[i] for i in ids if i in index]
     preference = arg.get("format") or core.setting(AREA, "LIST_FORMAT", default=DEFAULTS["LIST_FORMAT"], choices=LIST_PREFERENCES)
-    text = tv.render_view(view, page, tasks, preference == "markdown", group_by)
-    markdown = tv.render_view(view, page, tasks, True, group_by)
+    bar = progress_bar_enabled()
+    text = tv.render_view(view, page, tasks, preference == "markdown", group_by, bar)
+    markdown = tv.render_view(view, page, tasks, True, group_by, bar)
     data: dict = {"total": len(selected), "returned": len(page), "rev": data_in["rev"]}
     if view == "summary":
         data.update(tv.summary_data(selected, tasks))
@@ -422,7 +444,8 @@ TASK_ITEM = {"type": "object", "additionalProperties": False, "properties": {
     "status": {"type": "string", "enum": list(ts.STATUSES)}, "priority": {"type": "string", "enum": list(ts.PRIORITIES)},
     "tags": {"type": "array", "items": {"type": "string"}}, "blockedBy": {"type": "array", "items": {"type": "string"}},
     "blocks": {"type": "array", "items": {"type": "string"}}, ts.ASSIGNEE: {"type": "string"}, "metadata": {"type": "object"},
-    "done_when": {"type": "string"}, "due": {"type": "string"}, "estimate_min": {"type": "integer"}, "parent_id": {"type": "string"}}}
+    "done_when": {"type": "string"}, "due": {"type": "string"}, "estimate_min": {"type": "integer"}, "parent_id": {"type": "string"},
+    "progress": {"type": "integer", "minimum": 0, "maximum": 100}}}
 
 SHARED_FIELDS = {
     "description": text_property("Opis zadania: zakres i kryterium wykonania. Domyślnie brak.", maxLength=ts.DESCRIPTION_MAX),
@@ -510,11 +533,15 @@ def create_spec() -> core.ToolSpec:
                        "description": "Wsad do 200 zadań z polami jak w trybie pojedynczym. Domyślnie brak."},
              "dedupe": {"type": "boolean", "description": "Zwraca istniejące otwarte zadanie o tym samym temacie zamiast kopii. Domyślnie false."},
              "done_when": SHARED_FIELDS["done_when"], "due": SHARED_FIELDS["due"], "estimate_min": SHARED_FIELDS["estimate_min"],
-             "parent_id": SHARED_FIELDS["parent_id"]},
+             "parent_id": SHARED_FIELDS["parent_id"],
+             "progress": {"type": "integer", "minimum": 0, "maximum": 100,
+                          "description": "Postęp zadania w procentach (0–100); 100 nie zmienia statusu. Widoczny w tablicy tasks.md "
+                                         "i w widokach list, board, tree jako pasek. Domyślnie brak."}},
             [], {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
             {"task": {"type": "object"}, "tasks": {"type": "array"}, "created": {"type": "array"}, "refs": {"type": "object"},
              "duplicates": {"type": "array"}, "rev": {"type": "integer"}},
-            "task", levels={"tasks": "S", "ref": "S", "dedupe": "S", "done_when": "S", "due": "S", "estimate_min": "S", "parent_id": "S"},
+            "task", levels={"tasks": "S", "ref": "S", "dedupe": "S", "done_when": "S", "due": "S", "estimate_min": "S", "parent_id": "S",
+                            "progress": "S"},
             target=lambda a: str(a.get("subject") or "wsad")))
 
 
