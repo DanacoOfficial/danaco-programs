@@ -34,7 +34,7 @@ AGENTS = load_module("danaco_agents_mcp_watch", MCP / "danaco-agents-mcp.py")
 SESSION = "s1"
 ACCOUNT = "danaco-official"
 RESULT_TEXT = "wynik próbny agenta\nkolejny wiersz\n"
-TOOLS_LIST_SHA256 = "b8aaaef6eade333a755a81fbf691d7a13fa8b1602d67601334673793822cda6f"
+TOOLS_LIST_SHA256 = "7fe98bb383a2f93947ade33d9a48019cf6c83f962016b1a15addc5435fa0a9f4"  # od dodania pola `notify` w danaco_agent_start
 LAUNCH_ENABLED = {"DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED": "1"}
 
 

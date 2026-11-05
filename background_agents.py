@@ -895,7 +895,7 @@ def check_start_burst(sesja: str, konfig: dict, typ_zgody: str = "") -> None:
 
 def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", katalog_roboczy: str = "",
             role: str = "", effort: str = "", max_turns: int | None = 0, budget_usd: float | None = 0,
-            write_scope=None, worktree: bool | None = None, czekaj_s: float = 20, worktree_base: str = "") -> dict:
+            write_scope=None, worktree: bool | None = None, czekaj_s: float = 20, worktree_base: str = "", notify: str = "") -> dict:
     """Start agenta w tle. Parametry zespołu (PA §A4.13, wszystkie opcjonalne): `role` (wartości domyślne z `roles.json`),
     `effort`, `max_turns`, `budget_usd` (łącznie ze wznowieniami), `write_scope` (lista katalogów zapisu, egzekwowana hookiem
     w sesji agenta przez `DANACO_WRITE_SCOPE`; nakładanie na zakres pracującego agenta sesji = odmowa) i `worktree` (własne
@@ -1005,7 +1005,7 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
                 "tur": 0, "pid_runnera": None, "pid_procesu": None,
                 "rola": rola, "rola_nazwa": nazwa_roli if rola else "", "effort": effort, "max_turns": max_turns,
                 "budget_usd": budget_usd, "write_scope": zakres, "write_scope_logical": jawny_zakres, "worktree": drzewo,
-                "koszt_laczny_usd": 0.0, **account_process_parameters()}
+                "koszt_laczny_usd": 0.0, **account_process_parameters(), **({"notify": notify} if notify else {})}
         try:
             reserve_slot(dane)
         except AgentError:

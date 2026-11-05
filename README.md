@@ -383,6 +383,7 @@ pełny.
 Lista modeli w polu `model` pochodzi z konfiguracji agentów
 (`/danaco-nexus/danaco-config/danaco-server-config/hooks/work-mode/agents.json` oraz zmienna konta
 `DCC_BACKGROUND_AGENTS_ALLOWED_MODELS`); serwer przyjmuje nazwę krótką albo pełny identyfikator.
+Powiadomienie domyślne: `DCC_BACKGROUND_AGENTS_NOTIFY` (`agents.json`).
 
 ---
 
@@ -583,6 +584,9 @@ Uruchamia agenta w tle. Agent nie widzi rozmowy; `task` jest pełnym zleceniem.
 - **`type`:** `enum ogolny/orkiestrator/planowanie/rozpoznanie/weryfikator/wykonawca` · wymagany:
   nie · domyślna: typ z roli, bez roli typ domyślny konta · poziom: wszystkie · Typ agenta i jego
   uprawnienia.
+- **`notify`:** `enum none/finish/error` · wymagany: nie · domyślna: wartość
+  DCC_BACKGROUND_AGENTS_NOTIFY (finish) · poziom: wszystkie · Powiadomienie dziennika do klienta po
+  zmianie stanu agenta: finish (zakończenie, błąd, zatrzymanie), error (tylko błąd) albo none.
 - **`role`:** `enum researcher/executor/controller/debugger` · wymagany: nie · domyślna: brak roli ·
   poziom: wszystkie · Rola ustawiająca wartości domyślne pozostałych pól.
 - **`model`:** `string ≤200 zn.` · wymagany: nie · domyślna: model roli, konta albo typu · poziom:
@@ -1877,7 +1881,9 @@ Sekcja `gateway` ma wartość `null` bez odczytu widoku bramy.
 - **Wynik:** `danaco_agent_result` skraca wynik do 40 wierszy i 4000 znaków (`full=true`: najwyżej
   10000 znaków); całość leży w `wynik.txt` w katalogu agenta
 - **Powiadomienie:** zmiana stanu agenta jest wysyłana do klienta jako `notifications/message`
-  (logger `danaco.agents`) zgodnie z polem `notify`
+  (logger `danaco.agents`) zgodnie z polem `notify`; `danaco_agent_start` zapisuje je we wpisie
+  rejestru (`none`, `finish` albo `error`; bez pola `notify` w wywołaniu obowiązuje
+  `DCC_BACKGROUND_AGENTS_NOTIFY`, domyślnie `finish`), a wpis bez pola czyta się jak wartość domyślną
 
 ### Zadanie powłoki w tle
 
