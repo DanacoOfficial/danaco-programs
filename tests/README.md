@@ -111,6 +111,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-config/danaco-mcp-programs-config
 - `test_cache.py` — `cache.py`: `etag`, „bez zmian”, LRU w pamięci i na dysku, migawki kursora z TTL · tworzy: danaco-official · trwały: tak
 - `test_activity.py` — `activity.py`: digest po polsku, wiersz czytelny, `activity.jsonl` i `activity.md`, `seq`, poziomy, retencja · tworzy: danaco-official · trwały: tak
 - `test_results_output.py` — `results_output.py`: `save_to` (ścieżki względne i bezwzględne, kolizje, dowiązania, ścieżki chronione) · tworzy: danaco-official · trwały: tak
+- `test_session_summary.py` — `session_summary.py`: pulpit sesji `session.json` (liczniki z dziennika, zadania, zadania w tle, dwa serwery jednej sesji, maskowanie, przełącznik, ograniczanie zapisów) · tworzy: danaco-official · trwały: tak
 - `test_tool_contract.py` — kontrakt opisu i schematu każdego serwera z `servers.tsv` oraz brak nalotu w tekście wyniku · tworzy: danaco-official · trwały: tak
 - `test_builtin_tool_names.py` — teksty dla modelu (opisy narzędzi, opisy pól, instrukcje serwerów, komunikaty rdzenia) bez nazw narzędzi wbudowanych Code CLI (Read, Write, Edit, Bash, Glob, Grep, WebFetch, Task*) · tworzy: danaco-official · trwały: tak
 - `test_clean_output.py` — czysty wynik: reguły lintu ramy, wybór pól `fields` z danymi nieskalarnymi, nagłówek verbose przy `save_to` i korelacja zdarzeń zakończenia zadań w tle · tworzy: danaco-official · trwały: tak

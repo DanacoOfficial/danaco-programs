@@ -119,6 +119,8 @@ Moduły rdzenia:
   `SnapshotStore` (migawki dla `cursor`)
 - **`activity.py`:** digest po polsku, dziennik `activity.jsonl` i `activity.md`
 - **`results_output.py`:** katalog wyników sesji i zapis `save_to`
+- **`session_summary.py`:** pulpit sesji `session.json` (`build`, `refresh`, `flush`); stan zadań, zadań w
+  tle i agentów czytają funkcje `read_state` modułów `tasks_store`, `shell_jobs` i `agent_registry`
 
 Dwa rodzaje narzędzi w jednym `Server`:
 
@@ -279,6 +281,7 @@ danaco-agents-preview  rejestr agentów  odczyt
 danaco-agents-preview  widok bramy API  odczyt
 danaco-agents-preview  preview.json     zapis
 aplikacja desktop      preview.json     odczyt
+aplikacja desktop      session.json     odczyt
 aplikacja desktop      katalog wyników  odczyt
 ```
 
@@ -370,6 +373,7 @@ Wykaz plików i katalogów `/danaco-nexus/danaco-config/danaco-mcp-programs-conf
 - `cache.py` — `etag`, „bez zmian”, pamięć podręczna LRU, migawki kursora · tworzy: danaco-official · trwały: tak
 - `activity.py` — digest po polsku i dziennik aktywności (`activity.jsonl`, `activity.md`) · tworzy: danaco-official · trwały: tak
 - `results_output.py` — katalog wyników sesji i zapis `save_to` · tworzy: danaco-official · trwały: tak
+- `session_summary.py` — pulpit sesji `session.json` w katalogu wyników: liczniki, trwające wywołania, zadania, zadania w tle, agenci, ostatnie zdarzenia i ostrzeżenia, budowane z plików sesji · tworzy: danaco-official · trwały: tak
 <!-- nazwy-ok:start -->
 - `deploy/` — kontrola rejestracji serwerów MCP względem profili kont; własny opis w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/deploy/README.md` · tworzy: danaco-official · trwały: tak
 - `tests/` — testy serwerów, rdzenia, guarda, kontraktu narzędzi, rejestru, wdrożenia i zgodności README; własny opis w `/danaco-nexus/danaco-config/danaco-mcp-programs-config/tests/README.md` · tworzy: danaco-official · trwały: tak
@@ -1479,6 +1483,8 @@ spoza `A-Za-z0-9._-` zastępuje `_`; sesja bez identyfikatora: `bez-sesji`) o uk
 ├── activity.jsonl
 ├── activity.md
 ├── structured.jsonl
+├── session.json
+├── session.json.lock
 ├── tasks.md
 ├── reports/
 │   ├── items.jsonl
@@ -1495,6 +1501,34 @@ spoza `A-Za-z0-9._-` zastępuje `_`; sesja bez identyfikatora: `bez-sesji`) o uk
   `session`, `status`, `seq` wiersza dziennika, `data`; poświadczenia zamaskowane, napisy przycięte
   do 4000 znaków; plik nie powstaje przy `DCC_TOOLS_CORE_ACTIVITY_LEVEL=off` ani
   `DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0`
+- **`session.json`:** pulpit sesji dla aplikacji desktop (prawa 0660, zapis atomowy), odświeżany po
+  każdym zdarzeniu dziennika, zmianie magazynu zadań i zmianie stanu zadania w tle; każdy zapis buduje
+  cały obraz z plików sesji (nie z pamięci procesu), więc sześć serwerów jednej sesji nie nadpisuje
+  się wzajemnie — zapisy szereguje `flock` na pliku `session.json.lock`; zapisy w oknie 500 ms łączą się
+  w jeden, a serwer zapisuje obraz końcowy przy zamknięciu. Plik nie powstaje przy
+  `DCC_TOOLS_CORE_SESSION_SUMMARY=0` ani `DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0`. Struktura
+  (`schema_version` 1):
+  - `generated_at`, `session`, `account` (`DANACO_ACCOUNT` albo konto procesu), `server` (serwer
+    piszący)
+  - `counters`: `calls`, `ok`, `unchanged`, `error`, `denied`, `limit`, `exited`, `stopped`,
+    `masked`, `truncated`, `partial` — z całego `activity.jsonl` sesji, liczone przyrostowo; przy pliku
+    większym niż 20 MB liczone są ostatnie 20 MB i `partial` ma wartość `true`; `calls` to zdarzenia
+    końcowe (bez stanu `running`), `masked` liczy zdarzenia ze szczegółem `zamaskowano: …` (dziennik
+    przechowuje szczegóły tylko dla stanów `error`, `denied`, `limit`, `exited`), `truncated` zdarzenia
+    z polem `truncated`
+  - `running`: `tool`, `target`, `since`, `progress_pct` (zdarzenia `running` bez zdarzenia
+    zakończenia o tym samym `corr` albo `ref`)
+  - `tasks`: `total`, `open`, `pending`, `in_progress`, `blocked`, `ready`, `done`, `cancelled`,
+    `overdue`
+  - `jobs`: `id`, `label`, `state`, `since`, `exit_code`, `progress_pct`, `last_progress` (najwyżej
+    80 znaków); `agents`: `number`, `state`, `type`, `model`, `started_at`, `cost_usd`, `turns`,
+    `last_step` (najwyżej 120 znaków; tylko wpisy rejestru tej sesji, bez treści zadania)
+  - `last_events` (ostatnie 10 wierszy `activity.md`), `results_dir`, `results` (`files`, `reports`,
+    `overflow`: liczby plików), `warnings` (np. `guard_source=fallback`, `wyniki ucięte: 2`, `zadania
+    po terminie: 1`)
+
+  Wszystkie napisy mają najwyżej 200 znaków i przechodzą przez `mask`. Brakujące źródło (np. magazyn
+  zadań) daje zera albo pustą listę.
 - **`tasks.md`:** tablica zadań sesji (zapisywana przy `DCC_TOOLS_TASKS_BOARD_SYNC=1`)
 - **`reports/`:** wpisy ręczne (`items.jsonl`) i nagłówek (`meta.json`) raportu sesji
 - **`files/`:** pliki zapisane przez pole `save_to` ze ścieżką względną
@@ -1510,8 +1544,8 @@ podaje `saved_to`, rozmiar, skrót i pierwsze `DCC_TOOLS_CORE_SAVE_PREVIEW_LINES
 
 Pole `status` zdarzenia w `activity.jsonl` opisuje rozdział 7. Pozostałe pola zdarzenia: `v`, `seq`,
 `ts`, `session`, `agent`, `tool`, `kind` (`read`, `write`, `exec`, `net`, `task`, `report`),
-`phase`, `target`, `digest`, `elapsed_ms`, `ref`, `corr`, `parent`, `note`, `detail`, `exit_code`;
-pola puste są pomijane.
+`phase`, `target`, `digest`, `elapsed_ms`, `ref`, `corr`, `parent`, `note`, `detail`, `exit_code`,
+`truncated` (tylko wartość `true`, gdy tekst wyniku ucięto do limitu); pola puste są pomijane.
 
 ### Rejestr agentów i dane podglądu
 
@@ -1806,6 +1840,8 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   skrócone opisy pól wspólnych w schemacie narzędzi (oszczędność tokenów schematu).
 - **`DCC_TOOLS_CORE_SCHEMA_LEVEL`:** typ: tekst · domyślna: `standard` · dozwolone: `basic`,
   `standard`, `full` · Które pola wspólne schemat narzędzi udostępnia modelowi.
+- **`DCC_TOOLS_CORE_SESSION_SUMMARY`:** typ: przełącznik · domyślna: `1` · dozwolone: `1`, `0` · 1 =
+  katalog wyników sesji ma plik session.json z pulpitem sesji odświeżanym po każdym zdarzeniu.
 - **`DCC_TOOLS_CORE_STRUCTURED_OUTPUT`:** typ: przełącznik · domyślna: `0` · dozwolone: `1`, `0` · 1
   = odpowiedź niesie structuredContent i outputSchema; wtedy Code CLI podaje modelowi dane
   strukturalne zamiast tekstu.
