@@ -9,6 +9,7 @@ konfiguracji: zmienna środowiska serwera `DANACO_CONFIG_ROOT`, a bez niej `/<se
 from __future__ import annotations
 
 import os
+import re
 import socket
 import sys
 import tempfile
@@ -57,6 +58,21 @@ def config_root() -> str:
 
 def session_id() -> str:
     return os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}"
+
+
+SESSION_ID_VARIABLE = "DANACO_CODE_CLI_SESSION_ID"
+SESSION_ID_PATTERN = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def code_cli_session_id() -> str:
+    """Identyfikator sesji Code CLI (UUID) dla poleceń: `DANACO_CODE_CLI_SESSION_ID` procesu serwera, a bez niej `CLAUDE_CODE_SESSION_ID`;
+    pusty napis, gdy żadna z nich nie jest identyfikatorem. Polecenia powłoki nie dostają `CLAUDE_CODE_SESSION_ID`, więc ta zmienna
+    jest ich jedynym źródłem identyfikatora sesji (czytają ją m.in. `danaco-session-title` i `danaco-session-takeover`)."""
+    for name in (SESSION_ID_VARIABLE, "CLAUDE_CODE_SESSION_ID"):
+        value = os.environ.get(name, "").strip().lower()
+        if SESSION_ID_PATTERN.fullmatch(value):
+            return value
+    return ""
 
 
 def core_enabled() -> bool:

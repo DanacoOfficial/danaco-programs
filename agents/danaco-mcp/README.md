@@ -326,6 +326,14 @@ Serwer uruchamia się ponownie z samymi zmiennymi z listy dozwolonej
 `SECRET`, `PASSWORD`, `API_KEY`, `AUTH` w nazwie) nie przechodzą nigdy, w tym
 `CLAUDE_CODE_MESSAGING_TOKEN`.
 
+Polecenia `danaco_shell` dostają `DANACO_SESSION` (katalog sesji; gdy ma ją serwer), `TMPDIR` oraz
+`DANACO_CODE_CLI_SESSION_ID`: identyfikator sesji Code CLI (UUID), który serwer wyprowadza z własnej
+`DANACO_CODE_CLI_SESSION_ID`, a gdy jej nie ma, z `CLAUDE_CODE_SESSION_ID` (`mcp_environment.code_cli_session_id`);
+wartość niebędąca UUID nie przechodzi. `CLAUDE_CODE_SESSION_ID` do poleceń nie przechodzi, więc ta zmienna jest
+jedynym źródłem identyfikatora sesji dla programów uruchamianych z powłoki MCP (czytają ją m.in.
+`danaco-session-title` i `danaco-session-takeover`). Pole `env` wywołania nie może jej nadpisać (nie ma jej na liście
+`DCC_TOOLS_SHELL_ENV_ALLOWED`).
+
 Wyjątek dotyczy rodziny zmiennych sterujących narzędzi własnych (`DCC_TOOLS_…`,
 `DANACO_CODE_CLI_TOOLS_…`): fragment blokuje zmienną wyłącznie jako cały człon nazwy rozdzielony `_`
 (`…_API_KEY`, `…_TOKEN`, `…_PASSWORD`); nazwy z liczbą mnogą (`DCC_TOOLS_CORE_BUDGET_TOKENS`)

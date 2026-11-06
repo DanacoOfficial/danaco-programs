@@ -474,15 +474,27 @@ class DirectoryAndEnvironmentTests(ShellCase):
         self.assertEqual(result["structuredContent"]["cwd"], str(self.root))
 
     def test_child_environment_is_system_set_plus_explicit_session_and_tmpdir(self):
-        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "tajny", "DCC_TOOLS_SHELL_JOBS_MAX": "5", "CLAUDE_CODE_SESSION_ID": "sess-shell",
+        session = "0cb4e711-d224-4e94-a50f-0c4e1efbf6a1"
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "tajny", "DCC_TOOLS_SHELL_JOBS_MAX": "5", "CLAUDE_CODE_SESSION_ID": session,
                                           "MY_OTHER": "nie", "DANACO_PASSWORD": "tajne"}):
             names = dict(line.split("=", 1) for line in self.text(self.run_shell("env")).splitlines() if "=" in line)
         self.assertEqual(names["DANACO_SESSION"], str(self.root / "session-dir"))
         self.assertEqual(names["TMPDIR"], str(self.root))
+        self.assertEqual(names["DANACO_CODE_CLI_SESSION_ID"], session)
         self.assertIn("PATH", names)
         self.assertFalse({"GITHUB_TOKEN", "DCC_TOOLS_SHELL_JOBS_MAX", "CLAUDE_CODE_SESSION_ID", "MY_OTHER", "DANACO_PASSWORD",
                           "DCC_TOOLS_CORE_AUDIT_FILE", "DANACO_CODE_CLI_TOOLS_SHELL_ENABLED"} & set(names))
-        self.assertEqual([n for n in names if n.startswith(("DCC_", "DANACO_")) and n not in ("DANACO_SESSION", "DCC_TOOLS_SHELL_JOB_PROGRESS")], [])
+        self.assertEqual([n for n in names if n.startswith(("DCC_", "DANACO_"))
+                          and n not in ("DANACO_SESSION", "DANACO_CODE_CLI_SESSION_ID", "DCC_TOOLS_SHELL_JOB_PROGRESS")], [])
+
+    def test_session_id_variable_comes_from_the_server_environment_and_is_validated(self):
+        uuid_a, uuid_b = "0cb4e711-d224-4e94-a50f-0c4e1efbf6a1", "5a1c9e20-7b34-4c8d-9e11-2f4a6b8c0d12"
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": uuid_a, "DANACO_CODE_CLI_SESSION_ID": uuid_b}):
+            self.assertEqual(shell.child_environment()["DANACO_CODE_CLI_SESSION_ID"], uuid_b)  # jawna zmienna ma pierwszeństwo
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": uuid_a.upper()}):
+            self.assertEqual(shell.child_environment()["DANACO_CODE_CLI_SESSION_ID"], uuid_a)
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "sess-shell", "DANACO_CODE_CLI_SESSION_ID": "../../x"}):
+            self.assertNotIn("DANACO_CODE_CLI_SESSION_ID", shell.child_environment())  # nie-UUID nie przechodzi do poleceń
 
     def test_env_field_accepts_only_listed_names_and_refuses_credentials(self):
         refused = self.run_shell("true", env={"FREE_NAME": "x"})

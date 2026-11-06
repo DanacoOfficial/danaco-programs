@@ -137,11 +137,15 @@ def env_allowed_names() -> list[str]:
 
 
 def child_environment(extra: dict | None = None) -> dict:
-    """Środowisko polecenia: `command_environment` (zestaw systemowy bez poświadczeń) + jawny dopis DANACO_SESSION i TMPDIR
+    """Środowisko polecenia: `command_environment` (zestaw systemowy bez poświadczeń) + jawny dopis DANACO_SESSION, TMPDIR
+    i DANACO_CODE_CLI_SESSION_ID (identyfikator sesji Code CLI; `CLAUDE_CODE_SESSION_ID` do poleceń nie przechodzi)
     + nazwy z DCC_TOOLS_SHELL_ENV_ALLOWED (wartości z procesu serwera) + zmienne z pola `env` (zwalidowane)."""
     explicit = {"TMPDIR": os.environ.get("TMPDIR") or tempfile.gettempdir()}
     if os.environ.get("DANACO_SESSION"):
         explicit["DANACO_SESSION"] = os.environ["DANACO_SESSION"]
+    session = mcp_environment.code_cli_session_id()
+    if session:
+        explicit[mcp_environment.SESSION_ID_VARIABLE] = session
     env = mcp_environment.command_environment(**explicit)
     for name in env_allowed_names():
         if name in os.environ and not mcp_environment.is_credential_name(name):
