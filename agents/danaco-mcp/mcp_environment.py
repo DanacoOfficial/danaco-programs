@@ -8,6 +8,7 @@ konfiguracji: zmienna środowiska serwera `DANACO_CONFIG_ROOT`, a bez niej `/<se
 """
 from __future__ import annotations
 
+import glob
 import os
 import re
 import socket
@@ -60,6 +61,39 @@ def session_id() -> str:
     return os.environ.get("CLAUDE_CODE_SESSION_ID") or f"proces-{os.getppid()}"
 
 
+def resolve_session_dir() -> str:
+    """Katalog wyników sesji ($DANACO_SESSION); bez zmiennej odtwarza po id8 (8 znaków CLAUDE_CODE_SESSION_ID) globem w układach katalogów sesji."""
+    current = os.environ.get("DANACO_SESSION", "").strip()
+    if current and os.path.isdir(current):
+        return current
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID", "").strip()
+    id8 = session[:8]
+    if not id8:
+        return ""
+    config_dir = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
+    home = os.path.dirname(config_dir.rstrip("/")) if config_dir else os.environ.get("HOME", "").strip()
+    patterns = []
+    if home:
+        patterns += [f"{home}/sessions/*-{id8}", f"{home}/sessions/*/*-{id8}", f"{home}/sessions/*/*/*-{id8}"]
+    account = os.environ.get("USER", "").strip()
+    if account:
+        patterns.append(f"/{server_name()}/danaco-users/sessions/{account}/*-{id8}")
+    found = [path for pattern in patterns for path in glob.glob(pattern) if os.path.isdir(path)]
+    if not found:
+        return ""
+    return max(found, key=lambda path: os.stat(path).st_mtime)
+
+
+def ensure_session_env() -> str:
+    """Ustawia DANACO_SESSION w środowisku procesu, gdy nieustawiona a odtwarzalna; zwraca wartość albo pusty napis."""
+    if os.environ.get("DANACO_SESSION", "").strip():
+        return os.environ["DANACO_SESSION"]
+    resolved = resolve_session_dir()
+    if resolved:
+        os.environ["DANACO_SESSION"] = resolved
+    return resolved
+
+
 SESSION_ID_VARIABLE = "DANACO_CODE_CLI_SESSION_ID"
 SESSION_ID_PATTERN = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
@@ -73,6 +107,38 @@ def code_cli_session_id() -> str:
         if SESSION_ID_PATTERN.fullmatch(value):
             return value
     return ""
+
+
+def ensure_session_directory() -> str:
+    """Odtwarza katalog wyników sesji (DANACO_SESSION), gdy launcher nie przekazał tej zmiennej do procesu serwera:
+    szuka katalogu *-<id8> (data w nazwie to data utworzenia, więc glob, nie wyliczenie) i zapisuje go do środowiska.
+    Zwraca ustaloną ścieżkę albo bieżącą wartość zmiennej (także pustą)."""
+    current = os.environ.get("DANACO_SESSION", "").strip()
+    if current:
+        return current
+    sid = code_cli_session_id()
+    if not sid:
+        return ""
+    id8 = sid[:8]
+    bases = []
+    config = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
+    if config:
+        bases.append(os.path.join(os.path.dirname(config.rstrip("/")), "sessions"))
+    home = os.environ.get("HOME", "").strip()
+    if home:
+        bases.append(os.path.join(home, "sessions"))
+    account = os.environ.get("USER", "").strip()
+    if account:
+        bases.append(f"/{server_name()}/danaco-users/sessions/{account}")
+    matches = []
+    for base in dict.fromkeys(bases):
+        for pattern in (f"*-{id8}", f"*/*-{id8}", f"*/*/*-{id8}"):
+            matches.extend(p for p in glob.glob(os.path.join(base, pattern)) if os.path.isdir(p))
+    if not matches:
+        return ""
+    chosen = max(dict.fromkeys(matches), key=os.path.getmtime)
+    os.environ["DANACO_SESSION"] = chosen
+    return chosen
 
 
 def core_enabled() -> bool:
@@ -117,6 +183,7 @@ def command_environment(source: dict[str, str] | None = None, /, **extra: str) -
 
 def restart_with_allowed_environment(argv: list[str] | None = None) -> None:
     """Uruchamia program ponownie z samymi zmiennymi dozwolonymi, jeśli środowisko zawiera inne (raz, znacznik MARKER)."""
+    ensure_session_env()
     if os.environ.get(MARKER) == "1":
         return
     clean = server_environment()

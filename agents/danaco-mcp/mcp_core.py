@@ -1626,6 +1626,7 @@ class Server:
 
     def serve(self) -> None:
         mcp_environment.restart_with_allowed_environment()
+        mcp_environment.ensure_session_directory()  # DANACO_SESSION odtworzona z identyfikatora sesji, gdy launcher jej nie przekazał
         if resources_enabled():
             self._attach_resources()  # zasoby rdzenia rejestrowane przed `initialize`; odnośniki `danaco://` są emitowane tylko do nich
         for line in sys.stdin:
