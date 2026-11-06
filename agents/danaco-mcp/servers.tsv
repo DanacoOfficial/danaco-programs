@@ -12,3 +12,4 @@ danaco-vm-windows	danaco-vm-windows-mcp.py
 danaco-vm-android	danaco-vm-android-mcp.py
 danaco-vm-linux	danaco-vm-linux-mcp.py
 danaco-vm-design-studio	danaco-vm-design-studio-mcp.py
+danaco-view-mcp	danaco-view-mcp.py
