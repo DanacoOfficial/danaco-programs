@@ -2,13 +2,5 @@
 # Serwery MCP (stdio) Danaco: nazwa serwera (prefiks narzędzi mcp__<nazwa>__) i program w tym katalogu uruchamiany przez
 # /usr/bin/python3. Serwery trafiają do sesji z launch.json; deploy/danaco-mcp-deploy usuwa dawne rejestracje zakresu user. Kolumny rozdziela tabulator.
 # nazwa	plik w repozytorium
-danaco-programs-mcp	danaco-programs-mcp.py
 danaco-agents-mcp	danaco-agents-mcp.py
-danaco-files-mcp	danaco-files-mcp.py
-danaco-shell-mcp	danaco-shell-mcp.py
-danaco-web-mcp	danaco-web-mcp.py
-danaco-tasks-mcp	danaco-tasks-mcp.py
-danaco-vm-windows	danaco-vm-windows-mcp.py
-danaco-vm-android	danaco-vm-android-mcp.py
-danaco-vm-linux	danaco-vm-linux-mcp.py
-danaco-vm-design-studio	danaco-vm-design-studio-mcp.py
+Danaco	danaco-code-mcp.py
