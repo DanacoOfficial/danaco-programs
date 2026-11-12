@@ -31,7 +31,7 @@ usługa `danaco-write-check` (czyta `write-probes.tsv`, pisze `write-check.md`),
 | `vms.json` | maszyny stref środowisk dla serwera MCP. Plik generowany, poza gitem. | `build_index.py` | tak |
 | `write-probes.tsv` | lista prób zapisu programów z pola `proba_zapisu`. Plik generowany, poza gitem. | `build_index.py` | tak |
 | `write-check.md` | raport ostatniej kontroli zapisu programów. Plik generowany, poza gitem. | `danaco-write-check` | tak |
-| `.blokada-rejestru`, `.blokada-git` | pliki blokad zapisu rejestru i równoległych commitów, puste | `flock` | tak |
+| `.registry-lock`, `.git-lock` | pliki blokad zapisu rejestru i równoległych commitów, puste | `flock` | tak |
 | `__pycache__/` | pamięć podręczna bajtkodu Pythona. Zawartość zarządzana przez Pythona. | python | nie |
 | `descriptions/` | NIEZNANE — do decyzji: pusty katalog bez odwołań w skryptach katalogu | NIEZNANE | NIEZNANE |
 
@@ -108,7 +108,7 @@ atomowy; polecenia `pokaz`, `ustaw`, `usun-pole`, `zastap`, `dodaj`, `usun`, `pr
    do ścieżki: każdy ma własne `python` i `pip`.
 3. Wpis w `registry/<dział>.json` według `registry-schema.json`; `sciezka` wskazuje polecenie z punktu 2,
    `skill` — katalog w `skills/`, jeśli jest.
-4. `flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/catalog/build_index.py` —
+4. `flock /danaco-nexus/danaco-programs/catalog/.registry-lock python3 /danaco-nexus/danaco-programs/catalog/build_index.py` —
    sprawdza wszystkie wpisy według `registry-schema.json` (wymagane pola, typy, długości, nieznane pola, istnienie
    skilla, powtórzenia, `aliases.json`) i kończy się kodem 1 przy błędach (indeks i tak powstaje).
    Każdy zapis do `registry/*.json`, `aliases.json`, `skills/indeks.json` i schematu: pod tą samą blokadą i atomowo

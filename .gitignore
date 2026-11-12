@@ -22,9 +22,9 @@
 # Wyniki usługi danaco-write-check i blokada rejestru
 /catalog/write-probes.tsv
 /catalog/write-check.md
-/catalog/.blokada-rejestru
+/catalog/.registry-lock
 
 __pycache__/
 
 # Blokada równoległych commitów agentów orkiestracji
-/catalog/.blokada-git
+/catalog/.git-lock

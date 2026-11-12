@@ -19,7 +19,7 @@ Bledy walidacji: wypisane, indeks i tak powstaje (produkcja czyta rejestr na zyw
 Wpis trafia do indeksu tylko wtedy, gdy jego sciezka istnieje na dysku.
 Nic z tego nie trafia do CLAUDE.md.
 Uruchomienie (pod blokada rejestru, zapis atomowy):
-  flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/catalog/build_index.py [--sprawdz]
+  flock /danaco-nexus/danaco-programs/catalog/.registry-lock python3 /danaco-nexus/danaco-programs/catalog/build_index.py [--sprawdz]
   --sprawdz  tylko walidacja i liczby, bez zapisu INDEX.md i paths.sh
 Proba na kopii: DANACO_CATALOG=<kopia katalogu> DANACO_INDEX=<plik> python3 build_index.py
 (paths.sh trafia wtedy do <kopia katalogu>/paths.sh).
@@ -471,7 +471,7 @@ def zbuduj(wpisy, aliasy=None):
         "(`/danaco-nexus/danaco-programs/catalog/paths.sh`, wczytywany przez `~/.profile` i `~/.bashrc`). Nie instaluj wlasnych",
         "odpowiednikow. Nowy program: katalog `/danaco-nexus/danaco-programs/<nazwa>`, polecenie w `/danaco-nexus/danaco-programs/bin`,",
         "wpis w `/danaco-nexus/danaco-programs/catalog/registry/<dzial>.json` (dzialy: `catalog/categories.json`, pola i wymagania:",
-        "`catalog/registry-schema.json`), potem `flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3",
+        "`catalog/registry-schema.json`), potem `flock /danaco-nexus/danaco-programs/catalog/.registry-lock python3",
         "/danaco-nexus/danaco-programs/catalog/build_index.py`.",
         "",
     ]
