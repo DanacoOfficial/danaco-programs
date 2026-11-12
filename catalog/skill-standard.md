@@ -204,7 +204,7 @@ standard — schemat sprawdza wtedy długości, a `build_index.py` układ sekcji
 
 ## 8. Zapis do rejestru
 
-Wyłącznie przez `danaco-registry` (`catalog/entry.py`): blokada `katalog/.blokada-rejestru`, kontrola
+Wyłącznie przez `danaco-registry` (`catalog/entry.py`): blokada `catalog/.registry-lock`, kontrola
 zmienianego wpisu według schematu i standardu, zapis atomowy. Plik jest wczytywany pod blokadą, więc
 kilku agentów może równolegle zmieniać różne wpisy tego samego pliku (`registry/kod.json`).
 
@@ -215,7 +215,7 @@ danaco-registry ustaw <polecenie> <pole> <wartość> [--json]
 danaco-registry usun-pole <polecenie> <pole>
 ```
 
-Po zmianach: `flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3
+Po zmianach: `flock /danaco-nexus/danaco-programs/catalog/.registry-lock python3
 /danaco-nexus/danaco-programs/catalog/build_index.py --sprawdz` (kod 0).
 
 ## 9. Treść

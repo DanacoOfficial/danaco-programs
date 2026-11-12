@@ -10,7 +10,7 @@ z polami "type": program | vm, "name", "category", "state": active | pending-reg
 opcjonalnie "skill_source").
 
 Uruchomienie (pod blokadą rejestru):
-  flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/catalog/indexes.py assign
+  flock /danaco-nexus/danaco-programs/catalog/.registry-lock python3 /danaco-nexus/danaco-programs/catalog/indexes.py assign
   python3 /danaco-nexus/danaco-programs/catalog/indexes.py reserve <program|vm> <nazwa> [--category D] [--skill-source SKILL]
   python3 /danaco-nexus/danaco-programs/catalog/indexes.py check
   python3 /danaco-nexus/danaco-programs/catalog/indexes.py show <nazwa|danaco-id-NNNN>

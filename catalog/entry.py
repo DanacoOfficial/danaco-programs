@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zapis do rejestru katalogu programów bezpieczny przy pracy wielu agentów naraz.
 
-Każda zmiana: blokada katalog/.blokada-rejestru (flock), kontrola zmienianego wpisu według schematu
+Każda zmiana: blokada catalog/.registry-lock (flock), kontrola zmienianego wpisu według schematu
 (registry-schema.json, pozycja narzedzia.items) i standardu 2 (build_index.sprawdz_standard),
 zapis atomowy (plik tymczasowy w tym samym katalogu, potem rename). Plik rejestru jest wczytywany
 dopiero pod blokadą, więc równoległe zapisy różnych wpisów tego samego pliku (np. registry/kod.json)
@@ -34,7 +34,7 @@ KATALOG = os.path.dirname(os.path.abspath(__file__))
 REJESTR = os.path.join(KATALOG, "registry")
 ALIASY = os.path.join(KATALOG, "aliases.json")
 DZIALY = os.path.join(KATALOG, "categories.json")
-BLOKADA = os.path.join(KATALOG, ".blokada-rejestru")
+BLOKADA = os.path.join(KATALOG, ".registry-lock")
 BIN = "/danaco-nexus/danaco-programs/bin"
 sys.path.insert(0, KATALOG)
 import build_index  # noqa: E402  (walidacja według schematu, ta sama co przy budowie indeksu)

@@ -1,6 +1,6 @@
 ---
 name: danaco-registry
-description: "danaco-registry (catalog/entry.py): jedyna dozwolona droga zapisu do rejestru katalogu programów Danaco (registry/*.json, aliases.json, categories.json, indexes.json): pokaz, ustaw, usun-pole, zastap, dodaj, usun, przenies, alias, usun-alias, dzial. Każda zmiana idzie pod blokadą katalog/.blokada-rejestru, z kontrolą zmienianego wpisu według schematu i standardu 2 oraz zapisem atomowym, więc wielu agentów może równolegle zmieniać wpisy tego samego pliku. Skrypt paczki tworzy kopię rejestru do bezpiecznych prób. Sięgaj po ten skill przy zleceniach: zmień opis albo pole programu w rejestrze, zastąp wpis po przepisaniu opisów w standardzie 2, dodaj nowy program, usuń program, przenieś do innej dziedziny, zamień na alias, opis dziedziny, dlaczego wpis został odrzucony."
+description: "danaco-registry (catalog/entry.py): jedyna dozwolona droga zapisu do rejestru katalogu programów Danaco (registry/*.json, aliases.json, categories.json, indexes.json): pokaz, ustaw, usun-pole, zastap, dodaj, usun, przenies, alias, usun-alias, dzial. Każda zmiana idzie pod blokadą catalog/.registry-lock, z kontrolą zmienianego wpisu według schematu i standardu 2 oraz zapisem atomowym, więc wielu agentów może równolegle zmieniać wpisy tego samego pliku. Skrypt paczki tworzy kopię rejestru do bezpiecznych prób. Sięgaj po ten skill przy zleceniach: zmień opis albo pole programu w rejestrze, zastąp wpis po przepisaniu opisów w standardzie 2, dodaj nowy program, usuń program, przenieś do innej dziedziny, zamień na alias, opis dziedziny, dlaczego wpis został odrzucony."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie danaco-registry (zapis wymaga prawa zapisu do katalog/, konta admin i agent); pozostałe serwery: nie dotyczy"
 metadata:
@@ -16,7 +16,7 @@ metadata:
 Rejestr katalogu programów (`/danaco-nexus/danaco-programs/catalog/registry/<dziedzina>.json`) opisuje
 każdy program: ścieżkę, opisy dla modelu, próbę działania, paczkę skilla, danaco-id. Czyta go serwer MCP
 `danaco-programy` i Nexus. `danaco-registry` (nakładka na `catalog/entry.py`) to jedyna dozwolona droga
-zmiany: plik rejestru wczytywany jest dopiero pod blokadą `katalog/.blokada-rejestru`, zmieniany wpis
+zmiany: plik rejestru wczytywany jest dopiero pod blokadą `catalog/.registry-lock`, zmieniany wpis
 sprawdzany według `registry-schema.json` i standardu 2, a zapis jest atomowy. Edycja plików rejestru
 edytorem, `sed` albo własnym skryptem gubi równoległe zapisy innych agentów i jest zakazana.
 
@@ -52,7 +52,7 @@ danaco-registry pokaz jq > "$TMPDIR/jq.json"
 # edycja pliku $TMPDIR/jq.json (Write albo python3), potem:
 danaco-registry zastap "$TMPDIR/jq.json"
 danaco-descriptions-test --polecenie jq
-flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/catalog/build_index.py --sprawdz
+flock /danaco-nexus/danaco-programs/catalog/.registry-lock python3 /danaco-nexus/danaco-programs/catalog/build_index.py --sprawdz
 ```
 
 Wpis zawsze buduj z bieżącego (`pokaz` tuż przed zapisem): pola, których nie zmieniasz (np.
@@ -111,7 +111,7 @@ danaco-registry nieznane-polecenie > /dev/null 2>&1 || echo "kod=$?"
 
 ```bash przepis
 # limit: 300
-flock /danaco-nexus/danaco-programs/catalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/catalog/build_index.py --sprawdz > indeks.txt 2>&1; echo "kod=$?"
+flock /danaco-nexus/danaco-programs/catalog/.registry-lock python3 /danaco-nexus/danaco-programs/catalog/build_index.py --sprawdz > indeks.txt 2>&1; echo "kod=$?"
 # oczekiwane: kod=
 ```
 
