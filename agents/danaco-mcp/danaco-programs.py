@@ -42,7 +42,7 @@ MODE_NAMES = {"lokalny": "local", "zdalny": "remote"}
 _declared_mode = (os.environ.get("DANACO_PROGRAMS_MODE") or "").lower()
 MODE = MODE_NAMES.get(_declared_mode, _declared_mode) or ("local" if socket.gethostname() == NEXUS else "remote")
 LOCAL = MODE == "local"
-NEXUS_CATALOG = "/danaco-nexus/danaco-programs/katalog"
+NEXUS_CATALOG = "/danaco-nexus/danaco-programs/catalog"
 _catalog_override = os.environ.get("DANACO_CATALOG")
 if LOCAL:
     CATALOG = pathlib.Path(_catalog_override or NEXUS_CATALOG)
