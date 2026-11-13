@@ -157,7 +157,7 @@ class PreviewTests(Base):
     def test_session_tree_with_goal_state_and_usage(self) -> None:
         self.register(make_agent("danaco-official", "main", 1, koszt_laczny_usd=1.25, opis="Pierwszy cel"))
         self.register(make_agent("danaco-official", "main", 2, stan="gotowy", koniec=A.teraz(), opis="Drugi cel", tur=4))
-        self.register(make_agent("danaco-agent", "second", 1, stan="blad", opis="Trzeci cel"))
+        self.register(make_agent("danaco-nexus-agent", "second", 1, stan="blad", opis="Trzeci cel"))
         preview = RG.build_preview()
         self.assertEqual((preview["schema_version"], preview["total_limit"]), (1, 1000))
         self.assertEqual(preview["totals"], {"running": 1, "agents": 3, "cost_usd": 2.25})
@@ -168,7 +168,7 @@ class PreviewTests(Base):
                          [(1, "Pierwszy cel", "working"), (2, "Drugi cel", "ready")])
         self.assertEqual(main["agents"][0]["usage"], {"cost_usd": 1.25, "turns": 2, "input_tokens": 10, "output_tokens": 20,
                                                       "cache_read_tokens": 0, "cache_write_tokens": 0})
-        self.assertEqual(sessions[("danaco-agent", "second")]["agents"][0]["state"], "error")
+        self.assertEqual(sessions[("danaco-nexus-agent", "second")]["agents"][0]["state"], "error")
 
     def test_gateway_view_adds_pool_account_and_usage(self) -> None:
         view = Path(self.tmp.name, "sessions.json")

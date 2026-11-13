@@ -2208,7 +2208,7 @@ Serwery z `servers.tsv` trafiają do sesji wyłącznie z pliku uruchomienia prof
 sekcja `mcp_servers`, render profilu w `/danaco-nexus/danaco-config/danaco-code-cli-config`);
 launcher podaje je przez `--mcp-config`. Skrypt
 `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy` porównuje pliki
-uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `servers.tsv`:
+uruchomienia profilu głównego konta `danaco-official` z `servers.tsv`:
 
 - **`/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy --check`:**
   porównanie bez zmian; zgłasza różnice i rejestracje zakresu user w `.claude.json` katalogu
@@ -2219,7 +2219,7 @@ uruchomienia profili głównych kont `danaco-official` i `danaco-agent` z `serve
 - **`--server danaco-nexus` albo `--server danaco-server`:** wskazuje serwer (domyślnie nazwa hosta)
   · kod wyjścia: `64` dla innej nazwy
 - **`--accounts`:** lista kont profili głównych rozdzielona spacjami (domyślnie
-  `danaco-official danaco-agent`)
+  `danaco-official`)
 - **`--account-config KATALOG`:** katalog próbny z plikami `launch.json` i `.claude.json` zamiast
   kont (bez roota)
 
@@ -2627,7 +2627,7 @@ porównuje nazwy zmiennych z kodem i z wykazem.
 
 ## 9. Elementy zależne
 
-- **Sesje Danaco Code CLI:** konta `danaco-official` i `danaco-agent` na obu serwerach
+- **Sesje Danaco Code CLI:** konto `danaco-official` na obu serwerach
 - **Profile Danaco Code CLI:** `/danaco-nexus/danaco-config/danaco-code-cli-config`, sekcje
   `mcp_servers` i `programs`
 - **Hook `danaco-programs-hook`:** zalicza `danaco_programs_describe` i `danaco_vm_catalog` z polem

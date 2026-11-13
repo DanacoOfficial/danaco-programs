@@ -4,7 +4,7 @@
 |---|---|
 | **Nazwa** | Wdrożenie serwerów MCP — kontrola rejestracji w profilach kont |
 | **Grupa** | Danaco Programs / Agents |
-| **Opis** | Katalog skryptu danaco-mcp-deploy, który porównuje serwery MCP<br>z pliku servers.tsv z sekcją mcp_servers pliku launch.json<br>profili głównych kont Danaco Code CLI (danaco-official i<br>danaco-agent) i usuwa rejestracje zakresu user z pliku<br>.claude.json kont. Tryb --check zgłasza różnice i kończy się<br>kodem 1, a opcja --account-config pozwala uruchomić skrypt<br>na koncie próbnym bez uprawnień roota. Skrypt nie kopiuje<br>plików serwerów i nie zapisuje plików launch.json. |
+| **Opis** | Katalog skryptu danaco-mcp-deploy, który porównuje serwery MCP<br>z pliku servers.tsv z sekcją mcp_servers pliku launch.json<br>profilu głównego konta Danaco Code CLI (danaco-official) i usuwa rejestracje zakresu user z pliku<br>.claude.json kont. Tryb --check zgłasza różnice i kończy się<br>kodem 1, a opcja --account-config pozwala uruchomić skrypt<br>na koncie próbnym bez uprawnień roota. Skrypt nie kopiuje<br>plików serwerów i nie zapisuje plików launch.json. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
 | **Data** | 2026-11-03 |
@@ -50,7 +50,7 @@ Terminy dokumentu:
 
 - **serwer MCP** — proces stdio, który udostępnia modelowi narzędzia; każdy serwer ma nazwę i plik w
   katalogu `/danaco-nexus/danaco-programs/agents/danaco-mcp`
-- **profil główny** — profil Danaco Code CLI konta `danaco-official` albo `danaco-agent`, zapisany w
+- **profil główny** — profil Danaco Code CLI konta `danaco-official`, zapisany w
   `/danaco-nexus/danaco-services/danaco-code-cli/profiles/danaco-official/<konto>` (dawny układ) albo
   `/etc/danaco/<konto>/danaco-official/<konto>` (wdrożony układ); skrypt używa pierwszego istniejącego
   pliku `launch.json`, a gdy nie ma żadnego, porównanie zgłasza wpis `null`
@@ -185,7 +185,7 @@ Opcje:
 - **`--server NAZWA`:** `danaco-nexus` albo `danaco-server` (domyślnie nazwa hosta); wyznacza korzeń
   ścieżek profili
 - **`--accounts`:** lista kont profili głównych rozdzielona spacjami (domyślnie
-  `danaco-official danaco-agent`)
+  `danaco-official`)
 - **`--account-config KATALOG`:** katalog próbny z plikami `launch.json` i `.claude.json` zamiast
   kont
 - **`-h`, `--help`:** wypisuje wiersze 2–12 skryptu (opis i opcje), kod 0
@@ -228,8 +228,8 @@ Kody wyjścia:
 Objawy:
 
 - **`Różnic: 8.` przed wdrożeniem** — przyczyna: serwery `danaco-files-mcp`, `danaco-shell-mcp`,
-  `danaco-web-mcp` i `danaco-tasks-mcp` nie występują w `launch.json` profili `danaco-official` i
-  `danaco-agent` do czasu wdrożenia (4 serwery × 2 profile); wartość oczekiwana przed wdrożeniem;
+  `danaco-web-mcp` i `danaco-tasks-mcp` nie występują w `launch.json` profilu `danaco-official`
+  do czasu wdrożenia (4 serwery × 1 profil); wartość oczekiwana przed wdrożeniem;
   kod wyjścia `--check` wynosi 1; naprawa: `danaco-code-cli-admin render`, potem `--check`
 - **`różnica (launch.json): NAZWA w PLIK (null)`** — przyczyna: brak wpisu serwera w `launch.json`;
   naprawa: `danaco-code-cli-admin render`

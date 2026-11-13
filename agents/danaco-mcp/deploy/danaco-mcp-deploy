@@ -9,11 +9,11 @@
 #   deploy/danaco-mcp-deploy --check                tylko porównanie (kod 1, gdy są różnice)
 # Opcje:
 #   --server NAZWA          danaco-nexus | danaco-server (domyślnie nazwa hosta); wyznacza magazyn Danaco Code CLI
-#   --accounts "<konto> ..." konta profili głównych (domyślnie: danaco-official danaco-agent; profil danaco-official/<konto>)
+#   --accounts "<konto> ..." konta profili głównych (domyślnie: danaco-official; profil danaco-official/<konto>)
 #   --account-config D      zamiast kont: katalog próbny z plikiem launch.json i .claude.json (bez roota)
 set -euo pipefail
 REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
-SERVER=$(hostname); CHECK=0; ACCOUNTS_LIST="danaco-official danaco-agent"; ACCOUNT_CONFIG=""
+SERVER=$(hostname); CHECK=0; ACCOUNTS_LIST="danaco-official"; ACCOUNT_CONFIG=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--server) SERVER="$2"; shift 2 ;;

@@ -9,7 +9,7 @@ Moduł jest wspólny dla trzech użytkowników:
   i powiadomienie agenta głównego o zakończonej pracy podagenta (`powiadomienia`).
 
 Konto systemowe procesu podagenta to konto sesji, która go zleciła (proces potomny serwera MCP)
-albo `danaco-agent` (dawniej `agent`; profile podagentów zachowują przyrostek `agent` z `przyrostki_miejsc`). Profil podagenta wybiera typ i konto z `hooks/work-mode/agents.json`.
+albo `danaco-official` (profile podagentów mają przyrostek z `przyrostki_miejsc`). Profil podagenta wybiera typ i konto z `hooks/work-mode/agents.json`.
 
 Stan leży w `/<serwer>/danaco-cache/accounts/<konto>/agenci-w-tle/<sesja>/<nr>/` (0700, jedyny pisarz `agent.json` to proces w tle):
   agent.json     stan, konto modelu, identyfikator sesji Code CLI, ostatni krok, wynik
@@ -744,9 +744,9 @@ def profile_for(konfig: dict, typ: str) -> str:
         raise AgentError(f"Konto {konto} nie ma profili podagentów (obsługiwane: {', '.join(konfig['konta'])}).")
     if typ not in konfig["miejsca"]:
         raise AgentError(f"Nieznany typ podagenta {typ!r}; dostępne: {', '.join(sorted(konfig['miejsca']))}.")
-    # Nazwy profili mają przyrostek (admin, agent), który nie musi być nazwą konta systemowego (danaco-agent → agent).
+    # Nazwy profili mają przyrostek (admin, agent), który nie musi być nazwą konta systemowego.
     # Przyrostek według profilu sesji zlecającej (znacznik sesji roota /run/danaco-sessions) ma pierwszeństwo przed kontem;
-    # asystent i terminal diagnostyczny na danaco-agent uruchamiają podagentów -diagnostic (zawsze odblokowane).
+    # asystent i terminal diagnostyczny na danaco-diagnostic-agent uruchamiają podagentów -diagnostic (zawsze odblokowane).
     przyrostek = konfig.get("przyrostki_wg_miejsca", {}).get(session_profile() or "")
     return konfig["miejsca"][typ].format(konto=przyrostek or konfig.get("przyrostki_miejsc", {}).get(konto, konto))
 
