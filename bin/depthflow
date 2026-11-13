@@ -1,8 +1,8 @@
 #!/bin/sh
 # DepthFlow: paralaksa 2.5D ze zdjecia i mapy glebi -> wideo. Bez GPU: OpenGL przez Mesa llvmpipe (EGL, bez okna).
 # Mape glebi podawaj z polecenia `glebia` (-d); bez -d DepthFlow probowalby pobrac model z sieci.
-# ffmpeg: pierwszy istniejacy z listy (katalog programu ffmpeg zmienial miejsce przy przeprowadzce).
-for f in /danaco-nexus/danaco-programs/bin/ffmpeg /danaco-nexus/danaco-programs/video/ffmpeg/program/ffmpeg /danaco-nexus/danaco-programs/ffmpeg/ffmpeg; do
+# ffmpeg: pierwszy istniejacy plik z listy.
+for f in /danaco-nexus/danaco-programs/bin/ffmpeg /danaco-nexus/danaco-programs/video/ffmpeg/program/ffmpeg; do
   [ -x "$f" ] && { FFMPEG_BIN="$f"; break; }
 done
 FFMPEG_BIN="${FFMPEG_BIN:-$(command -v ffmpeg)}"

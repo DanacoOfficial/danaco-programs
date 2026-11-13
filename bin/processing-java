@@ -6,8 +6,8 @@
 # bledem "could not create a folder to store your sketchbook"). Zmiana 2026-10-01 (weryfikacja katalogu).
 KP="$DANACO_KONTO"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$KP/processing-ustawienia}"
-# Szkicownik ustawiany za każdym razem, gdy wpis wskazuje inny katalog: preferencje zapisane przed zmianą
-# układu katalogów (dawne /danaco/cache/..., dziś /danaco-nexus/danaco-cache/...) blokowały start komunikatem "You forgot your sketchbook" (2026-10-10).
+# Szkicownik ustawiany za każdym razem, gdy wpis wskazuje inny katalog: preferencja ze ścieżką spoza
+# /danaco-nexus/danaco-cache/... blokuje start komunikatem "You forgot your sketchbook".
 PREF="$XDG_CONFIG_HOME/processing/preferences.txt"
 mkdir -p "$XDG_CONFIG_HOME/processing" "$KP/processing" 2>/dev/null
 if ! grep -qxF "sketchbook.path.four=$KP/processing" "$PREF" 2>/dev/null; then

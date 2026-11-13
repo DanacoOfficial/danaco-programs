@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Uruchamiacz pnpm. Magazyn pakietow jest na konto: /danaco-nexus/danaco-cache/accounts/<konto>/pnpm/store
-# (ustawia go pam_env.conf; admin i agent maja tam dowiazanie do wspolnego /danaco-nexus/danaco-cache/pnpm-wspolny/store,
+# (ustawia go pam_env.conf; konto danaco-official ma tam dowiazanie do wspolnego /danaco-nexus/danaco-cache/pnpm-shared/store,
 # danaco-nexus ma wlasny). Gdy zmiennej brak (usluga bez logowania), nakladka podstawia magazyn konta, na ktorym dziala.
 # Zmienne ustawione wczesniej w srodowisku maja pierwszenstwo.
 PNPM_CONFIG_STORE_DIR="${PNPM_CONFIG_STORE_DIR:-/danaco-nexus/danaco-cache/accounts/$(id -un)/pnpm/store}"

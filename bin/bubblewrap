@@ -11,8 +11,8 @@ export GRADLE_USER_HOME="${GRADLE_USER_HOME:-/danaco-nexus/danaco-cache/packages
 export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$K/android}"
 HOME="$K/bubblewrap"
 export HOME
-# Konfiguracja zawsze wskazuje biezace sciezki programu: plik zalozony przed przeniesieniem katalogu programow
-# (dawny /danaco/programy, dzis /danaco-nexus/danaco-programs) dawal "The provided androidSdk isn't correct" przy build i doctor (proba 2026-10-10).
+# Konfiguracja zawsze wskazuje biezace sciezki programu w /danaco-nexus/danaco-programs: nieaktualna sciezka SDK w pliku
+# powoduje komunikat "The provided androidSdk isn't correct" przy build i doctor.
 C="$HOME/.bubblewrap/config.json"
 W=$(printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME")
 if [ "$(cat "$C" 2>/dev/null)" != "$W" ]; then
