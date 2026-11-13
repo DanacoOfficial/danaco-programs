@@ -36,7 +36,7 @@ Zainstalowane są wtyczki `core`, `dot_layout`, `gd` i `pango`; brakuje pakietu
 `libgvplugin-neato-layout8`. Polecenia `neato`, `fdp`, `sfdp`, `circo`, `twopi`, `osage`, `patchwork`
 istnieją, ale kończą się kodem 1 i komunikatem `There is no layout engine support for "neato". Use one
 of: dot`; tak samo `dot -Kneato`. Pakiet systemowy może zatwierdzić wyłącznie właściciel serwera
-(`danaco-zatwierdz-pakiet`), po instalacji trzeba odświeżyć konfigurację wtyczek (`dot -c`). Do tego
+(`danaco-package-approve`), po instalacji trzeba odświeżyć konfigurację wtyczek (`dot -c`). Do tego
 czasu projektuj graf pod hierarchię albo wybierz inne narzędzie od razu.
 
 ## Wywołanie i opcje

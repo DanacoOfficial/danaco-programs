@@ -50,7 +50,7 @@ projektów. Nie obchodź komunikatu zmianą `/etc/fuse.conf` bez zgody administr
 - `/tmp/**`,
 - lokalnie dopuszczony `/danaco/**/win_toolchain/vs_files/` (dla Chromium).
 
-Montaż jako root z punktem w `/danaco-nexus/danaco-cache/accounts/admin/tmp/...` zakończył się (sprawdzone 1 października 2026):
+Montaż jako root z punktem w `/danaco-nexus/danaco-cache/accounts/danaco-official/tmp/...` zakończył się (sprawdzone 1 października 2026):
 
 ```
 /usr/bin/fusermount3: mount failed: Permission denied

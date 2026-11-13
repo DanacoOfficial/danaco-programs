@@ -18,7 +18,7 @@ i dokumentacji, zrzuty w 375, 768 i 1280 px (skrypt paczki), obejrzenie zrzutów
 |---|---|---|
 | Nexus Home | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-home/kod/strona/` (`css/strona.css`, 268 wierszy) | cisza i skala: jedno słowo 230 px; dwa kroje, jeden akcent |
 | marka Nexus | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod/marka/` (`branding/BRAND_GUIDE.md`, `logo/LOGO_CONCEPTS.md`, `branding/etap-0/matryca-12-koncepcji.png`) | proces koncepcji, geometria niosąca znaczenie, ton tekstów, kryteria odbioru |
-| e-kancelaria | `ssh danaco-kvm-gra2`, `/danaco-kvm-gra2/danaco-projects/e-kancelaria-app/releases/current` (produkcja: e-kancelaria.app) | koncepcja z podłożem (powaga sądu), dyscyplina tokenów, fotografia pod nakładką |
+| e-kancelaria | kontener Incus `danaco-ekancelaria-kvm` na danaco-kvm-gra2 (`ssh danaco-kvm-gra2`, `incus list`); na danaco-kvm-gra2 nie ma katalogu projektów (produkcja: e-kancelaria.app) | koncepcja z podłożem (powaga sądu), dyscyplina tokenów, fotografia pod nakładką |
 
 Uwaga o roli wzorców: uczą **metody**, nie wyglądu. Nie kopiuj palet, krojów ani układów — przenieś
 reguły i zrób własną koncepcję (`koncepcja.md`).

@@ -3,7 +3,7 @@ skill: nft
 danaco-id: danaco-id-1208
 program: nft
 plik: references/skladnia-i-odczyt.md
-temat: "Czytanie reguł nftables: rodziny, haki i priorytety, łańcuchy bazowe i zwykłe, wyrażenia, zbiory, liczniki, JSON oraz tablice ufw, dockera i fail2ban na serwerach Danaco"
+temat: "Czytanie reguł nftables: rodziny, haki i priorytety, łańcuchy bazowe i zwykłe, wyrażenia, zbiory, liczniki, JSON oraz tablice ufw i dockera na danaco-nexus oraz tablice hosta danaco-kvm-gra2"
 ---
 
 # Czytanie reguł nftables
@@ -11,7 +11,7 @@ temat: "Czytanie reguł nftables: rodziny, haki i priorytety, łańcuchy bazowe 
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy wynik `sudo nft list ruleset` trzeba zrozumieć i wyjaśnić w raporcie: który
-łańcuch decyduje o pakiecie, w jakiej kolejności działają tablice ufw, dockera i fail2ban, co oznaczają
+łańcuch decyduje o pakiecie, w jakiej kolejności działają tablice ufw i dockera (danaco-nexus) oraz nftables hosta (danaco-kvm-gra2), co oznaczają
 wyrażenia reguł, zbiory i liczniki, oraz jak czytać wynik JSON.
 
 ## 1. Budowa zestawu reguł
@@ -69,8 +69,8 @@ odrzucenie (`drop`) w którymkolwiek kończy jego drogę.
 **Ruch wychodzący procesów:** `inet danaco_nexus_runners output` (0) dla kont runnerów, `ip filter
 OUTPUT` (łańcuchy `ufw-*-output`), `ip nat OUTPUT` (DNAT dockera dla połączeń lokalnych).
 
-**danaco-kvm-gra2, ruch przychodzący:** `inet f2b-table f2b-chain` (hak `input`, priorytet `filter - 1`)
-→ `ip filter INPUT` (ufw). Adres zablokowany przez fail2ban nie dociera do reguł ufw.
+**danaco-kvm-gra2, ruch przychodzący:** `inet danaco_host input` (hak `input`, polityka `drop`; dopuszcza SSH z `enp6s0` z limitem,
+z `enp7s0` i z `danaco-vrack`, WireGuard UDP 51820 z `enp6s0` oraz ICMP); ruch do kontenerów przechodzi przez `inet danaco_host forward` i tablicę `inet incus`.
 
 ## 4. Wyrażenia spotykane w regułach
 
@@ -97,9 +97,8 @@ OUTPUT` (łańcuchy `ufw-*-output`), `ip nat OUTPUT` (DNAT dockera dla połącze
 ## 5. Zbiory i liczniki
 
 - Zbiór nazwany (`set`) ma typ (`ipv4_addr`, `inet_service`), flagi (`interval` dla zakresów, `timeout`
-  dla wpisów wygasających) i elementy. fail2ban na danaco-kvm-gra2 trzyma zablokowane adresy w zbiorze
-  `addr-set-sshd` tablicy `inet f2b-table`, a reguła `tcp dport 22 ip saddr @addr-set-sshd reject with
-  icmp port-unreachable` je odrzuca; liczba elementów to liczba aktywnych blokad.
+  dla wpisów wygasających) i elementy. Zbiory zapory hosta danaco-kvm-gra2 (`@kontenery`, `@kontenery_kvm`, `@kontenery_dev`, `@kontenery_projektow`) grupują adresy kontenerów Incus:
+  reguły `forward` odwołują się do nich przez `ip saddr @kontenery`; liczba elementów zbioru to liczba adresów w grupie.
 - Licznik anonimowy (`counter` w regule) liczy pakiety i bajty, które dopasowały regułę.
 - Licznik nazwany (`counter NAZWA`) można odczytać osobno: `nft list counter R T NAZWA`.
 - Liczniki zerują się przy przeładowaniu tablicy (ufw reload, restart dockera) — podawaj czas odczytu.

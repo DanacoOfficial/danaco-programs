@@ -1,8 +1,8 @@
 ---
 name: veeamconfig
-description: "veeamconfig (Veeam Agent for Linux 13.1.1.4): odczyt stanu kopii zapasowych serwera - zadania (job list, job info), sesje kopii i ich wynik Success, Warning albo Failed (session list, session info), dziennik sesji z przyczyną błędu (session log), repozytoria, kopie i punkty przywracania, harmonogram i tryb zarządzania. Wymaga sudo: bez niego Permission denied przy gnieździe veeamservice.sock. Uruchamianie, zatrzymywanie, edycja i usuwanie zadań, kopii i repozytoriów to zmiana systemu kopii - nie wykonujesz ich. Sięgaj po ten skill przy zleceniach: czy kopia serwera się udała, kiedy była ostatnia udana kopia, dlaczego kopia nocna się nie powiodła, jakie punkty przywracania są dostępne, raport stanu kopii danaco-nexus i danaco-kvm-gra2."
+description: "veeamconfig (Veeam Agent for Linux 13.1.1.4): odczyt stanu kopii zapasowych serwera - zadania (job list, job info), sesje kopii i ich wynik Success, Warning albo Failed (session list, session info), dziennik sesji z przyczyną błędu (session log), repozytoria, kopie i punkty przywracania, harmonogram i tryb zarządzania. Wymaga sudo: bez niego Permission denied przy gnieździe veeamservice.sock. Uruchamianie, zatrzymywanie, edycja i usuwanie zadań, kopii i repozytoriów to zmiana systemu kopii - nie wykonujesz ich. Sięgaj po ten skill przy zleceniach: czy kopia serwera się udała, kiedy była ostatnia udana kopia, dlaczego kopia nocna się nie powiodła, jakie punkty przywracania są dostępne, raport stanu kopii danaco-nexus (na danaco-kvm-gra2 nie ma veeamconfig)."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie veeamconfig, wyłącznie przez sudo; danaco-kvm-gra2: /usr/bin/veeamconfig 13.1.1.4 przez ssh danaco-kvm-gra2 i sudo -n"
+compatibility: "danaco-nexus: uruchamianie po nazwie veeamconfig, wyłącznie przez sudo; danaco-kvm-gra2: veeamconfig nie jest zainstalowany (jest tylko Veeam Management Agent, pakiet veeamma)"
 metadata:
   danaco-id: danaco-id-1220
   program: veeamconfig
@@ -74,16 +74,16 @@ należy tylko konto `veeam-usr-vspc-agent` (agent zarządzający portalu). Nie d
 
 ## 5. Konfiguracja kopii na serwerach (09.10.2026)
 
-| Rzecz | danaco-nexus | danaco-kvm-gra2 |
-|---|---|---|
-| zadanie | `vspc-tenant-cc1-878952-danaco-nexus-14d_retention` | `vspc-tenant-cc1-878952-danaco-server-14d_retention` |
-| rodzaj | `All System` (cała maszyna) | `All System` |
-| repozytorium | chmurowe OVHcloud (`cloud`, `Accessible: true`) | to samo repozytorium |
-| harmonogram | codziennie 22:00, uruchamianie automatyczne | codziennie 22:00 |
-| retencja | `Max days: 14`, niezmienność kopii 4 dni | 14 dni |
-| kompresja, blok | `Lz4`, 1024 KB | — |
-| ponowienia | `Retries are not allowed` | — |
-| tryb | `Owner: Backup portal (Management Agent)`, `Mode: Read-only` | to samo |
+| Rzecz | danaco-nexus |
+|---|---|
+| zadanie | `vspc-tenant-cc1-878952-danaco-nexus-14d_retention` |
+| rodzaj | `All System` (cała maszyna) |
+| repozytorium | chmurowe OVHcloud (`cloud`, `Accessible: true`) |
+| harmonogram | codziennie 22:00, uruchamianie automatyczne |
+| retencja | `Max days: 14`, niezmienność kopii 4 dni |
+| kompresja, blok | `Lz4`, 1024 KB |
+| ponowienia | `Retries are not allowed` |
+| tryb | `Owner: Backup portal (Management Agent)`, `Mode: Read-only` |
 
 Tryb `Read-only` oznacza, że zadaniami i harmonogramem zarządza portal kopii (Veeam Service Provider
 Console dostawcy); lokalnie tylko je odczytujesz.
@@ -93,10 +93,8 @@ Console dostawcy); lokalnie tylko je odczytujesz.
 | Serwer | 06.10 | 07.10 | 08.10 (start 22:00) |
 |---|---|---|---|
 | danaco-nexus | `Failed` (22:21, `Snapshot overflow`) | `Failed` (22:45, `Snapshot overflow`) | `Success`, koniec 09.10 03:43, 1,4 TB przetworzone, 838,2 GB przesłane |
-| danaco-kvm-gra2 | `Failed` (zadanie `30d_retention`, `Snapshot overflow`) | `Failed` (`Failed to perform an operation on the service provider side: CreateBackup`) | `Success`, koniec 09.10 05:18 |
 
-Na danaco-kvm-gra2 pierwsza sesja należy do zadania `...-30d_retention`, którego nie ma już w
-`job list` (zastąpione zadaniem `...-14d_retention`). Interpretacja błędów:
+Na danaco-kvm-gra2 nie ma Veeam Agent for Linux (`veeamconfig` nie jest zainstalowany), więc tamtejszych sesji nie czyta się tym programem. Interpretacja błędów:
 `references/interpretacja-sesji.md`.
 
 ## 7. Szybki start
@@ -261,11 +259,11 @@ sudo veeamconfig session info --id 336de46c-a036-4c58-81b9-8f0c964bba32
 sudo veeamconfig session log --id 336de46c-a036-4c58-81b9-8f0c964bba32 | tail -5
 ```
 
-### Przepis 11: stan kopii na danaco-kvm-gra2 (wymaga roota i SSH)
+### Przepis 11: stan agenta zarządzania Veeam na danaco-kvm-gra2 (SSH)
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga roota (sudo) na innym serwerze przez SSH
-ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig session list' | python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py sesje --zadanie vspc-tenant-cc1-878952-danaco-server-14d_retention
+# powód: wymaga połączenia SSH z danaco-kvm-gra2
+ssh -o BatchMode=yes danaco-kvm-gra2 'systemctl is-active veeammaservice; dpkg-query -W -f="${Package} ${Version}\n" veeamma'
 ```
 
 ## 11. Polecenia zmieniające: poza diagnostyką
@@ -291,15 +289,13 @@ zarządzania nawet wtedy, gdy program je przyjmie. Szczegóły: `references/upra
 
 ## 12. Serwer danaco-kvm-gra2
 
-| Rzecz | Stan (09.10.2026) |
+| Rzecz | Stan (13.11.2026) |
 |---|---|
-| `veeamconfig` | `/usr/bin/veeamconfig`, `sudo -n veeamconfig --version` → `v13.1.1.4` |
-| pakiety | `veeam`, `veeam-libs`, `blksnap` 13.1.1.4, `veeamma` 9.3.0.35057 |
-| bez roota | `Permission denied`, `Failed to connect: /var/tmp/veeam/socket/veeamservice.sock.` |
-| zadanie | `vspc-tenant-cc1-878952-danaco-server-14d_retention`, codziennie 22:00 |
-| tryb | `Read-only` |
+| `veeamconfig` | brak (Veeam Agent for Linux nie jest zainstalowany) |
+| pakiet | `veeamma` 9.3.0.35057 (Veeam Management Agent) |
+| usługa | `veeammaservice.service`, aktywna |
 
-Polecenia: `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig <polecenie>'`.
+Zadań, sesji i punktów przywracania na danaco-kvm-gra2 nie czyta się poleceniem `veeamconfig`.
 
 ## 13. Pułapki
 
@@ -345,7 +341,7 @@ Polecenia: `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig <polecenie
 | „Kiedy była ostatnia udana kopia?” | skrypt `sesje` (wiersz `ostatni sukces`) |
 | „Dlaczego kopia nocna padła?” | `session log --id`, skrypt `log`, sekcja „Diagnoza nieudanej kopii krok po kroku” |
 | „Jakie mamy punkty przywracania?” | `backup list`, `point list --backupId` |
-| „Raport kopii obu serwerów” | to samo lokalnie i przez `ssh danaco-kvm-gra2`, tabela jak w sekcji „Wynik ostatnich sesji (09.10.2026)” |
+| „Raport kopii obu serwerów” | `veeamconfig` lokalnie na danaco-nexus; na danaco-kvm-gra2 tylko stan usługi `veeammaservice` (brak `veeamconfig`) |
 | „Uruchom kopię teraz” | poza diagnostyką; rekomendacja dla właściciela z kosztami (sekcja „Polecenia zmieniające: poza diagnostyką”) |
 | „Zmień retencję lub godzinę” | konfiguracją zarządza portal kopii; przekaż właścicielowi |
 

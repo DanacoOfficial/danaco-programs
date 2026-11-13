@@ -223,7 +223,7 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 
 | Limit | Wartość |
 |---|---|
-| gniazda | 2 na rodzaj piaskownicy; agent zajmuje najwyżej 1 gniazdo rodzaju, 1 gniazdo zostaje w rezerwie dla Nexusa i admina |
+| gniazda | 2 na rodzaj piaskownicy; agent zajmuje najwyżej 1 gniazdo rodzaju, 1 gniazdo zostaje w rezerwie dla Nexusa i `danaco-official` |
 | czas sesji / bezczynność | `danaco-official` 4 h / 30 min, Nexus 2 h / 15 min (najwyżej 8 h / 1 h według strefy) |
 | jedno polecenie `shell` | do 4 h (`--czas`) |
 | przesłanie do piaskownicy | 4096 MB (film 8192 MB) |
@@ -233,14 +233,11 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 `stan` podaje dla sesji `trwa_s`, `bezczynna_s` i `operacji_w_toku`; bezczynność liczy się od ostatniej operacji klienta
 (aktywność noVNC i zapisy w `/praca` też ją przedłużają).
 
-## 7a. Z danaco-kvm-gra2 i z Nexusa
+## 7a. Z Nexusa i z danaco-kvm-gra2
 
-- **Usługi na danaco-kvm-gra2** (rola `zdalne`, 1 gniazdo w strefie, 1 h / 15 min): to samo polecenie `danaco-vm` na
-  danaco-kvm-gra2 przekazuje argumenty przez SSH (konto `danaco-zdalne`). `start --projekt <nazwa>` bierze nazwę projektu, nie
-  ścieżkę (korzeń `/danaco-nexus/danaco-projects/danaco-server-zdalne`); materiały idą `przeslij <katalog>` do `/praca`, wyniki
-  wracają `pobierz … --do <katalog lokalny>`, a wyniki `renderuj` odbiera `pobierz-projekt <nazwa> renders/render-<id> --do`
-  (`renderuj --pobierz` jest tam odrzucane). Hook obowiązku studia na danaco-kvm-gra2 nie działa; obowiązek metody (koncepcja,
-  przegląd wzorców, obejrzenie arkusza) obowiązuje tak samo.
+- **danaco-kvm-gra2**: nie ma tam polecenia `danaco-vm` ani konta `danaco-zdalne` (sprawdzone 13.11.2026), więc usługi z danaco-kvm-gra2
+  nie korzystają ze studia; rola `zdalne` w `vm-pools.json` nie ma obecnie klienta. Obowiązek metody (koncepcja, przegląd wzorców,
+  obejrzenie arkusza) dotyczy pracy prowadzonej na danaco-nexus.
 - **Klienci Nexusa** (role `nexus` i `przedsionek`): piaskownicę otwiera narzędzie Nexusa `srodowisko` ze strefą
   `design-studio`; katalog projektu wskazuje Nexus, nie model. Klient widzi tylko swoje sesje, kolejkę i rendery, a podgląd
   ekranu w interfejsie Nexusa. Operacje `arkusz`, `renderuj` i odbiór renderu (`dzialanie=pobierz`) są w kodzie Nexusa i

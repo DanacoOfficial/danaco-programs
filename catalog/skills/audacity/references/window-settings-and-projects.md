@@ -33,7 +33,7 @@ błędny. Każdą operację wsadową wykonuj programami `sox` i `ffmpeg` (patrz 
 | program (rozpakowany AppImage) | `/danaco-nexus/danaco-programs/audio/audacity/program/app/` |
 | README programu | `/danaco-nexus/danaco-programs/audio/audacity/README.md` |
 | ustawienia konta | `~/.config/audacity4/` (zapisywalne) |
-| dane konta | `$XDG_DATA_HOME/audacity4/`, na koncie `danaco-official` `/danaco-nexus/danaco-cache/accounts/admin/local/share/` |
+| dane konta | `$XDG_DATA_HOME/audacity4/`, na koncie `danaco-official` `/danaco-nexus/danaco-cache/accounts/danaco-official/local/share/` |
 | pamięć podręczna | `$XDG_CACHE_HOME/Audacity` (`/danaco-nexus/danaco-cache/accounts/<konto>/xdg/Audacity`) |
 
 `AppRun` przy starcie sprawdza biblioteki systemu i w razie braku dokłada zapasowe; na stderr wypisuje ścieżki

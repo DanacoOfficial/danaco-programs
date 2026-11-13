@@ -89,9 +89,9 @@ Pliki pcap zapisuj w `$TMPDIR` (czyszczony po 2 dniach) albo w katalogu projektu
 |---|---|---|---|
 | `enp6s0` | publiczny IPv4 i IPv6 | publiczny IPv4 i IPv6 | ruch z Internetu: HTTP(S), SSH, poczta, WireGuard UDP 51820 |
 | `enp7s0` | `10.10.0.2/24`, MTU 9000 | `10.10.0.1/24`, MTU 9000 | sieć prywatna 10.10.0.0/24 między serwerami |
-| `danaco-vrack` | `10.77.0.2/24`, WireGuard, MTU 1420 | `10.77.0.1/24` | tunel prywatny, usługa diagnostyczna na porcie 9180/tcp |
-| `docker0`, `br-*` | `172.17.0.1/16` i mosty sieci Dockera | to samo, inne numery mostów | ruch kontenerów przed NAT |
-| `veth*` | jedna para na kontener | jedna para na kontener | ruch pojedynczego kontenera |
+| `danaco-vrack` | `10.77.0.2/24`, WireGuard, MTU 1420 | `10.77.0.1/24`, WireGuard, MTU 1420 | tunel prywatny; na danaco-nexus usługa diagnostyczna na porcie 9180/tcp |
+| `docker0`, `br-*` | `172.17.0.1/16` i mosty sieci Dockera | brak (nie ma Dockera) | ruch kontenerów przed NAT |
+| `veth*` | jedna para na kontener Dockera | jedna para na kontener Incus (adres `169.254.0.1/32`, trasy do kontenerów przez `veth*`) | ruch pojedynczego kontenera |
 | `any` | pseudointerfejs wszystkich | to samo | ogląd całości, bez nagłówka Ethernet (typ `LINUX_SLL2`) |
 | `lo` | pętla zwrotna | pętla zwrotna | usługi słuchające na 127.0.0.1 |
 
@@ -387,7 +387,8 @@ i następny krok. Nie wklejaj całych plików pcap ani treści pakietów z danym
 ## 16. Praca na danaco-kvm-gra2
 
 Na danaco-kvm-gra2 jest ten sam `tcpdump` 4.99.6 (`/usr/bin/tcpdump`), a konto `danaco-official` ma tam `sudo -n` bez
-hasła. Polecenie wysyłasz przez `ssh -o BatchMode=yes danaco-kvm-gra2 "..."`; cały filtr w apostrofach
+hasła. Zaporą hosta jest nftables (tablica `inet danaco_host`, polityka `input` i `forward` równa `drop`; sprawdzone
+13.11.2026), więc `ufw` i `fail2ban` tam nie istnieją: stan reguł czyta `sudo -n nft list ruleset`. Polecenie wysyłasz przez `ssh -o BatchMode=yes danaco-kvm-gra2 "..."`; cały filtr w apostrofach
 wewnątrz cudzysłowu. Przechwyt zawsze z `timeout` po stronie serwera, bo przerwanie `ssh` nie zawsze
 zatrzymuje proces na drugim końcu.
 
@@ -395,7 +396,7 @@ zatrzymuje proces na drugim końcu.
 |---|---|
 | lista interfejsów | `ssh danaco-kvm-gra2 'tcpdump -D'` |
 | ruch z nexusa w sieci prywatnej | `ssh danaco-kvm-gra2 "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 100 'host 10.10.0.2'"` |
-| zapis do pliku na serwerze | `... -Z admin -w /danaco-kvm-gra2/danaco-cache/...` (katalog pamięci podręcznej serwera) |
+| zapis do pliku na serwerze | `... -Z danaco-official -w /tmp/serwer.pcap` (na danaco-kvm-gra2 nie ma katalogu pamięci podręcznej Danaco; plik w `/tmp` usuń po pobraniu) |
 | przeniesienie pliku na nexusa | `scp danaco-kvm-gra2:ŚCIEŻKA "$TMPDIR/"`, potem `tcpdump -r` bez roota |
 | przechwyt strumieniem bez pliku po stronie serwera | `ssh danaco-kvm-gra2 "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 200 -U -w - 'port 9180'" > "$TMPDIR/serwer.pcap"` |
 

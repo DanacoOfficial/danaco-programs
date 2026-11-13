@@ -29,10 +29,10 @@ dotykania sieci serwera.
 
 | Element | danaco-nexus | danaco-kvm-gra2 | Narzędzie |
 |---|---|---|---|
-| `enp6s0` (publiczny, DHCP) | `/etc/netplan/danaco-cloud-init.yaml` | to samo | netplan, systemd-networkd |
+| `enp6s0` (publiczny, DHCP) | `/etc/netplan/danaco-cloud-init.yaml` | `/etc/netplan/50-cloud-init.yaml` | netplan, systemd-networkd |
 | `enp7s0` (10.10.0.0/24) | `/etc/netplan/danaco-vrack-enp7s0.yaml` | `/etc/systemd/network/danaco-vrack-enp7s0.network` | netplan / networkd |
 | `danaco-vrack` (WireGuard) | `/etc/systemd/network/danaco-vrack.netdev`, `.network` | to samo | systemd-networkd |
-| mosty i `veth` | Docker | Docker | `docker network` |
+| mosty i `veth` | Docker | Incus (`veth` kontenerów, bez mostów) | `docker network`, `incus network` |
 
 Katalogi `/etc/netplan` i `/etc/systemd/network` mają własne pliki `README.md` z opisem. Klucze
 prywatne WireGuard leżą w `/etc/systemd/network/danaco-vrack-key-*`; nie wypisuj ich treści.

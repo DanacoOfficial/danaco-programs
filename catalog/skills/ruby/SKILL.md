@@ -91,7 +91,7 @@ ruby --yjit -e 'puts "yjit: #{RubyVM::YJIT.enabled?}"'
 ## Pułapki
 
 - **Gem doinstalowany „u siebie” nie istnieje dla innego konta.** `GEM_HOME` jest osobny dla
-  admina i agenta. Przy `LoadError` sprawdź `gem list <nazwa>` na tym koncie, a w projekcie dopisz
+  każdego konta. Przy `LoadError` sprawdź `gem list <nazwa>` na tym koncie, a w projekcie dopisz
   gem do `Gemfile`.
 - **Gemy z rozszerzeniami C** (`nokogiri`, `pg`, `mysql2`) kompilują się przy instalacji i
   potrzebują nagłówków systemowych (`-dev`). Brak pakietu zgłoś właścicielowi — apt na serwerze

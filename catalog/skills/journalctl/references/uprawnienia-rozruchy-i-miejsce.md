@@ -12,7 +12,7 @@ temat: "Kto widzi który dziennik, wskazówka Hint, sudo na danaco-nexus i grupy
 
 Sięgnij po ten plik, gdy `journalctl` zwraca pusty wynik albo wskazówkę `Hint`, gdy nie wiesz, czy
 wynik obejmuje cały system, gdy szukasz zdarzeń sprzed restartu serwera albo gdy pytanie dotyczy
-miejsca zajmowanego przez dziennik i jego limitów. Stan sprawdzono 09.10.2026.
+miejsca zajmowanego przez dziennik i jego limitów. Stan sprawdzono 13.11.2026.
 
 ## 1. Kto widzi który dziennik
 
@@ -21,15 +21,13 @@ osobnych plików `user-<UID>.journal`. Konto bez specjalnych grup czyta tylko sw
 
 | Konto | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
-| `admin` (UID 1001) bez `sudo` | tylko własne wpisy; wskazówka `Hint` | cały dziennik (grupy `adm` i `systemd-journal`) |
-| `admin` z `sudo` | cały dziennik | cały dziennik |
-| `agent` (UID 1002) bez `sudo` | tylko własne wpisy (brak grup `adm`, `systemd-journal`) | nie dotyczy |
-| konto `diagnostic` (powstanie) | zależy od grup nadanych przez właściciela | — |
+| `danaco-official` bez `sudo` | cały dziennik (grupy `adm` i `systemd-journal`) | tylko własne wpisy; wskazówka `Hint` (grupy konta: `danaco-official` i `incus-admin`) |
+| `danaco-official` z `sudo` | cały dziennik | cały dziennik (`sudo -n`, bez hasła) |
 
 Katalog `/var/log/journal` należy do `root:systemd-journal` i ma listę ACL z `group:adm:r-x`, więc
 członkostwo w `adm` wystarcza do odczytu całości. Konto systemowe o UID poniżej 1000 nie ma własnego
 pliku dziennika: jego wpisy idą do dziennika systemowego, więc bez grupy `adm` nie zobaczy nawet
-swoich wpisów. Przy zakładaniu konta `diagnostic` warto to uwzględnić.
+swoich wpisów.
 
 ## 2. Objawy braku uprawnień
 
@@ -49,11 +47,11 @@ Na danaco-nexus konto `danaco-official` ma `sudo` bez hasła; pełny dziennik cz
 `sudo journalctl ...`. W przepisach paczki `sudo` jest zakazane (przepisy uruchamia test w piaskownicy
 bez roota), dlatego przepisy z `sudo` są oznaczone jako `przepis-bez-uruchomienia`.
 
-Na danaco-kvm-gra2 konto `danaco-official` czyta dziennik bez `sudo`:
+Na danaco-kvm-gra2 konto `danaco-official` nie należy do grup `adm` i `systemd-journal`, więc cały dziennik czyta przez `sudo -n`:
 
 ```bash
-ssh -o BatchMode=yes danaco-kvm-gra2 'journalctl -q --no-pager -p err -b -o short-iso | tail -n 30'
-ssh -o BatchMode=yes danaco-kvm-gra2 'journalctl -q --no-pager -u caddy.service --since "-1h" -o short-iso'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n journalctl -q --no-pager -p err -b -o short-iso | tail -n 30'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n journalctl -q --no-pager -u incus.service --since "-1h" -o short-iso'
 ```
 
 Polecenie w pojedynczym cudzysłowie wykonuje się na zdalnym serwerze; potok `| tail` też. Język
@@ -92,7 +90,7 @@ Nieistniejący numer (`-b -7`) daje `No journal boot entry found for the specifi
 | limit | `SystemMaxUse=1G`, `SystemKeepFree=5G` w `/etc/systemd/journald.conf.d/50-danaco-limit.conf` |
 | zajętość z `sudo` | `Archived and active journals take up 1G in the file system.` |
 | zajętość bez `sudo` | `... take up 440.6M ...` (tylko pliki dostępne dla konta) |
-| danaco-kvm-gra2 | `... take up 402.7M ...` |
+| danaco-kvm-gra2 | `Archived and active journals take up 8M in the file system.` (z `sudo`; bez `sudo` tylko pliki konta) |
 
 Przy osiągniętym limicie journald usuwa najstarsze pliki archiwalne; najstarszy dostępny wpis to
 pierwszy wiersz `sudo journalctl --list-boots`. Czyszczenie ręczne (`--vacuum-time`, `--vacuum-size`,

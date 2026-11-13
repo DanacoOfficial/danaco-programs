@@ -3,7 +3,7 @@ skill: veeamconfig
 danaco-id: danaco-id-1220
 program: veeamconfig
 plik: references/uprawnienia-i-bezpieczenstwo.md
-temat: "Uprawnienia veeamconfig (gniazdo veeamservice.sock, grupa veeam), praca przez SSH na danaco-kvm-gra2, polecenia zmieniające kopie i ich skutki"
+temat: "Uprawnienia veeamconfig (gniazdo veeamservice.sock, grupa veeam), brak veeamconfig na danaco-kvm-gra2, polecenia zmieniające kopie i ich skutki"
 ---
 
 # Uprawnienia i bezpieczeństwo pracy z veeamconfig
@@ -11,7 +11,7 @@ temat: "Uprawnienia veeamconfig (gniazdo veeamservice.sock, grupa veeam), praca 
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy `veeamconfig` zgłasza `Permission denied` albo nie łączy się z usługą, gdy
-pracujesz na danaco-kvm-gra2 przez SSH, oraz zawsze, gdy zlecenie dotyczy uruchomienia, zatrzymania,
+pytasz o kopie na danaco-kvm-gra2 (tam nie ma `veeamconfig`), oraz zawsze, gdy zlecenie dotyczy uruchomienia, zatrzymania,
 zmiany albo usunięcia zadania, kopii, repozytorium lub trybu agenta.
 
 ## 1. Dlaczego potrzebny jest root
@@ -40,20 +40,14 @@ pełne sterowanie kopiami bez `sudo`. Pracujesz przez `sudo`.
 Stan usług (09.10.2026): `veeamservice.service` i `veeammaservice.service` aktywne. Sprawdzenie bez
 zmian: `systemctl is-active veeamservice veeammaservice`.
 
-## 3. danaco-kvm-gra2 przez SSH
+## 3. danaco-kvm-gra2
 
-```bash
-ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig session list --7'
-ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig session log --id <ID>' | tail -5
-```
-
-`sudo -n` nie pyta o hasło (konto `danaco-official` ma `NOPASSWD`); gdy hasło byłoby wymagane, kończy się
-błędem zamiast zawiesić sesję. Bez `sudo` na danaco-kvm-gra2 wynik jest taki sam jak na danaco-nexus:
-`Permission denied` i `Failed to connect: /var/tmp/veeam/socket/veeamservice.sock.`
+Na danaco-kvm-gra2 nie ma `veeamconfig` (Veeam Agent for Linux nie jest zainstalowany); działa tylko Veeam Management Agent
+(`veeammaservice.service`, pakiet `veeamma`). Stan usługi: `ssh -o BatchMode=yes danaco-kvm-gra2 'systemctl is-active veeammaservice'`.
 
 ## 4. Tryb zarządzania
 
-`sudo veeamconfig mode info` na obu serwerach: `Owner: Backup portal (Management Agent)`,
+`sudo veeamconfig mode info` na danaco-nexus: `Owner: Backup portal (Management Agent)`,
 `Mode: Read-only`. Zadania, harmonogram, retencja i repozytorium pochodzą z portalu kopii dostawcy
 (nazwy z prefiksem `vspc-tenant-...`). Konsekwencje:
 

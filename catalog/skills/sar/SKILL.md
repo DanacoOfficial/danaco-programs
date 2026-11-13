@@ -193,7 +193,7 @@ ssh -o BatchMode=yes danaco-kvm-gra2 'sadf -j /var/log/sysstat/sa09 -- -u' > ser
 ```
 
 danaco-kvm-gra2 ma ten sam sysstat 12.7.7, tę samą konfigurację (`HISTORY=7`, `-S DISK`), 24 CPU,
-dyski `nvme0n1`, `nvme1n1` i urządzenia `dm-*`. `pidstat -d` z pełnym obrazem: `ssh danaco-kvm-gra2
+dyski `nvme0n1`, `nvme1n1` i macierz `md3` (brak urządzeń `dm-*`). `pidstat -d` z pełnym obrazem: `ssh danaco-kvm-gra2
 'sudo pidstat -d 1 5'` (konto `danaco-official` ma `sudo` bez hasła). Porównanie dwóch serwerów rób na JSON z
 `sadf -j`, nie na tekście.
 

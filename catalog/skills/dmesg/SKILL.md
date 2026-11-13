@@ -64,7 +64,7 @@ Ten plik jest rdzeniem paczki. Szczegóły leżą w plikach z sekcji „Pliki pa
 | rozmiar bufora | 256 KiB, około 1270 wierszy | około 1230 wierszy, od 15:31 UTC przy odczycie o 18:33 |
 
 Grupy `adm` i `systemd-journal` nie dają dostępu do bufora (potrzebna jest zdolność `CAP_SYSLOG`), ale
-dają odczyt `journalctl -k` — na danaco-kvm-gra2 konto `danaco-official` czyta komunikaty jądra z dziennika bez `sudo`.
+dają odczyt `journalctl -k` — na danaco-nexus konto `danaco-official` je ma; na danaco-kvm-gra2 komunikaty jądra z dziennika czyta przez `sudo -n`.
 
 ## 4. Najważniejsze opcje
 
@@ -387,23 +387,23 @@ GODZINY”, nie „brak błędów”.
 | źródło | bufor jądra (`/dev/kmsg`) | dziennik journald (kopia bufora) |
 | zasięg | ostatnie 256 KiB (na danaco-nexus około 90 minut) | od rozruchu, także poprzednie rozruchy (`-b -1`) |
 | uprawnienia na danaco-nexus | `sudo` | `sudo` |
-| uprawnienia na danaco-kvm-gra2 | `sudo` | konto `danaco-official` bez `sudo` (grupa `adm`) |
+| uprawnienia na danaco-kvm-gra2 | `sudo -n` | `sudo -n` (konto nie należy do grupy `adm`) |
 | czas | sekundy od rozruchu z mikrosekundami | czas zegarowy wpisu |
 | filtr poziomu | `--level=err+` | `-p err` |
 | gdy journald nie działa | działa | nie działa |
 
 Zasada: najpierw `dmesg` dla tego, co dzieje się teraz, potem `journalctl -k` dla całego rozruchu.
 
-## 17. Stan zmierzony 09.10.2026
+## 17. Stan zmierzony (danaco-nexus 09.10.2026, danaco-kvm-gra2 13.11.2026)
 
 | Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
-| wierszy w buforze | około 1270 | około 1230 |
-| najstarszy wpis bufora | 17:03 UTC (odczyt 18:33) | 15:31 UTC (odczyt 18:33) |
+| wierszy w buforze | około 1270 | 1101 |
+| najstarszy wpis bufora | 17:03 UTC (odczyt 18:33) | 16:55 UTC (odczyt 17:15) |
 | `--level=err+` w buforze | 0 | 0 |
-| błędy jądra od rozruchu (`journalctl -k -p err`) | 3, z rozruchu 08.10 | 2, z rozruchu 08.10 (TPM, `snd_hda_intel`) |
-| odmowy AppArmor w buforze | 860 (profil `who`) | 551 |
-| `[UFW BLOCK]` w buforze | 270 | 576 |
+| błędy jądra od rozruchu (`journalctl -k -p err`) | 3, z rozruchu 08.10 | 0 |
+| odmowy AppArmor w buforze | 860 (profil `who`) | 1 |
+| `[UFW BLOCK]` w buforze | 270 | 0 (brak ufw) |
 
 ## 18. Pytania i odpowiedzi
 

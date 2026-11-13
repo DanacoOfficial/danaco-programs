@@ -46,7 +46,7 @@ Gdy samo polecenie zwraca pusty wynik, błąd albo wynik, który wygląda zbyt d
 
 ## Kolejność sprawdzania pustego wyniku
 
-1. Czy było `sudo` (danaco-nexus) albo grupa `adm` (danaco-kvm-gra2)?
+1. Czy było `sudo` (danaco-kvm-gra2: `sudo -n`) albo grupa `adm` (danaco-nexus)?
 2. Czy okno obejmuje zdarzenie (`--since`, `-b`)? Czy dziennik sięga tak daleko (`--list-boots`)?
 3. Czy nazwa jednostki lub program istnieje w dzienniku (`-F _SYSTEMD_UNIT`, `-F SYSLOG_IDENTIFIER`)?
 4. Czy usługa w ogóle pisze do dziennika (inaczej: plik logu aplikacji, `lnav`)?

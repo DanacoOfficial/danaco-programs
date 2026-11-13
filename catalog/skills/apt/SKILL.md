@@ -1,14 +1,14 @@
 ---
 name: apt
-description: "apt 3.2.0 (Ubuntu 26.04) w trybie diagnostyki serwera: lista aktualizacji do zainstalowania (apt list --upgradable), symulacja bez zmian (apt-get -s upgrade) z rozpoznaniem poprawek bezpieczeństwa, pakietów odroczonych (phasing) i wstrzymanych, wersje i źródła (apt-cache policy, madison), wstrzymane pakiety (apt-mark showhold), historia zmian (apt history-list, /var/log/apt/history.log), powód instalacji (apt why). Wszystko to działa bez sudo; apt update i apt-get check bez roota kończą się kodem 100. Nowe instalacje blokuje straż pakietów (/etc/danaco/pakiety-dozwolone) — skill opisuje ją i nie instaluje. Sięgaj po ten skill przy zleceniach: jakie aktualizacje czekają, czy są poprawki bezpieczeństwa, kiedy zaktualizowano pakiet, dlaczego pakiet się nie aktualizuje, wersja pakietu na danaco-nexus i danaco-kvm-gra2."
+description: "apt 3.2.1 (Ubuntu 26.04) w trybie diagnostyki serwera: lista aktualizacji do zainstalowania (apt list --upgradable), symulacja bez zmian (apt-get -s upgrade) z rozpoznaniem poprawek bezpieczeństwa, pakietów odroczonych (phasing) i wstrzymanych, wersje i źródła (apt-cache policy, madison), wstrzymane pakiety (apt-mark showhold), historia zmian (apt history-list, /var/log/apt/history.log), powód instalacji (apt why). Wszystko to działa bez sudo; apt update i apt-get check bez roota kończą się kodem 100. Nowe instalacje blokuje straż pakietów (/danaco-nexus/danaco-services/danaco-diagnostic/config/allowed-packages) — skill opisuje ją i nie instaluje. Sięgaj po ten skill przy zleceniach: jakie aktualizacje czekają, czy są poprawki bezpieczeństwa, kiedy zaktualizowano pakiet, dlaczego pakiet się nie aktualizuje, wersja pakietu na danaco-nexus i danaco-kvm-gra2."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie apt (apt-get, apt-cache, apt-mark w /usr/bin), odczyt bez sudo; danaco-kvm-gra2: /usr/bin/apt 3.2.0 przez ssh danaco-kvm-gra2; na obu serwerach nowe instalacje blokuje straż pakietów"
+compatibility: "danaco-nexus: uruchamianie po nazwie apt (apt-get, apt-cache, apt-mark w /usr/bin), odczyt bez sudo; danaco-kvm-gra2: /usr/bin/apt 3.2.1 przez ssh danaco-kvm-gra2; na danaco-nexus nowe instalacje blokuje straż pakietów, na danaco-kvm-gra2 jej nie ma"
 metadata:
   danaco-id: danaco-id-1215
   program: apt
   dziedzina: devops
   plik: SKILL.md
-  wersja-programu: "3.2.0"
+  wersja-programu: "3.2.1"
 ---
 
 # apt — stan pakietów i aktualizacji (tylko odczyt)
@@ -23,10 +23,10 @@ Najważniejsza wiedza:
 - Odczyt działa bez `sudo`: `apt list --upgradable`, `apt-get -s upgrade`, `apt-cache policy`,
   `apt-mark showhold`, `apt history-list`, `/var/log/apt/history.log`. Bez roota nie działają
   `apt update` i `apt-get check` (kod 100, `Could not open lock file`).
-- **Nowych pakietów nie instalujesz.** Straż pakietów (`/etc/apt/apt.conf.d/05danaco-straz-pakietow`,
-  `/etc/dpkg/dpkg.cfg.d/danaco-straz-pakietow`) odrzuca każdą nową instalację spoza
-  `/etc/danaco/pakiety-dozwolone`. Pakiet zatwierdza wyłącznie właściciel w swoim terminalu:
-  `sudo danaco-zatwierdz-pakiet <pakiet>`. Asystent przekazuje mu nazwę i uzasadnienie.
+- **Nowych pakietów nie instalujesz.** Straż pakietów (`/etc/apt/apt.conf.d/05danaco-package-allowlist`,
+  `/etc/dpkg/dpkg.cfg.d/danaco-package-allowlist`) odrzuca każdą nową instalację spoza
+  `/danaco-nexus/danaco-services/danaco-diagnostic/config/allowed-packages`. Pakiet zatwierdza wyłącznie właściciel w swoim terminalu:
+  `sudo danaco-package-approve <pakiet>`. Asystent przekazuje mu nazwę i uzasadnienie.
 - Aktualizacje instaluje nocą `unattended-upgrades`; ręczna aktualizacja i usuwanie pakietów to zmiana
   systemu, wykonywana tylko na polecenie właściciela.
 
@@ -57,12 +57,12 @@ Ten plik jest rdzeniem paczki. Szczegóły w plikach z sekcji „Pliki paczki”
 | Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/apt` (dowiązanie do `/usr/bin/apt`) | `/usr/bin/apt` |
-| wersja | apt 3.2.0 (amd64) | apt 3.2.0 (amd64) |
+| wersja | apt 3.2.1 (amd64) | apt 3.2.1 (amd64), pakiet `3.2.1ubuntu0.1` |
 | `apt-get`, `apt-cache`, `apt-mark` | `/usr/bin/` (bez dowiązań w `bin/` katalogu programów) | `/usr/bin/` |
 | system | Ubuntu 26.04.1 LTS (`resolute`) | Ubuntu 26.04.1 LTS |
 | źródła | `nova.clouds.archive.ubuntu.com` (`resolute`, `-updates`), `security.ubuntu.com` (`-security`) | jak obok |
 | historia | `/var/log/apt/history.log` (czytelny dla wszystkich), `term.log` (grupa `adm`) | jak obok |
-| straż pakietów | tak; odmowy w `journalctl -t danaco-straz-pakietow` | tak (`05danaco-straz-pakietow`) |
+| straż pakietów | tak; odmowy w `journalctl -t danaco-package-allowlist` | nie ma (w `/etc/apt/apt.conf.d` brak pliku straży; instalacje nie są blokowane przez Danaco) |
 | automatyczne aktualizacje | `APT::Periodic::Unattended-Upgrade "1"` | tak |
 
 ## 4. Uprawnienia: co działa bez sudo (zmierzone 09.10.2026)
@@ -127,7 +127,7 @@ bo komunikaty `apt` są tłumaczone. Zmienna `SKILL_DIR` wskazuje katalog paczki
 ```bash przepis
 # opcja-spoza-pomocy: --version — apt(8), wypisuje wersję i architekturę
 apt --version
-# oczekiwane: apt 3.2.0
+# oczekiwane: apt 3.2.1
 ```
 
 ### Przepis 2: lista aktualizacji bez roota
@@ -151,7 +151,7 @@ LC_ALL=C apt-get -s upgrade | bash $SKILL_DIR/scripts/podsumuj-symulacje.sh
 
 ```bash przepis
 LC_ALL=C apt-cache policy apt | sed -n 1,3p
-# oczekiwane: Installed: 3.2.0
+# oczekiwane: Installed: 3.2.1
 ```
 
 ### Przepis 5: wstrzymane pakiety
@@ -216,7 +216,7 @@ echo "zainstalowanych: $(LC_ALL=C apt list --installed 2>/dev/null | grep -c '\[
 ### Przepis 12: lista wzorców dozwolonych przez straż pakietów
 
 ```bash przepis
-grep -v '^#' /etc/danaco/pakiety-dozwolone | grep . | sed 's/ *#.*//' | sort
+grep -v '^#' /danaco-nexus/danaco-services/danaco-diagnostic/config/allowed-packages | grep . | sed 's/ *#.*//' | sort
 # oczekiwane: linux-*
 ```
 
@@ -226,7 +226,7 @@ Jeden wiersz na wersję i źródło; ta sama wersja może być w kilku kieszenia
 
 ```bash przepis
 apt-cache madison apt
-# oczekiwane: apt |      3.2.0 |
+# oczekiwane: apt |      3.2.1
 ```
 
 ### Przepisy wymagające roota albo zmieniające system
@@ -238,7 +238,7 @@ sudo apt-get update -q
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga roota (sudo); dziennik straży pakietów jest w dzienniku systemowym
-sudo journalctl -q -t danaco-straz-pakietow -n 20 -o short-iso --no-pager
+sudo journalctl -q -t danaco-package-allowlist -n 20 -o short-iso --no-pager
 ```
 
 ```bash przepis-bez-uruchomienia
@@ -259,7 +259,7 @@ Ubuntu publikuje poprawki w kieszeni `resolute-security` (serwer `security.ubunt
 Skrypt `podsumuj-symulacje.sh` liczy takie wiersze w polu „poprawki bezpieczeństwa”.
 
 Szybki licznik Ubuntu: `/usr/lib/update-notifier/apt-check` wypisuje na stderr `wszystkie;bezpieczeństwa`
-(09.10.2026 na danaco-nexus `8;0`, na danaco-kvm-gra2 `0;0`), a z `--human-readable` — zdania po polsku.
+(na danaco-nexus 09.10.2026 `8;0`, na danaco-kvm-gra2 13.11.2026 `6;6`), a z `--human-readable` — zdania po polsku.
 Poprawki bezpieczeństwa instaluje nocą `unattended-upgrades`, więc zwykle lista bezpieczeństwa jest
 pusta; niepusta po 06:42 UTC znaczy, że automat się nie powiódł albo poprawka jest odroczona.
 
@@ -331,19 +331,19 @@ stopniowe udostępnianie.
 | szczegóły transakcji | `apt history-info NUMER 2>/dev/null` |
 | wstrzymane | `apt-mark showhold` |
 | dlaczego zainstalowany | `apt why PAKIET 2>/dev/null` |
-| odmowy straży | `sudo journalctl -q -t danaco-straz-pakietow -n 20` |
+| odmowy straży | `sudo journalctl -q -t danaco-package-allowlist -n 20` |
 | drugi serwer | `ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C apt-get -s upgrade'` |
 
-## 13. Stan zmierzony 09.10.2026
+## 13. Stan zmierzony (danaco-nexus 09.10.2026, danaco-kvm-gra2 13.11.2026)
 
 | Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
-| `apt list --upgradable` | 16 pakietów | 7 pakietów |
-| `apt-check` (wszystkie;bezpieczeństwa) | `8;0` | `0;0` |
+| `apt list --upgradable` | 16 pakietów | 10 pakietów |
+| `apt-check` (wszystkie;bezpieczeństwa) | `8;0` | `6;6` |
 | symulacja `upgrade` | 8 do aktualizacji, 8 odroczonych (phasing) | nie liczono |
-| wstrzymane (`apt-mark showhold`) | brak | nie sprawdzano |
+| wstrzymane (`apt-mark showhold`) | brak | brak |
 | ostatnia transakcja | 06:42 UTC, `unattended-upgrade` (`libbluetooth3`) | nie sprawdzano |
-| zainstalowanych pakietów | 2795 | nie liczono |
+| zainstalowanych pakietów | 2795 | 844 |
 
 Różnica między 16 na liście a 8 w `apt-check` to pakiety odroczone przez phasing — `apt-check` liczy
 tylko te, które `upgrade` naprawdę zainstaluje.
@@ -365,7 +365,7 @@ tylko te, które `upgrade` naprawdę zainstaluje.
 | „Czy są poprawki bezpieczeństwa?” | pole „poprawki bezpieczeństwa”, `apt-check` |
 | „Dlaczego X się nie aktualizuje?” | `apt-cache policy X`: phasing, pinning, wstrzymanie; `apt-mark showhold` |
 | „Kiedy zaktualizowano X?” | `historia-pakietu.sh X`, `apt history-info` |
-| „Zainstaluj X” | nie instaluj; przekaż właścicielowi nazwę i uzasadnienie (`sudo danaco-zatwierdz-pakiet X`) |
+| „Zainstaluj X” | nie instaluj; przekaż właścicielowi nazwę i uzasadnienie (`sudo danaco-package-approve X`) |
 | „Zaktualizuj serwer” | przedstaw symulację i skutki; aktualizacja tylko na polecenie właściciela |
 
 Scenariusze krok po kroku: `references/diagnostic-scenarios.md`.
@@ -410,7 +410,7 @@ raport podaje nazwę pakietu, uzasadnienie i polecenie zatwierdzenia dla właśc
 
 **Czy mogę zainstalować brakujący program do diagnozy?** Nie przez `apt`. Programy dla agentów są w
 `/danaco-nexus/danaco-programs` (serwer MCP `danaco-programy`); pakiet systemowy zatwierdza właściciel
-(`sudo danaco-zatwierdz-pakiet`).
+(`sudo danaco-package-approve`).
 
 **Dlaczego `openssh-server` jest na liście, a nocny automat go nie zaktualizował?** Wersja kandydująca
 ma `phased 20%`; serwer nie wylosował się jeszcze do tej fazy. Automat dołączy go, gdy faza obejmie

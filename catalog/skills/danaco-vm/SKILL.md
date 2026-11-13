@@ -74,16 +74,16 @@ danaco-vm [--zadanie ID] design-studio shell '<bash>' | przeslij | ekran | vnc |
 ## Kolejka, role i sesje
 
 Rolę daje konto procesu (jądro), nie treść żądania. Kolejność: produkcja Nexusa > `danaco-official` >
-danaco-kvm-gra2 (`zdalne`) > `staging`. Limity z `/danaco-nexus/danaco-services/vm-broker/config/vm-pools.json`:
+danaco-kvm-gra2 (`zdalne`, rola bez klienta) > `staging`. Limity z `/danaco-nexus/danaco-services/vm-broker/config/vm-pools.json`:
 
 | Rola | Gniazda naraz | Sesja najdłużej | Bezczynność |
 |---|---|---|---|
 | `nexus` | 2 | 7200 s | 900 s |
 | `danaco-official` | 2 | 14400 s | 1800 s |
-| `zdalne` (danaco-kvm-gra2) | 1 | 3600 s | 900 s |
+| `zdalne` | 1 | 3600 s | 900 s |
 | `staging` | 1 | 3600 s | 900 s |
 
-Rezerwa strefy: `zdalne` i `staging` razem nie zajmą gniazd zostawionych dla Nexusa i `danaco-official`.
+Rezerwa strefy: `zdalne` i `staging` razem nie zajmą gniazd zostawionych dla Nexusa i `danaco-official`. Na danaco-kvm-gra2 nie ma polecenia `danaco-vm` ani konta `danaco-zdalne` (sprawdzone 13.11.2026), więc rola `zdalne` nie ma obecnie żadnego klienta.
 
 **Jedna sesja na konto i strefę.** Bez `--zadanie` wszystkie sesje konta trafiają do sesji `<konto>-cli`:
 równoległe prace tego samego konta (inni agenci, inne okna) dzielą jedną maszynę, a `stop` jednej kończy

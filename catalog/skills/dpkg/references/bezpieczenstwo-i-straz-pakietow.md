@@ -37,11 +37,11 @@ i kodem 2 (sprawdzone dla `dpkg -i`).
 
 | Element | Miejsce |
 |---|---|
-| lista dozwolonych nowych pakietów | `/etc/danaco/pakiety-dozwolone` (wzorce glob, zmienia tylko właściciel) |
-| hook apt | `/etc/apt/apt.conf.d/05danaco-straz-pakietow` |
-| hook dpkg | `/etc/dpkg/dpkg.cfg.d/danaco-straz-pakietow` |
-| odmowy | `journalctl -t danaco-straz-pakietow` |
-| zatwierdzenie pakietu | właściciel w swoim terminalu: `sudo danaco-zatwierdz-pakiet <pakiet>` |
+| lista dozwolonych nowych pakietów | `/danaco-nexus/danaco-services/danaco-diagnostic/config/allowed-packages` (wzorce glob, zmienia tylko właściciel) |
+| hook apt | `/etc/apt/apt.conf.d/05danaco-package-allowlist` |
+| hook dpkg | `/etc/dpkg/dpkg.cfg.d/danaco-package-allowlist` |
+| odmowy | `journalctl -t danaco-package-allowlist` |
+| zatwierdzenie pakietu | właściciel w swoim terminalu: `sudo danaco-package-approve <pakiet>` |
 
 Zasady (z nagłówka listy): straż odrzuca każdą NOWĄ instalację spoza listy; aktualizacje,
 przeinstalowanie i usuwanie pakietów już zainstalowanych nie wymagają wpisu i przechodzą. Wniosek:
@@ -49,7 +49,7 @@ straż nie chroni przed przypadkowym `dpkg -r` albo `dpkg -P` — ochroną jest 
 diagnostyka takich poleceń nie wykonuje.
 
 Straży nie obchodzisz, nie zmieniasz listy i nie zdejmujesz atrybutów z plików konfiguracji. Gdy
-diagnoza wykaże potrzebę nowego pakietu (np. `smartmontools` albo `nvme-cli` na danaco-kvm-gra2),
+diagnoza wykaże potrzebę nowego pakietu (np. `smartmontools` albo `nvme-cli`; na danaco-kvm-gra2 straży pakietów nie ma, a obu pakietów nie ma w systemie),
 przekazujesz właścicielowi nazwę pakietu i uzasadnienie.
 
 ## 3. Rekomendacje napraw dla właściciela
@@ -57,7 +57,7 @@ przekazujesz właścicielowi nazwę pakietu i uzasadnienie.
 | Stan wykryty w diagnozie | Rekomendacja (do decyzji właściciela) |
 |---|---|
 | `rc` po starych jądrach (`linux-image-7.0.0-31-generic` i pokrewne) | `sudo dpkg -P <pakiety>` albo `sudo apt purge` — porządek, bez wpływu na działanie |
-| `ic` (`linux-main-modules-zfs-7.0.0-31-generic` na danaco-kvm-gra2) | sprawdzić `/var/log/dpkg.log`, potem `apt purge` albo dokończenie instalacji |
+| `ic` (niedokończona instalacja pakietu, np. modułu jądra; 13.11.2026 żaden serwer takich pakietów nie ma) | sprawdzić `/var/log/dpkg.log`, potem `apt purge` albo dokończenie instalacji |
 | `iU`, `iF`, `iH` | `sudo dpkg --configure -a`, przy błędzie — dziennik i skrypt pakietu |
 | trzecia litera `R` | `sudo apt install --reinstall <pakiet>` |
 | zmieniony plik programu (bez `c`) w `dpkg -V` | ustalić przyczynę; przeinstalowanie przywróci plik z pakietu |
@@ -90,7 +90,7 @@ obciążonym serwerze uruchamiaj go poza szczytem albo dla wybranych pakietów.
 | `requested operation requires superuser privilege` | polecenie zmieniające bez roota | to granica diagnostyki, nie problem do obejścia |
 | `dpkg was interrupted, you must manually run 'dpkg --configure -a'` | przerwana operacja pakietowa | rekomendacja dla właściciela |
 | blokada `/var/lib/dpkg/lock-frontend` zajęta | trwa `apt` albo `unattended-upgrades` | odczekaj, nie usuwaj blokady |
-| odmowa w `journalctl -t danaco-straz-pakietow` | nowy pakiet spoza listy | nazwa i uzasadnienie dla właściciela |
+| odmowa w `journalctl -t danaco-package-allowlist` | nowy pakiet spoza listy | nazwa i uzasadnienie dla właściciela |
 
 ---
 

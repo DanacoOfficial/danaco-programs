@@ -46,7 +46,7 @@ zakończenie mogłoby odciąć dostęp do serwera (`blokada` w polu procesu).
 
 **Dowód.** `kopie.sesje[]`: kopia z 09.10 22:00 `success`, z 10.10 22:00 `failed`, `blad: "Snapshot overflow"`.
 `df -B1 --output=avail,pcent /danaco-nexus`: 109,5 GB, 94%. Źródło zajętości z raportu kontroli:
-`.../danaco-cache/accounts/admin/tmp` (`du --apparent-size` po 40 minutach pokazał 76 GB, więc ktoś sprząta; liczba nie jest porównywalna 1:1 z kontrolą).
+`.../danaco-cache/accounts/danaco-official/tmp` (`du --apparent-size` po 40 minutach pokazał 76 GB, więc ktoś sprząta; liczba nie jest porównywalna 1:1 z kontrolą).
 
 **Łańcuch.** Katalog tymczasowy wypełniony próbami agentów, dysk `/danaco` na 94%, nocna migawka kopii
 nie mieści się, kopia `failed`. Cztery alarmy to jedno zdarzenie.

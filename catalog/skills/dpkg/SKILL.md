@@ -281,7 +281,7 @@ ssh -o BatchMode=yes danaco-kvm-gra2 'dpkg-query -W -f="\${db:Status-Abbrev} \${
 
 Tych poleceń asystent diagnostyczny nie wykonuje. Rekomendację (np. `dpkg -P` dla pakietów `rc`,
 `--configure -a` przy `iU`) przekazuje właścicielowi w raporcie. Pakiet systemowy zatwierdza wyłącznie
-właściciel poleceniem `sudo danaco-zatwierdz-pakiet <pakiet>` w swoim terminalu.
+właściciel poleceniem `sudo danaco-package-approve <pakiet>` w swoim terminalu.
 
 ## 12. Serwer danaco-kvm-gra2
 

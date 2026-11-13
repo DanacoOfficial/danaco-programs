@@ -13,7 +13,7 @@ temat: "Diagnoza krok po kroku z journalctl: błędy od rozruchu, usługa, któr
 Sięgnij po ten plik, gdy prowadzisz diagnozę serwera od pytania właściciela do raportu: co się psuło,
 dlaczego usługa nie działa, co poprzedziło restart, czy jądro zgłasza problemy sprzętowe, kto się
 logował. Każdy scenariusz podaje kolejne polecenia i to, czego szukać w wyniku. Polecenia dotyczą
-danaco-nexus (z `sudo`); na danaco-kvm-gra2 te same polecenia uruchamiasz przez SSH bez `sudo`.
+danaco-nexus (z `sudo`); na danaco-kvm-gra2 te same polecenia uruchamiasz przez SSH z `sudo -n`.
 
 ## 1. „Co się psuło od restartu?”
 
@@ -73,7 +73,7 @@ sudo journalctl -q -t sshd-session --since today -g 'Accepted' -o short-iso --no
 sudo journalctl -q -t sshd-session --since today -g 'Failed password|Invalid user' -o cat --no-pager | wc -l
 ```
 
-Wiersz `Accepted publickey for admin from 178.43.193.50 port 49929 ssh2: ED25519 SHA256:...` podaje konto,
+Wiersz `Accepted publickey for danaco-official from 203.0.113.10 port 49929 ssh2: ED25519 SHA256:...` podaje konto,
 adres, metodę i odcisk klucza. Na Ubuntu 26.04 komunikaty logowania pisze `sshd-session`, nie `sshd`;
 filtr `-u ssh.service` też je obejmuje.
 
@@ -83,11 +83,11 @@ filtr `-u ssh.service` też je obejmuje.
 for s in danaco-nexus danaco-kvm-gra2; do
   echo "== $s"
   if [ "$s" = danaco-nexus ]; then sudo journalctl -q -p err -b -o cat --no-pager | wc -l
-  else ssh -o BatchMode=yes "$s" 'journalctl -q -p err -b -o cat --no-pager | wc -l'; fi
+  else ssh -o BatchMode=yes "$s" 'sudo -n journalctl -q -p err -b -o cat --no-pager | wc -l'; fi
 done
 ```
 
-09.10.2026 wynik: danaco-nexus 1388 błędów od rozruchu, danaco-kvm-gra2 26. Różnica wynika z usług
+Wynik z 09.10.2026: danaco-nexus 1388 błędów od rozruchu; wynik z 13.11.2026: danaco-kvm-gra2 82 błędy od rozruchu. Różnica wynika z usług
 uruchomionych na danaco-nexus, nie z wieku rozruchu; zawsze porównuj ranking źródeł, nie same liczby.
 
 ## 7. Zadania okresowe i zegary

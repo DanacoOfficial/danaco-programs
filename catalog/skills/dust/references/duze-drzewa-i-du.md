@@ -10,7 +10,7 @@ temat: "Skanowanie dużych drzew bez przeciążania serwera, zgodność wyników
 
 ## Kiedy czytać ten plik
 
-Sięgnij po ten plik, gdy skanujesz drzewo z setkami tysięcy plików (`/danaco-nexus`, `/var/lib/docker`,
+Sięgnij po ten plik, gdy skanujesz drzewo z setkami tysięcy plików (`/danaco-nexus`, `/var/lib/docker` na danaco-nexus,
 pamięci podręczne modeli), gdy suma z `dust` nie zgadza się z `du` albo `df`, albo gdy to samo pytanie
 o miejsce dotyczy danaco-kvm-gra2, gdzie `dust` nie jest zainstalowany.
 
@@ -109,9 +109,10 @@ ssh -o BatchMode=yes danaco-kvm-gra2 'find /var/log -xdev -type f -size +100M -p
 ```
 
 `du` na danaco-kvm-gra2 to także uutils coreutils 0.10 (`/usr/bin/du` → `/usr/lib/cargo/bin/coreutils/du`), więc
-wyniki są porównywalne z danaco-nexus; ranking robi `sort -h`. Zmierzone 09.10.2026: `/var` 930 MB, z
-czego `/var/log` 580 MB; `/danaco-kvm-gra2` (wolumin `vg-danaco`, 937 GB) zajęty w 65%. Dla dużych drzew
-dodaj `nice -n 19 ionice -c3` także tam. Kopiowanie programu `dust` na danaco-kvm-gra2 wymaga polecenia
+wyniki są porównywalne z danaco-nexus; ranking robi `sort -h`. Zmierzone 13.11.2026: `/var` 1007 MB, z
+czego `/var/log` 444 MB i `/var/lib` 396 MB; system plików `/` (`/dev/md3`, 30 GB) zajęty w 16%. Dane kontenerów
+Incus leżą w puli ZFS `danaco-kvm` (904 GB, zajęte 41%), którą opisuje `zpool list`, a nie `df -x tmpfs`. Dla dużych
+drzew dodaj `nice -n 19 ionice -c3` także tam. Kopiowanie programu `dust` na danaco-kvm-gra2 wymaga polecenia
 właściciela.
 
 ## 6. Porównanie stanu w czasie

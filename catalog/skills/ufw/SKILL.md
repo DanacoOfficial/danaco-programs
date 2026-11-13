@@ -410,7 +410,7 @@ według lokalizacji konta; danaco-nexus ma `pl_PL.UTF-8`.
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/zmiany-i-ryzyko-ssh.md](references/zmiany-i-ryzyko-ssh.md) | gdy trzeba opisać skutki zmiany zapory i ryzyko odcięcia SSH |
-| [references/dziennik-i-serwery.md](references/dziennik-i-serwery.md) | gdy analizujesz dziennik blokad, łańcuchy ufw w iptables albo zaporę danaco-kvm-gra2 i fail2ban |
+| [references/dziennik-i-serwery.md](references/dziennik-i-serwery.md) | gdy analizujesz dziennik blokad, łańcuchy ufw w iptables albo zaporę hosta danaco-kvm-gra2 (nftables, bez ufw) |
 | [scripts/sprawdz-ssh.sh](scripts/sprawdz-ssh.sh) | gdy oceniasz, czy reguły dopuszczają SSH przed zmianą zapory |
 | [scripts/podsumuj-blokady.sh](scripts/podsumuj-blokady.sh) | gdy podsumowujesz blokady z `/var/log/ufw.log` albo `journalctl -k` |
 | [assets/ufw-proba.log](assets/ufw-proba.log) | gdy sprawdzasz analizę dziennika na danych próbnych |

@@ -325,8 +325,8 @@ Sprawdzone 01.10.2026 na `danaco-nexus`:
 | `free -h` | 125 GiB razem, około 105 GiB dostępne |
 | typowy stan wieczorny | użyte 15 GB, wolne 21 GB, buf/cache 93 GB, dostępne 113 GB |
 | swap | 16 GiB, zajęte 11,5 GB przy `si` i `so` równym 0 |
-| nagłówki jako admin | po polsku |
-| nagłówki jako agent (`env -i`) | po angielsku |
+| nagłówki w sesji konta `danaco-official` | po polsku |
+| nagłówki przy `env -i` | po angielsku |
 
 ## 19. Łączenie z innymi programami
 

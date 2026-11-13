@@ -92,9 +92,9 @@ serwisowym.
 
 ## 6. Sesje użytkowników
 
-`NEEDRESTART-SESS: admin @ session #1192` oznacza, że w sesji SSH konta `danaco-official` działa proces na starych
+`NEEDRESTART-SESS: danaco-official @ session #1192` oznacza, że w sesji SSH konta `danaco-official` działa proces na starych
 bibliotekach (np. powłoka albo długotrwały program). Restart nie jest potrzebny dla systemu; wystarczy
-zakończyć i otworzyć sesję. `admin @ user manager service` dotyczy `user@1001.service` — odświeży się
+zakończyć i otworzyć sesję. `danaco-official @ user manager service` dotyczy `user@1001.service` — odświeży się
 przy wylogowaniu wszystkich sesji konta.
 
 ## 7. Częstotliwość sprawdzania

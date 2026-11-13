@@ -93,11 +93,10 @@ Wynik danaco-nexus (09.10.2026):
 | prędkość | `Speed: 5600 MT/s`, `Configured Memory Speed: 3600 MT/s` |
 | napięcie | `Configured Voltage: 1.1 V` |
 
-danaco-kvm-gra2: 2 × 32 GB Samsung `M323R4GA3PB0`, `Configured Memory Speed: 5600 MT/s`, dwa gniazda
-`No Module Installed`.
+danaco-kvm-gra2: 4 × 16 GB Micron `CT16G56C46U5.C8B2`, `Speed: 5600 MT/s`, `Configured Memory Speed: 3600 MT/s`; wszystkie cztery gniazda zajęte.
 
-Wnioski: pamięć bez ECC (`Error Correction Type: None`), maksymalna pojemność płyty wyczerpana na
-danaco-nexus, cztery moduły pracują wolniej niż znamionowo.
+Wnioski: pamięć bez ECC (`Error Correction Type: None`), maksymalna liczba gniazd zajęta na
+danaco-nexus i danaco-kvm-gra2, cztery moduły pracują wolniej niż znamionowo.
 
 ## 5. Płyta, BIOS, procesor
 

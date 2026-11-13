@@ -129,7 +129,7 @@ NEEDRESTART-SVC: unattended-upgrades.service
 | `UCCUR`, `UCEXP` | mikrokod załadowany i dostępny w pakiecie |
 | `SVC` | usługa systemd do restartu |
 | `CONT` | kontener (np. `LXC web1`) do restartu |
-| `SESS` | sesja użytkownika na starych programach (`admin @ session #1192`) |
+| `SESS` | sesja użytkownika na starych programach (`danaco-official @ session #1192`) |
 | `PID` | bez roota: własne procesy konta ze starymi bibliotekami (`nazwa=pid,pid`) |
 
 `KSTA` 2 i 3 oraz `UCSTA` 2 wymagają ponownego rozruchu serwera; `SVC` — restartu usługi; `SESS` —
@@ -176,7 +176,7 @@ NEEDRESTART-UCSTA: 1
 NEEDRESTART-SVC: danaco-ekran.service
 NEEDRESTART-SVC: networkd-dispatcher.service
 NEEDRESTART-SVC: unattended-upgrades.service
-NEEDRESTART-SESS: admin @ session #1192
+NEEDRESTART-SESS: danaco-official @ session #1192
 KONIEC
 bash $SKILL_DIR/scripts/podsumuj-wynik.sh < wynik.txt || echo "kod=$?"
 # oczekiwane: usługi do restartu: 3
@@ -308,15 +308,15 @@ ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n needrestart -b -r l' | bash $SKILL
 | Prometheus | `sudo needrestart -o` |
 | drugi serwer | `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n needrestart -b -r l'` |
 
-## 11. Stan zmierzony 09.10.2026
+## 11. Stan zmierzony (danaco-nexus 09.10.2026, danaco-kvm-gra2 13.11.2026)
 
 | Serwer | Jądro | Mikrokod | Usługi do restartu | Sesje |
 |---|---|---|---|---|
 | danaco-nexus | 7.0.0-38-generic, `KSTA: 1` | `0x0b404035`, `UCSTA: 1` | `unattended-upgrades.service` | brak |
-| danaco-kvm-gra2 | 7.0.0-38-generic, `KSTA: 1` | `0x0b404038` działa, `0x0b404035` w pakiecie, `UCSTA: 1` | `danaco-ekran.service`, `networkd-dispatcher.service`, `unattended-upgrades.service` | `admin @ session #1192` |
+| danaco-kvm-gra2 | 7.0.0-43-generic, `KSTA: 1` | `0x0b404035` działa i w pakiecie, `UCSTA: 1` | `dbus.service` | brak |
 
-Na danaco-kvm-gra2 załadowany mikrokod jest nowszy niż w pakiecie (z oprogramowania płyty) — `UCSTA: 1`
-jest wtedy poprawne. `sudo needrestart -p` na danaco-nexus dał
+Na danaco-kvm-gra2 `UCSTA: 1` oznacza zgodność załadowanego mikrokodu z mikrokodem z pakietu (`0x0b404035`). Zapis `-p` na danaco-kvm-gra2
+(13.11.2026) wylicza dodatkowo 19 kontenerów Incus (`Containers: 19 (!)`), których needrestart nie restartuje, a kod wyjścia to 1. `sudo needrestart -p` na danaco-nexus dał
 `WARN - Kernel: 7.0.0-38-generic, Microcode: CURRENT, Services: 1 (!), Containers: none, Sessions: none`
 i kod 1.
 

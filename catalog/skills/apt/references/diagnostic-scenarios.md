@@ -85,7 +85,7 @@ niezależnie) albo z innego dnia ostatniego przebiegu automatu.
 1. Czy X nie ma już jako programu Danaco (`mcp__danaco-programy__szukaj`, `/danaco-nexus/danaco-programs/bin`).
 2. Czy X jest zainstalowany (`apt list --installed X`).
 3. Symulacja instalacji (`LC_ALL=C apt-get -s install X`) — lista nowych pakietów.
-4. Raport dla właściciela z poleceniem `sudo danaco-zatwierdz-pakiet X` i uzasadnieniem.
+4. Raport dla właściciela z poleceniem `sudo danaco-package-approve X` i uzasadnieniem.
 5. Instalacji nie wykonujesz; po zatwierdzeniu i poleceniu właściciela instalację prowadzi on albo
    wskazane przez niego konto.
 

@@ -31,9 +31,9 @@ Nie wchodź do studia do pracy, którą hook uznaje za wyjątek:
 - narzędzia potoków (`ffmpeg`, `magick`, `ffprobe`, `resvg`, konwersje i eksporty istniejących plików) — nie są pracą
   projektową.
 
-Hook obowiązku studia działa tylko na danaco-nexus (sesje konta `danaco-official`). Na danaco-kvm-gra2 go nie ma; usługi stamtąd
-używają studia przez rolę `zdalne`, a obowiązek metody (koncepcja, przegląd wzorców, arkusz) obowiązuje je tak samo, z opisu
-w skillu maszyny `vm-design-studio` i w tym pliku.
+Hook obowiązku studia działa tylko na danaco-nexus (sesje konta `danaco-official`); na danaco-kvm-gra2 nie ma ani hooka, ani
+polecenia `danaco-vm`. Obowiązek metody (koncepcja, przegląd wzorców, arkusz) wynika z opisu w skillu maszyny `vm-design-studio`
+i w tym pliku.
 
 Pierwszy projekt wizualny, nawet w kodzie, zaczyna się od koncepcji i przeglądu wzorców (rozdz. 4); studio jest miejscem
 wykonania, nie zamiennikiem myślenia.

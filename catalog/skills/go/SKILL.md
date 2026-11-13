@@ -23,7 +23,7 @@ wzorce i pułapki, które na współdzielonym serwerze kosztują najwięcej czas
 | polecenie | `go` → `/danaco-nexus/danaco-programs/bin/go` → GOROOT `/danaco-nexus/danaco-programs/code/go/go` |
 | wersja | `go version go1.26.0 linux/amd64`; `go mod init` wpisuje `go 1.25.0` (minimalna wersja języka) |
 | GOCACHE | `/danaco-nexus/danaco-cache/build/go-build` — wspólny, ciepła kompilacja trwa ułamek sekundy |
-| GOMODCACHE | `/danaco-nexus/danaco-cache/packages/go-mod` — wspólny, zapisywalny dla grupy `programy-zapis` |
+| GOMODCACHE | `/danaco-nexus/danaco-cache/packages/go-mod` — wspólny, zapisywalny dla grupy `danaco-programs-users-access` |
 | GOPATH | `/danaco-nexus/danaco-cache/packages/go` |
 | GOENV | `~/.config/go/env` (plik konta; `go env -w` zmienia ustawienia wszystkich sesji konta) |
 | inne | `GOPROXY=https://proxy.golang.org,direct`, `GOTOOLCHAIN=auto`, `CGO_ENABLED=1` |
@@ -169,7 +169,7 @@ go list -m all; go mod why -m golang.org/x/text
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `mkdir /danaco-nexus/danaco-cache/packages/go-mod/…: permission denied` | konto spoza grupy `programy-zapis` albo stary `GOMODCACHE` w sesji | `go env GOMODCACHE`; awaryjnie `GOMODCACHE=/danaco-nexus/danaco-cache/accounts/$USER/go-mod GOFLAGS=-modcacherw` |
+| `mkdir /danaco-nexus/danaco-cache/packages/go-mod/…: permission denied` | konto spoza grupy `danaco-programs-users-access` albo stary `GOMODCACHE` w sesji | `go env GOMODCACHE`; awaryjnie `GOMODCACHE=/danaco-nexus/danaco-cache/accounts/$USER/go-mod GOFLAGS=-modcacherw` |
 | go pisze do `~/go` lub `~/.cache` | sesja bez zmiennych serwera | `. /etc/profile.d/51-danaco-cache.sh` |
 | `go: downloading go1.XX` / `toolchain not available` | `go.mod` wymaga nowszego Go | `GOTOOLCHAIN=local`; obniż wymaganie albo poproś administratora |
 | testy `(cached)` mimo zmiany danych zewnętrznych | pamięć wyników testów | `go test -count=1` |

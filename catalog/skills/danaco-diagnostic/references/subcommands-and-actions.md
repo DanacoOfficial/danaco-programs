@@ -20,7 +20,7 @@ Gdy `danaco-diagnostic stan` nie działa na koncie, gdy w JSON widzisz `akcje`, 
 | `stan [--zbiorczy]` | jednorazowo zbiera stan bieżącego serwera (z `--zbiorczy` także drugiego) | odczyt, ale wymaga uprawnień roota (niżej) |
 | `sprawdz` | samokontrola instalacji: ustawienia, katalogi, klucz serwerów, nasłuch, odświeżenie `index.html` | odczyt, ta sama zależność od roota |
 | `zadania-szczegoly '{"zadanie":"nazwa.timer"}'` | historia przebiegów i dziennik jednego zadania | odczyt, ale czyta ustawienia usługi (te same uprawnienia) |
-| `zarzadzanie-odczyt -` | odczyt obszaru zarządzania; zlecenie JSON (pola `odczyt`, `parametry`) na stdin | odczyt; jako admin ten sam błąd ustawień |
+| `zarzadzanie-odczyt -` | odczyt obszaru zarządzania; zlecenie JSON (pola `odczyt`, `parametry`) na stdin | odczyt; jako `danaco-official` ten sam błąd ustawień |
 | `odwiedziny {witryny,przeglad,wizyty,wizyta,teraz} -` | zestawienie z bazy odwiedzin serwera | odczyt statystyk, nie diagnoza |
 | `usluga`, `strona` | uruchamia usługę zbierania i API; generuje `index.html` | zmienia stan: nie uruchamiaj |
 | `wykonaj-podpisane` | wykonuje polecenie podpisane przez serwer naprawczy | zmienia stan serwera: nie uruchamiaj |
@@ -28,9 +28,9 @@ Gdy `danaco-diagnostic stan` nie działa na koncie, gdy w JSON widzisz `akcje`, 
 | `aktualizuj` | zadanie aktualizacji pakietów (sprawdzenie albo instalacja) | zmienia stan: nie uruchamiaj |
 | `asystent` | proces asystenta AI; uruchamia go usługa przez systemd-run | uruchamia proces, bez polecenia właściciela nie |
 
-## Uprawnienia: `stan` jako admin zawodzi
+## Uprawnienia: `stan` jako `danaco-official` zawodzi
 
-11.10.2026, konto `danaco-official`: `danaco-diagnostic stan` kończy się komunikatem „Ustawienia: nie można odczytać
+Konto `danaco-official`: `danaco-diagnostic stan` kończy się komunikatem „Ustawienia: nie można odczytać
 pliku /etc/danaco/secrets/danaco-diagnostic/settings.json (Permission denied)” i, uwaga,
 przy `stan > plik.json` zostawia **pusty plik** (komunikat idzie na stderr). Katalog sekretów usługi ma prawa 0711
 (właściciel root): konto `danaco-official` wejdzie do niego, ale pliku ustawień nie odczyta. Przez `sudo danaco-diagnostic stan` ten sam odczyt
@@ -38,8 +38,8 @@ działa: 24,7 s, 520 KB, 27 kluczy, `serwer: danaco-nexus`.
 
 Dlatego domyślna droga to API (`curl http://127.0.0.1:9180/api/stan`), dostępne dla każdego konta i gotowe
 (odpowiedź z pamięci usługi w 0,03 s, 888 KB). `stan` zbiera od zera i sięga po ustawienia; używaj go tylko wtedy, gdy potrzebujesz
-odczytu świeższego niż 20-60 s, i tylko przez `sudo` (poleceniem właściciela konto agenta i admina ma `sudo`
-bez hasła). Sprawdzenie, że wynik nie jest pusty: `test -s plik.json`.
+odczytu świeższego niż 20-60 s, i tylko przez `sudo` (konto `danaco-official` ma `sudo` bez hasła).
+Sprawdzenie, że wynik nie jest pusty: `test -s plik.json`.
 
 ## Przepisy bez uruchomienia w paczce
 
@@ -58,8 +58,8 @@ je poleci, tylko po PID zapisanym przy starcie albo z `ps`, nigdy po nazwie (`pk
 
 ## `akcje_mozliwe: false`
 
-Na poziomie głównym `akcje_mozliwe` mówi, czy API przyjmie polecenia naprawcze; 11.10 `false` z powodem
-„Naprawy wymagają połączenia z serwerem danaco-kvm-gra2”. To nie jest błąd odczytu: odczyt działa bez zmian.
+Na poziomie głównym `akcje_mozliwe` mówi, czy API przyjmie polecenia naprawcze; 13.11.2026 `false` z powodem
+„Ten serwer nie przyjmuje hasła — naprawy wykonuje się z serwera danaco-nexus”. To nie jest błąd odczytu: odczyt działa bez zmian.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: id
-description: "Pokazuje tożsamość konta: UID, GID, grupę główną i grupy dodatkowe (uutils coreutils 0.10). Używaj, gdy trzeba ustalić, jako kto działa skrypt albo proces, czy konto należy do grupy dającej dostęp (docker, programy-zapis, wlasciciel), jakie grupy ma inne konto, albo dlaczego mimo członkostwa w grupie pojawia się „Permission denied”. Prawa konkretnego pliku sprawdza stat, nazwę maszyny hostname."
+description: "Pokazuje tożsamość konta: UID, GID, grupę główną i grupy dodatkowe (uutils coreutils 0.10). Używaj, gdy trzeba ustalić, jako kto działa skrypt albo proces, czy konto należy do grupy dającej dostęp (docker, danaco-programs-users-access, wlasciciel), jakie grupy ma inne konto, albo dlaczego mimo członkostwa w grupie pojawia się „Permission denied”. Prawa konkretnego pliku sprawdza stat, nazwę maszyny hostname."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -28,7 +28,7 @@ numer i nazwę użytkownika, grupę główną i grupy dodatkowe. Niczego nie zap
 
 | Opcja | Wynik |
 |---|---|
-| (brak) | `uid=1001(admin) gid=1001(admin) groups=…` |
+| (brak) | `uid=1001(danaco-official) gid=1001(danaco-official) groups=…` |
 | `-u`, `-g`, `-G` | numer UID, GID grupy głównej, numery wszystkich grup |
 | `-n` z `-u`/`-g`/`-G` | nazwy zamiast numerów (`-un`, `-gn`, `-nG`) |
 | `KONTO` | dane wskazanego konta z bazy kont |

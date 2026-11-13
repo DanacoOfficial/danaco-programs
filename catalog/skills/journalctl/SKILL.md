@@ -2,7 +2,7 @@
 name: journalctl
 description: "journalctl (systemd 259): dziennik systemd jako narzędzie diagnozy awarii, od objawu do przyczyny. Okno czasu wokół zdarzenia (--since, --until, kursory), usługa i jej łańcuch zależności (-u, _SYSTEMD_UNIT, _PID, SYSLOG_IDENTIFIER), priorytety, jądro (-k: OOM killer, dysk, sieć), poprzednie rozruchy i przyczyna restartu (--list-boots, -b -1), wyjście JSON do liczenia błędów na usługę i godzinę (jq, duckdb), pierwszy błąd w łańcuchu, --grep z polskim tekstem, śledzenie na żywo, rozmiar i rotacja dziennika (tylko pomiar), maskowanie sekretów, raport objaw, dowód, przyczyna, naprawa, potwierdzenie. Sięgaj przy: dlaczego usługa pada, co się stało przed restartem, kto zabił proces, co psuło się od rozruchu, skąd tyle błędów w logach."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie journalctl, pełny dziennik przez sudo; danaco-kvm-gra2: /usr/bin/journalctl przez ssh danaco-kvm-gra2 (konto `danaco-official` w grupach adm i systemd-journal widzi cały dziennik bez sudo)"
+compatibility: "danaco-nexus: uruchamianie po nazwie journalctl, pełny dziennik przez sudo; danaco-kvm-gra2: /usr/bin/journalctl przez ssh danaco-kvm-gra2 (konto `danaco-official` nie należy do grup adm i systemd-journal, więc cały dziennik czyta przez sudo -n)"
 metadata:
   danaco-id: danaco-id-1201
   program: journalctl
@@ -47,7 +47,7 @@ Odsyłacze i granice: `references/integracje.md`.
 ## 2. Pierwsze trzy minuty
 
 1. **Uprawnienia.** Na danaco-nexus pełny dziennik tylko `sudo journalctl`; bez niego pusty wynik to nie brak
-   błędów (`references/uprawnienia-rozruchy-i-miejsce.md`). Na danaco-kvm-gra2 konto `danaco-official` czyta wszystko bez `sudo`.
+   błędów (`references/uprawnienia-rozruchy-i-miejsce.md`). Na danaco-kvm-gra2 konto `danaco-official` czyta cały dziennik przez `sudo -n` (bez grup `adm` i `systemd-journal`).
 2. **Ustal czas objawu** w UTC (serwery są w UTC) i rozruch (`--list-boots`).
 3. **Przegląd liczbowy** zamiast czytania:
 
@@ -230,7 +230,7 @@ sudo journalctl -q --no-pager -b -p err -o json | bash $SKILL_DIR/scripts/statys
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga połączenia SSH z danaco-kvm-gra2
-ssh -o BatchMode=yes danaco-kvm-gra2 'journalctl -q --no-pager -p err -b -o short-iso | tail -n 30'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n journalctl -q --no-pager -p err -b -o short-iso | tail -n 30'
 ```
 
 ## 6. Granice bezpieczeństwa

@@ -98,9 +98,9 @@ systemctl status danaco-vm-broker --no-pager
 ## 4. Kolejka, role, limity i uprawnienia
 
 Rolę daje konto procesu (jądro, `SO_PEERCRED`), nie treść żądania. Kolejność w kolejce: produkcja
-Nexusa > `danaco-official` > danaco-kvm-gra2 (`zdalne`) > `staging`. Każda rola ma limit gniazd
+Nexusa > `danaco-official` > `zdalne` (rola bez klienta: na danaco-kvm-gra2 nie ma polecenia `danaco-vm`) > `staging`. Każda rola ma limit gniazd
 naraz, limit długości sesji i bezczynności; strażnik usługi sam kończy sesję po przekroczeniu. Rezerwa
-strefy: `zdalne` i `staging` nie zajmą ostatniego gniazda — zostaje dla produkcji i właściciela.
+strefy: `zdalne` i `staging` nie zajmą ostatniego gniazda — zostaje dla Nexusa i `danaco-official`.
 Liczby dla danej maszyny podaje jej wykaz.
 
 Domyślnie konto ma **jedną sesję na strefę** (`<konto>-cli`): wszystkie sesje tego konta trafiają

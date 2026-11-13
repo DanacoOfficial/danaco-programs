@@ -20,7 +20,7 @@ polem. Wszystkie przykłady sprawdzono 11.10.2026 na odczycie z API (868 KB, kon
 | `wygenerowano`, `zrodlo` | chwila złożenia dokumentu i serwer, który odpowiada na API |
 | `progi` | 11 par `[ostrzeżenie, krytyczny]`; pamięć dostępna liczy się w dół: `[10, 5]` znaczy poniżej 10% i 5% |
 | `serwery` | jeden klucz na monitorowany serwer; odpowiedź usługi na danaco-nexus zawiera klucz `danaco-nexus`; dokumenty przykładowe w `assets/` zawierają także wpisy serwerów wyłączonych |
-| `akcje_mozliwe`, `akcje_powod`, `serwer_akcji` | czy API może przyjąć polecenia naprawcze; 11.10: `false`, bo wymagają połączenia z danaco-kvm-gra2. Do diagnozy nieistotne |
+| `akcje_mozliwe`, `akcje_powod`, `serwer_akcji` | czy API może przyjąć polecenia naprawcze; 13.11.2026: `false`, powód „Ten serwer nie przyjmuje hasła — naprawy wykonuje się z serwera danaco-nexus”. Do diagnozy nieistotne |
 | `kolejnosc`, `adresy_strony` | kolejność serwerów w interfejsie i trzy adresy API (`127.0.0.1`, `10.77.0.2`, `10.77.0.1`) |
 
 ## Serwer wyłączony i osiągalny

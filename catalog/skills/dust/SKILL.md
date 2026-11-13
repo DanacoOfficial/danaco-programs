@@ -167,7 +167,7 @@ kasuje ani nie zmienia.
 
 ## 11. danaco-kvm-gra2
 
-Na danaco-kvm-gra2 nie ma `dust` (sprawdzone 09.10.2026: `command -v dust` pusty). Odpowiednik:
+Na danaco-kvm-gra2 nie ma `dust` (sprawdzone 13.11.2026: `command -v dust` pusty). Odpowiednik:
 
 ```bash
 ssh -o BatchMode=yes danaco-kvm-gra2 'du -x -h -d 1 /var 2>/dev/null | sort -h | tail -15'

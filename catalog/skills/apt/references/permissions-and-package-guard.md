@@ -37,12 +37,12 @@ poziomach:
 
 | Element | Ścieżka | Działanie |
 |---|---|---|
-| hak apt | `/etc/apt/apt.conf.d/05danaco-straz-pakietow` (`DPkg::Pre-Install-Pkgs`) | sprawdza listę pakietów przed przekazaniem do dpkg |
-| hak dpkg | `/etc/dpkg/dpkg.cfg.d/danaco-straz-pakietow` (`pre-invoke`) | sprawdza także `dpkg -i plik.deb` |
-| program | `/usr/local/sbin/danaco-straz-pakietow` | decyzja i komunikat |
-| lista | `/etc/danaco/pakiety-dozwolone` (atrybut niezmienności `i`) | wzorce glob, po jednym w wierszu |
-| zatwierdzanie | `/usr/local/sbin/danaco-zatwierdz-pakiet` | tylko właściciel, w terminalu interaktywnym |
-| dziennik | `journalctl -t danaco-straz-pakietow` (z `sudo`) | `odmowa: ...`, `zatwierdzono: ...` |
+| hak apt | `/etc/apt/apt.conf.d/05danaco-package-allowlist` (`DPkg::Pre-Install-Pkgs`) | sprawdza listę pakietów przed przekazaniem do dpkg |
+| hak dpkg | `/etc/dpkg/dpkg.cfg.d/danaco-package-allowlist` (`pre-invoke`) | sprawdza także `dpkg -i plik.deb` |
+| program | `/usr/local/sbin/danaco-package-allowlist` | decyzja i komunikat |
+| lista | `/danaco-nexus/danaco-services/danaco-diagnostic/config/allowed-packages` (atrybut niezmienności `i`) | wzorce glob, po jednym w wierszu |
+| zatwierdzanie | `/usr/local/sbin/danaco-package-approve` | tylko właściciel, w terminalu interaktywnym |
+| dziennik | `journalctl -t danaco-package-allowlist` (z `sudo`) | `odmowa: ...`, `zatwierdzono: ...` |
 
 Zasady z kodu straży:
 
@@ -64,7 +64,7 @@ w komentarzu. Odmowę widać w dzienniku, np.
 2. Sprawdza, czy pakiet jest zainstalowany: `apt list --installed PAKIET`, `dpkg -s PAKIET`.
 3. Symuluje instalację, żeby znać zależności: `LC_ALL=C apt-get -s install PAKIET`.
 4. Przekazuje właścicielowi: nazwę pakietu, zależności z symulacji, uzasadnienie i polecenie
-   `sudo danaco-zatwierdz-pakiet PAKIET` do wykonania w jego terminalu.
+   `sudo danaco-package-approve PAKIET` do wykonania w jego terminalu.
 5. Nie instaluje, nie pobiera `.deb`, nie używa `--force-*`, nie zmienia listy ani atrybutu `i`.
 
 Program zatwierdzający wymaga terminala interaktywnego i potwierdzenia `t`, więc nie da się go
@@ -82,7 +82,7 @@ Odmowa kończy instalację kodem błędu i wypisuje na stderr ramkę:
  Na dysku systemowym (/) instaluje się wyłącznie składniki systemu.
  ...
  Pakiet systemowy zatwierdza wyłącznie właściciel serwera poleceniem
- sudo danaco-zatwierdz-pakiet <pakiet>. Agent nie zmienia tej listy.
+ sudo danaco-package-approve <pakiet>. Agent nie zmienia tej listy.
 ==============================================================================
 ```
 
@@ -104,8 +104,7 @@ doba znaczy, że automat nie odświeżył źródeł (sieć, błąd serwera lustr
 
 ## 6. danaco-kvm-gra2
 
-Ten sam apt 3.2.0, ta sama straż (`/etc/apt/apt.conf.d/05danaco-straz-pakietow`,
-`/etc/danaco/pakiety-dozwolone`) i automat aktualizacji. Odczyt przez SSH bez `sudo`:
+Ten sam apt 3.2.1 i automat aktualizacji (`unattended-upgrades`, aktywny); straży pakietów nie ma (brak plików straży w `/etc/apt/apt.conf.d`). Odczyt przez SSH bez `sudo`:
 
 ```bash
 ssh -o BatchMode=yes danaco-kvm-gra2 'apt -qq list --upgradable 2>/dev/null | wc -l'  # opcja-spoza-pomocy: --upgradable — apt(8)

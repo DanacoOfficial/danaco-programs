@@ -132,8 +132,8 @@ ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C iostat -dxyz 1 3'
 ssh -o BatchMode=yes danaco-kvm-gra2 'sudo LC_ALL=C pidstat -d 2 3'
 ```
 
-danaco-kvm-gra2 ma urządzenia `dm-0`, `dm-1`, `dm-2` (mapowanie urządzeń) na dyskach `nvme0n1` i
-`nvme1n1`; `iostat -N` pokaże nazwy woluminów zamiast `dm-N`.
+danaco-kvm-gra2 nie ma urządzeń `dm-*`: `iostat` pokazuje tam `md3` (macierz RAID systemu) oraz dyski `nvme0n1` i
+`nvme1n1`; `iostat -N` nie zmienia wyniku, bo nazwy mapowania urządzeń nie występują.
 
 ---
 

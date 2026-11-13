@@ -181,7 +181,7 @@ sudo danaco-diagnostic sprawdz | head -12
 ## 7. Pułapki
 
 1. Wypisanie całego JSON zapełnia kontekst; zawsze plik i filtr.
-2. `danaco-diagnostic stan` i `sprawdz` jako admin zawodzą (brak dostępu do `ustawienia.json`), a przekierowanie
+2. `danaco-diagnostic stan` i `sprawdz` jako `danaco-official` zawodzą (brak dostępu do `ustawienia.json`), a przekierowanie
    zostawia pusty plik. Domyślna droga to API; `sudo` tylko dla odczytu świeższego niż 20-60 s (ok. 25 s).
 3. Stan z API ma opóźnienie `wygenerowano` minus `zebrano` (11.10: 16 s); skutek zmiany sprawdzaj po 4 minutach.
 4. `od` alarmu bywa bez końcówki `Z`; obie formy to UTC.

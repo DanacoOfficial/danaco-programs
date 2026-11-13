@@ -12,7 +12,7 @@ temat: "Polecenia odczytu apt, apt-get -s, apt-cache, apt-mark i historii apt 3.
 
 Sięgnij po ten plik, gdy potrzebujesz dokładnej składni albo formatu wyniku polecenia odczytu: listy
 pakietów, symulacji, polityki wersji, oznaczeń, historii transakcji. Każdy przykład sprawdzono
-09.10.2026 na danaco-nexus (apt 3.2.0, Ubuntu 26.04.1) na koncie `danaco-official` bez `sudo`. Żadne z tych
+09.10.2026 na danaco-nexus (apt 3.2.1, Ubuntu 26.04.1) na koncie `danaco-official` bez `sudo`. Żadne z tych
 poleceń nie zmienia systemu.
 
 ## 1. `apt list`

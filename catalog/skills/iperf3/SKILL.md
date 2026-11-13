@@ -2,7 +2,7 @@
 name: iperf3
 description: "iperf 3.22 zbudowany ze źródeł: pomiar przepustowości sieci TCP i UDP między dwoma hostami, w trybie serwer (-s, jednorazowo -s -1) i klient (-c), z kierunkiem odwrotnym -R, dwukierunkowym --bidir, strumieniami równoległymi -P, czasem -t, wynikiem JSON -J i wiązaniem do adresu --bind. Sięgaj po ten skill obowiązkowo przy zleceniach: zmierz przepustowość między nexusem a danaco-kvm-gra2, ile da sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack, czy łącze ma retransmisje lub utratę UDP, czy transfer jest wolny przez sieć czy przez serwer. Na danaco-kvm-gra2 iperf3 nie jest zainstalowany, a zapora ufw nie przepuszcza portu 5201: pomiar między serwerami wymaga decyzji właściciela. Lokalnie test na 127.0.0.1 działa bez roota."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie iperf3, bez roota; danaco-kvm-gra2: brak iperf3 (pakiet iperf3 3.20-2 dostępny w apt, nowa instalacja wymaga zgody właściciela); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie iperf3, bez roota; danaco-kvm-gra2: brak iperf3 (pakiet iperf3 3.20-2 dostępny w apt; straży pakietów na danaco-kvm-gra2 nie ma); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1219
   program: iperf3

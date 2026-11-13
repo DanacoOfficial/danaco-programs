@@ -77,13 +77,13 @@ Dobre: opisz, co zajmuje (`du`), ile i czyje, a decyzję zostaw właścicielowi.
 
 ## 13. Pusty plik po `danaco-diagnostic stan`
 
-Złe: `danaco-diagnostic stan > stan.json` jako admin i dalej `jq` na pustym pliku („parse error”).
+Złe: `danaco-diagnostic stan > stan.json` jako `danaco-official` i dalej `jq` na pustym pliku („parse error”).
 Dobre: `test -s`, albo API (dostępne dla każdego konta). Powód: brak dostępu do pliku ustawień usługi.
 
 ## 14. Jeden serwer za całą flotę
 
-Złe: „wszystkie serwery przeciążone”, bo nexus ma alarm. danaco-kvm-gra2 miał w tej chwili PSI 0 i obciążenie 0,02 na wątek.
-Dobre: `porownaj-serwery.py`, a wyłączone serwery wymień jako wyłączone.
+Złe: „wszystkie serwery przeciążone”, bo nexus ma alarm. danaco-kvm-gra2 (odczyt przez SSH) miał PSI 0,08 i obciążenie 0,01 na wątek.
+Dobre: zestawienie wskaźników z `server-comparison.md` (API dla danaco-nexus, SSH dla danaco-kvm-gra2).
 
 ---
 

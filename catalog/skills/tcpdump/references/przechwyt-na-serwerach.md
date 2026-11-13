@@ -93,8 +93,9 @@ Komunikaty `listening on`, `N packets captured` idą na standardowe wyjście bł
 
 ## 5. Przechwyt bez roota w izolowanej przestrzeni nazw
 
-Jądro serwerów pozwala tworzyć przestrzenie nazw użytkownika (`kernel.apparmor_restrict_unprivileged_userns
-= 0` na obu serwerach). `unshare -rn` daje nową, pustą sieć, w której konto jest rootem; `tcpdump` może
+Jądro danaco-nexus pozwala tworzyć przestrzenie nazw użytkownika (`kernel.apparmor_restrict_unprivileged_userns
+= 0`); na danaco-kvm-gra2 wartość wynosi 1 (sprawdzone 13.11.2026), więc `unshare -rn` bez roota tam nie jest dostępne.
+Na danaco-nexus `unshare -rn` daje nową, pustą sieć, w której konto jest rootem; `tcpdump` może
 tam przechwytywać, ale widzi tylko ruch tej przestrzeni, nie ruch serwera.
 
 Wymagania sprawdzone w praktyce:

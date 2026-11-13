@@ -25,7 +25,7 @@ dla agenta bez terminala to sposób na szybkie obejrzenie wartości i metod — 
 | gemy | nakładka dokłada do `GEM_PATH` gemy dołączone do Rubiego (minitest, rake, csv, json) |
 | historia | bez terminala nie jest zapisywana; `~` i tak jest zamknięty do zapisu |
 
-Wersja zależy od konta, bo `GEM_HOME` jest osobny dla admina i agenta. IRB 1.18 wymaga gemów `rbs` ≥ 4.0
+Wersja zależy od konta, bo `GEM_HOME` jest osobny dla każdego konta. IRB 1.18 wymaga gemów `rbs` ≥ 4.0
 i `rdoc` 8; przy `Gem::UnsatisfiableDependencyError` na starcie uruchom `GEM_HOME=$TMPDIR/g irb`
 (dołączona 1.14.3) albo uzupełnij gemy konta poleceniem `gem install rbs`.
 

@@ -99,7 +99,7 @@ grep -m1 -o 'in offline mode and the artifact [^ ]*' budowa.log
   w dużych projektach `MAVEN_OPTS="$MAVEN_OPTS -Xmx1g"` i `-DargLine=-Xmx512m`.
 - **Wrapper `./mvnw`** w projekcie pobiera własną wersję Mavena z sieci; na serwerze używaj `mvn`
   (3.9.12), chyba że projekt wymaga innej wersji.
-- **Wspólne repozytorium** zapisują konta z grupy `programy-zapis`; w piaskownicy Nexusa nakładka
+- **Wspólne repozytorium** zapisują konta z grupy `danaco-programs-users-access`; w piaskownicy Nexusa nakładka
   przełącza się na prywatne repozytorium konta z wspólnym tylko do odczytu.
 - Pierwsza budowa nowego projektu z siecią pobiera dziesiątki MB; kolejne są offline-gotowe.
 

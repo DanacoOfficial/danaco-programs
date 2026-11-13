@@ -82,12 +82,12 @@ z wpisów zapory i nazwy kont, więc plik traktuj jako poufny i nie wysyłaj go 
 ```bash
 ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n dmesg --time-format iso --level=err+ | tail -n 40'
 ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n dmesg --time-format iso' | bash $SKILL_DIR/scripts/klasyfikuj-komunikaty.sh 2
-ssh -o BatchMode=yes danaco-kvm-gra2 'journalctl -q -k -b -p err -o short-iso --no-pager'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n journalctl -q -k -b -p err -o short-iso --no-pager'
 ```
 
 Drugie polecenie przesyła bufor do danaco-nexus i klasyfikuje go lokalnym skryptem paczki (na
-danaco-kvm-gra2 paczki nie ma). Trzecie działa bez `sudo`, bo konto `danaco-official` na danaco-kvm-gra2 należy do
-grupy `adm`. Bez `sudo` zdalne `dmesg` kończy się `read kernel buffer failed: Operation not permitted`.
+danaco-kvm-gra2 paczki nie ma). Trzecie wymaga `sudo -n`, bo konto `danaco-official` na danaco-kvm-gra2 nie należy do grup
+`adm` i `systemd-journal` (bez `sudo` widzi tylko własne wpisy). Bez `sudo` zdalne `dmesg` kończy się `read kernel buffer failed: Operation not permitted`.
 
 ---
 

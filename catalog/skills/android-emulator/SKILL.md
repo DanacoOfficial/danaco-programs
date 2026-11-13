@@ -30,7 +30,7 @@ na własnych nakładkach i po `stop` znika razem z nimi — czego nie pobierzesz
 | wzorzec | pl-PL, Europe/Warsaw, animacje wyłączone, ekran nie gaśnie, instalacja z adb bez Play Protect |
 | start | 12–45 s zależnie od obciążenia serwera (10.10.2026: 42 s); wraca po pulpicie, nie po samym `boot_completed` |
 | uprawnienia | obraz `userdebug`, `adb root` przy każdym starcie: `shell` działa jako `uid=0(root)`, kontekst `u:r:su:s0` |
-| kolejka | produkcja Nexusa > admin > agent > danaco-kvm-gra2 > przedsionek; agent najwyżej 1 gniazdo, sesja do 2 h, bezczynność 20 min |
+| kolejka | produkcja Nexusa > `danaco-official` > przedsionek; `danaco-official` zajmuje najwyżej 2 gniazda strefy, sesja do 4 h (strefa może ją skrócić), bezczynność 30 min (limity roli z `vm-pools.json`) |
 | sieć | Wi-Fi `AndroidWifi` łączone przy każdym `start` (od 14.10.2026; wcześniej urządzenie startowało bez sieci): router 10.0.2.2, DNS 10.0.2.3, internet przez kontener; wynik `start` ma pole `siec` (`internet: true`); łącza komórkowego brak; `10.0.2.2` to pętla kontenera, usługi serwera na 127.0.0.1 są poza zasięgiem aplikacji |
 | narzędzia w urządzeniu | `curl` 8.23 (statyczny, DoH 1.1.1.1) w `/data/local/tmp/bin`, w PATH `shell` (pole `narzedzia` w `start`); z obrazu: `ping`, `nc`, `traceroute`, `uiautomator dump`, `screencap`, `screenrecord`, Chrome i WebView 124; frida — brak |
 

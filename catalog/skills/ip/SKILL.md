@@ -67,16 +67,16 @@ paczki”.
 Zmiana w izolowanej przestrzeni nazw (`unshare -rn`) działa bez roota i nie dotyka sieci serwera: tam
 możesz bezpiecznie sprawdzić składnię `ip addr add`, `ip link set`, `ip route add`.
 
-## 4. Sieć serwerów Danaco (stan z 09.10.2026)
+## 4. Sieć serwerów Danaco (stan z 13.11.2026)
 
 | Interfejs | danaco-nexus | danaco-kvm-gra2 | Konfiguracja trwała |
 |---|---|---|---|
-| `enp6s0` | publiczny IPv4 `/24` i IPv6 `/64`, MTU 1500, trasa domyślna przez DHCP | to samo, inna podsieć | netplan `danaco-cloud-init.yaml` |
-| `enp7s0` | `10.10.0.2/24`, MTU 9000 | `10.10.0.1/24`, MTU 9000 | netplan na nexusie, `danaco-vrack-enp7s0.network` na serwerze |
-| `danaco-vrack` | `10.77.0.2/24`, WireGuard, MTU 1420 | `10.77.0.1/24` | systemd-networkd `danaco-vrack.netdev`, `danaco-vrack.network` |
-| `docker0` | `172.17.0.1/16` | `172.17.0.1/16` | Docker |
-| `br-*` | mosty sieci Dockera 172.18–172.23 | mosty 172.18–172.21 | Docker; bez kontenerów stan `DOWN` z `NO-CARRIER` |
-| `veth*@if2` | jedna para na kontener | jedna para na kontener | Docker |
+| `enp6s0` | publiczny IPv4 `/24` i IPv6 `/64`, MTU 1500, trasa domyślna przez DHCP | to samo, inna podsieć | netplan: `danaco-cloud-init.yaml` (danaco-nexus), `50-cloud-init.yaml` (danaco-kvm-gra2) |
+| `enp7s0` | `10.10.0.2/24`, MTU 9000 | `10.10.0.1/24`, MTU 9000 | netplan na danaco-nexus, `danaco-vrack-enp7s0.network` na danaco-kvm-gra2 |
+| `danaco-vrack` | `10.77.0.2/24`, WireGuard, MTU 1420 | `10.77.0.1/24`, WireGuard, MTU 1420 | systemd-networkd `danaco-vrack.netdev`, `danaco-vrack.network` |
+| `docker0` | `172.17.0.1/16` | brak (nie ma Dockera) | Docker |
+| `br-*` | mosty sieci Dockera 172.18–172.23 | brak | Docker; bez kontenerów stan `DOWN` z `NO-CARRIER` |
+| `veth*` | `veth*@if2`, jedna para na kontener Dockera | jedna para na kontener Incus (21 par), adres `169.254.0.1/32`, trasa `/32` do adresu kontenera (`10.20.x.2`) | Docker; Incus |
 | `enx...` | interfejs USB (sterownik `cdc_ether`), `DOWN`, bez adresu | to samo | nieużywany |
 
 Ruch do `10.10.0.0/24` idzie przez `enp7s0`, do `10.77.0.0/24` przez tunel `danaco-vrack`, reszta przez

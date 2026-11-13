@@ -16,7 +16,7 @@ metadata:
 `htop` 3.4.1 rysuje pełnoekranowy widok w terminalu i czeka na klawisze. Uruchomiony wprost w sesji
 agenta, potoku albo zadaniu w tle nie ma terminala i nie zakończy się sam. Dwie bezpieczne drogi:
 
-- człowiek w swoim terminalu lub w `tmux`: `htop -u admin -t`;
+- człowiek w swoim terminalu lub w `tmux`: `htop -u danaco-official -t`;
 - agent: `scripts/htop-ekran.sh [opcje]` — uruchamia `htop -n 1 --readonly` w pseudoterminalu
   (`script`) i oddaje jeden ekran jako tekst (rdzenie, pamięć, swap, load, lista procesów).
 
@@ -96,7 +96,7 @@ sh "$SKILL_DIR/scripts/migawka-procesow.sh" 3
 
 ```bash przepis-bez-uruchomienia
 # powód: tryb interaktywny wymaga terminala człowieka i klawiatury
-tmux new -s obciazenie 'htop -u admin -t -s PERCENT_CPU'
+tmux new -s obciazenie 'htop -u danaco-official -t -s PERCENT_CPU'
 ```
 
 ## Czytanie ekranu

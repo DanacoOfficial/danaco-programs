@@ -105,9 +105,9 @@ albo reguła ufw dla ruchu do hosta) i zostawia wykonanie Właścicielowi.
 
 ## 8. danaco-kvm-gra2
 
-Ten sam `iptables` 1.8.11 (nf_tables). Dodatkowo tablica `inet f2b-table` fail2ban, której nie widać w
-`iptables -S` (to natywna tablica nftables, nie iptables-nft) — do niej służy `nft list table inet
-f2b-table`. Odczyt: `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n iptables -S; sudo -n iptables -t nat -S'`.
+Ten sam `iptables` 1.8.11 (nf_tables). Reguły hosta są natywnymi tablicami nftables (`inet incus`, `inet danaco_host`),
+więc `iptables -S` pokazuje tam tylko polityki `ACCEPT` bez reguł; zaporę opisuje `nft list table inet danaco_host`.
+Odczyt: `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n iptables -S; sudo -n iptables -t nat -S'`.
 
 ---
 

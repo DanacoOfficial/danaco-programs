@@ -30,7 +30,7 @@ Format jest zgodny z protokołem apt-dater: jeden wiersz `KLUCZ: wartość`, klu
 | `NEEDRESTART-UCEXP` | mikrokod znany | rewizja dostępna w pakiecie |
 | `NEEDRESTART-SVC` | root, usługa do restartu | nazwa jednostki, np. `networkd-dispatcher.service` |
 | `NEEDRESTART-CONT` | root, kontener LXC/LXD | `LXC web1` |
-| `NEEDRESTART-SESS` | root, sesja na starych programach | `admin @ session #1192`, `admin @ user manager service` |
+| `NEEDRESTART-SESS` | root, sesja na starych programach | `danaco-official @ session #1192`, `danaco-official @ user manager service` |
 | `NEEDRESTART-PID` | bez roota, własne procesy | `nazwa=pid,pid` |
 
 Opcje `-k`, `-l`, `-w` ograniczają sprawdzenia, więc i klucze: `-b -l` daje tylko `VER` i `SVC`

@@ -38,7 +38,7 @@ Jawnie zabronione są konfiguracje, profile Claude i sekrety (`audit deny`).
 |---|---|
 | `$TMPDIR/rozb/qp/plik.pdf` | działa |
 | plik w `/danaco-nexus/danaco-programs/catalog/skills/qpdf/` | `qpdf: open ...: Permission denied` |
-| plik w `/danaco-nexus/danaco-cache/accounts/admin/` poza `tmp` | `Permission denied`, kod 2 |
+| plik w `/danaco-nexus/danaco-cache/accounts/danaco-official/` poza `tmp` | `Permission denied`, kod 2 |
 | plik bez rozszerzenia | `Permission denied` |
 | plik `ukryty.PDF` | działa |
 | plik z hasłem `haslo.txt` dla `--password-file` | `Permission denied` |
