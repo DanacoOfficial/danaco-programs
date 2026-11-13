@@ -53,8 +53,8 @@ Rodzaj pracy serwera wyznacza, co jest normą:
 | danaco-kvm-gra2 | host Incus z 21 kontenerami projektów | CPU poniżej 10%, obciążenie na wątek poniżej 0,1, PSI bliskie zeru |
 
 Nie uznawaj alarmu nexusa o procesorze za odchylenie samo przez się: sprawdź, czy PSI i obciążenie na wątek
-przekraczają zwykły poziom pracy z ostatnich dni (`sar -q` z poprzednich dni). Wzorzec przykładowego odczytu daje
-plik `assets/stan-odczyt-2026-10-11.json`.
+przekraczają zwykły poziom pracy z ostatnich dni (`sar -q` z poprzednich dni). Przykładowy odczyt obu serwerów
+(13.11.2026) daje plik `assets/stan-przyklad.json`; `porownaj-serwery.py` zestawia w nim danaco-nexus i danaco-kvm-gra2.
 
 ## Sąsiedzi i tunel
 

@@ -13,7 +13,7 @@ metadata:
 
 # danaco-diagnostic: od stanu serwerów do przyczyny
 
-Usługa `danaco-diagnostic` co kilkadziesiąt sekund zbiera stan pięciu serwerów Danaco, liczy alarmy według
+Usługa `danaco-diagnostic` co kilkadziesiąt sekund zbiera stan serwera danaco-nexus, liczy alarmy według
 progów i oddaje całość jako jeden dokument JSON. To początek każdej diagnozy: zanim uruchomisz `top`,
 `journalctl` czy `smartctl`, sprawdź, co serwer już wie o sobie. Stan jest mapą; dowód daje dopiero program
 wskazany przez alarm. Pracuj tylko w trybie odczytu: diagnoza nie zmienia progów, usług ani procesów.
@@ -124,33 +124,33 @@ curl -s -m 20 http://127.0.0.1:9180/api/stan | jq -c '.progi.dysk_proc, .progi.o
 
 ```bash przepis
 python3 $SKILL_DIR/scripts/podsumuj-stan.py $SKILL_DIR/assets/stan-przyklad.json
-# oczekiwane: danaco-nexus: osiągalny, CPU 93.5%, obciążenie 72.7 na 32 wątki
-# oczekiwane: [krytyczny] procesor: Procesor jest przeciążony
-# oczekiwane: danaco-system: nieosiągalny (Serwer danaco-system jest wyłączony.)
+# oczekiwane: danaco-nexus: osiągalny, CPU 30.5%, obciążenie 62.6 na 32 wątki
+# oczekiwane: [krytyczny] dysk: Programy stoją, bo dysk nie nadąża
+# oczekiwane: danaco-kvm-gra2: osiągalny, CPU 0.04%, obciążenie 0.1 na 24 wątki
 ```
 
-### Przepis 5: fałszywe alarmy z odczytu 11.10.2026
+### Przepis 5: alarmy do dowodu i szum z odczytu 13.11.2026
 
 ```bash przepis
-python3 $SKILL_DIR/scripts/rozpoznaj-falszywe.py $SKILL_DIR/assets/stan-odczyt-2026-10-11.json | cut -f1,3
-# oczekiwane: pominiete-nie-awaria	zadanie:danaco-nexus-2-releases-intake.timer:blad:ostrzezenie
+python3 $SKILL_DIR/scripts/rozpoznaj-falszywe.py $SKILL_DIR/assets/stan-przyklad.json | cut -f1,3
 # oczekiwane: licznik-od-rozruchu	pamiec:oom:informacja
-# oczekiwane: serwer-wylaczony	danaco-system
+# oczekiwane: nie-wydajnosc	config:kod-tresc:ostrzezenie
+# oczekiwane: do-dowodu	dysk:psi-io_full10:krytyczny
 ```
 
 ### Przepis 6: porównanie serwerów z oceną progów
 
 ```bash przepis
-python3 $SKILL_DIR/scripts/porownaj-serwery.py $SKILL_DIR/assets/stan-odczyt-2026-10-11.json
+python3 $SKILL_DIR/scripts/porownaj-serwery.py $SKILL_DIR/assets/stan-przyklad.json
 # oczekiwane: obciążenie na wątek
-# oczekiwane: 6.60!!
-# oczekiwane: danaco-web: wyłączony albo nieosiągalny
+# oczekiwane: 51.3!!
+# oczekiwane: danaco-kvm-gra2
 ```
 
 ### Przepis 7: trend z ostatnich punktów
 
 ```bash przepis
-python3 $SKILL_DIR/scripts/trend-stanu.py $SKILL_DIR/assets/stan-odczyt-2026-10-11.json --serwer danaco-nexus
+python3 $SKILL_DIR/scripts/trend-stanu.py $SKILL_DIR/assets/stan-przyklad.json --serwer danaco-nexus
 # oczekiwane: psi_cpu
 # oczekiwane: pamiec_uzyta_proc
 ```
@@ -183,13 +183,13 @@ sudo danaco-diagnostic sprawdz | head -12
 1. Wypisanie całego JSON zapełnia kontekst; zawsze plik i filtr.
 2. `danaco-diagnostic stan` i `sprawdz` jako `danaco-official` zawodzą (brak dostępu do `ustawienia.json`), a przekierowanie
    zostawia pusty plik. Domyślna droga to API; `sudo` tylko dla odczytu świeższego niż 20-60 s (ok. 25 s).
-3. Stan z API ma opóźnienie `wygenerowano` minus `zebrano` (11.10: 16 s); skutek zmiany sprawdzaj po 4 minutach.
+3. Stan z API ma opóźnienie `wygenerowano` minus `zebrano` (13.11: ok. 4 s); skutek zmiany sprawdzaj po 4 minutach.
 4. `od` alarmu bywa bez końcówki `Z`; obie formy to UTC.
 5. Alarm `kontrola:` jest zapisany osobno i bywa starszy; wiek w `kontrole.zrodla[].zmierzono`.
 6. `krytyczny: true` w procesie to usługa chroniona, nie poziom awarii; jej procesów nie zatrzymujesz.
 7. `oom_od_rozruchu` jest sumą od rozruchu; ostatnie zdarzenie ustal w dzienniku jądra.
-8. Serwery wyłączone (jak wpisy w dokumentach przykładowych `assets/`) mają `osiagalny: false` i
-   `wylaczony: true`: stan zamierzony, brak danych, nie alarm.
+8. Serwer wyłączony ma `osiagalny: false` i `wylaczony: true`: stan zamierzony, brak danych, nie alarm.
+   Obecnie żaden serwer nie jest wyłączony, a skrypty takie wpisy nadal rozpoznają.
 9. Podpolecenia `wykonaj-podpisane`, `pliki`, `poczta`, `aktualizuj`, `usluga`, `strona`, `asystent` zmieniają stan
    serwera lub uruchamiają procesy; poza diagnozą, tylko na polecenie właściciela.
 10. Zatrzymanie procesu tylko po PID; nigdy `pkill` ani `killall` po nazwie.
@@ -235,8 +235,7 @@ sudo danaco-diagnostic sprawdz | head -12
 | [scripts/rozpoznaj-falszywe.py](scripts/rozpoznaj-falszywe.py) | gdy chcesz posortować alarmy na wymagające dowodu i szum |
 | [scripts/trend-stanu.py](scripts/trend-stanu.py) | gdy chcesz opis trendu godzinnego z nachyleniem i werdyktem |
 | [scripts/porownaj-serwery.py](scripts/porownaj-serwery.py) | gdy chcesz tabelę serwerów z oceną wskaźników względem progów |
-| [assets/stan-przyklad.json](assets/stan-przyklad.json) | gdy potrzebujesz małego dokumentu do sprawdzenia filtra albo skryptu |
-| [assets/stan-odczyt-2026-10-11.json](assets/stan-odczyt-2026-10-11.json) | gdy potrzebujesz odczytu z przeciążonym procesorem, pełnym dyskiem i fałszywym alarmem zadania do ćwiczeń i porównań |
+| [assets/stan-przyklad.json](assets/stan-przyklad.json) | gdy potrzebujesz dokumentu z serwerami danaco-nexus i danaco-kvm-gra2 (odczyt 13.11.2026) do sprawdzenia filtra, skryptu albo porównania |
 
 ---
 

@@ -6,61 +6,842 @@
   "plik": "assets/stan-przyklad.json"
  },
  "wersja_kontraktu": 1,
- "wygenerowano": "2026-10-10T04:40:28Z",
+ "wygenerowano": "2026-11-13T17:50:13Z",
  "zrodlo": "danaco-nexus",
  "progi": {
   "dysk_proc": [
    85,
    95
   ],
+  "inody_proc": [
+   85,
+   95
+  ],
+  "pamiec_dostepna_proc": [
+   10,
+   5
+  ],
+  "swap_proc": [
+   60,
+   85
+  ],
+  "psi_cpu_some10": [
+   25,
+   50
+  ],
+  "psi_pamiec_full10": [
+   1,
+   10
+  ],
+  "psi_io_full10": [
+   5,
+   20
+  ],
   "obciazenie_na_watek": [
    1.0,
    2.0
+  ],
+  "wymiana_strony_na_s": [
+   500,
+   5000
+  ],
+  "sasiad_brak_s": [
+   60,
+   300
+  ],
+  "wg_uzgodnienie_s": [
+   180,
+   600
   ]
  },
  "serwery": {
   "danaco-nexus": {
    "serwer": "danaco-nexus",
    "osiagalny": true,
+   "zebrano": "2026-11-13T17:50:09Z",
    "procesor": {
     "watki": 32,
-    "uzycie_proc": 93.5,
+    "uzycie_proc": 30.5,
     "obciazenie": [
-     72.73,
-     75.67,
-     73.72
-    ]
+     62.56,
+     42.37,
+     24.82
+    ],
+    "psi": {
+     "cpu_some10": 0.38,
+     "cpu_some60": 0.39,
+     "pamiec_some10": 2.19,
+     "pamiec_full10": 2.14,
+     "io_some10": 69.25,
+     "io_full10": 51.28
+    }
    },
    "pamiec": {
     "razem_b": 134647803904,
-    "dostepne_b": 88519843840
+    "dostepne_b": 121443737600,
+    "uzyte_b": 13204066304,
+    "podreczna_b": 71693664256,
+    "wolne_b": 51192004608,
+    "swap_razem_b": 17179860992,
+    "swap_uzyte_b": 7282319360,
+    "wymiana_we_na_s": 56.6,
+    "wymiana_wy_na_s": 2435.8,
+    "oom_od_rozruchu": 15,
+    "swap_procesow_b": 6815019008
    },
    "dyski": [
     {
      "punkt": "/",
      "urzadzenie": "/dev/md3",
-     "uzycie_proc": 54.5,
-     "inody_proc": 17.8
+     "uzycie_proc": 54.9,
+     "inody_proc": 17.7,
+     "wolne_b": 13464281088
+    },
+    {
+     "punkt": "/danaco-nexus",
+     "urzadzenie": "/dev/md5",
+     "uzycie_proc": 75.7,
+     "inody_proc": 12.2,
+     "wolne_b": 423499153408
     }
    ],
+   "kontrole": {
+    "zrodla": [
+     {
+      "zrodlo": "danaco-config",
+      "zmierzono": "2026-11-13T17:47:28Z"
+     }
+    ]
+   },
    "alarmy": [
     {
-     "id": "procesor:obciazenie:krytyczny",
+     "id": "kopie:brak:krytyczny",
      "poziom": "krytyczny",
-     "obszar": "procesor",
-     "tekst": "Procesor jest przeciążony: na każdy jego wątek przypada średnio 2,3 programu chcącego pracować (ostatnia minuta), więc część programów czeka w kolejce.",
-     "od": "2026-10-10T04:39:39Z",
+     "obszar": "kopie",
+     "tekst": "Serwer nie ma udanej kopii zapasowej od 2026-11-01 23:25. Ostatnia próba (2026-11-12 o 23:00) nie udała się: Cannot perform backup while mount session is active. Stop mount session [{b3b06a2d-edda-4a36-bf1a-7d3867b4b772}] and try again.",
+     "od": "2026-11-13T08:58:29Z",
      "cel": null,
-     "rada": "Sprawdź Procesor › Najbardziej zajęte procesy."
+     "rada": "Sprawdź zadanie kopii w panelu OVH Backup Agent (Veeam)."
+    },
+    {
+     "id": "kontrola:danaco-config:commit-danaco-programs:krytyczny",
+     "poziom": "krytyczny",
+     "obszar": "kontrola",
+     "tekst": "Zgodność konfiguracji serwera: agents/danaco-mcp: HEAD 1a0b804 różni się od origin/main 58bcb96",
+     "od": "2026-11-13T17:17:41Z",
+     "cel": "danaco-config",
+     "rada": "W /danaco-nexus/danaco-programs: `sudo git pull --ff-only` albo zatwierdzenie zmian w agents/danaco-mcp, potem `deploy/danaco-mcp-deploy --check`."
+    },
+    {
+     "id": "dysk:psi-io_full10:krytyczny",
+     "poziom": "krytyczny",
+     "obszar": "dysk",
+     "tekst": "Programy stoją, bo dysk nie nadąża z odczytem i zapisem (51% czasu w ostatnich 10 sekundach). Serwer zwalnia.",
+     "od": "2026-11-13T17:20:47Z",
+     "cel": null,
+     "rada": "Sprawdź, czy trwa duże kopiowanie albo kopia zapasowa. Jeśli nie, przejrzyj procesy czekające na dysk."
+    },
+    {
+     "id": "usluga:danaco-too-worker.service:ostrzezenie",
+     "poziom": "ostrzezenie",
+     "obszar": "usluga",
+     "tekst": "Usługa danaco-too-worker.service powinna działać (uruchamia się razem z serwerem), ale jest zatrzymana. Uruchom ją ponownie albo sprawdź jej dziennik.",
+     "od": "2026-11-13T06:44:23Z",
+     "cel": "danaco-too-worker.service",
+     "rada": "Uruchom ją ponownie na jej stronie."
+    },
+    {
+     "id": "config:kod-tresc:ostrzezenie",
+     "poziom": "ostrzezenie",
+     "obszar": "config",
+     "tekst": "W kodzie projektów jest instrukcja albo model zapisane w kodzie zamiast w plikach miejsca: danaco-code-cli (12), danaco-nexus-1.0 (1).",
+     "od": "2026-11-13T15:09:16Z",
+     "cel": "kod-tresc",
+     "rada": "Przenieś treść do pliku miejsca (danaco-code-cli-config) i pobieraj wiersz polecenia z danaco-code-cli. Przykłady są w zakładce Danaco Config › Alarmy, w bloku „Kod w projektach”."
+    },
+    {
+     "id": "procesor:obciazenie:ostrzezenie",
+     "poziom": "ostrzezenie",
+     "obszar": "procesor",
+     "tekst": "Procesor jest przeciążony: na każdy jego wątek przypada średnio 2,0 programu chcącego pracować (ostatnia minuta), więc część programów czeka w kolejce.",
+     "od": "2026-11-13T17:44:49Z",
+     "cel": null,
+     "rada": "Sprawdź Procesor › Najbardziej zajęte procesy. Jeśli to chwilowe zadanie, wystarczy poczekać."
+    },
+    {
+     "id": "pamiec:psi-pamiec_full10:ostrzezenie",
+     "poziom": "ostrzezenie",
+     "obszar": "pamiec",
+     "tekst": "Programy stoją, bo system szuka wolnej pamięci RAM (2,1% czasu w ostatnich 10 sekundach). Serwer zwalnia — zakończ zbędne procesy.",
+     "od": "2026-11-13T17:49:49Z",
+     "cel": null,
+     "rada": "Zakończ zbędne procesy z listy Pamięć › Największe procesy albo nieużywane sesje Claude."
+    },
+    {
+     "id": "pamiec:wymiana:ostrzezenie",
+     "poziom": "ostrzezenie",
+     "obszar": "pamiec",
+     "tekst": "Brakuje pamięci RAM: system bez przerwy przenosi dane między pamięcią a dyskiem (2492 stron na sekundę), przez co serwer zwalnia. Sprawdź, który program zajmuje najwięcej pamięci, i zakończ zbędne procesy.",
+     "od": "2026-11-13T17:49:59Z",
+     "cel": null,
+     "rada": "Zakończ zbędne procesy z listy Pamięć › Największe procesy albo nieużywane sesje Claude."
+    },
+    {
+     "id": "pamiec:oom:informacja",
+     "poziom": "informacja",
+     "obszar": "pamiec",
+     "tekst": "Od uruchomienia serwera system musiał zamknąć 15 procesów z powodu braku pamięci RAM.",
+     "od": "2026-11-03T09:59:41Z",
+     "cel": null,
+     "rada": "Sprawdź, które programy zajmują najwięcej pamięci i czy któryś nie zajmuje jej coraz więcej."
     }
-   ]
+   ],
+   "trend": {
+    "krok_s": 60,
+    "punkty": [
+     {
+      "t": "2026-11-13T16:50:19Z",
+      "cpu_proc": 69.4,
+      "pamiec_uzyta_proc": 10.7,
+      "swap_uzyte_b": 6760660992,
+      "obciazenie": 17.33,
+      "psi_cpu": 2.9,
+      "psi_pamiec": 4.29,
+      "psi_io": 5.65
+     },
+     {
+      "t": "2026-11-13T16:51:19Z",
+      "cpu_proc": 62.1,
+      "pamiec_uzyta_proc": 12.8,
+      "swap_uzyte_b": 7203028992,
+      "obciazenie": 27.9,
+      "psi_cpu": 12.66,
+      "psi_pamiec": 0.2,
+      "psi_io": 4.42
+     },
+     {
+      "t": "2026-11-13T16:52:19Z",
+      "cpu_proc": 45.0,
+      "pamiec_uzyta_proc": 10.3,
+      "swap_uzyte_b": 7203033088,
+      "obciazenie": 19.13,
+      "psi_cpu": 2.98,
+      "psi_pamiec": 0.16,
+      "psi_io": 12.11
+     },
+     {
+      "t": "2026-11-13T16:53:18Z",
+      "cpu_proc": 43.6,
+      "pamiec_uzyta_proc": 10.5,
+      "swap_uzyte_b": 7203028992,
+      "obciazenie": 16.08,
+      "psi_cpu": 1.82,
+      "psi_pamiec": 0.26,
+      "psi_io": 8.12
+     },
+     {
+      "t": "2026-11-13T16:54:18Z",
+      "cpu_proc": 28.0,
+      "pamiec_uzyta_proc": 9.6,
+      "swap_uzyte_b": 7203028992,
+      "obciazenie": 16.29,
+      "psi_cpu": 0.95,
+      "psi_pamiec": 2.23,
+      "psi_io": 6.08
+     },
+     {
+      "t": "2026-11-13T16:55:18Z",
+      "cpu_proc": 22.9,
+      "pamiec_uzyta_proc": 9.5,
+      "swap_uzyte_b": 7203024896,
+      "obciazenie": 13.96,
+      "psi_cpu": 0.19,
+      "psi_pamiec": 0.6,
+      "psi_io": 9.76
+     },
+     {
+      "t": "2026-11-13T16:56:19Z",
+      "cpu_proc": 58.5,
+      "pamiec_uzyta_proc": 12.5,
+      "swap_uzyte_b": 7203024896,
+      "obciazenie": 24.54,
+      "psi_cpu": 5.55,
+      "psi_pamiec": 0.01,
+      "psi_io": 4.7
+     },
+     {
+      "t": "2026-11-13T16:57:18Z",
+      "cpu_proc": 21.4,
+      "pamiec_uzyta_proc": 14.1,
+      "swap_uzyte_b": 7203024896,
+      "obciazenie": 20.39,
+      "psi_cpu": 0.75,
+      "psi_pamiec": 0.13,
+      "psi_io": 9.95
+     },
+     {
+      "t": "2026-11-13T16:58:18Z",
+      "cpu_proc": 37.4,
+      "pamiec_uzyta_proc": 9.9,
+      "swap_uzyte_b": 7203024896,
+      "obciazenie": 14.48,
+      "psi_cpu": 0.79,
+      "psi_pamiec": 1.6,
+      "psi_io": 3.65
+     },
+     {
+      "t": "2026-11-13T16:59:18Z",
+      "cpu_proc": 30.6,
+      "pamiec_uzyta_proc": 9.5,
+      "swap_uzyte_b": 7203024896,
+      "obciazenie": 10.1,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 2.31
+     },
+     {
+      "t": "2026-11-13T17:00:19Z",
+      "cpu_proc": 57.3,
+      "pamiec_uzyta_proc": 13.2,
+      "swap_uzyte_b": 7203008512,
+      "obciazenie": 22.47,
+      "psi_cpu": 4.9,
+      "psi_pamiec": 0.09,
+      "psi_io": 3.06
+     },
+     {
+      "t": "2026-11-13T17:01:18Z",
+      "cpu_proc": 24.6,
+      "pamiec_uzyta_proc": 9.1,
+      "swap_uzyte_b": 7079813120,
+      "obciazenie": 15.6,
+      "psi_cpu": 0.04,
+      "psi_pamiec": 0.08,
+      "psi_io": 3.81
+     },
+     {
+      "t": "2026-11-13T17:02:18Z",
+      "cpu_proc": 23.0,
+      "pamiec_uzyta_proc": 9.1,
+      "swap_uzyte_b": 7075332096,
+      "obciazenie": 9.88,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 0.03
+     },
+     {
+      "t": "2026-11-13T17:03:18Z",
+      "cpu_proc": 27.1,
+      "pamiec_uzyta_proc": 9.2,
+      "swap_uzyte_b": 7075332096,
+      "obciazenie": 11.13,
+      "psi_cpu": 0.07,
+      "psi_pamiec": 0.36,
+      "psi_io": 0.0
+     },
+     {
+      "t": "2026-11-13T17:04:18Z",
+      "cpu_proc": 37.7,
+      "pamiec_uzyta_proc": 9.0,
+      "swap_uzyte_b": 7075303424,
+      "obciazenie": 13.36,
+      "psi_cpu": 0.28,
+      "psi_pamiec": 0.0,
+      "psi_io": 0.12
+     },
+     {
+      "t": "2026-11-13T17:05:18Z",
+      "cpu_proc": 35.6,
+      "pamiec_uzyta_proc": 9.1,
+      "swap_uzyte_b": 7075303424,
+      "obciazenie": 14.53,
+      "psi_cpu": 0.14,
+      "psi_pamiec": 0.0,
+      "psi_io": 3.26
+     },
+     {
+      "t": "2026-11-13T17:06:19Z",
+      "cpu_proc": 65.0,
+      "pamiec_uzyta_proc": 10.7,
+      "swap_uzyte_b": 7075303424,
+      "obciazenie": 22.35,
+      "psi_cpu": 4.08,
+      "psi_pamiec": 0.0,
+      "psi_io": 1.08
+     },
+     {
+      "t": "2026-11-13T17:07:20Z",
+      "cpu_proc": 30.4,
+      "pamiec_uzyta_proc": 10.2,
+      "swap_uzyte_b": 7074295808,
+      "obciazenie": 14.47,
+      "psi_cpu": 0.11,
+      "psi_pamiec": 0.0,
+      "psi_io": 0.04
+     },
+     {
+      "t": "2026-11-13T17:08:28Z",
+      "cpu_proc": 26.7,
+      "pamiec_uzyta_proc": 10.3,
+      "swap_uzyte_b": 7073796096,
+      "obciazenie": 11.65,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 3.63
+     },
+     {
+      "t": "2026-11-13T17:09:28Z",
+      "cpu_proc": 21.2,
+      "pamiec_uzyta_proc": 9.8,
+      "swap_uzyte_b": 7073521664,
+      "obciazenie": 12.86,
+      "psi_cpu": 0.37,
+      "psi_pamiec": 0.0,
+      "psi_io": 7.25
+     },
+     {
+      "t": "2026-11-13T17:10:29Z",
+      "cpu_proc": 59.0,
+      "pamiec_uzyta_proc": 10.2,
+      "swap_uzyte_b": 7073513472,
+      "obciazenie": 24.16,
+      "psi_cpu": 2.54,
+      "psi_pamiec": 0.12,
+      "psi_io": 18.74
+     },
+     {
+      "t": "2026-11-13T17:11:38Z",
+      "cpu_proc": 30.3,
+      "pamiec_uzyta_proc": 10.4,
+      "swap_uzyte_b": 7072919552,
+      "obciazenie": 21.67,
+      "psi_cpu": 0.11,
+      "psi_pamiec": 0.0,
+      "psi_io": 25.25
+     },
+     {
+      "t": "2026-11-13T17:12:38Z",
+      "cpu_proc": 80.2,
+      "pamiec_uzyta_proc": 12.3,
+      "swap_uzyte_b": 7072915456,
+      "obciazenie": 28.27,
+      "psi_cpu": 27.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 2.7
+     },
+     {
+      "t": "2026-11-13T17:13:39Z",
+      "cpu_proc": 82.0,
+      "pamiec_uzyta_proc": 14.7,
+      "swap_uzyte_b": 7072911360,
+      "obciazenie": 27.92,
+      "psi_cpu": 10.65,
+      "psi_pamiec": 0.12,
+      "psi_io": 3.17
+     },
+     {
+      "t": "2026-11-13T17:14:38Z",
+      "cpu_proc": 47.4,
+      "pamiec_uzyta_proc": 11.0,
+      "swap_uzyte_b": 7072751616,
+      "obciazenie": 26.64,
+      "psi_cpu": 2.53,
+      "psi_pamiec": 0.15,
+      "psi_io": 6.92
+     },
+     {
+      "t": "2026-11-13T17:15:38Z",
+      "cpu_proc": 33.6,
+      "pamiec_uzyta_proc": 10.1,
+      "swap_uzyte_b": 7072751616,
+      "obciazenie": 20.97,
+      "psi_cpu": 0.22,
+      "psi_pamiec": 0.0,
+      "psi_io": 11.11
+     },
+     {
+      "t": "2026-11-13T17:16:38Z",
+      "cpu_proc": 41.5,
+      "pamiec_uzyta_proc": 10.5,
+      "swap_uzyte_b": 7072751616,
+      "obciazenie": 19.05,
+      "psi_cpu": 0.38,
+      "psi_pamiec": 0.0,
+      "psi_io": 10.87
+     },
+     {
+      "t": "2026-11-13T17:17:38Z",
+      "cpu_proc": 49.4,
+      "pamiec_uzyta_proc": 10.6,
+      "swap_uzyte_b": 7066374144,
+      "obciazenie": 18.48,
+      "psi_cpu": 0.63,
+      "psi_pamiec": 0.0,
+      "psi_io": 8.11
+     },
+     {
+      "t": "2026-11-13T17:18:39Z",
+      "cpu_proc": 46.7,
+      "pamiec_uzyta_proc": 10.6,
+      "swap_uzyte_b": 7065288704,
+      "obciazenie": 17.44,
+      "psi_cpu": 0.2,
+      "psi_pamiec": 0.0,
+      "psi_io": 11.3
+     },
+     {
+      "t": "2026-11-13T17:19:39Z",
+      "cpu_proc": 31.3,
+      "pamiec_uzyta_proc": 10.6,
+      "swap_uzyte_b": 7065288704,
+      "obciazenie": 18.0,
+      "psi_cpu": 0.17,
+      "psi_pamiec": 0.0,
+      "psi_io": 13.13
+     },
+     {
+      "t": "2026-11-13T17:20:48Z",
+      "cpu_proc": 19.1,
+      "pamiec_uzyta_proc": 10.0,
+      "swap_uzyte_b": 7065288704,
+      "obciazenie": 12.02,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 20.98
+     },
+     {
+      "t": "2026-11-13T17:21:48Z",
+      "cpu_proc": 11.8,
+      "pamiec_uzyta_proc": 10.0,
+      "swap_uzyte_b": 7064367104,
+      "obciazenie": 13.82,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 47.68
+     },
+     {
+      "t": "2026-11-13T17:22:31Z",
+      "cpu_proc": null,
+      "pamiec_uzyta_proc": 10.0,
+      "swap_uzyte_b": 7064367104,
+      "obciazenie": 17.5,
+      "psi_cpu": 0.02,
+      "psi_pamiec": 0.0,
+      "psi_io": 44.62
+     },
+     {
+      "t": "2026-11-13T17:23:31Z",
+      "cpu_proc": 10.1,
+      "pamiec_uzyta_proc": 9.8,
+      "swap_uzyte_b": 7064186880,
+      "obciazenie": 18.35,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 58.76
+     },
+     {
+      "t": "2026-11-13T17:24:30Z",
+      "cpu_proc": 4.7,
+      "pamiec_uzyta_proc": 9.1,
+      "swap_uzyte_b": 7064186880,
+      "obciazenie": 20.32,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 68.01
+     },
+     {
+      "t": "2026-11-13T17:25:30Z",
+      "cpu_proc": 8.2,
+      "pamiec_uzyta_proc": 8.9,
+      "swap_uzyte_b": 7064190976,
+      "obciazenie": 16.13,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 61.82
+     },
+     {
+      "t": "2026-11-13T17:26:30Z",
+      "cpu_proc": 11.1,
+      "pamiec_uzyta_proc": 9.2,
+      "swap_uzyte_b": 7064190976,
+      "obciazenie": 14.17,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 55.45
+     },
+     {
+      "t": "2026-11-13T17:27:30Z",
+      "cpu_proc": 15.2,
+      "pamiec_uzyta_proc": 9.6,
+      "swap_uzyte_b": 7064190976,
+      "obciazenie": 13.64,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 49.5
+     },
+     {
+      "t": "2026-11-13T17:28:30Z",
+      "cpu_proc": 6.3,
+      "pamiec_uzyta_proc": 9.7,
+      "swap_uzyte_b": 7064190976,
+      "obciazenie": 10.58,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 54.72
+     },
+     {
+      "t": "2026-11-13T17:29:30Z",
+      "cpu_proc": 3.3,
+      "pamiec_uzyta_proc": 9.7,
+      "swap_uzyte_b": 7064190976,
+      "obciazenie": 7.72,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 63.2
+     },
+     {
+      "t": "2026-11-13T17:30:30Z",
+      "cpu_proc": 8.5,
+      "pamiec_uzyta_proc": 9.0,
+      "swap_uzyte_b": 7064190976,
+      "obciazenie": 6.7,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 49.16
+     },
+     {
+      "t": "2026-11-13T17:31:30Z",
+      "cpu_proc": 11.6,
+      "pamiec_uzyta_proc": 9.1,
+      "swap_uzyte_b": 7064190976,
+      "obciazenie": 6.44,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 32.3
+     },
+     {
+      "t": "2026-11-13T17:32:30Z",
+      "cpu_proc": 9.9,
+      "pamiec_uzyta_proc": 9.0,
+      "swap_uzyte_b": 7064190976,
+      "obciazenie": 7.02,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 32.13
+     },
+     {
+      "t": "2026-11-13T17:33:30Z",
+      "cpu_proc": 7.3,
+      "pamiec_uzyta_proc": 9.0,
+      "swap_uzyte_b": 7064186880,
+      "obciazenie": 6.19,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 31.06
+     },
+     {
+      "t": "2026-11-13T17:34:30Z",
+      "cpu_proc": 7.1,
+      "pamiec_uzyta_proc": 9.0,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 6.04,
+      "psi_cpu": 0.02,
+      "psi_pamiec": 0.0,
+      "psi_io": 30.05
+     },
+     {
+      "t": "2026-11-13T17:35:30Z",
+      "cpu_proc": 11.9,
+      "pamiec_uzyta_proc": 9.4,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 6.77,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 28.89
+     },
+     {
+      "t": "2026-11-13T17:36:30Z",
+      "cpu_proc": 9.9,
+      "pamiec_uzyta_proc": 9.3,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 5.67,
+      "psi_cpu": 0.02,
+      "psi_pamiec": 0.0,
+      "psi_io": 33.55
+     },
+     {
+      "t": "2026-11-13T17:37:30Z",
+      "cpu_proc": 2.1,
+      "pamiec_uzyta_proc": 9.3,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 5.36,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 59.69
+     },
+     {
+      "t": "2026-11-13T17:38:30Z",
+      "cpu_proc": 9.3,
+      "pamiec_uzyta_proc": 9.8,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 4.09,
+      "psi_cpu": 0.02,
+      "psi_pamiec": 0.0,
+      "psi_io": 47.11
+     },
+     {
+      "t": "2026-11-13T17:39:30Z",
+      "cpu_proc": 11.3,
+      "pamiec_uzyta_proc": 9.3,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 5.34,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 23.63
+     },
+     {
+      "t": "2026-11-13T17:40:30Z",
+      "cpu_proc": 9.4,
+      "pamiec_uzyta_proc": 9.5,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 4.95,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 31.79
+     },
+     {
+      "t": "2026-11-13T17:41:30Z",
+      "cpu_proc": 9.8,
+      "pamiec_uzyta_proc": 9.2,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 4.96,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 25.68
+     },
+     {
+      "t": "2026-11-13T17:42:30Z",
+      "cpu_proc": 9.3,
+      "pamiec_uzyta_proc": 9.2,
+      "swap_uzyte_b": 7064154112,
+      "obciazenie": 4.68,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 29.75
+     },
+     {
+      "t": "2026-11-13T17:43:30Z",
+      "cpu_proc": 8.3,
+      "pamiec_uzyta_proc": 8.6,
+      "swap_uzyte_b": 7064035328,
+      "obciazenie": 3.96,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 7.9
+     },
+     {
+      "t": "2026-11-13T17:44:30Z",
+      "cpu_proc": 5.5,
+      "pamiec_uzyta_proc": 9.0,
+      "swap_uzyte_b": 7064031232,
+      "obciazenie": 27.7,
+      "psi_cpu": 0.31,
+      "psi_pamiec": 0.0,
+      "psi_io": 73.1
+     },
+     {
+      "t": "2026-11-13T17:45:30Z",
+      "cpu_proc": 7.3,
+      "pamiec_uzyta_proc": 9.1,
+      "swap_uzyte_b": 7064031232,
+      "obciazenie": 42.65,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 77.34
+     },
+     {
+      "t": "2026-11-13T17:46:30Z",
+      "cpu_proc": 11.3,
+      "pamiec_uzyta_proc": 9.1,
+      "swap_uzyte_b": 7063969792,
+      "obciazenie": 48.9,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 70.56
+     },
+     {
+      "t": "2026-11-13T17:47:30Z",
+      "cpu_proc": 9.7,
+      "pamiec_uzyta_proc": 9.1,
+      "swap_uzyte_b": 7063969792,
+      "obciazenie": 50.89,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 71.6
+     },
+     {
+      "t": "2026-11-13T17:48:30Z",
+      "cpu_proc": 16.4,
+      "pamiec_uzyta_proc": 9.9,
+      "swap_uzyte_b": 7063969792,
+      "obciazenie": 52.91,
+      "psi_cpu": 0.0,
+      "psi_pamiec": 0.0,
+      "psi_io": 67.28
+     },
+     {
+      "t": "2026-11-13T17:49:31Z",
+      "cpu_proc": 40.1,
+      "pamiec_uzyta_proc": 10.7,
+      "swap_uzyte_b": 7063908352,
+      "obciazenie": 58.06,
+      "psi_cpu": 1.15,
+      "psi_pamiec": 0.08,
+      "psi_io": 47.98
+     }
+    ]
+   }
   },
-  "danaco-system": {
-   "serwer": "danaco-system",
-   "osiagalny": false,
-   "wylaczony": true,
-   "powod": "Serwer danaco-system jest wyłączony.",
-   "ostatni_stan": null
+  "danaco-kvm-gra2": {
+   "serwer": "danaco-kvm-gra2",
+   "osiagalny": true,
+   "zebrano": "2026-11-13T17:50:48Z",
+   "zrodlo_odczytu": "ssh: /proc/stat, /proc/loadavg, /proc/pressure, /proc/meminfo, /proc/vmstat, df; usługa danaco-diagnostic nie zbiera tego serwera",
+   "procesor": {
+    "watki": 24,
+    "uzycie_proc": 0.04,
+    "obciazenie": [
+     0.1,
+     0.03,
+     0.17
+    ],
+    "psi": {
+     "cpu_some10": 0.0,
+     "cpu_some60": 0.0,
+     "pamiec_some10": 0.0,
+     "pamiec_full10": 0.0,
+     "io_some10": 0.1,
+     "io_full10": 0.1
+    }
+   },
+   "pamiec": {
+    "razem_b": 67005026304,
+    "dostepne_b": 38921134080,
+    "wolne_b": 21513973760,
+    "swap_razem_b": 16106119168,
+    "swap_uzyte_b": 2008465408,
+    "oom_od_rozruchu": 0
+   },
+   "dyski": [
+    {
+     "punkt": "/",
+     "urzadzenie": "/dev/md3",
+     "uzycie_proc": 17,
+     "inody_proc": 6,
+     "wolne_b": 24840007680
+    }
+   ],
+   "alarmy": []
   }
  },
  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `danaco-diagnostic` · danaco-id-1221 · plik `assets/stan-przyklad.json`"

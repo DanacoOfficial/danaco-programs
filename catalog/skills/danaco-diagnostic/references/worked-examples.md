@@ -11,8 +11,8 @@ temat: "Trzy diagnozy z prawdziwego odczytu 11.10.2026: przeciążony procesor, 
 ## Kiedy czytać ten plik
 
 Gdy chcesz zobaczyć całą drogę od odczytu stanu do raportu na prawdziwych danych. Liczby pochodzą z odczytu API
-11.10.2026 między 01:40 a 01:46 UTC, na koncie `danaco-official`, tylko w trybie odczytu. Mały wycinek tego odczytu leży w
-`assets/stan-odczyt-2026-10-11.json`, więc wszystkie skrypty z przykładów można uruchomić ponownie.
+11.10.2026 między 01:40 a 01:46 UTC, na koncie `danaco-official`, tylko w trybie odczytu. Ten odczyt nie jest już zapisany w paczce:
+skrypty z przykładów można uruchomić na `assets/stan-przyklad.json` (odczyt z 13.11.2026), ale liczby będą inne.
 
 ## Przykład 1. „Dlaczego nexus zwalnia?”
 
