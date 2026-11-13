@@ -80,7 +80,7 @@ wykonujesz w ramach diagnozy.
 | `dpkg --compare-versions` | tak | nie dotyka bazy |
 | `dpkg-deb -c`, `-I` na pliku `.deb` | tak | odczyt archiwum, bez instalacji |
 
-`dpkg -V` całego systemu czyta wszystkie pliki 2795 pakietów (na danaco-nexus ok. 23 s) — na
+`dpkg -V` całego systemu czyta wszystkie pliki 2774 pakietów (na danaco-nexus ok. 23 s) — na
 obciążonym serwerze uruchamiaj go poza szczytem albo dla wybranych pakietów.
 
 ## 5. Typowe błędy

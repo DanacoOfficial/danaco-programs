@@ -77,8 +77,8 @@ przechodzą, więc nie są przez nią chronione. Szczegóły: `references/bezpie
 
 | Serwer | `ii` | `rc` | inne | `dpkg --audit` |
 |---|---|---|---|---|
-| danaco-nexus | 2795 | 3 (`linux-image-7.0.0-31-generic`, `linux-modules-7.0.0-31-generic`, `linux-main-modules-zfs-7.0.0-31-generic`) | — | pusto, kod 0 |
-| danaco-kvm-gra2 | 1362 | — | 1 `ic` (`linux-main-modules-zfs-7.0.0-31-generic`) | pusto, kod 0 |
+| danaco-nexus | 2774 | 4 | — | pusto, kod 0 |
+| danaco-kvm-gra2 | 844 | — | — | pusto, kod 0 |
 
 Pakiety programów diagnostycznych: `smartmontools` 7.5-2, `nvme-cli` 2.16-1, `veeam` 13.1.1.4,
 `veeam-libs` 13.1.1.4 (właściciel `/usr/bin/veeamconfig`), `blksnap` 13.1.1.4, `veeamma` 9.3.0.35057.
@@ -291,7 +291,7 @@ właściciel poleceniem `sudo danaco-zatwierdz-pakiet <pakiet>` w swoim terminal
 | `dpkg-query` | `/usr/bin/dpkg-query` |
 | system | Ubuntu 26.04.1 LTS, `LANG=C.UTF-8` (komunikaty po angielsku) |
 | `debsums` | brak (tak samo na danaco-nexus) — zastępuje go `dpkg -V` |
-| `sudo dpkg -V` | 12 wierszy, m.in. zmieniony `/usr/lib/tmpfiles.d/home.conf` (pakiet `systemd`, nie plik konfiguracyjny) i `missing /home` |
+| `sudo dpkg -V` | 5 wierszy: zmienione `/etc/nftables.conf`, `/etc/sudoers.d/README`, `/etc/ldap/ldap.conf`, `/etc/cloud/cloud.cfg` i `missing /etc/apparmor.d/disable` |
 
 Polecenia uruchamiasz przez `ssh -o BatchMode=yes danaco-kvm-gra2 '...'`; `sudo -n` działa tam bez
 hasła na koncie `danaco-official`.
@@ -414,7 +414,7 @@ diff "$TMPDIR/nexus.txt" "$TMPDIR/server.txt" | grep -E '^[<>]' | head -40
 Różnice wersji tego samego pakietu mówią, który serwer jest za aktualizacjami. Na 09.10.2026 oba
 serwery mają ten sam `dpkg` 1.23.7ubuntu1 i `veeam` 13.1.1.4, ale na przykład `alsa-ucm-conf`
 ma na danaco-nexus wersję 1.2.15.3-1ubuntu1.5, a na danaco-kvm-gra2 1.2.15.3-1ubuntu1.7.
-Lista danaco-nexus liczy 2798 wierszy, danaco-kvm-gra2 1363.
+Lista danaco-nexus liczy 2778 wierszy, danaco-kvm-gra2 844.
 
 ## 21. Słownik pojęć
 

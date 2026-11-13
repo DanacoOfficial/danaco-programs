@@ -65,21 +65,19 @@ jako „nie sprawdzono”.
 | `missing /var/lib/veeamma/utils/backup_api_adapters.tar.gz` | `veeamma` | archiwum usunięte po rozpakowaniu (do potwierdzenia) |
 | `missing /etc/apparmor.d/disable` | `apparmor` | ścieżka z listy pakietu nie istnieje |
 | `missing /usr/lib/modules/7.0.0-38-generic/initrd` | `linux-modules-7.0.0-38-generic` | ścieżka z listy pakietu nie istnieje |
-| `??5?????? /opt/veeam/veeamagentforlinux/openssl_fips_redistributable/3.1.2/ssl/openssl.cnf` | `veeam-libs` | plik programu zmieniony — ten sam wiersz na danaco-kvm-gra2 |
+| `??5?????? /opt/veeam/veeamagentforlinux/openssl_fips_redistributable/3.1.2/ssl/openssl.cnf` | `veeam-libs` | plik programu zmieniony |
 
 Pakiety w kolumnie drugiej ustala `ocen-weryfikacje.py --pakiety` (przez `dpkg -S`).
 
-## 5. Wynik z roota na danaco-kvm-gra2 (12 wierszy)
+## 5. Wynik z roota na danaco-kvm-gra2 (5 wierszy)
 
-Te same wiersze `pam_env.conf`, `veeam.ini`, `cloud.cfg`, `useradd`, `openssl.cnf`, `apparmor.d/disable`,
-`initrd`, `backup_api_adapters.tar.gz`, a do tego:
+Wiersze `cloud.cfg` i `apparmor.d/disable` jak na danaco-nexus, a do tego:
 
 | Wiersz | Pakiet | Ocena |
 |---|---|---|
-| `??5?????? c /etc/logrotate.d/rsyslog` | `rsyslog` | konfiguracja |
-| `??5?????? c /etc/systemd/journald.conf` | `systemd` | konfiguracja dziennika |
-| `??5??????   /usr/lib/tmpfiles.d/home.conf` | `systemd` | plik programu zmieniony — do wyjaśnienia |
-| `missing     /home` | `base-files` | katalog `/home` nie istnieje |
+| `??5?????? c /etc/nftables.conf` | `nftables` | konfiguracja zapory hosta |
+| `??5?????? c /etc/sudoers.d/README` | `sudo-common` | konfiguracja |
+| `??5?????? c /etc/ldap/ldap.conf` | `libldap-common` | konfiguracja |
 
 ## 6. Jak oceniać
 

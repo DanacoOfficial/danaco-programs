@@ -1,8 +1,8 @@
 ---
 name: ufw
-description: "ufw: nakładka na zaporę netfilter w Ubuntu (ufw 0.36.2, zapora aktywna na danaco-nexus i danaco-kvm-gra2) — odczyt stanu zapory i reguł (sudo ufw status verbose, status numbered, show added, show listening, show raw), domyślnych polityk, poziomu logowania i blokad z dziennika /var/log/ufw.log albo journalctl -k. Sięgaj po ten skill przy zleceniach: czy port jest otwarty w zaporze, jakie reguły ma serwer, kto i na jakie porty próbuje się łączyć, ile jest blokad, czy po zmianie zapory nie odetnie się SSH, porównaj zaporę na dwóch serwerach. Bez roota ufw kończy się komunikatem „Skrypt wymaga uprawnień administracyjnych”. Zmiany reguł (allow, deny, delete, enable, disable, reset) wolno tylko opisać z ryzykiem odcięcia SSH, nie wykonywać; reguły niskiego poziomu i łańcuchy dockera pokazuje nft."
+description: "ufw: nakładka na zaporę netfilter w Ubuntu (ufw 0.36.2, zapora aktywna na danaco-nexus) — odczyt stanu zapory i reguł (sudo ufw status verbose, status numbered, show added, show listening, show raw), domyślnych polityk, poziomu logowania i blokad z dziennika /var/log/ufw.log albo journalctl -k. Sięgaj po ten skill przy zleceniach: czy port jest otwarty w zaporze, jakie reguły ma serwer, kto i na jakie porty próbuje się łączyć, ile jest blokad, czy po zmianie zapory nie odetnie się SSH, porównaj zaporę na dwóch serwerach. Bez roota ufw kończy się komunikatem „Skrypt wymaga uprawnień administracyjnych”. Zmiany reguł (allow, deny, delete, enable, disable, reset) wolno tylko opisać z ryzykiem odcięcia SSH, nie wykonywać; reguły niskiego poziomu i łańcuchy dockera pokazuje nft."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: polecenie ufw po nazwie, odczyt reguł wymaga sudo; danaco-kvm-gra2: ssh danaco-kvm-gra2 sudo -n ufw (ta sama wersja 0.36.2, tam także fail2ban); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: polecenie ufw po nazwie, odczyt reguł wymaga sudo; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1207
   program: ufw
@@ -37,7 +37,6 @@ sekcji „Pliki paczki” na końcu.
 - Które porty nasłuchują i jaka reguła je obejmuje (`show listening`).
 - Analiza blokad z dziennika: adresy źródłowe, porty docelowe, interfejsy.
 - Ocena ryzyka odcięcia SSH przed zmianą zapory (skrypt paczki).
-- Porównanie zapory danaco-nexus i danaco-kvm-gra2.
 
 ## 2. Kiedy inny program zamiast `ufw`
 
@@ -45,7 +44,6 @@ sekcji „Pliki paczki” na końcu.
 |---|---|---|
 | Pełny zestaw reguł jądra, liczniki, tablice dockera | `nft`, `iptables` (sudo) | `ufw` pokazuje tylko własne reguły |
 | Porty opublikowane przez kontenery | `docker port`, `nft` (tablica `nat`) | docker omija reguły ufw |
-| Zablokowane adresy po nieudanym logowaniu SSH | `fail2ban-client` (tylko danaco-kvm-gra2) | osobny mechanizm z własną tablicą nftables |
 | Co faktycznie nasłuchuje na porcie | `ss -tulpn` | `ufw` nie widzi procesów bez `show listening` |
 | Czy port jest osiągalny z zewnątrz | `nc`, `curl` z innego hosta | zapora to tylko jeden z elementów |
 | Ruch na interfejsie na żywo | `tcpdump` (sudo) | dziennik ufw zapisuje tylko blokady (poziom `low`) |
@@ -65,7 +63,6 @@ sekcji „Pliki paczki” na końcu.
 | Dziennik | `/var/log/ufw.log` (`syslog:adm` 0640, rotacja do `ufw.log.1`), także `journalctl -k` |
 | Zaplecze | iptables-nft: łańcuchy `ufw-*` i `ufw6-*` w tablicach `ip filter` i `ip6 filter` |
 | Dział katalogu | bezpieczeństwo |
-| danaco-kvm-gra2 | `/usr/sbin/ufw` 0.36.2, aktywna, logowanie `low`; dodatkowo fail2ban 1.1.0 (klatka `sshd`) |
 
 Wyniki i notatki zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do
 zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
@@ -83,9 +80,6 @@ zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 | odczyt `/etc/ufw/user.rules` | `Permission denied` | działa (`sudo cat`) |
 | odczyt `/var/log/ufw.log` | na danaco-nexus odmowa (konto spoza `adm`) | działa (`sudo cat`) |
 | `journalctl -k` | tylko własne wpisy (konto spoza `adm` i `systemd-journal`) | pełny dziennik jądra |
-
-Na danaco-kvm-gra2 konto `danaco-official` należy do grup `adm` i `systemd-journal`, więc `/var/log/ufw.log` i
-`journalctl -k` czyta tam bez sudo; same polecenia `ufw` nadal wymagają `sudo -n`.
 
 ## 5. Szybki start
 
@@ -289,13 +283,6 @@ sudo journalctl -k --grep 'UFW BLOCK' --since "1 hour ago" --no-pager -o short-i
 sudo ufw status verbose | bash $SKILL_DIR/scripts/sprawdz-ssh.sh
 ```
 
-### Przepis 17: danaco-kvm-gra2 i fail2ban
-
-```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-kvm-gra2 i sudo na zdalnym hoście; fail2ban-client jest tylko tam
-ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n ufw status verbose; sudo -n fail2ban-client status sshd'
-```
-
 ## 11. Wzorce użycia
 
 | Chcę | Zapis |
@@ -310,7 +297,6 @@ ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n ufw status verbose; sudo -n fail2b
 | najczęstsi skanerzy | `sudo cat /var/log/ufw.log \| bash $SKILL_DIR/scripts/podsumuj-blokady.sh` |
 | skutek zmiany bez zapisu | `sudo ufw --dry-run allow 8443/tcp` |
 | ryzyko SSH | `sudo ufw status verbose \| bash $SKILL_DIR/scripts/sprawdz-ssh.sh` |
-| porównanie serwerów | `diff <(sudo ufw show added \| sort) <(ssh danaco-kvm-gra2 sudo -n ufw show added \| sort)` |
 
 ## 12. Najczęstsze objawy
 
@@ -323,7 +309,6 @@ ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n ufw status verbose; sudo -n fail2b
 | dziennik pełen blokad z jednego adresu | skaner portów | `podsumuj-blokady.sh`; ewentualna reguła `deny from` to decyzja Właściciela |
 | `[UFW LIMIT BLOCK]` dla SSH | reguła `limit` (6 połączeń w 30 s) | czy administrator nie łączy się zbyt często |
 | brak wpisów w dzienniku | logowanie `off` albo rotacja | `status verbose` (Logowanie), `ufw.log.1` |
-| inne reguły na danaco-kvm-gra2 | niezależne konfiguracje | `show added` na obu i `diff` |
 
 ## 13. Zmiany zapory — tylko ostrzeżenie
 
@@ -359,27 +344,15 @@ wprowadzania zmian: `references/zmiany-i-ryzyko-ssh.md`.
 | „Jakie reguły ma serwer?” | `show added` (do raportu), `status numbered` |
 | „Kto skanuje serwer?” | `podsumuj-blokady.sh` na `ufw.log`, porównanie z raportem `goaccess` |
 | „Czy mogę włączyć regułę X bez ryzyka?” | `--dry-run` (sudo), `sprawdz-ssh.sh`, opis ryzyka |
-| „Porównaj zaporę obu serwerów” | `show added` lokalnie i przez SSH, `diff` |
-| „Czy fail2ban kogoś blokuje?” | tylko danaco-kvm-gra2: `sudo -n fail2ban-client status sshd` |
 
-## 16. Praca na danaco-kvm-gra2
-
-Na danaco-kvm-gra2 działa ten sam `ufw` 0.36.2 z regułami: 22/tcp, 80/tcp, 443/tcp i udp (Caddy),
-51820/udp (WireGuard), 9180/tcp na `danaco-vrack` oraz 25, 465, 587, 993, 995 i 4190/tcp
-(Stalwart). Wynik jest po angielsku
-(lokalizacja serwera). Odczyt: `ssh -o BatchMode=yes danaco-kvm-gra2 sudo -n ufw status verbose`. Tam też
-działa fail2ban 1.1.0 z klatką `sshd`, który blokuje adresy w tablicy nftables `inet f2b-table`
-(łańcuch `f2b-chain`, hak `input`): `ssh danaco-kvm-gra2 sudo -n fail2ban-client status sshd`. Na
-danaco-nexus fail2ban nie jest używany. Szczegóły: `references/dziennik-i-serwery.md`.
-
-## 17. Raport z diagnozy
+## 16. Raport z diagnozy
 
 Raport dla Właściciela zawiera: host, czas odczytu, stan zapory, polityki, poziom logowania, reguły
 istotne dla pytania (z IPv6 i interfejsem), wynik analizy blokad (okno czasu, liczba, najczęstsze porty
 i źródła bez kopiowania pełnych list adresów), ocenę ryzyka SSH i zalecenia ze skutkiem — z informacją,
 że żadna zmiana nie została wykonana.
 
-## 18. Czego nie robić
+## 17. Czego nie robić
 
 - Nie wykonuj `ufw allow`, `deny`, `reject`, `limit`, `delete`, `insert`, `enable`, `disable`,
   `reload`, `reset`, `default`, `logging`, `app update`.
@@ -389,7 +362,7 @@ i źródła bez kopiowania pełnych list adresów), ocenę ryzyka SSH i zaleceni
   potrzebne do wniosku.
 - Nie wnioskuj o zamkniętym porcie kontenera z samych reguł `ufw`.
 
-## 19. Kolejność działań przy każdym zleceniu
+## 18. Kolejność działań przy każdym zleceniu
 
 1. Ustal host i pytanie (port, adres, okres, planowana zmiana).
 2. `sudo ufw status verbose` — stan, polityki, reguły.
@@ -398,7 +371,7 @@ i źródła bez kopiowania pełnych list adresów), ocenę ryzyka SSH i zaleceni
 5. Przy planowanej zmianie: `sudo ufw --dry-run …` i `sprawdz-ssh.sh`.
 6. Raport z wnioskami i zaleceniami bez wykonywania zmian.
 
-## 20. Jak czytać wiersz reguły i wpis dziennika
+## 19. Jak czytać wiersz reguły i wpis dziennika
 
 | Fragment | Znaczenie |
 |---|---|
@@ -418,7 +391,7 @@ i źródła bez kopiowania pełnych list adresów), ocenę ryzyka SSH i zaleceni
 | `SYN` | pierwszy pakiet połączenia — próba nawiązania, zwykle skan |
 | `TTL=` | wysoki TTL (powyżej 200) często oznacza masowe skanery |
 
-## 21. Pytania i odpowiedzi
+## 20. Pytania i odpowiedzi
 
 **Czy `ufw status` pokazuje wszystkie reguły zapory?** Nie. Pokazuje reguły użytkownika ufw; reguły
 stałe (`before.rules`) i reguły dockera widać w `sudo ufw show raw` albo w `sudo nft list ruleset`.
@@ -430,9 +403,9 @@ dopuszczonych, a rotacja przenosi starsze wpisy do `ufw.log.1`.
 plik reguł bez zapisu; wymaga roota i nadal nie jest zmianą zapory.
 
 **Dlaczego wynik jest po polsku na jednym serwerze, a po angielsku na drugim?** Program tłumaczy wynik
-według lokalizacji konta; danaco-nexus ma `pl_PL.UTF-8`, danaco-kvm-gra2 — angielską.
+według lokalizacji konta; danaco-nexus ma `pl_PL.UTF-8`.
 
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

@@ -32,13 +32,13 @@ else
   braki=$((braki + 1))
 fi
 
-zapora=$(ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" 'sudo -n ufw status 2>/dev/null' 2>/dev/null)
+zapora=$(ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" 'sudo -n nft list chain inet danaco_host input 2>/dev/null' 2>/dev/null)
 if [ -z "$zapora" ]; then
-  echo "zapora na $host: nie udało się odczytać (sudo -n ufw status)"
-elif echo "$zapora" | grep -qE "^${port}(/tcp)?[[:space:]].*ALLOW"; then
+  echo "zapora na $host: nie udało się odczytać (sudo -n nft list chain inet danaco_host input)"
+elif echo "$zapora" | grep -qE "dport ${port} .*accept"; then
   echo "zapora na $host: port $port dopuszczony"
 else
-  echo "zapora na $host: brak reguły dla portu $port (domyślnie deny incoming)"
+  echo "zapora na $host: brak reguły dla portu $port (polityka drop)"
   braki=$((braki + 1))
 fi
 

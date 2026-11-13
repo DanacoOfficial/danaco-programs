@@ -52,7 +52,7 @@ warstwy nic nie zmienia, bo ktoś mógł obraz pobrać.
 | port dla człowieka lub proxy | `127.0.0.1:PORT:PORT`; publiczny dostęp przez `caddy` |
 
 Opublikowany port obchodzi reguły `ufw` (docker dodaje własne łańcuchy), dlatego port bez adresu lokalnego jest wystawiony
-na świat, nawet gdy zapora go blokuje. Demony na danaco-nexus i danaco-kvm-gra2 mają domyślny adres `127.0.0.1`, ale plik
+na świat, nawet gdy zapora go blokuje. Demon na danaco-nexus ma domyślny adres `127.0.0.1`, ale plik
 z `0.0.0.0:...` ten domyślny adres nadpisuje.
 
 ## Prawa w kontenerze

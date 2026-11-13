@@ -20,7 +20,7 @@ retransmisje TCP, a dla UDP także jitter i utracone datagramy.
 
 Najważniejsze: pomiar wymaga programu po obu stronach i otwartego portu u serwera (domyślnie 5201/tcp,
 dla UDP także 5201/udp). Na danaco-nexus `iperf3` 3.22 jest zainstalowany i działa bez roota. Na
-danaco-kvm-gra2 programu nie ma, a zapora `ufw` ma domyślną politykę `deny (incoming)` bez reguły dla
+danaco-kvm-gra2 programu nie ma, a zapora nftables (tablica `inet danaco_host`, polityka `drop`) nie ma reguły dla
 5200. Pomiar między serwerami jest więc dziś niemożliwy bez decyzji właściciela (sekcja „Pomiar między nexusem a danaco-kvm-gra2: czego brakuje (09.10.2026)”). Lokalnie,
 na 127.0.0.1 albo w izolowanej przestrzeni nazw z ograniczeniem pasma, test działa od razu.
 
@@ -210,7 +210,7 @@ python3 $SKILL_DIR/scripts/ocena-iperf3.py blad.json || echo "ocena-kod-$?"
 ### Przepis 9: pomiar między nexusem a danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
-# powód: na danaco-kvm-gra2 brak iperf3, a ufw nie przepuszcza portu 5201; wymaga decyzji właściciela
+# powód: na danaco-kvm-gra2 brak iperf3, a zapora nftables nie przepuszcza portu 5201; wymaga decyzji właściciela
 ssh -o BatchMode=yes danaco-kvm-gra2 'timeout 60 iperf3 -s -1 -p 5201 -B 10.77.0.1' &
 sleep 1
 iperf3 -c 10.77.0.1 -p 5201 -t 10 -O 1 -J > "$TMPDIR/vrack.json"
@@ -299,7 +299,7 @@ serwera i bez roota.
 | `iperf3` na nexusie | jest, 3.22 | nic |
 | `iperf3` na danaco-kvm-gra2 | brak (`command -v iperf3` nic nie zwraca) | pakiet systemowy `iperf3` (kandydat apt 3.20-2; straż pakietów na serwerze wymaga zatwierdzenia nowej instalacji przez właściciela) albo jednorazowa kopia binarki nexusa (zależności `libcrypto.so.3`, `libz.so.1`, `libzstd.so.1` są na serwerze) |
 | zgodność wersji | nie sprawdzono (po instalacji pakietu byłyby 3.22 i 3.20) | pierwszy test krótki, `-t 3`, z kontrolą błędów w JSON |
-| port u serwera pomiaru | `ufw` na danaco-kvm-gra2: `deny (incoming)`, brak reguły 5201 | reguła ograniczona do tunelu, np. `ufw allow in on danaco-vrack to any port 5201 proto tcp` (i `udp` dla testów UDP), po teście usunięta |
+| port u serwera pomiaru | zapora nftables na danaco-kvm-gra2 (`inet danaco_host`, polityka `drop`): brak reguły 5201 | reguła ograniczona do tunelu, np. reguła `iifname "danaco-vrack" tcp dport 5201 accept` wstawiona poleceniem `sudo nft insert rule inet danaco_host input` (i `udp` dla testów UDP), po teście usunięta |
 | port przy odwrotnym układzie (serwer na nexusie) | `ufw` na nexusie: także `deny (incoming)`, brak reguły 5201 | analogiczna reguła na nexusie |
 | droga | `danaco-vrack` (10.77.0.0/24) i `enp7s0` (10.10.0.0/24) działają, ping około 2 ms | nic |
 

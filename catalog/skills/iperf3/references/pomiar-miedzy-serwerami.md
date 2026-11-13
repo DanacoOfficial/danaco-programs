@@ -20,9 +20,8 @@ jak po nim posprzątać. Stan sprawdzisz w każdej chwili skryptem `scripts/spra
 | Element | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | `iperf3` | 3.22, `/danaco-nexus/danaco-programs/bin/iperf3` | brak; `apt-cache policy iperf3`: `Installed: (none)`, `Candidate: 3.20-2` |
-| straż pakietów | jest | jest (`/etc/danaco/pakiety-dozwolone`, 7 pozycji, bez `iperf3`) |
 | biblioteki potrzebne binarce nexusa | — | `libcrypto.so.3`, `libz.so.1`, `libzstd.so.1` obecne |
-| zapora `ufw` | aktywna, `deny (incoming)`, brak reguły 5201 | aktywna, `deny (incoming)`, brak reguły 5201 |
+| zapora | `ufw`, `deny (incoming)`, brak reguły 5201 | nftables `inet danaco_host`, polityka `drop`, brak reguły 5201 |
 | reguły w tunelu | `9180/tcp on danaco-vrack` (diagnostyka) | `9180/tcp on danaco-vrack` |
 | `enp7s0` | 10.10.0.2/24, MTU 9000, 1000 Mbit/s | 10.10.0.1/24, MTU 9000, 1000 Mbit/s |
 | `danaco-vrack` | 10.77.0.2/24, MTU 1420 | 10.77.0.1/24, MTU 1420 |
@@ -45,9 +44,9 @@ Do wariantów A i B potrzebna jest reguła zapory na czas testu, ograniczona do 
 na przykład (polecenia dla właściciela, wymagają `sudo` na danaco-kvm-gra2):
 
 ```bash
-sudo ufw allow in on danaco-vrack to any port 5201 proto tcp comment 'iperf3 pomiar'
-sudo ufw allow in on enp7s0 to any port 5201 proto tcp comment 'iperf3 pomiar'
-sudo ufw delete allow in on danaco-vrack to any port 5201 proto tcp
+sudo nft insert rule inet danaco_host input iifname "danaco-vrack" tcp dport 5201 accept
+sudo nft -a list chain inet danaco_host input   # uchwyt dodanej reguły
+sudo nft delete rule inet danaco_host input handle UCHWYT
 ```
 
 Dla testów UDP ta sama reguła z `proto udp`. Regułę usuwa się po pomiarze.

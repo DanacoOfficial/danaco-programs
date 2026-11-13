@@ -1,8 +1,8 @@
 ---
 name: docker
-description: "docker 29.1.3 (demon, Compose 2.40.3): trening budowy obrazów i stosów oraz diagnoza kontenerów. Uczy wykonać pracę, której agent nie zrobi z głowy: Dockerfile wieloetapowy do małego obrazu (zmierzone: 1,44 GB i 8505 podatności przed, 8,7 MB i 13 po), compose z zależnościami na zdrowie i kontrolą zdrowia, sekrety poza obrazem, wolumeny i sieci wewnętrzne, pamięć budowy (buildah z pamięcią kompilatora, bo docker build nie ma tu buildx), pomiar rozmiaru, czasu i podatności przed i po, kontrola hadolint i skan trivy. Diagnozuje też kontenery: restarty, kod wyjścia, OOM, zdrowie, dzienniki, zasoby, system df, projekty compose, danaco-kvm-gra2 przez SSH. Używaj przy „zrób Dockerfile”, „dockeryzuj”, „stos compose”, „zmniejsz obraz”, „dlaczego kontener pada”. Proxy i TLS to caddy, wdrożenie na maszyny ansible-playbook, skan trivy."
+description: "docker 29.1.3 (demon, Compose 2.40.3): trening budowy obrazów i stosów oraz diagnoza kontenerów. Uczy wykonać pracę, której agent nie zrobi z głowy: Dockerfile wieloetapowy do małego obrazu (zmierzone: 1,44 GB i 8505 podatności przed, 8,7 MB i 13 po), compose z zależnościami na zdrowie i kontrolą zdrowia, sekrety poza obrazem, wolumeny i sieci wewnętrzne, pamięć budowy (buildah z pamięcią kompilatora, bo docker build nie ma tu buildx), pomiar rozmiaru, czasu i podatności przed i po, kontrola hadolint i skan trivy. Diagnozuje też kontenery: restarty, kod wyjścia, OOM, zdrowie, dzienniki, zasoby, system df, projekty compose. Używaj przy „zrób Dockerfile”, „dockeryzuj”, „stos compose”, „zmniejsz obraz”, „dlaczego kontener pada”. Proxy i TLS to caddy, wdrożenie na maszyny ansible-playbook, skan trivy."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie docker, konto `danaco-official` w grupie docker (bez sudo); budowa i pomiary wymagają hadolint, trivy, jq, bc; danaco-kvm-gra2: ssh danaco-kvm-gra2 docker (ta sama wersja 29.1.3); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie docker, konto `danaco-official` w grupie docker (bez sudo); budowa i pomiary wymagają hadolint, trivy, jq, bc; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1211
   program: docker
@@ -158,10 +158,9 @@ OBRAZ_USLUGI=k4-po docker compose -p k4-proba -f $SKILL_DIR/assets/compose-wzorz
 | Środowisko uruchomieniowe | containerd 2.2.2, runc 1.4.0, docker-init 0.19.0 |
 | Demon | usługa `docker` aktywna, gniazdo `/var/run/docker.sock` (`root:docker`, 0660) |
 | Dostęp | konto `danaco-official` w grupie `docker` — bez sudo; konto bez grupy dostaje `permission denied` na gnieździe |
-| Konfiguracja | `/etc/docker/daemon.json`: `data-root` `/danaco-nexus/danaco-cache/docker`, `ip` `127.0.0.1`, `log-driver` `local` (20m × 3) |
+| Konfiguracja | `/etc/docker/daemon.json`: `data-root` `/danaco-nexus/danaco-cache/containers/docker`, `ip` `127.0.0.1`, `log-driver` `local` (20m × 3) |
 | Sterownik magazynu | `overlayfs`, cgroup `systemd`, profile `apparmor` i `seccomp` |
 | Dział katalogu | devops |
-| danaco-kvm-gra2 | `/usr/bin/docker` 29.1.3, Compose 2.40.3, `data-root` `/danaco-kvm-gra2/danaco-cache/containers/docker`, `log-driver` `json-file`, `live-restore` |
 
 Dostęp do gniazda dockera jest równoważny uprawnieniom roota na hoście. Konto z grupą `docker` może
 uruchomić kontener z zamontowanym `/`, dlatego asystent diagnostyki trzyma się poleceń odczytu.
@@ -386,13 +385,6 @@ echo "zdrowie sprawdzone"
 # oczekiwane: zdrowie sprawdzone
 ```
 
-### Przepis 14: ten sam przegląd na danaco-kvm-gra2
-
-```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-kvm-gra2 i klucza konta `danaco-official`
-ssh -o BatchMode=yes danaco-kvm-gra2 "docker ps -a --format '{{.Names}} {{.Status}}'; docker system df"
-```
-
 ### Przepis 15: historia awarii z dziennika usługi
 
 ```bash przepis-bez-uruchomienia
@@ -459,14 +451,11 @@ skutkiem; szczegóły w `references/zajetosc-i-operacje.md`.
 6. Okno czasu zdarzeń porównano z faktycznym początkiem bufora (`zdarzenia-okno.sh`).
 7. Żadne polecenie zmieniające nie zostało wykonane; zalecenia są w raporcie.
 
-## 15. Praca na danaco-kvm-gra2
+## 15. Serwer danaco-kvm-gra2
 
-Na danaco-kvm-gra2 jest ten sam `docker` 29.1.3 i Compose 2.40.3; konto `danaco-official` należy tam do grupy
-`docker`, więc polecenia odczytu działają przez SSH bez sudo:
-`ssh -o BatchMode=yes danaco-kvm-gra2 "docker ps -a --format '{{.Names}} {{.Status}}'"`. Różnice: sterownik
-dziennika `json-file` (10m × 3), `live-restore` włączone (restart demona nie zatrzymuje kontenerów),
-katalog danych `/danaco-kvm-gra2/danaco-cache/containers/docker`. Szczegóły i zestaw poleceń:
-`references/compose-i-danaco-kvm-gra2.md`.
+Na danaco-kvm-gra2 nie ma `docker`: host uruchamia kontenery systemowe Incus (`sudo incus list`). Polecenia
+tego skilla dotyczą wyłącznie danaco-nexus. Projekty Compose opisuje
+`/danaco-nexus/danaco-programs/catalog/skills/docker/references/compose-projects.md`.
 
 ## 16. Czego nie robić
 
@@ -484,7 +473,7 @@ katalog danych `/danaco-kvm-gra2/danaco-cache/containers/docker`. Szczegóły i 
 |---|---|
 | [references/diagnoza-kontenerow.md](references/diagnoza-kontenerow.md) | gdy ustalasz, dlaczego kontener padł, restartuje się, jest niezdrowy albo zabity przez OOM |
 | [references/zajetosc-i-operacje.md](references/zajetosc-i-operacje.md) | gdy brakuje miejsca albo trzeba opisać skutki operacji zmieniających |
-| [references/compose-i-danaco-kvm-gra2.md](references/compose-i-danaco-kvm-gra2.md) | gdy diagnozujesz projekt Compose albo pracujesz na danaco-kvm-gra2 przez SSH |
+| [references/compose-projects.md](references/compose-projects.md) | gdy diagnozujesz projekt Compose i ustalasz plik, z którego powstał |
 | [scripts/przeglad-kontenerow.sh](scripts/przeglad-kontenerow.sh) | gdy potrzebujesz listy kontenerów z problemami jednym poleceniem |
 | [scripts/zdarzenia-okno.sh](scripts/zdarzenia-okno.sh) | gdy liczysz zdarzenia kontenerów w oknie czasu i sprawdzasz zasięg bufora |
 | [assets/compose-proba.yaml](assets/compose-proba.yaml) | gdy pokazujesz albo sprawdzasz `docker compose config` na pliku wzorcowym |

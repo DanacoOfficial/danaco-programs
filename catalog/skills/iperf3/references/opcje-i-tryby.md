@@ -63,7 +63,7 @@ przy paśmie ograniczonym do 200 Mbit/s: `-R` odbiorca 199 Mbit/s, `-P 4` suma o
 | `--snd-timeout MS` | limit niepotwierdzonych danych TCP |
 
 Bez `--connect-timeout` klient czeka na połączenie z serwerem za zaporą, która odrzuca po cichu, tyle,
-ile pozwala system. Sprawdzone: `--connect-timeout 2000` do portu 5201 danaco-kvm-gra2 (brak reguły w `ufw`)
+ile pozwala system. Sprawdzone: `--connect-timeout 2000` do portu 5201 danaco-kvm-gra2 (brak reguły w zaporze nftables)
 kończy się po 2 s komunikatem `Connection timed out` i kodem 1.
 
 ## 5. UDP

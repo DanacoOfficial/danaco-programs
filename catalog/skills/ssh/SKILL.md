@@ -119,7 +119,7 @@ względnej albo `$XDG_RUNTIME_DIR/ssh-%C`. `ssh -G` wypisuje efektywną konfigur
 ## Wzorce na serwerach Danaco
 
 ```bash
-ssh -o BatchMode=yes -o ConnectTimeout=5 -T danaco-kvm-gra2 'systemctl is-active caddy'
+ssh -o BatchMode=yes -o ConnectTimeout=5 -T danaco-kvm-gra2 'systemctl is-active incus'
 printf '%s\n' danaco-nexus danaco-kvm-gra2 |
   xargs -P2 -I{} ssh -o BatchMode=yes -o ConnectTimeout=5 -T {} 'echo "$(hostname) $(cut -d" " -f1 /proc/loadavg)"'
 ssh -J danaco-kvm-gra2 -o BatchMode=yes uzytkownik@10.0.0.5 true          # skok przez bastion

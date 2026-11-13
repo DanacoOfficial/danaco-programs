@@ -42,8 +42,8 @@ Nagłówek `dpkg -l` (z `LC_ALL=C`):
 | 3 (błąd) | spacja | brak |
 | | `R` | wymaga ponownej instalacji |
 
-Wielkie litery na pozycji 2 i 3 oznaczają problem. Na danaco-nexus są tylko `ii` (2795) i `rc` (3);
-na danaco-kvm-gra2 `ii` (1362) i jeden `ic`.
+Wielkie litery na pozycji 2 i 3 oznaczają problem. Na danaco-nexus są tylko `ii` (2774) i `rc` (4);
+na danaco-kvm-gra2 tylko `ii` (844).
 
 ## 2. Pola `dpkg-query -W -f`
 

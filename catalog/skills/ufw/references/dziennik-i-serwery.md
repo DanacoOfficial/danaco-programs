@@ -3,16 +3,16 @@ skill: ufw
 danaco-id: danaco-id-1207
 program: ufw
 plik: references/dziennik-i-serwery.md
-temat: "Dziennik blokad ufw (rsyslog, journalctl -k, limit zapisu, rotacja), łańcuchy ufw w iptables-nft oraz zapora i fail2ban na danaco-kvm-gra2"
+temat: "Dziennik blokad ufw (rsyslog, journalctl -k, limit zapisu, rotacja), łańcuchy ufw w iptables-nft"
 ---
 
-# Dziennik zapory, łańcuchy ufw i danaco-kvm-gra2
+# Dziennik zapory i łańcuchy ufw
 
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy analizujesz blokady zapory (skąd, na jakie porty, w jakim okresie), gdy
 trzeba zrozumieć, jak reguły ufw przekładają się na łańcuchy iptables-nft i gdzie wchodzą reguły
-dockera, albo gdy diagnozujesz zaporę danaco-kvm-gra2 razem z fail2ban.
+dockera.
 
 ## 1. Skąd biorą się wpisy
 
@@ -88,41 +88,6 @@ Podgląd: `sudo iptables -S ufw-user-input`, `sudo iptables -L INPUT -n -v --lin
 wywołanie `iptables` wypisuje ostrzeżenie `iptables-legacy tables present` — na hoście istnieją też
 puste tablice starej odmiany; nie ma w nich reguł ufw.
 
-## 6. danaco-kvm-gra2
-
-| Rzecz | Wartość (09.10.2026) |
-|---|---|
-| ufw | `/usr/sbin/ufw` 0.36.2, aktywna, `low`, polityki deny/allow/deny |
-| Reguły | 22/tcp; 80/tcp, 443/tcp, 443/udp (Caddy); 51820/udp (WireGuard); 9180/tcp na `danaco-vrack` (diagnostyka); 25, 465, 587, 993, 995, 4190/tcp (Stalwart) — każda z komentarzem |
-| Dziennik | `/var/log/ufw.log` (`syslog:adm` 0640); konto `danaco-official` w grupie `adm` — odczyt bez sudo |
-| Lokalizacja | angielska (`Status: active`, `Default: deny (incoming)`) |
-| fail2ban | 1.1.0, klatka `sshd` (dopasowanie dziennika `_SYSTEMD_UNIT=ssh.service`), tablica `inet f2b-table`, łańcuch `f2b-chain` na haku `input` z priorytetem `filter - 1` |
-
-Polecenia (tylko odczyt):
-
-```bash
-ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n ufw status verbose'
-ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n ufw show added'
-ssh -o BatchMode=yes danaco-kvm-gra2 'cat /var/log/ufw.log' | bash $SKILL_DIR/scripts/podsumuj-blokady.sh
-ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n fail2ban-client status'
-ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n fail2ban-client status sshd'
-```
-
-`fail2ban-client status sshd` podaje liczby nieudanych prób (bieżące i łączne), zablokowane adresy
-(bieżące i łączne) oraz listę zablokowanych adresów. Fail2ban działa przed regułami ufw (priorytet
-`filter - 1`), więc zablokowany adres nie dociera do reguły `22/tcp ALLOW`. Polecenia `fail2ban-client
-set … unbanip`, `banip`, `reload` zmieniają stan — tylko jako zalecenie dla Właściciela.
-
-## 7. Porównanie zapór obu serwerów
-
-```bash
-diff <(sudo ufw show added | sed 1d | sed "s/ comment '.*'//" | sort) \
-     <(ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n ufw show added' | sed 1d | sed "s/ comment '.*'//" | sort)
-```
-
-Pierwszy wiersz `show added` jest tłumaczony, dlatego go pomijamy; komentarze usuwamy, bo różnią się
-między serwerami, a sortowanie usuwa różnice samej kolejności dodania reguł. Różnice 09.10.2026: danaco-kvm-gra2 ma dodatkowo 995/tcp i 4190/tcp (Stalwart); oba
-mają 22/tcp, 80, 443/tcp i udp, 25, 465, 587, 993, 51820/udp i 9180/tcp na `danaco-vrack`.
 
 ---
 

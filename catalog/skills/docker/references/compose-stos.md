@@ -12,7 +12,7 @@ temat: "Stos Compose: zależności ze zdrowiem, sieci, wolumeny, ograniczenia, u
 
 Sięgnij po ten plik: przy pisaniu `compose.yaml` dla usługi z bazą, pamięcią podręczną lub kolejką oraz przy każdym „stos nie wstaje
 poprawnie”. Wzorzec: `assets/compose-wzorzec.yaml` (usługa Go + valkey), uruchomiony i sprawdzony 10.10.2026.
-Diagnozę stosów działających na serwerach opisuje `compose-i-danaco-kvm-gra2.md`.
+Diagnozę projektów działających na danaco-nexus opisuje `compose-projects.md`.
 
 ## Co ma każdy stos
 
