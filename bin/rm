@@ -1,6 +1,6 @@
 #!/bin/bash
 # Podstawienie rm. Wszystko, co usuwane, trafia do kosza /danaco-nexus/danaco-trash.
-# Wersja serwera danaco-nexus (ns341156): dodatkowe wyjatki ponizej (RODO, katalogi robocze).
+# Wersja serwera danaco-nexus: dodatkowe wyjatki ponizej (RODO, katalogi robocze).
 #
 # Chronione jest cale drzewo systemu plikow. Wyjatki nizej obejmuja wylacznie
 # miejsca, w ktorych kosz nie ma sensu albo szkodzi: systemy pseudoplikowe,
@@ -17,7 +17,7 @@
 # przemianowaniem, a nie kopiowaniem danych na dysk systemowy. W /danaco-nexus/danaco-trash
 # lezy do takiego kosza dowiazanie pod sciezka punktu montowania (zaklada je
 # danaco-trash-permissions), wiec caly kosz widac w jednym miejscu. Dysk bez wlasnego kosza
-# (np. /boot, a na danaco-server dysk systemowy) oddaje pliki do /danaco-nexus/danaco-trash
+# (np. /boot) oddaje pliki do /danaco-nexus/danaco-trash
 # kopia - tylko wtedy, gdy na dysku kosza zostanie co najmniej ZAPAS_MB.
 set -uo pipefail
 umask 002
@@ -32,7 +32,7 @@ WYJATKI=(
   /danaco-nexus/danaco-trash                        # sam kosz - inaczej nie da sie go oproznic
   /var/cache /var/lib/apt /var/log    # katalogi podreczne i dzienniki
   /srv/dane/kopie                     # kopie zapasowe - kosz dla kopii nie ma sensu
-  # ns341156 (danaco-nexus): dane kont i poczta znikaja od razu (RODO), katalogi robocze tez
+  # danaco-nexus: dane kont i poczta znikaja od razu (RODO), katalogi robocze tez
   # (projekt Nexus 1.0 od 07.10.2026: /danaco-nexus/danaco-projects = podpięcie /danaco-nexus/danaco-projects, obie ścieżki)
   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/uzytkownicy
   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/praca

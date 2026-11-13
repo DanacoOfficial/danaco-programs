@@ -2,16 +2,16 @@
 
 ## Cel
 Katalog programów Danaco: jedno miejsce, w którym leżą wszystkie programy narzędziowe używane przez agentów, administratorów i usługi Danaco (kompilatory, konwertery, skanery, renderery, modele AI i ich wrappery).
-Programy działają wyłącznie na danaco-nexus; na danaco-server i na innych maszynach nic się nie instaluje.
-Inne serwery i konta korzystają z nich zdalnie przez serwer MCP `danaco-programs-mcp` (narzędzia `danaco_programs_search`, `danaco_programs_catalog`, `danaco_programs_describe`, `danaco_programs_run`, `danaco_vm_catalog` i narzędzia kategorii `danaco_programs_<kategoria>`; kod w `agents/danaco-mcp/`), który wykonuje polecenia na nexusie (decyzje Danaco Official nr 32 i 40).
+Programy działają wyłącznie na danaco-nexus; na danaco-kvm-gra2 i na innych maszynach nic się nie instaluje.
+Inne serwery i konta korzystają z nich zdalnie przez serwer MCP `danaco-programs-mcp` (narzędzia `danaco_programs_search`, `danaco_programs_catalog`, `danaco_programs_describe`, `danaco_programs_run`, `danaco_vm_catalog` i narzędzia kategorii `danaco_programs_<kategoria>`; kod w `agents/danaco-mcp/`), który wykonuje polecenia na nexusie.
 Na nexusie programy uruchamia się po nazwie: polecenia leżą w `bin/`, pierwszym katalogu PATH.
 Szukanie programu do zadania: `grep -i <temat> /danaco-nexus/danaco-programs/INDEX.md` albo narzędzie `search`.
 Usługi działające stale (systemd, produkcja) są w `/danaco-nexus/danaco-services`, nie tutaj.
 
 ## Kto korzysta
-- konta `danaco-official` i `danaco-agent` — uruchamianie programów z PATH i przez MCP; zapis (instalacja programów, rejestr) wyłącznie administrator i agent rejestru programów;
+- konto `danaco-official` — uruchamianie programów z PATH i przez MCP; zapis (instalacja programów, rejestr) wyłącznie administrator;
 - konto `danaco-diagnostic-agent` — programy w zakresie przydziału MCP (cała kategoria `diagnostics` i wybrane programy podstawowe);
-- Danaco Console (danaco-server) — programy dostępne przez MCP `danaco-programs-mcp`, wykonywane na nexusie;
+- Danaco Console (danaco-kvm-gra2) — programy dostępne przez MCP `danaco-programs-mcp`, wykonywane na nexusie;
 - Nexus 1.0 — czyta rejestr `catalog/registry/` i indeks skilli `catalog/skills/indeks.json`;
 - sandboksy klientów Nexusa — tylko odczyt, w zakresie przydziału programów danej sesji.
 
@@ -29,13 +29,13 @@ Pierwszy poziom katalogu; wnętrza opisują własne `README.md` poszczególnych 
 | `ai/` | Modele i narzędzia AI: osadzenia, generowanie obrazu i wideo, serwery MCP. | danaco-official | tak |
 | `applications/` | Kopie wzorcowe aplikacji biznesowych (CMS, CRM, ERP, sklepy, analityka) do zakładania instancji w projekcie klienta; nie działają stale. | danaco-official | tak |
 | `security/` | Skanery podatności, sekretów i zależności oraz narzędzia testów bezpieczeństwa. | danaco-official | tak |
-| `bin/` | Polecenia uruchamiane po nazwie: dowiązania i wrappery do programów z pozostałych katalogów (pierwszy katalog PATH). | danaco-official, agent rejestru programów | tak |
+| `bin/` | Polecenia uruchamiane po nazwie: dowiązania i wrappery do programów z pozostałych katalogów (pierwszy katalog PATH). | danaco-official | tak |
 | `devops/` | Programy przenośne infrastruktury i wdrożeń (Kubernetes, OpenTofu, syncthing, iperf3, syft, cosign i inne). | danaco-official | tak |
 | `diagnostics/` | Programy przenośne diagnostyki serwera zbudowane ze źródeł; narzędzia systemowe diagnostyki są w `bin/` jako dowiązania. | danaco-official | tak |
 | `documents/` | Formaty dokumentów: konwersja, PDF, OCR, EPUB, prezentacje i skład. | danaco-official | tak |
 | `audio/` | Nagrania, mowa, lektor i muzyka: przetwarzanie i synteza dźwięku. | danaco-official | tak |
 | `graphics/` | Grafika wektorowa, projekt, kroje pisma, kolor i diagramy. | danaco-official | tak |
-| `catalog/` | Rejestr programów (`registry/*.json`), opisy kategorii, skille, indeksy i narzędzia ich utrzymania. | danaco-official, agent rejestru programów | tak |
+| `catalog/` | Rejestr programów (`registry/*.json`), opisy kategorii, skille, indeksy i narzędzia ich utrzymania. | danaco-official | tak |
 | `code/` | Języki, SDK, kompilatory, frameworki, serwery języka (LSP), analiza, testy i pakowanie kodu. | danaco-official | tak |
 | `models/` | Wagi modeli AI na dysku, pogrupowane według dziedzin; bez pamięci podręcznych pobierania. | danaco-official | tak |
 | `system-tools/` | Ogólne narzędzia systemowe: przesył i synchronizacja plików, SSH, pulpit zdalny, sumy kontrolne, duplikaty, księgowość. | danaco-official | tak |
@@ -56,7 +56,7 @@ Droga od zadania do programu: kategoria rejestru, program, polecenie w `bin/`.
 3. `catalog/` to rejestr i wszystko, co z niego wynika: `registry/<kategoria>.json` (źródło prawdy), `categories.json` (opisy kategorii), `skills/<polecenie>/` (paczki skilli), `skills/indeks.json` (indeks dla Nexusa), `indexes.json` (stałe numery `danaco-id-NNNN`), `aliases.json`, `INDEX.md`, `registry-schema.json`, `skill-standard.md`.
 4. `models/` — wagi modeli używane przez programy; `assets/` — materiały do projektów.
 
-Kategorie rejestru nie pokrywają się z katalogami głównymi (np. `data` i `mobile` nie mają własnych katalogów). Liczby poleceń według rejestru (27.10.2026): 3d 31, ai 24, audio 65, code 312, danaco 16, data 132, devops 122, diagnostics 56, documents 103, graphics 94, images 56, mobile 19, security 46, tests 65, video 55, web 65 — razem 1261 poleceń w 16 kategoriach.
+Kategorie rejestru nie pokrywają się z katalogami głównymi (np. `data` i `mobile` nie mają własnych katalogów). Liczbę poleceń w kategoriach podaje rejestr (`catalog/registry/*.json`).
 
 Podobne katalogi rozróżnia kryterium:
 
@@ -74,17 +74,16 @@ Podobne katalogi rozróżnia kryterium:
 3. Wpis w rejestrze poleceniem `danaco-registry` (zapis pod blokadą, według `catalog/registry-schema.json`) — nie edytować `catalog/registry/*.json` ręcznie.
 4. Paczka skilla `catalog/skills/<polecenie>/` według `catalog/skill-standard.md` (metoda: `skill-creator`; kontrola: `danaco-skill-test`, `danaco-descriptions-test`).
 5. `python3 /danaco-nexus/danaco-programs/catalog/build_index.py` — walidacja rejestru i odtworzenie plików pochodnych (`INDEX.md`, `paths.sh`, `vms.json`).
-6. `odswiez-indeks-skilli.py` (w `/danaco-nexus/danaco-projects/danaco-server-administration/repository/programs-catalog-rebuild/docs/wznowienie-2026-10-10/`) — przebudowa `catalog/skills/indeks.json` czytanego przez Nexusa.
-7. Zmianę `catalog/` i `bin/` zatwierdza się w repozytorium `DanacoGroup/danaco-programs`; push wyłącznie własnych commitów.
+6. Zmianę `catalog/` i `bin/` zatwierdza się w repozytorium `DanacoGroup/danaco-programs`; push wyłącznie własnych commitów.
 
 ## Zasady
 - Przy pracy katalog jest tylko do odczytu, jak `/usr`: wyjątki to `catalog/` (rejestr), `bin/` (wrappery) i `agents/danaco-mcp/` (kod serwerów MCP, zmieniany wyłącznie przez git jako root). Dane robocze idą do pamięci konta, `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
 - Pamięci podręczne programów (npm, Maven, Gradle, pnpm, Cargo, Bazelisk, Android `sdkmanager` i inne) zapisują się w `/danaco-nexus/danaco-cache/accounts/<konto>`: zmienne w `/etc/security/pam_env.conf` i `/etc/profile.d/51-danaco-cache.sh` (zawsze w obu) oraz `bin/.zapis-konta.sh` we wrapperze; programy piszące po własnym katalogu (Flutter, Lighthouse `smokehouse`) uruchamia `bin/.warstwa-zapisu.sh` z warstwą zapisu `bwrap`.
 - Kontrola zapisu: `danaco-programs-write-check.timer` (codziennie) uruchamia próby z `catalog/write-probes.tsv` jako konta i w sandboksie Nexusa; raport w `catalog/write-check.md`, stan jednostki `failed` oznacza naruszenie.
 - Usuwanie wyłącznie przez kosz (`rm` z `bin/`); stara wersja programu przy aktualizacji idzie do kosza.
-- Opisy programów, skille i rejestr nie zawierają zapisów licencyjnych programów; jedynym zapisem licencyjnym w katalogu jest licencja Danaco (decyzja Danaco Official nr 26).
+- Opisy programów, skille i rejestr nie zawierają zapisów licencyjnych programów; jedynym zapisem licencyjnym w katalogu jest licencja Danaco.
 - Przed użyciem programu w sesji czyta się jego opis narzędziem MCP `describe`; bez tego uruchomienie jest blokowane.
-- Dowiązań zgodności z przegrupowania z 29.09.2026 (np. `web/odoo -> applications/odoo`) nie usuwać: środowiska Pythona i Ruby w przeniesionych katalogach mają zapisane stare ścieżki (shebangi, `pyvenv.cfg`, `rbconfig.rb`), a z `assets/pnpm/cache` korzysta budowa witryny Nexusa. Nowe odwołania zawsze do nowej ścieżki.
+- Dowiązań zgodności w katalogach głównych (np. `web/odoo -> applications/odoo`) nie usuwać: środowiska Pythona i Ruby w przeniesionych katalogach mają zapisane stare ścieżki (shebangi, `pyvenv.cfg`, `rbconfig.rb`), a z `assets/pnpm/cache` korzysta budowa witryny Nexusa. Nowe odwołania zawsze do nowej ścieżki.
 
 ## Sprzątanie
 Nic w pierwszym poziomie nie przyrasta samoczynnie. Programy usuwa wyłącznie administrator przy aktualizacji (stara wersja do kosza przez `rm`). Pliki wygenerowane — `catalog/INDEX.md`, `catalog/paths.sh`, `catalog/vms.json` — odtwarza `build_index.py`, a `catalog/write-check.md` — `danaco-programs-write-check.timer`; pamięci podręczne kont czyści się w `danaco-cache`, nie tutaj.
