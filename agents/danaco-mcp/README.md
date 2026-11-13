@@ -2216,7 +2216,7 @@ uruchomienia profilu głównego konta `danaco-official` z `servers.tsv`:
 - **`sudo /danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy`:** usuwa
   rejestracje zakresu user na bieżącym serwerze · kod wyjścia: `0` po wykonaniu, `1` bez uprawnień
   roota
-- **`--server danaco-nexus` albo `--server danaco-kvm-gra2`:** wskazuje serwer (domyślnie nazwa hosta)
+- **`--server danaco-nexus`:** wskazuje serwer (domyślnie nazwa hosta)
   · kod wyjścia: `64` dla innej nazwy
 - **`--accounts`:** lista kont profili głównych rozdzielona spacjami (domyślnie
   `danaco-official`)
