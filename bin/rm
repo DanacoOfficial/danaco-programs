@@ -33,12 +33,7 @@ WYJATKI=(
   /var/cache /var/lib/apt /var/log    # katalogi podreczne i dzienniki
   /srv/dane/kopie                     # kopie zapasowe - kosz dla kopii nie ma sensu
   # danaco-nexus: dane kont i poczta znikaja od razu (RODO), katalogi robocze tez
-  # (projekt Nexus 1.0 od 07.10.2026: /danaco-nexus/danaco-projects = podpięcie /danaco-nexus/danaco-projects, obie ścieżki)
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/uzytkownicy
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/praca
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/tmp
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/.tmp
+  # (projekt Nexus 1.0: dane i katalogi robocze w /danaco-nexus/danaco-projects)
   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/uzytkownicy
   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/praca
   /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/tmp
