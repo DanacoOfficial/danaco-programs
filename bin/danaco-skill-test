@@ -2,7 +2,7 @@
 # Kontrola zgodności paczki ze standardem catalog/skill-standard.md (program: danaco_skill_test.py),
 # a skryptów paczki także z dyscypliną inżynierską (style_guard.py z weryfikatorów dyscypliny).
 PY=/danaco-nexus/danaco-programs/code/python/srodowiska/narzedzia/bin/python3
-STYL=/danaco-nexus/danaco-config/danaco-code-cli-config/skills/discipline-validators/scripts/style_guard.py
+STYL=/danaco-nexus/danaco-config/danaco-code-cli-config/plugin/skills/discipline-validators/scripts/style_guard.py
 "$PY" /danaco-nexus/danaco-programs/agents/narzedzia-danaco/danaco_skill_test.py "$@"
 kod=$?
 paczka=""
