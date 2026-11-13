@@ -14,7 +14,7 @@ tu tylko to, co z Penpota przechodzi do nich bez straty.
 | Co przechodzi | Jak | Dokąd |
 |---|---|---|
 | paleta i odstępy | `penpot.library.local.tokens` odczytane `execute_code` (nazwy i wartości) → plik tokenów DTCG → `style-dictionary` | zmienne CSS i motyw |
-| motyw komponentów React | wartości kolorów ról wpisujesz do `src/index.css` (`:root`, `@theme inline`) | paczka `shadcn` (`references/motywy-i-tokeny.md`, `kontrast-tokenow.py`) |
+| motyw komponentów React | wartości kolorów ról wpisujesz do `src/index.css` (`:root`, `@theme inline`) | paczka `shadcn` (`references/themes-and-tokens.md`, `kontrast-tokenow.py`) |
 | układ (flex, odstępy) | plansza flex `column` z `gap: 24` to `flex flex-col gap-6` | paczka `tailwindcss` (skala odstępów i pisma) |
 | komponenty | nazwy ścieżek (`Znacznik statusu/Pilna`) są nazwami komponentów i wariantów w kodzie | `shadcn`: dobór komponentów |
 | obrazy i ikony | `export_shape` w SVG lub PNG | `ikony-eksport`, `svgo` |

@@ -21,7 +21,7 @@ Ton:          spokojny / ekspercki / energetyczny / luksusowy / rzemieślniczy /
 Dowód:        czym marka dowodzi (proces, liczby, klienci, zdjęcia, dokumenty); czego klient jeszcze nie ma
 Pierwszy ekran: jedno zdanie, którego nie da się podpisać nazwą konkurenta
 Ścieżka:      A preset / B sekcje Kitu / C szablon z kolekcji / D bloki z kodem
-Preset, motyw: z macierzy w references/dobor-do-koncepcji.md, z uzasadnieniem spoza listy presetu
+Preset, motyw: z macierzy w references/selection-for-concept.md, z uzasadnieniem spoza listy presetu
 Kolor marki:  HEX; wynik blok-marki.py (stopnie i kontrasty)
 Zakazane napisy do pomiaru: stara marka presetu, lorem, teksty domyślne
 ```

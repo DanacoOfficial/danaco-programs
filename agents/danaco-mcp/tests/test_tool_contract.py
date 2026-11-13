@@ -1,5 +1,5 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Test kontraktu narzędzi MCP: reguły opisu i schematu dla każdego serwera z servers.tsv (tools/list z procesu serwera) oraz
+"""Test kontraktu narzędzi MCP: reguły opisu i schematu dla każdego modułu serwera z module_servers.MODULE_SERVERS (tools/list z procesu serwera; wpis servers.tsv sprawdza osobny test) oraz
 dla narzędzi nowego typu na wszystkich poziomach schematu; test akceptacyjny „brak nalotu” (tekst wyniku bez ozdobników, powtórzeń wejścia i metadanych).
 
 Serwery istniejące (LEGACY_SERVERS) są zwolnione z reguł dodanych później (limit 80 znaków dla pól własnych, brak pól
@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cache
 import mcp_core as core
+import module_servers
 import test_mcp_core as fixtures
 import tools_list_snapshot as snapshot
 
@@ -35,12 +36,9 @@ SENTENCE = re.compile(r"^[A-ZĄĆĘŁŃÓŚŹŻ].*[.)]$")
 
 
 def registered_servers() -> list[tuple[str, Path]]:
-    result = []
-    for line in (MCP / "servers.tsv").read_text(encoding="utf-8").splitlines():
-        if line.strip() and not line.startswith("#"):
-            name, file = line.split("\t")[:2]
-            result.append((name, MCP / file))
-    return result
+    """Moduły serwerów tego katalogu (`module_servers.MODULE_SERVERS`): od 8.11.2026 `servers.tsv` rejestruje jeden serwer `Danaco`,
+    a kontrakt z tych testów dotyczy nadal kodu modułów; rejestr `servers.tsv` sprawdza `test_servers_tsv_registers_the_danaco_server`."""
+    return [(name, MCP / file) for name, file in module_servers.MODULE_SERVERS]
 
 
 def list_tools(path: Path, structured: bool = False) -> list[dict]:
@@ -103,6 +101,16 @@ class ContractMixin(unittest.TestCase):
 
 
 class RegisteredServersContract(ContractMixin, unittest.TestCase):
+    def test_servers_tsv_registers_the_danaco_server(self):
+        """`servers.tsv` ma jeden wpis, serwer `Danaco`; jego `tools/list` udostępnia grupy narzędzi modułów z tego katalogu."""
+        self.assertEqual(module_servers.registry_rows(), [list(module_servers.REGISTERED_SERVER)])
+        self.assertTrue((MCP / module_servers.REGISTERED_SERVER[1]).is_file())
+        names = module_servers.registered_tool_names()
+        self.assertEqual(len(names), len(set(names)))
+        self.assertLessEqual({"DanacoFiles", "DanacoShell", "DanacoTasks", "DanacoAgents", "DanacoWeb"}, set(names))
+        for name in names:
+            self.assertRegex(f"mcp__{module_servers.REGISTERED_SERVER[0]}__{name}", r"^[a-zA-Z0-9_-]{1,64}$")
+
     def test_every_registered_server_follows_contract(self):
         servers = registered_servers()
         self.assertTrue({n for n, _ in servers} >= LEGACY_SERVERS)

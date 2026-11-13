@@ -23,6 +23,7 @@ sys.path.insert(0, str(MCP))
 
 import mcp_core as core  # noqa: E402
 import mcp_resources  # noqa: E402
+import module_servers  # noqa: E402
 import result_snapshot  # noqa: E402
 import test_mcp_core as fixtures  # noqa: E402
 
@@ -35,8 +36,9 @@ BIG = "\n".join(f"wiersz {i:04d} " + "x" * 30 for i in range(1, 3001))
 
 
 def server_files() -> list[str]:
-    rows = [line.split("\t") for line in (MCP / "servers.tsv").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
-    return [row[1] for row in rows]
+    """Moduły serwerów tego katalogu; od 8.11.2026 `servers.tsv` rejestruje jeden serwer `Danaco` (`tools/list` z `listChanged: true`),
+    więc testowane są moduły (`module_servers.MODULE_SERVERS`), a wpis `servers.tsv` sprawdza `test_tool_contract`."""
+    return module_servers.module_files()
 
 
 class Stdio:
@@ -143,7 +145,7 @@ class StdioCase(unittest.TestCase):
 
 class CapabilityTests(StdioCase):
     def test_every_server_declares_resources_lists_overflow_template_and_serves_status(self):
-        """Testy 1 i 12: zdolność `resources`, wykazy i odczyt `danaco://session/status` w każdym serwerze z servers.tsv."""
+        """Testy 1 i 12: zdolność `resources`, wykazy i odczyt `danaco://session/status` w każdym module serwera (`server_files`)."""
         for file in server_files():
             with self.subTest(server=file):
                 server = self.start(file)

@@ -15,8 +15,10 @@ from unittest import mock
 
 MCP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MCP))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import mcp_core as core
+import module_servers
 
 BUILTIN = re.compile(r"\b(?:Read|Write|Edit|MultiEdit|NotebookEdit|Bash|Glob|Grep|WebFetch|WebSearch|TodoWrite|"
                      r"Task(?:Create|Get|List|Update|Output|Stop)?)\b")
@@ -37,8 +39,9 @@ def strings(value, path: str = "") -> list[tuple[str, str]]:
 
 
 def server_files() -> list[str]:
-    rows = [line.split("\t") for line in (MCP / "servers.tsv").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
-    return [row[1] for row in rows]
+    """Moduły serwerów tego katalogu (własne narzędzia `danaco_*`). Serwer `Danaco` z `servers.tsv` nazywa własne narzędzia `Read`, `Write`,
+    `Bash`, `TaskCreate` itd. (instrukcje serwera odsyłają do tych nazw), więc zakaz nazw wbudowanych go nie dotyczy."""
+    return module_servers.module_files()
 
 
 class ToolListTests(unittest.TestCase):

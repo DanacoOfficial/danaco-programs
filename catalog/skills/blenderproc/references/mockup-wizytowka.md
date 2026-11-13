@@ -55,7 +55,7 @@ jedną scenę — wizytówkę.
 | `-o` | plik wynikowy PNG | — |
 
 Opcje `--widok` i `--ekspozycja` dodano 02.10.2026, żeby można było zachować kolor marki; zasady ich
-doboru opisuje `references/kolor-i-ekspozycja.md`. Z opcji `--blat` korzysta się ostrożnie: nazwa musi
+doboru opisuje `references/color-and-exposure.md`. Z opcji `--blat` korzysta się ostrożnie: nazwa musi
 być nazwą istniejącego katalogu w `zasoby/3d/ambientcg`, a błędna nazwa nie zgłasza błędu, tylko daje
 płaski jasny blat zamiast tekstury. Przed użyciem sprawdź nazwę poleceniem `ls` w tym katalogu.
 

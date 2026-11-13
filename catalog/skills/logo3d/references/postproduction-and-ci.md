@@ -55,7 +55,7 @@ na stronę wybieraj metale/plastik.
 
 PNG z alfą nakładasz na zdjęcie (szyld, recepcja, opakowanie); perspektywa: `magick … -distort
 Perspective '…'` albo render pod kątem zdjęcia (`--kat-x`, `--kat-z`, ogniskowa jak obiektyw zdjęcia).
-Złożone sceny produktowe – skill `blender` (`references/mockupy.md`).
+Złożone sceny produktowe – skill `blender` (`references/mockups.md`).
 
 ---
 

@@ -42,7 +42,7 @@ i powtarzalnych prostsze jest `scripts/comfy.py`, bo zapisuje receptury i serie 
 |---|---|
 | ocena serii, wolne pole na tekst, kolor marki | `python-ocena`: `references/ocena-obrazow.md`, `references/mapa-uwagi.md`; użycie: `references/seria-i-ocena.md` |
 | powiększenie bez zmiany treści | `powieksz-spandrel`; w grafie: `references/powiekszanie-modelem.md` |
-| edycja poleceniem pierwszym wyborem | `flux-kontext`: `references/polecenia-edycji.md`; drugi silnik w grafie: `references/edycja-qwen.md` |
+| edycja poleceniem pierwszym wyborem | `flux-kontext`: `references/editing-commands.md`; drugi silnik w grafie: `references/edycja-qwen.md` |
 | usunięcie obiektu z maską | `iopaint`; maska: `references/inpainting-z-maska.md` |
 | maska obiektu, wycięcie tła | `rembg`, `python-twarze` (MobileSAM) |
 | kadr, napis, kolor, porównanie pikseli | `magick` |

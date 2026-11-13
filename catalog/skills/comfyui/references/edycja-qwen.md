@@ -10,7 +10,7 @@ temat: "Edycja obrazu poleceniem w ComfyUI: graf Qwen-Image-Edit 2511 z LoRA Lig
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy zlecenie brzmi „zmień na tym obrazie…” i `flux-kontext` nie wystarcza (zmienił za dużo mimo „keep … unchanged”, albo potrzebny jest drugi silnik do porównania),
-albo gdy edycja ma być krokiem łańcucha. Zasady pisania poleceń i ocena zachowania tożsamości są w paczce `flux-kontext` (`references/polecenia-edycji.md`, `references/kryteria-jakosci.md`): nie powtarzam ich.
+albo gdy edycja ma być krokiem łańcucha. Zasady pisania poleceń i ocena zachowania tożsamości są w paczce `flux-kontext` (`references/editing-commands.md`, `references/kryteria-jakosci.md`): nie powtarzam ich.
 
 ## Graf `assets/graf-qwen-image-edit.json`
 

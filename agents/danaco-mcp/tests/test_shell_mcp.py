@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import activity
 import mcp_core as core
+import module_servers
 import shell_jobs
 import test_tool_contract as contract
 from module_loader import load_module
@@ -157,8 +158,11 @@ class DefinitionTests(contract.ContractMixin, ShellCase):
             self.assertLessEqual(len(tool["description"]), 2000)
 
     def test_server_is_registered_in_servers_tsv(self):
-        rows = [line.split("\t") for line in (MCP / "servers.tsv").read_text().splitlines() if line and not line.startswith("#")]
-        self.assertIn(["danaco-shell-mcp", "danaco-shell-mcp.py"], rows)
+        # Od 8.11.2026 serwer powłoki działa w serwerze `Danaco` (grupa `DanacoShell`), a moduł `danaco-shell-mcp.py` to jego kod w tym katalogu.
+        self.assertIn(list(module_servers.REGISTERED_SERVER), module_servers.registry_rows())
+        self.assertIn("DanacoShell", module_servers.registered_tool_names())
+        self.assertIn(("danaco-shell-mcp", "danaco-shell-mcp.py"), module_servers.MODULE_SERVERS)
+        self.assertTrue((MCP / "danaco-shell-mcp.py").is_file())
 
 
 class ForegroundTests(ShellCase):

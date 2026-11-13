@@ -1,5 +1,5 @@
 # skill: blender | danaco-id: danaco-id-0006 | program: blender | plik: scripts/pomiar-ujecia.py
-"""Miary techniczne renderu produktu (uruchamiane przez python-ocena); progi werdyktu: references/ocena-i-wybor.md.
+"""Miary techniczne renderu produktu (uruchamiane przez python-ocena); progi werdyktu: references/evaluation-and-selection.md.
 Użycie: python-ocena pomiar-ujecia.py render1.png render2.png ...; przepalenie to luminancja > 0,97 (nasycone tło z jednym kanałem 255 nim nie jest).
 """
 import sys

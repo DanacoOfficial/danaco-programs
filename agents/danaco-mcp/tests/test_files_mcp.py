@@ -27,6 +27,7 @@ import files_ops as ops
 import files_read_tools as tools
 import files_state as state
 import mcp_core as core
+import module_servers
 import test_files_read_tools as read_tests
 import test_mcp_core as fixtures
 import test_tool_contract as contract
@@ -91,8 +92,11 @@ class FilesCase(fixtures.ServerCase):
 
 class LoaderAndContractTests(unittest.TestCase):
     def test_server_registered_and_exposes_read_tools(self):
-        rows = [line.split("\t") for line in (MCP / "servers.tsv").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
-        self.assertIn(["danaco-files-mcp", "danaco-files-mcp.py"], rows)
+        # Od 8.11.2026 serwer plików działa w serwerze `Danaco` (grupa `DanacoFiles`), a moduł `danaco-files-mcp.py` to jego kod w tym katalogu.
+        self.assertIn(list(module_servers.REGISTERED_SERVER), module_servers.registry_rows())
+        self.assertIn("DanacoFiles", module_servers.registered_tool_names())
+        self.assertIn(("danaco-files-mcp", "danaco-files-mcp.py"), module_servers.MODULE_SERVERS)
+        self.assertTrue((MCP / "danaco-files-mcp.py").is_file())
         loader._LOADED = None
         self.assertLessEqual(READ_TOOLS, set(loader.load_tools()))
 
@@ -784,7 +788,7 @@ class VerbatimContentTests(FilesCase):
 
 
 class CleanOutputTests(FilesCase):
-    """Czysty wynik: brak nalotu w trybach text i compact oraz verbosity normal i quiet, dwa kanały danych."""
+    """Czysty wynik (D-12): brak nalotu w trybach text i compact oraz verbosity normal i quiet, dwa kanały danych."""
 
     def test_outputs_are_lint_clean_in_all_modes(self):
         path = self.put("a.txt", "one\ntwo\n")

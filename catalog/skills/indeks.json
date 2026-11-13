@@ -1748,7 +1748,7 @@
     "danaco-registry": {
       "dziedzina": "danaco",
       "katalog": "",
-      "opis": "danaco-registry (catalog/entry.py): jedyna dozwolona droga zapisu do rejestru katalogu programów Danaco (registry/*.json, aliases.json, categories.json, indexes.json): pokaz, ustaw, usun-pole, zastap, dodaj, usun, przenies, alias, usun-alias, dzial. Każda zmiana idzie pod blokadą katalog/.blokada-rejestru, ",
+      "opis": "danaco-registry (catalog/entry.py): jedyna dozwolona droga zapisu do rejestru katalogu programów Danaco (registry/*.json, aliases.json, categories.json, indexes.json): pokaz, ustaw, usun-pole, zastap, dodaj, usun, przenies, alias, usun-alias, dzial. Każda zmiana idzie pod blokadą catalog/.registry-lock, ",
       "polecenia": [
         "danaco-registry"
       ]

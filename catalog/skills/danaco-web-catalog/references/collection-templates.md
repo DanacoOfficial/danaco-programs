@@ -59,7 +59,7 @@ Pułapki szablonów Next (każda spotkana w praktyce):
 | zrzut pokazuje czarny ekran błędu na całej szerokości | nakładka błędu Vite albo Next | przeczytaj `serwer.log` i napraw przyczynę, nie robić zrzutu z nakładką |
 
 Podgląd szablonu to nie jest przeróbka na markę. Do oddania klientowi wyciągnij z szablonu układ i komponenty, wymień tokeny
-(paczka `shadcn`, `references/motywy-i-tokeny.md`; kolory przez program `motyw-shadcn`) i treść, a nazwę, logo i teksty
+(paczka `shadcn`, `references/themes-and-tokens.md`; kolory przez program `motyw-shadcn`) i treść, a nazwę, logo i teksty
 zastąp w całości.
 
 ## Szablon czy Kit

@@ -8,7 +8,7 @@
 Użycie: rozpoznaj-falszywe.py PLIK.json [--serwer NAZWA]
 Wynik: wiersze `klasa<TAB>poziom<TAB>id<TAB>uzasadnienie`. Skrypt zgaduje klasę z samych pól dokumentu;
 każdą klasę `do-dowodu` potwierdza się w dzienniku albo właściwym programem, a klasy pozostałe przynajmniej jednym
-poleceniem z `references/falszywe-alarmy.md`.
+poleceniem z `references/false-alarms.md`.
 """
 import argparse
 import json

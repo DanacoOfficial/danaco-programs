@@ -5,7 +5,7 @@ Użycie:
     python3 result_snapshot.py --write   zapisuje zrzuty do katalogu /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/snapshots/results/<serwer>/
     python3 result_snapshot.py           porównuje bieżące wyniki ze zrzutami i wypisuje różnice (kod 1 przy różnicach)
 
-Każdy serwer z servers.tsv startuje jak w README, rozdział „Eksploatacja i utrzymanie” (`env -i`, PYTHONDONTWRITEBYTECODE=1, /usr/bin/python3 -I)
+Każdy moduł serwera z `module_servers.MODULE_SERVERS` startuje jak w README, rozdział „Eksploatacja i utrzymanie” (`env -i`, PYTHONDONTWRITEBYTECODE=1, /usr/bin/python3 -I)
 w ustalonym środowisku próbnym (katalog tymczasowy, dane z katalogu /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/snapshots/fixtures). Dla przypadku `CASES` zapisywany jest
 pierwszy blok `text` odpowiedzi (`<narzędzie>-<nr>.txt`) oraz `isError` i typy bloków `content` (`<narzędzie>-<nr>.json`).
 Normalizowane są wyłącznie fragmenty zmienne w czasie: czasy w milisekundach, daty ISO, katalog tymczasowy i adres lokalnego
@@ -30,6 +30,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import module_servers  # noqa: E402
 
 MCP = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).resolve().parent / "snapshots" / "fixtures"
@@ -299,12 +302,11 @@ def case_server(case: Case) -> str:
 
 
 def servers() -> list[tuple[str, str]]:
-    rows = []
-    for line in (MCP / "servers.tsv").read_text(encoding="utf-8").splitlines():
-        if line.strip() and not line.startswith("#"):
-            name, file = line.split("\t")[:2]
-            rows.append((name, file))
-    return rows
+    """Moduły serwerów objęte zrzutami (nazwa, plik w tym katalogu).
+
+    Od 8.11.2026 `servers.tsv` rejestruje jeden serwer `Danaco` (launcher `danaco-code-mcp.py`), więc moduły dawnych serwerów
+    pochodzą z `module_servers.MODULE_SERVERS`; zrzuty dotyczą nadal ich kodu, uruchamianego bezpośrednio."""
+    return list(module_servers.MODULE_SERVERS)
 
 
 # -- normalizacja

@@ -19,7 +19,7 @@ motywy, presety, typy podstron; szablony z kolekcji) i za drogę od koncepcji do
 | gotowy kod pojedynczej sekcji (HTML z Tailwind 4, React, Vue, Svelte) do skopiowania | `bloki-ui` | `references/dobor-blokow.md`, `references/adaptacja-na-marke.md` |
 | archetypy hero, cennika i stopki z kodu HTML, rubryka 0–2 dla bloków | `bloki-ui` | `references/dobor-blokow.md` |
 | klasy Tailwind, skala pisma, siatka, kolor, kontrast, ruch, własny arkusz | `tailwindcss` | `references/typografia-i-rytm.md`, `kolor-i-kontrast.md`, `siatka-i-odstepy.md`, `tokeny-theme.md` |
-| komponenty shadcn/ui w aplikacji React, panel, tabela, formularz | `shadcn` | `references/kompozycja-ekranow.md`, `motywy-i-tokeny.md` |
+| komponenty shadcn/ui w aplikacji React, panel, tabela, formularz | `shadcn` | `references/screen-composition.md`, `themes-and-tokens.md` |
 | zmienne motywu shadcn z koloru marki | `motyw-shadcn` | opis programu |
 | ikony SVG do sekcji | `danaco-icon` | opis programu |
 | krój pisma z Google Fonts, podzbiór z polskimi znakami | `danaco-kroj` | opis programu |
