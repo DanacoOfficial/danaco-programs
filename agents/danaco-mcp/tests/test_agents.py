@@ -272,12 +272,12 @@ class AgentStateTests(unittest.TestCase):
         self.assertEqual(wiersze[3], "ostatni krok: narzędzie Read: plik")
 
     def test_task_that_is_a_path_shows_the_path(self) -> None:
-        for nr, zadanie in enumerate(("/danaco-kvm-gra2/work/zadanie-12.md", "Przeczytaj i wykonaj zadanie z pliku /danaco-kvm-gra2/work/zadanie-12.md."), 1):
+        for nr, zadanie in enumerate(("/danaco-nexus/work/zadanie-12.md", "Przeczytaj i wykonaj zadanie z pliku /danaco-nexus/work/zadanie-12.md."), 1):
             self.agent("s9", nr, zadanie=zadanie, opis="Zadanie z pliku")
-            self.assertIn("\nzadanie: /danaco-kvm-gra2/work/zadanie-12.md\n", A.agent_description(A.load("s9", nr), False, z_zadaniem=True))
+            self.assertIn("\nzadanie: /danaco-nexus/work/zadanie-12.md\n", A.agent_description(A.load("s9", nr), False, z_zadaniem=True))
         self.agent("s9", 3, zadanie="Zmień plik /etc/hosts i sprawdź usługę", opis="Zmiana")
         self.assertIn("\nzadanie: Zmień plik /etc/hosts i sprawdź usługę\n", A.agent_description(A.load("s9", 3), False, z_zadaniem=True))
-        self.assertIsNone(D.file_reference("dwa wiersze\n/danaco-kvm-gra2/x/y.md"))
+        self.assertIsNone(D.file_reference("dwa wiersze\n/danaco-nexus/x/y.md"))
 
     def test_account_as_domain_from_labels_and_name_without_label(self) -> None:
         wpisy = {"account-2": {"util_5h": 0.12, "util_7d": 0.634}, "account-3": {"util_5h": 1.0, "util_7d": 0.0}}
@@ -329,23 +329,23 @@ class AgentStateTests(unittest.TestCase):
         katalog = self.agent("s13", 1, zadanie="zadanie")
         A.append_message(katalog, "agent główny", "zadanie")
         A.append_message(katalog, "Danaco Official", "Dopisz test układu.")
-        A.append_message(katalog, "agent główny", "/danaco-kvm-gra2/work/poprawka.md")
+        A.append_message(katalog, "agent główny", "/danaco-nexus/work/poprawka.md")
         dane = A.load("s13", 1)
         wiadomosci = A.agent_messages(dane, 3)
-        self.assertEqual([w["tekst"] for w in wiadomosci], ["Dopisz test układu.", "/danaco-kvm-gra2/work/poprawka.md"])
+        self.assertEqual([w["tekst"] for w in wiadomosci], ["Dopisz test układu.", "/danaco-nexus/work/poprawka.md"])
         odpowiedz = A.agent_description(dane, False, wiadomosc="Zrób jeszcze to.")
         self.assertRegex(odpowiedz.splitlines()[1], r"^wiadomość \(od agent główny, \d\d:\d\d UTC\): Zrób jeszcze to\.$")
         self.assertNotIn("\nzadanie:", odpowiedz)
         podglad = A.preview_text("s13", 1)
         self.assertRegex(podglad, r"wiadomość \(od Danaco Official, [\d:]+ UTC\): Dopisz test układu\.")
-        self.assertRegex(podglad, r"wiadomość \(od agent główny, [\d:]+ UTC\): /danaco-kvm-gra2/work/poprawka\.md")
+        self.assertRegex(podglad, r"wiadomość \(od agent główny, [\d:]+ UTC\): /danaco-nexus/work/poprawka\.md")
         self.assertTrue(podglad.startswith("cel: opis zadania\nzadanie: zadanie\n"))
 
     def test_list_is_three_line_blocks_with_counters(self) -> None:
         self.account_measurement({"account-2": {"util_5h": 0.2, "util_7d": 0.4}}, etykiety={"account-2": "danaco.pl"})
         self.agent("s14", 1, opis="Pierwszy cel", zadanie="Pierwszy cel")
         self.agent("s14", 2, stan="gotowy", koniec=A.teraz(), opis="Drugi cel", zadanie="x" * 300, ostatni_krok="koniec")
-        self.agent("s14", 3, opis="Trzeci cel", zadanie="/danaco-kvm-gra2/work/trzeci.md")
+        self.agent("s14", 3, opis="Trzeci cel", zadanie="/danaco-nexus/work/trzeci.md")
         naglowek, *bloki = A.list_text("s14").split("\n\n")
         self.assertEqual(naglowek, "Podagenci tej sesji: 3 (w tej sesji pracuje: 2, na serwerze łącznie: 0)")
         self.assertEqual(len(bloki), 4)
@@ -354,7 +354,7 @@ class AgentStateTests(unittest.TestCase):
         pierwszy, drugi, trzeci = (b.splitlines() for b in bloki[:3])
         self.assertEqual(pierwszy[0], "cel: Pierwszy cel")
         self.assertEqual(drugi[0], "cel: Drugi cel | zadanie: " + "x" * 99 + "…")
-        self.assertEqual(trzeci[0], "cel: Trzeci cel | zadanie: /danaco-kvm-gra2/work/trzeci.md")
+        self.assertEqual(trzeci[0], "cel: Trzeci cel | zadanie: /danaco-nexus/work/trzeci.md")
         self.assertRegex(pierwszy[1], r"^podagent: #1 \| typ: rozpoznanie \| stan: pracuje \| konto: @danaco\.pl "
                                        r"\(5 h: pozostało 80 %, tydzień: pozostało 60 %\) \| czas: \d+:\d\d$")
         self.assertEqual(drugi[2], "ostatni krok: koniec")
@@ -658,7 +658,7 @@ class CommandsAndProhibitionsTests(unittest.TestCase):
         for narzedzie in ("Agent", "mcp__danaco-agents-mcp__danaco_agent_start", "mcp__danaco-agents-mcp__danaco_agent_send"):
             self.assertTrue(R.deny_nested_agents(narzedzie, {}, None), narzedzie)
             self.assertTrue(R.deny_subagent_tool(narzedzie), narzedzie)
-        for polecenie in ("claude -p 'zrób'", "/danaco-kvm-gra2/danaco-services/danaco-code-cli/bin/danaco-official-engine-production --resume x",
+        for polecenie in ("claude -p 'zrób'", "/danaco-nexus/danaco-services/danaco-code-cli/bin/danaco-official-engine-production --resume x",
                           "danaco-code-cli-launcher --profile danaco-official/subagent-general-agent -- -p x"):
             self.assertTrue(R.deny_nested_agents("Bash", {"command": polecenie}, polecenie), polecenie)
         self.assertIsNone(R.deny_subagent_tool("mcp__danaco-agents-mcp__danaco_agent_result"))

@@ -2,8 +2,8 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Serwer MCP (stdio) katalogu programów Danaco: /danaco-nexus/danaco-programs na danaco-nexus.
 
-Źródła: pliki <kategoria>.json katalogu registry (wpisy narzędzi) i pliki SKILL.md katalogu skills (pełne instrukcje); do zamknięcia zmiany
-nazw serwer czyta też dawne `rejestr/` i `skille/` (nowa nazwa ma pierwszeństwo). Model dostaje krótką listę przy
+Źródła: pliki <kategoria>.json katalogu registry (wpisy narzędzi) i pliki SKILL.md katalogu skills (pełne instrukcje).
+Model dostaje krótką listę przy
 wyszukiwaniu, a pełny opis dopiero przez `describe`.
 
 Narzędzia: `search`, `describe`, `run`, `categories`, `list`, `vms`, `vm`. Dawne nazwy (`szukaj`, `opis`, `uruchom`,
@@ -48,17 +48,17 @@ if LOCAL:
     CATALOG = pathlib.Path(_catalog_override or NEXUS_CATALOG)
 else:
     _home_cache = pathlib.Path.home() / ".cache"
-    # Konta usługowe mają katalog domowy tylko do odczytu: pamięć podręczna idzie wtedy do danaco-cache konta.
+    # Konta usługowe mają katalog domowy tylko do odczytu: pamięć podręczna idzie wtedy do /var/tmp/danaco-cache/<konto>.
     _default_cache = _home_cache if (_home_cache.is_dir() or os.access(pathlib.Path.home(), os.W_OK)) \
-        else pathlib.Path("/danaco-kvm-gra2/danaco-cache/accounts") / pathlib.Path.home().name / "cache"
+        else pathlib.Path("/var/tmp/danaco-cache") / pathlib.Path.home().name / "cache"
     CATALOG = pathlib.Path(_catalog_override or
                            pathlib.Path(os.environ.get("XDG_CACHE_HOME", _default_cache)) / "danaco-programs" / "katalog")
-# Nazwy w katalogu: pierwsza to obecna, druga to dawna (czytana, gdy obecnej jeszcze nie ma).
-REGISTRY_NAMES = ("registry", "rejestr")
-SKILLS_NAMES = ("skills", "skille")
-VMS_NAMES = ("vms.json", "maszyny.json")  # generuje build_index.py z konfiguracji stref, TOOL-TEMPLATE.md i skilli maszyn
-CATEGORIES_NAMES = ("categories.json", "dzialy.json")
-ALIASES_NAMES = ("aliases.json", "aliasy.json")
+# Nazwy plików i katalogów katalogu programów.
+REGISTRY_NAMES = ("registry",)
+SKILLS_NAMES = ("skills",)
+VMS_NAMES = ("vms.json",)  # generuje build_index.py z konfiguracji stref, TOOL-TEMPLATE.md i skilli maszyn
+CATEGORIES_NAMES = ("categories.json",)
+ALIASES_NAMES = ("aliases.json",)
 EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cache/system/programs-jobs")  # inna wartość tylko do prób; na nexusie: /danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output} (pliki maszynowe, poza skrzynką danaco-cloud)
 MAX_SKILL = 60000  # znaków SKILL.md zwracanych przez `describe`
 # Przy niskim MAX_MCP_OUTPUT_TOKENS sesji główną odpowiedź pozostałych narzędzi (wykaz kategorii, karta, skill) chroni własny
