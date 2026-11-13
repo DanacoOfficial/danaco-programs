@@ -502,8 +502,8 @@ def zbuduj(wpisy, aliasy=None):
 
 
 def katalogi_polecen(wpisy):
-    """Katalogi polecen do PATH: katalogi /danaco z PATH w /etc/environment w tej samej kolejnosci co przy
-    logowaniu przez PAM (/danaco-nexus/danaco-services/code-cli/bin i /danaco-nexus/danaco-programs/bin), /danaco-nexus/danaco-programs/bin
+    """Katalogi polecen do PATH: katalogi /danaco-nexus z PATH w /etc/environment w tej samej kolejnosci co przy
+    logowaniu przez PAM (/danaco-nexus/danaco-programs/bin), /danaco-nexus/danaco-programs/bin
     zawsze obecny, potem katalogi programow z rejestru, ktorych polecenia nie ma w zadnym z nich (gdy kazdy
     program ma polecenie w bin/, nie ma takich). Srodowiska Pythona (srodowiska/*/bin, */srodowisko/bin)
     tylko te z /etc/environment - kazde ma wlasne python i pip."""
@@ -515,7 +515,7 @@ def katalogi_polecen(wpisy):
                     kolejnosc += [k for k in wiersz.split("=", 1)[1].strip().strip('"').split(":") if k]
     except OSError:
         pass
-    kolejnosc = [k for k in kolejnosc if k.startswith("/danaco/")]
+    kolejnosc = [k for k in kolejnosc if k.startswith("/danaco-nexus/")]
     if os.path.join(PROGRAMY, "bin") not in kolejnosc:
         kolejnosc.insert(0, os.path.join(PROGRAMY, "bin"))
     for w in wpisy:
@@ -523,7 +523,7 @@ def katalogi_polecen(wpisy):
         if " " in nazwa or "(" in nazwa or not (os.path.isfile(cel) and os.access(cel, os.X_OK)):
             continue
         katalog = os.path.dirname(cel)
-        if not katalog.startswith("/danaco/") or "/srodowiska/" in katalog or katalog.endswith("/srodowisko/bin"):
+        if not katalog.startswith("/danaco-nexus/") or "/srodowiska/" in katalog or katalog.endswith("/srodowisko/bin"):
             continue
         if not any(os.path.exists(os.path.join(k, nazwa)) for k in kolejnosc):
             kolejnosc.append(katalog)
@@ -599,8 +599,7 @@ def main():
     for w in pominiete:
         print(f"  brak: {w['command']} {w['path']}")
     przepisane = sum(1 for w in wpisy + pominiete if w.get("standard") == STANDARD)
-    print(f"standard {STANDARD}: {przepisane} z {len(wpisy) + len(pominiete)} wpisow; "
-          f"pozostale w okresie przejsciowym (stare dlugosci opisow, bez kontroli ukladu)")
+    print(f"standard {STANDARD}: {przepisane} z {len(wpisy) + len(pominiete)} wpisow")
     if bledy:
         print(f"BLEDY WALIDACJI ({len(bledy)}) wedlug {SCHEMAT}:")
         for b in bledy[:300]:

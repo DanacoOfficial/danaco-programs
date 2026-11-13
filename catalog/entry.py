@@ -10,18 +10,18 @@ nie gubią się. Wpis niezgodny ze schematem jest odrzucany, a pliki zostają be
 tylko zmieniany wpis: błędy innych wpisów tego samego pliku (okres przejściowy) nie blokują zapisu.
 
 Użycie:
-  danaco-rejestr pokaz <polecenie>                          wpis programu (JSON)
-  danaco-rejestr ustaw <polecenie> <pole> <wartość> [--json] pole wpisu; --json: wartość jako JSON (lista, liczba)
-  danaco-rejestr usun-pole <polecenie> <pole>               usunięcie pola wpisu
-  danaco-rejestr zastap <plik.json>                         cały wpis z pliku (polecenie, id i dzial bez zmian;
+  danaco-registry pokaz <polecenie>                          wpis programu (JSON)
+  danaco-registry ustaw <polecenie> <pole> <wartość> [--json] pole wpisu; --json: wartość jako JSON (lista, liczba)
+  danaco-registry usun-pole <polecenie> <pole>               usunięcie pola wpisu
+  danaco-registry zastap <plik.json>                         cały wpis z pliku (polecenie, id i dzial bez zmian;
                                                             skill_optional i skill_required przeniesione, gdy plik ich nie podaje)
-  danaco-rejestr dodaj <plik.json>                          nowy wpis (pole id = zarezerwowany danaco-id z indexes.json)
-  danaco-rejestr usun <polecenie>                           usunięcie wpisu; indeks dostaje stan "retired"
-  danaco-rejestr przenies <polecenie> <dział>               przeniesienie wpisu do registry/<dział>.json (+ indexes.json)
-  danaco-rejestr alias <nazwa> <alias_of> <rodzaj> [<ścieżka>]  nakładka jako alias w aliases.json
+  danaco-registry dodaj <plik.json>                          nowy wpis (pole id = zarezerwowany danaco-id z indexes.json)
+  danaco-registry usun <polecenie>                           usunięcie wpisu; indeks dostaje stan "retired"
+  danaco-registry przenies <polecenie> <dział>               przeniesienie wpisu do registry/<dział>.json (+ indexes.json)
+  danaco-registry alias <nazwa> <alias_of> <rodzaj> [<ścieżka>]  nakładka jako alias w aliases.json
                                                             (rodzaj: alias | wersja | polecenie-pakietu)
-  danaco-rejestr usun-alias <nazwa>                         usunięcie aliasu z aliases.json
-  danaco-rejestr dzial <dział> <opis>                       opis dziedziny w categories.json (450–500 znaków)
+  danaco-registry usun-alias <nazwa>                         usunięcie aliasu z aliases.json
+  danaco-registry dzial <dział> <opis>                       opis dziedziny w categories.json (450–500 znaków)
 
 Kody wyjścia: 0 - zapisano, 1 - odrzucono (powód na stderr), 2 - błędne wywołanie.
 """

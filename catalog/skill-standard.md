@@ -11,12 +11,12 @@ przechodzi kontroli, nie trafia do gałęzi `main` repozytorium `DanacoGroup/dan
 
 | Poziom | Gdzie | Narzędzie MCP | Długość | Treść |
 |---|---|---|---|---|
-| dziedzina | `catalog/categories.json` | definicja narzędzia, `dzialy` | 450–500 znaków | co obejmuje dziedzina, kiedy obowiązkowo użyć jej programów (z przykładami programów), polecenie pobrania wykazu narzędziem `lista` |
-| program w wykazie | `krotki_opis` wpisu | `lista` | 450–500 znaków | co program robi, czym się wyróżnia, kiedy go wybrać, a kiedy sąsiedni program |
-| program w pełni | `opis_szczegolowy` wpisu + paczka skilla | `opis` | 1200–3000 znaków + paczka | stały układ sekcji (rozdział „Opisy w rejestrze”) i cała paczka `skills/<nazwa>/` |
+| dziedzina | `catalog/categories.json` | definicja narzędzia MCP | 450–500 znaków | co obejmuje dziedzina, kiedy obowiązkowo użyć jej programów (z przykładami programów), polecenie pobrania wykazu narzędziem `lista` |
+| program w wykazie | `short_description` wpisu | `lista` | 450–500 znaków | co program robi, czym się wyróżnia, kiedy go wybrać, a kiedy sąsiedni program |
+| program w pełni | `detailed_description` wpisu + paczka skilla | `opis` | 1200–3000 znaków + paczka | stały układ sekcji (rozdział „Opisy w rejestrze”) i cała paczka `skills/<nazwa>/` |
 
 Każdy z tych tekstów: po polsku z polskimi znakami, bez emoji, bez nazwy programu jako pierwszego
-słowa, bez reklamy i bez zapisów licencyjnych (rozdział „Zapisy licencyjne”). `krotki_opis` i opis dziedziny w jednym wierszu.
+słowa, bez reklamy i bez zapisów licencyjnych (rozdział „Zapisy licencyjne”). `short_description` i opis dziedziny w jednym wierszu.
 
 ## 2. Jedna paczka na program
 
@@ -48,8 +48,8 @@ słowa, bez reklamy i bez zapisów licencyjnych (rozdział „Zapisy licencyjne�
   `skill_optional` — oraz maszyny wirtualne; opis pól: `README.md`, sekcja „Wpis”):
   1. **Proste polecenia** o oczywistym działaniu (`ls`, `cat`, `wc`, `sort` i podobne), dla których
      obowiązkowe czytanie skilla tylko zużywa tokeny: wpis ma `"skill_opcjonalny": true`, a każda pułapka
-     tej konfiguracji serwera (nakładka, zmienna, zamknięty `~`, kosz, ścieżki) jest w `opis_szczegolowy`
-     i w skrócie w `krotki_opis` — opis czyta każdy agent, więc wiedza nie może zostać tylko w paczce.
+     tej konfiguracji serwera (nakładka, zmienna, zamknięty `~`, kosz, ścieżki) jest w `detailed_description`
+     i w skrócie w `short_description` — opis czyta każdy agent, więc wiedza nie może zostać tylko w paczce.
   2. **Programy, przy których skill podnosi wynik agenta** — w szczególności specjalistyczne programy do
      budowania i tworzenia artefaktów oraz pracy kreatywnej i specjalistycznej (strony i aplikacje, grafika,
      3D, dźwięk i muzyka, wideo, dokumenty, dane, bezpieczeństwo, wdrożenia). Paczka ma pełny zakres
@@ -109,7 +109,7 @@ metadata:
   identyfikatora jego licencji i dopisków; `danaco-skill-test` odrzuca każdą inną postać.
 - Klucze najwyższego poziomu tylko z listy skill-creator: `name`, `description`, `license`,
   `compatibility`, `metadata`, `allowed-tools`. Pola Danaco wyłącznie w `metadata`
-  (`danaco-id` z `indexes.json`, `program`, `dziedzina` = `dzial` wpisu, `plik`).
+  (`danaco-id` z `indexes.json`, `program`, `dziedzina` = `category` wpisu, `plik`).
 - `description` to wyzwalacz: w jednym wierszu, w cudzysłowie, 200–1024 znaki, bez `<` i `>`;
   mówi, co program robi i **kiedy** go użyć (słowa zleceń, sytuacje), stanowczo, żeby skill nie był
   pomijany. Czytnik MCP czyta frontmatter wierszami — bloki `>-` i `|` są zabronione.
@@ -179,8 +179,8 @@ api-pl ceidg --nip 5250001009
 
 Wpis przepisany według tego standardu ma pole `"standard": 2`. Wtedy:
 
-- `krotki_opis` — 450–500 znaków, jeden wiersz (rozdział „Trzy poziomy informacji dla modelu”);
-- `opis_szczegolowy` — 1200–3000 znaków, wiersze w stałym układzie sekcji, każda od początku wiersza,
+- `short_description` — 450–500 znaków, jeden wiersz (rozdział „Trzy poziomy informacji dla modelu”);
+- `detailed_description` — 1200–3000 znaków, wiersze w stałym układzie sekcji, każda od początku wiersza,
   w tej kolejności:
 
 ```
@@ -198,12 +198,7 @@ Pełna instrukcja: skill <nazwa> — /danaco-nexus/danaco-programs/catalog/skill
 ```
 
 - `skill` = własna paczka programu (rozdział „Jedna paczka na program”).
-- Pola `opis_wykaz` i `opis_pelny` są wycofane (10.10.2026); narzędzie `lista` pokazuje `krotki_opis`.
-
-Okres przejściowy: wpis bez pola `standard` zachowuje stare długości (`krotki_opis` 15–500,
-`opis_szczegolowy` 300–8000) i nie jest sprawdzany pod kątem układu; `build_index.py` podaje liczbę
-wpisów przepisanych. Pole `standard` ustawia się dopiero wtedy, gdy wpis i paczka spełniają ten
-standard — schemat sprawdza wtedy długości, a `build_index.py` układ sekcji i nazwę paczki.
+Wszystkie wpisy rejestru mają pole `standard` równe 2: schemat sprawdza długości opisów, a `build_index.py` układ sekcji i nazwę paczki.
 
 ## 8. Zapis do rejestru
 
