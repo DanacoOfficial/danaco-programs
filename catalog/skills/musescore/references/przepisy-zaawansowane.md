@@ -150,7 +150,7 @@ nie pozwala wybrać.
 
 ```bash
 musicxml2ly kanon.musicxml -o kanon.ly
-FONTCONFIG_FILE=/danaco-nexus/danaco-cache/konta/$USER/lilypond/fonts.conf lilypond -o kanon-ly kanon.ly
+FONTCONFIG_FILE=/danaco-nexus/danaco-cache/accounts/$USER/lilypond/fonts.conf lilypond -o kanon-ly kanon.ly
 ```
 
 `musicxml2ly` (`/usr/bin`) przeniósł tytuł, kompozytora i nazwy instrumentów. Tytuł wpisał też jako

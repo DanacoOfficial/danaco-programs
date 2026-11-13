@@ -66,7 +66,7 @@ Wywołania z uwierzytelnianiem podstawowym (`curl -u admin:admin`) na adresie in
 | `GET /api/prometheus/grafana/api/v1/rules` | stan reguł (`inactive`, `pending`, `firing`) |
 | `GET /api/v1/provisioning/contact-points` i `/policies` | weryfikacja provisioningu alertów |
 
-Konto `admin` z hasłem `admin` działa w API przez `curl -u`; zmianę hasła wymusza tylko interfejs. Hasło klienta
+Konto `danaco-official` z hasłem `admin` działa w API przez `curl -u`; zmianę hasła wymusza tylko interfejs. Hasło klienta
 ustawia `grafana cli --homepath ... --config ... admin reset-admin-password` na zatrzymanej instancji. W produkcji
 hasła i tokeny przekazuj zmiennymi środowiskowymi, nie zapisuj ich w plikach repozytorium.
 

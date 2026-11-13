@@ -114,7 +114,7 @@ sudo nethogs -t -b -c 5 -d 2 enp6s0 2>/dev/null | python3 $SKILL_DIR/scripts/sum
 | Zlecenie | Co zrobić |
 |---|---|
 | „Kto zapycha łącze?” | `sudo nethogs -t -b -c 10 -d 2 enp6s0`, suma skryptem |
-| „Ile ruchu robi tunel do danaco-server?” | interfejs `danaco-vrack` z `-C` |
+| „Ile ruchu robi tunel do danaco-kvm-gra2?” | interfejs `danaco-vrack` z `-C` |
 | „Ile pobrał proces w czasie zadania?” | `-v 1` (suma KB) przez czas zadania, ostatnie odświeżenie |
 
 ## 7. Pliki paczki

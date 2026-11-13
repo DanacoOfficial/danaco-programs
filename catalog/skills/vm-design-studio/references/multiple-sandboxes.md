@@ -17,7 +17,7 @@ więcej niż jedną piaskownicę i polecenia odmawiają z komunikatem „masz ki
 | Zasada | Szczegół |
 |---|---|
 | liczba | jedna praca (`--zadanie`) ma otwarte do trzech piaskownic naraz, najwyżej jedną z każdego rodzaju: grafika i strony, 3D i animacja, film |
-| gniazda | każdy rodzaj ma 2 gniazda wspólne dla wszystkich ról; admin zajmuje do 2, agent 1; kolejka wedle priorytetu ról |
+| gniazda | każdy rodzaj ma 2 gniazda wspólne dla wszystkich ról; `danaco-official` zajmuje do 2; kolejka wedle priorytetu ról |
 | ekran | każda piaskownica ma własny ekran, podgląd i limity czasu |
 | identyfikacja | osobne `--zadanie` dla osobnych prac, zawsze w postaci `<8 znaków sesji>-<nazwa>` (hook zalicza tylko takie, `build-conventions.md`); przy dwóch piaskownicach jednego `--zadanie` każde polecenie dostaje `--profil` |
 | ten sam rodzaj | `start` z tym samym `--zadanie` w tym samym rodzaju zwraca `juz_trwala` i niczego nie zmienia; narzędzie zmienia `zmien-profil` |

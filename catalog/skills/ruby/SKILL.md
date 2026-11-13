@@ -23,12 +23,12 @@ Ruby 3.4.11 (MRI, parser Prism, YJIT dostępny przez `--yjit`) zainstalowany prz
 | Co | Gdzie |
 |---|---|
 | interpreter | `ruby -v` → `ruby 3.4.11 (2026-09-23 revision 592f1ffdb3) +PRISM [x86_64-linux]` |
-| gemy konta (`GEM_HOME`) | `$XDG_DATA_HOME/gem/ruby/3.4.0` = `/danaco-nexus/danaco-cache/konta/<konto>/local/share/gem/ruby/3.4.0` |
+| gemy konta (`GEM_HOME`) | `$XDG_DATA_HOME/gem/ruby/3.4.0` = `/danaco-nexus/danaco-cache/accounts/<konto>/local/share/gem/ruby/3.4.0` |
 | gemy dołączone do Rubiego | `…/ruby/3.4.11/lib/ruby/gems/3.4.0` (tylko do odczytu) |
-| pamięć specyfikacji gemów | `GEM_SPEC_CACHE=/danaco-nexus/danaco-cache/konta/<konto>/xdg/gem/specs` |
+| pamięć specyfikacji gemów | `GEM_SPEC_CACHE=/danaco-nexus/danaco-cache/accounts/<konto>/xdg/gem/specs` |
 
 Katalog instalacji Rubiego należy do roota, dlatego `gem install` zawsze pisze do `GEM_HOME`
-konta. Każde konto (admin, agent) ma osobny zestaw gemów — skrypt, który działa u admina dzięki
+konta. Każde konto ma osobny zestaw gemów — skrypt, który działa na jednym koncie dzięki
 gemowi doinstalowanemu ręcznie, u agenta skończy się `LoadError`. W projekcie trzymaj zależności
 w `Gemfile` i uruchamiaj przez `bundle exec`.
 

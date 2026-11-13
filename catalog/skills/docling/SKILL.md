@@ -117,7 +117,7 @@ z PDF są spłaszczone (`Raport` i `Sprzedaż` mają oba poziom 1).
 
 | Polecenie | Do czego |
 |---|---|
-| `docling-tools models download …` | pobieranie modeli; na serwerze tylko konto admin z siecią, modele idą do `modele/docling` |
+| `docling-tools models download …` | pobieranie modeli; na serwerze tylko konto `danaco-official` z siecią, modele idą do `modele/docling` |
 | `docling-view plik.json` | podgląd w przeglądarce — na serwerze bez ekranu użyj `docling-serialize plik.json --to html -s` |
 
 ## Pułapki

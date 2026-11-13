@@ -22,7 +22,7 @@ wymagają `sudo`.
 3. Łącze PCIe
 4. Urządzenia PCI na serwerach Danaco
 5. `lsusb`
-6. Uprawnienia i danaco-server
+6. Uprawnienia i danaco-kvm-gra2
 
 ## 1. `lspci` — opcje
 
@@ -91,7 +91,7 @@ możliwości (zły slot, uszkodzone złącze, oszczędzanie energii). Bez `sudo`
 | `0c:00.0` i inne | AMD 600 Series Chipset USB 3.2 Controller | `xhci_hcd` |
 | `09:00.0` (za mostem AST1150 `08:00.0`) | ASPEED Graphics Family (BMC) | brak przypiętego; moduł `ast` dostępny |
 
-danaco-server ma ten sam układ płyty (B650D4U) i procesor 9900X; jego dyski MZVL2512HCJQ (rodzina PM9A1)
+danaco-kvm-gra2 ma ten sam układ płyty (B650D4U) i procesor 9900X; jego dyski MZVL2512HCJQ (rodzina PM9A1)
 mają ten sam identyfikator kontrolera `[144d:a80a]`, więc model odróżnia dopiero `lshw` albo `nvme list`.
 
 ## 5. `lsusb`
@@ -105,12 +105,12 @@ mają ten sam identyfikator kontrolera `[144d:a80a]`, więc model odróżnia dop
 | `-d VID:[PID]` | filtr producenta (`-d 046b:`) |
 | `-D /dev/bus/usb/001/003` | konkretne urządzenie z pliku |
 
-Na danaco-nexus i danaco-server jedyne urządzenia USB to wirtualne urządzenia BMC (American Megatrends:
+Na danaco-nexus i danaco-kvm-gra2 jedyne urządzenia USB to wirtualne urządzenia BMC (American Megatrends:
 koncentrator, karta Ethernet, klawiatura i mysz) oraz koncentratory główne `1d6b:0002` (USB 2.0) i
 `1d6b:0003` (USB 3.0). Nowe urządzenie USB na serwerze w szafie oznacza fizyczny dostęp albo podłączony
 nośnik z konsoli BMC — warto to odnotować.
 
-## 6. Uprawnienia i danaco-server
+## 6. Uprawnienia i danaco-kvm-gra2
 
 | Działanie | Bez roota | Z `sudo` |
 |---|---|---|
@@ -120,12 +120,12 @@ nośnik z konsoli BMC — warto to odnotować.
 | `lsusb`, `lsusb -t` | tak | bez zmian |
 | `lsusb -v` | niepełne | pełne |
 
-Na danaco-server te same wersje (pciutils 3.14.0, usbutils 019):
+Na danaco-kvm-gra2 te same wersje (pciutils 3.14.0, usbutils 019):
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'lspci -nnk'
-ssh -o BatchMode=yes danaco-server 'sudo lspci -vv -s 01:00.0 | grep -E "LnkCap:|LnkSta:"'
-ssh -o BatchMode=yes danaco-server 'lsusb -t'
+ssh -o BatchMode=yes danaco-kvm-gra2 'lspci -nnk'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo lspci -vv -s 01:00.0 | grep -E "LnkCap:|LnkSta:"'
+ssh -o BatchMode=yes danaco-kvm-gra2 'lsusb -t'
 ```
 
 ---

@@ -31,9 +31,8 @@ swap. Reszta to szum albo skutki.
 | `config:inaczej:*`, `config:poza-rejestrem`, `config:binarka-spoza-code-cli`, `config:kod-*` (12 alarmów na nexusie) | zgodność sposobu uruchamiania Claude z rejestrem miejsc; nie zasoby | obszar `config`; nie ma pola wydajności do sprawdzenia |
 | `strony:https:danaco-core.pl:informacja` | domena wskazuje na serwer bez witryny w Caddy; stan zamierzony do rozstrzygnięcia przez właściciela, poziom informacja | `strony.wyniki[]` dla adresu: `stan`, `powody` |
 | `powiadomienie:<usluga>:informacja` | zdarzenie z ostatniej doby (usługa się zatrzymała); może już działać | `uslugi[]` dla jednostki: `stan` teraz |
-| `serwery.danaco-system|web|data` z `osiagalny: false` | wyłączone zamierzenie (`wylaczony: true`, `powod`) | brak alarmów, brak danych; nie raportuj jako awarii |
 | `kontrola:zajetosc-dysku:pamiec-*` (limity cache: node, npm, uv, pnpm, go-build) | przekroczenie limitu katalogu pamięci podręcznej, nie dysku; wolne miejsce zależy od `dyski[]` | wartość w tekście to rozmiar katalogu; porównaj z `dyski[]` |
-| `kontrola:zajetosc-dysku:maszyny-studio-projektowe-*` („wolumen zajęty w 88%”) | wolumeny pętli maszyn wirtualnych, osobne od `/danaco` | `dyski[]` dla `/danaco/danaco-vm-*` albo `maszyny.strefy[]` |
+| `kontrola:zajetosc-dysku:maszyny-studio-projektowe-*` („wolumen zajęty w 88%”) | wolumeny pętli maszyn wirtualnych, osobne od `/danaco-nexus` | `dyski[]` dla `/danaco-nexus/danaco-vm/*` albo `maszyny.strefy[]` |
 
 Zasada ogólna dla alarmu zadania: `blad` w `wynik` nie rozstrzyga. Rozstrzyga `wynik_systemd`:
 

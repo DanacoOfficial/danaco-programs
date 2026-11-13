@@ -22,7 +22,7 @@ rozwijane reguły Lighthouse) i działa do zatrzymania. Panel służy człowieko
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| polecenie | `unlighthouse` → nakładka `/danaco-nexus/danaco-programs/bin/unlighthouse` (Chrome serwera, `HOME` w `/danaco-nexus/danaco-cache/konta/<konto>/unlighthouse`) |
+| polecenie | `unlighthouse` → nakładka `/danaco-nexus/danaco-programs/bin/unlighthouse` (Chrome serwera, `HOME` w `/danaco-nexus/danaco-cache/accounts/<konto>/unlighthouse`) |
 | wersja | `unlighthouse/0.19.0` |
 | panel | domyślnie `http://localhost:5678/`, opcji `--port` nie ma; port i `open: false` ustawia plik `--config-file` z `server: { port, open }` |
 | API | `GET <panel>/api/reports` — tablica raportów: `route.path`, `report.score`, `report.categories`, `report.audits`, `artifactPath` |

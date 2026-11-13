@@ -43,7 +43,7 @@ Nazwa wpisu to `RRRR-MM-DDTGG-MM-SS-PID-LOSOWA_nazwa`, na przykład
 2. konto sesyjne bez prawa odczytu katalogu kosza nie odgadnie łatwo nazwy pliku innej osoby;
 3. kolejność chronologiczna jest czytelna z samej nazwy, bez sortowania po czasie modyfikacji.
 
-Właściciel i prawa pliku zostają (to ten sam i-węzeł): w próbie plik konta `admin` leżał w koszu jako `admin`,
+Właściciel i prawa pliku zostają (to ten sam i-węzeł): w próbie plik konta `danaco-official` leżał w koszu jako `danaco-official`,
 mimo że warstwa FUSE działała jako root.
 
 ## 3. Odnajdywanie wpisu

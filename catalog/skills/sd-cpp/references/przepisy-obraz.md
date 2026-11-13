@@ -166,7 +166,7 @@ Wynik: konwersja trwała 0,19 s (`streaming convert with 16 threads`) i zmniejsz
 dysku.
 
 Konwersja z `--type q8_0` przydaje się dla własnych modeli safetensors (np. SDXL fp16). Wynik trzymaj
-w projekcie albo w `/danaco-nexus/danaco-cache/konta/$USER/`. Tę samą kwantyzację można zrobić w locie przez
+w projekcie albo w `/danaco-nexus/danaco-cache/accounts/$USER/`. Tę samą kwantyzację można zrobić w locie przez
 `--type q8_0` przy generowaniu, ale wtedy koszt wraca przy każdym ładowaniu.
 
 ---

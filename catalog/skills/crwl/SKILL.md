@@ -35,7 +35,7 @@ Markdown gubi strukturę danych: ceny i identyfikatory wyciągaj selektorami w `
 | polecenie | `/danaco-nexus/danaco-programs/bin/crwl` (nakładka) |
 | środowisko | `/danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko`, Python 3.13.15 |
 | przeglądarka | Chromium Playwright 1.63 z `/danaco-nexus/danaco-programs/web/playwright` |
-| stan i konfiguracja | `$CRAWL4_AI_BASE_DIRECTORY/.crawl4ai` = `/danaco-nexus/danaco-cache/konta/<konto>/crawl4ai` |
+| stan i konfiguracja | `$CRAWL4_AI_BASE_DIRECTORY/.crawl4ai` = `/danaco-nexus/danaco-cache/accounts/<konto>/crawl4ai` |
 
 Nakładka przestawia katalog stanu, bo katalog domowy jest zamknięty do zapisu: bez niej `crwl` kończył się
 `Permission denied: ~/.crawl4ai` z kodem 0. Nie przestawiaj `HOME` ręcznie i nie uruchamiaj `playwright install`.

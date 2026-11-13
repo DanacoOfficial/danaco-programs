@@ -2,7 +2,7 @@
 name: nstat
 description: "nstat (iproute2 6.19): liczniki sieciowe jądra z /proc/net/snmp i /proc/net/netstat: segmenty i retransmisje TCP (TcpRetransSegs), przepełnienia i odrzucenia kolejki połączeń (TcpExtListenOverflows, TcpExtListenDrops), błędy i bufory UDP (UdpRcvbufErrors), resety, przyrosty od poprzedniego wywołania albo wartości bezwzględne (-a), z zerami (-z), w JSON (-j). Skrypt paczki liczy przyrost i odsetek retransmisji w oknie czasu. Sięgaj po ten skill przy zleceniach: czy rosną retransmisje TCP, czy serwer odrzuca połączenia, przepełniona kolejka listen, gubione datagramy UDP, przeciążony stos sieciowy, porównanie liczników przed i po zmianie."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie nstat (bez roota); danaco-server: /usr/bin/nstat przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie nstat (bez roota); danaco-kvm-gra2: /usr/bin/nstat przez ssh danaco-kvm-gra2; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1226
   program: nstat

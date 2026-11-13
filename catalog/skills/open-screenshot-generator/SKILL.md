@@ -167,7 +167,7 @@ sprawdzić na serwerze:
 
 ```bash przepis-bez-uruchomienia
 # powód: tunel SSH otwiera człowiek z własnego komputera, na serwerze nie ma co sprawdzić
-ssh -N -L 9002:127.0.0.1:9002 admin@danaco-nexus
+ssh -N -L 9002:127.0.0.1:9002 danaco-official@danaco-nexus
 # w przeglądarce człowieka: http://127.0.0.1:9002/
 ```
 

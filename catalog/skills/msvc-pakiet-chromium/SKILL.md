@@ -45,7 +45,7 @@ windows`; instalator — `makensis`, `wixl`; MSBuild i projekty `.vcxproj` — t
    (`vs18/VC/Redist/MSVC/14.51.36231/vc_redist.x64.exe`) albo bibliotek z
    `Redist/…/x64/Microsoft.VC145.CRT` obok programu.
 4. Źródła z polskimi znakami kompiluj z `/utf-8`, łańcuchy `L"…"` i funkcje `…W`.
-5. Nic nie zapisuj w `/danaco-nexus/danaco-programs/code/msvc`; nowy pakiet Chromium składa konto admin.
+5. Nic nie zapisuj w `/danaco-nexus/danaco-programs/code/msvc`; nowy pakiet Chromium składa konto `danaco-official`.
 6. Budowa Chromium to ok. 100 GB i wiele godzin — uzgodnij ją z właścicielem (`references/chromium.md`).
 
 ## Przepisy
@@ -137,7 +137,7 @@ nazwę eksportu bez dekoracji C++ (ładowanie z C#, Pythona `ctypes`). Z `/DEBUG
 ### Pakiet dla Chromium
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga drzewa Chromium z depot_tools i konta admin; zapisuje 1,35 GB w kod/msvc/pakiet-chromium
+# powód: wymaga drzewa Chromium z depot_tools i konta `danaco-official`; zapisuje 1,35 GB w kod/msvc/pakiet-chromium
 msvc-pakiet-chromium --depot-tools chromium/src/third_party/depot_tools --noarm
 . /danaco-nexus/danaco-programs/code/msvc/pakiet-chromium/chromium.env && gclient runhooks
 ```
@@ -154,7 +154,7 @@ msvc-pakiet-chromium --depot-tools chromium/src/third_party/depot_tools --noarm
 | program nie startuje, brak `VCRUNTIME140.dll` | budowa z `/MD` | `/MT` albo biblioteki redist obok programu |
 | krzaki zamiast polskich liter | źródło UTF-8 jako ANSI | `/utf-8`, `L"…"`, funkcje `…W` |
 | `gclient runhooks`: brak pakietu win_toolchain | brak zmiennych `chromium.env` | `. …/chromium.env && gclient runhooks` |
-| błąd montowania ciopfs | drzewo Chromium poza `/danaco` | checkout w katalogu projektu pod `/danaco` |
+| błąd montowania ciopfs | drzewo Chromium poza `/danaco-nexus` | checkout w katalogu projektu pod `/danaco-nexus` |
 
 ## Pliki paczki
 

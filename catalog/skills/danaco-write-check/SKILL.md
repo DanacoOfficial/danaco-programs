@@ -1,6 +1,6 @@
 ---
 name: danaco-write-check
-description: "danaco-write-check: kontrola zasady właściciela, że katalog programów /danaco-nexus/danaco-programs jest tylko do odczytu (poza katalog/ i bin/). Uruchamia próby zapisujące programów z catalog/write-probes.tsv (pole proba_zapisu rejestru) w trybach piaskownica Nexusa, konto danaco-nexus i konto agent, wykrywa zmiany w drzewie programów, błędy EACCES i EROFS w wyjściu prób, złe prawa, ACL i pliki należące do kont, i pisze raport catalog/write-check.md. Wymaga roota; codziennie uruchamia ją timer o 04:30 UTC. Sięgaj po ten skill przy zleceniach: czy program pisze do katalogu instalacji, kontrola po instalacji programu albo zmianie nakładki w bin/, program zgłasza Permission denied albo Read-only file system, co znaczy raport kontroli zapisu."
+description: "danaco-write-check: kontrola zasady właściciela, że katalog programów /danaco-nexus/danaco-programs jest tylko do odczytu (poza katalog/ i bin/). Uruchamia próby zapisujące programów z catalog/write-probes.tsv (pole proba_zapisu rejestru) w trybach piaskownica Nexusa, konto danaco-nexus i konto `danaco-official`, wykrywa zmiany w drzewie programów, błędy EACCES i EROFS w wyjściu prób, złe prawa, ACL i pliki należące do kont, i pisze raport catalog/write-check.md. Wymaga roota; codziennie uruchamia ją timer o 04:30 UTC. Sięgaj po ten skill przy zleceniach: czy program pisze do katalogu instalacji, kontrola po instalacji programu albo zmianie nakładki w bin/, program zgłasza Permission denied albo Read-only file system, co znaczy raport kontroli zapisu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: /usr/local/sbin/danaco-programs-write-check przez sudo, raport do odczytu bez roota; pozostałe serwery: nie dotyczy"
 metadata:
@@ -26,7 +26,7 @@ projektu, a program piszący we własnym katalogu dostaje przekierowanie zmienn�
 2. Brak błędu zapisu w wyjściu próby (`EACCES`, `EROFS`, `PermissionError`, `not writable` i podobne).
 3. Prawa poza `katalog/` i `bin/`: właściciel `root:root`, bez zapisu grupy i innych, bez setgid/sticky,
    bez rozszerzonych ACL.
-4. Brak plików kont `agent` i `danaco-nexus` w programach.
+4. Brak plików konta `danaco-nexus` w programach.
 5. Nakładka w `bin/` z katalogiem konta na sztywno tylko przez pomocnika `.zapis-konta.sh`.
 
 ## 2. Tryby prób
@@ -35,7 +35,6 @@ projektu, a program piszący we własnym katalogu dostaje przekierowanie zmienn�
 |---|---|
 | `piaskownica` | konto `danaco-nexus` w `bwrap` jak `run_program` Nexusa: programy i pamięć podręczna tylko do odczytu |
 | `nexus` | konto `danaco-nexus` ze środowiskiem kont, we własnej przestrzeni PID |
-| `agent` | konto `agent` jw. |
 
 ## 3. Opcje
 
@@ -56,7 +55,7 @@ head -12 /danaco-nexus/danaco-programs/catalog/write-check.md
 sudo danaco-write-check --tylko ffmpeg --tryby agent --raport "$TMPDIR/zapis-ffmpeg.md"
 ```
 
-Pierwsze: wynik ostatniego przebiegu (bez roota). Drugie: kontrola jednego programu na koncie agent po
+Pierwsze: wynik ostatniego przebiegu (bez roota). Drugie: kontrola jednego programu na koncie `danaco-official` po
 instalacji albo zmianie nakładki, z raportem w katalogu tymczasowym.
 
 ## 5. Przepisy

@@ -2,7 +2,7 @@
 name: dpkg
 description: "dpkg (1.23.7): odczyt bazy pakietów Debiana i Ubuntu w diagnostyce serwera - lista pakietów ze stanem (ii, rc, iU, hi), do którego pakietu należy plik (-S), jakie pliki ma pakiet (-L), szczegóły i wersja (-s, dpkg-query -W -f), weryfikacja sum MD5 plików pakietów zamiast debsums (-V), pakiety uszkodzone lub niedokończone (--audit). Tylko odczyt: instalację nowych pakietów blokuje straż pakietów, a usuwanie i konfiguracja pakietów to zmiana systemu poza diagnostyką. Sięgaj po ten skill przy zleceniach: jaka wersja pakietu jest zainstalowana, skąd pochodzi plik albo program, czy pliki systemowe zostały zmienione, które pakiety są uszkodzone albo zostały po nich pliki konfiguracyjne, porównanie pakietów między serwerami."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie dpkg (odczyt bez roota, pełna weryfikacja -V przez sudo); danaco-server: /usr/bin/dpkg 1.23.7 przez ssh danaco-server"
+compatibility: "danaco-nexus: uruchamianie po nazwie dpkg (odczyt bez roota, pełna weryfikacja -V przez sudo); danaco-kvm-gra2: /usr/bin/dpkg 1.23.7 przez ssh danaco-kvm-gra2"
 metadata:
   danaco-id: danaco-id-1216
   program: dpkg
@@ -78,7 +78,7 @@ przechodzą, więc nie są przez nią chronione. Szczegóły: `references/bezpie
 | Serwer | `ii` | `rc` | inne | `dpkg --audit` |
 |---|---|---|---|---|
 | danaco-nexus | 2795 | 3 (`linux-image-7.0.0-31-generic`, `linux-modules-7.0.0-31-generic`, `linux-main-modules-zfs-7.0.0-31-generic`) | — | pusto, kod 0 |
-| danaco-server | 1362 | — | 1 `ic` (`linux-main-modules-zfs-7.0.0-31-generic`) | pusto, kod 0 |
+| danaco-kvm-gra2 | 1362 | — | 1 `ic` (`linux-main-modules-zfs-7.0.0-31-generic`) | pusto, kod 0 |
 
 Pakiety programów diagnostycznych: `smartmontools` 7.5-2, `nvme-cli` 2.16-1, `veeam` 13.1.1.4,
 `veeam-libs` 13.1.1.4 (właściciel `/usr/bin/veeamconfig`), `blksnap` 13.1.1.4, `veeamma` 9.3.0.35057.
@@ -261,11 +261,11 @@ sudo dpkg -V > "$TMPDIR/weryfikacja.txt"
 python3 $SKILL_DIR/scripts/ocen-weryfikacje.py --pakiety "$TMPDIR/weryfikacja.txt"
 ```
 
-### Przepis 13: ten sam odczyt na danaco-server
+### Przepis 13: ten sam odczyt na danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga połączenia SSH z innym serwerem
-ssh -o BatchMode=yes danaco-server 'dpkg-query -W -f="\${db:Status-Abbrev} \${Package} \${Version}\n" | grep -v "^ii "'
+ssh -o BatchMode=yes danaco-kvm-gra2 'dpkg-query -W -f="\${db:Status-Abbrev} \${Package} \${Version}\n" | grep -v "^ii "'
 ```
 
 ## 11. Polecenia zmieniające system: poza diagnostyką
@@ -283,7 +283,7 @@ Tych poleceń asystent diagnostyczny nie wykonuje. Rekomendację (np. `dpkg -P` 
 `--configure -a` przy `iU`) przekazuje właścicielowi w raporcie. Pakiet systemowy zatwierdza wyłącznie
 właściciel poleceniem `sudo danaco-zatwierdz-pakiet <pakiet>` w swoim terminalu.
 
-## 12. Serwer danaco-server
+## 12. Serwer danaco-kvm-gra2
 
 | Rzecz | Stan (09.10.2026) |
 |---|---|
@@ -293,8 +293,8 @@ właściciel poleceniem `sudo danaco-zatwierdz-pakiet <pakiet>` w swoim terminal
 | `debsums` | brak (tak samo na danaco-nexus) — zastępuje go `dpkg -V` |
 | `sudo dpkg -V` | 12 wierszy, m.in. zmieniony `/usr/lib/tmpfiles.d/home.conf` (pakiet `systemd`, nie plik konfiguracyjny) i `missing /home` |
 
-Polecenia uruchamiasz przez `ssh -o BatchMode=yes danaco-server '...'`; `sudo -n` działa tam bez
-hasła na koncie `admin`.
+Polecenia uruchamiasz przez `ssh -o BatchMode=yes danaco-kvm-gra2 '...'`; `sudo -n` działa tam bez
+hasła na koncie `danaco-official`.
 
 ## 13. Pułapki
 
@@ -407,14 +407,14 @@ Zmieniony plik z `dpkg -V` porównuj z datą ostatniej aktualizacji pakietu w dz
 
 ```bash
 dpkg-query -W -f='${Package} ${Version}\n' | sort > "$TMPDIR/nexus.txt"
-ssh -o BatchMode=yes danaco-server "dpkg-query -W -f='\${Package} \${Version}\n'" | sort > "$TMPDIR/server.txt"
+ssh -o BatchMode=yes danaco-kvm-gra2 "dpkg-query -W -f='\${Package} \${Version}\n'" | sort > "$TMPDIR/server.txt"
 diff "$TMPDIR/nexus.txt" "$TMPDIR/server.txt" | grep -E '^[<>]' | head -40
 ```
 
 Różnice wersji tego samego pakietu mówią, który serwer jest za aktualizacjami. Na 09.10.2026 oba
 serwery mają ten sam `dpkg` 1.23.7ubuntu1 i `veeam` 13.1.1.4, ale na przykład `alsa-ucm-conf`
-ma na danaco-nexus wersję 1.2.15.3-1ubuntu1.5, a na danaco-server 1.2.15.3-1ubuntu1.7.
-Lista danaco-nexus liczy 2798 wierszy, danaco-server 1363.
+ma na danaco-nexus wersję 1.2.15.3-1ubuntu1.5, a na danaco-kvm-gra2 1.2.15.3-1ubuntu1.7.
+Lista danaco-nexus liczy 2798 wierszy, danaco-kvm-gra2 1363.
 
 ## 21. Słownik pojęć
 

@@ -87,7 +87,7 @@ trwa, gotowe, błąd, anulowane, przerwane; `postep.procent`, `pozostalo_s`, `po
 renderów zamiast `sleep`, `renderuj --anuluj <id>` przerywa. W całym studiu liczy się naraz 1 render (kolejne czekają w kolejce, także
 z innych stref), każdy do 8 wątków, z niskim priorytetem i najwyżej 8 h; jeden właściciel ma w strefie najwyżej 4 rendery w toku i w
 kolejce razem. Krótki podgląd ruchu daje arkusz, render finalny zlecaj dopiero po akceptacji arkusza. Listę renderów i kolejkę
-widzisz tylko własne (rola `admin` ma wgląd nadzorczy).
+widzisz tylko własne (rola `danaco-official` ma wgląd nadzorczy).
 
 ## Arkusz: `--do`, `--stan`, `--plik`
 

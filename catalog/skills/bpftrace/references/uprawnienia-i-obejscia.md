@@ -3,7 +3,7 @@ skill: bpftrace
 danaco-id: danaco-id-0252
 program: bpftrace
 plik: references/uprawnienia-i-obejscia.md
-temat: "bpftrace wymaga roota: stan kont admin i agent, piaskownica run_program, przekazanie skryptu Operatorowi, narzędzia bez roota"
+temat: "bpftrace wymaga roota: stan konta `danaco-official`, piaskownica run_program, przekazanie skryptu Operatorowi, narzędzia bez roota"
 ---
 
 # Uprawnienia bpftrace i obejścia
@@ -37,7 +37,7 @@ Sprawdzone na danaco-nexus 01.10.2026:
 
 | Środowisko | `bpftrace` | Postępowanie |
 |---|---|---|
-| sesja na koncie `admin` lub `agent` (terminal, Danaco Code CLI) | działa przez `sudo` (konta mają `NOPASSWD`) | `sudo timeout -s INT N bpftrace ...` |
+| sesja na koncie `danaco-official` (terminal, Danaco Code CLI) | działa przez `sudo` (konta mają `NOPASSWD`) | `sudo timeout -s INT N bpftrace ...` |
 | to samo konto bez `sudo` | każde wywołanie kończy się błędem uprawnień | dopisz `sudo` |
 | piaskownica `run_program` agenta Nexusa | nie działa w żadnym trybie (brak roota i `CAP_BPF`, `sudo` niedostępne) | skrypt `.bt` dla Operatora albo `strace` |
 

@@ -1,8 +1,8 @@
 ---
 name: veeamconfig
-description: "veeamconfig (Veeam Agent for Linux 13.1.1.4): odczyt stanu kopii zapasowych serwera - zadania (job list, job info), sesje kopii i ich wynik Success, Warning albo Failed (session list, session info), dziennik sesji z przyczyną błędu (session log), repozytoria, kopie i punkty przywracania, harmonogram i tryb zarządzania. Wymaga sudo: bez niego Permission denied przy gnieździe veeamservice.sock. Uruchamianie, zatrzymywanie, edycja i usuwanie zadań, kopii i repozytoriów to zmiana systemu kopii - nie wykonujesz ich. Sięgaj po ten skill przy zleceniach: czy kopia serwera się udała, kiedy była ostatnia udana kopia, dlaczego kopia nocna się nie powiodła, jakie punkty przywracania są dostępne, raport stanu kopii danaco-nexus i danaco-server."
+description: "veeamconfig (Veeam Agent for Linux 13.1.1.4): odczyt stanu kopii zapasowych serwera - zadania (job list, job info), sesje kopii i ich wynik Success, Warning albo Failed (session list, session info), dziennik sesji z przyczyną błędu (session log), repozytoria, kopie i punkty przywracania, harmonogram i tryb zarządzania. Wymaga sudo: bez niego Permission denied przy gnieździe veeamservice.sock. Uruchamianie, zatrzymywanie, edycja i usuwanie zadań, kopii i repozytoriów to zmiana systemu kopii - nie wykonujesz ich. Sięgaj po ten skill przy zleceniach: czy kopia serwera się udała, kiedy była ostatnia udana kopia, dlaczego kopia nocna się nie powiodła, jakie punkty przywracania są dostępne, raport stanu kopii danaco-nexus i danaco-kvm-gra2."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie veeamconfig, wyłącznie przez sudo; danaco-server: /usr/bin/veeamconfig 13.1.1.4 przez ssh danaco-server i sudo -n"
+compatibility: "danaco-nexus: uruchamianie po nazwie veeamconfig, wyłącznie przez sudo; danaco-kvm-gra2: /usr/bin/veeamconfig 13.1.1.4 przez ssh danaco-kvm-gra2 i sudo -n"
 metadata:
   danaco-id: danaco-id-1220
   program: veeamconfig
@@ -48,7 +48,7 @@ Ten plik jest rdzeniem paczki. Pliki tematyczne są wymienione w sekcji „Pliki
 
 ## 3. Kto może uruchomić: stan na danaco-nexus (09.10.2026)
 
-| Wywołanie | Bez roota (konto `admin`) | Przez `sudo` |
+| Wywołanie | Bez roota (konto `danaco-official`) | Przez `sudo` |
 |---|---|---|
 | `veeamconfig --version`, `help` | `Permission denied`, `Failed to connect ... veeamservice.sock`, kod 255 | `v13.1.1.4`, pomoc |
 | `veeamconfig job list`, `session list` i inne | to samo, kod 255 | działa, kod 0 |
@@ -74,7 +74,7 @@ należy tylko konto `veeam-usr-vspc-agent` (agent zarządzający portalu). Nie d
 
 ## 5. Konfiguracja kopii na serwerach (09.10.2026)
 
-| Rzecz | danaco-nexus | danaco-server |
+| Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | zadanie | `vspc-tenant-cc1-878952-danaco-nexus-14d_retention` | `vspc-tenant-cc1-878952-danaco-server-14d_retention` |
 | rodzaj | `All System` (cała maszyna) | `All System` |
@@ -93,9 +93,9 @@ Console dostawcy); lokalnie tylko je odczytujesz.
 | Serwer | 06.10 | 07.10 | 08.10 (start 22:00) |
 |---|---|---|---|
 | danaco-nexus | `Failed` (22:21, `Snapshot overflow`) | `Failed` (22:45, `Snapshot overflow`) | `Success`, koniec 09.10 03:43, 1,4 TB przetworzone, 838,2 GB przesłane |
-| danaco-server | `Failed` (zadanie `30d_retention`, `Snapshot overflow`) | `Failed` (`Failed to perform an operation on the service provider side: CreateBackup`) | `Success`, koniec 09.10 05:18 |
+| danaco-kvm-gra2 | `Failed` (zadanie `30d_retention`, `Snapshot overflow`) | `Failed` (`Failed to perform an operation on the service provider side: CreateBackup`) | `Success`, koniec 09.10 05:18 |
 
-Na danaco-server pierwsza sesja należy do zadania `...-30d_retention`, którego nie ma już w
+Na danaco-kvm-gra2 pierwsza sesja należy do zadania `...-30d_retention`, którego nie ma już w
 `job list` (zastąpione zadaniem `...-14d_retention`). Interpretacja błędów:
 `references/interpretacja-sesji.md`.
 
@@ -261,11 +261,11 @@ sudo veeamconfig session info --id 336de46c-a036-4c58-81b9-8f0c964bba32
 sudo veeamconfig session log --id 336de46c-a036-4c58-81b9-8f0c964bba32 | tail -5
 ```
 
-### Przepis 11: stan kopii na danaco-server (wymaga roota i SSH)
+### Przepis 11: stan kopii na danaco-kvm-gra2 (wymaga roota i SSH)
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga roota (sudo) na innym serwerze przez SSH
-ssh -o BatchMode=yes danaco-server 'sudo -n veeamconfig session list' | python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py sesje --zadanie vspc-tenant-cc1-878952-danaco-server-14d_retention
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig session list' | python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py sesje --zadanie vspc-tenant-cc1-878952-danaco-server-14d_retention
 ```
 
 ## 11. Polecenia zmieniające: poza diagnostyką
@@ -289,7 +289,7 @@ Tych poleceń asystent diagnostyczny nie uruchamia. Rekomendację przekazuje wł
 Konfiguracją zarządza portal (`Mode: Read-only`), więc lokalne zmiany są niezgodne z modelem
 zarządzania nawet wtedy, gdy program je przyjmie. Szczegóły: `references/uprawnienia-i-bezpieczenstwo.md`.
 
-## 12. Serwer danaco-server
+## 12. Serwer danaco-kvm-gra2
 
 | Rzecz | Stan (09.10.2026) |
 |---|---|
@@ -299,7 +299,7 @@ zarządzania nawet wtedy, gdy program je przyjmie. Szczegóły: `references/upra
 | zadanie | `vspc-tenant-cc1-878952-danaco-server-14d_retention`, codziennie 22:00 |
 | tryb | `Read-only` |
 
-Polecenia: `ssh -o BatchMode=yes danaco-server 'sudo -n veeamconfig <polecenie>'`.
+Polecenia: `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig <polecenie>'`.
 
 ## 13. Pułapki
 
@@ -345,7 +345,7 @@ Polecenia: `ssh -o BatchMode=yes danaco-server 'sudo -n veeamconfig <polecenie>'
 | „Kiedy była ostatnia udana kopia?” | skrypt `sesje` (wiersz `ostatni sukces`) |
 | „Dlaczego kopia nocna padła?” | `session log --id`, skrypt `log`, sekcja „Diagnoza nieudanej kopii krok po kroku” |
 | „Jakie mamy punkty przywracania?” | `backup list`, `point list --backupId` |
-| „Raport kopii obu serwerów” | to samo lokalnie i przez `ssh danaco-server`, tabela jak w sekcji „Wynik ostatnich sesji (09.10.2026)” |
+| „Raport kopii obu serwerów” | to samo lokalnie i przez `ssh danaco-kvm-gra2`, tabela jak w sekcji „Wynik ostatnich sesji (09.10.2026)” |
 | „Uruchom kopię teraz” | poza diagnostyką; rekomendacja dla właściciela z kosztami (sekcja „Polecenia zmieniające: poza diagnostyką”) |
 | „Zmień retencję lub godzinę” | konfiguracją zarządza portal kopii; przekaż właścicielowi |
 

@@ -91,7 +91,7 @@ Opcje, kody wyjścia, `sudo` i skrypty: `references/skrypty-sudo-i-opcje.md`. Ko
 
 ## 5. Zasady działania
 
-1. W `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`), `/tmp`, `~/tmp` i `/danaco-nexus/danaco-mail/server` `rm` kasuje od razu, bez
+1. W `$TMPDIR` (`/danaco-nexus/danaco-cache/accounts/<konto>/tmp`), `/tmp`, `~/tmp` i `/danaco-nexus/danaco-mail/server` `rm` kasuje od razu, bez
    kosza: tam nie ma czego przywracać.
 2. W projektach i katalogu domowym wszystko trafia do kosza.
 3. Kosz czyści się codziennie o 21:45 UTC z wpisów starszych niż doba: odzyskuj w ciągu 24 do 48 godzin.
@@ -101,7 +101,7 @@ Opcje, kody wyjścia, `sudo` i skrypty: `references/skrypty-sudo-i-opcje.md`. Ko
 6. `rm` odmawia usunięcia punktu montowania.
 7. Plik z dysku bez własnego kosza jest kopiowany do `/danaco-nexus/danaco-trash`, o ile zostanie co najmniej 10 GB wolnego
    miejsca; w przeciwnym razie `rm` odmawia.
-8. Przy masowym usuwaniu sprawdź `du -sh` i `df -h /danaco`.
+8. Przy masowym usuwaniu sprawdź `du -sh` i `df -h /danaco-nexus`.
 
 ## 6. Przepisy
 
@@ -214,7 +214,7 @@ Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
 | odmowa „to punkt montowania” | usuwanie całego punktu montowania | usuń zawartość, nie punkt |
 | odmowa z komunikatem o miejscu | plik z dysku bez kosza, zapas poniżej 10 GB | zwolnij miejsce w `/danaco-nexus/danaco-trash` |
 | `mv` z kosza nadpisał nowy plik | w miejscu docelowym powstał nowy plik | `mv -n` albo inna nazwa |
-| dysk `/danaco` zapełniony | duże usunięcia leżą w koszu do czyszczenia | sprawdź `df -h /danaco` przed usunięciem |
+| dysk `/danaco-nexus` zapełniony | duże usunięcia leżą w koszu do czyszczenia | sprawdź `df -h /danaco-nexus` przed usunięciem |
 
 ## 8. Weryfikacja wyniku
 
@@ -222,7 +222,7 @@ Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
 2. Dla usunięcia w projekcie: wpis w `/danaco-nexus/danaco-trash<ścieżka>/..._nazwa`.
 3. Dla usunięcia w `$TMPDIR`: brak wpisu w koszu jest oczekiwany.
 4. Dla przywrócenia: plik wraca z oryginalną zawartością i rozmiarem.
-5. Przy masowym usuwaniu: `df -h /danaco` przed i po.
+5. Przy masowym usuwaniu: `df -h /danaco-nexus` przed i po.
 
 ## 9. Scenariusze zleceń
 
@@ -245,7 +245,7 @@ Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
 
 ### Scenariusz D: usunięcie dużego katalogu
 
-1. `du -sh katalog` i `df -h /danaco`.
+1. `du -sh katalog` i `df -h /danaco-nexus`.
 2. `rm -r katalog`: czas nie zależy od rozmiaru.
 3. Pamiętaj, że miejsce zwolni się po czyszczeniu kosza.
 
@@ -259,7 +259,7 @@ Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
 Przed usunięciem:
 
 - [ ] ścieżka sprawdzona pod kątem wyjątków (czy trafi do kosza),
-- [ ] dla dużych danych `du -sh` i `df -h /danaco`,
+- [ ] dla dużych danych `du -sh` i `df -h /danaco-nexus`,
 - [ ] nazwy z myślnikiem z `--`,
 - [ ] lista plików obejrzana przed `rm`.
 
@@ -277,7 +277,7 @@ Po usunięciu:
 | nakładka | skrypt podstawiony pod standardowe `rm` |
 | wyjątek | miejsce, gdzie kasowanie jest prawdziwe |
 | punkt montowania | katalog, w którym zamontowany jest dysk |
-| `$TMPDIR` | katalog tymczasowy konta, `/danaco-nexus/danaco-cache/konta/<konto>/tmp` |
+| `$TMPDIR` | katalog tymczasowy konta, `/danaco-nexus/danaco-cache/accounts/<konto>/tmp` |
 | sticky bit | bit `T`, chroni przed usuwaniem cudzych wpisów |
 | `ZAPAS_MB` | zapas 10 240 MB wolnego miejsca wymagany przy kopii międzydyskowej |
 
@@ -319,7 +319,7 @@ Sprawdzenie miejsca przed dużym usunięciem:
 
 ```bash
 du -sh /danaco-nexus/danaco-projects/sklep/duze-dane
-df -h /danaco
+df -h /danaco-nexus
 ```
 
 Ścieżki zastąp wartościami ze zlecenia.
@@ -353,7 +353,7 @@ Zasady notatki: jedno usunięcie to jeden wpis, ścieżki podawaj w pełnej form
 | pliki w `$TMPDIR` | usuń od razu, kosz niepotrzebny |
 | pliki w projekcie | `rm`; trafią do kosza |
 | ważne dane i wątpliwość | najpierw kopia lub commit, dopiero potem usuwanie |
-| duże wideo lub modele | sprawdź `df -h /danaco` |
+| duże wideo lub modele | sprawdź `df -h /danaco-nexus` |
 | plik roota | `sudo /danaco-nexus/danaco-programs/bin/rm` |
 | usunięcie trwałe | tylko na wyraźne polecenie właściciela |
 
@@ -373,7 +373,7 @@ Sprawdzone 01.10.2026:
 | Element | Wynik |
 |---|---|
 | rozmiar kosza | 885 MB |
-| `/danaco` | 1,7 TB, użyte około 81 procent, wolne 314 GB |
+| `/danaco-nexus` | 1,7 TB, użyte około 76 procent, wolne 400 GB |
 | `rm -r` katalogu z 2000 plikami i 500 MB | 0,026 s |
 | wpis w koszu po takim usunięciu | 508 MB, 2001 wpisów |
 | `rm -v doskasowania.txt` w `$TMPDIR` | usunięty od razu |
@@ -413,9 +413,9 @@ Po każdym zleceniu zapisz w raporcie: co usunięto, czy trafiło do kosza i do 
 | `/danaco-nexus/danaco-projects/...` | kosz |
 | `/danaco-nexus/danaco-programs/...` | kosz (tylko w czasie instalacji programu przez administratora) |
 | katalog domowy konta | kosz |
-| `/danaco-nexus/danaco-cache/konta/<konto>/tmp` (`$TMPDIR`) | kasowanie od razu |
+| `/danaco-nexus/danaco-cache/accounts/<konto>/tmp` (`$TMPDIR`) | kasowanie od razu |
 | `/tmp`, `/var/tmp` | kasowanie od razu |
-| `/danaco-nexus/danaco-user/<konto>/tmp` | kasowanie od razu |
+| `/danaco-nexus/danaco-cache/accounts/<konto>/tmp` | kasowanie od razu |
 | `/danaco-nexus/danaco-mail/server` | kasowanie od razu |
 | `/danaco-nexus/danaco-trash` | kasowanie od razu (opróżnianie kosza) |
 | punkt montowania | odmowa |
@@ -428,7 +428,7 @@ właściciela o trwałe usunięcie.
 
 1. Czy usunięcie ma być odwracalne, czy trwałe?
 2. Czy pliki zawierają dane wrażliwe, które nie mogą leżeć w koszu?
-3. Jak duże są dane i ile jest wolnego miejsca na `/danaco`?
+3. Jak duże są dane i ile jest wolnego miejsca na `/danaco-nexus`?
 4. Czy istnieje kopia zapasowa albo commit z tymi plikami?
 5. Czy nazwy plików zawierają spacje lub zaczynają się od myślnika?
 

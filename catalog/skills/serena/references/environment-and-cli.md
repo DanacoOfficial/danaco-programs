@@ -17,7 +17,7 @@ Kiedy czytać ten plik: przy pierwszym uruchomieniu Sereny na koncie, przy wybor
 | Polecenia | `serena`, `serena-agent` (to samo CLI), `serena-hooks` – nakładki w `/danaco-nexus/danaco-programs/bin/` |
 | Środowisko | `/danaco-nexus/danaco-programs/code/serena/srodowisko` (Python) |
 | Wersja | `serena --version` → `Serena 1.7.0` |
-| Dane i konfiguracja | `SERENA_HOME=/danaco-nexus/danaco-cache/konta/<konto>/serena` (ustawia nakładka; bez niej `~/.serena` – dom zamknięty do zapisu): `serena_config.yml`, `language_servers/`, `logs/`, `memories/`, `prompt_templates/` |
+| Dane i konfiguracja | `SERENA_HOME=/danaco-nexus/danaco-cache/accounts/<konto>/serena` (ustawia nakładka; bez niej `~/.serena` – dom zamknięty do zapisu): `serena_config.yml`, `language_servers/`, `logs/`, `memories/`, `prompt_templates/` |
 | Serwery języka | `language_servers/static/PyrightServer` (Python, gotowy), `TypeScriptLanguageServer` (26 MB, pobrany przez npm przy pierwszym projekcie TS w 2 s); inne języki pobierane podobnie – **osobno dla każdego konta** |
 | Konfiguracja projektu | `<projekt>/.serena/project.yml` (wersjonowana), `project.local.yml` (lokalna, w `.gitignore`), `cache/` (indeks symboli), `memories/` (pamięć projektu, Markdown) |
 | Klient MCP skilla | `/danaco-nexus/danaco-programs/catalog/skills/serena/scripts/klient_mcp.py` (JSON-RPC przez stdio, bez bibliotek) |

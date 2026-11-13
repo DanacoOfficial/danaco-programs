@@ -294,7 +294,7 @@
      "id": "kontrola:zajetosc-dysku:pamiec-konta-tmp:krytyczny",
      "poziom": "krytyczny",
      "obszar": "kontrola",
-     "tekst": "Zajętość dysku: ponad limit 50 GB: /danaco-nexus/danaco-cache/konta/admin/tmp 120,3 GB",
+     "tekst": "Zajętość dysku: ponad limit 50 GB: /danaco-nexus/danaco-cache/accounts/admin/tmp 120,3 GB",
      "od": "2026-10-11T00:59:52Z",
      "cel": "zajetosc-dysku",
      "rada": "Reguła czyszczenia chroni pliki młodsze niż chron_dni; obserwowane pozycje czyści właściciel."
@@ -366,7 +366,7 @@
      "id": "kontrola:zajetosc-dysku:pamiec-yarn-xdg:ostrzezenie",
      "poziom": "ostrzezenie",
      "obszar": "kontrola",
-     "tekst": "Zajętość dysku: ponad limit 1,5 GB: /danaco-nexus/danaco-cache/konta/admin/xdg/yarn/v6 1,5 GB",
+     "tekst": "Zajętość dysku: ponad limit 1,5 GB: /danaco-nexus/danaco-cache/accounts/admin/xdg/yarn/v6 1,5 GB",
      "od": "2026-10-10T23:32:22Z",
      "cel": "zajetosc-dysku",
      "rada": "Reguła czyszczenia chroni pliki młodsze niż chron_dni; obserwowane pozycje czyści właściciel."
@@ -375,7 +375,7 @@
      "id": "kontrola:zajetosc-dysku:pamiec-python-bajtkod:ostrzezenie",
      "poziom": "ostrzezenie",
      "obszar": "kontrola",
-     "tekst": "Zajętość dysku: ponad limit 3 GB: /danaco-nexus/danaco-cache/konta/admin/xdg/pycache 3,8 GB",
+     "tekst": "Zajętość dysku: ponad limit 3 GB: /danaco-nexus/danaco-cache/accounts/admin/xdg/pycache 3,8 GB",
      "od": "2026-10-10T23:32:22Z",
      "cel": "zajetosc-dysku",
      "rada": "Reguła czyszczenia chroni pliki młodsze niż chron_dni; obserwowane pozycje czyści właściciel."

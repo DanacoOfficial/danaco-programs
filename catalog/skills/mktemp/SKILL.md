@@ -14,7 +14,7 @@ metadata:
 # mktemp
 
 `mktemp` (uutils coreutils 0.10.0) tworzy plik (prawa `600`) albo katalog (`700`) o losowej nazwie
-i wypisuje ścieżkę. Na serwerze `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/KONTO/tmp` (każde konto ma własny).
+i wypisuje ścieżkę. Na serwerze `$TMPDIR` = `/danaco-nexus/danaco-cache/accounts/KONTO/tmp` (każde konto ma własny).
 
 ## Kiedy użyć, a kiedy innego programu
 

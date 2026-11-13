@@ -41,7 +41,7 @@ domyślne, plik `ansible.cfg`, zmienne środowiskowe `ANSIBLE_*`, opcje wiersza 
 Bez pliku w projekcie `dump --only-changed` pokazuje tylko zmienne ustawione przez nakładkę:
 
 ```
-ANSIBLE_HOME(env: ANSIBLE_HOME) = /danaco-nexus/danaco-cache/konta/<konto>/ansible
+ANSIBLE_HOME(env: ANSIBLE_HOME) = /danaco-nexus/danaco-cache/accounts/<konto>/ansible
 COLLECTIONS_PATHS(env: ANSIBLE_COLLECTIONS_PATH) = ['/danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko/kolekcje']
 CONFIG_FILE() = None
 ```

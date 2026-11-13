@@ -12,7 +12,7 @@ temat: "Ocena sesji kopii Veeam: stany, szczegóły session info, dziennik sessi
 
 Sięgnij po ten plik, gdy masz wynik `sudo veeamconfig session list`, `session info` albo
 `session log` i musisz ocenić, czy kopia jest aktualna, dlaczego sesja się nie powiodła i co
-przekazać właścicielowi. Przykłady pochodzą z danaco-nexus i danaco-server (06–09.10.2026).
+przekazać właścicielowi. Przykłady pochodzą z danaco-nexus i danaco-kvm-gra2 (06–09.10.2026).
 
 ## 1. Lista sesji
 
@@ -91,7 +91,7 @@ Po obu błędach następna sesja (08.10) zakończyła się `Success` na obu serw
 
 ## 7. Zadania usunięte
 
-Sesje zostają w bazie po usunięciu albo zastąpieniu zadania. Na danaco-server sesja 06.10 należy do
+Sesje zostają w bazie po usunięciu albo zastąpieniu zadania. Na danaco-kvm-gra2 sesja 06.10 należy do
 `vspc-tenant-cc1-878952-danaco-server-30d_retention`, którego `job list` już nie zawiera. Bez opcji
 `--zadanie` skrypt oceni je jako ALARM (brak sukcesu) — porównuj z `job list`.
 

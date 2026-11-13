@@ -17,7 +17,7 @@ while [ $# -gt 0 ]; do case "$1" in
   --profil) PROFIL="$2"; shift 2;; --przebiegi) N="$2"; shift 2;; --wyniki) WYNIKI="$2"; shift 2;;
   *) echo "nieznana opcja $1"; exit 2;; esac; done
 [ -n "$DIST" ] || [ "${#URLS[@]}" -gt 0 ] || { echo "podaj --dist albo --url"; exit 2; }
-ROB="$(mktemp -d -p "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}" lhci-XXXXXX)"
+ROB="$(mktemp -d -p "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}" lhci-XXXXXX)"
 ARGS=(--config="$CONFIG" --collect.numberOfRuns="$N" --upload.outputDir="$(realpath -m "$WYNIKI")")
 [ -n "$DIST" ] && ARGS+=(--collect.staticDistDir="$(realpath "$DIST")")
 for u in "${URLS[@]}"; do ARGS+=(--collect.url="$u"); done

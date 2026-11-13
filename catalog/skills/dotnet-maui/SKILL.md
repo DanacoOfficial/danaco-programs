@@ -24,7 +24,7 @@ ograniczenia serwera (brak obciążeń iOS, macOS i Windows).
 | polecenie | `dotnet-maui` → `/danaco-nexus/danaco-programs/bin/dotnet-maui`, SDK 10.0.401 |
 | obciążenia | tylko `maui-android` (10.0.20); iOS, macOS i Windows nie są dostępne |
 | Android SDK i JDK | nakładka ustawia `AndroidSdkDirectory` i `JavaSdkDirectory` (JDK 21) |
-| pakiety NuGet | `/danaco-nexus/danaco-cache/konta/<konto>/nuget`; pierwszy `restore` wymaga sieci |
+| pakiety NuGet | `/danaco-nexus/danaco-cache/accounts/<konto>/nuget`; pierwszy `restore` wymaga sieci |
 | czas | szablon + restore ok. 15 s, pierwsza budowa Release 85 s, kolejna 75 s (4 s bez zmian) |
 | wynik | `bin/Release/net10.0-android/`: `*.apk`, `*-Signed.apk`, `*-Signed.aab` |
 | szablon na Linuksie | `TargetFrameworks` zawiera tylko `net10.0-android`, więc `-f` jest zabezpieczeniem |

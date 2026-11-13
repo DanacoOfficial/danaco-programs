@@ -36,10 +36,10 @@ Ustawienia (`git config`, zawsze lokalnie): `lfs.storage`, `lfs.url`, `lfs.concu
 
 ```bash
 git clone -q URL klon && cd klon && git lfs install --local
-git config lfs.storage "/danaco-nexus/danaco-cache/konta/$USER/git-lfs/projekt"
+git config lfs.storage "/danaco-nexus/danaco-cache/accounts/$USER/git-lfs/projekt"
 git lfs pull
 git lfs env | grep -E 'LocalMediaDir|TempDir'
-# LocalMediaDir=/danaco-nexus/danaco-cache/konta/…/git-lfs/projekt/objects
+# LocalMediaDir=/danaco-nexus/danaco-cache/accounts/…/git-lfs/projekt/objects
 ```
 
 Sprawdzone: po ustawieniu `lfs.storage` treść i pliki tymczasowe trafiają do wskazanego katalogu

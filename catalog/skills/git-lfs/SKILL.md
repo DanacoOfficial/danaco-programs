@@ -38,7 +38,7 @@ przenosi ją do magazynu LFS, przy checkout pobiera tylko potrzebne wersje.
 - Klon bez filtrów LFS ma w miejscu plików wskaźniki po 131 B; dopiero `install --local` i
   `git lfs pull` dają treść.
 - `/danaco-nexus` to ext4 bez reflinków — `git lfs dedup` jest niedostępne.
-- Wspólny magazyn wielu klonów (`lfs.storage`) trzymaj w `/danaco-nexus/danaco-cache/konta/<konto>`,
+- Wspólny magazyn wielu klonów (`lfs.storage`) trzymaj w `/danaco-nexus/danaco-cache/accounts/<konto>`,
   nie w `$TMPDIR` (czyszczony po 2 dniach) i nie w `~`.
 
 Repozytorium próbne z dwoma plikami w LFS tworzy `scripts/repo-lfs.sh <katalog>`.

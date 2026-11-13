@@ -88,7 +88,7 @@ cargo expand --lib --tests --color never 2>/dev/null | grep -c 'fn porownanie'
 | wynik zawiera kody kolorów | potok do pliku z `--color auto` | `--color never` |
 | brak rozwinięcia, tylko błąd kompilacji | błąd poza makrem | najpierw `cargo check` |
 | kod z `#[cfg(test)]` nie pojawia się | domyślnie bez testów | `--tests` |
-| `Permission denied` w rejestrze cargo | `CARGO_HOME` programów | `CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo` |
+| `Permission denied` w rejestrze cargo | `CARGO_HOME` programów | `CARGO_HOME=/danaco-nexus/danaco-cache/accounts/$USER/cargo` |
 
 ---
 

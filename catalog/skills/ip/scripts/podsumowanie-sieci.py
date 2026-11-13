@@ -4,7 +4,7 @@
 # program: ip
 # plik: scripts/podsumowanie-sieci.py
 # Podsumowanie sieci serwera z ip -j: interfejsy, adresy, MTU, liczniki błędów i odrzuceń, trasy domyślne, uwagi.
-# Użycie: podsumowanie-sieci.py [--host danaco-server] [--bez-veth] ; kod 0 bez uwag, 1 gdy są uwagi, 2 przy błędzie wywołania ip
+# Użycie: podsumowanie-sieci.py [--host danaco-kvm-gra2] [--bez-veth] ; kod 0 bez uwag, 1 gdy są uwagi, 2 przy błędzie wywołania ip
 import argparse
 import json
 import subprocess
@@ -72,7 +72,7 @@ def podsumuj(host, bez_veth):
 
 def main():
     parser = argparse.ArgumentParser(description="Podsumowanie sieci serwera z ip -j")
-    parser.add_argument("--host", help="serwer przez ssh, np. danaco-server")
+    parser.add_argument("--host", help="serwer przez ssh, np. danaco-kvm-gra2")
     parser.add_argument("--bez-veth", action="store_true", help="pomiń interfejsy veth kontenerów")
     args = parser.parse_args()
     try:

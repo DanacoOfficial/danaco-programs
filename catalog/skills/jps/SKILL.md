@@ -18,7 +18,7 @@ z domyślnym `-XX:+UsePerfData`) i wypisuje JVM **tego samego konta**. Nie doł�
 więc nie zatrzymuje go i działa w ułamku sekundy. Wynik to PID do dalszej diagnostyki.
 
 Katalog `/tmp/hsperfdata_<konto>` jest zawsze w `/tmp`, niezależnie od `TMPDIR`
-(`/danaco-nexus/danaco-cache/konta/<konto>/tmp`) — HotSpot ma tę ścieżkę wpisaną na stałe.
+(`/danaco-nexus/danaco-cache/accounts/<konto>/tmp`) — HotSpot ma tę ścieżkę wpisaną na stałe.
 
 ## Opcje
 
@@ -75,7 +75,7 @@ jcmd "$P" VM.uptime >/dev/null && echo "proces działa, jcmd po PID odpowiada"
 
 ## Pułapki
 
-- **Tylko własne konto.** JVM kont `agent`, `danaco-nexus` i usług nie pojawią się; do nich
+- **Tylko własne konto.** JVM innych kont (np. `danaco-nexus`) i usług nie pojawią się; do nich
   `ps -eo pid,user,args | grep java`, a diagnostykę wykonuj jako właściciel procesu.
 - **Program z pliku źródłowego** (`java Plik.java`) jest widoczny jako
   `jdk.compiler/com.sun.tools.javac.launcher.Main Plik.java` — szukaj po argumencie (`-m`).

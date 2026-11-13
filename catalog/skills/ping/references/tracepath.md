@@ -24,7 +24,7 @@ Plik zawiera też porównanie z `mtr`, który jest w katalogu programów, i z `t
 - Nie wymaga roota ani uprawnień plikowych (`getcap /usr/bin/tracepath` nic nie zwraca), bo używa
   zwykłego gniazda UDP z odbiorem błędów.
 
-Wersja: `tracepath from iputils 20250605` na danaco-nexus i danaco-server (`/usr/bin/tracepath`).
+Wersja: `tracepath from iputils 20250605` na danaco-nexus i danaco-kvm-gra2 (`/usr/bin/tracepath`).
 
 ## 2. Opcje
 

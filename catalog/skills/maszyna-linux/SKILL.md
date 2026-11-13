@@ -35,7 +35,7 @@ Co jest we wzorcu, czego brakuje i limity tej maszyny: wykaz maszyny (narzędzie
 
 ## 2. Polecenia
 
-Konta serwera (admin, agent) używają `danaco-vm linux <operacja>`; Nexus — narzędzia
+Konto `danaco-official` używa `danaco-vm linux <operacja>`; Nexus — narzędzia
 `srodowisko` ze `strefa: linux`.
 
 | Konta serwera | Nexus (`srodowisko`) | Działanie |
@@ -126,7 +126,7 @@ npm, PyPI, crates.io i Maven Central — 200; adres IPv6 nazw jest pomijany (mas
 | sesja dzielona z inną pracą tego samego konta | domyślnie jedna sesja na konto i strefę (`<konto>-cli`) | osobna sesja: `danaco-vm --zadanie <id> linux start` (i to samo `--zadanie` w każdym kolejnym poleceniu) |
 | `ekran` zwraca błąd | maszyna nie ma grafiki | testy GUI: `xvfb-run` w maszynie po `sudo apt-get install -y xvfb`, zrzut przez `import` z ImageMagick, potem `pobierz` |
 | aplikacja nie łączy się z usługą serwera na 127.0.0.1 | `10.0.2.2` w maszynie to pętla zwrotna kontenera, nie serwera | usługę uruchom w maszynie |
-| `brak dostępu do gniazda usługi` | proces sesji bez grupy `danaco-vm-clients` i bez wpisu ACL konta | `getfacl /run/danaco-vm-broker/api.sock`; skill `maszyny-wirtualne`, sekcja dostępu |
+| `brak dostępu do gniazda usługi` | proces sesji bez grupy `danaco-vm-users-access` i bez wpisu ACL konta | `getfacl /run/danaco-vm-broker/api.sock`; skill `maszyny-wirtualne`, sekcja dostępu |
 | przesłany katalog bez części plików | `przeslij` pomija dowiązania; limit przesłania w wykazie maszyny | skopiuj cel dowiązania, podziel przesyłkę |
 
 ## 7. Checklista

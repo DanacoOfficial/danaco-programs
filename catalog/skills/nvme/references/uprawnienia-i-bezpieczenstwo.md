@@ -20,13 +20,13 @@ przestrzenie nazw, reset). Plik zawiera listę kontrolną, którą przechodzisz 
 `/sys/class/nvme-subsystem/`, które są dostępne dla każdego konta. Wszystkie pozostałe podpolecenia
 wysyłają komendę do kontrolera przez `ioctl` na urządzeniu znakowym albo blokowym:
 
-| Urządzenie | Prawa na danaco-nexus | Dostęp konta `admin` |
+| Urządzenie | Prawa na danaco-nexus | Dostęp konta `danaco-official` |
 |---|---|---|
 | `/dev/nvme0`, `/dev/nvme1` | `crw------- root root` | brak |
 | `/dev/nvme0n1`, `/dev/nvme1n1` | `brw-rw---- root disk` | brak (konto nie jest w grupie `disk`) |
 | `/dev/ng0n1`, `/dev/ng1n1` | `crw------- root root` | brak |
 
-Konta `admin` i `agent` mają `sudo` bez hasła. Nie zmieniaj praw urządzeń, nie dodawaj reguł udev i
+Konto `danaco-official` ma `sudo` bez hasła. Nie zmieniaj praw urządzeń, nie dodawaj reguł udev i
 nie dopisuj kont do grupy `disk`: grupa daje odczyt i zapis surowych danych z pominięciem praw plików.
 
 ## 2. Objawy braku uprawnień
@@ -91,11 +91,11 @@ Wykonujesz polecenie z sekcji 4 tylko na wyraźne polecenie właściciela, po pr
 | ten sam wynik dla `/dev/nvme0` i `/dev/nvme0n1` | logi kontrolera są dostępne przez oba urządzenia | to nie błąd; w raporcie podawaj kontroler |
 | JSON z kluczem `error` | błąd przy `-o json` | sprawdź klucz przed analizą |
 
-## 7. danaco-server
+## 7. danaco-kvm-gra2
 
 `nvme` nie jest zainstalowany (pakiet `nvme-cli`). Instalacja jest zmianą systemu i wymaga decyzji
 właściciela. Bez niej dostępne są dane z sysfs (`model`, `firmware_rev`, `state`, temperatura) przez
-`ssh -o BatchMode=yes danaco-server`.
+`ssh -o BatchMode=yes danaco-kvm-gra2`.
 
 ---
 

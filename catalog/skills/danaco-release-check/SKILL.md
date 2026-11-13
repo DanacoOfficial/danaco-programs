@@ -22,7 +22,7 @@ wydania nie przeszło bez zgody właściciela i bez gotowości.
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | program | `danaco-release-check` → `kod/release-check/danaco-release-check` (bash) |
-| hook | `kod/release-check/hak-wydanie.sh prompt` (UserPromptSubmit) i `… narzedzie` (PreToolUse, Bash); wpięty w `~/.claude/settings.json` konta admin |
+| hook | `kod/release-check/hak-wydanie.sh prompt` (UserPromptSubmit) i `… narzedzie` (PreToolUse, Bash); wpięty w `~/.claude/settings.json` konta `danaco-official` |
 | znaczniki zgody | `$XDG_CACHE_HOME/danaco-wydanie/<skrót ścieżki projektu>.json`, ważne 12 h |
 | konfiguracja projektu | `.danaco/wydanie.toml`: `plan`, `galaz_glowna`, `polecenia_wydania` (wyrażenia regularne) |
 

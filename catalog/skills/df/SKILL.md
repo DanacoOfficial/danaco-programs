@@ -18,7 +18,7 @@ metadata:
 | Montowanie | Rozmiar | Uwagi |
 |---|---|---|
 | `/` (`/dev/md3`) | 30 GiB, około 13 GiB wolne | tylko system; straż dysku odrzuca zapisy spoza `/etc` |
-| `/danaco-nexus`, `/danaco` (`/dev/md5`) | 1,7 TiB, około 440 GiB wolne | dane, projekty, `$TMPDIR`, pamięci podręczne |
+| `/danaco-nexus` (`/dev/md5`) | 1,7 TiB, około 440 GiB wolne | dane, projekty, `$TMPDIR`, pamięci podręczne |
 | `/tmp` | tmpfs w pamięci | znika po restarcie |
 
 Bez ścieżki `df` wypisuje dziesiątki montowań kontenerów i bind mountów. Zawsze podawaj ścieżkę albo

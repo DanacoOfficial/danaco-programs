@@ -13,7 +13,7 @@ metadata:
 
 # cargo-xwin — Rust dla Windows MSVC z Linuksa
 
-cargo-xwin 0.23.1 ustawia dla celu `x86_64-pc-windows-msvc` linker `lld-link`, nagłówki i biblioteki SDK oraz program uruchamiający `wine`. Cel `rust-std` dla MSVC jest już zainstalowany w łańcuchu narzędzi serwera, więc nie trzeba go dociągać osobno. Pobrany zestaw bibliotek leży w pamięci podręcznej konta, w katalogu `$XDG_CACHE_HOME/cargo-xwin` (na koncie admin: `/danaco-nexus/danaco-cache/konta/admin/xdg/cargo-xwin`, około 1,1 GB); każde konto pobiera go osobno przy pierwszej budowie, a później korzysta z gotowej kopii.
+cargo-xwin 0.23.1 ustawia dla celu `x86_64-pc-windows-msvc` linker `lld-link`, nagłówki i biblioteki SDK oraz program uruchamiający `wine`. Cel `rust-std` dla MSVC jest już zainstalowany w łańcuchu narzędzi serwera, więc nie trzeba go dociągać osobno. Pobrany zestaw bibliotek leży w pamięci podręcznej konta, w katalogu `$XDG_CACHE_HOME/cargo-xwin` (na koncie `danaco-official`: `/danaco-nexus/danaco-cache/accounts/admin/xdg/cargo-xwin`, około 1,1 GB); każde konto pobiera go osobno przy pierwszej budowie, a później korzysta z gotowej kopii.
 
 Dzięki temu całą pracę związaną z wydaniem programu dla Windows wykonujesz na Linuksie, bez przełączania się na odrębną maszynę. Pamiętaj jednak, że zbudowanie pliku to nie to samo co pewność, że zadziała on u odbiorcy — tę pewność daje dopiero próba na docelowym systemie oraz świadomy wybór sposobu dołączenia bibliotek środowiska uruchomieniowego.
 

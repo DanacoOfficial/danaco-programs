@@ -37,7 +37,7 @@ lecz **wynik**: każdy alert oceniony, prawdziwe naprawione w przyczynie, popraw
 |---|---|
 | polecenie | `codeql` → nakładka `/danaco-nexus/danaco-programs/bin/codeql` → `bezpieczenstwo/codeql/program/codeql/codeql` |
 | wersja | 2.27.1; pakiety zapytań na dysku (`codeql/python-queries` i pozostałe języki), bez pobierania |
-| pamięć | nakładka ustawia `CODEQL_CONFIG_FILE` z `--common-caches /danaco-nexus/danaco-cache/konta/<konto>/codeql/pamiec`; bez niej `query run` kończy się `AccessDeniedException` na `~/.codeql` |
+| pamięć | nakładka ustawia `CODEQL_CONFIG_FILE` z `--common-caches /danaco-nexus/danaco-cache/accounts/<konto>/codeql/pamiec`; bez niej `query run` kończy się `AccessDeniedException` na `~/.codeql` |
 | języki | `codeql resolve languages`: python, javascript, java, csharp, go, cpp, ruby, rust, swift, actions |
 | kody wyjścia | 0 — analiza wykonana (także z wynikami); 2 — błąd (`A fatal error occurred`) |
 | wątki | `--threads=4` i `nice`; powyżej 4 wątków (duży projekt) to ciężka próba: `ciezka-proba.sh`, zadanie w tle, proces po zapisanym PID |

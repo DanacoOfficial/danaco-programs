@@ -31,7 +31,7 @@ serwerze backendem kluczy jest **age** (lokalny klucz, bez chmurowych KMS).
 
 - `SOPS_AGE_KEY_FILE` wskazuje plik klucza prywatnego age do odszyfrowania. Ustaw ją w tym samym
   wywołaniu lub skrypcie; domyślne `~/.config/sops/age/keys.txt` na tym serwerze nie istnieje.
-- Klucz konta: `/danaco-nexus/danaco-cache/konta/<konto>/klucze/age.txt`, prawa 600, poza repozytorium.
+- Klucz konta: `/danaco-nexus/danaco-cache/accounts/<konto>/klucze/age.txt`, prawa 600, poza repozytorium.
 - Odbiorców przy szyfrowaniu wskazuje `.sops.yaml` (`creation_rules`) albo `--age age1…`.
 
 ## Polecenia

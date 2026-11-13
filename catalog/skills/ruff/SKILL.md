@@ -35,7 +35,7 @@ działa offline i na całym repozytorium kończy w ułamku sekundy, więc urucha
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/ruff` → `kod/python/ruff/ruff` (plik statyczny 25 MB) |
 | wersja | `ruff 0.16.7` |
-| pamięć podręczna | `RUFF_CACHE_DIR=/danaco-nexus/danaco-cache/konta/<konto>/xdg/ruff` z `/etc/profile.d/51-danaco-cache.sh` |
+| pamięć podręczna | `RUFF_CACHE_DIR=/danaco-nexus/danaco-cache/accounts/<konto>/xdg/ruff` z `/etc/profile.d/51-danaco-cache.sh` |
 | rejestr | dział `kod`, `obowiazkowy_dla: kod`, `w_kontroli_jakosci: true` — `danaco-quality-check` uruchamia `ruff check` na zmienionych plikach |
 
 Inne kopie ruff leżą w środowiskach programów (np. 0.12, 0.15) i w `.venv` projektów. Gdy wyniki

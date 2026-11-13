@@ -50,8 +50,8 @@ Polecenia poniżej tylko czytają i wolno je uruchamiać w diagnozie.
 
 ## Dwa serwery
 
-Programy z `top` do `sar` działają po nazwie na danaco-nexus. Na danaco-server użyj `ssh -o BatchMode=yes
-danaco-server 'POLECENIE'` (konto admin). Pozostałe serwery są wyłączone.
+Programy z `top` do `sar` działają po nazwie na danaco-nexus. Na danaco-kvm-gra2 użyj `ssh -o BatchMode=yes
+danaco-kvm-gra2 'POLECENIE'` (konto `danaco-official`). Pozostałe serwery są wyłączone.
 
 ---
 

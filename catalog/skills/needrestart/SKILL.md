@@ -1,8 +1,8 @@
 ---
 name: needrestart
-description: "needrestart 3.11: sprawdza po aktualizacji pakietów, czy serwer Linux wymaga restartu usług, sesji, kontenerów albo całego systemu (nowe jądro, mikrokod). Tryb wsadowy -b daje wiersze NEEDRESTART-KSTA (stan jądra), NEEDRESTART-UCSTA (mikrokod) i NEEDRESTART-SVC (usługi do restartu); -r l tylko wypisuje, nie restartuje; -p daje wynik w stylu Nagios, -o OpenMetrics. Pełny wynik wymaga sudo: bez roota -b pokazuje tylko wersję, a -k podaje fałszywy stan jądra, bo pliki /boot/vmlinuz-* są nieczytelne. Sięgaj po ten skill przy zleceniach: czy po aktualizacji trzeba restartować usługi, czy serwer wymaga rebootu, które usługi działają na starych bibliotekach, czy jądro jest aktualne, stan po unattended-upgrades na danaco-nexus i danaco-server."
+description: "needrestart 3.11: sprawdza po aktualizacji pakietów, czy serwer Linux wymaga restartu usług, sesji, kontenerów albo całego systemu (nowe jądro, mikrokod). Tryb wsadowy -b daje wiersze NEEDRESTART-KSTA (stan jądra), NEEDRESTART-UCSTA (mikrokod) i NEEDRESTART-SVC (usługi do restartu); -r l tylko wypisuje, nie restartuje; -p daje wynik w stylu Nagios, -o OpenMetrics. Pełny wynik wymaga sudo: bez roota -b pokazuje tylko wersję, a -k podaje fałszywy stan jądra, bo pliki /boot/vmlinuz-* są nieczytelne. Sięgaj po ten skill przy zleceniach: czy po aktualizacji trzeba restartować usługi, czy serwer wymaga rebootu, które usługi działają na starych bibliotekach, czy jądro jest aktualne, stan po unattended-upgrades na danaco-nexus i danaco-kvm-gra2."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie needrestart, pełny wynik przez sudo; danaco-server: /usr/sbin/needrestart 3.11 przez ssh danaco-server i sudo -n"
+compatibility: "danaco-nexus: uruchamianie po nazwie needrestart, pełny wynik przez sudo; danaco-kvm-gra2: /usr/sbin/needrestart 3.11 przez ssh danaco-kvm-gra2 i sudo -n"
 metadata:
   danaco-id: danaco-id-1206
   program: needrestart
@@ -51,7 +51,7 @@ Ten plik jest rdzeniem paczki. Szczegóły w plikach z sekcji „Pliki paczki”
 
 ## 3. Instalacja i ścieżki
 
-| Rzecz | danaco-nexus | danaco-server |
+| Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/needrestart` (dowiązanie do `/usr/sbin/needrestart`) | `/usr/sbin/needrestart` |
 | wersja | 3.11 (pakiet `3.11-1ubuntu2`) | 3.11 |
@@ -63,7 +63,7 @@ Ten plik jest rdzeniem paczki. Szczegóły w plikach z sekcji „Pliki paczki”
 
 ## 4. Uprawnienia: co działa bez sudo (zmierzone 09.10.2026)
 
-| Wywołanie (konto admin) | Wynik |
+| Wywołanie (konto `danaco-official`) | Wynik |
 |---|---|
 | `needrestart --version` | wersja, kod 0 |
 | `needrestart -b` | `NEEDRESTART-VER: 3.11`, ewentualnie `NEEDRESTART-PID` własnych procesów; usług i jądra brak |
@@ -101,12 +101,12 @@ właściciela poleceniem `systemctl restart`, nie przez `needrestart`.
 sudo needrestart -b -r l
 sudo needrestart -b -r l | bash $SKILL_DIR/scripts/podsumuj-wynik.sh
 sudo needrestart -p
-ssh -o BatchMode=yes danaco-server 'sudo -n needrestart -b -r l'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n needrestart -b -r l'
 ```
 
 Pierwsze polecenie daje surowy wynik, drugie podsumowanie po polsku z kodem wyjścia (0 nic, 1 restart
 usług lub sesji, 2 ponowny rozruch, 3 brak danych), trzecie jeden wiersz do monitoringu, czwarte to
-samo na danaco-server.
+samo na danaco-kvm-gra2.
 
 ## 7. Odczyt wyniku wsadowego
 
@@ -138,7 +138,7 @@ ponownego zalogowania. Pełny opis: `references/wynik-wsadowy-i-monitoring.md`.
 ## 8. Przepisy sprawdzalne
 
 Przepisy nie używają `sudo`. Wynik pełny (wymagający roota) jest w nich podany jako przykład zapisany z
-danaco-server 09.10.2026 i przetwarzany skryptem paczki. Zmienna `SKILL_DIR` wskazuje katalog paczki.
+danaco-kvm-gra2 09.10.2026 i przetwarzany skryptem paczki. Zmienna `SKILL_DIR` wskazuje katalog paczki.
 
 ### Przepis 1: wersja
 
@@ -269,8 +269,8 @@ sudo needrestart -o | grep -v '^#'
 ```
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server i sudo na nim
-ssh -o BatchMode=yes danaco-server 'sudo -n needrestart -b -r l' | bash $SKILL_DIR/scripts/podsumuj-wynik.sh
+# powód: wymaga połączenia SSH z danaco-kvm-gra2 i sudo na nim
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n needrestart -b -r l' | bash $SKILL_DIR/scripts/podsumuj-wynik.sh
 ```
 
 ## 9. Pułapki
@@ -306,16 +306,16 @@ ssh -o BatchMode=yes danaco-server 'sudo -n needrestart -b -r l' | bash $SKILL_D
 | szczegóły, dlaczego usługa | `sudo needrestart -b -v 2>&1 \| grep -B3 'nazwa'` |
 | monitoring | `sudo needrestart -p` |
 | Prometheus | `sudo needrestart -o` |
-| drugi serwer | `ssh -o BatchMode=yes danaco-server 'sudo -n needrestart -b -r l'` |
+| drugi serwer | `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n needrestart -b -r l'` |
 
 ## 11. Stan zmierzony 09.10.2026
 
 | Serwer | Jądro | Mikrokod | Usługi do restartu | Sesje |
 |---|---|---|---|---|
 | danaco-nexus | 7.0.0-38-generic, `KSTA: 1` | `0x0b404035`, `UCSTA: 1` | `unattended-upgrades.service` | brak |
-| danaco-server | 7.0.0-38-generic, `KSTA: 1` | `0x0b404038` działa, `0x0b404035` w pakiecie, `UCSTA: 1` | `danaco-ekran.service`, `networkd-dispatcher.service`, `unattended-upgrades.service` | `admin @ session #1192` |
+| danaco-kvm-gra2 | 7.0.0-38-generic, `KSTA: 1` | `0x0b404038` działa, `0x0b404035` w pakiecie, `UCSTA: 1` | `danaco-ekran.service`, `networkd-dispatcher.service`, `unattended-upgrades.service` | `admin @ session #1192` |
 
-Na danaco-server załadowany mikrokod jest nowszy niż w pakiecie (z oprogramowania płyty) — `UCSTA: 1`
+Na danaco-kvm-gra2 załadowany mikrokod jest nowszy niż w pakiecie (z oprogramowania płyty) — `UCSTA: 1`
 jest wtedy poprawne. `sudo needrestart -p` na danaco-nexus dał
 `WARN - Kernel: 7.0.0-38-generic, Microcode: CURRENT, Services: 1 (!), Containers: none, Sessions: none`
 i kod 1.
@@ -330,7 +330,7 @@ i kod 1.
 
 ## 13. Weryfikacja wyniku
 
-1. Wywołanie miało `sudo` (albo `sudo -n` na danaco-server) i `-b`.
+1. Wywołanie miało `sudo` (albo `sudo -n` na danaco-kvm-gra2) i `-b`.
 2. Wynik zawiera `KSTA` i `UCSTA` — bez nich to nie jest pełny przegląd.
 3. Dla każdej usługi z `SVC` sprawdzono, czy jest na liście wyłączeń (`override_rc`) i jakie skutki ma
    jej restart.
@@ -344,7 +344,7 @@ i kod 1.
 | „Czy po aktualizacji trzeba coś restartować?” | `sudo needrestart -b -r l \| podsumuj-wynik.sh` |
 | „Czy serwer wymaga rebootu?” | `KSTA`, `UCSTA`; dodatkowo `ls /run/reboot-required*` |
 | „Które usługi działają na starych bibliotekach?” | lista `SVC`, szczegóły `-v` |
-| „Sprawdź oba serwery” | lokalnie i przez `ssh danaco-server 'sudo -n needrestart -b -r l'` |
+| „Sprawdź oba serwery” | lokalnie i przez `ssh danaco-kvm-gra2 'sudo -n needrestart -b -r l'` |
 | „Zrestartuj, co trzeba” | przedstaw listę i skutki; restart tylko na polecenie właściciela (`sudo systemctl restart X`) |
 
 Scenariusze krok po kroku: `references/scenariusze-i-konfiguracja.md`.

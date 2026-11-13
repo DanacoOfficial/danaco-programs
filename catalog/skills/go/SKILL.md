@@ -169,7 +169,7 @@ go list -m all; go mod why -m golang.org/x/text
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `mkdir /danaco-nexus/danaco-cache/packages/go-mod/…: permission denied` | konto spoza grupy `programy-zapis` albo stary `GOMODCACHE` w sesji | `go env GOMODCACHE`; awaryjnie `GOMODCACHE=/danaco-nexus/danaco-cache/konta/$USER/go-mod GOFLAGS=-modcacherw` |
+| `mkdir /danaco-nexus/danaco-cache/packages/go-mod/…: permission denied` | konto spoza grupy `programy-zapis` albo stary `GOMODCACHE` w sesji | `go env GOMODCACHE`; awaryjnie `GOMODCACHE=/danaco-nexus/danaco-cache/accounts/$USER/go-mod GOFLAGS=-modcacherw` |
 | go pisze do `~/go` lub `~/.cache` | sesja bez zmiennych serwera | `. /etc/profile.d/51-danaco-cache.sh` |
 | `go: downloading go1.XX` / `toolchain not available` | `go.mod` wymaga nowszego Go | `GOTOOLCHAIN=local`; obniż wymaganie albo poproś administratora |
 | testy `(cached)` mimo zmiany danych zewnętrznych | pamięć wyników testów | `go test -count=1` |

@@ -3,7 +3,7 @@ skill: journalctl
 danaco-id: danaco-id-1201
 program: journalctl
 plik: references/uprawnienia-rozruchy-i-miejsce.md
-temat: "Kto widzi który dziennik, wskazówka Hint, sudo na danaco-nexus i grupy na danaco-server, poprzednie rozruchy, miejsce i limity dziennika"
+temat: "Kto widzi który dziennik, wskazówka Hint, sudo na danaco-nexus i grupy na danaco-kvm-gra2, poprzednie rozruchy, miejsce i limity dziennika"
 ---
 
 # Uprawnienia, rozruchy i miejsce dziennika
@@ -19,7 +19,7 @@ miejsca zajmowanego przez dziennik i jego limitów. Stan sprawdzono 09.10.2026.
 `systemd-journald` zapisuje wpisy systemu do `system.journal`, a wpisy procesów kont o UID od 1000 do
 osobnych plików `user-<UID>.journal`. Konto bez specjalnych grup czyta tylko swoje pliki.
 
-| Konto | danaco-nexus | danaco-server |
+| Konto | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | `admin` (UID 1001) bez `sudo` | tylko własne wpisy; wskazówka `Hint` | cały dziennik (grupy `adm` i `systemd-journal`) |
 | `admin` z `sudo` | cały dziennik | cały dziennik |
@@ -45,15 +45,15 @@ zawsze coś zapisuje po rozruchu, więc pusty wynik oznacza brak dostępu do dzi
 
 ## 3. Praca przez sudo i przez SSH
 
-Na danaco-nexus konta `admin` i `agent` mają `sudo` bez hasła; pełny dziennik czytasz
+Na danaco-nexus konto `danaco-official` ma `sudo` bez hasła; pełny dziennik czytasz
 `sudo journalctl ...`. W przepisach paczki `sudo` jest zakazane (przepisy uruchamia test w piaskownicy
 bez roota), dlatego przepisy z `sudo` są oznaczone jako `przepis-bez-uruchomienia`.
 
-Na danaco-server konto `admin` czyta dziennik bez `sudo`:
+Na danaco-kvm-gra2 konto `danaco-official` czyta dziennik bez `sudo`:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'journalctl -q --no-pager -p err -b -o short-iso | tail -n 30'
-ssh -o BatchMode=yes danaco-server 'journalctl -q --no-pager -u caddy.service --since "-1h" -o short-iso'
+ssh -o BatchMode=yes danaco-kvm-gra2 'journalctl -q --no-pager -p err -b -o short-iso | tail -n 30'
+ssh -o BatchMode=yes danaco-kvm-gra2 'journalctl -q --no-pager -u caddy.service --since "-1h" -o short-iso'
 ```
 
 Polecenie w pojedynczym cudzysłowie wykonuje się na zdalnym serwerze; potok `| tail` też. Język
@@ -92,7 +92,7 @@ Nieistniejący numer (`-b -7`) daje `No journal boot entry found for the specifi
 | limit | `SystemMaxUse=1G`, `SystemKeepFree=5G` w `/etc/systemd/journald.conf.d/50-danaco-limit.conf` |
 | zajętość z `sudo` | `Archived and active journals take up 1G in the file system.` |
 | zajętość bez `sudo` | `... take up 440.6M ...` (tylko pliki dostępne dla konta) |
-| danaco-server | `... take up 402.7M ...` |
+| danaco-kvm-gra2 | `... take up 402.7M ...` |
 
 Przy osiągniętym limicie journald usuwa najstarsze pliki archiwalne; najstarszy dostępny wpis to
 pierwszy wiersz `sudo journalctl --list-boots`. Czyszczenie ręczne (`--vacuum-time`, `--vacuum-size`,

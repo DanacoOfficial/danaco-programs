@@ -2,7 +2,7 @@
 name: dust
 description: "dust 1.2.6: zajętość dysku jako drzewo największych katalogów i plików z udziałem procentowym, bez interakcji i wielowątkowo; -n liczba pozycji, -d głębokość, -r od największych, -F tylko pliki, -D tylko katalogi, -X wykluczenie ścieżki, -x jeden system plików, -s rozmiar pozorny, -o b bajty, -j JSON. Sięgaj po ten skill przy zleceniach: co zajmuje miejsce na dysku, które katalogi lub pliki są największe, dlaczego partycja się zapełnia, gdzie posprzątać, ranking największych plików do raportu, zajętość katalogu projektu lub dzienników, porównanie z du. Na dużych drzewach ogranicz zakres (-d, -x, -T, timeout); wolne miejsce całego systemu plików pokazuje df."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie dust (bez roota, katalogi innych kont przez sudo); danaco-server: brak dust, odpowiednik du przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie dust (bez roota, katalogi innych kont przez sudo); danaco-kvm-gra2: brak dust, odpowiednik du przez ssh danaco-kvm-gra2; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1217
   program: dust
@@ -56,7 +56,7 @@ Ten plik jest rdzeniem paczki. Szczegóły i skrypt wymienia sekcja „Pliki pac
 | Źródło | wydanie GitHub bootandy/dust |
 | Konfiguracja | brak pliku; opcja `--config PLIK` przyjmuje własny plik ustawień |
 | Uprawnienia | bez roota; katalogi niedostępne są pomijane z komunikatem |
-| danaco-server | brak `dust`; odpowiednik `du` (`/usr/bin/du`) przez `ssh danaco-server` |
+| danaco-kvm-gra2 | brak `dust`; odpowiednik `du` (`/usr/bin/du`) przez `ssh danaco-kvm-gra2` |
 
 ## 4. Szybki start
 
@@ -134,7 +134,7 @@ wyklucza `d/c`, bo ścieżka względna jest dołączana do skanowanego katalogu.
 (`-X /pełna/ścieżka/d/c`) działa zawsze. Zasada: przy `-X` podawaj ścieżki bezwzględne.
 
 ```bash
-dust -c -b -P -n 15 -X /danaco-nexus/danaco-cache/konta /danaco-nexus/danaco-cache
+dust -c -b -P -n 15 -X /danaco-nexus/danaco-cache/accounts /danaco-nexus/danaco-cache
 ```
 
 Kilka wykluczeń: powtórz `-X`. Wykluczenia po wzorcu nazwy: `-v '\.log$'`.
@@ -165,17 +165,17 @@ Szczegóły i porównanie z `du`: `references/duze-drzewa-i-du.md`.
 Z `sudo` uruchamiaj tylko odczyt: `sudo dust -c -b -P -x -d 1 /var/lib/docker`. `dust` niczego nie
 kasuje ani nie zmienia.
 
-## 11. danaco-server
+## 11. danaco-kvm-gra2
 
-Na danaco-server nie ma `dust` (sprawdzone 09.10.2026: `command -v dust` pusty). Odpowiednik:
+Na danaco-kvm-gra2 nie ma `dust` (sprawdzone 09.10.2026: `command -v dust` pusty). Odpowiednik:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'du -x -h -d 1 /var 2>/dev/null | sort -h | tail -15'
-ssh -o BatchMode=yes danaco-server 'sudo du -x -B1 -d 2 /var/lib 2>/dev/null | sort -nr | head -15'
-ssh -o BatchMode=yes danaco-server 'df -h -x tmpfs -x overlay'
+ssh -o BatchMode=yes danaco-kvm-gra2 'du -x -h -d 1 /var 2>/dev/null | sort -h | tail -15'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo du -x -B1 -d 2 /var/lib 2>/dev/null | sort -nr | head -15'
+ssh -o BatchMode=yes danaco-kvm-gra2 'df -h -x tmpfs -x overlay'
 ```
 
-Programu `dust` nie kopiuj na danaco-server bez polecenia właściciela.
+Programu `dust` nie kopiuj na danaco-kvm-gra2 bez polecenia właściciela.
 
 ## 12. Skrypt paczki
 
@@ -304,11 +304,11 @@ dust -c -P nieistnieje > /dev/null 2>&1 || echo "kod=$?"
 sudo dust -c -b -P -x -d 1 -n 15 /var/lib/docker
 ```
 
-### Przepis 14: odpowiednik na danaco-server
+### Przepis 14: odpowiednik na danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server, gdzie nie ma dust (używamy du)
-ssh -o BatchMode=yes danaco-server 'du -x -h -d 1 /var 2>/dev/null | sort -h | tail -10'
+# powód: wymaga połączenia SSH z danaco-kvm-gra2, gdzie nie ma dust (używamy du)
+ssh -o BatchMode=yes danaco-kvm-gra2 'du -x -h -d 1 /var 2>/dev/null | sort -h | tail -10'
 ```
 
 ## 14. Wzorce użycia
@@ -360,7 +360,7 @@ ssh -o BatchMode=yes danaco-server 'du -x -h -d 1 /var 2>/dev/null | sort -h | t
 | „Największe pliki w projekcie” | `najwieksze-tsv.sh KATALOG 20 pliki` |
 | „Ile zajmują dzienniki?” | `sudo dust -c -b -P -r -d 1 /var/log` |
 | „Gdzie posprzątać?” | ranking + `-M +30` dla starych plików; kasowanie tylko przez `rm` (kosz) po decyzji |
-| „To samo na danaco-server” | `ssh danaco-server 'du -x -h -d 1 …'` |
+| „To samo na danaco-kvm-gra2” | `ssh danaco-kvm-gra2 'du -x -h -d 1 …'` |
 
 ## 18. Kolejność działań
 
@@ -385,7 +385,7 @@ ssh -o BatchMode=yes danaco-server 'du -x -h -d 1 /var 2>/dev/null | sort -h | t
 
 ## 20. Pomiar na danaco-nexus
 
-Pomiar 09.10.2026, konto admin bez `sudo`:
+Pomiar 09.10.2026, konto `danaco-official` bez `sudo`:
 `nice -n 19 ionice -c3 timeout 240 dust -T 8 -c -b -P -x -r -d 1 /danaco-nexus` trwał 39 s
 (czas systemowy 2 min 43 s przy 8 wątkach, wobec 17 min przy domyślnych 32 wątkach na mniejszym
 drzewie).
@@ -398,7 +398,6 @@ drzewie).
 | `danaco-projects` | 120 GiB |
 | `danaco-trash` | 6,0 GiB |
 | `danaco-services` | 2,0 GiB |
-| `danaco-user` | 1,3 GiB |
 
 `df -h /danaco-nexus` pokazał w tym samym czasie 1,3 TB zajętych na `/dev/md5` (1,7 TB, 77%). Różnicę
 tworzą katalogi bez dostępu dla konta (komunikat „Did not have permissions”) — pełny obraz daje
@@ -441,7 +440,7 @@ korzenia, ranking największych pozycji w bajtach, pominięte katalogi (brak upr
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/opcje-i-filtry.md](references/opcje-i-filtry.md) | gdy potrzebujesz pełnej listy opcji, filtrów czasu i wzorców albo formatu JSON |
-| [references/duze-drzewa-i-du.md](references/duze-drzewa-i-du.md) | gdy skanujesz duże drzewo, porównujesz wynik z `du` i `df` albo pracujesz na danaco-server |
+| [references/duze-drzewa-i-du.md](references/duze-drzewa-i-du.md) | gdy skanujesz duże drzewo, porównujesz wynik z `du` i `df` albo pracujesz na danaco-kvm-gra2 |
 | [scripts/najwieksze-tsv.sh](scripts/najwieksze-tsv.sh) | gdy potrzebujesz rankingu plików lub katalogów jako TSV do raportu |
 
 ---

@@ -9,7 +9,7 @@
 # Gradienty/cienie nie przejdą (to kształty płaskie) – takie logo odtwarza się ręcznie w SVG.
 set -uo pipefail
 IN=${1:?wejście}; OUT=${2:?wyjście.svg}; N=${3:-4}; TS=${4:-6}
-T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/wektk.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}/wektk.XXXX")
 w=$(magick identify -format '%w' "$IN"); sk=100; [ "$w" -lt 1500 ] && sk=$(( (1500*100 + w - 1)/w ))
 # 1) płaskie barwy: tło białe, powiększenie, lekkie rozmycie (antyaliasing → mniej „schodków”), kwantyzacja bez ditheringu
 if [[ "$N" == \#* ]]; then

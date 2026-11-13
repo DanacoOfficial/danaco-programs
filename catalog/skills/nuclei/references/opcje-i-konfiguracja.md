@@ -22,7 +22,7 @@ Szablony społeczności (13 622 pliki YAML, około 100 MB) leżą w
 | Zmienna | Wartość | Skutek |
 |---|---|---|
 | `NUCLEI_TEMPLATES_DIR` | `/danaco-nexus/danaco-cache/packages/nuclei-templates` | `-id`, `-tags`, `-severity` i skan bez `-t` korzystają z tych szablonów |
-| `NUCLEI_CONFIG_DIR` | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` | konfiguracja konta poza zamkniętym katalogiem domowym |
+| `NUCLEI_CONFIG_DIR` | `/danaco-nexus/danaco-cache/accounts/<konto>/nuclei` | konfiguracja konta poza zamkniętym katalogiem domowym |
 
 Obie zmienne można nadpisać przed wywołaniem (np. własny katalog szablonów projektu). Plik
 `.templates-config.json` w katalogu konfiguracji zapisuje czasem ścieżkę zależną od katalogu bieżącego;
@@ -42,8 +42,8 @@ pokazuje katalog, z którego program czyta szablony.
 
 | Element | Ścieżka | Uwaga |
 |---|---|---|
-| konfiguracja | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` | ustawia nakładka |
-| pamięć podręczna | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/nuclei` | log podaje ją jako „Nuclei Cache Directory” |
+| konfiguracja | `/danaco-nexus/danaco-cache/accounts/<konto>/nuclei` | ustawia nakładka |
+| pamięć podręczna | `/danaco-nexus/danaco-cache/accounts/<konto>/xdg/nuclei` | log podaje ją jako „Nuclei Cache Directory” |
 | szablony społeczności | `/danaco-nexus/danaco-cache/packages/nuclei-templates` | aktualizacja `git pull`, nie przez program |
 | `.pdcp` | integracja z chmurą ProjectDiscovery | nieużywana lokalnie, można ją ignorować |
 

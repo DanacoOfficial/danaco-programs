@@ -12,7 +12,7 @@ temat: "apt bez roota i z sudo: kod 100 i blokady, straż pakietów Danaco (haki
 
 Sięgnij po ten plik, gdy polecenie `apt` kończy się kodem 100, gdy zlecenie dotyczy instalacji pakietu
 systemowego, gdy w wyniku pojawia się ramka `DANACO: ODMOWA instalacji nowych pakietów` albo gdy trzeba
-ustalić, co robi automat aktualizacji. Opis stanu z 09.10.2026 (danaco-nexus i danaco-server).
+ustalić, co robi automat aktualizacji. Opis stanu z 09.10.2026 (danaco-nexus i danaco-kvm-gra2).
 
 ## 1. Co wymaga roota
 
@@ -102,14 +102,14 @@ Wiek list sprawdzisz bez roota: `ls -l --time-style=long-iso /var/lib/apt/period
 doba znaczy, że automat nie odświeżył źródeł (sieć, błąd serwera lustrzanego) — szczegóły w dzienniku
 `sudo journalctl -u apt-daily.service -n 30`.
 
-## 6. danaco-server
+## 6. danaco-kvm-gra2
 
 Ten sam apt 3.2.0, ta sama straż (`/etc/apt/apt.conf.d/05danaco-straz-pakietow`,
 `/etc/danaco/pakiety-dozwolone`) i automat aktualizacji. Odczyt przez SSH bez `sudo`:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'apt -qq list --upgradable 2>/dev/null | wc -l'  # opcja-spoza-pomocy: --upgradable — apt(8)
-ssh -o BatchMode=yes danaco-server '/usr/lib/update-notifier/apt-check 2>&1; echo'
+ssh -o BatchMode=yes danaco-kvm-gra2 'apt -qq list --upgradable 2>/dev/null | wc -l'  # opcja-spoza-pomocy: --upgradable — apt(8)
+ssh -o BatchMode=yes danaco-kvm-gra2 '/usr/lib/update-notifier/apt-check 2>&1; echo'
 ```
 
 ---

@@ -1,6 +1,6 @@
 ---
 name: bpftrace
-description: "bpftrace: jednolinijkowe sondy eBPF do śledzenia jądra i procesów na żywo (bpftrace 0.25.0): kto otwiera jakie pliki, histogramy opóźnień odczytów i dysku, nowe procesy, sygnały, kody błędów connect, czas nawiązania i retransmisje TCP, profil CPU. Wymaga roota lub CAP_BPF: na koncie admin nawet -l kończy się Permission denied, skrypt .bt uruchamia Operator lub sesja z sudo. Sięgaj po ten skill przy zleceniach: które procesy obciążają dysk albo otwierają pliki, histogram opóźnień wywołań systemowych, kto zabija proces, dlaczego połączenia są wolne, skrypt .bt dla Operatora do diagnozy jądra. Bez roota do własnych procesów wystarczy strace albo ltrace."
+description: "bpftrace: jednolinijkowe sondy eBPF do śledzenia jądra i procesów na żywo (bpftrace 0.25.0): kto otwiera jakie pliki, histogramy opóźnień odczytów i dysku, nowe procesy, sygnały, kody błędów connect, czas nawiązania i retransmisje TCP, profil CPU. Wymaga roota lub CAP_BPF: na koncie `danaco-official` nawet -l kończy się Permission denied, skrypt .bt uruchamia Operator lub sesja z sudo. Sięgaj po ten skill przy zleceniach: które procesy obciążają dysk albo otwierają pliki, histogram opóźnień wywołań systemowych, kto zabija proces, dlaczego połączenia są wolne, skrypt .bt dla Operatora do diagnozy jądra. Bez roota do własnych procesów wystarczy strace albo ltrace."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie bpftrace, wymaga roota (sudo); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -18,7 +18,7 @@ Linuksa (tracepointy, funkcje jądra, funkcje programów) i agreguje zdarzenia w
 aplikacji, bez rekompilacji, z małym narzutem. Odpowiada na pytania, na które `top`, `ps` i dzienniki
 nie odpowiadają: co dzieje się między procesem a jądrem w tej chwili.
 
-Najważniejsza wiedza: `bpftrace` wymaga roota. Na koncie `admin` nawet `bpftrace -l` kończy się błędem
+Najważniejsza wiedza: `bpftrace` wymaga roota. Na koncie `danaco-official` nawet `bpftrace -l` kończy się błędem
 `Permission denied`. W sesji z `sudo` uruchamiasz sondy sam, a bez niego przygotowujesz skrypt `.bt` dla
 Operatora i sprawdzasz go statycznie skryptem z paczki.
 
@@ -54,7 +54,7 @@ Bez roota nie zadziała; do śledzenia własnych procesów wystarczy `strace` al
 
 | Środowisko | `bpftrace` | Postępowanie |
 |---|---|---|
-| sesja `admin` lub `agent` (terminal, Danaco Code CLI) | działa przez `sudo` (konta mają `NOPASSWD`) | `sudo timeout -s INT N bpftrace ...` |
+| sesja `danaco-official` (terminal, Danaco Code CLI) | działa przez `sudo` (konta mają `NOPASSWD`) | `sudo timeout -s INT N bpftrace ...` |
 | to samo konto bez `sudo` | każde wywołanie, także `-l`, `--dry-run` i błąd składni: `Permission denied` | dopisz `sudo` |
 | piaskownica `run_program` agenta Nexusa | nie działa w żadnym trybie | skrypt `.bt` dla Operatora lub `strace` |
 
@@ -396,7 +396,7 @@ wynik (zacytowane wiersze), interpretację z kryterium normy, zestawienie z niez
 ## 18. Pytania i odpowiedzi
 
 **Czy mogę uruchomić `bpftrace` jako `admin` bez `sudo`?** Nie. Każde wywołanie, także `-l`, kończy się
-`Permission denied`. Konta `admin` i `agent` używają `sudo`.
+`Permission denied`. Konto `danaco-official` używa `sudo`.
 
 **Czy `bpftrace --version` działa bez roota?** Tak, i kończy się kodem 0.
 

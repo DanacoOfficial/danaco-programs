@@ -1,8 +1,8 @@
 ---
 name: tcpdump
-description: "tcpdump 4.99.6 (libpcap 1.10.6): przechwyt i odczyt pakietów sieciowych z filtrem BPF na serwerach Linux danaco-nexus i danaco-server. Przechwyt z interfejsu wymaga sudo (tcpdump -D, odczyt pliku -r i kompilacja filtra -d działają bez roota). Sięgaj po ten skill obowiązkowo, gdy zlecenie brzmi: co przychodzi na port, czy pakiety docierają do serwera, kto łączy się z usługą, dlaczego połączenie jest zrywane (RST), czy działa DNS, zapisz ruch do pliku pcap, przeanalizuj plik pcap, sprawdź ruch na enp6s0, enp7s0, danaco-vrack albo docker0. Zawsze z limitem -c i timeout, z filtrem host/port/tcp[tcpflags], z -nn i zapisem -w do TMPDIR; ruch jest poufny."
+description: "tcpdump 4.99.6 (libpcap 1.10.6): przechwyt i odczyt pakietów sieciowych z filtrem BPF na serwerach Linux danaco-nexus i danaco-kvm-gra2. Przechwyt z interfejsu wymaga sudo (tcpdump -D, odczyt pliku -r i kompilacja filtra -d działają bez roota). Sięgaj po ten skill obowiązkowo, gdy zlecenie brzmi: co przychodzi na port, czy pakiety docierają do serwera, kto łączy się z usługą, dlaczego połączenie jest zrywane (RST), czy działa DNS, zapisz ruch do pliku pcap, przeanalizuj plik pcap, sprawdź ruch na enp6s0, enp7s0, danaco-vrack albo docker0. Zawsze z limitem -c i timeout, z filtrem host/port/tcp[tcpflags], z -nn i zapisem -w do TMPDIR; ruch jest poufny."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie tcpdump, przechwyt z interfejsu przez sudo; danaco-server: /usr/bin/tcpdump 4.99.6 przez ssh danaco-server z sudo -n; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie tcpdump, przechwyt z interfejsu przez sudo; danaco-kvm-gra2: /usr/bin/tcpdump 4.99.6 przez ssh danaco-kvm-gra2 z sudo -n; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1203
   program: tcpdump
@@ -19,7 +19,7 @@ na pytania, na które `ss`, dzienniki usług i `curl` nie odpowiadają: czy paki
 serwera, kto wysłał `RST`, czy odpowiedź DNS wróciła, jaki jest rozmiar segmentów i czy powtarzają się
 retransmisje.
 
-Najważniejsze: przechwyt z interfejsu wymaga roota. Na koncie `admin` bez `sudo` polecenie
+Najważniejsze: przechwyt z interfejsu wymaga roota. Na koncie `danaco-official` bez `sudo` polecenie
 `tcpdump -i lo` kończy się komunikatem `You don't have permission to perform this capture on that
 device`. Bez roota działają: lista interfejsów `tcpdump -D`, odczyt pliku `tcpdump -r`, kompilacja
 filtra `tcpdump -d` oraz przechwyt w izolowanej przestrzeni nazw (`unshare -rn`, skrypt paczki).
@@ -56,7 +56,7 @@ treść. Do treści potrzebny jest dziennik aplikacji albo proxy HTTP.
 
 ## 3. Uprawnienia: co działa bez roota (sprawdzone 09.10.2026)
 
-| Wywołanie | Konto `admin` bez `sudo` | Uwagi |
+| Wywołanie | Konto `danaco-official` bez `sudo` | Uwagi |
 |---|---|---|
 | `tcpdump --version` | działa | wersja programu i libpcap |
 | `tcpdump -D` | działa, kod 0 | lista interfejsów z ich stanem |
@@ -77,15 +77,15 @@ w przepisach bez uruchomienia z powodem „wymaga roota (sudo)”. Szczegóły: 
 | Wersja | `tcpdump version 4.99.6`, `libpcap version 1.10.6 (64-bit time_t, with TPACKET_V3)` |
 | Pakiet | systemowy `tcpdump` (Ubuntu) |
 | Dział | devops |
-| danaco-server | `/usr/bin/tcpdump` 4.99.6, przez `ssh danaco-server` i `sudo -n` |
-| Pliki pcap | `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`) albo katalog projektu |
+| danaco-kvm-gra2 | `/usr/bin/tcpdump` 4.99.6, przez `ssh danaco-kvm-gra2` i `sudo -n` |
+| Pliki pcap | `$TMPDIR` (`/danaco-nexus/danaco-cache/accounts/<konto>/tmp`) albo katalog projektu |
 
 Katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 Pliki pcap zapisuj w `$TMPDIR` (czyszczony po 2 dniach) albo w katalogu projektu, nigdy w `~`.
 
 ## 5. Interfejsy serwerów
 
-| Interfejs | danaco-nexus | danaco-server | Co tam płynie |
+| Interfejs | danaco-nexus | danaco-kvm-gra2 | Co tam płynie |
 |---|---|---|---|
 | `enp6s0` | publiczny IPv4 i IPv6 | publiczny IPv4 i IPv6 | ruch z Internetu: HTTP(S), SSH, poczta, WireGuard UDP 51820 |
 | `enp7s0` | `10.10.0.2/24`, MTU 9000 | `10.10.0.1/24`, MTU 9000 | sieć prywatna 10.10.0.0/24 między serwerami |
@@ -310,11 +310,11 @@ sudo timeout 30 tcpdump -nn -i enp6s0 -c 50 'tcp port 443 and tcp[tcpflags] & (t
 sudo timeout 60 tcpdump -nn -i danaco-vrack -c 2000 -s 128 -Z "$USER" -w "$TMPDIR/vrack-$(date +%H%M).pcap" 'not port 22'
 ```
 
-### Przepis 14: przechwyt na danaco-server
+### Przepis 14: przechwyt na danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga roota (sudo) na danaco-server
-ssh -o BatchMode=yes danaco-server "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 100 'host 10.10.0.2'"
+# powód: wymaga roota (sudo) na danaco-kvm-gra2
+ssh -o BatchMode=yes danaco-kvm-gra2 "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 100 'host 10.10.0.2'"
 ```
 
 ## 12. Typowe zlecenia krok po kroku
@@ -328,7 +328,7 @@ ssh -o BatchMode=yes danaco-server "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 
 5. `SYN` bez `SYN-ACK`: zapora serwera odrzuca po cichu (ufw z `deny` daje brak odpowiedzi).
 6. `SYN` i `RST` z serwera: nikt nie słucha na porcie albo usługa słucha tylko na 127.0.0.1.
 
-### 12.2. „Połączenia między nexusem a danaco-server zrywają się”
+### 12.2. „Połączenia między nexusem a danaco-kvm-gra2 zrywają się”
 
 1. `ip route get 10.10.0.1` lub `ip route get 10.77.0.1`: którym interfejsem idzie ruch.
 2. `sudo timeout 60 tcpdump -nn -i danaco-vrack -c 500 'host 10.77.0.1 and tcp[tcpflags] & (tcp-rst|tcp-fin) != 0'`.
@@ -384,20 +384,20 @@ Raport zawiera: pytanie, serwer i interfejs, polecenie z filtrem, czas obserwacj
 zacytowane wiersze kluczowe (ze skróconymi adresami klientów, jeśli to nie serwery Danaco), interpretację
 i następny krok. Nie wklejaj całych plików pcap ani treści pakietów z danymi osobowymi.
 
-## 16. Praca na danaco-server
+## 16. Praca na danaco-kvm-gra2
 
-Na danaco-server jest ten sam `tcpdump` 4.99.6 (`/usr/bin/tcpdump`), a konto `admin` ma tam `sudo -n` bez
-hasła. Polecenie wysyłasz przez `ssh -o BatchMode=yes danaco-server "..."`; cały filtr w apostrofach
+Na danaco-kvm-gra2 jest ten sam `tcpdump` 4.99.6 (`/usr/bin/tcpdump`), a konto `danaco-official` ma tam `sudo -n` bez
+hasła. Polecenie wysyłasz przez `ssh -o BatchMode=yes danaco-kvm-gra2 "..."`; cały filtr w apostrofach
 wewnątrz cudzysłowu. Przechwyt zawsze z `timeout` po stronie serwera, bo przerwanie `ssh` nie zawsze
 zatrzymuje proces na drugim końcu.
 
 | Zadanie | Polecenie |
 |---|---|
-| lista interfejsów | `ssh danaco-server 'tcpdump -D'` |
-| ruch z nexusa w sieci prywatnej | `ssh danaco-server "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 100 'host 10.10.0.2'"` |
-| zapis do pliku na serwerze | `... -Z admin -w /danaco-server/danaco-cache/...` (katalog pamięci podręcznej serwera) |
-| przeniesienie pliku na nexusa | `scp danaco-server:ŚCIEŻKA "$TMPDIR/"`, potem `tcpdump -r` bez roota |
-| przechwyt strumieniem bez pliku po stronie serwera | `ssh danaco-server "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 200 -U -w - 'port 9180'" > "$TMPDIR/serwer.pcap"` |
+| lista interfejsów | `ssh danaco-kvm-gra2 'tcpdump -D'` |
+| ruch z nexusa w sieci prywatnej | `ssh danaco-kvm-gra2 "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 100 'host 10.10.0.2'"` |
+| zapis do pliku na serwerze | `... -Z admin -w /danaco-kvm-gra2/danaco-cache/...` (katalog pamięci podręcznej serwera) |
+| przeniesienie pliku na nexusa | `scp danaco-kvm-gra2:ŚCIEŻKA "$TMPDIR/"`, potem `tcpdump -r` bez roota |
+| przechwyt strumieniem bez pliku po stronie serwera | `ssh danaco-kvm-gra2 "sudo -n timeout 20 tcpdump -nn -i enp7s0 -c 200 -U -w - 'port 9180'" > "$TMPDIR/serwer.pcap"` |
 
 Przechwyt na serwerze, na którym działa Twoja sesja SSH, zawsze wyklucza port 22 (`not port 22`), inaczej
 każdy wypisany wiersz generuje kolejne pakiety SSH i wynik puchnie bez końca.
@@ -439,7 +439,7 @@ pełnych sesji z filtrem na jeden port, zwykle poniżej 2000 pakietów.
 |---|---|
 | [references/filtry-bpf.md](references/filtry-bpf.md) | gdy budujesz filtr: flagi TCP, porty, podsieci, przesunięcia w nagłówkach, gotowe filtry diagnostyczne |
 | [references/odczyt-i-interpretacja.md](references/odczyt-i-interpretacja.md) | gdy masz wynik albo plik pcap i oceniasz, co oznaczają wiersze, flagi i obrazy awarii |
-| [references/przechwyt-na-serwerach.md](references/przechwyt-na-serwerach.md) | gdy przechwytujesz na nexusie lub danaco-server: sudo, rotacja plików, `-Z`, poufność, komunikaty błędów |
+| [references/przechwyt-na-serwerach.md](references/przechwyt-na-serwerach.md) | gdy przechwytujesz na nexusie lub danaco-kvm-gra2: sudo, rotacja plików, `-Z`, poufność, komunikaty błędów |
 | [scripts/generuj-pcap.py](scripts/generuj-pcap.py) | gdy potrzebujesz bez roota próbki pcap do ćwiczenia filtrów lub do testu |
 | [scripts/przechwyt-izolowany.sh](scripts/przechwyt-izolowany.sh) | gdy chcesz bez sudo przechwycić ruch własnego polecenia w izolowanej przestrzeni nazw |
 

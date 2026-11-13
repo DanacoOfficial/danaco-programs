@@ -45,7 +45,7 @@ py-spy nie jest modułem Pythona: `import py_spy` nie zadziała w żadnym środo
 
 ## 3. Uprawnienia: ptrace na tym serwerze
 
-`ptrace_scope = 1` pozwala śledzić wyłącznie własnych potomków. Skutki (sprawdzone na koncie admin bez
+`ptrace_scope = 1` pozwala śledzić wyłącznie własnych potomków. Skutki (sprawdzone na koncie `danaco-official` bez
 sudo):
 
 | Sposób | Wynik |

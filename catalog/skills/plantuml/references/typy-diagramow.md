@@ -189,10 +189,10 @@ UC1 ..> UC2 : <<include>>
 
 ```plantuml
 @startuml
-node "danaco-web" {
+node "serwer aplikacji" {
   [Caddy] --> [Next.js]
 }
-node "danaco-data" {
+node "serwer bazy" {
   database "PostgreSQL 18" as pg
 }
 [Next.js] --> pg : SQL/TLS

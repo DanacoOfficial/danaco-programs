@@ -17,12 +17,12 @@ synchronizacji dużego drzewa lub wybrać narzędzie do chmury, archiwum albo ko
 ## Transfer przez SSH
 
 ```bash
-rsync -a --stats src/ danaco-web:/tmp/proba/
+rsync -a --stats src/ danaco-kvm-gra2:/tmp/proba/
 ```
 
 Zasady:
 
-1. Z sesji konta (admin, agent) działa alias hosta z `~/.ssh/config`; na celu musi być zainstalowany `rsync`, inaczej pojawia się
+1. Z sesji konta `danaco-official` działa alias hosta z `/etc/ssh/ssh_config.d/27-danaco-official.conf`; na celu musi być zainstalowany `rsync`, inaczej pojawia się
    `rsync: command not found` po stronie zdalnej.
 2. W piaskownicy `run_program` agenta Nexusa port 22 jest zablokowany (proxy przepuszcza tylko 80 i 443), więc tam `rsync` działa
    tylko lokalnie. Zdalnie służy wtedy `rclone` po HTTPS albo tunel opisany w skillu `ssh`.
@@ -31,7 +31,7 @@ Zasady:
 
 ## Algorytm delta
 
-Pomiar z 01.10.2026 (plik losowy 50 MB i mały plik, transfer na `danaco-web`):
+Pomiar z 01.10.2026 (plik losowy 50 MB i mały plik, transfer na `danaco-kvm-gra2`):
 
 | Przebieg | Dane literalne | Dane dopasowane | Wysłane razem |
 |---|---|---|---|
@@ -68,7 +68,7 @@ fragmentu. Bez `--partial` przerwany transfer zostawia niekompletny plik, który
 
 ## Miejsce na dysku
 
-Dysk `/danaco` bywa zapełniony w około 82%, a dyski w innych środowiskach w 91–92%. Przed dużą synchronizacją sprawdź wolne miejsce
+Dysk `/danaco-nexus` bywa zapełniony w około 82%, a dyski w innych środowiskach w 91–92%. Przed dużą synchronizacją sprawdź wolne miejsce
 (`df -h`) i oszacuj transfer próbą na sucho. Cel i próby umieszczaj w `$TMPDIR` albo w katalogu projektu, nigdy w katalogu domowym
 konta ani w `/danaco-nexus/danaco-programs`.
 

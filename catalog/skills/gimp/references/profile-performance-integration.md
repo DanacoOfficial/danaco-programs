@@ -23,11 +23,11 @@ lub `gmic`.
   normalnie; domyślny profil nie został dotknięty.
 - `gimp-console --dump-gimprc` pokazuje: `temp-path "${gimp_temp_dir}"`, `swap-path "${gimp_cache_dir}"`,
   `tile-cache-size 65746014k` (połowa RAM), `num-processors 32`. Przy obrazach z testów (do 6000×4000)
-  GIMP nie założył katalogu w `$XDG_CACHE_HOME` (`/danaco-nexus/danaco-cache/konta/$USER/xdg`) — swap nie był
+  GIMP nie założył katalogu w `$XDG_CACHE_HOME` (`/danaco-nexus/danaco-cache/accounts/$USER/xdg`) — swap nie był
   potrzebny.
 - Własne skrypty `.scm` trzymaj w projekcie albo w `$TMPDIR` i ładuj pełną ścieżką przez `(load "…")`
   (plik pdb-and-diagnostics.md); nie kopiuj ich do `~/.config/GIMP/3.2/scripts`.
-- Wyniki prób w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nigdy w `~` ani w `/usr`.
+- Wyniki prób w `$TMPDIR` (`/danaco-nexus/danaco-cache/accounts/$USER/tmp`), nigdy w `~` ani w `/usr`.
 
 ## Izolowany profil do prób
 

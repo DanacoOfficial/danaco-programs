@@ -85,7 +85,7 @@ grep -o '"hoverProvider":true' lsp.txt
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `panicked … Try to use attached db, but not db is attached` | błąd `ssr`/`search`/`unresolved-references` w 1.98.1 | `ast-grep`, `rg`, `cargo check` |
-| analiza nie ładuje zależności, `Permission denied` | `CARGO_HOME` wskazuje katalog programów | `CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo` |
+| analiza nie ładuje zależności, `Permission denied` | `CARGO_HOME` wskazuje katalog programów | `CARGO_HOME=/danaco-nexus/danaco-cache/accounts/$USER/cargo` |
 | `failed to find any projects` | brak `Cargo.toml` w katalogu | wskaż katalog projektu |
 | długi czas i duże zużycie pamięci | pełna analiza z zależnościami | `--disable-build-scripts`, `--disable-proc-macros` dla szybkiej próby |
 

@@ -78,7 +78,7 @@ nie trafią do indeksu, a wyszukiwanie po polsku będzie gorsze. Przy zapytaniac
 
 ## 6. Katalog danych
 
-Domyślny `-data-dir` to bieżący katalog (pomoc pokazuje na przykład `default: /danaco-nexus/danaco-user/admin/.`).
+Domyślny `-data-dir` to bieżący katalog (pomoc pokazuje na przykład `default: /danaco-nexus/danaco-cache/accounts/danaco-official/.`).
 Uruchomione z katalogu domowego zapisze tam bazę, więc zawsze podawaj `-data-dir` w katalogu projektu. Baza
 leży w podkatalogu `photon_data`. `photon serve` na katalogu bez niego kończy się
 `IOException: OpenSearch database not found`.

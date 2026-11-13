@@ -32,7 +32,7 @@ a bez nich na stderr pojawia się `warstwa zapisu (flutter): bwrap niedostepny �
 
 | Co | Gdzie | Zapis |
 |---|---|---|
-| `GRADLE_USER_HOME` (demony, dystrybucje wrappera, transformacje) | `/danaco-nexus/danaco-cache/konta/<konto>/gradle` | tak, prywatnie dla konta |
+| `GRADLE_USER_HOME` (demony, dystrybucje wrappera, transformacje) | `/danaco-nexus/danaco-cache/accounts/<konto>/gradle` | tak, prywatnie dla konta |
 | zależności Maven i Google (`modules-2`) | `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/packages/gradle/caches` | nie; brakujące artefakty trafiają do pamięci konta |
 | wyniki | `build/app/outputs/…` w projekcie | tak |
 

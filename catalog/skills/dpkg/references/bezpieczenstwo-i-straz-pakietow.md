@@ -49,7 +49,7 @@ straż nie chroni przed przypadkowym `dpkg -r` albo `dpkg -P` — ochroną jest 
 diagnostyka takich poleceń nie wykonuje.
 
 Straży nie obchodzisz, nie zmieniasz listy i nie zdejmujesz atrybutów z plików konfiguracji. Gdy
-diagnoza wykaże potrzebę nowego pakietu (np. `smartmontools` albo `nvme-cli` na danaco-server),
+diagnoza wykaże potrzebę nowego pakietu (np. `smartmontools` albo `nvme-cli` na danaco-kvm-gra2),
 przekazujesz właścicielowi nazwę pakietu i uzasadnienie.
 
 ## 3. Rekomendacje napraw dla właściciela
@@ -57,7 +57,7 @@ przekazujesz właścicielowi nazwę pakietu i uzasadnienie.
 | Stan wykryty w diagnozie | Rekomendacja (do decyzji właściciela) |
 |---|---|
 | `rc` po starych jądrach (`linux-image-7.0.0-31-generic` i pokrewne) | `sudo dpkg -P <pakiety>` albo `sudo apt purge` — porządek, bez wpływu na działanie |
-| `ic` (`linux-main-modules-zfs-7.0.0-31-generic` na danaco-server) | sprawdzić `/var/log/dpkg.log`, potem `apt purge` albo dokończenie instalacji |
+| `ic` (`linux-main-modules-zfs-7.0.0-31-generic` na danaco-kvm-gra2) | sprawdzić `/var/log/dpkg.log`, potem `apt purge` albo dokończenie instalacji |
 | `iU`, `iF`, `iH` | `sudo dpkg --configure -a`, przy błędzie — dziennik i skrypt pakietu |
 | trzecia litera `R` | `sudo apt install --reinstall <pakiet>` |
 | zmieniony plik programu (bez `c`) w `dpkg -V` | ustalić przyczynę; przeinstalowanie przywróci plik z pakietu |

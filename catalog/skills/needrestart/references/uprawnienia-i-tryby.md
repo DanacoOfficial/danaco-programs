@@ -12,8 +12,8 @@ temat: "needrestart z sudo i bez: co widzi konto bez roota, fałszywy stan jądr
 
 Sięgnij po ten plik, gdy wynik `needrestart` bez `sudo` wygląda na „wszystko w porządku” albo na „trzeba
 zrestartować serwer”, gdy wybierasz tryb restartu albo opisu, albo gdy musisz mieć pewność, że wywołanie
-niczego nie zrestartuje. Zachowanie sprawdzono 09.10.2026 na danaco-nexus (konto `admin`) i
-danaco-server (konto `admin` przez SSH).
+niczego nie zrestartuje. Zachowanie sprawdzono 09.10.2026 na danaco-nexus (konto `danaco-official`) i
+danaco-kvm-gra2 (konto `danaco-official` przez SSH).
 
 ## 1. Co widzi konto bez roota
 
@@ -40,8 +40,8 @@ nie potrafi porównać kompilacji — zgłasza „aktualizację zgodną z ABI”
 nie raportuj. Zamiennik bez roota: porównanie `uname -r` z najnowszym plikiem
 `ls -v /boot/vmlinuz-* | tail -n 1` (porównanie wersji, bez kompilacji).
 
-Na danaco-server `needrestart -b` bez roota wypisał dodatkowo `NEEDRESTART-PID: server=2450907` i
-podobne — to procesy konta `admin` (np. programy uruchomione w sesji), nie usługi systemu.
+Na danaco-kvm-gra2 `needrestart -b` bez roota wypisał dodatkowo `NEEDRESTART-PID: server=2450907` i
+podobne — to procesy konta `danaco-official` (np. programy uruchomione w sesji), nie usługi systemu.
 
 ## 2. Tryby restartu (`-r`)
 
@@ -92,11 +92,11 @@ wymusza `l`. W trybie wsadowym (`-b`, a także `-p` i `-o`) usługi są tylko wy
 Dwóch ostatnich asystent nie uruchamia. W przepisach paczki nie ma `sudo` (zakaz standardu), więc
 pełne wywołania są oznaczone jako `przepis-bez-uruchomienia`.
 
-## 6. danaco-server przez SSH
+## 6. danaco-kvm-gra2 przez SSH
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'sudo -n needrestart -b -r l'
-ssh -o BatchMode=yes danaco-server 'sudo -n needrestart -p'; echo "kod=$?"
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n needrestart -b -r l'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n needrestart -p'; echo "kod=$?"
 ```
 
 `sudo -n` nie pyta o hasło: gdyby reguła `sudo` wymagała hasła, polecenie zakończy się błędem zamiast

@@ -94,7 +94,7 @@ W piaskownicy agenta (`run_program`) Chromium uruchamiany przez Puppeteer nie st
 proces kończy się kodem 2 i nie powstaje plik. Przyczyną jest piaskownica Chromium, której `bwrap` nie pozwala
 zbudować; zmienna `ELECTRON_DISABLE_SANDBOX` nie wystarcza, bo dotyczy Electrona, a nie flag przekazywanych przez
 Puppeteer. Rozwiązanie to plik konfiguracji z `{"args":["--no-sandbox"]}` i opcja `-p pcfg.json` w każdym wywołaniu
-`mmdc`. Sprawdzono je na renderach SVG, PNG, PDF i na wejściu Markdown. W powłoce konta `admin` (bez `bwrap`)
+`mmdc`. Sprawdzono je na renderach SVG, PNG, PDF i na wejściu Markdown. W powłoce konta `danaco-official` (bez `bwrap`)
 `mmdc` działa także bez tej opcji, ale z opcją działa wszędzie, więc stosuj ją zawsze.
 
 ## 8. Praca masowa i ikony

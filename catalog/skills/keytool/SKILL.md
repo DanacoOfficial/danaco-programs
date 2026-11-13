@@ -21,7 +21,7 @@ serwera) i `trustedCertEntry` (certyfikat zaufany — truststore klienta).
 ## Zasady na tym serwerze
 
 - **Zawsze `-keystore plik`**. Domyślny magazyn to `~/.keystore`, a `~` jest zamknięty do zapisu:
-  `keytool error: java.io.FileNotFoundException: /danaco-nexus/danaco-user/admin/.keystore (Brak dostępu)`.
+  `keytool error: java.io.FileNotFoundException: /danaco-nexus/danaco-cache/accounts/danaco-official/.keystore (Brak dostępu)`.
   Magazyn trzymaj w katalogu projektu (z prawami 0600) albo w `$TMPDIR` dla prób.
 - **Hasła ze zmiennej**: `-storepass:env HASLO`, `-keypass:env`, `-srcstorepass:env`,
   `-deststorepass:env` (albo `:file`). Hasło w wierszu poleceń trafia do historii i listy procesów.

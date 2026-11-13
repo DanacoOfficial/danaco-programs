@@ -3,7 +3,7 @@ skill: journalctl
 danaco-id: danaco-id-1201
 program: journalctl
 plik: references/scenariusze-diagnostyczne.md
-temat: "Diagnoza krok po kroku z journalctl: błędy od rozruchu, usługa, która nie wstaje, restart serwera, jądro i dyski, logowania SSH, danaco-server"
+temat: "Diagnoza krok po kroku z journalctl: błędy od rozruchu, usługa, która nie wstaje, restart serwera, jądro i dyski, logowania SSH, danaco-kvm-gra2"
 ---
 
 # Scenariusze diagnostyczne z journalctl
@@ -13,7 +13,7 @@ temat: "Diagnoza krok po kroku z journalctl: błędy od rozruchu, usługa, któr
 Sięgnij po ten plik, gdy prowadzisz diagnozę serwera od pytania właściciela do raportu: co się psuło,
 dlaczego usługa nie działa, co poprzedziło restart, czy jądro zgłasza problemy sprzętowe, kto się
 logował. Każdy scenariusz podaje kolejne polecenia i to, czego szukać w wyniku. Polecenia dotyczą
-danaco-nexus (z `sudo`); na danaco-server te same polecenia uruchamiasz przez SSH bez `sudo`.
+danaco-nexus (z `sudo`); na danaco-kvm-gra2 te same polecenia uruchamiasz przez SSH bez `sudo`.
 
 ## 1. „Co się psuło od restartu?”
 
@@ -80,14 +80,14 @@ filtr `-u ssh.service` też je obejmuje.
 ## 6. „Sprawdź oba serwery”
 
 ```bash
-for s in danaco-nexus danaco-server; do
+for s in danaco-nexus danaco-kvm-gra2; do
   echo "== $s"
   if [ "$s" = danaco-nexus ]; then sudo journalctl -q -p err -b -o cat --no-pager | wc -l
   else ssh -o BatchMode=yes "$s" 'journalctl -q -p err -b -o cat --no-pager | wc -l'; fi
 done
 ```
 
-09.10.2026 wynik: danaco-nexus 1388 błędów od rozruchu, danaco-server 26. Różnica wynika z usług
+09.10.2026 wynik: danaco-nexus 1388 błędów od rozruchu, danaco-kvm-gra2 26. Różnica wynika z usług
 uruchomionych na danaco-nexus, nie z wieku rozruchu; zawsze porównuj ranking źródeł, nie same liczby.
 
 ## 7. Zadania okresowe i zegary

@@ -39,7 +39,7 @@ W poleceniach używasz wspólnej nazwy `design-studio`; klient wybiera strefę p
 rodzaj ma 2 gniazda. W obrębie jednego `--zadanie` otwierasz najwyżej jedną piaskownicę na rodzaj, czyli do trzech naraz (po
 jednej z każdego rodzaju), każdą z własnym ekranem i podglądem; ponowny `start` tego samego rodzaju z tym `--zadanie` zwraca
 `"juz_trwala": true` i niczego nie zmienia (narzędzie zmienia `zmien-profil`). Admin może zająć oba gniazda rodzaju przez dwa
-różne `--zadanie`, agent jedno.
+różne `--zadanie`.
 
 ## 2. Polecenia
 
@@ -52,7 +52,7 @@ rozwija zmiennych powłoki, więc `pobierz` z `--zadanie "$ZMIENNA"` jest odrzuc
 
 | Operacja | Działanie |
 |---|---|
-| `start --profil P --projekt KATALOG [--czekaj S]` | piaskownica dla jednego projektu z `/danaco-nexus/danaco-projects` (konto admin, agent); start trwa poniżej sekundy, narzędzie główne rysuje się dłużej (Blender ok. 30 s) i wczytuje pliki projektu (`.penpot`, `.blend`, kompozycja HyperFrames, `.kdenlive`); przy zajętych gniazdach polecenie czeka w kolejce do `--czekaj` sekund (domyślnie 21600) |
+| `start --profil P --projekt KATALOG [--czekaj S]` | piaskownica dla jednego projektu z `/danaco-nexus/danaco-projects` (konto `danaco-official`); start trwa poniżej sekundy, narzędzie główne rysuje się dłużej (Blender ok. 30 s) i wczytuje pliki projektu (`.penpot`, `.blend`, kompozycja HyperFrames, `.kdenlive`); przy zajętych gniazdach polecenie czeka w kolejce do `--czekaj` sekund (domyślnie 21600) |
 | `przeslij KATALOG [--zastap]` | zawartość katalogu hosta do `/praca` (bez dowiązań; limit w rozdziale „Limity”); `--zastap` robi kopię lustrzaną |
 | `shell 'polecenie bash' [--profil P] [--czas S]` | bash w `/praca`; kod wyjścia polecenia wraca jako kod klienta; stan powłoki (`cd`, zmienne) nie przechodzi między wywołaniami |
 | `ekran PLIK.png [--profil P]` | zrzut ekranu piaskownicy (1920×1080); obejrzyj go narzędziem Read |
@@ -63,7 +63,7 @@ rozwija zmiennych powłoki, więc `pobierz` z `--zadanie "$ZMIENNA"` jest odrzuc
 | `podglad [--profil P]` | tunel SSH i adres noVNC dla właściciela (rozdział „Podgląd dla właściciela”) |
 | `pobierz ŚCIEŻKA… --do KATALOG [--profil P]` | pliki i katalogi z `/praca` (ścieżki względne wobec `/praca`) do katalogu projektu; `--do` jest zakładany; brak wskazanych plików to błąd; `__pycache__` i `*.pyc` są pomijane |
 | `programy --profil P [--dzial D] [--wszystkie]` | wykaz programów z rejestru katalogu, bez sesji (każda rola): programy wspólne, domyślne profilu, dziedziny właściwe profilowi z krótkim opisem; `--wszystkie` dodaje pozostałe dziedziny katalogu (do 60 pozycji na dziedzinę), `--dzial D` jedną dziedzinę w całości; odpowiedź podaje też domyślne, których nie ma już w rejestrze. Lista nie jest zamknięta: cały katalog jest w sesji |
-| `stan [--profil P]` | strefy, gniazda, sesje i rendery (`rendery`, `rendery_obciazenie`); role inne niż `admin` widzą tylko własne sesje, kolejkę i rendery |
+| `stan [--profil P]` | strefy, gniazda, sesje i rendery (`rendery`, `rendery_obciazenie`); role inne niż `danaco-official` widzą tylko własne sesje, kolejkę i rendery |
 | `stop [--profil P]` | koniec piaskownicy; ekran, `/praca` i tmpfs znikają |
 
 `--profil P` wskazuje piaskownicę, gdy masz otwartą więcej niż jedną (klient odmawia z komunikatem „masz kilka piaskownic”);
@@ -224,7 +224,7 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 | Limit | Wartość |
 |---|---|
 | gniazda | 2 na rodzaj piaskownicy; agent zajmuje najwyżej 1 gniazdo rodzaju, 1 gniazdo zostaje w rezerwie dla Nexusa i admina |
-| czas sesji / bezczynność | admin 4 h / 30 min, agent 2 h / 20 min, Nexus 2 h / 15 min (najwyżej 8 h / 1 h według strefy) |
+| czas sesji / bezczynność | `danaco-official` 4 h / 30 min, Nexus 2 h / 15 min (najwyżej 8 h / 1 h według strefy) |
 | jedno polecenie `shell` | do 4 h (`--czas`) |
 | przesłanie do piaskownicy | 4096 MB (film 8192 MB) |
 | wyniki `pobierz` | 8192 MB (grafika i strony), 16384 MB (3D, animacja, film) |
@@ -233,13 +233,13 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 `stan` podaje dla sesji `trwa_s`, `bezczynna_s` i `operacji_w_toku`; bezczynność liczy się od ostatniej operacji klienta
 (aktywność noVNC i zapisy w `/praca` też ją przedłużają).
 
-## 7a. Z danaco-server i z Nexusa
+## 7a. Z danaco-kvm-gra2 i z Nexusa
 
-- **Usługi na danaco-server** (rola `zdalne`, 1 gniazdo w strefie, 1 h / 15 min): to samo polecenie `danaco-vm` na
-  danaco-server przekazuje argumenty przez SSH (konto `danaco-zdalne`). `start --projekt <nazwa>` bierze nazwę projektu, nie
+- **Usługi na danaco-kvm-gra2** (rola `zdalne`, 1 gniazdo w strefie, 1 h / 15 min): to samo polecenie `danaco-vm` na
+  danaco-kvm-gra2 przekazuje argumenty przez SSH (konto `danaco-zdalne`). `start --projekt <nazwa>` bierze nazwę projektu, nie
   ścieżkę (korzeń `/danaco-nexus/danaco-projects/danaco-server-zdalne`); materiały idą `przeslij <katalog>` do `/praca`, wyniki
   wracają `pobierz … --do <katalog lokalny>`, a wyniki `renderuj` odbiera `pobierz-projekt <nazwa> renders/render-<id> --do`
-  (`renderuj --pobierz` jest tam odrzucane). Hook obowiązku studia na danaco-server nie działa; obowiązek metody (koncepcja,
+  (`renderuj --pobierz` jest tam odrzucane). Hook obowiązku studia na danaco-kvm-gra2 nie działa; obowiązek metody (koncepcja,
   przegląd wzorców, obejrzenie arkusza) obowiązuje tak samo.
 - **Klienci Nexusa** (role `nexus` i `przedsionek`): piaskownicę otwiera narzędzie Nexusa `srodowisko` ze strefą
   `design-studio`; katalog projektu wskazuje Nexus, nie model. Klient widzi tylko swoje sesje, kolejkę i rendery, a podgląd

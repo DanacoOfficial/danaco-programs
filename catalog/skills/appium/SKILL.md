@@ -103,7 +103,7 @@ urządzenia czekają ok. 20 s i oznaczają stan środowiska.
 | port 4723 zajęty | inna sesja lub agent | `--port` wolny i zatrzymanie serwera po teście |
 | serwer widoczny z sieci | domyślne `0.0.0.0` | zawsze `--address 127.0.0.1` |
 | `doctor` kończy się kodem 1 | brak `emulator` (wymagany) | to stan serwera; nie obchodź, zgłoś brak urządzenia |
-| `No package.json could be found for "uiautomator2" driver` | nieaktualna ścieżka w `extensions.yaml` kopii środowiska | ścieżka poprawiona we wzorcu; stara kopia konta: zamień `/danaco/programy/` na `/danaco-nexus/danaco-programs/` w `$XDG_CACHE_HOME/appium/node_modules/.cache/appium/extensions.yaml` |
+| `No package.json could be found for "uiautomator2" driver` | nieaktualna ścieżka w `extensions.yaml` kopii środowiska | ścieżka poprawiona we wzorcu; stara kopia konta: sprawdź ścieżkę `/danaco-nexus/danaco-programs/` w `$XDG_CACHE_HOME/appium/node_modules/.cache/appium/extensions.yaml` |
 | równoległe sesje kolidują | ten sam `systemPort` lub urządzenie | osobny `appium:systemPort` i `appium:udid` na sesję |
 | `adb` zostaje w tle | demon uruchomiony przy pierwszym użyciu | `adb kill-server`, gdy nikt inny z niego nie korzysta |
 | sterowniki chcą się instalować w `~` | `APPIUM_HOME` poza pamięcią konta | nie instaluj sterowników; tylko `uiautomator2` jest dostępny |

@@ -1,8 +1,8 @@
 ---
 name: sar
-description: "sar z pakietu sysstat 12.7.7: historia obciążenia serwera Linux z plików /var/log/sysstat (CPU, pamięć, kolejka i load average, dyski, sieć, PSI) w dowolnym oknie czasu oraz pomiar na żywo; w paczce także iostat -x (wykorzystanie i opóźnienia dysków), pidstat (CPU, dysk i pamięć na proces), mpstat -P ALL (rdzenie) i sadf (eksport JSON i CSV). Sięgaj po ten skill przy zleceniach: co obciążało serwer w nocy albo wczoraj o 14, kiedy był szczyt CPU lub load average, czy dysk był wąskim gardłem (%util, await), który proces zjada CPU albo dysk, raport obciążenia z ostatnich dni, porównanie danaco-nexus i danaco-server. Liczby w polskim locale mają przecinek: do parsowania LC_ALL=C albo sadf -j."
+description: "sar z pakietu sysstat 12.7.7: historia obciążenia serwera Linux z plików /var/log/sysstat (CPU, pamięć, kolejka i load average, dyski, sieć, PSI) w dowolnym oknie czasu oraz pomiar na żywo; w paczce także iostat -x (wykorzystanie i opóźnienia dysków), pidstat (CPU, dysk i pamięć na proces), mpstat -P ALL (rdzenie) i sadf (eksport JSON i CSV). Sięgaj po ten skill przy zleceniach: co obciążało serwer w nocy albo wczoraj o 14, kiedy był szczyt CPU lub load average, czy dysk był wąskim gardłem (%util, await), który proces zjada CPU albo dysk, raport obciążenia z ostatnich dni, porównanie danaco-nexus i danaco-kvm-gra2. Liczby w polskim locale mają przecinek: do parsowania LC_ALL=C albo sadf -j."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie sar, iostat, pidstat, mpstat, sadf (bez roota); danaco-server: ten sam sysstat 12.7.7 przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie sar, iostat, pidstat, mpstat, sadf (bez roota); danaco-kvm-gra2: ten sam sysstat 12.7.7 przez ssh danaco-kvm-gra2; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1202
   program: sar
@@ -61,7 +61,7 @@ wyniki, jakie są pułapki. Szczegóły i skrypty wymienia sekcja „Pliki paczk
 | Włączenie | `/etc/default/sysstat`: `ENABLED="true"` |
 | Strefa czasu plików | UTC |
 | Uprawnienia | odczyt historii i pomiary na żywo bez roota; `pidstat -d` innych kont wymaga `sudo` |
-| danaco-server | ten sam sysstat 12.7.7 w `/usr/bin`, 24 CPU, locale `C.UTF-8` |
+| danaco-kvm-gra2 | ten sam sysstat 12.7.7 w `/usr/bin`, 24 CPU, locale `C.UTF-8` |
 
 ## 4. Szybki start
 
@@ -136,7 +136,7 @@ skończył. Pytanie „co było o 14:05” dotyczy wiersza `14:10`.
 - `LC_ALL=C sar ...` daje `Average:` i kropkę dziesiętną — tak pisz wszystkie przepisy i skrypty.
 - `sadf -d` i `sadf -p` też zależą od locale (`35,03`), `sadf -j` nie (zawsze `35.03`).
 - `iostat -o JSON` ma kropki w liczbach, ale pole `date` zapisuje według locale (`09.10.2026`).
-- danaco-server pracuje w `C.UTF-8` — tam wyniki od razu mają kropki; `LC_ALL=C` nie szkodzi.
+- danaco-kvm-gra2 pracuje w `C.UTF-8` — tam wyniki od razu mają kropki; `LC_ALL=C` nie szkodzi.
 - Data w nagłówku tekstowym zależy od locale (`09.10.2026` albo `10/09/26`); datę bierz z `sadf -j`
   (`file-date`).
 
@@ -184,17 +184,17 @@ priorytetem; liczy się wtedy `ldavg-1` i opóźnienie usług, nie samo `%idle`.
 | `pidstat -d` | częściowo | tylko procesy własnego konta; pełny wynik przez `sudo` |
 | zmiana konfiguracji zbierania | nie | `/etc/sysstat/sysstat` — tylko na polecenie właściciela |
 
-## 12. danaco-server przez SSH
+## 12. danaco-kvm-gra2 przez SSH
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'LC_ALL=C sar -q -1 | tail -3'
-ssh -o BatchMode=yes danaco-server 'LC_ALL=C iostat -dxy 1 3'
-ssh -o BatchMode=yes danaco-server 'sadf -j /var/log/sysstat/sa09 -- -u' > server-sa09.json
+ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C sar -q -1 | tail -3'
+ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C iostat -dxy 1 3'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sadf -j /var/log/sysstat/sa09 -- -u' > server-sa09.json
 ```
 
-danaco-server ma ten sam sysstat 12.7.7, tę samą konfigurację (`HISTORY=7`, `-S DISK`), 24 CPU,
-dyski `nvme0n1`, `nvme1n1` i urządzenia `dm-*`. `pidstat -d` z pełnym obrazem: `ssh danaco-server
-'sudo pidstat -d 1 5'` (konto admin ma `sudo` bez hasła). Porównanie dwóch serwerów rób na JSON z
+danaco-kvm-gra2 ma ten sam sysstat 12.7.7, tę samą konfigurację (`HISTORY=7`, `-S DISK`), 24 CPU,
+dyski `nvme0n1`, `nvme1n1` i urządzenia `dm-*`. `pidstat -d` z pełnym obrazem: `ssh danaco-kvm-gra2
+'sudo pidstat -d 1 5'` (konto `danaco-official` ma `sudo` bez hasła). Porównanie dwóch serwerów rób na JSON z
 `sadf -j`, nie na tekście.
 
 ## 13. Skrypty paczki
@@ -332,11 +332,11 @@ LC_ALL=C sar -u -f brak.sa > /dev/null 2>&1 || echo "kod=$?"
 sudo env LC_ALL=C pidstat -d 5 3
 ```
 
-### Przepis 16: historia danaco-server
+### Przepis 16: historia danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server (klucz konta admin)
-ssh -o BatchMode=yes danaco-server 'LC_ALL=C sar -q -1' | tail -3
+# powód: wymaga połączenia SSH z danaco-kvm-gra2 (klucz konta `danaco-official`)
+ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C sar -q -1' | tail -3
 ```
 
 ## 15. Wzorce użycia
@@ -391,7 +391,7 @@ ssh -o BatchMode=yes danaco-server 'LC_ALL=C sar -q -1' | tail -3
 | „Który proces zjada CPU?” | `pidstat -u 2 5` |
 | „Który proces pisze na dysk?” | `sudo pidstat -d 2 5` |
 | „Raport z tygodnia” | `podsumowanie-dnia.sh` dla każdego pliku `saDD` |
-| „Porównaj z danaco-server” | `sadf -j` z obu serwerów, te same pola |
+| „Porównaj z danaco-kvm-gra2” | `sadf -j` z obu serwerów, te same pola |
 | „Czy brakuje pamięci?” | `sar -r`, `sar -W`, `sar -q MEM` |
 
 ## 19. Kolejność działań przy diagnozie obciążenia
@@ -442,7 +442,7 @@ aktywności w plikach, restart w ciągu dnia, dane tylko co 10 minut) i rekomend
 | [references/raporty-i-interpretacja.md](references/raporty-i-interpretacja.md) | gdy czytasz kolumny raportów `sar` i oceniasz, czy wartości oznaczają problem |
 | [references/iostat-pidstat-mpstat.md](references/iostat-pidstat-mpstat.md) | gdy mierzysz dyski, procesy albo rdzenie na żywo |
 | [references/sadf-eksport.md](references/sadf-eksport.md) | gdy eksportujesz dane do JSON lub CSV albo porównujesz dni i serwery |
-| [references/pliki-danych-i-zbieranie.md](references/pliki-danych-i-zbieranie.md) | gdy brakuje danych, wybierasz plik dnia, nagrywasz własny plik albo czytasz dane z danaco-server |
+| [references/pliki-danych-i-zbieranie.md](references/pliki-danych-i-zbieranie.md) | gdy brakuje danych, wybierasz plik dnia, nagrywasz własny plik albo czytasz dane z danaco-kvm-gra2 |
 | [scripts/szczyty-cpu.sh](scripts/szczyty-cpu.sh) | gdy szukasz przedziałów z największym obciążeniem CPU |
 | [scripts/podsumowanie-dnia.sh](scripts/podsumowanie-dnia.sh) | gdy potrzebujesz krótkiego podsumowania dnia z godzinami szczytów |
 

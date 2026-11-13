@@ -34,7 +34,7 @@ i uruchamia jego polecenie. Projekt w katalogu bieżącym zostaje nietknięty (b
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/pnpx` → `pnpm dlx` (nakładka pnpm: magazyn konta, `umask 002`) |
 | wersja | `pnpx --version` = `pnpm --version` → `12.8.1` |
-| pakiety | magazyn `/danaco-nexus/danaco-cache/konta/<konto>/pnpm/store/v11`, środowiska tymczasowe `/danaco-nexus/danaco-cache/packages/pnpm/dlx` |
+| pakiety | magazyn `/danaco-nexus/danaco-cache/accounts/<konto>/pnpm/store/v11`, środowiska tymczasowe `/danaco-nexus/danaco-cache/packages/pnpm/dlx` |
 | alias | `pnx` — dowiązanie prosto do programu, z pominięciem nakładki |
 
 ## 3. Zasady pracy

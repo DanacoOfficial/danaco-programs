@@ -42,7 +42,7 @@ dopiero potem przeniesienie na serwer klienta. Każdą zmianę opcji można cofn
 
 1. **Uruchamiaj z katalogu strony albo z `--path=KATALOG`.** Bez instalacji WordPressa w katalogu
    większość poleceń kończy się błędem `This does not seem to be a WordPress installation`.
-2. **Nie dodawaj `--allow-root` pod kontami admin i agent** — potrzebne tylko przy pracy jako root.
+2. **Nie dodawaj `--allow-root` pod koncie `danaco-official`** — potrzebne tylko przy pracy jako root.
 3. **Hasło administratora generuj i trzymaj w pliku 600** (skrypt zapisuje `<katalog>.haslo`), nigdy
    `--admin_password=admin` ani hasło na ekranie; `--skip-email` tylko w próbach.
 4. **Polecenia `wp wc …` istnieją dopiero po aktywacji WooCommerce** i wymagają `--user=admin`

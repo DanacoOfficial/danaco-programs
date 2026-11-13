@@ -25,7 +25,7 @@ po `kind delete cluster`.
 | wersja | kind v0.33.0 go1.26.7 |
 | dostawca | `KIND_EXPERIMENTAL_PROVIDER=podman` (nakładka; każde polecenie wypisuje o tym dwa wiersze na stderr) |
 | obraz węzła | `kindest/node:v1.37.0` (w magazynie podman konta) |
-| kubeconfig | domyślnie `/danaco-nexus/danaco-cache/konta/<konto>/kube/config`; do prób `--kubeconfig ./plik` |
+| kubeconfig | domyślnie `/danaco-nexus/danaco-cache/accounts/<konto>/kube/config`; do prób `--kubeconfig ./plik` |
 | czas | `create cluster` około 25 s, `delete cluster` kilka sekund |
 
 Kiedy co innego: operacje na zasobach — `kubectl`; instalacja aplikacji — `helm`; budowa obrazu —

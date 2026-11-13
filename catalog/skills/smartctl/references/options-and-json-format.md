@@ -68,7 +68,7 @@ Opcje sprawdzono w pomocy `smartctl -h` wersji 7.5 na danaco-nexus.
 | `auto` | wykrywanie automatyczne (domyślne) |
 | `test` | tylko wypisz wykryty typ i zakończ |
 
-Na danaco-nexus i danaco-server wszystkie dyski to NVMe bez kontrolera sprzętowego, więc `-d` nie
+Na danaco-nexus i danaco-kvm-gra2 wszystkie dyski to NVMe bez kontrolera sprzętowego, więc `-d` nie
 jest potrzebne.
 
 ## 5. Opcje zmieniające stan urządzenia

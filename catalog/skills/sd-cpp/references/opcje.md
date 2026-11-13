@@ -18,14 +18,14 @@ Czytaj, gdy potrzebujesz opcji spoza przepisów (LoRA, hires, kafelkowanie VAE, 
   tylko plik z `-o` i, przy `--preview`, podgląd z `--preview-path`.
 - **Wartości domyślne zapisują do bieżącego katalogu:** `-o` to `./output.png`, a `--preview-path` to
   `./preview.png`. Zawsze podawaj `-o` z katalogiem projektu (np. `grafika/robocze/…`). Próby
-  zapisuj w `$TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, nigdy w `~`.
+  zapisuj w `$TMPDIR=/danaco-nexus/danaco-cache/accounts/$USER/tmp`, nigdy w `~`.
 - **Pamięć RAM na proces** (szczyt według `/usr/bin/time -v`): Z-Image 11,3 GB przy 256 px i 12,6 GB
   przy 512 px, FLUX.2 klein 9,6 GB, Wan 2.2 od 15,4 GB (320x192) do 23,4 GB (640x352), ESRGAN
   0,5 GB. Uruchamiaj **jeden ciężki proces naraz** i przed startem sprawdź `free -g`.
 - **Drugie uruchomienie ładuje wagi szybciej**, bo 10 GB plików zostaje w pamięci podręcznej systemu:
   `loading tensors completed, taking 1.12s (read: 1.00s …)`. To pamięć jądra, nie katalog na dysku.
 - **Własne pliki**, czyli skonwertowane GGUF (przepis 12) i własne LoRA, trzymaj w projekcie albo
-  w `/danaco-nexus/danaco-cache/konta/$USER/`. Katalog `/danaco-nexus/danaco-programs/models` jest tylko do odczytu.
+  w `/danaco-nexus/danaco-cache/accounts/$USER/`. Katalog `/danaco-nexus/danaco-programs/models` jest tylko do odczytu.
 
 ## Przegląd opcji
 

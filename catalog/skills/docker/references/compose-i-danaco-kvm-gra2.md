@@ -2,17 +2,17 @@
 skill: docker
 danaco-id: danaco-id-1211
 program: docker
-plik: references/compose-i-danaco-server.md
-temat: "Projekty Compose na danaco-nexus (ls, ps, config, pliki wersji) i diagnoza dockera na danaco-server przez SSH"
+plik: references/compose-i-danaco-kvm-gra2.md
+temat: "Projekty Compose na danaco-nexus (ls, ps, config, pliki wersji) i diagnoza dockera na danaco-kvm-gra2 przez SSH"
 ---
 
-# Projekty Compose i praca na danaco-server
+# Projekty Compose i praca na danaco-kvm-gra2
 
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy diagnozujesz usługę uruchomioną przez `docker compose` (projekt Nexus,
-poczta, usługi danaco-server), gdy trzeba ustalić, z którego pliku Compose powstał projekt, albo gdy
-te same polecenia odczytu wykonujesz na danaco-server przez SSH.
+poczta, usługi danaco-kvm-gra2), gdy trzeba ustalić, z którego pliku Compose powstał projekt, albo gdy
+te same polecenia odczytu wykonujesz na danaco-kvm-gra2 przez SSH.
 
 ## 1. Projekty Compose na danaco-nexus
 
@@ -62,23 +62,23 @@ w etykietach kontenera pliki z każdego `up`; aktualną wersję usług ustala si
 - Łańcuch `DOCKER-USER` jest miejscem na własne reguły filtrujące ruch do kontenerów; na danaco-nexus
   jest pusty.
 
-## 5. danaco-server przez SSH
+## 5. danaco-kvm-gra2 przez SSH
 
-| Rzecz | danaco-server (sprawdzone 09.10.2026) |
+| Rzecz | danaco-kvm-gra2 (sprawdzone 09.10.2026) |
 |---|---|
 | Program | `/usr/bin/docker` 29.1.3 (`docker.io` 29.1.3-0ubuntu4.1), Compose 2.40.3 |
 | Dostęp | konto `admin` w grupie `docker` — odczyt bez sudo |
 | Kontenery | 11 działających: Qdrant, Collabora, Nextcloud (dwie instancje z PostgreSQL i Redis), zestaw `danaco-aio` (PostgreSQL, Redis, MinIO) |
 | Zajętość | 6 obrazów (5,8 GB), 11 kontenerów (795 MB) |
-| `daemon.json` | `data-root` `/danaco-server/danaco-cache/containers/docker`, `ip` `127.0.0.1`, `live-restore` `true`, `log-driver` `json-file` (10m × 3) |
+| `daemon.json` | `data-root` `/danaco-kvm-gra2/danaco-cache/containers/docker`, `ip` `127.0.0.1`, `live-restore` `true`, `log-driver` `json-file` (10m × 3) |
 
 Wzorce wywołań:
 
 ```bash
-ssh -o BatchMode=yes danaco-server "docker ps -a --format '{{.Names}}|{{.Status}}'"
-ssh -o BatchMode=yes danaco-server "docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}} {{.RestartCount}}' NAZWA"
-ssh -o BatchMode=yes danaco-server "docker logs --tail 50 -t NAZWA 2>&1"
-ssh -o BatchMode=yes danaco-server "docker system df"
+ssh -o BatchMode=yes danaco-kvm-gra2 "docker ps -a --format '{{.Names}}|{{.Status}}'"
+ssh -o BatchMode=yes danaco-kvm-gra2 "docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}} {{.RestartCount}}' NAZWA"
+ssh -o BatchMode=yes danaco-kvm-gra2 "docker logs --tail 50 -t NAZWA 2>&1"
+ssh -o BatchMode=yes danaco-kvm-gra2 "docker system df"
 ```
 
 Szablony Go w cudzysłowie podwójnym przechodzą przez powłokę zdalną bez zmian, bo `{{` nie jest
@@ -86,27 +86,27 @@ interpretowane; znak `$` w poleceniu trzeba ująć w apostrofy albo poprzedzić 
 `-o BatchMode=yes` sprawia, że brak klucza kończy się błędem zamiast pytania o hasło.
 
 Skryptu paczki można użyć zdalnie, przesyłając go na wejście powłoki:
-`ssh -o BatchMode=yes danaco-server bash -s -- --tylko-problemy < $SKILL_DIR/scripts/przeglad-kontenerow.sh`.
+`ssh -o BatchMode=yes danaco-kvm-gra2 bash -s -- --tylko-problemy < $SKILL_DIR/scripts/przeglad-kontenerow.sh`.
 
-## 6. Fail2ban na danaco-server
+## 6. Fail2ban na danaco-kvm-gra2
 
-Na danaco-server działa fail2ban 1.1.0 z jedną klatką `sshd`, który blokuje adresy we własnej tablicy
+Na danaco-kvm-gra2 działa fail2ban 1.1.0 z jedną klatką `sshd`, który blokuje adresy we własnej tablicy
 nftables `inet f2b-table`. Stan klatki odczytuje się tylko tam:
-`ssh danaco-server sudo -n fail2ban-client status sshd`. Na danaco-nexus fail2ban nie jest używany.
+`ssh danaco-kvm-gra2 sudo -n fail2ban-client status sshd`. Na danaco-nexus fail2ban nie jest używany.
 Blokady fail2ban nie dotyczą ruchu do kontenerów przez porty opublikowane dockera, bo ten ruch idzie
 łańcuchem `FORWARD`, nie `INPUT`.
 
 ## 7. Różnice istotne przy diagnozie
 
-- `live-restore` na danaco-server: restart demona nie zatrzymuje kontenerów, więc `StartedAt` kontenera
+- `live-restore` na danaco-kvm-gra2: restart demona nie zatrzymuje kontenerów, więc `StartedAt` kontenera
   może być starszy niż start usługi `docker`.
-- `json-file` na danaco-server pozwala odczytać plik dziennika bezpośrednio (z sudo), gdy `docker logs`
+- `json-file` na danaco-kvm-gra2 pozwala odczytać plik dziennika bezpośrednio (z sudo), gdy `docker logs`
   jest zbyt wolny; na danaco-nexus sterownik `local` ma format binarny i czyta się go tylko przez
   `docker logs`.
-- Konto `admin` na danaco-server należy do grup `adm` i `systemd-journal`, więc `journalctl -u docker`
+- Konto `admin` na danaco-kvm-gra2 należy do grup `adm` i `systemd-journal`, więc `journalctl -u docker`
   działa tam bez sudo; na danaco-nexus wymaga sudo.
 
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `docker` · danaco-id-1211 · plik `references/compose-i-danaco-server.md`
+Skill `docker` · danaco-id-1211 · plik `references/compose-i-danaco-kvm-gra2.md`

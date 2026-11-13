@@ -74,7 +74,7 @@ przygotuje `git-cliff --unreleased`; wydania budowane z kodu Go obsługuje `gore
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `You are not logged into any GitHub hosts`, kod 1 / 4 | konto bez logowania (np. agent) | `GH_TOKEN` od właściciela albo praca z konta admin |
+| `You are not logged into any GitHub hosts`, kod 1 / 4 | konto bez logowania | `GH_TOKEN` od właściciela albo praca z konta `danaco-official` |
 | `could not read Username for 'https://github.com'` | git bez pomocnika poświadczeń | `-c credential.helper='!gh auth git-credential'` |
 | `HTTP 404: Not Found`, kod 1 | zła ścieżka, cudze prywatne repozytorium, `orgs/…` dla konta użytkownika | `gh repo list`, `users/…` zamiast `orgs/…` |
 | za mało wyników | brak `--paginate`, domyślny `--limit` 30 | `--paginate`, `--limit N` |

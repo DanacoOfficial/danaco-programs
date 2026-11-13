@@ -108,7 +108,7 @@ i szczegóły: `references/svg-outside-browser-and-brand-theme.md`.
 
 ## 6. Zasady działania
 
-1. Każde wywołanie `mmdc` ma `-p pcfg.json`; w powłoce konta `admin` działa też bez niej, ale z nią działa wszędzie.
+1. Każde wywołanie `mmdc` ma `-p pcfg.json`; w powłoce konta `danaco-official` działa też bez niej, ale z nią działa wszędzie.
 2. Sprawdzaj kod wyjścia: błąd składni daje kod 1 i brak pliku wyjściowego.
 3. Dla SVG, który wyjdzie poza stronę WWW, użyj motywu bez etykiet HTML i sprawdź `grep -c foreignObject`.
 4. PNG do dokumentu renderuj w skali 2 (`-s 2`).

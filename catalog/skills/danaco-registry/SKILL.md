@@ -2,7 +2,7 @@
 name: danaco-registry
 description: "danaco-registry (catalog/entry.py): jedyna dozwolona droga zapisu do rejestru katalogu programów Danaco (registry/*.json, aliases.json, categories.json, indexes.json): pokaz, ustaw, usun-pole, zastap, dodaj, usun, przenies, alias, usun-alias, dzial. Każda zmiana idzie pod blokadą catalog/.registry-lock, z kontrolą zmienianego wpisu według schematu i standardu 2 oraz zapisem atomowym, więc wielu agentów może równolegle zmieniać wpisy tego samego pliku. Skrypt paczki tworzy kopię rejestru do bezpiecznych prób. Sięgaj po ten skill przy zleceniach: zmień opis albo pole programu w rejestrze, zastąp wpis po przepisaniu opisów w standardzie 2, dodaj nowy program, usuń program, przenieś do innej dziedziny, zamień na alias, opis dziedziny, dlaczego wpis został odrzucony."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie danaco-registry (zapis wymaga prawa zapisu do katalog/, konta admin i agent); pozostałe serwery: nie dotyczy"
+compatibility: "danaco-nexus: uruchamianie po nazwie danaco-registry (zapis wymaga prawa zapisu do katalog/, konto `danaco-official`); pozostałe serwery: nie dotyczy"
 metadata:
   danaco-id: danaco-id-1240
   program: danaco-registry

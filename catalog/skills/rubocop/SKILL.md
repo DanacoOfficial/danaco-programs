@@ -24,7 +24,7 @@ więc nadaje się do kontroli pre-commit i CI.
 | polecenie | `rubocop` → nakładka `bin/rubocop` → gemy w `/danaco-nexus/danaco-programs/code/rubocop/srodowisko` |
 | wersja | RuboCop 1.91.0 (parser Prism 1.9), Ruby 3.4.11 |
 | wtyczki | brak `rubocop-rails`, `rubocop-rspec`, `rubocop-performance` — w projekcie z nimi wołaj `bundle exec rubocop` |
-| pamięć podręczna | `~/.cache` → `/danaco-nexus/danaco-cache/konta/<konto>/xdg/<uid>/rubocop_cache`; inne miejsce: `--cache-root` |
+| pamięć podręczna | `~/.cache` → `/danaco-nexus/danaco-cache/accounts/<konto>/xdg/<uid>/rubocop_cache`; inne miejsce: `--cache-root` |
 | kody wyjścia | 0 brak naruszeń, 1 są naruszenia, 2 błąd (np. brak pliku, zła konfiguracja) |
 
 Wersja jest stała, ustalona instalacją serwera. Projekt z RuboCopem w `Gemfile.lock` uruchamiaj przez

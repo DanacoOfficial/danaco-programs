@@ -27,7 +27,7 @@ Kiedy czytać ten plik: gdy Serena zwraca błąd, działa wolno albo trzeba ją 
 - Indeks (`serena project index`) w dużym repozytorium trwa długo i zajmuje pamięć serwera języka
   (setki MB dla dużych projektów TS) – buduj go raz i trzymaj w `.serena/cache/`.
 - Jeden rozgrzany serwer HTTP (przepis „Serwer MCP przez HTTP (streamable-http)”) zamiast wielu procesów stdio, gdy pracuje kilku klientów.
-- Pamięć podręczna konta: `/danaco-nexus/danaco-cache/konta/<konto>/serena` (26 MB po Pythonie i TS).
+- Pamięć podręczna konta: `/danaco-nexus/danaco-cache/accounts/<konto>/serena` (26 MB po Pythonie i TS).
 
 ## Typowe błędy: objaw → przyczyna → naprawa
 

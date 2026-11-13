@@ -8,7 +8,7 @@
 #   podglad.sh stop KATALOG              zatrzymuje procesy z KATALOG/pids i usuwa katalog
 # PID-y trafiają do pliku od razu po starcie, bo na współdzielonym koncie nie wolno zabijać procesów po nazwie.
 set -eu
-: "${TMPDIR:=/danaco-nexus/danaco-cache/konta/$(id -un)/tmp}"
+: "${TMPDIR:=/danaco-nexus/danaco-cache/accounts/$(id -un)/tmp}"
 tu="$(cd "$(dirname "$0")" && pwd)"
 case "${1:-}" in
   start)

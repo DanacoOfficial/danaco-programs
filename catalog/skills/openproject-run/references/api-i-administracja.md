@@ -29,7 +29,7 @@ curl -s -u "apikey:$T" -X POST http://127.0.0.1:PORT/api/v3/projects \
 curl -s -u "apikey:$T" http://127.0.0.1:PORT/api/v3/projects | jq '.total, [._embedded.elements[].identifier]'
 ```
 
-Sprawdzone: `users/me` zwraca `User` z kontem `admin` i językiem `pl`, `POST /projects` zwraca `Project`, lista po seedzie ma 3 projekty (dwa demonstracyjne i nowy). Odpowiedzi to HAL JSON: pola `_type`, `_links`, `_embedded`.
+Sprawdzone: `users/me` zwraca `User` z kontem `danaco-official` i językiem `pl`, `POST /projects` zwraca `Project`, lista po seedzie ma 3 projekty (dwa demonstracyjne i nowy). Odpowiedzi to HAL JSON: pola `_type`, `_links`, `_embedded`.
 
 ## Konsola i zadania
 
@@ -39,7 +39,7 @@ Sprawdzone: `users/me` zwraca `User` z kontem `admin` i językiem `pl`, `POST /p
 
 ## Konta
 
-Konto `admin` z seeda: zmień hasło po pierwszym logowaniu (aplikacja wymusza zmianę). Nowe konta zakładaj w panelu administracji. Haseł nie wpisuj w polecenia powłoki; podawaj je w panelu albo przez zmienną środowiska czytaną w kodzie.
+Konto `danaco-official` z seeda: zmień hasło po pierwszym logowaniu (aplikacja wymusza zmianę). Nowe konta zakładaj w panelu administracji. Haseł nie wpisuj w polecenia powłoki; podawaj je w panelu albo przez zmienną środowiska czytaną w kodzie.
 
 ---
 

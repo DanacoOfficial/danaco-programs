@@ -380,7 +380,7 @@ bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --setenv TMPDIR /tmp \
 | przy wielu plikach jest jeden PDF | `-o PLIK` zamiast katalogu | `-o KATALOG` |
 | `safe mode was removed` | `-dsafe` | piaskownica bwrap |
 | akordy nie pasują do nut po transpozycji | `\transpose` tylko na melodii | transponuj każdy kontekst |
-| w PDF są ścieżki `/danaco/…` | domyślne point-and-click | `-dno-point-and-click` |
+| w PDF są ścieżki `/danaco-nexus/…` | domyślne point-and-click | `-dno-point-and-click` |
 | stopka „Music engraving by LilyPond” | domyślny `tagline` | `tagline = ##f` w `\header` |
 | brak pliku MIDI | brak bloku `\midi { }` | dodaj albo odkomentuj `\midi` |
 | rozmyty PNG | domyślne 101 dpi | `-dresolution=300` albo PDF |

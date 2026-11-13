@@ -716,7 +716,7 @@
     "bpftrace": {
       "dziedzina": "diagnostyka",
       "katalog": "system/dodatki-web-kod-p3a",
-      "opis": "bpftrace: jednolinijkowe sondy eBPF do śledzenia jądra i procesów na żywo (bpftrace 0.25.0): kto otwiera jakie pliki, histogramy opóźnień odczytów i dysku, nowe procesy, sygnały, kody błędów connect, czas nawiązania i retransmisje TCP, profil CPU. Wymaga roota lub CAP_BPF: na koncie admin nawet -l k",
+      "opis": "bpftrace: jednolinijkowe sondy eBPF do śledzenia jądra i procesów na żywo (bpftrace 0.25.0): kto otwiera jakie pliki, histogramy opóźnień odczytów i dysku, nowe procesy, sygnały, kody błędów connect, czas nawiązania i retransmisje TCP, profil CPU. Wymaga roota lub CAP_BPF: na koncie `danaco-official` nawet -l k",
       "polecenia": [
         "bpftrace"
       ]
@@ -1764,7 +1764,7 @@
     "danaco-vm": {
       "dziedzina": "danaco",
       "katalog": "",
-      "opis": "Steruje jednorazowymi maszynami wirtualnymi stref środowisk Danaco z kont admin i agent: windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca. Pokazuje strefy, stan, gniazda i kolejkę, uruchamia sesję, przesyła projekt i programy serwera, wykonuje polecenia (",
+      "opis": "Steruje jednorazowymi maszynami wirtualnymi stref środowisk Danaco z konta `danaco-official`: windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca. Pokazuje strefy, stan, gniazda i kolejkę, uruchamia sesję, przesyła projekt i programy serwera, wykonuje polecenia (",
       "polecenia": [
         "danaco-vm"
       ]
@@ -3868,7 +3868,7 @@
     "irb": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Interaktywna konsola Ruby (IRB 1.18 na koncie admin, 1.14.3 dołączony do Ruby 3.4.11): liczy wyrażenia, pokazuje metody obiektu (ls), ładuje kod projektu (-Ilib -r) i gemy z Gemfile (bundle exec irb), a bez terminala czyta polecenia ze stdin. Używaj, gdy pada „konsola Ruby”, „irb”, „REPL Ruby”, „spr",
+      "opis": "Interaktywna konsola Ruby (IRB 1.18 na koncie `danaco-official`, 1.14.3 dołączony do Ruby 3.4.11): liczy wyrażenia, pokazuje metody obiektu (ls), ładuje kod projektu (-Ilib -r) i gemy z Gemfile (bundle exec irb), a bez terminala czyta polecenia ze stdin. Używaj, gdy pada „konsola Ruby”, „irb”, „REPL Ruby”, „spr",
       "polecenia": [
         "irb"
       ]
@@ -5532,7 +5532,7 @@
     "nft": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "",
-      "opis": "nft: narzędzie nftables 1.1.6 do odczytu reguł zapory jądra Linux na danaco-nexus i danaco-server — cały zestaw reguł (sudo nft list ruleset), tablice i łańcuchy, wynik JSON (-j), uchwyty reguł (-a), liczniki pakietów, zbiory, tabela inet danaco_nexus_runners, reguły dockera (DOCKER, DOCKER-USER, na",
+      "opis": "nft: narzędzie nftables 1.1.6 do odczytu reguł zapory jądra Linux na danaco-nexus i danaco-kvm-gra2 — cały zestaw reguł (sudo nft list ruleset), tablice i łańcuchy, wynik JSON (-j), uchwyty reguł (-a), liczniki pakietów, zbiory, tabela inet danaco_nexus_runners, reguły dockera (DOCKER, DOCKER-USER, na",
       "polecenia": [
         "nft"
       ]
@@ -6484,7 +6484,7 @@
     "ping": {
       "dziedzina": "diagnostyka",
       "katalog": "",
-      "opis": "ping z iputils 20250605: sprawdzenie osiągalności hosta przez ICMP echo, pomiar strat i opóźnień (rtt min/avg/max/mdev), IPv4 i IPv6, test MTU ścieżki z -M do -s, oraz tracepath z tego samego pakietu: ścieżka i PMTU bez roota. Działa bez sudo (cap_net_raw) na danaco-nexus i danaco-server. Sięgaj po ",
+      "opis": "ping z iputils 20250605: sprawdzenie osiągalności hosta przez ICMP echo, pomiar strat i opóźnień (rtt min/avg/max/mdev), IPv4 i IPv6, test MTU ścieżki z -M do -s, oraz tracepath z tego samego pakietu: ścieżka i PMTU bez roota. Działa bez sudo (cap_net_raw) na danaco-nexus i danaco-kvm-gra2. Sięgaj po ",
       "polecenia": [
         "ping"
       ]
@@ -8892,7 +8892,7 @@
     "tcpdump": {
       "dziedzina": "diagnostyka",
       "katalog": "",
-      "opis": "tcpdump 4.99.6 (libpcap 1.10.6): przechwyt i odczyt pakietów sieciowych z filtrem BPF na serwerach Linux danaco-nexus i danaco-server. Przechwyt z interfejsu wymaga sudo (tcpdump -D, odczyt pliku -r i kompilacja filtra -d działają bez roota). Sięgaj po ten skill obowiązkowo, gdy zlecenie brzmi: co p",
+      "opis": "tcpdump 4.99.6 (libpcap 1.10.6): przechwyt i odczyt pakietów sieciowych z filtrem BPF na serwerach Linux danaco-nexus i danaco-kvm-gra2. Przechwyt z interfejsu wymaga sudo (tcpdump -D, odczyt pliku -r i kompilacja filtra -d działają bez roota). Sięgaj po ten skill obowiązkowo, gdy zlecenie brzmi: co p",
       "polecenia": [
         "tcpdump"
       ]
@@ -9316,7 +9316,7 @@
     "ufw": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "",
-      "opis": "ufw: nakładka na zaporę netfilter w Ubuntu (ufw 0.36.2, zapora aktywna na danaco-nexus i danaco-server) — odczyt stanu zapory i reguł (sudo ufw status verbose, status numbered, show added, show listening, show raw), domyślnych polityk, poziomu logowania i blokad z dziennika /var/log/ufw.log albo jou",
+      "opis": "ufw: nakładka na zaporę netfilter w Ubuntu (ufw 0.36.2, zapora aktywna na danaco-nexus i danaco-kvm-gra2) — odczyt stanu zapory i reguł (sudo ufw status verbose, status numbered, show added, show listening, show raw), domyślnych polityk, poziomu logowania i blokad z dziennika /var/log/ufw.log albo jou",
       "polecenia": [
         "ufw"
       ]

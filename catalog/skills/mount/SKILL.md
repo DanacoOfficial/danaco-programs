@@ -30,7 +30,7 @@ montowanie (`mount URZĄDZENIE KATALOG`, `--bind`) i `umount` wymagają `sudo` i
 |---|---|
 | `/` (30 GB, tylko system) | `/dev/md3` ext4 |
 | `/boot` | `/dev/md2` ext4 |
-| `/danaco`, `/danaco-nexus` (projekty, `$TMPDIR`, kosz) | `/dev/md5` ext4 |
+| `/danaco-nexus` (projekty, `$TMPDIR`, kosz) | `/dev/md5` ext4 |
 | `/tmp` | tmpfs (pamięć) |
 
 Katalogi podręczne roota (`/root/.cache`, `/root/.npm` …) są podpięciami z `/dev/md5`.

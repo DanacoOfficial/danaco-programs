@@ -1,8 +1,8 @@
 ---
 name: sensors
-description: "sensors z lm-sensors 3.6.2: odczyt temperatur sprzętu z jądra (hwmon) bez roota: procesor AMD przez k10temp (Tctl, Tccd1, Tccd2) i dyski NVMe (Composite z progami high i crit), wynik tekstowy, surowy -u i JSON -j, wybór układu po nazwie, własne etykiety przez -c. Sięgaj po ten skill przy zleceniach: jaka jest temperatura procesora albo dysków, czy serwer się przegrzewa, czy NVMe zbliża się do progu, monitoring temperatur do raportu lub skryptu, porównanie temperatur danaco-nexus i danaco-server, dlaczego procesor zwalnia pod obciążeniem. sensors-detect nie jest potrzebny i nie wolno go uruchamiać; wentylatorów i napięć płyty jądro tu nie widzi."
+description: "sensors z lm-sensors 3.6.2: odczyt temperatur sprzętu z jądra (hwmon) bez roota: procesor AMD przez k10temp (Tctl, Tccd1, Tccd2) i dyski NVMe (Composite z progami high i crit), wynik tekstowy, surowy -u i JSON -j, wybór układu po nazwie, własne etykiety przez -c. Sięgaj po ten skill przy zleceniach: jaka jest temperatura procesora albo dysków, czy serwer się przegrzewa, czy NVMe zbliża się do progu, monitoring temperatur do raportu lub skryptu, porównanie temperatur danaco-nexus i danaco-kvm-gra2, dlaczego procesor zwalnia pod obciążeniem. sensors-detect nie jest potrzebny i nie wolno go uruchamiać; wentylatorów i napięć płyty jądro tu nie widzi."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie sensors (bez roota); danaco-server: brak sensors, te same czujniki w /sys/class/hwmon przez ssh danaco-server (skrypt paczki w trybie sysfs); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie sensors (bez roota); danaco-kvm-gra2: brak sensors, te same czujniki w /sys/class/hwmon przez ssh danaco-kvm-gra2 (skrypt paczki w trybie sysfs); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1214
   program: sensors
@@ -32,7 +32,7 @@ Ten plik jest rdzeniem paczki. Szczegóły i skrypt wymienia sekcja „Pliki pac
 - Czy serwer się przegrzewa albo czy NVMe zbliża się do progu `high`/`crit`.
 - Dlaczego procesor zwalnia pod obciążeniem (temperatura przy pełnym obciążeniu).
 - Monitoring temperatur w skrypcie lub raporcie (JSON, TSV skryptem paczki).
-- Porównanie temperatur danaco-nexus i danaco-server.
+- Porównanie temperatur danaco-nexus i danaco-kvm-gra2.
 
 ## 2. Kiedy inny program zamiast `sensors`
 
@@ -56,7 +56,7 @@ Ten plik jest rdzeniem paczki. Szczegóły i skrypt wymienia sekcja „Pliki pac
 | Wersja | `sensors -v` → `sensors version 3.6.2 with libsensors version 3.6.2` |
 | Pakiet systemowy | `lm-sensors` nie jest zainstalowany; jest tylko `libsensors5` z `/etc/sensors3.conf` (z niego ten program nie korzysta) |
 | Uprawnienia | odczyt bez roota; `-s` (zapis ustawień do układu) tylko root |
-| danaco-server | brak `sensors`; czujniki `k10temp` i `nvme` czytelne w `/sys/class/hwmon` |
+| danaco-kvm-gra2 | brak `sensors`; czujniki `k10temp` i `nvme` czytelne w `/sys/class/hwmon` |
 
 W `sbin/` instalacji leżą też `sensors-detect`, `pwmconfig`, `fancontrol`, `isadump`, `isaset` — nie
 uruchamiaj ich: sondują sprzęt albo sterują wentylatorami.
@@ -163,18 +163,18 @@ Więcej: `references/configuration-and-sysfs.md`.
 | `sensors-detect`, `pwmconfig`, `fancontrol` | nie uruchamiać | sondowanie sprzętu, sterowanie wentylatorami |
 | temperatura z SMART NVMe | `sudo smartctl -A /dev/nvme0` | uzupełnienie, nie zamiennik |
 
-## 11. danaco-server
+## 11. danaco-kvm-gra2
 
-Na danaco-server nie ma `sensors` (sprawdzone 09.10.2026), ale jądro udostępnia te same sterowniki:
+Na danaco-kvm-gra2 nie ma `sensors` (sprawdzone 09.10.2026), ale jądro udostępnia te same sterowniki:
 `k10temp` (AMD Ryzen 9 9900X) i dwa `nvme` (Samsung MZVL2512HCJQ-00B07, progi `Composite` high 80,85 °C,
 crit 84,85 °C). Skrypt paczki w trybie `sysfs` działa tam bez instalacji:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'bash -s sysfs' < "$SKILL_DIR/scripts/temperatury.sh"
+ssh -o BatchMode=yes danaco-kvm-gra2 'bash -s sysfs' < "$SKILL_DIR/scripts/temperatury.sh"
 ```
 
 Wynik z 09.10.2026: `Tctl` 38,2 °C, NVMe `Composite` 29,9 i 31,9 °C. Ręcznie:
-`ssh danaco-server 'grep . /sys/class/hwmon/hwmon*/temp*_input'` (wartości w milistopniach).
+`ssh danaco-kvm-gra2 'grep . /sys/class/hwmon/hwmon*/temp*_input'` (wartości w milistopniach).
 
 ## 12. Skrypt paczki
 
@@ -293,11 +293,11 @@ cat /sys/class/hwmon/hwmon*/name | sort | uniq -c
 sudo /danaco-nexus/danaco-programs/devops/lm-sensors/sbin/sensors-detect
 ```
 
-### Przepis 14: temperatury danaco-server
+### Przepis 14: temperatury danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server, gdzie nie ma sensors (tryb sysfs skryptu)
-ssh -o BatchMode=yes danaco-server 'bash -s sysfs' < "$SKILL_DIR/scripts/temperatury.sh"
+# powód: wymaga połączenia SSH z danaco-kvm-gra2, gdzie nie ma sensors (tryb sysfs skryptu)
+ssh -o BatchMode=yes danaco-kvm-gra2 'bash -s sysfs' < "$SKILL_DIR/scripts/temperatury.sh"
 ```
 
 ## 14. Wzorce użycia
@@ -312,7 +312,7 @@ ssh -o BatchMode=yes danaco-server 'bash -s sysfs' < "$SKILL_DIR/scripts/tempera
 | ocena progów z kodem wyjścia | `bash $SKILL_DIR/scripts/temperatury.sh` |
 | próg procesora 85 °C | `bash $SKILL_DIR/scripts/temperatury.sh auto 85` |
 | pomiar pod obciążeniem co 5 s | `for i in $(seq 12); do sensors -j 'k10temp-*' \| jq -r '.[] .Tctl.temp1_input'; sleep 5; done` |
-| temperatury danaco-server | `ssh danaco-server 'bash -s sysfs' < $SKILL_DIR/scripts/temperatury.sh` |
+| temperatury danaco-kvm-gra2 | `ssh danaco-kvm-gra2 'bash -s sysfs' < $SKILL_DIR/scripts/temperatury.sh` |
 
 ## 15. Najczęstsze pułapki
 
@@ -326,7 +326,7 @@ ssh -o BatchMode=yes danaco-server 'bash -s sysfs' < "$SKILL_DIR/scripts/tempera
 | „Specified sensor(s) not found!” | zły wzorzec układu (`coretemp-*` na AMD) | `sensors -j \| jq keys` |
 | własne etykiety innych układów zniknęły | `-c` zastępuje domyślny plik | dopisz potrzebne układy do własnego pliku |
 | `Tctl` skacze o kilkanaście stopni | zmienne obciążenie, krótki pomiar | serię odczytów i `sar -u` z tego czasu |
-| na danaco-server `sensors: command not found` | program tylko na danaco-nexus | tryb `sysfs` skryptu |
+| na danaco-kvm-gra2 `sensors: command not found` | program tylko na danaco-nexus | tryb `sysfs` skryptu |
 
 ## 16. Weryfikacja wyniku
 
@@ -344,7 +344,7 @@ ssh -o BatchMode=yes danaco-server 'bash -s sysfs' < "$SKILL_DIR/scripts/tempera
 | „Czy dyski się nie przegrzewają?” | `sensors -A 'nvme-*'`, `Composite` wobec `high`/`crit`; historia: `sudo smartctl -A` |
 | „Czy serwer się przegrzewa pod obciążeniem?” | seria odczytów co 5 s w czasie pracy, porównanie z `sar -u` |
 | „Monitoring temperatur do skryptu” | `temperatury.sh`, kod wyjścia 1 = przekroczenie |
-| „Porównaj z danaco-server” | ten sam skrypt w trybie `sysfs` przez SSH |
+| „Porównaj z danaco-kvm-gra2” | ten sam skrypt w trybie `sysfs` przez SSH |
 | „Dlaczego procesor zwalnia?” | `Tctl` pod obciążeniem, `grep MHz /proc/cpuinfo`, porównanie z 95 °C |
 
 ## 18. Kolejność działań
@@ -415,7 +415,7 @@ służy do szukania układów I2C/ISA i proponuje zmiany w modułach jądra.
 **Czy `Tctl` to temperatura rdzeni?** To wartość sterująca; temperatury chipletów rdzeni to `Tccd1` i
 `Tccd2`. Przy obciążeniu jednego chipletu jego `Tccd` rośnie szybciej.
 
-**Dlaczego `hwmon0` na danaco-server to inny dysk niż na danaco-nexus?** Numeracja `hwmonN` zależy od
+**Dlaczego `hwmon0` na danaco-kvm-gra2 to inny dysk niż na danaco-nexus?** Numeracja `hwmonN` zależy od
 kolejności ładowania sterowników. Identyfikuj układ po nazwie i adresie PCI, nie po numerze.
 
 ## 22. Raport z użycia
@@ -430,7 +430,7 @@ Raport zawiera: serwer, czas pomiaru (UTC), obciążenie w tym czasie, temperatu
 - Nie używaj `sensors -s` bez polecenia właściciela.
 - Nie oceniaj dysku po `Sensor 1/2` z progiem 65261,8 °C.
 - Nie zmieniaj plików w `/danaco-nexus/danaco-programs/devops/lm-sensors/etc` — własne etykiety przez `-c`.
-- Nie instaluj pakietu `lm-sensors` na danaco-server — wystarczy tryb `sysfs`.
+- Nie instaluj pakietu `lm-sensors` na danaco-kvm-gra2 — wystarczy tryb `sysfs`.
 - Nie wyciągaj wniosków z jednego odczytu przy zmiennym obciążeniu.
 
 ## 24. Pliki paczki
@@ -438,7 +438,7 @@ Raport zawiera: serwer, czas pomiaru (UTC), obciążenie w tym czasie, temperatu
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/sensors-and-thresholds.md](references/sensors-and-thresholds.md) | gdy oceniasz, czy temperatury procesora lub NVMe są bezpieczne, i łączysz je z obciążeniem |
-| [references/configuration-and-sysfs.md](references/configuration-and-sysfs.md) | gdy zmieniasz etykiety, czytasz czujniki bez programu (danaco-server) albo szukasz brakującego czujnika |
+| [references/configuration-and-sysfs.md](references/configuration-and-sysfs.md) | gdy zmieniasz etykiety, czytasz czujniki bez programu (danaco-kvm-gra2) albo szukasz brakującego czujnika |
 | [scripts/temperatury.sh](scripts/temperatury.sh) | gdy potrzebujesz tabeli temperatur z oceną progów i kodem wyjścia do monitoringu |
 
 ---

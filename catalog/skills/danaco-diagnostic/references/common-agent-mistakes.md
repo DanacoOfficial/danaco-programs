@@ -82,7 +82,7 @@ Dobre: `test -s`, albo API (dostępne dla każdego konta). Powód: brak dostępu
 
 ## 14. Jeden serwer za całą flotę
 
-Złe: „wszystkie serwery przeciążone”, bo nexus ma alarm. danaco-server miał w tej chwili PSI 0 i obciążenie 0,02 na wątek.
+Złe: „wszystkie serwery przeciążone”, bo nexus ma alarm. danaco-kvm-gra2 miał w tej chwili PSI 0 i obciążenie 0,02 na wątek.
 Dobre: `porownaj-serwery.py`, a wyłączone serwery wymień jako wyłączone.
 
 ---

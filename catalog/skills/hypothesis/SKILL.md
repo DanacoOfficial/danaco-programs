@@ -21,7 +21,7 @@ Test przykładowy sprawdza to, co autor przewidział. Test właściwościowy opi
 |---|---|
 | biblioteka | Hypothesis 6.168.3 w środowisku `narzedzia` (`/danaco-nexus/danaco-programs/code/python/srodowiska/narzedzia/bin/python`, Python 3.13) |
 | uruchomienie | `$P -m pytest -q`; w środowisku są pytest 9.1.1 i pytest-xdist |
-| baza kontrprzykładów | `HYPOTHESIS_STORAGE_DIRECTORY` = `/danaco-nexus/danaco-cache/konta/<konto>/xdg/hypothesis`, nie katalog projektu |
+| baza kontrprzykładów | `HYPOTHESIS_STORAGE_DIRECTORY` = `/danaco-nexus/danaco-cache/accounts/<konto>/xdg/hypothesis`, nie katalog projektu |
 | polecenie `hypothesis` | nakładka `bin/hypothesis` uruchamia CLI ze środowiska `narzedzia` (6.168.3, ta sama wersja co biblioteka); `hypothesis write` (ghostwriter) działa — `black` jest w środowisku |
 | dodatki | `hypothesis.extra.numpy` i `pytz` nie działają (brak numpy i pytz w środowisku) |
 

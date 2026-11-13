@@ -10,7 +10,7 @@ temat: "Szablon raportu z diagnozy z dziennika systemd: objaw, dowód, przyczyna
 
 | Pole | Wartość |
 |---|---|
-| Serwer | danaco-nexus albo danaco-server |
+| Serwer | danaco-nexus albo danaco-kvm-gra2 |
 | Okno (UTC) | RRRR-MM-DD GG:MM do RRRR-MM-DD GG:MM, rozruch bieżący albo -1 |
 | Uprawnienia | `sudo journalctl` (pełny dziennik) albo konto w grupie `adm` |
 | Sprawdzający | konto i data |

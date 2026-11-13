@@ -81,7 +81,7 @@ mtr -r -w -z -c 100 -n HOST > mtr-raport.txt
 ```
 
 Dołącz godzinę pomiaru (UTC) i ten sam raport w przeciwnym kierunku, jeśli masz dostęp do drugiej
-strony (`ssh danaco-web mtr -r -w -c 50 -n ADRES_NEXUSA`).
+strony (`ssh danaco-kvm-gra2 mtr -r -w -c 50 -n ADRES_NEXUSA`).
 
 ## Pułapki
 

@@ -88,7 +88,7 @@ pętli zwrotnej serwera:
 
 ```bash przepis-bez-uruchomienia
 # powód: tunel otwiera człowiek z własnego komputera, na serwerze nie ma co sprawdzić
-ssh -N -L 9002:127.0.0.1:9002 admin@danaco-nexus
+ssh -N -L 9002:127.0.0.1:9002 danaco-official@danaco-nexus
 ```
 
 Znaczenie elementów:
@@ -97,7 +97,7 @@ Znaczenie elementów:
 |---|---|
 | `-N` | nie uruchamiaj polecenia na serwerze, tylko trzymaj tunel |
 | `-L 9002:127.0.0.1:9002` | port 9002 komputera człowieka kieruj na 127.0.0.1:9002 serwera |
-| `admin@danaco-nexus` | konto i nazwa serwera, na którym działa edytor |
+| `danaco-official@danaco-nexus` | konto i nazwa serwera, na którym działa edytor |
 
 Po otwarciu tunelu człowiek wchodzi w przeglądarce na `http://127.0.0.1:9002/`. Zwróć uwagę na dwie
 rzeczy, które decydują o tym, czy zobaczy swoją wcześniejszą pracę:

@@ -111,7 +111,7 @@ age -p -o dla-klienta.zip.age dla-klienta.zip
 ## Klucze na tym serwerze
 
 - Katalog domowy jest zamknięty do zapisu, a domyślne miejsca narzędzi (`~/.config/sops/age/keys.txt`)
-  nie istnieją. Klucz konta trzymaj w `/danaco-nexus/danaco-cache/konta/<konto>/klucze/` z prawami 600,
+  nie istnieją. Klucz konta trzymaj w `/danaco-nexus/danaco-cache/accounts/<konto>/klucze/` z prawami 600,
   a klucz projektu klienta poza repozytorium projektu.
 - Nie wypisuj klucza prywatnego na ekran ani do dziennika. Do pokazania tożsamości używaj
   `age-keygen -y`, które wypisuje tylko klucz publiczny.

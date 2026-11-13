@@ -1,8 +1,8 @@
 ---
 name: ip
-description: "ip z iproute2 6.19.0: odczyt stanu sieci serwera Linux, czyli adresy (ip -br a), łącza i ich stan (ip -br link), liczniki błędów i odrzuceń (ip -s link), trasy i wybór trasy do celu (ip route get), sąsiedzi ARP i NDP (ip neigh), reguły trasowania, wyjście JSON (ip -j) do skryptów. Odczyt działa bez roota na danaco-nexus i danaco-server. Sięgaj po ten skill obowiązkowo przy zleceniach: jaki adres ma serwer, czy interfejs działa, którędy idzie ruch do hosta, czy są błędy lub odrzucone pakiety na karcie, jakie MTU ma tunel, brak łączności z routerem, sprawdź sieć na danaco-server. Zmiany (ip addr add, ip link set, ip route add) są ulotne i wymagają roota: opisuj je wyłącznie jako ostrzeżenie."
+description: "ip z iproute2 6.19.0: odczyt stanu sieci serwera Linux, czyli adresy (ip -br a), łącza i ich stan (ip -br link), liczniki błędów i odrzuceń (ip -s link), trasy i wybór trasy do celu (ip route get), sąsiedzi ARP i NDP (ip neigh), reguły trasowania, wyjście JSON (ip -j) do skryptów. Odczyt działa bez roota na danaco-nexus i danaco-kvm-gra2. Sięgaj po ten skill obowiązkowo przy zleceniach: jaki adres ma serwer, czy interfejs działa, którędy idzie ruch do hosta, czy są błędy lub odrzucone pakiety na karcie, jakie MTU ma tunel, brak łączności z routerem, sprawdź sieć na danaco-kvm-gra2. Zmiany (ip addr add, ip link set, ip route add) są ulotne i wymagają roota: opisuj je wyłącznie jako ostrzeżenie."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie ip, odczyt bez roota; danaco-server: /usr/sbin/ip z iproute2-6.19.0 przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie ip, odczyt bez roota; danaco-kvm-gra2: /usr/sbin/ip z iproute2-6.19.0 przez ssh danaco-kvm-gra2; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1209
   program: ip
@@ -62,14 +62,14 @@ paczki”.
 | Dział | devops |
 | Odczyt bez roota | `ip a`, `ip link`, `ip -s link`, `ip route`, `ip route get`, `ip neigh`, `ip rule`, `ip -d link`, `ip -j` |
 | Zmiana bez roota | `RTNETLINK answers: Operation not permitted`, kod 2 |
-| danaco-server | `/usr/sbin/ip`, ta sama wersja iproute2-6.19.0 |
+| danaco-kvm-gra2 | `/usr/sbin/ip`, ta sama wersja iproute2-6.19.0 |
 
 Zmiana w izolowanej przestrzeni nazw (`unshare -rn`) działa bez roota i nie dotyka sieci serwera: tam
 możesz bezpiecznie sprawdzić składnię `ip addr add`, `ip link set`, `ip route add`.
 
 ## 4. Sieć serwerów Danaco (stan z 09.10.2026)
 
-| Interfejs | danaco-nexus | danaco-server | Konfiguracja trwała |
+| Interfejs | danaco-nexus | danaco-kvm-gra2 | Konfiguracja trwała |
 |---|---|---|---|
 | `enp6s0` | publiczny IPv4 `/24` i IPv6 `/64`, MTU 1500, trasa domyślna przez DHCP | to samo, inna podsieć | netplan `danaco-cloud-init.yaml` |
 | `enp7s0` | `10.10.0.2/24`, MTU 9000 | `10.10.0.1/24`, MTU 9000 | netplan na nexusie, `danaco-vrack-enp7s0.network` na serwerze |
@@ -122,7 +122,7 @@ Opcje globalne skracasz: `-br` (`-brief`), `-s` (`-statistics`), `-d` (`-details
    `dropped` to problem karty, sterownika albo przeciążenia; stała wartość to historia.
 
 Skrypt `scripts/podsumowanie-sieci.py` wykonuje kroki 1, 2 i 5 dla wszystkich interfejsów naraz i
-wypisuje uwagi; z `--host danaco-server` robi to samo na serwerze przez SSH.
+wypisuje uwagi; z `--host danaco-kvm-gra2` robi to samo na serwerze przez SSH.
 
 ## 7. Odczyt pełnego wyniku `ip a`
 
@@ -352,14 +352,14 @@ Każda taka zmiana jest ulotna: netplan, systemd-networkd albo Docker przywróc�
 usługi lub serwera. Zmianę trwałą robi się w plikach konfiguracji i decyduje o niej właściciel. Zasady
 bezpiecznej zmiany, kolejność i powrót: `references/zmiany-i-przestrzenie-nazw.md`.
 
-## 14. Praca na danaco-server
+## 14. Praca na danaco-kvm-gra2
 
-Na danaco-server jest ta sama wersja (`/usr/sbin/ip`, iproute2-6.19.0). Odczyt nie wymaga `sudo`:
+Na danaco-kvm-gra2 jest ta sama wersja (`/usr/sbin/ip`, iproute2-6.19.0). Odczyt nie wymaga `sudo`:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'ip -br a; ip route get 10.10.0.2; ip -s link show enp7s0'
-ssh -o BatchMode=yes danaco-server 'ip -j -s link' > "$TMPDIR/serwer-link.json"
-python3 $SKILL_DIR/scripts/podsumowanie-sieci.py --host danaco-server --bez-veth
+ssh -o BatchMode=yes danaco-kvm-gra2 'ip -br a; ip route get 10.10.0.2; ip -s link show enp7s0'
+ssh -o BatchMode=yes danaco-kvm-gra2 'ip -j -s link' > "$TMPDIR/serwer-link.json"
+python3 $SKILL_DIR/scripts/podsumowanie-sieci.py --host danaco-kvm-gra2 --bez-veth
 ```
 
 Porównując oba serwery, sprawdź zgodność MTU na końcach łącza (`enp7s0`: 9000 i 9000, `danaco-vrack`:
@@ -399,7 +399,7 @@ serwerze daje `dev enp7s0`).
 | „Serwer nie ma Internetu” | `ip route show default`, `ip neigh show dev enp6s0`, `ping -c 3` routera |
 | „Kontener nie wychodzi do sieci” | `ip -br a show docker0`, `ip route get 1.1.1.1 from 172.17.0.2 iif docker0` |
 | „Czy karta gubi pakiety?” | `ip -s -s link show enp6s0` dwa razy w odstępie |
-| „Porównaj sieć obu serwerów” | `podsumowanie-sieci.py` lokalnie i z `--host danaco-server` |
+| „Porównaj sieć obu serwerów” | `podsumowanie-sieci.py` lokalnie i z `--host danaco-kvm-gra2` |
 
 ## 18. Pytania i odpowiedzi
 
@@ -438,7 +438,7 @@ dostawcy, a router leży poza podsiecią `/64`; `onlink` każe jądru uznać go 
 | [references/odczyt-stanu.md](references/odczyt-stanu.md) | gdy czytasz wynik `ip a`, `ip link`, `ip -s link`, `ip neigh` albo przetwarzasz JSON |
 | [references/trasy-i-reguly.md](references/trasy-i-reguly.md) | gdy ustalasz, którędy idzie ruch: `ip route get`, tablice, reguły, IPv6, trasy Dockera i tunelu |
 | [references/zmiany-i-przestrzenie-nazw.md](references/zmiany-i-przestrzenie-nazw.md) | gdy ktoś każe zmienić adres, trasę lub MTU: ryzyka, trwała konfiguracja, ćwiczenie w `unshare -rn` |
-| [scripts/podsumowanie-sieci.py](scripts/podsumowanie-sieci.py) | gdy chcesz jednym poleceniem zobaczyć stan wszystkich interfejsów i uwagi, lokalnie lub na danaco-server |
+| [scripts/podsumowanie-sieci.py](scripts/podsumowanie-sieci.py) | gdy chcesz jednym poleceniem zobaczyć stan wszystkich interfejsów i uwagi, lokalnie lub na danaco-kvm-gra2 |
 
 ---
 

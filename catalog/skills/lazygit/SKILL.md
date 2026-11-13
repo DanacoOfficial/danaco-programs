@@ -26,7 +26,7 @@ napisania i sprawdzenia pliku konfiguracji oraz przełożenia operacji na polece
 | polecenie | `lazygit` → `/danaco-nexus/danaco-programs/bin/lazygit`, wersja 0.65.1, git 2.53.0 |
 | domyślny katalog konfiguracji | `~/.config/lazygit` (`lazygit --print-config-dir`); katalog domowy konta jest zamknięty do zapisu |
 | własna konfiguracja | `-ucd KATALOG` (katalog) i `-ucf PLIK[,PLIK]` (pliki, późniejsze nadpisują); nakładka `bin/lazygit` bez `-ucd` sama podaje `$DANACO_KONTO/lazygit` (`~/.config` nie powstaje) |
-| stan programu | `XDG_STATE_HOME` w pamięci konta (`…/danaco-cache/konta/<konto>/local/state`) |
+| stan programu | `XDG_STATE_HOME` w pamięci konta (`…/danaco-cache/accounts/<konto>/local/state`) |
 | pliki tymczasowe | `TMPDIR` konta |
 | bez terminala | start kończy się błędem `open /dev/tty: no such device or address` i kodem 1 |
 

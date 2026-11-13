@@ -21,7 +21,7 @@ kluczy i praca bez terminala; obie sprawy rozwiązuje nakładka i stały zestaw 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `gpg` → nakładka `/danaco-nexus/danaco-programs/bin/gpg` → `/usr/bin/gpg` |
-| katalog kluczy | nakładka ustawia `GNUPGHOME=/danaco-nexus/danaco-cache/konta/<konto>/gnupg` (700), gdy zmienna jest pusta; `~/.gnupg` nie powstanie, bo dom jest zamknięty do zapisu |
+| katalog kluczy | nakładka ustawia `GNUPGHOME=/danaco-nexus/danaco-cache/accounts/<konto>/gnupg` (700), gdy zmienna jest pusta; `~/.gnupg` nie powstanie, bo dom jest zamknięty do zapisu |
 | `gpgv`, `gpgconf`, `gpg-agent` | `/usr/bin`, **bez nakładki** — przy nich ustaw `GNUPGHOME` sam |
 | komunikaty | po polsku przy `LANG=pl_PL.UTF-8` („Poprawny podpis…”, „Błędny klucz sesji”); w skryptach czytaj kody i `--status-fd` |
 | kody wyjścia | 0 sukces (także poprawny podpis z ostrzeżeniem o zaufaniu); 1 zły podpis (`gpgv`); 2 błąd: złe hasło, bezużyteczny klucz |

@@ -15,7 +15,7 @@ metadata:
 
 `pysemgrep` → nakładka `/danaco-nexus/danaco-programs/bin/pysemgrep` → środowisko
 `/danaco-nexus/danaco-programs/security/semgrep/srodowisko`. Nakładka kieruje dziennik i
-ustawienia do `/danaco-nexus/danaco-cache/konta/<konto>/semgrep` (inaczej `PermissionError` na `~/.semgrep`)
+ustawienia do `/danaco-nexus/danaco-cache/accounts/<konto>/semgrep` (inaczej `PermissionError` na `~/.semgrep`)
 i wyłącza metryki skanu. Silnik dopasowania jest ten sam co w `semgrep`; różni się warstwa CLI.
 
 ## pysemgrep czy semgrep

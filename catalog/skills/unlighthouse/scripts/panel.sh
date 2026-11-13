@@ -17,7 +17,7 @@ start)
   port=$(( 20000 + RANDOM % 20000 ))
   printf 'export default { server: { port: %s, open: false } }\n' "$port" >"$kat/unlighthouse.config.mjs"
   # Krótka ścieżka profilu: gniazdo SingletonSocket Chrome nie może przekroczyć 107 znaków.
-  prof=$(mktemp -d "/danaco-nexus/danaco-cache/konta/$(id -un)/tmp/ulp-XXXXXX")
+  prof=$(mktemp -d "/danaco-nexus/danaco-cache/accounts/$(id -un)/tmp/ulp-XXXXXX")
   echo "$prof" >"$kat/profil"
   TMPDIR="$prof" setsid nohup unlighthouse --config-file "$kat/unlighthouse.config.mjs" "$@" >"$kat/panel.log" 2>&1 &
   echo $! >"$kat/panel.pid"

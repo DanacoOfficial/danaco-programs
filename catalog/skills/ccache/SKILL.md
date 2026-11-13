@@ -21,7 +21,7 @@ plik obiektowy. Nie przyspiesza pierwszej budowy ani linkowania — tylko powtó
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `ccache` → `/danaco-nexus/danaco-programs/bin/ccache`; `ccache version 4.12.3` |
-| pamięć konta | `cache_dir = /danaco-nexus/danaco-cache/konta/<konto>/xdg/ccache`, `max_size = 500.0 MB` (z `~/.config/ccache/ccache.conf`) |
+| pamięć konta | `cache_dir = /danaco-nexus/danaco-cache/accounts/<konto>/xdg/ccache`, `max_size = 500.0 MB` (z `~/.config/ccache/ccache.conf`) |
 | własny `CCACHE_DIR` | bez pliku konfiguracji ma domyślny limit 5 GB — ustaw `ccache -M` |
 | pomiar (projekt 401 plików C++) | zimna budowa 32,5 s, ciepła 0,44 s (401/401 trafień); 366 MB pamięci |
 

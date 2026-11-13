@@ -36,7 +36,7 @@ Nie ma tu `pytest`, `requests`, `numpy` — środowisko jest celowo małe.
 | polecenie | `/danaco-nexus/danaco-programs/bin/python-kod` → nakładka `exec …/kod/python-kod/srodowisko/bin/python` |
 | interpreter | CPython 3.13.15 (bazowy: `kod/python/uv/wersje/cpython-3.13…`) |
 | pakiety | `debugpy` 1.8.22, `hypothesis` 6.168.3, `py-spy` 0.4.2, `sortedcontainers` 2.4.0 — i nic więcej |
-| baza przykładów Hypothesis | `HYPOTHESIS_STORAGE_DIRECTORY=/danaco-nexus/danaco-cache/konta/<konto>/xdg/hypothesis` z `/etc/profile.d/51-danaco-cache.sh` |
+| baza przykładów Hypothesis | `HYPOTHESIS_STORAGE_DIRECTORY=/danaco-nexus/danaco-cache/accounts/<konto>/xdg/hypothesis` z `/etc/profile.d/51-danaco-cache.sh` |
 | pamięć `__pycache__` | `PYTHONPYCACHEPREFIX` w pamięci konta; `PYTHONDONTWRITEBYTECODE=1` |
 
 Środowisko należy do root i jest tylko do odczytu: nie ma `pip`, niczego do niego nie instaluj.

@@ -24,7 +24,7 @@ Kod, który się nie kompiluje, nie trafi do indeksu.
 | wydanie | scip-java 0.13.1; `--version` wypisuje `0.0.0-SNAPSHOT` (tak zbudowana binarka, nie usterka) |
 | JDK | 21 (`/danaco-nexus/danaco-programs/code/java/jdk-21`) |
 | narzędzia budowania | rozpoznaje `pom.xml`, `build.gradle(.kts)`, `build.sbt`, `scip-java.json`; wymusza `--build-tool` |
-| repozytorium Maven | wspólne `/danaco-nexus/danaco-cache/packages/maven` (zapis dla kont admin i agent) |
+| repozytorium Maven | wspólne `/danaco-nexus/danaco-cache/packages/maven` (zapis dla konta `danaco-official`) |
 | czas | `scip-java.json` około 3 s, mały projekt Maven około 14 s |
 
 Kiedy co innego: nawigacja na żywo — `jdtls`; sama kompilacja i testy — `mvn`, `gradle`; odczyt

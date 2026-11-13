@@ -29,7 +29,7 @@ cargo-binstall 1.24.0 szuka binarki narzędzia w kolejności strategii: metadane
 - Wersję podaje `cargo binstall -V`; `--version` oznacza wersję **pakietu do instalacji**.
 - Agent zawsze dodaje `--no-confirm` (inaczej czeka na klawiaturę) i `--disable-telemetry`.
 - `--disable-strategies compile` — bez tego brak gotowej binarki kończy się cichą kompilacją trwającą minuty.
-- Domyślny cel to `$CARGO_HOME/bin` konta (`/danaco-nexus/danaco-cache/konta/<konto>/cargo/bin`); podawaj `--install-path KATALOG` i `--no-track`, żeby nie zapisywać metadanych instalacji w `CARGO_HOME`.
+- Domyślny cel to `$CARGO_HOME/bin` konta (`/danaco-nexus/danaco-cache/accounts/<konto>/cargo/bin`); podawaj `--install-path KATALOG` i `--no-track`, żeby nie zapisywać metadanych instalacji w `CARGO_HOME`.
 - Wersję przypinaj: `nazwa@1.2.3` — powtarzalność w CI.
 - `--dry-run` pokazuje, co i skąd zostałoby zainstalowane, bez zapisu.
 - Binarki z sieci to cudzy kod: sprawdź źródło crate'a; `--only-signed` wymaga podpisu wydania (nie każde narzędzie go ma).
@@ -75,7 +75,7 @@ cargo binstall --no-confirm --disable-telemetry --disable-strategies compile --i
 | instalacja trwa minuty | spadek do strategii `compile` | `--disable-strategies compile` |
 | polecenie czeka | brak `--no-confirm` | dodaj `--no-confirm` |
 | narzędzie „zainstalowane”, ale nie ma go w PATH | `$CARGO_HOME/bin` konta jest na końcu PATH albo cel inny | `--install-path` i wywołanie pełną ścieżką |
-| `Permission denied` w `…/kod/rust/cargo` | wywołanie z pominięciem nakładki | `CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo` |
+| `Permission denied` w `…/kod/rust/cargo` | wywołanie z pominięciem nakładki | `CARGO_HOME=/danaco-nexus/danaco-cache/accounts/$USER/cargo` |
 
 ---
 

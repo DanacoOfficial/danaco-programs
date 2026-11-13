@@ -33,7 +33,7 @@ sterowniki i część usług systemowych różnią się od prawdziwego systemu.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/wine` (nakładka) → `kod/wine/program/bin/wine` |
 | wersja | `wine-11.0` (WineHQ wine-stable) |
-| prefiks | `WINEPREFIX=/danaco-nexus/danaco-cache/konta/<konto>/wine` (nakładka; `~/.wine` jest zamknięty) — system „Windows 10 Pro” |
+| prefiks | `WINEPREFIX=/danaco-nexus/danaco-cache/accounts/<konto>/wine` (nakładka; `~/.wine` jest zamknięty) — system „Windows 10 Pro” |
 | `WINEDEBUG` | nakładka wycisza kanał ostrzeżeń o niezaimplementowanych funkcjach; do testów `-all` |
 | aliasy | `wineserver`, `winepath`, `msiexec`, `regedit`, `regsvr32`, `wineboot`, `winecfg`, `wineconsole`, `winedbg`, `winegcc`, `wine64` i in. |
 

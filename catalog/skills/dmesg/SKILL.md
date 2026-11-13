@@ -1,8 +1,8 @@
 ---
 name: dmesg
-description: "dmesg (util-linux 2.41.3): odczyt bufora komunikatów jądra Linux: błędy sprzętu i dysków (ata, nvme, I/O error), system plików, OOM killer, segfault i zawieszenia, karta sieciowa, czytelny czas (-T, --time-format iso), poziomy (--level err+), wynik JSON (-J) i odczyt zapisanego bufora z pliku (-F). Na danaco-nexus i danaco-server bez roota kończy się komunikatem Operacja niedozwolona (kernel.dmesg_restrict=1), więc bufor czyta się przez sudo; bufor ma 256 KiB i sięga tylko około półtorej godziny wstecz. Sięgaj po ten skill przy zleceniach: czy jądro zgłasza błędy, czy dysk się sypie, kto zabił proces (OOM), czemu serwer zwalnia, co pokazał dmesg, błędy sprzętowe po restarcie."
+description: "dmesg (util-linux 2.41.3): odczyt bufora komunikatów jądra Linux: błędy sprzętu i dysków (ata, nvme, I/O error), system plików, OOM killer, segfault i zawieszenia, karta sieciowa, czytelny czas (-T, --time-format iso), poziomy (--level err+), wynik JSON (-J) i odczyt zapisanego bufora z pliku (-F). Na danaco-nexus i danaco-kvm-gra2 bez roota kończy się komunikatem Operacja niedozwolona (kernel.dmesg_restrict=1), więc bufor czyta się przez sudo; bufor ma 256 KiB i sięga tylko około półtorej godziny wstecz. Sięgaj po ten skill przy zleceniach: czy jądro zgłasza błędy, czy dysk się sypie, kto zabił proces (OOM), czemu serwer zwalnia, co pokazał dmesg, błędy sprzętowe po restarcie."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie dmesg, bufor jądra tylko przez sudo (bez roota działa odczyt pliku -F); danaco-server: /usr/bin/dmesg 2.41.3 przez ssh danaco-server i sudo"
+compatibility: "danaco-nexus: uruchamianie po nazwie dmesg, bufor jądra tylko przez sudo (bez roota działa odczyt pliku -F); danaco-kvm-gra2: /usr/bin/dmesg 2.41.3 przez ssh danaco-kvm-gra2 i sudo"
 metadata:
   danaco-id: danaco-id-1212
   program: dmesg
@@ -19,7 +19,7 @@ miejsce, gdzie widać problemy sprzętowe i niskopoziomowe, zanim usługa zaczni
 
 Najważniejsza wiedza:
 
-- Na danaco-nexus i danaco-server `kernel.dmesg_restrict = 1`, więc bez roota `dmesg` kończy się
+- Na danaco-nexus i danaco-kvm-gra2 `kernel.dmesg_restrict = 1`, więc bez roota `dmesg` kończy się
   `dmesg: odczyt bufora jądra nie powiódł się: Operacja niedozwolona` (po angielsku
   `read kernel buffer failed: Operation not permitted`) i kodem 1. Bufor czytasz `sudo dmesg`.
 - Bufor ma 256 KiB (`CONFIG_LOG_BUF_SHIFT=18`). Na danaco-nexus zapełniają go wpisy `[UFW BLOCK]` i
@@ -53,18 +53,18 @@ Ten plik jest rdzeniem paczki. Szczegóły leżą w plikach z sekcji „Pliki pa
 
 ## 3. Instalacja i ścieżki
 
-| Rzecz | danaco-nexus | danaco-server |
+| Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/dmesg` (dowiązanie do `/usr/bin/dmesg`) | `/usr/bin/dmesg` |
 | wersja | util-linux 2.41.3 (`dmesg -V`) | util-linux 2.41.3 |
 | bez roota | `Operacja niedozwolona`, kod 1 | `Operation not permitted`, kod 1 |
-| z sudo | działa (konta `admin`, `agent` bez hasła) | działa (`sudo -n` bez hasła) |
+| z sudo | działa (konta `danaco-official` bez hasła) | działa (`sudo -n` bez hasła) |
 | `kernel.dmesg_restrict` | 1 | 1 |
 | jądro | 7.0.0-38-generic | 7.0.0-38-generic |
 | rozmiar bufora | 256 KiB, około 1270 wierszy | około 1230 wierszy, od 15:31 UTC przy odczycie o 18:33 |
 
 Grupy `adm` i `systemd-journal` nie dają dostępu do bufora (potrzebna jest zdolność `CAP_SYSLOG`), ale
-dają odczyt `journalctl -k` — na danaco-server konto `admin` czyta komunikaty jądra z dziennika bez `sudo`.
+dają odczyt `journalctl -k` — na danaco-kvm-gra2 konto `danaco-official` czyta komunikaty jądra z dziennika bez `sudo`.
 
 ## 4. Najważniejsze opcje
 
@@ -101,10 +101,10 @@ sudo journalctl -q -k -b -p err -o short-iso --no-pager
 ```
 
 Pierwsze polecenie pokazuje błędy w buforze, drugie dzieli cały bufor na grupy, trzecie odcina szum
-zapory i AppArmor, czwarte sięga do rozruchu przez dziennik. Na danaco-server to samo przez SSH:
+zapory i AppArmor, czwarte sięga do rozruchu przez dziennik. Na danaco-kvm-gra2 to samo przez SSH:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'sudo -n dmesg --time-format iso --level=err+ | tail -n 40'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n dmesg --time-format iso --level=err+ | tail -n 40'
 ```
 
 ## 6. Przepisy sprawdzalne
@@ -259,8 +259,8 @@ sudo timeout 30 dmesg -W --time-format iso
 ```
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server i sudo na nim
-ssh -o BatchMode=yes danaco-server 'sudo -n dmesg --time-format iso --level=err+ | tail -n 40'
+# powód: wymaga połączenia SSH z danaco-kvm-gra2 i sudo na nim
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n dmesg --time-format iso --level=err+ | tail -n 40'
 ```
 
 ## 7. Wzorce użycia
@@ -339,7 +339,7 @@ Szczegóły wzorców błędów i ich znaczenia: `references/kernel-error-pattern
 | „Serwer zwalnia” | `blocked for more than`, `soft lockup`, `throttled`, potem `sar` |
 | „Sieć znika” | `Link is Down`, `NETDEV WATCHDOG`, potem `ip -s link` |
 | „Klient przysłał dmesg” | zapisz plik i `dmesg -F plik -x` bez roota, klasyfikacja skryptem |
-| „Sprawdź też danaco-server” | `ssh -o BatchMode=yes danaco-server 'sudo -n dmesg ...'` |
+| „Sprawdź też danaco-kvm-gra2” | `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n dmesg ...'` |
 
 Scenariusze krok po kroku: `references/diagnostic-scenarios.md`.
 
@@ -387,7 +387,7 @@ GODZINY”, nie „brak błędów”.
 | źródło | bufor jądra (`/dev/kmsg`) | dziennik journald (kopia bufora) |
 | zasięg | ostatnie 256 KiB (na danaco-nexus około 90 minut) | od rozruchu, także poprzednie rozruchy (`-b -1`) |
 | uprawnienia na danaco-nexus | `sudo` | `sudo` |
-| uprawnienia na danaco-server | `sudo` | konto `admin` bez `sudo` (grupa `adm`) |
+| uprawnienia na danaco-kvm-gra2 | `sudo` | konto `danaco-official` bez `sudo` (grupa `adm`) |
 | czas | sekundy od rozruchu z mikrosekundami | czas zegarowy wpisu |
 | filtr poziomu | `--level=err+` | `-p err` |
 | gdy journald nie działa | działa | nie działa |
@@ -396,7 +396,7 @@ Zasada: najpierw `dmesg` dla tego, co dzieje się teraz, potem `journalctl -k` d
 
 ## 17. Stan zmierzony 09.10.2026
 
-| Rzecz | danaco-nexus | danaco-server |
+| Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | wierszy w buforze | około 1270 | około 1230 |
 | najstarszy wpis bufora | 17:03 UTC (odczyt 18:33) | 15:31 UTC (odczyt 18:33) |
@@ -442,7 +442,7 @@ zawiera strefę.
 |---|---|
 | [references/options-levels-and-formats.md](references/options-levels-and-formats.md) | gdy dobierasz poziomy, źródła, format czasu, JSON albo czytasz bufor z pliku |
 | [references/kernel-error-patterns.md](references/kernel-error-patterns.md) | gdy musisz zinterpretować komunikat: pamięć, dysk, system plików, sprzęt, sieć, AppArmor |
-| [references/diagnostic-scenarios.md](references/diagnostic-scenarios.md) | gdy prowadzisz diagnozę krok po kroku na danaco-nexus albo danaco-server |
+| [references/diagnostic-scenarios.md](references/diagnostic-scenarios.md) | gdy prowadzisz diagnozę krok po kroku na danaco-nexus albo danaco-kvm-gra2 |
 | [scripts/klasyfikuj-komunikaty.sh](scripts/klasyfikuj-komunikaty.sh) | gdy chcesz podzielić bufor na grupy i policzyć poważne komunikaty |
 
 ---

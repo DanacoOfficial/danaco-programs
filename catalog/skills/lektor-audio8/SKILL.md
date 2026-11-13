@@ -85,7 +85,7 @@ Wspólny silnik to polecenie `audiocpp-audiocpp_cli` (wszystkie opcje silnika i 
 - Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Katalog programu jest tylko do odczytu.
 - Plik WAV zapisuj w katalogu roboczym albo w katalogu projektu.
-- Zapis do katalogu konta działa z kont `agent` i `danaco-nexus`.
+- Zapis do katalogu konta działa z kont `danaco-official` i `danaco-nexus`.
 
 ### Liczba wątków
 

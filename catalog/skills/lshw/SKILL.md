@@ -1,8 +1,8 @@
 ---
 name: lshw
-description: "lshw 02.19 (Hardware Lister): inwentarz sprzętu serwera jako drzewo, lista ścieżek (-short), adresy magistral (-businfo) albo JSON i XML, z filtrem klasy (-class disk, memory, network, storage, processor, system); pełne dane (moduły pamięci, płyta, liczba rdzeni) tylko przez sudo, bez roota ostrzeżenie i dane niepełne. W paczce także lspci (urządzenia PCI i sterowniki, -nnk), lsusb (USB, -t) i dmidecode (SMBIOS: RAM, płyta, BIOS, wymaga sudo, -t memory, -s klucz). Sięgaj po ten skill przy zleceniach: jaki sprzęt ma serwer, ile i jakiej pamięci RAM, jaki model dysku i karty sieciowej, jaki sterownik obsługuje urządzenie, wersja BIOS, numery seryjne do zgłoszenia serwisowego, porównanie sprzętu danaco-nexus i danaco-server."
+description: "lshw 02.19 (Hardware Lister): inwentarz sprzętu serwera jako drzewo, lista ścieżek (-short), adresy magistral (-businfo) albo JSON i XML, z filtrem klasy (-class disk, memory, network, storage, processor, system); pełne dane (moduły pamięci, płyta, liczba rdzeni) tylko przez sudo, bez roota ostrzeżenie i dane niepełne. W paczce także lspci (urządzenia PCI i sterowniki, -nnk), lsusb (USB, -t) i dmidecode (SMBIOS: RAM, płyta, BIOS, wymaga sudo, -t memory, -s klucz). Sięgaj po ten skill przy zleceniach: jaki sprzęt ma serwer, ile i jakiej pamięci RAM, jaki model dysku i karty sieciowej, jaki sterownik obsługuje urządzenie, wersja BIOS, numery seryjne do zgłoszenia serwisowego, porównanie sprzętu danaco-nexus i danaco-kvm-gra2."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie lshw, lspci, lsusb, dmidecode (pełne dane lshw i dmidecode przez sudo); danaco-server: te same wersje w /usr/bin i /usr/sbin przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie lshw, lspci, lsusb, dmidecode (pełne dane lshw i dmidecode przez sudo); danaco-kvm-gra2: te same wersje w /usr/bin i /usr/sbin przez ssh danaco-kvm-gra2; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1213
   program: lshw
@@ -33,7 +33,7 @@ Ten plik jest rdzeniem paczki. Szczegóły i skrypt wymienia sekcja „Pliki pac
 - Ile i jakiej pamięci RAM jest w których gniazdach (z `sudo`).
 - Model i numer seryjny dysku lub karty do zgłoszenia serwisowego.
 - Który sterownik obsługuje urządzenie i jaki ma stan łącza (sieć).
-- Porównanie sprzętu danaco-nexus i danaco-server.
+- Porównanie sprzętu danaco-nexus i danaco-kvm-gra2.
 - Raport inwentarza w JSON do dokumentacji.
 
 ## 2. Kiedy inny program zamiast `lshw`
@@ -61,7 +61,7 @@ Ten plik jest rdzeniem paczki. Szczegóły i skrypt wymienia sekcja „Pliki pac
 `lshw -version` w tej kompilacji wypisuje pusty wiersz; wersję podaje
 `dpkg-query -W -f '${Version}\n' lshw`.
 
-danaco-server ma te same pakiety i wersje (sprawdzone 09.10.2026), wszystkie cztery polecenia w `/usr/bin`
+danaco-kvm-gra2 ma te same pakiety i wersje (sprawdzone 09.10.2026), wszystkie cztery polecenia w `/usr/bin`
 i `/usr/sbin`.
 
 ## 4. Szybki start
@@ -137,16 +137,16 @@ Szczegóły i pola JSON: `references/lshw-classes-and-json.md`.
 
 Pełne opcje: `references/lspci-and-lsusb.md` i `references/dmidecode.md`.
 
-## 9. danaco-server przez SSH
+## 9. danaco-kvm-gra2 przez SSH
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'sudo lshw -short'
-ssh -o BatchMode=yes danaco-server 'lspci -nnk'
-ssh -o BatchMode=yes danaco-server 'sudo dmidecode -t memory'
-ssh -o BatchMode=yes danaco-server 'bash -s' < "$SKILL_DIR/scripts/inwentarz.sh"
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo lshw -short'
+ssh -o BatchMode=yes danaco-kvm-gra2 'lspci -nnk'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo dmidecode -t memory'
+ssh -o BatchMode=yes danaco-kvm-gra2 'bash -s' < "$SKILL_DIR/scripts/inwentarz.sh"
 ```
 
-Wynik inwentarza danaco-server (09.10.2026, bez roota): płyta ASRockRack B650D4U, BIOS 21.06.OV12 z
+Wynik inwentarza danaco-kvm-gra2 (09.10.2026, bez roota): płyta ASRockRack B650D4U, BIOS 21.06.OV12 z
 06/29/2026, AMD Ryzen 9 9900X, pamięć 66 GiB (z `/proc`), 2 × Samsung MZVL2512HCJQ-00B07 (512 GB),
 2 × Intel I210 (`igb`, 1000 Mb/s), `zram0` 4,3 GB. danaco-nexus ma starszy BIOS 21.06.OV07 z
 12/10/2025.
@@ -271,11 +271,11 @@ sudo lshw -short -class memory
 sudo dmidecode -t memory | grep -E '^\s(Size|Locator|Bank Locator|Speed|Configured Memory Speed|Part Number):'
 ```
 
-### Przepis 15: sprzęt danaco-server
+### Przepis 15: sprzęt danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server
-ssh -o BatchMode=yes danaco-server 'bash -s' < "$SKILL_DIR/scripts/inwentarz.sh"
+# powód: wymaga połączenia SSH z danaco-kvm-gra2
+ssh -o BatchMode=yes danaco-kvm-gra2 'bash -s' < "$SKILL_DIR/scripts/inwentarz.sh"
 ```
 
 ## 12. Wzorce użycia
@@ -328,7 +328,7 @@ ssh -o BatchMode=yes danaco-server 'bash -s' < "$SKILL_DIR/scripts/inwentarz.sh"
 | „Jaki dysk i numer seryjny do serwisu?” | `lshw -class storage` (model, `serial`), `sudo smartctl -i /dev/nvme0` |
 | „Jaki sterownik ma karta sieciowa?” | `lspci -nnk -s 06:00.0`, `lshw -class network` |
 | „Jaka wersja BIOS?” | `cat /sys/class/dmi/id/bios_version /sys/class/dmi/id/bios_date` |
-| „Porównaj sprzęt z danaco-server” | skrypt inwentarza na obu serwerach, zestawienie w tabeli |
+| „Porównaj sprzęt z danaco-kvm-gra2” | skrypt inwentarza na obu serwerach, zestawienie w tabeli |
 | „Czy dysk pracuje z pełną prędkością PCIe?” | `sudo lspci -vv -s ADRES` — `LnkCap` i `LnkSta` |
 
 ## 16. Kolejność działań
@@ -358,12 +358,12 @@ wykrywania w samym `lshw`.
 
 **Dlaczego pamięć ma 5600 MHz w `lshw`, a 3600 MT/s w `dmidecode`?** `lshw` pokazuje prędkość
 znamionową modułu, `dmidecode` także „Configured Memory Speed”. Na danaco-nexus cztery moduły DDR5
-pracują z 3600 MT/s (sprawdzone `sudo dmidecode -t memory`), a dwa moduły na danaco-server z pełnymi
+pracują z 3600 MT/s (sprawdzone `sudo dmidecode -t memory`), a dwa moduły na danaco-kvm-gra2 z pełnymi
 5600 MT/s. Przy czterech modułach DDR5 platforma obniża prędkość; to cecha konfiguracji, nie usterka.
 
 **Ile gniazd pamięci jest wolnych?** `sudo dmidecode -t memory` wypisuje dla pustych gniazd
 `Size: No Module Installed`; `sudo dmidecode -t 16` podaje `Maximum Capacity` (128 GB na B650D4U) i
-`Number Of Devices` (4). Na danaco-nexus wszystkie cztery gniazda są zajęte, na danaco-server dwa.
+`Number Of Devices` (4). Na danaco-nexus wszystkie cztery gniazda są zajęte, na danaco-kvm-gra2 dwa.
 
 **Co to jest interfejs `enx…` z `cdc_ether`?** Wirtualna karta sieciowa BMC po USB (American Megatrends
 Virtual Ethernet); łącze `no` jest normalne.
@@ -373,7 +373,7 @@ i `LnkSta` pokazały `Speed 16GT/s, Width x4`.
 
 ## 19. Sprzęt serwerów Danaco (stan 09.10.2026)
 
-| Element | danaco-nexus | danaco-server |
+| Element | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | płyta | ASRockRack B650D4U | ASRockRack B650D4U |
 | BIOS | 21.06.OV07 z 12/10/2025 | 21.06.OV12 z 06/29/2026 |

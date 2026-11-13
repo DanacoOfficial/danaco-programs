@@ -23,7 +23,7 @@ progi i podała `alarmy` z `rada`. Jedno zapytanie (ok. 870 KB, 11.10.2026) mów
 
 1. **Pobierz stan do pliku, nie na ekran.** `curl -s -m 20 http://127.0.0.1:9180/api/stan > "$TMPDIR/stan.json"`.
    Sprawdź `wygenerowano` i `serwery.<nazwa>.zebrano`: różnica ponad 2 minuty znaczy, że zbieranie utknęło
-   (zwykle 10-20 s; `czas_zbierania_ms` na nexusie to ok. 10 s, na danaco-server poniżej 1 s).
+   (zwykle 10-20 s; `czas_zbierania_ms` na nexusie to ok. 10 s, na danaco-kvm-gra2 poniżej 1 s).
 2. **Przegląd skryptem.** `python3 $SKILL_DIR/scripts/podsumuj-stan.py "$TMPDIR/stan.json" --bez-informacji`.
    Czytasz kolejno: osiągalność serwerów, PSI i obciążenie na wątek, pamięć i swap, dyski ponad progiem, alarmy
    od krytycznych.

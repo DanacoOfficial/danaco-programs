@@ -45,7 +45,7 @@ Próg akceptacji zależy od zastosowania i ustala go projekt, nie ten skill. Pra
 
 ## 3. Wyniki pomiarów
 
-Pomiar wykonano 1 października 2026 na modelu DamagedHelmet.glb (3,8 MB), kadry 512 na 512, każdy w czasie od 3,7 do 4,1 s, także na koncie `agent` z kodem wyjścia 0. PSNR względem oryginału:
+Pomiar wykonano 1 października 2026 na modelu DamagedHelmet.glb (3,8 MB), kadry 512 na 512, każdy w czasie od 3,7 do 4,1 s, także na koncie `danaco-official` z kodem wyjścia 0. PSNR względem oryginału:
 
 | Wariant kompresji | PSNR względem oryginału |
 |---|---|

@@ -27,7 +27,7 @@ dotykania sieci serwera.
 
 ## 2. Konfiguracja trwała na serwerach Danaco
 
-| Element | danaco-nexus | danaco-server | Narzędzie |
+| Element | danaco-nexus | danaco-kvm-gra2 | Narzędzie |
 |---|---|---|---|
 | `enp6s0` (publiczny, DHCP) | `/etc/netplan/danaco-cloud-init.yaml` | to samo | netplan, systemd-networkd |
 | `enp7s0` (10.10.0.0/24) | `/etc/netplan/danaco-vrack-enp7s0.yaml` | `/etc/systemd/network/danaco-vrack-enp7s0.network` | netplan / networkd |

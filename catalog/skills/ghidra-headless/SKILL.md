@@ -22,7 +22,7 @@ i wykonuje skrypty Java na przeanalizowanym programie.
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `ghidra-headless` → nakładka → `kod/ghidra/program/ghidra_12.1.4_PUBLIC/support/analyzeHeadless` z JDK 21 |
-| ustawienia i dziennik | nakładka ustawia `XDG_CONFIG_HOME=/danaco-nexus/danaco-cache/konta/<konto>/ghidra/config`, gdy zmienna jest pusta |
+| ustawienia i dziennik | nakładka ustawia `XDG_CONFIG_HOME=/danaco-nexus/danaco-cache/accounts/<konto>/ghidra/config`, gdy zmienna jest pusta |
 | skrypty wbudowane | `Ghidra/Features/*/ghidra_scripts/*.java` (setki; wystarczy nazwa w `-postScript`) |
 | czas | mały plik: 15 s (start JVM i analiza 2 s); duże binarki — minuty, zawsze z `timeout` |
 | pamięć | domyślnie 2 GiB sterty na proces; więcej: zmienna `GHIDRA_HEADLESS_MAXMEM` |

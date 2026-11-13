@@ -15,7 +15,7 @@ metadata:
 
 JShell wykonuje kod w **osobnej JVM** (agent wykonawczy), a sam jest drugą JVM. Start trwa około
 1,3 s. Nakładka `/danaco-nexus/danaco-programs/bin/jshell` kieruje preferencje Javy (historia
-poleceń) do `/danaco-nexus/danaco-cache/konta/<konto>/java-prefs`, bo `~` jest zamknięty do zapisu.
+poleceń) do `/danaco-nexus/danaco-cache/accounts/<konto>/java-prefs`, bo `~` jest zamknięty do zapisu.
 
 ## Trzy sposoby podania kodu
 

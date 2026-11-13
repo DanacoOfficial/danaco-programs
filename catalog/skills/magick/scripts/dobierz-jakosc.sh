@@ -10,7 +10,7 @@ set -uo pipefail; export LC_ALL=C
 IN=${1:?wzorzec}; OUT=${2:?katalog}; MIARA=${MIARA:-ssimulacra2}
 PROG=${3:-$([ "$MIARA" = butteraugli ] && echo 1.0 || echo 80)}; FORMATY=${4:-webp avif jxl jpg}; W=${WATKI:-4}
 mkdir -p "$OUT"; b=$(basename "${IN%.*}")
-T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/jakosc.XXXX"); trap 'rm -r "$T"' EXIT
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}/jakosc.XXXX"); trap 'rm -r "$T"' EXIT
 magick "$IN[0]" -auto-orient -alpha off -depth 8 "$T/wzor.png"      # miary porównują PNG bez alfy
 koduj() { # format jakość wyjście
   case $1 in

@@ -49,7 +49,7 @@ przykłady są z danaco-nexus z 09.10.2026; adresy publiczne pominięto.
 enp6s0` m.in. `parentbus pci parentdev 0000:06:00.0`, `minmtu 68 maxmtu ...`, `numtxqueues`. Zastosowania:
 
 - typ interfejsu (`bridge`, `veth`, `wireguard`, `dummy`, `vlan`) bez zgadywania po nazwie;
-- maksymalne MTU karty (`maxmtu 9216` na `enp7s0` danaco-server);
+- maksymalne MTU karty (`maxmtu 9216` na `enp7s0` danaco-kvm-gra2);
 - adres PCI karty do zestawienia z `lspci` i dziennikiem jądra;
 - członkostwo w moście (`master br-...` przy `veth`).
 
@@ -70,7 +70,7 @@ To wynik dla `danaco-vrack` na nexusie. Interpretacja:
 
 - 397 błędów wysyłki na 2,7 mln pakietów (0,014%) przy zerowych błędach odbioru. Dla WireGuard
   błąd wysyłki oznacza zwykle pakiet do adresu, dla którego peer nie ma znanego punktu końcowego albo
-  pasującego `allowed-ips`. Narzędzia `wg` (pakiet `wireguard-tools`) nie ma na nexusie ani na danaco-server,
+  pasującego `allowed-ips`. Narzędzia `wg` (pakiet `wireguard-tools`) nie ma na nexusie ani na danaco-kvm-gra2,
   więc stan peerów sprawdzasz pośrednio: `networkctl status danaco-vrack` i `ping` do drugiego końca.
 - Rozbicie `RX errors` (`crc`, `frame`) dotyczy kart fizycznych; na tunelu zawsze 0.
 - Ocena: zapisz liczniki, odczekaj, odczytaj ponownie. Przyrost w czasie obciążenia mówi więcej niż

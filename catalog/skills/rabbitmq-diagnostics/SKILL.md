@@ -429,7 +429,7 @@ musi być wolny i nasłuchiwać na `127.0.0.1`.
 | dane i logi węzła prób | `KATALOG/baza` w katalogu projektu lub `$TMPDIR` |
 | plik zmiennych węzła | `KATALOG/rabbit.env` |
 | wyniki diagnostyki | katalog projektu |
-| katalog domowy konta `~` | zamknięty do zapisu; ciasteczko w `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom` |
+| katalog domowy konta `~` | zamknięty do zapisu; ciasteczko w `/danaco-nexus/danaco-cache/accounts/<konto>/rabbitmq-dom` |
 | `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 21. Pliki paczki

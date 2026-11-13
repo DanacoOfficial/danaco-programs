@@ -39,7 +39,7 @@ w serwerze języka.
 | przepisy | `openrewrite discover` wypisuje ponad 3000 wierszy z nazwami (około 2000 przepisów) w 6 s |
 | czas | dryRun zestawu analizy statycznej 8–13 s, pełna procedura ze skryptem około 40 s |
 | łatka | `target/rewrite/rewrite.patch` |
-| pamięć POM | `/danaco-nexus/danaco-cache/konta/<konto>/rewrite-cache` (nakładka) |
+| pamięć POM | `/danaco-nexus/danaco-cache/accounts/<konto>/rewrite-cache` (nakładka) |
 
 ## Procedura bezpiecznej refaktoryzacji
 

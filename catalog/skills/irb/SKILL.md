@@ -1,6 +1,6 @@
 ---
 name: irb
-description: "Interaktywna konsola Ruby (IRB 1.18 na koncie admin, 1.14.3 dołączony do Ruby 3.4.11): liczy wyrażenia, pokazuje metody obiektu (ls), ładuje kod projektu (-Ilib -r) i gemy z Gemfile (bundle exec irb), a bez terminala czyta polecenia ze stdin. Używaj, gdy pada „konsola Ruby”, „irb”, „REPL Ruby”, „sprawdź, co zwraca ta metoda”, „jakie metody ma ten obiekt”, „pobaw się klasą z lib/”, „konsola z gemami projektu”, także przy sesji z rails console, która opiera się na IRB."
+description: "Interaktywna konsola Ruby (IRB 1.18 na koncie `danaco-official`, 1.14.3 dołączony do Ruby 3.4.11): liczy wyrażenia, pokazuje metody obiektu (ls), ładuje kod projektu (-Ilib -r) i gemy z Gemfile (bundle exec irb), a bez terminala czyta polecenia ze stdin. Używaj, gdy pada „konsola Ruby”, „irb”, „REPL Ruby”, „sprawdź, co zwraca ta metoda”, „jakie metody ma ten obiekt”, „pobaw się klasą z lib/”, „konsola z gemami projektu”, także przy sesji z rails console, która opiera się na IRB."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/irb); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:

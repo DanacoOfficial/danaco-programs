@@ -1,8 +1,8 @@
 ---
 name: chronyc
-description: "chronyc (chrony 4.8): odczyt stanu synchronizacji czasu serwera z demona chronyd: przesunięcie zegara względem NTP, stratum i źródło odniesienia (tracking), lista źródeł NTP z jakością i osiągalnością (sources -v), stabilność źródeł (sourcestats), liczba źródeł online (activity), wynik CSV do skryptów (-c). Polecenia zmieniające zegar wymagają roota i zgody właściciela. Sięgaj po ten skill przy zleceniach: czy zegar serwera jest zsynchronizowany, błąd certyfikatu TLS not yet valid albo expired przy poprawnej dacie ważności, wygasające tokeny, rozjazd czasu między danaco-nexus i danaco-server, kolejność wpisów w dziennikach się nie zgadza, z jakich serwerów NTP korzysta serwer."
+description: "chronyc (chrony 4.8): odczyt stanu synchronizacji czasu serwera z demona chronyd: przesunięcie zegara względem NTP, stratum i źródło odniesienia (tracking), lista źródeł NTP z jakością i osiągalnością (sources -v), stabilność źródeł (sourcestats), liczba źródeł online (activity), wynik CSV do skryptów (-c). Polecenia zmieniające zegar wymagają roota i zgody właściciela. Sięgaj po ten skill przy zleceniach: czy zegar serwera jest zsynchronizowany, błąd certyfikatu TLS not yet valid albo expired przy poprawnej dacie ważności, wygasające tokeny, rozjazd czasu między danaco-nexus i danaco-kvm-gra2, kolejność wpisów w dziennikach się nie zgadza, z jakich serwerów NTP korzysta serwer."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie chronyc (odczyt bez roota); danaco-server: /usr/bin/chronyc przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie chronyc (odczyt bez roota); danaco-kvm-gra2: /usr/bin/chronyc przez ssh danaco-kvm-gra2; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1227
   program: chronyc
@@ -34,7 +34,7 @@ Najważniejsza wiedza:
 |---|---|
 | strefa czasowa, czy NTP jest włączony w systemd | `timedatectl` |
 | dziennik demona (utrata źródeł, skoki) | `journalctl -u chrony` |
-| czas na innym serwerze | `ssh danaco-server 'chronyc -c tracking'` |
+| czas na innym serwerze | `ssh danaco-kvm-gra2 'chronyc -c tracking'` |
 | data ważności certyfikatu | `openssl x509 -noout -dates` |
 
 ## 2. Polecenia odczytu
@@ -116,7 +116,7 @@ python3 $SKILL_DIR/scripts/ocen-czas.py < zapis.csv || echo "kod=$?"
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga połączenia SSH z innym serwerem
-ssh -o BatchMode=yes danaco-server 'chronyc -c tracking' | python3 $SKILL_DIR/scripts/ocen-czas.py
+ssh -o BatchMode=yes danaco-kvm-gra2 'chronyc -c tracking' | python3 $SKILL_DIR/scripts/ocen-czas.py
 ```
 
 ## 6. Pułapki

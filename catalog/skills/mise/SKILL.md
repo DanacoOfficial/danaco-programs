@@ -24,7 +24,7 @@ się ich odpowiedników przez mise.
 |---|---|
 | polecenie | `mise` → `/danaco-nexus/danaco-programs/code/mise/program/mise` |
 | wersja | 2026.9.15 (ostrzeżenie o nowszej wersji pomijaj; nie uruchamiaj `mise self-update`) |
-| dane konta | `/danaco-nexus/danaco-cache/konta/<konto>/local/share/mise` — każde konto pobiera wersje osobno |
+| dane konta | `/danaco-nexus/danaco-cache/accounts/<konto>/local/share/mise` — każde konto pobiera wersje osobno |
 | aktywacja | brak `mise activate` w powłoce agenta — używaj `mise exec`, `mise run`, `eval "$(mise env)"` |
 | sieć | bezpośrednia; pobranie gotowej binarki (`jq` z aqua) trwa około 1 s |
 

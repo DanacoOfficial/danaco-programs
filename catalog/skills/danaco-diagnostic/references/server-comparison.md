@@ -21,7 +21,7 @@ python3 "$SKILL_DIR/scripts/porownaj-serwery.py" "$TMPDIR/stan.json"
 
 Odczyt z 11.10.2026, 01:40 (`!` próg ostrzeżenia, `!!` krytyczny):
 
-| Wskaźnik | danaco-nexus | danaco-server |
+| Wskaźnik | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | obciążenie na wątek | 6,60 `!!` | 0,02 |
 | PSI procesora 10 s | 71,6 `!!` | 0,0 |
@@ -33,7 +33,7 @@ Odczyt z 11.10.2026, 01:40 (`!` próg ostrzeżenia, `!!` krytyczny):
 | alarmy (kryt/ostrz/inf) | 5/30/5 | 0/8/1 |
 
 Wniosek z porównania: problem jest lokalny dla nexusa (węzeł obliczeniowy z modelami, renderami i sesjami agentów),
-a danaco-server jest w spoczynku; jego 8 ostrzeżeń to wyłącznie zgodność konfiguracji Claude (`config:*`).
+a danaco-kvm-gra2 jest w spoczynku; jego 8 ostrzeżeń to wyłącznie zgodność konfiguracji Claude (`config:*`).
 Zalecenia o procesorze i pamięci dotyczą nexusa, a nie całej floty.
 
 ## Wzorzec zdrowego stanu
@@ -43,8 +43,7 @@ Rodzaj pracy serwera wyznacza, co jest normą:
 | Serwer | Rola | Normalny stan |
 |---|---|---|
 | danaco-nexus | obliczenia, programy, sesje agentów, maszyny wirtualne | CPU 90-100% przy pracy zadań, obciążenie na wątek 1-3, PSI procesora 20-70%; wysoki swap i dyski `/danaco` w okolicach 90% są znaczące, bo w tej chwili jest tam brak zapasu |
-| danaco-server | usługi produkcyjne, łączność z Internetem | CPU poniżej 10%, obciążenie na wątek poniżej 0,1, PSI zero |
-| danaco-system, danaco-web, danaco-data | wyłączone (11.10.2026) | brak danych |
+| danaco-kvm-gra2 | usługi produkcyjne, łączność z Internetem | CPU poniżej 10%, obciążenie na wątek poniżej 0,1, PSI zero |
 
 Nie uznawaj alarmu nexusa o procesorze za odchylenie samo przez się: sprawdź, czy PSI i obciążenie na wątek
 przekraczają zwykły poziom pracy z ostatnich dni (`sar -q` z poprzednich dni). Wzorzec do porównania daje
@@ -54,7 +53,7 @@ plik `assets/stan-odczyt-2026-10-11.json`.
 
 `siec.sasiedzi[]` mówi, czy serwer widzi sąsiada przez WireGuard (`osiagalny`, `opoznienie_ms`, `ostatni_kontakt`),
 `siec.wireguard.peery[].ostatnie_uzgodnienie` to czas ostatniego uzgodnienia tunelu (progi 180 i 600 s). Odczyt
-11.10: danaco-server osiągalny w 44,5 ms. Serwer „nieosiągalny” w jednym odczycie, a osiągalny w API drugiego, to
+11.10: danaco-kvm-gra2 osiągalny w 44,5 ms. Serwer „nieosiągalny” w jednym odczycie, a osiągalny w API drugiego, to
 problem trasy lub tunelu, nie samego serwera.
 
 ## Pytania typu „który serwer”

@@ -1,8 +1,8 @@
 ---
 name: nft
-description: "nft: narzędzie nftables 1.1.6 do odczytu reguł zapory jądra Linux na danaco-nexus i danaco-server — cały zestaw reguł (sudo nft list ruleset), tablice i łańcuchy, wynik JSON (-j), uchwyty reguł (-a), liczniki pakietów, zbiory, tabela inet danaco_nexus_runners, reguły dockera (DOCKER, DOCKER-USER, nat, raw) i łańcuchy ufw; w tym samym skillu alias iptables (iptables-nft 1.8.11): sudo iptables -S, -L -n -v. Sięgaj po ten skill przy zleceniach: pokaż wszystkie reguły zapory, które reguły dopuszczają ruch na porcie, ile pakietów odrzuca polityka, jak docker przekierowuje porty, co blokuje tabela dla runnerów CI, czy plik reguł .nft ma poprawną składnię. Tylko odczyt: bez roota nft kończy się Operation not permitted; składnię pliku sprawdza się bez roota w izolowanej przestrzeni nazw (unshare -rn). Zmiany reguł nie są dozwolone; wysokopoziomowy stan zapory pokazuje ufw."
+description: "nft: narzędzie nftables 1.1.6 do odczytu reguł zapory jądra Linux na danaco-nexus i danaco-kvm-gra2 — cały zestaw reguł (sudo nft list ruleset), tablice i łańcuchy, wynik JSON (-j), uchwyty reguł (-a), liczniki pakietów, zbiory, tabela inet danaco_nexus_runners, reguły dockera (DOCKER, DOCKER-USER, nat, raw) i łańcuchy ufw; w tym samym skillu alias iptables (iptables-nft 1.8.11): sudo iptables -S, -L -n -v. Sięgaj po ten skill przy zleceniach: pokaż wszystkie reguły zapory, które reguły dopuszczają ruch na porcie, ile pakietów odrzuca polityka, jak docker przekierowuje porty, co blokuje tabela dla runnerów CI, czy plik reguł .nft ma poprawną składnię. Tylko odczyt: bez roota nft kończy się Operation not permitted; składnię pliku sprawdza się bez roota w izolowanej przestrzeni nazw (unshare -rn). Zmiany reguł nie są dozwolone; wysokopoziomowy stan zapory pokazuje ufw."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: polecenia nft i iptables po nazwie, odczyt reguł hosta wymaga sudo; danaco-server: ssh danaco-server sudo -n nft (ta sama wersja 1.1.6, tam także tablica fail2ban); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: polecenia nft i iptables po nazwie, odczyt reguł hosta wymaga sudo; danaco-kvm-gra2: ssh danaco-kvm-gra2 sudo -n nft (ta sama wersja 1.1.6, tam także tablica fail2ban); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1208
   program: nft
@@ -17,7 +17,7 @@ Polecenie `nft` jest klientem podsystemu nftables jądra Linux: pokazuje tablice
 zbiory i liczniki, które faktycznie filtrują i przekierowują ruch. Na serwerach Danaco reguły tworzą
 trzy źródła: ufw (łańcuchy `ufw-*` przez iptables-nft), docker (łańcuchy `DOCKER*` w tablicach `filter`,
 `nat` i `raw`) oraz własne tablice nftables (na danaco-nexus `inet danaco_nexus_runners`, na
-danaco-server `inet f2b-table` fail2ban). `nft` widzi je wszystkie naraz, czego nie daje `ufw status`.
+danaco-kvm-gra2 `inet f2b-table` fail2ban). `nft` widzi je wszystkie naraz, czego nie daje `ufw status`.
 
 Najważniejsza wiedza: odczyt reguł hosta wymaga roota — bez niego `nft list ruleset` kończy się
 `Operation not permitted` i kodem 1, a `iptables -S` kodem 4. Asystent diagnostyki tylko czyta (`sudo
@@ -45,7 +45,7 @@ paczki” na końcu.
 |---|---|---|
 | Stan zapory w języku reguł ufw (porty, polityki, logowanie) | `ufw` (sudo) | czytelniej niż łańcuchy `ufw-*` |
 | Blokady z dziennika | `ufw` (skrypt podsumowania), `journalctl -k` | `nft` nie przechowuje historii |
-| Zablokowane adresy SSH na danaco-server | `fail2ban-client status sshd` | stan klatki, czasy blokad |
+| Zablokowane adresy SSH na danaco-kvm-gra2 | `fail2ban-client status sshd` | stan klatki, czasy blokad |
 | Porty kontenerów | `docker port`, `docker ps` | nazwy kontenerów zamiast adresów 172.x |
 | Gniazda nasłuchujące | `ss -tulpn` | zapora nie mówi, co słucha |
 | Śledzenie połączeń | `conntrack` | stan połączeń, nie reguły |
@@ -64,7 +64,7 @@ paczki” na końcu.
 | Rozmiar | 6 tablic, 90 łańcuchów, 275 reguł, 564 wiersze `nft list ruleset` |
 | Uprawnienia | odczyt reguł hosta tylko przez `sudo`; `--version`, `-V`, `describe` i przestrzeń nazw `unshare -rn` bez roota |
 | Dział katalogu | bezpieczeństwo |
-| danaco-server | `/usr/sbin/nft` 1.1.6, `/usr/sbin/iptables` 1.8.11; tablice `ip filter`, `ip6 filter`, `inet f2b-table`, `ip nat`, `ip6 nat`, `ip raw` |
+| danaco-kvm-gra2 | `/usr/sbin/nft` 1.1.6, `/usr/sbin/iptables` 1.8.11; tablice `ip filter`, `ip6 filter`, `inet f2b-table`, `ip nat`, `ip6 nat`, `ip raw` |
 
 Wyniki (zrzuty JSON, notatki) zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest
 zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
@@ -121,7 +121,7 @@ Pełne opcje i składnia wyrażeń: `references/skladnia-i-odczyt.md`.
 
 | Sytuacja | Wynik |
 |---|---|
-| `nft list ruleset` na koncie admin bez sudo | `Operation not permitted (you must be root)`, `netlink: Error: cache initialization failed`, kod 1 |
+| `nft list ruleset` na koncie `danaco-official` bez sudo | `Operation not permitted (you must be root)`, `netlink: Error: cache initialization failed`, kod 1 |
 | `nft -c -f plik.nft` bez sudo | ten sam błąd netlink — `-c` nie omija wymogu uprawnień |
 | `unshare -rn nft -c -f plik.nft` | sprawdzenie składni w nowej przestrzeni nazw, bez roota, bez wpływu na host |
 | `iptables -S` bez sudo | `Permission denied (you must be root)`, kod 4 |
@@ -137,7 +137,7 @@ Pełne opcje i składnia wyrażeń: `references/skladnia-i-odczyt.md`.
 1. **Bez roota nic nie widać.** Komunikat `Operation not permitted` nie znaczy, że zapory brak.
 2. **Nie zmieniaj tablic iptables-nft poleceniami `nft`.** Tablice `ip filter`, `ip6 filter`,
    `ip nat`, `ip6 nat` należą do ufw i dockera; zmiana `nft` rozjedzie się z ich stanem.
-3. **Kolejność wykonania to priorytety haków, nie kolejność tablic na liście.** Na danaco-server
+3. **Kolejność wykonania to priorytety haków, nie kolejność tablic na liście.** Na danaco-kvm-gra2
    łańcuch fail2ban (`priority filter - 1`) działa przed łańcuchem `INPUT` ufw.
 4. **Polityka `drop` łańcucha bazowego działa tylko w nim.** Pakiet dopuszczony w jednym łańcuchu
    bazowym może być odrzucony w innym o tym samym haku; ostatecznie decyduje każdy z nich.
@@ -311,11 +311,11 @@ sudo iptables -L INPUT -n -v --line-numbers
 sudo iptables -t nat -S DOCKER
 ```
 
-### Przepis 17: danaco-server i tablica fail2ban
+### Przepis 17: danaco-kvm-gra2 i tablica fail2ban
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server i sudo na zdalnym hoście
-ssh -o BatchMode=yes danaco-server 'sudo -n nft list tables; sudo -n nft list table inet f2b-table'
+# powód: wymaga połączenia SSH z danaco-kvm-gra2 i sudo na zdalnym hoście
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n nft list tables; sudo -n nft list table inet f2b-table'
 ```
 
 ## 12. Wzorce użycia
@@ -326,11 +326,11 @@ ssh -o BatchMode=yes danaco-server 'sudo -n nft list tables; sudo -n nft list ta
 | reguły dla portu 5432 | `sudo nft -a list ruleset \| grep -n 'dport 5432'` |
 | łańcuchy bazowe i polityki | `sudo nft list chains` |
 | podsumowanie z licznikami | `sudo nft -j list ruleset \| python3 -I $SKILL_DIR/scripts/podsumuj-ruleset.py -` |
-| porównanie serwerów | `diff <(sudo nft -s list ruleset) <(ssh danaco-server sudo -n nft -s list ruleset)` |
+| porównanie serwerów | `diff <(sudo nft -s list ruleset) <(ssh danaco-kvm-gra2 sudo -n nft -s list ruleset)` |
 | przekierowania dockera | `sudo nft list chain ip nat DOCKER` |
 | reguły w zapisie iptables | `sudo iptables -S`, `sudo iptables -t nat -S` |
 | liczniki polityki INPUT | `sudo iptables -L INPUT -n -v` (pierwszy wiersz) |
-| zablokowane adresy fail2ban | `ssh danaco-server sudo -n nft list table inet f2b-table` |
+| zablokowane adresy fail2ban | `ssh danaco-kvm-gra2 sudo -n nft list table inet f2b-table` |
 | składnia pliku `.nft` | `bash $SKILL_DIR/scripts/sprawdz-plik-nft.sh plik.nft` |
 | reguła iptables w zapisie nft | `iptables-translate -A …` |
 
@@ -342,7 +342,7 @@ ssh -o BatchMode=yes danaco-server 'sudo -n nft list tables; sudo -n nft list ta
 | `cache initialization failed` przy `-c` | `-c` też potrzebuje netlink | `scripts/sprawdz-plik-nft.sh` |
 | port kontenera osiągalny mimo ufw | DNAT dockera w `ip nat` | `nft list chain ip nat DOCKER`, adres `ip daddr` |
 | ruch z runnera CI do usługi lokalnej odrzucany | tabela `danaco_nexus_runners` (`reject with tcp reset`) | `meta skuid` 1400–1402, zakres portów |
-| SSH odrzucany na danaco-server mimo reguły ufw | adres w zbiorze fail2ban | `nft list table inet f2b-table`, `fail2ban-client status sshd` |
+| SSH odrzucany na danaco-kvm-gra2 mimo reguły ufw | adres w zbiorze fail2ban | `nft list table inet f2b-table`, `fail2ban-client status sshd` |
 | liczniki zerowe mimo ruchu | reguły przeładowane niedawno | czas startu ufw, dockera |
 | `iptables -L` wisi | tłumaczenie DNS | `-n` |
 | różne wyniki `iptables` i `iptables-legacy` | dwie odmiany | obowiązuje `iptables` (nft) |
@@ -353,7 +353,7 @@ ssh -o BatchMode=yes danaco-server 'sudo -n nft list tables; sudo -n nft list ta
 2. Dla pytanego ruchu ustalono hak (input, forward, prerouting) i wszystkie łańcuchy bazowe na nim.
 3. Dla portów kontenerów sprawdzono `ip nat` (DNAT) i `ip raw`.
 4. Liczniki podano z czasem odczytu i informacją o ostatnim przeładowaniu reguł.
-5. Na danaco-server uwzględniono tablicę fail2ban.
+5. Na danaco-kvm-gra2 uwzględniono tablicę fail2ban.
 6. Żadne polecenie zmieniające (`nft add`, `delete`, `flush`, `-f` na hoście, `iptables -A/-D/-F`) nie
    zostało wykonane.
 
@@ -365,7 +365,7 @@ ssh -o BatchMode=yes danaco-server 'sudo -n nft list tables; sudo -n nft list ta
 | „Czy port 15432 jest dostępny z zewnątrz?” | `ip nat DOCKER` (adres `127.0.0.1`), reguły `INPUT` ufw, `ss -tlnp` |
 | „Ile pakietów odrzuca zapora?” | `iptables -L INPUT -n -v` (polityka DROP), licznik w JSON |
 | „Dlaczego runner CI nie łączy się z usługą?” | `list table inet danaco_nexus_runners`, konto (UID 1400–1402), port |
-| „Czy fail2ban kogoś blokuje?” | danaco-server: `list table inet f2b-table` |
+| „Czy fail2ban kogoś blokuje?” | danaco-kvm-gra2: `list table inet f2b-table` |
 | „Sprawdź mój plik reguł” | `sprawdz-plik-nft.sh plik.nft --pokaz` |
 | „Porównaj zapory obu serwerów” | `nft -s list ruleset` na obu i `diff` |
 

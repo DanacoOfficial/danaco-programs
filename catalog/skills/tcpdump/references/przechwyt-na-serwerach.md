@@ -3,17 +3,17 @@ skill: tcpdump
 danaco-id: danaco-id-1203
 program: tcpdump
 plik: references/przechwyt-na-serwerach.md
-temat: "Przechwyt na danaco-nexus i danaco-server: sudo, zrzucanie uprawnień -Z, zapis i rotacja plików, bufory, przestrzeń nazw bez roota, poufność, komunikaty błędów"
+temat: "Przechwyt na danaco-nexus i danaco-kvm-gra2: sudo, zrzucanie uprawnień -Z, zapis i rotacja plików, bufory, przestrzeń nazw bez roota, poufność, komunikaty błędów"
 ---
 
 # Przechwyt na serwerach Danaco
 
 ## Kiedy czytać ten plik
 
-Sięgnij po ten plik, gdy przechwytujesz ruch na prawdziwym interfejsie danaco-nexus albo danaco-server:
+Sięgnij po ten plik, gdy przechwytujesz ruch na prawdziwym interfejsie danaco-nexus albo danaco-kvm-gra2:
 potrzebujesz `sudo`, zapisu do pliku z rotacją, przechwytu przez SSH, przechwytu bez roota w izolowanej
 przestrzeni nazw, albo `tcpdump` zgłasza błąd uprawnień lub gubi pakiety. Wszystkie zachowania opisane
-niżej sprawdzono 09.10.2026 na koncie `admin`.
+niżej sprawdzono 09.10.2026 na koncie `danaco-official`.
 
 ## 1. Uprawnienia i zrzucanie uprawnień
 
@@ -32,7 +32,7 @@ pakietu Ubuntu). Skutki sprawdzone na serwerze:
 |---|---|
 | `sudo tcpdump -w "$TMPDIR/a.pcap" ...` | plik powstaje, właściciel `tcpdump:tcpdump`, prawa 0644 |
 | `sudo tcpdump -G 1 -W 3 -w "$TMPDIR/r-%S.pcap" ...` | `Permission denied`: plik otwiera już konto `tcpdump`, które nie pisze w `$TMPDIR` (0700) |
-| `sudo tcpdump -Z "$USER" -G 1 -W 3 -w 'r-%S.pcap' ...` | trzy pliki konta `admin`, komunikat `Maximum file limit reached: 3` |
+| `sudo tcpdump -Z "$USER" -G 1 -W 3 -w 'r-%S.pcap' ...` | trzy pliki konta `danaco-official`, komunikat `Maximum file limit reached: 3` |
 | `sudo tcpdump -Z "$USER" -w - ... > plik` | strumień pcap na standardowe wyjście, plik zapisuje powłoka |
 
 Zasada: przy każdym zapisie `-w` z `sudo` dodawaj `-Z "$USER"`. Zmienną `$USER` rozwija powłoka przed
@@ -75,13 +75,13 @@ Typ łącza zależy od interfejsu: `enp6s0`, `enp7s0`, `docker0` mają `EN10MB (
 ma `RAW (Raw IP)`, `any` ma `LINUX_SLL2`. Wiersz `listening on ..., link-type ...` na początku przechwytu
 to potwierdza.
 
-## 4. Przechwyt na danaco-server przez SSH
+## 4. Przechwyt na danaco-kvm-gra2 przez SSH
 
-Na danaco-server jest `/usr/bin/tcpdump` 4.99.6, a konto `admin` ma `sudo -n`. Sprawdzony wzorzec
+Na danaco-kvm-gra2 jest `/usr/bin/tcpdump` 4.99.6, a konto `danaco-official` ma `sudo -n`. Sprawdzony wzorzec
 strumienia pcap bez pliku po stronie serwera:
 
 ```bash
-ssh -o BatchMode=yes danaco-server \
+ssh -o BatchMode=yes danaco-kvm-gra2 \
   "sudo -n timeout 20 tcpdump -nn -i danaco-vrack -c 200 -U -w - 'icmp or tcp port 9180'" \
   > "$TMPDIR/serwer.pcap"
 tcpdump -nn -r "$TMPDIR/serwer.pcap"

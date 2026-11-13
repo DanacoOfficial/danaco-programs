@@ -34,12 +34,12 @@ jednego konta nie są widoczne dla innego. Składnia jest zgodna z `docker`.
 |---|---|
 | wersja | podman 5.7.0, sterownik `overlay`, sieć `netavark` + `pasta` |
 | tryb | rootless (`podman info` → `Rootless: true`) |
-| magazyn obrazów | `$XDG_DATA_HOME/containers/storage` = `/danaco-nexus/danaco-cache/konta/<konto>/local/share/containers/storage` |
+| magazyn obrazów | `$XDG_DATA_HOME/containers/storage` = `/danaco-nexus/danaco-cache/accounts/<konto>/local/share/containers/storage` |
 | dane ulotne | `/run/user/<uid>/containers` |
 | rejestry | `/etc/containers/registries.conf`; podawaj pełne nazwy (`docker.io/library/alpine:3.20`) |
 | compose | `podman-compose` 1.5.0 (`/usr/bin/podman-compose`) |
 
-Obrazy są osobne dla każdego konta: obraz pobrany przez `admin` nie istnieje dla `agent`.
+Obrazy są osobne dla każdego konta: obraz pobrany przez jedno konto nie istnieje dla innego (np. `danaco-nexus`).
 
 ## 3. Najczęstsze polecenia
 

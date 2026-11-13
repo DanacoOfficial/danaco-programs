@@ -24,7 +24,7 @@ bez instalacji.
 | polecenie | `Rscript` → nakładka → `/usr/bin/Rscript`; małe `rscript` nie istnieje; alias `R` |
 | wersja | `Rscript --version` → `Rscript (R) version 4.5.2 (2025-10-31)` |
 | pakiety | 14 bazowych (base, stats, graphics, grDevices, utils, methods, parallel, splines, stats4, grid, tools, tcltk, compiler, datasets); brak ggplot2, tidyverse, data.table, rmarkdown, jsonlite |
-| biblioteka konta | nakładka ustawia `R_LIBS_USER=/danaco-nexus/danaco-cache/konta/<konto>/R/library` (pierwsza w `.libPaths()`), więc `install.packages("x")` instaluje tam bez `lib=` |
+| biblioteka konta | nakładka ustawia `R_LIBS_USER=/danaco-nexus/danaco-cache/accounts/<konto>/R/library` (pierwsza w `.libPaths()`), więc `install.packages("x")` instaluje tam bez `lib=` |
 | grafika | `png(type = "cairo")` i `pdf()` działają bez X11 |
 | kody wyjścia | `stop()` → 1; `quit(status = N)` → N; `warning()` → 0 (skrypt idzie dalej); `options(warn = 2)` zamienia ostrzeżenia w błędy |
 

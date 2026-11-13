@@ -10,7 +10,7 @@
 set -uo pipefail; export LC_ALL=C
 CMD=${1:?napis|znak|ramka}; IN=${2:?wejście}; OUT=${3:?wyjście}; KROJ=${KROJ:-DejaVu-Sans-Bold}
 read -r W H < <(magick identify -format '%w %h\n' "$IN[0]")
-T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/nakladki.XXXX"); trap 'rm -r "$T"' EXIT
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}/nakladki.XXXX"); trap 'rm -r "$T"' EXIT
 case $CMD in
 napis)
   TXT=${4:?tekst}; POZ=${5:-dol}; PCT=${6:-5}; PT=$(( W*PCT/100 )); MARG=$(( W*4/100 ))

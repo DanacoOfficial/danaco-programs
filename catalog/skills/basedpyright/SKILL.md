@@ -42,7 +42,7 @@ Wybierz jeden sprawdzacz typów na projekt. Dwa dają sprzeczne wyniki i podwój
 | konfiguracja | `pyrightconfig.json` albo `[tool.basedpyright]` (też `[tool.pyright]`) w `pyproject.toml`; `-p PLIK` wskazuje inny |
 | pamięć podręczna | brak; pliki powstają tylko na żądanie (`--writebaseline`, `--createstub`, `--gitlabcodequality`) |
 
-Konfiguracji szuka w górę od katalogu bieżącego. W `$TMPDIR` konta admin leży cudzy `pyproject.toml`:
+Konfiguracji szuka w górę od katalogu bieżącego. W `$TMPDIR` konta `danaco-official` leży cudzy `pyproject.toml`:
 uruchomiony w podkatalogu bez własnej konfiguracji basedpyright przyjmie `$TMPDIR` za korzeń projektu
 (`--verbose` pokazuje `Loading pyproject.toml file at …/tmp/pyproject.toml`). Dlatego w katalogu pracy
 zawsze połóż własny `pyrightconfig.json` (choćby `{}`) albo `pyproject.toml` z `[tool.basedpyright]`.

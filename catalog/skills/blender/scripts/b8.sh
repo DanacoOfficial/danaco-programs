@@ -9,7 +9,7 @@
 # katalogi Blendera poza zamkniętym ~ (XDG_CACHE_HOME, BLENDER_USER_RESOURCES), --python-exit-code 1.
 # Użycie: b8.sh [plik.blend] [argumenty blendera...]   np. b8.sh -P scena.py -- --opcja
 #         b8.sh scena.blend -E CYCLES -o "$TMPDIR/r/k_####" -F PNG -f 1
-K=/danaco-nexus/danaco-cache/konta/$(id -un)
+K=/danaco-nexus/danaco-cache/accounts/$(id -un)
 case "${TMPDIR:-$HOME}" in "$HOME"*) TMPDIR=$K/tmp;; esac
 export TMPDIR XDG_CACHE_HOME="$K/.cache" BLENDER_USER_RESOURCES="$K/blender"
 mkdir -p "$TMPDIR" "$BLENDER_USER_RESOURCES" 2>/dev/null

@@ -34,7 +34,7 @@ po powtórzeniu pomiaru.
 | Wskaźnik | Skąd | Norma w sieciach Danaco |
 |---|---|---|
 | strata | `N% packet loss` | 0% w sieci prywatnej i tunelu; w Internecie pojedyncze pakiety na setki |
-| `min` | najlepszy przypadek; zbliżony do opóźnienia fizycznego drogi | 1,8 ms do danaco-server (oba łącza prywatne) |
+| `min` | najlepszy przypadek; zbliżony do opóźnienia fizycznego drogi | 1,8 ms do danaco-kvm-gra2 (oba łącza prywatne) |
 | `avg` | średnia | do kilku ms między serwerami |
 | `max` | najgorszy przypadek | do 2–3 razy `avg` |
 | `mdev` | zmienność | mała część średniej (0,05–0,6 ms w pomiarach z 09.10.2026) |
@@ -67,7 +67,7 @@ Skrypt `scripts/ocena-ping.py` przyjmuje progi `--prog-straty` (domyślnie 1%) i
   a routery w Internecie odpowiadają na ICMP z niskim priorytetem.
 - Strata na pośrednim przeskoku w `mtr`, której nie ma na kolejnych przeskokach, to ograniczanie
   odpowiedzi ICMP przez router, a nie strata ruchu.
-- Pomiar z drugiej strony (`ssh danaco-server 'ping ...'`) odróżnia problem jednego kierunku od
+- Pomiar z drugiej strony (`ssh danaco-kvm-gra2 'ping ...'`) odróżnia problem jednego kierunku od
   problemu łącza.
 - Pomiar dwiema drogami do tego samego serwera (`10.10.0.1` przez `enp7s0` i `10.77.0.1` przez tunel)
   odróżnia problem serwera (obie drogi złe) od problemu jednej sieci (jedna droga zła).

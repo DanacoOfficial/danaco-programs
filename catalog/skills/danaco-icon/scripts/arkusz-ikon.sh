@@ -17,7 +17,7 @@ fi
 wynik=$1
 shift
 kolor=${ARKUSZ_KOLOR:-#1f2937}
-katalog_roboczy=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/arkusz.XXXXXX")
+katalog_roboczy=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}/arkusz.XXXXXX")
 trap 'rm -r "$katalog_roboczy" >/dev/null 2>&1 || true' EXIT
 
 kafelki=()

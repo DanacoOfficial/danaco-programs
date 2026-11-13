@@ -60,7 +60,7 @@ curl -s -o /dev/null -w 'panel logowania: %{http_code}\n' http://127.0.0.1:20982
 # oczekiwane: panel logowania: 200
 ```
 
-Nowa baza z `db init` nie ma konta `admin`/`admin`: hasło jest losowe w `admin.haslo`.
+Nowa baza z `db init` nie ma konta `danaco-official``/`admin`: hasło jest losowe w `admin.haslo`.
 
 ### Własny moduł: instalacja, testy z kodem wyjścia i błędy JSON-2
 

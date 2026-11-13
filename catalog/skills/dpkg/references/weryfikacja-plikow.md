@@ -12,7 +12,7 @@ temat: "Weryfikacja plików pakietów dpkg -V: format rpm, znaki kontroli, róż
 
 Sięgnij po ten plik, gdy oceniasz wynik `dpkg -V`: czy zmienione pliki to zamierzona konfiguracja,
 skutek instalatora, czy podejrzana zmiana; gdy porównujesz wynik bez roota i z roota albo między
-danaco-nexus i danaco-server; gdy zastępujesz `debsums`, którego na serwerach nie ma.
+danaco-nexus i danaco-kvm-gra2; gdy zastępujesz `debsums`, którego na serwerach nie ma.
 
 ## 1. Co sprawdza `dpkg -V`
 
@@ -43,7 +43,7 @@ oznacza, że nawet sumy nie dało się policzyć (brak prawa odczytu).
 
 | Przebieg | Czas | Wierszy | Uwagi |
 |---|---|---|---|
-| `dpkg -V` (konto `admin`) | ok. 23 s | 24 | 13 wierszy to skutek braku uprawnień |
+| `dpkg -V` (konto `danaco-official`) | ok. 23 s | 24 | 13 wierszy to skutek braku uprawnień |
 | `sudo dpkg -V` | podobny | 11 | wynik wiarygodny |
 
 Wiersze tylko bez roota: `missing /var/cache/lighttpd/compress (Brak dostępu)`,
@@ -65,11 +65,11 @@ jako „nie sprawdzono”.
 | `missing /var/lib/veeamma/utils/backup_api_adapters.tar.gz` | `veeamma` | archiwum usunięte po rozpakowaniu (do potwierdzenia) |
 | `missing /etc/apparmor.d/disable` | `apparmor` | ścieżka z listy pakietu nie istnieje |
 | `missing /usr/lib/modules/7.0.0-38-generic/initrd` | `linux-modules-7.0.0-38-generic` | ścieżka z listy pakietu nie istnieje |
-| `??5?????? /opt/veeam/veeamagentforlinux/openssl_fips_redistributable/3.1.2/ssl/openssl.cnf` | `veeam-libs` | plik programu zmieniony — ten sam wiersz na danaco-server |
+| `??5?????? /opt/veeam/veeamagentforlinux/openssl_fips_redistributable/3.1.2/ssl/openssl.cnf` | `veeam-libs` | plik programu zmieniony — ten sam wiersz na danaco-kvm-gra2 |
 
 Pakiety w kolumnie drugiej ustala `ocen-weryfikacje.py --pakiety` (przez `dpkg -S`).
 
-## 5. Wynik z roota na danaco-server (12 wierszy)
+## 5. Wynik z roota na danaco-kvm-gra2 (12 wierszy)
 
 Te same wiersze `pam_env.conf`, `veeam.ini`, `cloud.cfg`, `useradd`, `openssl.cnf`, `apparmor.d/disable`,
 `initrd`, `backup_api_adapters.tar.gz`, a do tego:

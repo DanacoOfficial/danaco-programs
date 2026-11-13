@@ -1,8 +1,8 @@
 ---
 name: goaccess
-description: "goaccess: analizator dzienników dostępu serwerów WWW (GoAccess 1.12, zbudowany ze źródeł, bez GeoIP i TLS) tworzący raporty HTML, JSON i CSV z dzienników Caddy w formacie JSON (--log-format=CADDY) oraz COMBINED: ruch według dni, adresów, kodów odpowiedzi, błędów 404, klientów, przeglądarek i robotów, z filtrem okna dat, wykluczaniem robotów (--ignore-crawlers) i anonimizacją adresów IP. Sięgaj po ten skill przy zleceniach: raport ruchu witryny z dziennika Caddy, ile było żądań i błędów 5xx wczoraj, które adresy dają 404, kto skanuje serwer, ile ruchu to roboty, wolne odpowiedzi według adresu, raport HTML dla Właściciela. Dzienniki zawierają adresy IP (dane osobowe) — raporty są poufne; na danaco-server programu nie ma, dziennik czyta się przez SSH."
+description: "goaccess: analizator dzienników dostępu serwerów WWW (GoAccess 1.12, zbudowany ze źródeł, bez GeoIP i TLS) tworzący raporty HTML, JSON i CSV z dzienników Caddy w formacie JSON (--log-format=CADDY) oraz COMBINED: ruch według dni, adresów, kodów odpowiedzi, błędów 404, klientów, przeglądarek i robotów, z filtrem okna dat, wykluczaniem robotów (--ignore-crawlers) i anonimizacją adresów IP. Sięgaj po ten skill przy zleceniach: raport ruchu witryny z dziennika Caddy, ile było żądań i błędów 5xx wczoraj, które adresy dają 404, kto skanuje serwer, ile ruchu to roboty, wolne odpowiedzi według adresu, raport HTML dla Właściciela. Dzienniki zawierają adresy IP (dane osobowe) — raporty są poufne; na danaco-kvm-gra2 programu nie ma, dziennik czyta się przez SSH."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie goaccess (bez roota; dzienniki Caddy czyta się przez sudo cat); danaco-server: brak programu, dziennik przesyła się przez ssh na wejście goaccess; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie goaccess (bez roota; dzienniki Caddy czyta się przez sudo cat); danaco-kvm-gra2: brak programu, dziennik przesyła się przez ssh na wejście goaccess; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1218
   program: goaccess
@@ -47,7 +47,7 @@ sekcji „Pliki paczki” na końcu.
 | Pojedyncze żądania, konkretne pola JSON | `jq`, `python3` | `goaccess` agreguje, nie pokazuje wierszy |
 | Dziennik systemowy, dziennik usługi | `journalctl` | to nie są dzienniki dostępu WWW |
 | Blokady zapory i skany portów | `ufw`, `journalctl -k` | `goaccess` widzi tylko ruch, który dotarł do Caddy |
-| Zablokowane adresy SSH | `fail2ban-client` (danaco-server) | osobny mechanizm |
+| Zablokowane adresy SSH | `fail2ban-client` (danaco-kvm-gra2) | osobny mechanizm |
 | Dziennik kontenera | `docker logs` | format aplikacji, nie dostępu |
 | Raport na żywo w przeglądarce | nie stosować | `--real-time-html` otwiera port i działa bez końca |
 
@@ -63,7 +63,7 @@ sekcji „Pliki paczki” na końcu.
 | Podręcznik | `man -M /danaco-nexus/danaco-programs/devops/goaccess/share/man goaccess` |
 | Uprawnienia | program działa bez roota; root potrzebny tylko do odczytu dzienników Caddy na danaco-nexus |
 | Dział katalogu | devops |
-| danaco-server | brak programu; dziennik przesyła się przez `ssh` na wejście `goaccess -` na danaco-nexus |
+| danaco-kvm-gra2 | brak programu; dziennik przesyła się przez `ssh` na wejście `goaccess -` na danaco-nexus |
 
 Raporty zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
 `/danaco-nexus/danaco-programs` służy tylko do odczytu.
@@ -73,7 +73,7 @@ Raporty zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest 
 | Host | Dzienniki dostępu | Prawa | Odczyt |
 |---|---|---|---|
 | danaco-nexus | `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<produkt>/<środowisko>/caddy/<witryna>.access.log` | `caddy:caddy` 0600 | `sudo cat` |
-| danaco-server | `/danaco-server/danaco-services/logs/<projekt>/<środowisko>/caddy/<witryna>.access.log` | `caddy:caddy` 0640 lub 0600 | 0640 bez sudo (admin w grupie `caddy`), 0600 przez `sudo` |
+| danaco-kvm-gra2 | `/danaco-kvm-gra2/danaco-services/logs/<projekt>/<środowisko>/caddy/<witryna>.access.log` | `caddy:caddy` 0640 lub 0600 | 0640 bez sudo (admin w grupie `caddy`), 0600 przez `sudo` |
 
 Ścieżki ustala konfiguracja Caddy: `/etc/caddy/Caddyfile` i `/etc/caddy/witryny/*.caddy` (dyrektywa
 `log { output file … }` w bloku witryny). Plik `caddy.log` w `…/logs/caddy/` to dziennik pracy samego
@@ -299,11 +299,11 @@ sudo cat /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/produkcj
   | goaccess - --log-format=CADDY --no-progress --anonymize-ip -o json | python3 -I $SKILL_DIR/scripts/podsumuj-raport.py -
 ```
 
-### Przepis 16: dziennik z danaco-server przez SSH
+### Przepis 16: dziennik z danaco-kvm-gra2 przez SSH
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server; na danaco-server nie ma programu goaccess
-ssh -o BatchMode=yes danaco-server cat /danaco-server/danaco-services/logs/danaco-lex/production/caddy/danaco-lex.access.log \
+# powód: wymaga połączenia SSH z danaco-kvm-gra2; na danaco-kvm-gra2 nie ma programu goaccess
+ssh -o BatchMode=yes danaco-kvm-gra2 cat /danaco-kvm-gra2/danaco-services/logs/danaco-lex/production/caddy/danaco-lex.access.log \
   | bash $SKILL_DIR/scripts/raport-caddy.sh - raport-lex.html --od 2026-10-08
 ```
 
@@ -322,7 +322,7 @@ ssh -o BatchMode=yes danaco-server cat /danaco-server/danaco-services/logs/danac
 | ruch według godzin | `--date-spec=hr` |
 | wiersze nieczytelne | `--invalid-requests=bledne.log` |
 | dziennik po rotacji | `gzip -dc stary.log.gz \| goaccess - …` |
-| dziennik z danaco-server | `ssh danaco-server cat PLIK \| goaccess - …` |
+| dziennik z danaco-kvm-gra2 | `ssh danaco-kvm-gra2 cat PLIK \| goaccess - …` |
 
 ## 12. Najczęstsze objawy
 
@@ -369,7 +369,7 @@ ssh -o BatchMode=yes danaco-server cat /danaco-server/danaco-services/logs/danac
 | „Ile ruchu to roboty?” | raz z `--crawlers-only`, raz z `--ignore-crawlers` |
 | „Które adresy są wolne?” | `raport-caddy.sh`, panel `requests` posortowany po `avgts` |
 | „Raport dla klienta” | HTML z `--anonymize-ip` i tytułem |
-| „To samo na danaco-server” | `ssh danaco-server cat PLIK \| goaccess - …` na danaco-nexus |
+| „To samo na danaco-kvm-gra2” | `ssh danaco-kvm-gra2 cat PLIK \| goaccess - …` na danaco-nexus |
 
 ## 16. Raport z analizy
 
@@ -389,7 +389,7 @@ wnioski i ścieżkę raportu HTML lub JSON. Adresy IP w raporcie tylko wtedy, gd
 
 ## 18. Kolejność działań przy każdym zleceniu
 
-1. Ustal witrynę, host (danaco-nexus albo danaco-server) i okno czasu.
+1. Ustal witrynę, host (danaco-nexus albo danaco-kvm-gra2) i okno czasu.
 2. Znajdź plik dziennika w konfiguracji Caddy (`grep -rh "output file" /etc/caddy/`).
 3. Sprawdź format pierwszego wiersza (JSON Caddy czy COMBINED).
 4. Przygotuj potok wejścia (`sudo cat`, `gzip -dc`, `ssh … cat`) i okno dat (`filtr-dziennika.py`).
@@ -437,7 +437,7 @@ wydziela je do osobnych plików).
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/options-and-formats.md](references/options-and-formats.md) | gdy potrzebujesz pełnej listy opcji, paneli, formatów dziennika albo własnego `--log-format` |
-| [references/caddy-logs.md](references/caddy-logs.md) | gdy szukasz dziennika witryny na danaco-nexus lub danaco-server, łączysz pliki po rotacji albo czytasz JSON Caddy |
+| [references/caddy-logs.md](references/caddy-logs.md) | gdy szukasz dziennika witryny na danaco-nexus lub danaco-kvm-gra2, łączysz pliki po rotacji albo czytasz JSON Caddy |
 | [scripts/filtr-dziennika.py](scripts/filtr-dziennika.py) | gdy trzeba wyciąć okno dat albo jeden host przed raportem |
 | [scripts/raport-caddy.sh](scripts/raport-caddy.sh) | gdy raport z dziennika Caddy ma mieć poprawny czas obsługi żądań |
 | [scripts/podsumuj-raport.py](scripts/podsumuj-raport.py) | gdy z raportu JSON potrzebne jest krótkie podsumowanie tekstowe |

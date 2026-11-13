@@ -12,8 +12,7 @@ temat: "Mockup identyfikacji w Blenderze: skala, światło, kamera, materiały, 
 (wizytówka, papier firmowy, kubek, szyld, ekran, koszulka) albo ocenić, dlaczego mockup wygląda
 sztucznie. Opis dotyczy Blendera 5.2.1 z Cycles na CPU; fragmenty kodu sprawdzono 28.09.2026.
 
-Scenę buduj pod brief klienta. Archiwum przykładowych scen (`/danaco/nexus/repozytorium/mockupy-archiwum/`)
-nie istnieje na serwerze (sprawdzone 02.10.2026). Gotowa scena biblioteczna to `mockup wizytowka`
+Scenę buduj pod brief klienta. Gotowa scena biblioteczna to `mockup wizytowka`
 (sekcja 8); własne sceny buduj według zasad poniżej i szkieletu z `$SKILL_DIR/scripts/studio-produkt.py`
 (światło, kamera z kadrem, render).
 

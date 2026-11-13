@@ -1,6 +1,6 @@
 ---
 name: maszyny-wirtualne
-description: "Jak pracować w maszynach wirtualnych Danaco (strefy środowisk: windows — Windows 11, android — Android 15, linux — Debian 13, a także studio projektowe: piaskownice z ekranem do pracy wizualnej): wybór maszyny, obowiązek wykazu i skilla maszyny przed wejściem, jednorazowe sesje z czystego wzorca, gniazda i kolejka z priorytetami, role i limity, przesyłanie projektu i programów, pobieranie wyników przed stop, dostęp do usługi (grupa danaco-vm-clients, ACL gniazda) i typowe błędy. Polecenie danaco-vm (konta admin i agent) i narzędzie srodowisko Nexusa. Sięgaj, gdy zadanie wymaga innego systemu niż serwer, roota albo przeróbki programu z /danaco-nexus/danaco-programs, i gdy pada „brak dostępu do gniazda”, „strefa zajęta”, „brak Twojej sesji”."
+description: "Jak pracować w maszynach wirtualnych Danaco (strefy środowisk: windows — Windows 11, android — Android 15, linux — Debian 13, a także studio projektowe: piaskownice z ekranem do pracy wizualnej): wybór maszyny, obowiązek wykazu i skilla maszyny przed wejściem, jednorazowe sesje z czystego wzorca, gniazda i kolejka z priorytetami, role i limity, przesyłanie projektu i programów, pobieranie wyników przed stop, dostęp do usługi (grupa danaco-vm-users-access, ACL gniazda) i typowe błędy. Polecenie danaco-vm (konta `danaco-official` i agent) i narzędzie srodowisko Nexusa. Sięgaj, gdy zadanie wymaga innego systemu niż serwer, roota albo przeróbki programu z /danaco-nexus/danaco-programs, i gdy pada „brak dostępu do gniazda”, „strefa zajęta”, „brak Twojej sesji”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -98,9 +98,9 @@ systemctl status danaco-vm-broker --no-pager
 ## 4. Kolejka, role, limity i uprawnienia
 
 Rolę daje konto procesu (jądro, `SO_PEERCRED`), nie treść żądania. Kolejność w kolejce: produkcja
-Nexusa > `admin` > `agent` > danaco-server (`zdalne`) > przedsionek Nexusa. Każda rola ma limit gniazd
+Nexusa > `danaco-official` > danaco-kvm-gra2 (`zdalne`) > `staging`. Każda rola ma limit gniazd
 naraz, limit długości sesji i bezczynności; strażnik usługi sam kończy sesję po przekroczeniu. Rezerwa
-strefy: agent, zdalne i przedsionek nie zajmą ostatniego gniazda — zostaje dla produkcji i właściciela.
+strefy: `zdalne` i `staging` nie zajmą ostatniego gniazda — zostaje dla produkcji i właściciela.
 Liczby dla danej maszyny podaje jej wykaz.
 
 Domyślnie konto ma **jedną sesję na strefę** (`<konto>-cli`): wszystkie sesje tego konta trafiają
@@ -109,7 +109,7 @@ do tej samej maszyny, a `stop` jednej kończy pracę pozostałych. Osobna sesja:
 
 ### Uprawnienia administratora w maszynie
 
-Decyzja właściciela z 03.10.2026: każdy użytkownik maszyny (Nexus, agent, admin) ma w niej pełne
+Decyzja właściciela z 03.10.2026: każdy użytkownik maszyny (Nexus, `danaco-official`) ma w niej pełne
 uprawnienia administratora — linux: `sudo` bez hasła; windows: konto `danaco` w Administratorach, UAC
 wyłączony (pełny token w `ssh`); android: `adb root` przy każdym starcie sesji (`shell` jako `uid=0`).
 Uprawnienia kończą się na granicy maszyny (kontenery stref bez capabilities, konto usługi zamiast roota)
@@ -118,8 +118,8 @@ i znikają z sesją. Mechanizm danej maszyny podaje jej wykaz (pole „Uprawnien
 
 ## 5. Dostęp do usługi
 
-Klienci łączą się gniazdem `/run/danaco-vm-broker/api.sock` (0660, grupa `danaco-vm-clients`).
-Konta `admin` i `agent` mają do niego także wpis ACL użytkownika (`getfacl
+Klienci łączą się gniazdem `/run/danaco-vm-broker/api.sock` (0660, grupa `danaco-vm-users-access`).
+Konto `danaco-official` ma do niego także wpis ACL użytkownika (`getfacl
 /run/danaco-vm-broker/api.sock`), który usługa nadaje przy każdym starcie gniazda — dostęp nie zależy
 od tego, czy proces sesji został uruchomiony po dopisaniu konta do grupy. Piaskownica Nexusa gniazda
 nie widzi; Nexus łączy się z serwera narzędzi poza piaskownicą.

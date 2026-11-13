@@ -11,7 +11,7 @@ temat: "Plik sensors3.conf instalacji, własne etykiety przez -c, odczyt czujnik
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy chcesz nadać czujnikom własne nazwy, gdy `sensors` nie pokazuje czujnika,
-którego się spodziewasz, albo gdy temperatury trzeba odczytać bez programu — na danaco-server, gdzie
+którego się spodziewasz, albo gdy temperatury trzeba odczytać bez programu — na danaco-kvm-gra2, gdzie
 `sensors` nie jest zainstalowany, albo w skrypcie bez zależności.
 
 ## Spis treści
@@ -106,14 +106,14 @@ for f in /sys/class/hwmon/hwmon*/temp*_input; do
 done
 ```
 
-Skrypt paczki robi to samo z ocenami progów: `bash scripts/temperatury.sh sysfs`. Na danaco-server
+Skrypt paczki robi to samo z ocenami progów: `bash scripts/temperatury.sh sysfs`. Na danaco-kvm-gra2
 przesyłasz go przez standardowe wejście SSH, bez kopiowania pliku:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'bash -s sysfs' < "$SKILL_DIR/scripts/temperatury.sh"
+ssh -o BatchMode=yes danaco-kvm-gra2 'bash -s sysfs' < "$SKILL_DIR/scripts/temperatury.sh"
 ```
 
-Odczyt danaco-server 09.10.2026: `nvme-hwmon0 Composite 29.9` (high 80,85, crit 84,85),
+Odczyt danaco-kvm-gra2 09.10.2026: `nvme-hwmon0 Composite 29.9` (high 80,85, crit 84,85),
 `k10temp-hwmon2 Tctl 38.2`.
 
 ## 5. Brakujący czujnik — co sprawdzić

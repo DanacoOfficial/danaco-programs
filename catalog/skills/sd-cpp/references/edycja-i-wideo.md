@@ -38,7 +38,7 @@ Pół sekundy filmu w 640x352 zajęło prawie 9 minut i 23 GB RAM. Ruch ze zdję
 (`depthflow`), animację — `remotion`/`hyperframes`. Uruchamiaj go w `tmux` z `timeout`.
 
 **Szybsza droga: FastWan 2.2 (polecenie `fastwan`, skill `fastwan`).** Ta sama architektura po destylacji
-DMD: 3 kroki, CFG 1, sigmy `1.0,0.757,0.522,0.0`. Sprawdzone 02.10.2026 (konto `agent` i piaskownica
+DMD: 3 kroki, CFG 1, sigmy `1.0,0.757,0.522,0.0`. Sprawdzone 02.10.2026 (konto `danaco-official` i piaskownica
 Nexusa): zdjęcie startowe 352×640, 17 klatek (ok. 1 s) — **185 s, 23,5 GB RAM**, z czego próbkowanie
 26 s, a dekodowanie VAE 150 s. Daje spójny ruch osoby mówiącej do kamery; twarz z czasem odpływa od
 zdjęcia startowego. Bazowy Wan z tej tabeli potrzebował 532 s na 9 klatek 640×352 i 20 kroków.
@@ -59,7 +59,7 @@ $N sd-cpp --diffusion-model $M/flux1-kontext-dev-gguf/flux1-kontext-dev-Q4_K_M.g
 
 | Kroki (512×512) | Czas | RAM | Wynik |
 |---|---:|---:|---|
-| 8 | 236–247 s (admin, `agent`, piaskownica Nexusa) | 14,1 GB | czerwona czapka, twarz i tło bez zmian |
+| 8 | 236–247 s (`danaco-official`, piaskownica Nexusa) | 14,1 GB | czerwona czapka, twarz i tło bez zmian |
 | 16 | 456 s | 14,1 GB | praktycznie ten sam obraz co przy 8 krokach |
 
 Wynik z tym samym ziarnem jest identyczny bajt w bajt na każdym koncie. `--cfg-scale` zostaw 1

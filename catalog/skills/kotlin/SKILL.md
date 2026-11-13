@@ -75,7 +75,7 @@ kotlin -J-Duser.home="$PWD/../dom" data.main.kts 2>&1 | tail -1
 
 Resolver skryptów zapisuje pobrane biblioteki w `~/.m2/repository` i nie czyta `maven.repo.local`.
 Katalog domowy konta jest zamknięty do zapisu, więc bez `-J-Duser.home=KATALOG` adnotacja kończy się
-ostrzeżeniem `artifactResolutionException … /danaco-nexus/danaco-user/<konto>/.m2` i błędem
+ostrzeżeniem `artifactResolutionException … /danaco-nexus/danaco-cache/accounts/<konto>/.m2` i błędem
 kompilacji. Wskaż katalog spoza bieżącego katalogu roboczego — sprawdzone 10.10.2026: z
 `user.home` wewnątrz bieżącego katalogu biblioteka się pobiera, ale kompilacja kończy się
 `unresolved reference`; z katalogiem obok (`../dom`, `$TMPDIR/kotlin-dom`) działa. Wersję zależności zawsze przypinaj — bez `+`

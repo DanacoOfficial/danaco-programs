@@ -24,7 +24,7 @@ rekompilacji; czytelne nazwy wymagają symboli (`-g`, w Rust `debug = true` w pr
 | polecenie | `samply` → nakładka → `kod/cargo-narzedzia-p2a/program/bin/samply` |
 | wersja | `samply 0.13.1` |
 | jądro | `kernel.perf_event_paranoid=4`; `record` dla zwykłego konta wymaga ≤ 1 i kończy się błędem |
-| konto admin | `sudo /danaco-nexus/danaco-programs/bin/samply record …` nagrywa (pełna ścieżka — `sudo` nie widzi nakładek po nazwie); program 2 s dał 1452 próbki |
+| konto `danaco-official` | `sudo /danaco-nexus/danaco-programs/bin/samply record …` nagrywa (pełna ścieżka — `sudo` nie widzi nakładek po nazwie); program 2 s dał 1452 próbki |
 | analiza bez przeglądarki | `scripts/podsumuj-profil.py` — ranking funkcji z `profile.json.gz` |
 
 Kiedy co innego: profil CPU bez roota — `valgrind --tool=callgrind` (wolniejszy, bez rekompilacji)
@@ -92,7 +92,7 @@ wait
 `-n` nie otwiera przeglądarki, `-P` ustala port. Drugi wiersz dziennika to adres Firefox Profiler
 do otwarcia na komputerze z tunelem SSH do tego portu (`ssh -L 39123:127.0.0.1:39123 …`).
 
-### Nagranie przez konto admin
+### Nagranie przez konto `danaco-official`
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga sudo (perf_event_paranoid=4); sprawdzone ręcznie 10.10.2026 — 1452 próbki z programu 2 s
@@ -124,7 +124,7 @@ samply import perf.data --save-only -o profil.json.gz
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `perf_event_paranoid' is currently set to 4` | ustawienie jądra | konto admin przez `sudo` z pełną ścieżką albo `valgrind --tool=callgrind` |
+| `perf_event_paranoid' is currently set to 4` | ustawienie jądra | konto `danaco-official` przez `sudo` z pełną ścieżką albo `valgrind --tool=callgrind` |
 | `sudo: samply: command not found` | `sudo` nie ma `bin/` w `PATH` | `sudo /danaco-nexus/danaco-programs/bin/samply` |
 | proces czeka, port 3000 zajęty | brak `--save-only` | `record --save-only -o …` |
 | w rankingu same adresy | brak `.syms.json` albo symboli | `--unstable-presymbolicate`, kompilacja z `-g` |

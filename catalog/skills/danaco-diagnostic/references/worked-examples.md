@@ -11,7 +11,7 @@ temat: "Trzy diagnozy z prawdziwego odczytu 11.10.2026: przeciążony procesor, 
 ## Kiedy czytać ten plik
 
 Gdy chcesz zobaczyć całą drogę od odczytu stanu do raportu na prawdziwych danych. Liczby pochodzą z odczytu API
-11.10.2026 między 01:40 a 01:46 UTC, na koncie `admin`, tylko w trybie odczytu. Mały wycinek tego odczytu leży w
+11.10.2026 między 01:40 a 01:46 UTC, na koncie `danaco-official`, tylko w trybie odczytu. Mały wycinek tego odczytu leży w
 `assets/stan-odczyt-2026-10-11.json`, więc wszystkie skrypty z przykładów można uruchomić ponownie.
 
 ## Przykład 1. „Dlaczego nexus zwalnia?”
@@ -41,12 +41,12 @@ zakończenie mogłoby odciąć dostęp do serwera (`blokada` w polu procesu).
 ## Przykład 2. „Dysk prawie pełny i kopia się nie udała”
 
 **Odczyt.** Cztery alarmy w jednej chwili: `dysk:/danaco` (94%, zostało 93 GiB), `kontrola:zajetosc-dysku:dysk-dane`
-(krytyczny), `kontrola:zajetosc-dysku:pamiec-konta-tmp` (katalog tymczasowy konta admin 120,3 GB przy limicie 50 GB),
+(krytyczny), `kontrola:zajetosc-dysku:pamiec-konta-tmp` (katalog tymczasowy konta `danaco-official` 120,3 GB przy limicie 50 GB),
 `kopie:nieudana` („zabrakło miejsca na migawkę dysku w trakcie kopiowania”).
 
 **Dowód.** `kopie.sesje[]`: kopia z 09.10 22:00 `success`, z 10.10 22:00 `failed`, `blad: "Snapshot overflow"`.
 `df -B1 --output=avail,pcent /danaco-nexus`: 109,5 GB, 94%. Źródło zajętości z raportu kontroli:
-`.../danaco-cache/konta/admin/tmp` (`du --apparent-size` po 40 minutach pokazał 76 GB, więc ktoś sprząta; liczba nie jest porównywalna 1:1 z kontrolą).
+`.../danaco-cache/accounts/admin/tmp` (`du --apparent-size` po 40 minutach pokazał 76 GB, więc ktoś sprząta; liczba nie jest porównywalna 1:1 z kontrolą).
 
 **Łańcuch.** Katalog tymczasowy wypełniony próbami agentów, dysk `/danaco` na 94%, nocna migawka kopii
 nie mieści się, kopia `failed`. Cztery alarmy to jedno zdarzenie.

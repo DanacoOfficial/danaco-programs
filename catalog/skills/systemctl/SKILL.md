@@ -1,6 +1,6 @@
 ---
 name: systemctl
-description: "Stan usług i jednostek systemd 259: czy usługa działa (is-active, status), które jednostki są w stanie failed, kiedy uruchomią się timery (list-timers), właściwości jednostki do skryptu (show), stan całego systemu (is-system-running). Używaj zawsze, gdy pytanie dotyczy usługi serwera: czy działa, dlaczego padła, od kiedy działa, kiedy uruchomi się zadanie okresowe, a także przy diagnozie „system degraded”. Agent tylko odczytuje stan; start, stop, restart i enable usług wykonuje właściciel albo konto admin na jego polecenie. Dziennik usługi czyta journalctl -u."
+description: "Stan usług i jednostek systemd 259: czy usługa działa (is-active, status), które jednostki są w stanie failed, kiedy uruchomią się timery (list-timers), właściwości jednostki do skryptu (show), stan całego systemu (is-system-running). Używaj zawsze, gdy pytanie dotyczy usługi serwera: czy działa, dlaczego padła, od kiedy działa, kiedy uruchomi się zadanie okresowe, a także przy diagnozie „system degraded”. Agent tylko odczytuje stan; start, stop, restart i enable usług wykonuje właściciel albo konto `danaco-official` na jego polecenie. Dziennik usługi czyta journalctl -u."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie, odczyt stanu bez sudo; zmiany usług wyłącznie na polecenie właściciela; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:

@@ -21,7 +21,7 @@ umask 077
 odoo shell -c odoo.conf -d BAZA --no-http < scripts/klucz-api.py 2>/dev/null | grep '^KLUCZ=' | cut -d= -f2 > api.key
 ```
 
-`odoo shell` wykonuje skrypt ze standardowego wejścia z gotowym `env` w 1–3 s; bez `env.cr.commit()` zmiany przepadają. Klucz ma datę ważności (skrypt: 1 dzień). Zapisuj go w pliku 600 lub zmiennej środowiska, nigdy w kodzie ani repozytorium. Integracja produkcyjna używa osobnego użytkownika z uprawnieniami do konkretnych modeli (np. odczyt i zapis `sale.order`), nie konta `admin`.
+`odoo shell` wykonuje skrypt ze standardowego wejścia z gotowym `env` w 1–3 s; bez `env.cr.commit()` zmiany przepadają. Klucz ma datę ważności (skrypt: 1 dzień). Zapisuj go w pliku 600 lub zmiennej środowiska, nigdy w kodzie ani repozytorium. Integracja produkcyjna używa osobnego użytkownika z uprawnieniami do konkretnych modeli (np. odczyt i zapis `sale.order`), nie konta `danaco-official`.
 
 ## JSON-2
 

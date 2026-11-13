@@ -265,7 +265,7 @@ Pamięć, CPU i dysk przed ciężkim zadaniem:
 nproc; cat /proc/loadavg
 cat /proc/pressure/cpu /proc/pressure/memory /proc/pressure/io
 LC_ALL=C free -m | awk '/^Mem:/ {print "dostepne MB:", $7}'
-df -h --output=avail,target / /danaco "$TMPDIR"
+df -h --output=avail,target / /danaco-nexus "$TMPDIR"
 ```
 
 Największe procesy według pamięci:

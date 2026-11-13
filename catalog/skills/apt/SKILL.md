@@ -1,8 +1,8 @@
 ---
 name: apt
-description: "apt 3.2.0 (Ubuntu 26.04) w trybie diagnostyki serwera: lista aktualizacji do zainstalowania (apt list --upgradable), symulacja bez zmian (apt-get -s upgrade) z rozpoznaniem poprawek bezpieczeństwa, pakietów odroczonych (phasing) i wstrzymanych, wersje i źródła (apt-cache policy, madison), wstrzymane pakiety (apt-mark showhold), historia zmian (apt history-list, /var/log/apt/history.log), powód instalacji (apt why). Wszystko to działa bez sudo; apt update i apt-get check bez roota kończą się kodem 100. Nowe instalacje blokuje straż pakietów (/etc/danaco/pakiety-dozwolone) — skill opisuje ją i nie instaluje. Sięgaj po ten skill przy zleceniach: jakie aktualizacje czekają, czy są poprawki bezpieczeństwa, kiedy zaktualizowano pakiet, dlaczego pakiet się nie aktualizuje, wersja pakietu na danaco-nexus i danaco-server."
+description: "apt 3.2.0 (Ubuntu 26.04) w trybie diagnostyki serwera: lista aktualizacji do zainstalowania (apt list --upgradable), symulacja bez zmian (apt-get -s upgrade) z rozpoznaniem poprawek bezpieczeństwa, pakietów odroczonych (phasing) i wstrzymanych, wersje i źródła (apt-cache policy, madison), wstrzymane pakiety (apt-mark showhold), historia zmian (apt history-list, /var/log/apt/history.log), powód instalacji (apt why). Wszystko to działa bez sudo; apt update i apt-get check bez roota kończą się kodem 100. Nowe instalacje blokuje straż pakietów (/etc/danaco/pakiety-dozwolone) — skill opisuje ją i nie instaluje. Sięgaj po ten skill przy zleceniach: jakie aktualizacje czekają, czy są poprawki bezpieczeństwa, kiedy zaktualizowano pakiet, dlaczego pakiet się nie aktualizuje, wersja pakietu na danaco-nexus i danaco-kvm-gra2."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie apt (apt-get, apt-cache, apt-mark w /usr/bin), odczyt bez sudo; danaco-server: /usr/bin/apt 3.2.0 przez ssh danaco-server; na obu serwerach nowe instalacje blokuje straż pakietów"
+compatibility: "danaco-nexus: uruchamianie po nazwie apt (apt-get, apt-cache, apt-mark w /usr/bin), odczyt bez sudo; danaco-kvm-gra2: /usr/bin/apt 3.2.0 przez ssh danaco-kvm-gra2; na obu serwerach nowe instalacje blokuje straż pakietów"
 metadata:
   danaco-id: danaco-id-1215
   program: apt
@@ -54,7 +54,7 @@ Ten plik jest rdzeniem paczki. Szczegóły w plikach z sekcji „Pliki paczki”
 
 ## 3. Instalacja i ścieżki
 
-| Rzecz | danaco-nexus | danaco-server |
+| Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/apt` (dowiązanie do `/usr/bin/apt`) | `/usr/bin/apt` |
 | wersja | apt 3.2.0 (amd64) | apt 3.2.0 (amd64) |
@@ -67,7 +67,7 @@ Ten plik jest rdzeniem paczki. Szczegóły w plikach z sekcji „Pliki paczki”
 
 ## 4. Uprawnienia: co działa bez sudo (zmierzone 09.10.2026)
 
-| Wywołanie (konto admin) | Wynik |
+| Wywołanie (konto `danaco-official`) | Wynik |
 |---|---|
 | `apt list --upgradable` | lista, kod 0; na stderr `WARNING: apt does not have a stable CLI interface` |
 | `apt-get -s upgrade` | symulacja, kod 0, z uwagą `NOTE: This is only a simulation!` |
@@ -111,10 +111,10 @@ apt history-list 2>/dev/null | tail -n 5
 ```
 
 Pierwsze polecenie daje listę, drugie podsumowanie (liczby, bezpieczeństwo, odroczone, wstrzymane),
-trzecie wyjaśnia stan jednego pakietu, czwarte ostatnie transakcje. Na danaco-server to samo przez SSH:
+trzecie wyjaśnia stan jednego pakietu, czwarte ostatnie transakcje. Na danaco-kvm-gra2 to samo przez SSH:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'LC_ALL=C apt-get -s upgrade' | bash $SKILL_DIR/scripts/podsumuj-symulacje.sh
+ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C apt-get -s upgrade' | bash $SKILL_DIR/scripts/podsumuj-symulacje.sh
 ```
 
 ## 7. Przepisy sprawdzalne
@@ -242,8 +242,8 @@ sudo journalctl -q -t danaco-straz-pakietow -n 20 -o short-iso --no-pager
 ```
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga połączenia SSH z danaco-server
-ssh -o BatchMode=yes danaco-server 'LC_ALL=C apt-get -s upgrade' | bash $SKILL_DIR/scripts/podsumuj-symulacje.sh
+# powód: wymaga połączenia SSH z danaco-kvm-gra2
+ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C apt-get -s upgrade' | bash $SKILL_DIR/scripts/podsumuj-symulacje.sh
 ```
 
 ```bash przepis-bez-uruchomienia
@@ -259,7 +259,7 @@ Ubuntu publikuje poprawki w kieszeni `resolute-security` (serwer `security.ubunt
 Skrypt `podsumuj-symulacje.sh` liczy takie wiersze w polu „poprawki bezpieczeństwa”.
 
 Szybki licznik Ubuntu: `/usr/lib/update-notifier/apt-check` wypisuje na stderr `wszystkie;bezpieczeństwa`
-(09.10.2026 na danaco-nexus `8;0`, na danaco-server `0;0`), a z `--human-readable` — zdania po polsku.
+(09.10.2026 na danaco-nexus `8;0`, na danaco-kvm-gra2 `0;0`), a z `--human-readable` — zdania po polsku.
 Poprawki bezpieczeństwa instaluje nocą `unattended-upgrades`, więc zwykle lista bezpieczeństwa jest
 pusta; niepusta po 06:42 UTC znaczy, że automat się nie powiódł albo poprawka jest odroczona.
 
@@ -332,11 +332,11 @@ stopniowe udostępnianie.
 | wstrzymane | `apt-mark showhold` |
 | dlaczego zainstalowany | `apt why PAKIET 2>/dev/null` |
 | odmowy straży | `sudo journalctl -q -t danaco-straz-pakietow -n 20` |
-| drugi serwer | `ssh -o BatchMode=yes danaco-server 'LC_ALL=C apt-get -s upgrade'` |
+| drugi serwer | `ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C apt-get -s upgrade'` |
 
 ## 13. Stan zmierzony 09.10.2026
 
-| Rzecz | danaco-nexus | danaco-server |
+| Rzecz | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | `apt list --upgradable` | 16 pakietów | 7 pakietów |
 | `apt-check` (wszystkie;bezpieczeństwa) | `8;0` | `0;0` |

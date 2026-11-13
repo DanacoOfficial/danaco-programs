@@ -37,8 +37,8 @@ Scanning /dev/mem for entry point.
 Can't read memory from /dev/mem
 ```
 
-Kod wyjścia 1. Z `sudo`: „Getting SMBIOS data from sysfs. SMBIOS 3.7.0 present.” Konto admin ma
-`sudo` bez hasła na danaco-nexus i danaco-server.
+Kod wyjścia 1. Z `sudo`: „Getting SMBIOS data from sysfs. SMBIOS 3.7.0 present.” Konto `danaco-official` ma
+`sudo` bez hasła na danaco-nexus i danaco-kvm-gra2.
 
 ## 2. Opcje
 
@@ -93,7 +93,7 @@ Wynik danaco-nexus (09.10.2026):
 | prędkość | `Speed: 5600 MT/s`, `Configured Memory Speed: 3600 MT/s` |
 | napięcie | `Configured Voltage: 1.1 V` |
 
-danaco-server: 2 × 32 GB Samsung `M323R4GA3PB0`, `Configured Memory Speed: 5600 MT/s`, dwa gniazda
+danaco-kvm-gra2: 2 × 32 GB Samsung `M323R4GA3PB0`, `Configured Memory Speed: 5600 MT/s`, dwa gniazda
 `No Module Installed`.
 
 Wnioski: pamięć bez ECC (`Error Correction Type: None`), maksymalna pojemność płyty wyczerpana na
@@ -127,7 +127,7 @@ Revision: 5.35`, UEFI. Procesor: `CPU1`, `Socket AM5`, `Max Speed: 5750 MHz`, `C
 Do raportu wersji BIOS-u obu serwerów root nie jest potrzebny:
 
 ```bash
-for h in localhost danaco-server; do
+for h in localhost danaco-kvm-gra2; do
   ssh -o BatchMode=yes "$h" 'echo "$(hostname): $(cat /sys/class/dmi/id/bios_version) $(cat /sys/class/dmi/id/bios_date)"'
 done
 ```

@@ -102,17 +102,17 @@ for plik in $(ls -tr /var/log/sysstat/sa[0-9][0-9]); do
 done
 ```
 
-Te same dane z danaco-server (wersja sysstat zgodna, format pliku ten sam):
+Te same dane z danaco-kvm-gra2 (wersja sysstat zgodna, format pliku ten sam):
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'sadf -j -1 -- -u -q -r -d' > "$TMPDIR/server-wczoraj.json"
+ssh -o BatchMode=yes danaco-kvm-gra2 'sadf -j -1 -- -u -q -r -d' > "$TMPDIR/server-wczoraj.json"
 ```
 
-Można też skopiować plik binarny (`scp danaco-server:/var/log/sysstat/sa08 $TMPDIR/server-sa08`) i
+Można też skopiować plik binarny (`scp danaco-kvm-gra2:/var/log/sysstat/sa08 $TMPDIR/server-sa08`) i
 czytać go lokalnie `sar -f` — działa, bo obie maszyny mają sysstat 12.7.7. Plik ze starszej wersji
 trzeba najpierw przekonwertować `sadf -c stary > nowy`.
 
-Przy porównaniu pamiętaj o liczbie CPU: danaco-nexus 32, danaco-server 24. `ldavg-1` porównuj jako
+Przy porównaniu pamiętaj o liczbie CPU: danaco-nexus 32, danaco-kvm-gra2 24. `ldavg-1` porównuj jako
 wielokrotność liczby CPU.
 
 ## 6. Pułapki

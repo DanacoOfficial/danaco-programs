@@ -12,7 +12,7 @@ temat: "Format wyniku needrestart: wiersze NEEDRESTART-* trybu wsadowego, wtyczk
 
 Sięgnij po ten plik, gdy odczytujesz albo przetwarzasz wynik `needrestart` w skrypcie: znaczenie
 każdego wiersza `NEEDRESTART-*`, wiersz wtyczki Nagios (`-p`) z danymi wydajnościowymi, metryki
-OpenMetrics (`-o`) dla Prometheusa i kody wyjścia. Przykłady pochodzą z danaco-nexus i danaco-server
+OpenMetrics (`-o`) dla Prometheusa i kody wyjścia. Przykłady pochodzą z danaco-nexus i danaco-kvm-gra2
 (09.10.2026, `needrestart` 3.11, uruchomienie przez `sudo`).
 
 ## 1. Tryb wsadowy (`-b`)
@@ -96,7 +96,7 @@ awk -F': ' '$1 == "NEEDRESTART-KSTA" { exit !($2 >= 2) }' wynik.txt && echo "pot
 bash $SKILL_DIR/scripts/podsumuj-wynik.sh < wynik.txt; echo "kod=$?"
 ```
 
-Przy wielu serwerach wynik każdego zapisz osobno (`wynik-danaco-nexus.txt`, `wynik-danaco-server.txt`),
+Przy wielu serwerach wynik każdego zapisz osobno (`wynik-danaco-nexus.txt`, `wynik-danaco-kvm-gra2.txt`),
 a podsumowanie zbierz w tabeli: serwer, `KSTA`, `UCSTA`, liczba `SVC`, liczba `SESS`, kod.
 
 ## 5. Tekst trybu listy (bez `-b`)

@@ -31,7 +31,7 @@ Nie wchodź do studia do pracy, którą hook uznaje za wyjątek:
 - narzędzia potoków (`ffmpeg`, `magick`, `ffprobe`, `resvg`, konwersje i eksporty istniejących plików) — nie są pracą
   projektową.
 
-Hook obowiązku studia działa tylko na danaco-nexus (sesje kont admin i agent). Na danaco-server go nie ma; usługi stamtąd
+Hook obowiązku studia działa tylko na danaco-nexus (sesje konta `danaco-official`). Na danaco-kvm-gra2 go nie ma; usługi stamtąd
 używają studia przez rolę `zdalne`, a obowiązek metody (koncepcja, przegląd wzorców, arkusz) obowiązuje je tak samo, z opisu
 w skillu maszyny `vm-design-studio` i w tym pliku.
 
@@ -61,7 +61,7 @@ wspólne dla sesji konta). Każde polecenie dostaje to samo `--zadanie`, a przy 
 Zadanie wpisuj dosłownie (przedrostek zobaczysz w `echo "${DANACO_SESSION##*-}"` albo w komunikacie hooka): hook nie rozwija
 zmiennych powłoki, więc `pobierz` z `--zadanie "$ZMIENNA"` jest odrzucane, bo nie da się sprawdzić arkusza.
 
-Projekt to katalog z `/danaco-nexus/danaco-projects` (konto admin i agent): w piaskownicy jest widoczny w `/projekt` tylko
+Projekt to katalog z `/danaco-nexus/danaco-projects` (konto `danaco-official`): w piaskownicy jest widoczny w `/projekt` tylko
 do odczytu, a pracujesz w `/praca`. Do projektu trafia wyłącznie to, co zabierzesz poleceniem `pobierz`.
 
 ## 2. Wybór rodzaju piaskownicy i profilu

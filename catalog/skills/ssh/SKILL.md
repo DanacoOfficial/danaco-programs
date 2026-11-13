@@ -22,8 +22,8 @@ i `ansible`, więc opcje i diagnoza z tego pliku dotyczą ich wszystkich.
 |---|---|
 | polecenie | `ssh` → `/danaco-nexus/danaco-programs/bin/ssh` |
 | wersja | OpenSSH_10.2p1 Ubuntu-2ubuntu3.6, OpenSSL 3.5.5 |
-| aliasy kont admin i agent | `danaco-server`, `danaco-system`, `danaco-web`, `danaco-data` (użytkownik `admin`, klucz `~/.ssh/serwery_ed25519`), `komputer` (komputer właściciela, `ProxyCommand danaco-pc-route`) |
-| zaufanie hostom | `StrictHostKeyChecking accept-new`, `HashKnownHosts yes` |
+| aliasy konta `danaco-official` | `danaco-nexus`, `danaco-kvm-gra2`, `danaco-nexus-public`, `danaco-kvm-gra2-public` (użytkownik `danaco-official`, klucz `/etc/danaco/secrets/servers/danaco-official-danaco-kvm`), `danaco-official-pc` (komputer właściciela, `ProxyCommand danaco-pc-route`); konfiguracja w `/etc/ssh/ssh_config.d/` |
+| zaufanie hostom | `StrictHostKeyChecking yes` i `IdentitiesOnly yes` (nieznany albo zmieniony klucz hosta — odmowa) |
 | kod wyjścia | kod polecenia zdalnego; **255** to błąd samego SSH (sieć, klucz, host) |
 | serwer do prób | `scripts/sshd-proba.sh start` — jednorazowy `sshd` bez roota na 127.0.0.1 z aliasem `proba` |
 
@@ -43,8 +43,8 @@ na serwerze; pliki przez HTTP — `curl`.
 - `-o ConnectTimeout=5` zamienia niedostępny serwer w szybki kod 255.
 - `-T` przy poleceniach wsadowych (bez pseudoterminala, bez komunikatu „Pseudo-terminal will not
   be allocated”).
-- Nowego hosta przyjmuj `accept-new`, nigdy `StrictHostKeyChecking=no`; zmieniony klucz hosta
-  weryfikuj odciskiem (`references/danaco-servers.md`).
+- Klucz nowego hosta dopisuj po weryfikacji odcisku, nigdy `StrictHostKeyChecking=no`; zmieniony klucz hosta
+  weryfikuj odciskiem (`/danaco-nexus/danaco-programs/catalog/skills/ssh/references/danaco-servers.md`).
 - `scp` i `sftp` mają port `-P` (wielka litera), `ssh` — `-p`.
 
 ## Przepisy
@@ -119,15 +119,15 @@ względnej albo `$XDG_RUNTIME_DIR/ssh-%C`. `ssh -G` wypisuje efektywną konfigur
 ## Wzorce na serwerach Danaco
 
 ```bash
-ssh -o BatchMode=yes -o ConnectTimeout=5 -T danaco-web 'systemctl is-active caddy'
-printf '%s\n' danaco-server danaco-system danaco-web danaco-data |
-  xargs -P4 -I{} ssh -o BatchMode=yes -o ConnectTimeout=5 -T {} 'echo "$(hostname) $(cut -d" " -f1 /proc/loadavg)"'
-ssh -J danaco-server -o BatchMode=yes uzytkownik@10.0.0.5 true          # skok przez bastion
-ssh -o BatchMode=yes -N -L 5433:127.0.0.1:5432 danaco-data              # baza z serwera danych
-rsync -a -e 'ssh -o BatchMode=yes' katalog/ danaco-web:/srv/strona/
+ssh -o BatchMode=yes -o ConnectTimeout=5 -T danaco-kvm-gra2 'systemctl is-active caddy'
+printf '%s\n' danaco-nexus danaco-kvm-gra2 |
+  xargs -P2 -I{} ssh -o BatchMode=yes -o ConnectTimeout=5 -T {} 'echo "$(hostname) $(cut -d" " -f1 /proc/loadavg)"'
+ssh -J danaco-kvm-gra2 -o BatchMode=yes uzytkownik@10.0.0.5 true          # skok przez bastion
+ssh -o BatchMode=yes -N -L 5433:127.0.0.1:5432 danaco-kvm-gra2          # baza z drugiego serwera
+rsync -a -e 'ssh -o BatchMode=yes' katalog/ danaco-kvm-gra2:/srv/strona/
 ```
 
-Odczyty z wielu serwerów rób równolegle (cztery serwery: 0,49 s zamiast 2,6 s), zmiany —
+Odczyty z wielu serwerów rób równolegle, zmiany —
 sekwencyjnie, z przerwaniem na pierwszym błędzie.
 
 ## Diagnoza „nie łączy”

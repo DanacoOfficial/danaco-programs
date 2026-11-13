@@ -26,8 +26,8 @@ mógł sprawdzić każdy wniosek z dowodem.
 ## Wypełniony przykład (skrót przykładu 1 i 2)
 
 **Stan.** Odczyt 2026-10-11 01:40 UTC. danaco-nexus: CPU 99,3%, obciążenie 211 na 32 wątki (6,6 na wątek; próg 2,0),
-PSI procesora 71,6% (próg 50), pamięć dostępna 37%, swap 75%, dysk `/danaco` 94,3% (próg 85). danaco-server: bez
-odchyleń. danaco-system, danaco-web, danaco-data: wyłączone zamierzenie.
+PSI procesora 71,6% (próg 50), pamięć dostępna 37%, swap 75%, dysk `/danaco` 94,3% (próg 85). danaco-kvm-gra2: bez
+odchyleń.
 
 **Alarm.** `procesor:obciazenie:krytyczny` od 00:21; `procesor:psi-cpu_some10:krytyczny` od 01:13;
 `dysk:/danaco` (ostrzeżenie) i `kopie:nieudana` (ostrzeżenie). Pozostałe 36 alarmów: 12 dotyczy zgodności
@@ -41,7 +41,7 @@ konfiguracji Claude, 1 to fałszywa awaria zadania (`exec-condition`), reszta to
 Hipoteza dla kopii: nocna migawka nie zmieściła się przy 94% zajętości dysku.
 
 **Zalecenie.** (1) Właściciel decyduje o ograniczeniu równoległych zadań; nie zatrzymywać procesów usługi chronionej.
-(2) Przed 22:00 UTC zapewnić wolne miejsce na migawkę; sprzątanie katalogu tymczasowego konta admin (76 do 120 GB) to
+(2) Przed 22:00 UTC zapewnić wolne miejsce na migawkę; sprzątanie katalogu tymczasowego konta `danaco-official` (76 do 120 GB) to
 operacja właściciela. (3) Ponowić odczyt za 5 minut, jeśli ma być potwierdzony skutek.
 
 ## Lista kontrolna przed oddaniem

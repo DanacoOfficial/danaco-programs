@@ -30,7 +30,7 @@ działa rootless.
 ## 2. Stan na serwerze
 
 buildah 1.42.1 (image-spec 1.1.1, runtime-spec 1.2.1), magazyn
-`/danaco-nexus/danaco-cache/konta/<konto>/local/share/containers/storage`, wspólny z `podman`
+`/danaco-nexus/danaco-cache/accounts/<konto>/local/share/containers/storage`, wspólny z `podman`
 i osobny dla każdego konta. Podawaj pełne nazwy obrazów bazowych (`docker.io/library/alpine:3.20`).
 
 ## 3. Polecenia

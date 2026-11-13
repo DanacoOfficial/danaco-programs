@@ -34,7 +34,7 @@ Naprawia to nakładka `/danaco-nexus/danaco-programs/bin/lilypond`. Gdy zmienna 
 zapisu konta plik `lilypond/fonts.conf` z własnym `<cachedir>` (pamięć czcionek w `xdg/fontconfig` konta) i ustawia
 `FONTCONFIG_FILE`. Po zmianie rejestr podaje skład pliku w 0,9 s i brak komunikatów fontconfig. Własny `FONTCONFIG_FILE`
 ustawiony przed poleceniem ma pierwszeństwo. Katalog zapisu konta ustala wspólny skrypt nakładek: zwykle
-`/danaco-nexus/danaco-cache/konta/KONTO`, a w piaskownicy katalog zadania.
+`/danaco-nexus/danaco-cache/accounts/KONTO`, a w piaskownicy katalog zadania.
 
 ## 2. Pliki tymczasowe
 

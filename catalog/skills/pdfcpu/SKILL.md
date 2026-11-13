@@ -71,7 +71,7 @@ trafia do `pdfcpu`, który go łączy, numeruje, oznacza i zabezpiecza; skan ze 
 - Opisy nakładek podajesz po `--`: `pdfcpu stamp add -- "tekst" "opis" we.pdf wy.pdf`. Klucze w pełni (`scale:`,
   `rot:`, `op:`); jednostki flagą `-u mm`, nie w opisie.
 - Zakres stron to `-p 2-3` (`-p "3,1,1"` dla `collect`). Katalog docelowy `split` i `extract` musi istnieć.
-- Konfiguracja i fonty konta: `~/.config/pdfcpu` (`pdfcpu fonts list`; na koncie admin i agent jest Roboto-Regular).
+- Konfiguracja i fonty konta: `~/.config/pdfcpu` (`pdfcpu fonts list`; na koncie `danaco-official` jest Roboto-Regular).
 - Sekretów (hasła) nie wpisujesz do poleceń zapisywanych w raporcie; trzymaj je w zmiennej środowiskowej.
 
 ## Przepisy

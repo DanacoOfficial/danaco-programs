@@ -25,7 +25,7 @@ podpisu i hasła podane bez interakcji. Reszta to mechanika, którą automatyzuj
 | polecenie | `bubblewrap` 1.25.0, własny JDK 17 i SDK Androida w nakładce; nie nadpisuj `JAVA_HOME` |
 | `bubblewrap doctor` | `Your jdkpath and androidSdkPath are valid.` (0,2 s) — pierwszy krok |
 | budowa | `update` 0,7 s, `build` 20 s przy ciepłym Gradle (pierwszy raz do ok. 80 s) |
-| pamięć Gradle | `/danaco-nexus/danaco-cache/konta/<konto>/gradle`; konfiguracja w pamięci konta, nie w `~` |
+| pamięć Gradle | `/danaco-nexus/danaco-cache/accounts/<konto>/gradle`; konfiguracja w pamięci konta, nie w `~` |
 | narzędzia SDK | `/danaco-nexus/danaco-programs/code/android/sdk/build-tools/36.0.0/` (`apksigner`, `aapt2`, `zipalign`) |
 | `--help` po podkomendzie | podkomendy z `--help` **wykonują** operację; pomoc daje samo `bubblewrap --help` |
 | interakcja | `init` jest interaktywne, więc nie używaj go; `< /dev/null` przy każdym wywołaniu |

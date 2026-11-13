@@ -19,8 +19,8 @@ polem. Wszystkie przykłady sprawdzono 11.10.2026 na odczycie z API (868 KB, kon
 |---|---|
 | `wygenerowano`, `zrodlo` | chwila złożenia dokumentu i serwer, który odpowiada na API |
 | `progi` | 11 par `[ostrzeżenie, krytyczny]`; pamięć dostępna liczy się w dół: `[10, 5]` znaczy poniżej 10% i 5% |
-| `serwery` | pięć kluczy: `danaco-nexus`, `danaco-server`, `danaco-system`, `danaco-web`, `danaco-data` |
-| `akcje_mozliwe`, `akcje_powod`, `serwer_akcji` | czy API może przyjąć polecenia naprawcze; 11.10: `false`, bo wymagają połączenia z danaco-server. Do diagnozy nieistotne |
+| `serwery` | jeden klucz na monitorowany serwer; odpowiedź usługi na danaco-nexus zawiera klucz `danaco-nexus`; dokumenty przykładowe w `assets/` zawierają także wpisy serwerów wyłączonych |
+| `akcje_mozliwe`, `akcje_powod`, `serwer_akcji` | czy API może przyjąć polecenia naprawcze; 11.10: `false`, bo wymagają połączenia z danaco-kvm-gra2. Do diagnozy nieistotne |
 | `kolejnosc`, `adresy_strony` | kolejność serwerów w interfejsie i trzy adresy API (`127.0.0.1`, `10.77.0.2`, `10.77.0.1`) |
 
 ## Serwer wyłączony i osiągalny
@@ -36,7 +36,7 @@ Brak sekcji `procesor` to brak danych, nie zero. `jq` z `.procesor.uzycie_proc` 
 
 | Pole | Znaczenie | Pułapka |
 |---|---|---|
-| `procesor.watki` | liczba wątków sprzętowych (32 na nexusie, 24 na danaco-server) | próg `obciazenie_na_watek` dzieli przez tę liczbę |
+| `procesor.watki` | liczba wątków sprzętowych (32 na nexusie, 24 na danaco-kvm-gra2) | próg `obciazenie_na_watek` dzieli przez tę liczbę |
 | `procesor.uzycie_proc` | średnie użycie w ostatnim przedziale | 99% przy PSI 5% to praca bez kolejki, nie awaria |
 | `procesor.obciazenie` | trzy wartości: 1, 5, 15 min | pierwsza to wartość krytyczna dla alarmu; 211 przy 32 wątkach to 6,6 na wątek |
 | `procesor.psi.cpu_some10`, `cpu_some60` | % czasu, gdy co najmniej jedno zadanie czekało na procesor | lepszy od load average: nie liczy zadań czekających na dysk |
@@ -69,9 +69,9 @@ sekundę to realne duszenie się. Zawsze czytaj razem `swap_uzyte_b` i `wymiana_
 ## Dyski
 
 `dyski[]`: `punkt`, `urzadzenie`, `system_plikow`, `razem_b`, `wolne_b`, `uzycie_proc`, `inody_proc`. Punkty
-na nexusie: `/` (md3, system), `/boot`, `/boot/efi`, `/danaco` (md5, dane, widoczny też jako `/danaco-nexus`),
-trzy wolumeny maszyn `/danaco/danaco-vm-*` (pętle). Alarm dotyczy punktu, więc `/danaco-nexus` i `/danaco` to
-ten sam dysk: nie licz dwa razy. `uzycie_proc` 94,3 w stanie i `95%` w `df` to zaokrąglenie w górę przez `df`.
+na nexusie: `/` (md3, system), `/boot`, `/boot/efi`, `/danaco-nexus` (md5, dane),
+trzy wolumeny maszyn `/danaco-nexus/danaco-vm/*` (pętle). Alarm dotyczy punktu montowania, więc jeden dysk
+raportowany pod kilkoma ścieżkami to jeden alarm: nie licz dwa razy. `uzycie_proc` 94,3 w stanie i `95%` w `df` to zaokrąglenie w górę przez `df`.
 Inody (`inody_proc`) pełne przy wolnym miejscu to inny problem niż brak miejsca; ma własny próg `inody_proc`.
 
 ## Usługi, zadania, kontenery

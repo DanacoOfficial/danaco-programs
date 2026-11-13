@@ -40,7 +40,7 @@ jscpd bez punktów wejścia (`--entry`) zgłasza każdy plik jako nieużywany.
 | polecenie | `/danaco-nexus/danaco-programs/bin/jscpd` → `kod/node/bin/jscpd` → `kod/node/lib/node_modules/jscpd/run-jscpd.js` |
 | silnik | gotowy plik wykonywalny Rust dobierany przez `run-jscpd.js` do platformy; Node tylko go uruchamia |
 | wersja | `jscpd --version` → `jscpd 5.4.0` |
-| pamięć podręczna | brak przy zwykłym skanie; modele `--semantic` trafiłyby do `XDG_CACHE_HOME` (`/danaco-nexus/danaco-cache/konta/<konto>/xdg`) |
+| pamięć podręczna | brak przy zwykłym skanie; modele `--semantic` trafiłyby do `XDG_CACHE_HOME` (`/danaco-nexus/danaco-cache/accounts/<konto>/xdg`) |
 | raporty | tylko do katalogu z `-o`; bez `-o` reportery plikowe nie mają gdzie pisać |
 
 ## 3. Zasady pracy

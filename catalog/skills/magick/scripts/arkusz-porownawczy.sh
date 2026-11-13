@@ -8,7 +8,7 @@
 set -uo pipefail; export LC_ALL=C
 OUT=${1:?wyjście .png}; shift; [ $# -ge 1 ] || { echo "podaj pliki"; exit 2; }
 K=${KOLUMNY:-$#}; S=${SZER:-520}
-T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/arkusz.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}/arkusz.XXXX")
 n=0; PIERWSZY=$1
 for f in "$@"; do
   n=$((n+1)); kb=$(( ($(stat -c %s "$f")+512)/1024 ))

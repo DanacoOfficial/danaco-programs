@@ -40,7 +40,7 @@ konta. Gdy instancja nie działa, nakładka uruchamia ją sama (pierwsze zapytan
 4. **Nie zostawiaj usługi bez potrzeby.** Instancja zajmuje ok. 100 MB RAM i działa do zatrzymania.
    Jednorazowe wyszukiwanie wykonuj skryptem `$SKILL_DIR/scripts/szukaj-jednorazowo.sh` — zatrzyma
    SearXNG, jeśli przed wywołaniem nie działał. `danaco-searxng stop` zatrzymuje tylko instancję
-   uruchomioną z tego samego konta (plik pid w `/danaco-nexus/danaco-cache/konta/<konto>/searxng/`).
+   uruchomioną z tego samego konta (plik pid w `/danaco-nexus/danaco-cache/accounts/<konto>/searxng/`).
 5. **Wynik wyszukiwarki to trop, nie fakt.** Treść potwierdzaj na stronie źródłowej (trafilatura)
    i podawaj adres źródła w raporcie.
 

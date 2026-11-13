@@ -1,8 +1,8 @@
 ---
 name: danaco-vm
-description: "Steruje jednorazowymi maszynami wirtualnymi stref środowisk Danaco z kont admin i agent: windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca. Pokazuje strefy, stan, gniazda i kolejkę, uruchamia sesję, przesyła projekt i programy serwera, wykonuje polecenia (ssh, shell, operacje Androida), pobiera wyniki i kończy sesję. Używaj zawsze, gdy zadanie wymaga innego systemu niż serwer, roota, apt, usług systemowych albo przeróbki programu z /danaco-nexus/danaco-programs, i do pracy wizualnej w studiu projektowym (strefa design-studio), i gdy pada: zbuduj na Windows, przetestuj APK, czysty Debian, strefa zajęta, brak Twojej sesji, brak dostępu do gniazda."
+description: "Steruje jednorazowymi maszynami wirtualnymi stref środowisk Danaco z konta `danaco-official`: windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca. Pokazuje strefy, stan, gniazda i kolejkę, uruchamia sesję, przesyła projekt i programy serwera, wykonuje polecenia (ssh, shell, operacje Androida), pobiera wyniki i kończy sesję. Używaj zawsze, gdy zadanie wymaga innego systemu niż serwer, roota, apt, usług systemowych albo przeróbki programu z /danaco-nexus/danaco-programs, i do pracy wizualnej w studiu projektowym (strefa design-studio), i gdy pada: zbuduj na Windows, przetestuj APK, czysty Debian, strefa zajęta, brak Twojej sesji, brak dostępu do gniazda."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: konta admin i agent (grupa danaco-vm-clients albo ACL gniazda /run/danaco-vm-broker/api.sock); Nexus: narzędzie srodowisko; uruchamianie maszyn tylko przez to polecenie"
+compatibility: "danaco-nexus: konto `danaco-official` (grupa danaco-vm-users-access albo ACL gniazda /run/danaco-vm-broker/api.sock); Nexus: narzędzie srodowisko; uruchamianie maszyn tylko przez to polecenie"
 metadata:
   danaco-id: danaco-id-0097
   program: danaco-vm
@@ -73,16 +73,17 @@ danaco-vm [--zadanie ID] design-studio shell '<bash>' | przeslij | ekran | vnc |
 
 ## Kolejka, role i sesje
 
-Rolę daje konto procesu (jądro), nie treść żądania. Kolejność: produkcja Nexusa > `admin` > `agent` >
-danaco-server > przedsionek. Limity z `/etc/danaco/srodowiska.json` (10.10.2026):
+Rolę daje konto procesu (jądro), nie treść żądania. Kolejność: produkcja Nexusa > `danaco-official` >
+danaco-kvm-gra2 (`zdalne`) > `staging`. Limity z `/danaco-nexus/danaco-services/vm-broker/config/vm-pools.json`:
 
 | Rola | Gniazda naraz | Sesja najdłużej | Bezczynność |
 |---|---|---|---|
 | `nexus` | 2 | 7200 s | 900 s |
-| `admin` | 2 | 14400 s | 1800 s |
-| `agent` | 1 | 7200 s | 1200 s |
+| `danaco-official` | 2 | 14400 s | 1800 s |
+| `zdalne` (danaco-kvm-gra2) | 1 | 3600 s | 900 s |
+| `staging` | 1 | 3600 s | 900 s |
 
-Rezerwa strefy: agent, danaco-server i przedsionek razem nie zajmą gniazd zostawionych dla Nexusa i admina.
+Rezerwa strefy: `zdalne` i `staging` razem nie zajmą gniazd zostawionych dla Nexusa i `danaco-official`.
 
 **Jedna sesja na konto i strefę.** Bez `--zadanie` wszystkie sesje konta trafiają do sesji `<konto>-cli`:
 równoległe prace tego samego konta (inni agenci, inne okna) dzielą jedną maszynę, a `stop` jednej kończy
@@ -179,7 +180,7 @@ danaco-vm --zadanie znak-1 design-studio stop
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | odmowa hooka „Przed wejściem na maszynę …” | skill maszyny nieprzeczytany w tej sesji | `maszyna` (strefa) albo `opis <skill>`, potem ponów |
-| `brak dostępu do gniazda usługi` | proces bez grupy `danaco-vm-clients` i bez ACL | `getfacl /run/danaco-vm-broker/api.sock`, `id -nG`; restart usługi tylko przez administratora przy pustych strefach |
+| `brak dostępu do gniazda usługi` | proces bez grupy `danaco-vm-users-access` i bez ACL | `getfacl /run/danaco-vm-broker/api.sock`, `id -nG`; restart usługi tylko przez administratora przy pustych strefach |
 | `usługa danaco-vm-broker nie działa` | usługa zatrzymana albo startuje | `systemctl status danaco-vm-broker --no-pager` |
 | `brak Twojej sesji w strefie …` | brak `start`, sesja wygasła albo inna praca konta zrobiła `stop` | `start` od nowa (czysty system); na przyszłość `--zadanie` |
 | `nie masz otwartej piaskownicy studia` albo `masz kilka piaskownic studia` | brak `start` w studiu albo kilka piaskownic z tym samym `--zadanie` | `start --profil … --projekt …`; przy kilku `--profil` w każdym poleceniu |

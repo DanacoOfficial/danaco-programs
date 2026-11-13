@@ -30,7 +30,7 @@ z depot_tools) i zapisuje `chromium.env` z adresem pakietu oraz zmienną `GYP_MS
 
 `depot_tools` nie jest zainstalowany globalnie — pochodzi z drzewa Chromium
 (`src/third_party/depot_tools`); `gclient`, `gn` i `autoninja` są w `PATH` dopiero po dodaniu tego
-katalogu. Katalog pakietu należy do konta admin, więc nowy pakiet składa to konto.
+katalogu. Katalog pakietu należy do konta `danaco-official`, więc nowy pakiet składa to konto.
 
 ## Budowa (wzorzec)
 
@@ -43,8 +43,8 @@ autoninja -C out/win-x64 chrome
 ```
 
 Hook rozpakowuje pakiet na system plików ciopfs (bez rozróżniania wielkości liter — odpowiednik
-nakładki VFS z `SKILL.md`). AppArmor pozwala montować ciopfs tylko w `/danaco/**/win_toolchain/vs_files/`,
-więc drzewo Chromium musi leżeć w katalogu projektu pod `/danaco`. Checkout z historią to ok. 100 GB,
+nakładki VFS z `SKILL.md`). AppArmor pozwala montować ciopfs tylko w `/danaco-nexus/**/win_toolchain/vs_files/`,
+więc drzewo Chromium musi leżeć w katalogu projektu pod `/danaco-nexus`. Checkout z historią to ok. 100 GB,
 a pełna budowa trwa wiele godzin — uzgodnij ją z właścicielem przed startem i ogranicz równoległość
 (`autoninja -j 8`), bo serwer jest współdzielony.
 

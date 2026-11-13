@@ -17,7 +17,7 @@ metadata:
 
 Dwa dyski NVMe Samsung MZQL2960HCJR (894,3 GiB każdy). Partycje obu dysków tworzą macierze md:
 `md1` RAID1 `/boot/efi`, `md2` RAID0 `/boot`, `md3` RAID0 `/` (30 GiB), `md5` RAID0 1,7 TiB
-(`/danaco`, `/danaco-nexus` i bind mounty katalogów roota). Swap: `nvme0n1p4` i `nvme1n1p4` po 8 GiB.
+(`/danaco-nexus` i bind mounty katalogów roota). Swap: `nvme0n1p4` i `nvme1n1p4` po 8 GiB.
 Pliki `loop0`–`loop2` to dyski maszyn wirtualnych (android, linux, windows). RAID0 nie ma nadmiarowości:
 awaria jednego dysku to utrata danych, więc zdrowie dysków (`smartctl`, `nvme`) ma tu pierwszorzędne
 znaczenie.
@@ -100,7 +100,7 @@ lsblk -n -o TYPE | sort | uniq -c
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | rozmiar `894,3G` nie daje się policzyć | tekst zależny od lokalizacji | `-b`, `LC_ALL=C` |
-| ten sam katalog pod wieloma montowaniami | bind mounty (`/danaco` i `/danaco-nexus`) | `findmnt -T` |
+| ten sam katalog pod wieloma montowaniami | bind mounty (np. katalogów pod `/danaco-nexus`) | `findmnt -T` |
 | pusty `MODEL` albo `SERIAL` | urządzenia wirtualne albo brak uprawnień | `smartctl -i`, `nvme id-ctrl` (sudo) |
 | lista zaśmiecona urządzeniami loop | dyski maszyn wirtualnych | `-e 7` |
 

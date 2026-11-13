@@ -74,7 +74,7 @@ formularzu, korzystając z adresu.
 - Jeśli potrzebny jest plik `.blend`, zbuduj go z elementów wbudowanych (kula, sześcian, małpa).
 - Nie dołączaj plików klienta, tekstur klienta ani danych osobowych.
 - Nie wklejaj tokenów, kluczy i haseł: wyjście poleceń przejrzyj przed wysłaniem.
-- Ścieżki serwera w wyjściu (`/danaco/...`) nie są sekretem, ale nie wnoszą nic do zgłoszenia;
+- Ścieżki serwera w wyjściu (`/danaco-nexus/...`) nie są sekretem, ale nie wnoszą nic do zgłoszenia;
   zostaw je tylko tam, gdzie wskazują miejsce błędu.
 
 ## Gdy objaw zależy od silnika

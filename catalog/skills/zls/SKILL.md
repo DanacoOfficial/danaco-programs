@@ -24,7 +24,7 @@ pytanie i wypisuje wynik w formacie `plik:wiersz:kolumna`.
 | polecenie | `zls` → `/danaco-nexus/danaco-programs/bin/zls` → `kod/zls/program/zls` |
 | wersja | 0.16.0 — ta sama co `zig` 0.16.0; zls działa poprawnie tylko z kompilatorem swojej wersji |
 | kompilator | wykrywany sam z PATH (`zig_exe_path` w `zls.json` tylko dla innej wersji) |
-| pamięć i dziennik | `global_cache_dir` = `/danaco-nexus/danaco-cache/konta/<konto>/xdg/zls` (`zls env`) |
+| pamięć i dziennik | `global_cache_dir` = `/danaco-nexus/danaco-cache/accounts/<konto>/xdg/zls` (`zls env`) |
 | konfiguracja | zls szuka `zls.json` tylko w `~/.config` i `/etc` — plik projektu podawaj `--config-path`; skrypt robi to sam |
 
 Kiedy co innego: kompilacja, testy, `zig fmt --check` i `zig ast-check` na całym drzewie — `zig`

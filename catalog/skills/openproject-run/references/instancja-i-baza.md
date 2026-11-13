@@ -46,10 +46,10 @@ Wartości sekretów nie wypisuj w logach ani poleceniach: zmienną `DATABASE_URL
 
 ```bash
 openproject-run rake db:migrate     # ok. 10 s, 241 migracji z pustej bazy
-openproject-run rake db:seed        # ok. 12 s: konto admin, projekty demonstracyjne, pakiety prac, język pl
+openproject-run rake db:seed        # ok. 12 s: konto `danaco-official`, projekty demonstracyjne, pakiety prac, język pl
 ```
 
-Zawsze dwa osobne wywołania. Seed tworzy konto `admin` z hasłem z ustawienia `seed_admin_user_password` (domyślnie `admin`) i wymuszoną zmianą przy pierwszym logowaniu; w instancji dla klienta zmień hasło od razu i usuń projekty demonstracyjne, jeśli nie są potrzebne.
+Zawsze dwa osobne wywołania. Seed tworzy konto `danaco-official` z hasłem z ustawienia `seed_admin_user_password` (domyślnie `admin`) i wymuszoną zmianą przy pierwszym logowaniu; w instancji dla klienta zmień hasło od razu i usuń projekty demonstracyjne, jeśli nie są potrzebne.
 
 ## Sprzątanie próby
 

@@ -2,7 +2,7 @@
 name: ethtool
 description: "ethtool 6.19: odczyt ustawień i liczników karty sieciowej na serwerach Linux: prędkość, dupleks i wykrycie łącza (ethtool IFACE), sterownik i oprogramowanie karty (-i), liczniki karty z błędami, zgubionymi i odrzuconymi pakietami (-S), rozmiary kolejek pierścieniowych (-g), kanały i kolejki (-l), odciążenia (-k). Skrypt paczki liczy przyrost liczników błędów w oknie czasu. Zmiany (-s, -K, -G) wymagają roota i mogą zerwać łącze. Sięgaj po ten skill przy zleceniach: jaka jest prędkość łącza serwera, czy karta gubi pakiety albo ma błędy, wolna albo zrywająca się sieć na poziomie sprzętu, sterownik i firmware karty, czy rosną rx_missed_errors."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie ethtool (odczyt bez roota); danaco-server: /usr/sbin/ethtool przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie ethtool (odczyt bez roota); danaco-kvm-gra2: /usr/sbin/ethtool przez ssh danaco-kvm-gra2; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1225
   program: ethtool
@@ -22,7 +22,7 @@ Stan danaco-nexus (10.10.2026):
 | Interfejs | Rola | Karta | Łącze |
 |---|---|---|---|
 | `enp6s0` | publiczny (Internet) | Intel, sterownik `igb`, firmware 3.25 | 1000 Mb/s, Full, łącze jest |
-| `enp7s0` | sieć prywatna 10.10.0.0/24 do danaco-server | `igb` | 1000 Mb/s, Full, łącze jest |
+| `enp7s0` | sieć prywatna 10.10.0.0/24 do danaco-kvm-gra2 | `igb` | 1000 Mb/s, Full, łącze jest |
 | `enx923778c3e698` | USB `cdc_ether` (interfejs zarządzania płyty) | `cdc_ether` | brak łącza |
 | `danaco-vrack`, `docker0`, `br-*`, `veth*` | wirtualne (WireGuard, Docker) | — | liczniki sprzętowe nie dotyczą |
 

@@ -68,7 +68,7 @@ Polecenia wewnętrzne: `\dt`, `\d tabela`, `\l`, `\drivers`, `\copy`, `\set`.
    albo `-P footer=off -t -A`.
 5. **Hasło w adresie trafia do historii i listy procesów.** Używaj `-W` (pytanie), nazwanych
    połączeń w pliku `--config` z prawami 600 albo pliku `.pgpass` dla PostgreSQL.
-6. Bez nazwy roli w adresie usql użyje nazwy konta systemowego (`admin`, `agent`).
+6. Bez nazwy roli w adresie usql użyje nazwy konta systemowego (`danaco-official`).
 
 ## Przepisy
 

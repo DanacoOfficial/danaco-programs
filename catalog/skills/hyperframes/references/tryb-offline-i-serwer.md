@@ -21,7 +21,7 @@ z sieci.
 - Wołaj zawsze `hyperframes <polecenie>`. Skrypty `npm run render` i `npm run dev` z `package.json` wygenerowanego
   projektu wołają `npx --yes hyperframes@…`, czyli pobierają pakiet z sieci przy każdym wywołaniu.
 - Chrome headless-shell 152 i czcionki: `~/.cache/hyperframes/` jest dowiązaniem do
-  `/danaco-nexus/danaco-cache/konta/<konto>/xdg/hyperframes/{chrome,fonts}`; każde konto (admin, agent) ma własną kopię.
+  `/danaco-nexus/danaco-cache/accounts/<konto>/xdg/hyperframes/{chrome,fonts}`; każde konto ma własną kopię.
 - Klatki tymczasowe: `$TMPDIR/hyperframes-extract-cache-<uid>`; zmiana miejsca opcją `--frames-cache-dir`.
 - FFmpeg i FFprobe: polecenia `ffmpeg` i `ffprobe` serwera (wersja 9.0.2).
 - `hyperframes init` próbuje doinstalować skille agentowe przez `npx skills` i kończy komunikatem
@@ -30,7 +30,7 @@ z sieci.
 
 ## 2. Praca bez sieci
 
-Szablony i przykłady ładują GSAP z CDN. Konto admin ma sieć, ale środowiska agentów i zadania bez sieci nie
+Szablony i przykłady ładują GSAP z CDN. Konto `danaco-official` ma sieć, ale środowiska agentów i zadania bez sieci nie
 mają: kompozycja ze skryptem z CDN kończy się błędem `sub_timeline_script_failure` (sprawdzone w przestrzeni
 sieciowej tylko z pętlą zwrotną); ta sama kompozycja z lokalną kopią daje klatki identyczne. Lint tego nie zgłasza,
 więc kontroluje to `scripts/kontrola-projektu.sh`.
@@ -65,7 +65,7 @@ trzeba pobrać z sieci, więc nie służy jako obejście braku sieci.
 
 ## 5. Materiały marki
 
-Materiały marki Danaco Nexus (logo, tokeny, ruch) leżą w `/danaco/nexus/repozytorium/marka/`, tylko do odczytu.
+Materiały marki Danaco Nexus (logo, tokeny, ruch) są dostępne tylko do odczytu.
 Planszę `assets/plansza-tytulowa.html` zbudowano na tle `#0b0d12`, akcentach `#635bff` i `#8b85ff` oraz Interze.
 
 ---

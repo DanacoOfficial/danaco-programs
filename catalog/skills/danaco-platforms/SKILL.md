@@ -89,7 +89,7 @@ CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o p-mac . && file p-mac | grep 
   systemu — użyj strefy `maszyna-windows`. Szybki test uruchomienia daje `wine`.
 - **Android.** Pakiet AAB albo APK zbudujesz z .NET MAUI, Fluttera (NDK jest), Gradle
   (Kotlin, Java) i `bubblewrap` (PWA jako TWA). Tauri i React Native wymagają najpierw celów
-  Rust dla Androida. Test: emulator z `maestro` i `adb` na koncie admin.
+  Rust dla Androida. Test: emulator z `maestro` i `adb` na koncie `danaco-official`.
 - **iOS i macOS.** Program Go dla macOS zbudujesz i podpiszesz tutaj. Aplikacja z interfejsem
   wymaga zdalnego macOS; z tego serwera zostaje podpis, notaryzacja i wysyłka gotowego buildu.
 - **Linux i Web.** Wszystko natywnie; pakiety systemowe przez `nfpm`, `cargo-deb`,

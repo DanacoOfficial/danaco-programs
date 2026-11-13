@@ -20,7 +20,7 @@ liczby. Kod wyjścia 1 pojawia się, gdy choć jedna kontrola osiągnie próg `-
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| polecenie | `fontspector` → nakładka `/danaco-nexus/danaco-programs/bin/fontspector` (ustawia `HOME` na katalog konta w `/danaco-nexus/danaco-cache/konta`, bo raport HTML zapisuje tam szablony) |
+| polecenie | `fontspector` → nakładka `/danaco-nexus/danaco-programs/bin/fontspector` (ustawia `HOME` na katalog konta w `/danaco-nexus/danaco-cache/accounts`, bo raport HTML zapisuje tam szablony) |
 | wersja | 1.8.0 (Rust) |
 | czas | profil universal na kroju zmiennym około 1 s |
 | kroje do prób | `/danaco-nexus/danaco-programs/assets/kroje` (np. `Figtree[wght].ttf`) |

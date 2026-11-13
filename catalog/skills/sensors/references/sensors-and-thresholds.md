@@ -11,7 +11,7 @@ temat: "Czujniki k10temp i nvme na serwerach Danaco, progi high i crit, ocena te
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy trzeba ocenić, czy temperatury z `sensors` są bezpieczne: jakie progi ma
-procesor i dyski NVMe na danaco-nexus i danaco-server, skąd się biorą, które wartości są zastępcze
+procesor i dyski NVMe na danaco-nexus i danaco-kvm-gra2, skąd się biorą, które wartości są zastępcze
 i jak połączyć odczyt z obciążeniem i historią SMART.
 
 ## Spis treści
@@ -28,7 +28,7 @@ i jak połączyć odczyt z obciążeniem i historią SMART.
 | Serwer | Procesor | Dyski | Układy w `hwmon` |
 |---|---|---|---|
 | danaco-nexus | AMD Ryzen 9 9950X (16 rdzeni, 32 wątki, 2 CCD) | 2 × Samsung MZQL2960HCJR-00A07 (960 GB, PCIe 4.0 x4) | `k10temp`, `nvme`, `nvme` |
-| danaco-server | AMD Ryzen 9 9900X (12 rdzeni, 24 wątki, 2 CCD) | 2 × Samsung MZVL2512HCJQ-00B07 (512 GB) | `k10temp`, `nvme`, `nvme` |
+| danaco-kvm-gra2 | AMD Ryzen 9 9900X (12 rdzeni, 24 wątki, 2 CCD) | 2 × Samsung MZVL2512HCJQ-00B07 (512 GB) | `k10temp`, `nvme`, `nvme` |
 
 Obie maszyny mają płytę ASRock Rack B650D4U (z `dmidecode`). Płyta nie udostępnia jądru czujników
 napięć ani wentylatorów — są w BMC.
@@ -47,7 +47,7 @@ utrzymuje się poniżej tej granicy, obniżając taktowanie; temperatura stale p
 serwer liczy wolniej, niż mógłby.
 
 Odczyty na danaco-nexus 09.10.2026: `Tctl` 51,5–70,8 °C, `Tccd1` 46–68 °C, `Tccd2` 40–60 °C przy
-zajętości CPU od 1% do kilkudziesięciu procent. Na danaco-server w tym samym dniu `Tctl` 38–53 °C.
+zajętości CPU od 1% do kilkudziesięciu procent. Na danaco-kvm-gra2 w tym samym dniu `Tctl` 38–53 °C.
 
 ## 3. Dyski NVMe: sterownik `nvme`
 
@@ -62,11 +62,11 @@ Progi `Composite` pochodzą z dysku (pola WCTEMP i CCTEMP w danych identyfikacyj
 | Dysk | `high` (`temp1_max`) | `crit` (`temp1_crit`) |
 |---|---|---|
 | MZQL2960HCJR (danaco-nexus) | 79,85 °C | 82,85 °C |
-| MZVL2512HCJQ (danaco-server) | 80,85 °C | 84,85 °C |
+| MZVL2512HCJQ (danaco-kvm-gra2) | 80,85 °C | 84,85 °C |
 
 Powyżej `high` dysk zaczyna ograniczać wydajność (throttling), powyżej `crit` może przerwać pracę.
 `temp1_alarm` = 1 oznacza aktywny alarm temperatury. Typowe wartości 09.10.2026: `Composite` 40–41 °C
-(danaco-nexus) i 30–32 °C (danaco-server).
+(danaco-nexus) i 30–32 °C (danaco-kvm-gra2).
 
 ## 4. Wartości zastępcze
 

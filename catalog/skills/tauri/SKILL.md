@@ -24,7 +24,7 @@ klucze i bezpieczeństwo bez kompilacji oraz mówi, ile kosztuje pełna budowa n
 |---|---|
 | polecenie | `tauri` → Node uruchamia `@tauri-apps/cli` z `zasoby/web-biblioteki/mobilne` |
 | wersja | tauri-cli 2.11.5; `tauri info`: webkit2gtk-4.1 2.52.6, rustc i cargo 1.98.1, node 26.8.2 |
-| `CARGO_HOME` | konta (`/danaco-nexus/danaco-cache/konta/<konto>/cargo`), zapisywalny — w sesji bez zmiennych `. /etc/profile.d/51-danaco-cache.sh` |
+| `CARGO_HOME` | konta (`/danaco-nexus/danaco-cache/accounts/<konto>/cargo`), zapisywalny — w sesji bez zmiennych `. /etc/profile.d/51-danaco-cache.sh` |
 | pełna budowa | `tauri build --debug --no-bundle` szablonu: 104 s na 4 zadaniach, `target/` 3,2 GB |
 | ekran | brak — okno aplikacji pod `xvfb-run -a` z `timeout` |
 

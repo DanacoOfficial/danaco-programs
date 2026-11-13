@@ -36,7 +36,7 @@ zestaw reguł dobrany do języka i zmierzony na próbce, własne reguły tam, gd
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| polecenie | `semgrep` → nakładka `/danaco-nexus/danaco-programs/bin/semgrep` (dziennik i ustawienia w `/danaco-nexus/danaco-cache/konta/<konto>/semgrep`, metryki wyłączone — nie włączaj) |
+| polecenie | `semgrep` → nakładka `/danaco-nexus/danaco-programs/bin/semgrep` (dziennik i ustawienia w `/danaco-nexus/danaco-cache/accounts/<konto>/semgrep`, metryki wyłączone — nie włączaj) |
 | alias | `pysemgrep` — to samo środowisko, wersja 1.177.0 |
 | reguły offline | `/danaco-nexus/danaco-programs/security/semgrep/reguly/<język>/<zestaw>` (np. `python/flask`, `javascript/express`, `go/lang`, `generic/secrets`, `dockerfile/security`) |
 | reguły własne z testami | `$SKILL_DIR/assets/reguly-danaco/` — `python.yaml`, `javascript.yaml`, `typescript.yaml`, `go.yaml` |

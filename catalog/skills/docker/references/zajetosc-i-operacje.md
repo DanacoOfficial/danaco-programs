@@ -46,9 +46,9 @@ wiszących, 65 wolumenów bez kontenera, 27 kontenerów zatrzymanych.
 - `system df` liczy warstwy współdzielone raz i nie liczy dzienników kontenerów.
 - Rzeczywiste bloki: `sudo dust -d 2 /danaco-nexus/danaco-cache/docker` albo `sudo du -sh` na
   podkatalogach `overlayfs`, `volumes`, `containers` (wymaga roota, katalog ma prawa 0710).
-- Na danaco-server katalog danych to `/danaco-server/danaco-cache/containers/docker`.
+- Na danaco-kvm-gra2 katalog danych to `/danaco-kvm-gra2/danaco-cache/containers/docker`.
 - Dzienniki kontenerów są ograniczone rotacją (`local` 20m × 3 na danaco-nexus, `json-file` 10m × 3 na
-  danaco-server), więc nie rosną bez końca.
+  danaco-kvm-gra2), więc nie rosną bez końca.
 
 ## 4. Operacje zmieniające — opis dla Właściciela
 
@@ -88,7 +88,7 @@ Właściciel wiedział, do czego należały.
 
 ## 6. Kontenery cudzych projektów
 
-Kontenery na hostach należą do projektów Nexus (produkcja, przedsionek) i usług danaco-server
+Kontenery na hostach należą do projektów Nexus (produkcja, przedsionek) i usług danaco-kvm-gra2
 (Nextcloud, Collabora, bazy). Asystent diagnostyki nie tworzy w demonie kontenerów prób, nie zatrzymuje
 i nie usuwa kontenerów — nawet zatrzymanych od dni. Własne próby kontenerowe wykonuje `podman` w
 magazynie konta.

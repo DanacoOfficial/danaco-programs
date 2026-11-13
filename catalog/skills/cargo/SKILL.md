@@ -13,7 +13,7 @@ metadata:
 
 # cargo — projekty Rust: budowa, testy, zależności
 
-cargo 1.98.1 z toolchainu `stable-x86_64-unknown-linux-gnu` (rustup, `RUSTUP_HOME=/danaco-nexus/danaco-programs/code/rust/rustup`, tylko do odczytu). Nakładka `bin/cargo` ustawia `CARGO_HOME` konta, więc indeks crates.io, pobrane crate'y i programy z `cargo install` lądują w `/danaco-nexus/danaco-cache/konta/<konto>/cargo`, a nie w katalogu programów.
+cargo 1.98.1 z toolchainu `stable-x86_64-unknown-linux-gnu` (rustup, `RUSTUP_HOME=/danaco-nexus/danaco-programs/code/rust/rustup`, tylko do odczytu). Nakładka `bin/cargo` ustawia `CARGO_HOME` konta, więc indeks crates.io, pobrane crate'y i programy z `cargo install` lądują w `/danaco-nexus/danaco-cache/accounts/<konto>/cargo`, a nie w katalogu programów.
 
 ## Kiedy cargo, a kiedy inny program
 
@@ -30,10 +30,10 @@ cargo 1.98.1 z toolchainu `stable-x86_64-unknown-linux-gnu` (rustup, `RUSTUP_HOM
 
 ## Środowisko na serwerze
 
-- `CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo` — ustawia go środowisko kont i nakładka; jeśli komunikat mówi o `…/kod/rust/cargo/registry … Permission denied`, wywołanie ominęło nakładkę: ustaw zmienną ręcznie albo wczytaj `. /etc/profile.d/51-danaco-cache.sh`.
+- `CARGO_HOME=/danaco-nexus/danaco-cache/accounts/$USER/cargo` — ustawia go środowisko kont i nakładka; jeśli komunikat mówi o `…/kod/rust/cargo/registry … Permission denied`, wywołanie ominęło nakładkę: ustaw zmienną ręcznie albo wczytaj `. /etc/profile.d/51-danaco-cache.sh`.
 - Sieć do crates.io działa; pierwszy build na koncie pobiera indeks i crate'y. Crate'y raz pobrane działają z `--offline`.
 - Cele zainstalowane: `x86_64-unknown-linux-gnu` i `x86_64-pc-windows-msvc` (`rustup target list --installed`). Inne cele (`musl`, `aarch64`, `wasm32`) kończą się `can't find crate for 'std'`; nowy cel instaluje administrator.
-- `target/` rośnie do setek MB na projekt — próby rób w `$TMPDIR`, nie w `~` (katalog domowy jest zamknięty do zapisu). Wspólny katalog wyników dla wielu projektów: `CARGO_TARGET_DIR=/danaco-nexus/danaco-cache/konta/$USER/cargo-target`.
+- `target/` rośnie do setek MB na projekt — próby rób w `$TMPDIR`, nie w `~` (katalog domowy jest zamknięty do zapisu). Wspólny katalog wyników dla wielu projektów: `CARGO_TARGET_DIR=/danaco-nexus/danaco-cache/accounts/$USER/cargo-target`.
 - Serwer jest współdzielony: zawsze `-j 2`…`-j 8`; domyślnie cargo bierze wszystkie rdzenie.
 - `cargo clean` i `rm -r target` przenoszą dane do kosza (nakładka `rm`), więc miejsce zwalnia się dopiero po opróżnieniu kosza.
 
@@ -133,7 +133,7 @@ cargo update -p serde                    # nowsza zgodna wersja w Cargo.lock
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `failed to open …/kod/rust/cargo/registry/… Permission denied (os error 13)` | `CARGO_HOME` wskazuje katalog programów | `CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo` |
+| `failed to open …/kod/rust/cargo/registry/… Permission denied (os error 13)` | `CARGO_HOME` wskazuje katalog programów | `CARGO_HOME=/danaco-nexus/danaco-cache/accounts/$USER/cargo` |
 | `can't find crate for 'std'` przy `--target` | brak rust-std celu | cel spoza dwóch zainstalowanych — administrator; stary glibc: `cargo zigbuild` |
 | `cargo test` kod 101 | nieudany test lub błąd kompilacji testów | czytaj `panicked at` i `left`/`right` |
 | serwer zwalnia przy buildzie | domyślnie wszystkie rdzenie | `-j 2`…`-j 8` |

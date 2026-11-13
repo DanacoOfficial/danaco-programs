@@ -35,7 +35,7 @@ zaleta, bo błąd wychodzi teraz, a nie przy aktualizacji cudzej zależności.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/pnpm` (nakładka) → `kod/node/bin/pnpm` |
 | wersja | `pnpm --version` → `12.8.1` (poza projektem z przypiętą wersją) |
-| magazyn | `PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-cache/konta/<konto>/pnpm/store` (`pnpm store path` → `…/store/v11`) |
+| magazyn | `PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-cache/accounts/<konto>/pnpm/store` (`pnpm store path` → `…/store/v11`) |
 | metadane, `dlx`, pobrane wersje pnpm | `PNPM_HOME=PNPM_CONFIG_CACHE_DIR=/danaco-nexus/danaco-cache/packages/pnpm` |
 | import plików | `clone-or-copy` — kopie, nie twarde dowiązania (każdy projekt ma własne kopie) |
 | aliasy | `pn` (= `pnpm`), `pnx` (= `pnpm dlx`) — dowiązania prosto do programu, z pominięciem nakładki |

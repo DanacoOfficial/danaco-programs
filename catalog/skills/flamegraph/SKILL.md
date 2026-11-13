@@ -24,7 +24,7 @@ wywołań; najszersze ramki u góry to funkcje, które naprawdę liczą.
 | polecenie | `flamegraph` → nakładka → `kod/cargo-narzedzia/program/bin/flamegraph` |
 | wersja | `flamegraph 0.6.14` |
 | jądro | `perf_event_paranoid=4` — zwykłe konto: `Failure to open any events for recording` |
-| konto admin | `sudo /danaco-nexus/danaco-programs/bin/flamegraph …` nagrywa; pliki wynikowe należą do roota |
+| konto `danaco-official` | `sudo /danaco-nexus/danaco-programs/bin/flamegraph …` nagrywa; pliki wynikowe należą do roota |
 | bez uprawnień | `flamegraph --perfdata perf.data` rysuje SVG z gotowego nagrania |
 
 Kiedy co innego: projekt Rust budowany przez cargo — `cargo-flamegraph`; profil bez roota —
@@ -102,7 +102,7 @@ ls odwrocony.svg chart.svg
 czasu zamiast scalać stosy, `--deterministic` utrzymuje kolory między przebiegami (porównania
 przed i po).
 
-### Nagranie przez konto admin
+### Nagranie przez konto `danaco-official`
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga sudo (perf_event_paranoid=4); sprawdzone ręcznie 10.10.2026 — 313 próbek, 35 kB perf.data
@@ -118,7 +118,7 @@ Działający proces: `sudo /danaco-nexus/danaco-programs/bin/flamegraph -p PID -
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `Failure to open any events for recording` | `perf_event_paranoid=4` | konto admin przez `sudo` albo `valgrind --tool=callgrind` |
+| `Failure to open any events for recording` | `perf_event_paranoid=4` | konto `danaco-official` przez `sudo` albo `valgrind --tool=callgrind` |
 | `sudo: flamegraph: command not found` | `secure_path` sudo | pełna ścieżka `bin/flamegraph` |
 | `rm` nie usuwa `perf.data` | plik roota po `sudo` | `sudo chown "$USER": perf.data flamegraph.svg` |
 | `perf.data` ma setki MB | domyślny tryb DWARF | `-c 'record -F 199 -g'` i `-fno-omit-frame-pointer` |

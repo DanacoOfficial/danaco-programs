@@ -7,7 +7,7 @@
 # Użycie: sprawdz-gotowosc.sh HOST_SSH ADRES_POMIARU [PORT] ; kod 0 gotowe, 3 brakuje warunków (wypisane)
 set -uo pipefail
 
-host="${1:?podaj host SSH, np. danaco-server}"
+host="${1:?podaj host SSH, np. danaco-kvm-gra2}"
 adres="${2:?podaj adres pomiaru, np. 10.77.0.1}"
 port="${3:-5201}"
 braki=0

@@ -36,7 +36,7 @@ Domyślnie łagodny: funkcji bez adnotacji nie sprawdza, dopóki nie włączysz 
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/mypy` → `kod/python/srodowiska/narzedzia/bin/mypy` |
 | wersja | `mypy 2.3.1 (compiled: yes)`, środowisko na Pythonie 3.13 |
-| pamięć podręczna | `MYPY_CACHE_DIR=/danaco-nexus/danaco-cache/konta/<konto>/xdg/mypy` z `/etc/profile.d/51-danaco-cache.sh` |
+| pamięć podręczna | `MYPY_CACHE_DIR=/danaco-nexus/danaco-cache/accounts/<konto>/xdg/mypy` z `/etc/profile.d/51-danaco-cache.sh` |
 | rejestr | `obowiazkowy_dla: kod`, `w_kontroli_jakosci: true` |
 
 mypy widzi tylko pakiety środowiska `narzedzia`. Biblioteki projektu pokazuje mu

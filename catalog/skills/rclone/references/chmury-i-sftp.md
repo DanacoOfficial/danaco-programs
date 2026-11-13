@@ -32,7 +32,7 @@ uruchamia na swoim komputerze `rclone authorize "drive"`, a otrzymany token wsta
 
 ```bash
 export RCLONE_CONFIG=/dev/null
-Z=':sftp,ssh="ssh danaco-web":/tmp/proba'     # zdalny w wierszu, transport przez zewnętrzne ssh
+Z=':sftp,ssh="ssh danaco-kvm-gra2":/tmp/proba'     # zdalny w wierszu, transport przez zewnętrzne ssh
 rclone copy src/ "$Z"                         # 3 × 2 MB w 2,3 s
 rclone check src/ "$Z"                        # 0 differences found, 3 matching files
 rclone purge "$Z"

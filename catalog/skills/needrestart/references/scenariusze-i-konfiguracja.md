@@ -13,7 +13,7 @@ temat: "Przegląd po aktualizacji krok po kroku, ocena skutków restartu usług,
 Sięgnij po ten plik, gdy prowadzisz przegląd serwerów po aktualizacji (ręcznej albo nocnej
 `unattended-upgrades`), gdy trzeba ocenić skutki restartu usług z listy albo gdy pytanie dotyczy
 konfiguracji: które usługi `needrestart` restartuje sam, a których nie. Stan konfiguracji opisano z
-danaco-nexus 09.10.2026; danaco-server ma ten sam pakiet i plik konfiguracji.
+danaco-nexus 09.10.2026; danaco-kvm-gra2 ma ten sam pakiet i plik konfiguracji.
 
 ## 1. Przegląd po aktualizacji
 
@@ -23,7 +23,7 @@ danaco-nexus 09.10.2026; danaco-server ma ten sam pakiet i plik konfiguracji.
 
    ```bash
    sudo needrestart -b -r l > $TMPDIR/nr-danaco-nexus.txt
-   ssh -o BatchMode=yes danaco-server 'sudo -n needrestart -b -r l' > $TMPDIR/nr-danaco-server.txt
+   ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n needrestart -b -r l' > $TMPDIR/nr-danaco-kvm-gra2.txt
    for f in $TMPDIR/nr-danaco-*.txt; do echo "== $f"; bash $SKILL_DIR/scripts/podsumuj-wynik.sh < "$f"; done
    ```
 
@@ -41,7 +41,7 @@ danaco-nexus 09.10.2026; danaco-server ma ten sam pakiet i plik konfiguracji.
 | `/run/reboot-required` | pakiety Ubuntu | któryś pakiet prosi o rozruch; lista w `/run/reboot-required.pkgs` |
 | `uname -r` różne od najnowszego `/boot/vmlinuz-*` | porównanie ręczne | jak `KSTA: 3` |
 
-09.10.2026 na danaco-nexus i danaco-server żadnego z tych sygnałów nie było (`KSTA: 1`, `UCSTA: 1`, brak
+09.10.2026 na danaco-nexus i danaco-kvm-gra2 żadnego z tych sygnałów nie było (`KSTA: 1`, `UCSTA: 1`, brak
 `/run/reboot-required`).
 
 ## 3. Skutki restartu typowych usług
@@ -92,7 +92,7 @@ serwisowym.
 
 ## 6. Sesje użytkowników
 
-`NEEDRESTART-SESS: admin @ session #1192` oznacza, że w sesji SSH konta `admin` działa proces na starych
+`NEEDRESTART-SESS: admin @ session #1192` oznacza, że w sesji SSH konta `danaco-official` działa proces na starych
 bibliotekach (np. powłoka albo długotrwały program). Restart nie jest potrzebny dla systemu; wystarczy
 zakończyć i otworzyć sesję. `admin @ user manager service` dotyczy `user@1001.service` — odświeży się
 przy wylogowaniu wszystkich sesji konta.

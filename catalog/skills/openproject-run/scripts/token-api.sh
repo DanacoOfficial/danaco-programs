@@ -3,7 +3,7 @@
 # danaco-id: danaco-id-1095
 # program: openproject-run
 # plik: scripts/token-api.sh
-# Tworzy token API konta admin w instancji OpenProject i zapisuje go w KATALOG/op.token (prawa 600, wartość nie trafia na ekran).
+# Tworzy token API konta `danaco-official` w instancji OpenProject i zapisuje go w KATALOG/op.token (prawa 600, wartość nie trafia na ekran).
 # Użycie: token-api.sh KATALOG   (wymaga KATALOG/srodowisko.env z postaw-instancje.sh albo własnych zmiennych OPENPROJECT_DIR i DATABASE_URL)
 # Plik tokenu trzeba podać ścieżką bezwzględną: rails runner pracuje w katalogu aplikacji i względną ścieżkę zapisałby tam.
 set -euo pipefail

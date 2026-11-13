@@ -22,7 +22,7 @@ Czytaj go, gdy `dotnet restore` kończy się błędem `NU1101` lub `NU1301`, gdy
 
 ## 1. Gdzie leżą pakiety
 
-Nakładka ustawia `NUGET_PACKAGES` na `…/danaco-cache/konta/<konto>/nuget/packages` i
+Nakładka ustawia `NUGET_PACKAGES` na `…/danaco-cache/accounts/<konto>/nuget/packages` i
 `NUGET_HTTP_CACHE_PATH` na `…/nuget/http-cache`. Pakiety pobrane raz są dostępne dla każdego projektu
 tego konta, więc kolejne `restore` nie wymagają sieci dla tych samych wersji.
 

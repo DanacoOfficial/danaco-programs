@@ -23,10 +23,10 @@ Zależności **projektu** zapisane w `Gemfile` instaluje `bundle`, nie `gem`.
 
 | Pozycja | Wartość |
 |---|---|
-| INSTALLATION DIRECTORY (`GEM_HOME`) | `/danaco-nexus/danaco-cache/konta/<konto>/local/share/gem/ruby/3.4.0` |
+| INSTALLATION DIRECTORY (`GEM_HOME`) | `/danaco-nexus/danaco-cache/accounts/<konto>/local/share/gem/ruby/3.4.0` |
 | EXECUTABLE DIRECTORY | `…/gem/ruby/3.4.0/bin` (w `PATH` nakładki `ruby`/`gem`, nie zawsze w `PATH` powłoki) |
 | GEM PATHS | `GEM_HOME` konta oraz gemy dołączone do Rubiego (tylko do odczytu) |
-| SPEC CACHE | `GEM_SPEC_CACHE=/danaco-nexus/danaco-cache/konta/<konto>/xdg/gem/specs` |
+| SPEC CACHE | `GEM_SPEC_CACHE=/danaco-nexus/danaco-cache/accounts/<konto>/xdg/gem/specs` |
 
 Nakładka ustawia `GEM_HOME` z `XDG_DATA_HOME`, więc nic nie trafia do zamkniętego `~`. Każde
 konto ma własny zestaw gemów: to, co zainstalował admin, nie istnieje dla agenta. Do jednorazowej

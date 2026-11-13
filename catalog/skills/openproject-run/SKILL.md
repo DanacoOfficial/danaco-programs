@@ -33,7 +33,7 @@ metadata:
 3. Dwa osobne wywołania: `openproject-run rake db:migrate`, potem `openproject-run rake db:seed`. Połączone w jednym wywołaniu przerwały seed danych demonstracyjnych.
 4. Serwer: `openproject-run rails server -u puma -b 127.0.0.1 -p PORT -P puma.pid`; produkcyjnie Caddy z `reverse_proxy` przed Pumą i osobny proces `openproject-run good_job start` dla zadań w tle (e-maile).
 5. Token API do skryptów: `scripts/token-api.sh KATALOG`; API v3 wymaga `apikey:TOKEN` w Basic, nie hasła konta.
-6. Zmień hasło konta `admin` od razu (seed ustawia `admin` i wymusza zmianę przy pierwszym logowaniu).
+6. Zmień hasło konta `danaco-official` od razu (seed ustawia `admin` i wymusza zmianę przy pierwszym logowaniu).
 7. Po pracy zatrzymaj Pumę przez PID z pliku (`kill $(cat puma.pid)`) i klaster `pg_ctl -m fast stop`.
 
 ## Przepisy
@@ -119,7 +119,7 @@ Przepis kopiuje 1,3 GB i trwa ok. 90 s. Seed zakłada projekty demonstracyjne (`
 - `references/produkcja-i-diagnoza.md` — Puma, Caddy, HTTPS, procesy w tle, kopie, aktualizacje, diagnoza błędów; sięgnij, gdy instancja ma działać u klienta albo coś nie działa.
 - `scripts/postaw-instancje.sh` — kopia, klaster, migracje, seed, Puma i token w jednym wywołaniu.
 - `scripts/zatrzymaj-instancje.sh` — zatrzymanie serwera i klastra.
-- `scripts/token-api.sh` — token API konta admin zapisany w pliku 600.
+- `scripts/token-api.sh` — token API konta `danaco-official` zapisany w pliku 600.
 - `assets/srodowisko.env.szablon` — szablon zmiennych produkcyjnych.
 
 ---

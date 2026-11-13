@@ -25,7 +25,7 @@ są w `references/`.
 | polecenie | `dotnet` → `/danaco-nexus/danaco-programs/bin/dotnet` (nakładka), SDK 10.0.401 |
 | środowisko uruchomieniowe | Microsoft.NETCore.App 10.0.12, Microsoft.AspNetCore.App 10.0.12 |
 | instalacja | `/danaco-nexus/danaco-programs/code/dotnet-maui/program` (to ten sam SDK, który dostaje `dotnet-maui`) |
-| dane SDK | `DOTNET_CLI_HOME` w pamięci konta (`…/danaco-cache/konta/<konto>/dotnet`) |
+| dane SDK | `DOTNET_CLI_HOME` w pamięci konta (`…/danaco-cache/accounts/<konto>/dotnet`) |
 | pakiety NuGet | `NUGET_PACKAGES=…/konta/<konto>/nuget/packages`, pamięć HTTP w `nuget/http-cache` |
 | język komunikatów | polski (locale serwera); do parsowania `DOTNET_CLI_UI_LANGUAGE=en` |
 | telemetria | wyłączona nakładką (`DOTNET_CLI_TELEMETRY_OPTOUT=1`) |

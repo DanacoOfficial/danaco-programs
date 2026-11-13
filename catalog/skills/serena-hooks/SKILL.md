@@ -22,7 +22,7 @@ Każde polecenie czyta zdarzenie hooka (JSON) ze stdin i wypisuje odpowiedź JSO
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| polecenie | `serena-hooks` → nakładka z `SERENA_HOME=/danaco-nexus/danaco-cache/konta/<konto>/serena` |
+| polecenie | `serena-hooks` → nakładka z `SERENA_HOME=/danaco-nexus/danaco-cache/accounts/<konto>/serena` |
 | wersja | Serena 1.7.0 |
 | stan sesji | `$SERENA_HOME/hook_data/<session_id>/tool_use_counter.pkl` (licznik wywołań) |
 | klienci | `--client claude-code` (domyślnie), `codebuddy`, `vscode`, `codex`, `grok` |

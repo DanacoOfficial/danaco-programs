@@ -1,8 +1,8 @@
 ---
 name: iperf3
-description: "iperf 3.22 zbudowany ze źródeł: pomiar przepustowości sieci TCP i UDP między dwoma hostami, w trybie serwer (-s, jednorazowo -s -1) i klient (-c), z kierunkiem odwrotnym -R, dwukierunkowym --bidir, strumieniami równoległymi -P, czasem -t, wynikiem JSON -J i wiązaniem do adresu --bind. Sięgaj po ten skill obowiązkowo przy zleceniach: zmierz przepustowość między nexusem a danaco-server, ile da sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack, czy łącze ma retransmisje lub utratę UDP, czy transfer jest wolny przez sieć czy przez serwer. Na danaco-server iperf3 nie jest zainstalowany, a zapora ufw nie przepuszcza portu 5201: pomiar między serwerami wymaga decyzji właściciela. Lokalnie test na 127.0.0.1 działa bez roota."
+description: "iperf 3.22 zbudowany ze źródeł: pomiar przepustowości sieci TCP i UDP między dwoma hostami, w trybie serwer (-s, jednorazowo -s -1) i klient (-c), z kierunkiem odwrotnym -R, dwukierunkowym --bidir, strumieniami równoległymi -P, czasem -t, wynikiem JSON -J i wiązaniem do adresu --bind. Sięgaj po ten skill obowiązkowo przy zleceniach: zmierz przepustowość między nexusem a danaco-kvm-gra2, ile da sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack, czy łącze ma retransmisje lub utratę UDP, czy transfer jest wolny przez sieć czy przez serwer. Na danaco-kvm-gra2 iperf3 nie jest zainstalowany, a zapora ufw nie przepuszcza portu 5201: pomiar między serwerami wymaga decyzji właściciela. Lokalnie test na 127.0.0.1 działa bez roota."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie iperf3, bez roota; danaco-server: brak iperf3 (pakiet iperf3 3.20-2 dostępny w apt, nowa instalacja wymaga zgody właściciela); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie iperf3, bez roota; danaco-kvm-gra2: brak iperf3 (pakiet iperf3 3.20-2 dostępny w apt, nowa instalacja wymaga zgody właściciela); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1219
   program: iperf3
@@ -20,8 +20,8 @@ retransmisje TCP, a dla UDP także jitter i utracone datagramy.
 
 Najważniejsze: pomiar wymaga programu po obu stronach i otwartego portu u serwera (domyślnie 5201/tcp,
 dla UDP także 5201/udp). Na danaco-nexus `iperf3` 3.22 jest zainstalowany i działa bez roota. Na
-danaco-server programu nie ma, a zapora `ufw` ma domyślną politykę `deny (incoming)` bez reguły dla
-5200. Pomiar między serwerami jest więc dziś niemożliwy bez decyzji właściciela (sekcja „Pomiar między nexusem a danaco-server: czego brakuje (09.10.2026)”). Lokalnie,
+danaco-kvm-gra2 programu nie ma, a zapora `ufw` ma domyślną politykę `deny (incoming)` bez reguły dla
+5200. Pomiar między serwerami jest więc dziś niemożliwy bez decyzji właściciela (sekcja „Pomiar między nexusem a danaco-kvm-gra2: czego brakuje (09.10.2026)”). Lokalnie,
 na 127.0.0.1 albo w izolowanej przestrzeni nazw z ograniczeniem pasma, test działa od razu.
 
 Ten plik jest rdzeniem paczki: kiedy sięgnąć po `iperf3`, jak bezpiecznie uruchomić serwer i klienta,
@@ -58,7 +58,7 @@ najważniejsze opcje, odczyt wyniku, przepisy sprawdzalne, pułapki i warunki po
 | Funkcje | `CPU affinity`, `TCP congestion algorithm setting`, `sendfile / zerocopy`, `authentication`, `bind to device`, `IPv4 don't fragment`, `GSO/GRO support` |
 | Strona podręcznika | `man -l /danaco-nexus/danaco-programs/devops/iperf3/share/man/man1/iperf3.1` |
 | Uprawnienia | bez roota (porty powyżej 1024) |
-| danaco-server | brak; apt ma kandydata `iperf3 3.20-2` |
+| danaco-kvm-gra2 | brak; apt ma kandydata `iperf3 3.20-2` |
 
 ## 4. Bezpieczne uruchomienie: sześć zasad
 
@@ -70,7 +70,7 @@ najważniejsze opcje, odczyt wyniku, przepisy sprawdzalne, pułapki i warunki po
 4. **Własny port przy testach lokalnych.** `-p 52xx`, żeby nie kolidować z innym testem na 5201.
 5. **Pasmo ruchu produkcyjnego.** Test TCP zajmuje całe dostępne łącze; na `enp6s0` i w tunelu odbiera
    pasmo usługom. Testuj krótko, poza godzinami ruchu, a UDP zawsze z `-b`.
-6. **Bez zmian systemu.** Instalacja pakietu i reguła zapory na danaco-server to decyzja właściciela;
+6. **Bez zmian systemu.** Instalacja pakietu i reguła zapory na danaco-kvm-gra2 to decyzja właściciela;
    asystent sprawdza gotowość (`scripts/sprawdz-gotowosc.sh`) i opisuje braki.
 
 ## 5. Najważniejsze opcje
@@ -207,11 +207,11 @@ python3 $SKILL_DIR/scripts/ocena-iperf3.py blad.json || echo "ocena-kod-$?"
 # oczekiwane: ocena-kod-2
 ```
 
-### Przepis 9: pomiar między nexusem a danaco-server
+### Przepis 9: pomiar między nexusem a danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
-# powód: na danaco-server brak iperf3, a ufw nie przepuszcza portu 5201; wymaga decyzji właściciela
-ssh -o BatchMode=yes danaco-server 'timeout 60 iperf3 -s -1 -p 5201 -B 10.77.0.1' &
+# powód: na danaco-kvm-gra2 brak iperf3, a ufw nie przepuszcza portu 5201; wymaga decyzji właściciela
+ssh -o BatchMode=yes danaco-kvm-gra2 'timeout 60 iperf3 -s -1 -p 5201 -B 10.77.0.1' &
 sleep 1
 iperf3 -c 10.77.0.1 -p 5201 -t 10 -O 1 -J > "$TMPDIR/vrack.json"
 python3 $SKILL_DIR/scripts/ocena-iperf3.py "$TMPDIR/vrack.json"
@@ -220,8 +220,8 @@ python3 $SKILL_DIR/scripts/ocena-iperf3.py "$TMPDIR/vrack.json"
 ### Przepis 10: kontrola gotowości do pomiaru
 
 ```bash przepis-bez-uruchomienia
-# powód: wynik zależy od stanu danaco-server (program, zapora) i wymaga sudo -n na serwerze
-bash $SKILL_DIR/scripts/sprawdz-gotowosc.sh danaco-server 10.77.0.1 5201
+# powód: wynik zależy od stanu danaco-kvm-gra2 (program, zapora) i wymaga sudo -n na serwerze
+bash $SKILL_DIR/scripts/sprawdz-gotowosc.sh danaco-kvm-gra2 10.77.0.1 5201
 ```
 
 ## 8. Interpretacja w skrócie
@@ -245,7 +245,7 @@ procesora, przydatna tylko jako dowód, że program działa. Pełna interpretacj
 ### 9.1. „Kopiowanie między serwerami jest wolne”
 
 1. `ping -c 20 -q 10.77.0.1` i `10.10.0.1`: strata i opóźnienie obu dróg.
-2. `bash $SKILL_DIR/scripts/sprawdz-gotowosc.sh danaco-server 10.77.0.1`: czy pomiar jest możliwy.
+2. `bash $SKILL_DIR/scripts/sprawdz-gotowosc.sh danaco-kvm-gra2 10.77.0.1`: czy pomiar jest możliwy.
 3. Jeśli braki: raport dla właściciela z listą (program na serwerze, reguła zapory) i propozycją.
 4. Po decyzji właściciela: test `-t 10 -O 1` w obu kierunkach (`-R`) i z `-P 4`.
 5. Wynik bliski możliwościom łącza: wąskie gardło jest w dysku albo aplikacji, nie w sieci.
@@ -292,18 +292,18 @@ serwera i bez roota.
 | wynik na 127.0.0.1 nic nie mówi o sieci | pętla zwrotna | test między hostami |
 | serwer w `unshare -rn` z `-D` nie znika | demon zostaje w przestrzeni nazw | w przestrzeni nazw tylko `-s -1` bez `-D` |
 
-## 11. Pomiar między nexusem a danaco-server: czego brakuje (09.10.2026)
+## 11. Pomiar między nexusem a danaco-kvm-gra2: czego brakuje (09.10.2026)
 
 | Warunek | Stan | Co by trzeba |
 |---|---|---|
 | `iperf3` na nexusie | jest, 3.22 | nic |
-| `iperf3` na danaco-server | brak (`command -v iperf3` nic nie zwraca) | pakiet systemowy `iperf3` (kandydat apt 3.20-2; straż pakietów na serwerze wymaga zatwierdzenia nowej instalacji przez właściciela) albo jednorazowa kopia binarki nexusa (zależności `libcrypto.so.3`, `libz.so.1`, `libzstd.so.1` są na serwerze) |
+| `iperf3` na danaco-kvm-gra2 | brak (`command -v iperf3` nic nie zwraca) | pakiet systemowy `iperf3` (kandydat apt 3.20-2; straż pakietów na serwerze wymaga zatwierdzenia nowej instalacji przez właściciela) albo jednorazowa kopia binarki nexusa (zależności `libcrypto.so.3`, `libz.so.1`, `libzstd.so.1` są na serwerze) |
 | zgodność wersji | nie sprawdzono (po instalacji pakietu byłyby 3.22 i 3.20) | pierwszy test krótki, `-t 3`, z kontrolą błędów w JSON |
-| port u serwera pomiaru | `ufw` na danaco-server: `deny (incoming)`, brak reguły 5201 | reguła ograniczona do tunelu, np. `ufw allow in on danaco-vrack to any port 5201 proto tcp` (i `udp` dla testów UDP), po teście usunięta |
+| port u serwera pomiaru | `ufw` na danaco-kvm-gra2: `deny (incoming)`, brak reguły 5201 | reguła ograniczona do tunelu, np. `ufw allow in on danaco-vrack to any port 5201 proto tcp` (i `udp` dla testów UDP), po teście usunięta |
 | port przy odwrotnym układzie (serwer na nexusie) | `ufw` na nexusie: także `deny (incoming)`, brak reguły 5201 | analogiczna reguła na nexusie |
 | droga | `danaco-vrack` (10.77.0.0/24) i `enp7s0` (10.10.0.0/24) działają, ping około 2 ms | nic |
 
-Wariant bez zmiany zapory: tunel SSH (`ssh -L 5201:127.0.0.1:5201 danaco-server`) i klient na
+Wariant bez zmiany zapory: tunel SSH (`ssh -L 5201:127.0.0.1:5201 danaco-kvm-gra2`) i klient na
 `127.0.0.1:5201`. Działa tylko dla TCP i mierzy przepustowość przez szyfrowanie SSH, więc wynik jest
 niższy niż możliwości łącza. Szczegóły, polecenia dla właściciela i kolejność: `references/pomiar-miedzy-serwerami.md`.
 
@@ -320,7 +320,7 @@ Tunel `danaco-vrack` jest zestawiony przez adresy publiczne (punkt końcowy peer
 | `enp6s0`, adresy publiczne | 1 Gbit/s i limity dostawcy | zależnie od drogi w Internecie | ruch usług publicznych |
 
 Wartości w drugiej i trzeciej kolumnie to oczekiwania wynikające z prędkości kart, nie pomiary: pomiaru
-między serwerami nie wykonano, bo brakuje programu na danaco-server (sekcja „Pomiar między nexusem a danaco-server: czego brakuje (09.10.2026)”). Pierwszy pomiar po
+między serwerami nie wykonano, bo brakuje programu na danaco-kvm-gra2 (sekcja „Pomiar między nexusem a danaco-kvm-gra2: czego brakuje (09.10.2026)”). Pierwszy pomiar po
 decyzji właściciela ustala punkt odniesienia; zapisz go w raporcie z datą.
 
 ## 13. Serwer w tle i sprzątanie
@@ -385,7 +385,7 @@ Serwer `iperf3` przyjmuje każdego klienta, który dosięgnie portu. Ograniczeni
 3. Test powtórzono co najmniej dwa razy i w obu kierunkach (`-R`).
 4. Sprawdzono obciążenie CPU (`cpu_utilization_percent` w JSON) po obu stronach.
 5. Wynik zestawiono z `ping` (strata, RTT) i z MTU drogi.
-6. Ewentualne zmiany na danaco-server (pakiet, reguła zapory) wykonał lub zatwierdził właściciel i są
+6. Ewentualne zmiany na danaco-kvm-gra2 (pakiet, reguła zapory) wykonał lub zatwierdził właściciel i są
    cofnięte po teście, jeśli tak ustalono.
 
 ## 18. Raport z pomiaru
@@ -409,7 +409,7 @@ przy szukaniu niestabilności.
 ograniczone procesorem.
 
 **Czy test zakłóci usługi?** Test TCP zajmuje całe wolne pasmo drogi przez czas `-t`. Na `enp7s0` ruch
-usług jest mały (licznik `enp7s0` na danaco-server miał 09.10.2026 około 200 pakietów od startu), na `enp6s0` i w
+usług jest mały (licznik `enp7s0` na danaco-kvm-gra2 miał 09.10.2026 około 200 pakietów od startu), na `enp6s0` i w
 tunelu dzieli łącze z ruchem publicznym, dlatego testy tam są krótkie.
 
 **Dlaczego `-P 4` daje więcej niż `-P 1`?** Jedno połączenie TCP bywa ograniczone oknem, opóźnieniem albo
@@ -438,7 +438,7 @@ Dockera.
 |---|---|
 | [references/opcje-i-tryby.md](references/opcje-i-tryby.md) | gdy dobierasz opcje: kierunki, strumienie, UDP, okno, MSS, wiązanie, JSON, raporty okresowe |
 | [references/interpretacja-wynikow.md](references/interpretacja-wynikow.md) | gdy oceniasz wynik: sender i receiver, retransmisje, jitter, utrata, CPU, pola JSON |
-| [references/pomiar-miedzy-serwerami.md](references/pomiar-miedzy-serwerami.md) | gdy trzeba zmierzyć łącze nexus i danaco-server: braki, decyzje właściciela, kolejność, tunel SSH |
+| [references/pomiar-miedzy-serwerami.md](references/pomiar-miedzy-serwerami.md) | gdy trzeba zmierzyć łącze nexus i danaco-kvm-gra2: braki, decyzje właściciela, kolejność, tunel SSH |
 | [scripts/test-lokalny.sh](scripts/test-lokalny.sh) | gdy chcesz bez roota wykonać test w izolowanej przestrzeni nazw z ograniczonym pasmem |
 | [scripts/ocena-iperf3.py](scripts/ocena-iperf3.py) | gdy masz wynik `-J` i chcesz go streścić i ocenić względem oczekiwanej przepustowości |
 | [scripts/sprawdz-gotowosc.sh](scripts/sprawdz-gotowosc.sh) | gdy sprawdzasz odczytem, czy pomiar do serwera zdalnego jest możliwy (program, trasa, ping, zapora) |

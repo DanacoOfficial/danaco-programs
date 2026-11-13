@@ -51,7 +51,7 @@ Zawartość MSI bez instalowania sprawdzisz szybciej: `msiextract -C katalog pro
 
 ## Porządki w prefiksie konta
 
-Instalacje próbne we wspólnym prefiksie (`/danaco-nexus/danaco-cache/konta/<konto>/wine`) zostawiają
+Instalacje próbne we wspólnym prefiksie (`/danaco-nexus/danaco-cache/accounts/<konto>/wine`) zostawiają
 katalogi w `drive_c/Program Files` i wpisy rejestru. Usuń je po teście (`rm -r` katalogu programu,
 deinstalator dla wpisów) albo pracuj w prefiksie testowym.
 

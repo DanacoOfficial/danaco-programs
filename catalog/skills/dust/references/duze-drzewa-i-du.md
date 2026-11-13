@@ -3,16 +3,16 @@ skill: dust
 danaco-id: danaco-id-1217
 program: dust
 plik: references/duze-drzewa-i-du.md
-temat: "Skanowanie dużych drzew bez przeciążania serwera, zgodność wyników dust z du i df, praca na danaco-server bez dust"
+temat: "Skanowanie dużych drzew bez przeciążania serwera, zgodność wyników dust z du i df, praca na danaco-kvm-gra2 bez dust"
 ---
 
-# Duże drzewa, porównanie z `du` i `df`, danaco-server
+# Duże drzewa, porównanie z `du` i `df`, danaco-kvm-gra2
 
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy skanujesz drzewo z setkami tysięcy plików (`/danaco-nexus`, `/var/lib/docker`,
 pamięci podręczne modeli), gdy suma z `dust` nie zgadza się z `du` albo `df`, albo gdy to samo pytanie
-o miejsce dotyczy danaco-server, gdzie `dust` nie jest zainstalowany.
+o miejsce dotyczy danaco-kvm-gra2, gdzie `dust` nie jest zainstalowany.
 
 ## Spis treści
 
@@ -20,13 +20,13 @@ o miejsce dotyczy danaco-server, gdzie `dust` nie jest zainstalowany.
 2. Strategia „od góry w dół”
 3. `dust` a `du`
 4. `dust` a `df`
-5. danaco-server
+5. danaco-kvm-gra2
 6. Porównanie stanu w czasie
 
 ## 1. Koszt skanu i jak go ograniczyć
 
 `dust` czyta metadane każdego pliku równolegle na wszystkich rdzeniach. Pomiary na danaco-nexus
-(09.10.2026, konto admin):
+(09.10.2026, konto `danaco-official`):
 
 | Wywołanie | Czas rzeczywisty | Czas systemowy |
 |---|---|---|
@@ -97,21 +97,21 @@ Przykład z 09.10.2026: `dust -x -d 1 /danaco-nexus` bez roota policzył 980 GiB
 zajętych na `/dev/md5`. Wniosek „brakuje 300 GB” jest fałszywy, dopóki nie sprawdzisz katalogów bez
 dostępu przez `sudo dust`.
 
-## 5. danaco-server
+## 5. danaco-kvm-gra2
 
-`dust` nie jest zainstalowany na danaco-server (sprawdzone `command -v dust`). Odpowiedniki przez SSH:
+`dust` nie jest zainstalowany na danaco-kvm-gra2 (sprawdzone `command -v dust`). Odpowiedniki przez SSH:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'df -h -x tmpfs -x overlay'
-ssh -o BatchMode=yes danaco-server 'du -x -h -d 1 / 2>/dev/null | sort -h | tail -15'
-ssh -o BatchMode=yes danaco-server 'sudo du -x -h -d 1 /var/lib 2>/dev/null | sort -h | tail -15'
-ssh -o BatchMode=yes danaco-server 'find /var/log -xdev -type f -size +100M -printf "%s\t%p\n" 2>/dev/null | sort -nr | head'
+ssh -o BatchMode=yes danaco-kvm-gra2 'df -h -x tmpfs -x overlay'
+ssh -o BatchMode=yes danaco-kvm-gra2 'du -x -h -d 1 / 2>/dev/null | sort -h | tail -15'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo du -x -h -d 1 /var/lib 2>/dev/null | sort -h | tail -15'
+ssh -o BatchMode=yes danaco-kvm-gra2 'find /var/log -xdev -type f -size +100M -printf "%s\t%p\n" 2>/dev/null | sort -nr | head'
 ```
 
-`du` na danaco-server to także uutils coreutils 0.10 (`/usr/bin/du` → `/usr/lib/cargo/bin/coreutils/du`), więc
+`du` na danaco-kvm-gra2 to także uutils coreutils 0.10 (`/usr/bin/du` → `/usr/lib/cargo/bin/coreutils/du`), więc
 wyniki są porównywalne z danaco-nexus; ranking robi `sort -h`. Zmierzone 09.10.2026: `/var` 930 MB, z
-czego `/var/log` 580 MB; `/danaco-server` (wolumin `vg-danaco`, 937 GB) zajęty w 65%. Dla dużych drzew
-dodaj `nice -n 19 ionice -c3` także tam. Kopiowanie programu `dust` na danaco-server wymaga polecenia
+czego `/var/log` 580 MB; `/danaco-kvm-gra2` (wolumin `vg-danaco`, 937 GB) zajęty w 65%. Dla dużych drzew
+dodaj `nice -n 19 ionice -c3` także tam. Kopiowanie programu `dust` na danaco-kvm-gra2 wymaga polecenia
 właściciela.
 
 ## 6. Porównanie stanu w czasie

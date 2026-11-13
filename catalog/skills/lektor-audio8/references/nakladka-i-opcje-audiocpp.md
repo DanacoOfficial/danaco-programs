@@ -44,7 +44,7 @@ Zmienna `LEKTOR_WATKI` ustawia liczbę wątków; domyślnie 16.
 ## Zapis wyniku
 
 - Katalog programu jest tylko do odczytu; plik WAV zapisuj w katalogu roboczym albo w katalogu projektu.
-- Zapis do katalogu konta działa z kont `agent` i `danaco-nexus`.
+- Zapis do katalogu konta działa z kont `danaco-official` i `danaco-nexus`.
 - Nie zapisuj wyników w katalogu domowym.
 
 ## Wydajność

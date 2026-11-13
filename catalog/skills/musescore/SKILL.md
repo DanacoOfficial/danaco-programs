@@ -110,7 +110,7 @@ Wiarygodne pozostają opis formatu pliku zadań `-j` i lista zmiennych środowis
   `ps -eo pid,ppid,etimes,args | grep '[X]vfb'` i zakończ `kill PID`. Kończ tylko procesy, które sam
   uruchomiłeś (pasujący czas startu), bo z konta i `$TMPDIR` korzystają też inne sesje. Nie ruszaj
   `/usr/bin/Xvfb :99` z `/etc/danaco/xvfb`, bo to wspólny ekran serwera.
-- Uruchamiaj z `TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, a nie ze starym `TMPDIR`.
+- Uruchamiaj z `TMPDIR=/danaco-nexus/danaco-cache/accounts/$USER/tmp`, a nie ze starym `TMPDIR`.
 - Ustawienia są w `~/.config/MuseScore/MuseScore4.ini` (istniejący, zapisywalny plik). Zawiera
   `ffmpegLibsDir=/usr/lib/x86_64-linux-gnu`. Log eksportu wideo potwierdza, że stamtąd ładuje się FFmpeg
   (`FFmpegLibHandler::loadLib | FFmpeg loaded: …libavcodec.so.62`), więc nie usuwaj tej linii.
@@ -118,7 +118,7 @@ Wiarygodne pozostają opis formatu pliku zadań `-j` i lista zmiennych środowis
   zostają). Oba zmieniają zapisane ustawienia, więc po ich użyciu sprawdź, czy linia `ffmpegLibsDir`
   nadal jest w pliku.
 - Dane i logi są w `~/.local/share/MuseScore/MuseScore4/` (przez dowiązanie w
-  `/danaco-nexus/danaco-cache/konta/$USER/local/share`). Każde uruchomienie zapisuje `logs/MuseScore_RRMMDD_GGMMSS.log`:
+  `/danaco-nexus/danaco-cache/accounts/$USER/local/share`). Każde uruchomienie zapisuje `logs/MuseScore_RRMMDD_GGMMSS.log`:
   po dniu testów było ich 79 (1 MB). Log wymienia każdą konwersję
   (`ConverterController::convertFile | in: …, out: …`), a poprawny przebieg kończy się wierszem
   `Goodbye!! code: 0`.
@@ -363,7 +363,7 @@ audio, a przy wątpliwościach koniec najnowszego logu (`Goodbye!! code: 0`).
 
 ## Checklista
 
-- [ ] Każde wywołanie w postaci `xvfb-run -a timeout N musescore …`, `TMPDIR` ustawiony na `/danaco-nexus/danaco-cache/konta/$USER/tmp`.
+- [ ] Każde wywołanie w postaci `xvfb-run -a timeout N musescore …`, `TMPDIR` ustawiony na `/danaco-nexus/danaco-cache/accounts/$USER/tmp`.
 - [ ] Obce MusicXML sprawdzone `xmllint --noout`.
 - [ ] PNG z `-r` (i `-T` na stronę), do druku PDF albo SVG.
 - [ ] Wiele plików: `-j` bez audio. Audio osobno albo jako pierwszy i jedyny eksport procesu.

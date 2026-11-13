@@ -59,7 +59,7 @@ Wybierz `rabbitmq-queues`, gdy pytanie dotyczy replik i liderów kolejek kworum.
 
 Dane węzła i pliki konfiguracyjne trzymaj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty
 do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu. Ciasteczko Erlanga musi być to samo co węzła: nakładka
-bierze `~/.erlang.cookie` albo `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom`, więc uruchamiaj narzędzie z tego samego
+bierze `~/.erlang.cookie` albo `/danaco-nexus/danaco-cache/accounts/<konto>/rabbitmq-dom`, więc uruchamiaj narzędzie z tego samego
 konta co serwer.
 
 ## 4. Szybki start

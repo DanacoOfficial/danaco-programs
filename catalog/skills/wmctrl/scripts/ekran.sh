@@ -7,7 +7,7 @@
 #   ekran_stop                         zatrzymuje Xvfb i usuwa katalog ekranu
 # Numer ekranu wybierany od :140 z pominięciem zajętych gniazd i blokad (pracuje tu wielu agentów);
 # -noreset zachowuje stan (kursor, układ klawiatury) między osobnymi wywołaniami programów.
-: "${TMPDIR:=/danaco-nexus/danaco-cache/konta/$(id -un)/tmp}"
+: "${TMPDIR:=/danaco-nexus/danaco-cache/accounts/$(id -un)/tmp}"
 for n in $(seq 140 239); do
   [ -e "/tmp/.X11-unix/X$n" ] || [ -e "/tmp/.X$n-lock" ] || break
 done

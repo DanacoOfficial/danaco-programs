@@ -22,7 +22,7 @@ wersjonowane wydanie (sekret w przestrzeni nazw), które można aktualizować i 
 |---|---|
 | polecenie | `helm` → nakładka `/danaco-nexus/danaco-programs/bin/helm` → `devops/helm/program/helm` |
 | wersja | v4.3.0 (go1.27.1, klient Kubernetes v1.37) |
-| katalogi | `HELM_CACHE_HOME`, `HELM_CONFIG_HOME`, `HELM_DATA_HOME` w `/danaco-nexus/danaco-cache/konta/<konto>/helm/` (`helm env`) |
+| katalogi | `HELM_CACHE_HOME`, `HELM_CONFIG_HOME`, `HELM_DATA_HOME` w `/danaco-nexus/danaco-cache/accounts/<konto>/helm/` (`helm env`) |
 | klaster | `KUBECONFIG` konta albo `--kubeconfig`; próby na jednorazowym klastrze `kind` |
 
 Kiedy co innego: pojedyncze manifesty, logi i diagnoza podów — `kubectl`; nakładki bez szablonów —

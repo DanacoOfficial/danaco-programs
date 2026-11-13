@@ -11,7 +11,7 @@ temat: "Diagnoza krok po kroku z apt: przegląd aktualizacji na dwóch serwerach
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy prowadzisz diagnozę pakietów od pytania właściciela do raportu: przegląd
-aktualizacji na danaco-nexus i danaco-server, ocena poprawek bezpieczeństwa, pakiet, który uparcie
+aktualizacji na danaco-nexus i danaco-kvm-gra2, ocena poprawek bezpieczeństwa, pakiet, który uparcie
 zostaje na liście, ustalenie, co i kiedy zmieniło się w systemie, albo porównanie wersji między
 serwerami. Wszystkie kroki są odczytem bez `sudo`, chyba że zaznaczono inaczej.
 
@@ -22,7 +22,7 @@ serwerami. Wszystkie kroki są odczytem bez `sudo`, chyba że zaznaczono inaczej
 
    ```bash
    LC_ALL=C apt-get -s upgrade | bash $SKILL_DIR/scripts/podsumuj-symulacje.sh
-   ssh -o BatchMode=yes danaco-server 'LC_ALL=C apt-get -s upgrade' | bash $SKILL_DIR/scripts/podsumuj-symulacje.sh
+   ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C apt-get -s upgrade' | bash $SKILL_DIR/scripts/podsumuj-symulacje.sh
    ```
 
 3. Liczniki Ubuntu dla porównania: `/usr/lib/update-notifier/apt-check` (stderr `wszystkie;bezpieczeństwa`).
@@ -72,8 +72,8 @@ a 93 to wywołania `apt-get` (instalacje i aktualizacje zlecone poza automatem).
 ```bash
 for p in openssh-server openssl caddy; do
   l=$(dpkg-query -W -f='${Version}' "$p" 2>/dev/null || echo brak)
-  z=$(ssh -o BatchMode=yes danaco-server "dpkg-query -W -f='\${Version}' $p 2>/dev/null || echo brak")
-  printf '%-20s danaco-nexus=%-28s danaco-server=%s\n' "$p" "$l" "$z"
+  z=$(ssh -o BatchMode=yes danaco-kvm-gra2 "dpkg-query -W -f='\${Version}' $p 2>/dev/null || echo brak")
+  printf '%-20s danaco-nexus=%-28s danaco-kvm-gra2=%s\n' "$p" "$l" "$z"
 done
 ```
 

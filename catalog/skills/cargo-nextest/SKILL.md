@@ -24,7 +24,7 @@ uruchamia — te zostają przy `cargo test --doc`.
 |---|---|
 | polecenie | `cargo nextest …` (wtyczka cargo); `bin/cargo-nextest` → `kod/narzedzia/cargo-nextest/cargo-nextest` (binarka) |
 | wersja | 0.9.146 (`cargo nextest --version`); samodzielnie: `cargo-nextest nextest --version` |
-| toolchain | Rust stable z `kod/rust`; `CARGO_HOME` na koncie (`/danaco-nexus/danaco-cache/konta/<konto>/cargo`) |
+| toolchain | Rust stable z `kod/rust`; `CARGO_HOME` na koncie (`/danaco-nexus/danaco-cache/accounts/<konto>/cargo`) |
 | kody wyjścia | 0 wszystkie zaliczone, 100 nieudany test, 101 błąd budowy |
 | wyniki | `target/nextest/<profil>/` (np. `junit.xml`) |
 
@@ -143,7 +143,7 @@ grep -E 'test result' doc.txt
 | brak `junit.xml` | JUnit tylko w profilu | `[profile.<nazwa>.junit]` i `--profile <nazwa>` |
 | przebieg kończy się po pierwszej porażce | domyślny fail-fast | `--no-fail-fast` albo `fail-fast = false` w profilu |
 | `libtest JSON output is an experimental feature` | `--message-format libtest-json` wymaga zmiennej | `NEXTEST_EXPERIMENTAL_LIBTEST_JSON=1` albo raport JUnit |
-| `Permission denied` przy pobieraniu crate'a | `CARGO_HOME` wskazuje katalog programów | `CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo` |
+| `Permission denied` przy pobieraniu crate'a | `CARGO_HOME` wskazuje katalog programów | `CARGO_HOME=/danaco-nexus/danaco-cache/accounts/$USER/cargo` |
 | obciążenie wspólnego serwera | domyślnie wszystkie rdzenie | `--build-jobs 2 -j 2` |
 | `-j` nie ogranicza kompilacji | w nextest `-j` to wątki testów, nie budowy | budowę ogranicza `--build-jobs` |
 | test zależny od kolejności przechodzi w `cargo test`, a nie tu | każdy test w osobnym procesie | usuń zależność od wspólnego stanu |

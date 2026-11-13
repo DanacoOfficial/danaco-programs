@@ -41,7 +41,7 @@ Przed oddaniem raportu i wtedy, gdy nie wiesz, czy wynik wystarcza do wniosku.
 
 ## Lista kontrolna przed oddaniem
 
-1. Wywołania miały `sudo` (danaco-nexus) albo konto z grupą `adm` (danaco-server); pusty wynik nie został uznany za brak błędów.
+1. Wywołania miały `sudo` (danaco-nexus) albo konto z grupą `adm` (danaco-kvm-gra2); pusty wynik nie został uznany za brak błędów.
 2. Okno, rozruch i strefa (UTC) podane jawnie; format `-o short-iso` albo `-o json`.
 3. Liczby policzone (`statystyka-bledow.sh`, `wc -l`), nie oszacowane z ekranu.
 4. Wskazano pierwszy błąd (`pierwszy-blad.sh`), a nie tylko najczęstszy.

@@ -81,9 +81,9 @@ wybierz inny program.
 | Ścieżka | `/danaco-nexus/danaco-programs/bin/nuclei` |
 | Wersja | Nuclei Engine v3.11.1 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
-| Konfiguracja | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` (zmienna `NUCLEI_CONFIG_DIR` z nakładki) |
+| Konfiguracja | `/danaco-nexus/danaco-cache/accounts/<konto>/nuclei` (zmienna `NUCLEI_CONFIG_DIR` z nakładki) |
 | Szablony społeczności | `/danaco-nexus/danaco-cache/packages/nuclei-templates` (zmienna `NUCLEI_TEMPLATES_DIR`) |
-| Pamięć podręczna | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/nuclei` |
+| Pamięć podręczna | `/danaco-nexus/danaco-cache/accounts/<konto>/xdg/nuclei` |
 | Test działania | `nuclei -version` |
 
 `/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Własne szablony i wyniki trzymaj w katalogu projektu

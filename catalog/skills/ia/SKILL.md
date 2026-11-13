@@ -105,8 +105,8 @@ kod=0; ia metadata -e pozycja-ktorej-nie-ma-123 || kod=$?; echo "kod: $kod"
 ```bash przepis-bez-uruchomienia
 # powód: wymaga konta archive.org; na serwerze nie ma konfiguracji ia, a katalog domowy jest zamknięty do zapisu
 # opcja-spoza-pomocy: --metadata — pomoc podpolecenia ia upload --help
-ia -c "/danaco-nexus/danaco-cache/konta/$USER/ia.ini" configure
-ia -c "/danaco-nexus/danaco-cache/konta/$USER/ia.ini" upload moja-pozycja-2026 plik.mp4 --metadata="mediatype:movies"
+ia -c "/danaco-nexus/danaco-cache/accounts/$USER/ia.ini" configure
+ia -c "/danaco-nexus/danaco-cache/accounts/$USER/ia.ini" upload moja-pozycja-2026 plik.mp4 --metadata="mediatype:movies"
 ```
 
 Plik konfiguracji z kluczami S3 trzymaj z prawami 0600 poza repozytorium; `ia configure` bez `-c`

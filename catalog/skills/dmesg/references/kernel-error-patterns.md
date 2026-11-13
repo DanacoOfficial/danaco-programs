@@ -150,7 +150,7 @@ właścicielowi.
 | `audit: backlog limit exceeded` | kolejka audytu przepełniona chwilowo; sprawdź, czy się powtarza |
 | `NOTICE: Automounting of tracing to debugfs is deprecated` | informacja o zmianie w jądrze |
 
-Pierwsze dwa wpisy pojawiają się na danaco-nexus i danaco-server przy każdym rozruchu z priorytetem
+Pierwsze dwa wpisy pojawiają się na danaco-nexus i danaco-kvm-gra2 przy każdym rozruchu z priorytetem
 `err`, więc w raporcie trzeba je oddzielić od nowych błędów. `audit: backlog limit exceeded` wystąpił na
 danaco-nexus 08.10.2026 o 14:06 UTC jako `err`; ostatni ma priorytet `warn`.
 

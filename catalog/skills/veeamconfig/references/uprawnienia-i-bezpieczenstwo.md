@@ -3,7 +3,7 @@ skill: veeamconfig
 danaco-id: danaco-id-1220
 program: veeamconfig
 plik: references/uprawnienia-i-bezpieczenstwo.md
-temat: "Uprawnienia veeamconfig (gniazdo veeamservice.sock, grupa veeam), praca przez SSH na danaco-server, polecenia zmieniające kopie i ich skutki"
+temat: "Uprawnienia veeamconfig (gniazdo veeamservice.sock, grupa veeam), praca przez SSH na danaco-kvm-gra2, polecenia zmieniające kopie i ich skutki"
 ---
 
 # Uprawnienia i bezpieczeństwo pracy z veeamconfig
@@ -11,7 +11,7 @@ temat: "Uprawnienia veeamconfig (gniazdo veeamservice.sock, grupa veeam), praca 
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy `veeamconfig` zgłasza `Permission denied` albo nie łączy się z usługą, gdy
-pracujesz na danaco-server przez SSH, oraz zawsze, gdy zlecenie dotyczy uruchomienia, zatrzymania,
+pracujesz na danaco-kvm-gra2 przez SSH, oraz zawsze, gdy zlecenie dotyczy uruchomienia, zatrzymania,
 zmiany albo usunięcia zadania, kopii, repozytorium lub trybu agenta.
 
 ## 1. Dlaczego potrzebny jest root
@@ -25,7 +25,7 @@ zmiany albo usunięcia zadania, kopii, repozytorium lub trybu agenta.
 | `/var/log/veeam/` | `drwxrws--- root veeam` | dzienniki tylko dla root i grupy `veeam` |
 
 Grupa `veeam` (`getent group veeam`) ma jednego członka: `veeam-usr-vspc-agent` (konto agenta
-zarządzającego portalu). Konta `admin` i `agent` w niej nie są i nie powinny być — członkostwo daje
+zarządzającego portalu). Konto `danaco-official` w niej nie jest i nie powinno być — członkostwo daje
 pełne sterowanie kopiami bez `sudo`. Pracujesz przez `sudo`.
 
 ## 2. Objawy
@@ -40,15 +40,15 @@ pełne sterowanie kopiami bez `sudo`. Pracujesz przez `sudo`.
 Stan usług (09.10.2026): `veeamservice.service` i `veeammaservice.service` aktywne. Sprawdzenie bez
 zmian: `systemctl is-active veeamservice veeammaservice`.
 
-## 3. danaco-server przez SSH
+## 3. danaco-kvm-gra2 przez SSH
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'sudo -n veeamconfig session list --7'
-ssh -o BatchMode=yes danaco-server 'sudo -n veeamconfig session log --id <ID>' | tail -5
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig session list --7'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n veeamconfig session log --id <ID>' | tail -5
 ```
 
-`sudo -n` nie pyta o hasło (konto `admin` ma `NOPASSWD`); gdy hasło byłoby wymagane, kończy się
-błędem zamiast zawiesić sesję. Bez `sudo` na danaco-server wynik jest taki sam jak na danaco-nexus:
+`sudo -n` nie pyta o hasło (konto `danaco-official` ma `NOPASSWD`); gdy hasło byłoby wymagane, kończy się
+błędem zamiast zawiesić sesję. Bez `sudo` na danaco-kvm-gra2 wynik jest taki sam jak na danaco-nexus:
 `Permission denied` i `Failed to connect: /var/tmp/veeam/socket/veeamservice.sock.`
 
 ## 4. Tryb zarządzania

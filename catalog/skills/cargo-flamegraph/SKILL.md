@@ -1,6 +1,6 @@
 ---
 name: cargo-flamegraph
-description: "cargo flamegraph 0.6.14 buduje program Rust przez cargo (domyślnie profil release) i nagrywa jego profil CPU przez perf, zapisując interaktywny wykres płomieniowy SVG; obsługuje --bin, --example, --test, --bench, --unit-test, cechy, argumenty programu po --, wykres odwrócony, flame chart i foldowane stosy. Na tym serwerze nagrywa tylko konto admin z --root (perf_event_paranoid=4). Używaj, gdy pada „wolny program Rust”, „gdzie Rust spędza czas”, „flame graph dla crate”, „profil benchmarku cargo”. Program spoza cargo to flamegraph, bez roota valgrind callgrind, Firefox Profiler samply."
+description: "cargo flamegraph 0.6.14 buduje program Rust przez cargo (domyślnie profil release) i nagrywa jego profil CPU przez perf, zapisując interaktywny wykres płomieniowy SVG; obsługuje --bin, --example, --test, --bench, --unit-test, cechy, argumenty programu po --, wykres odwrócony, flame chart i foldowane stosy. Na tym serwerze nagrywa tylko konto `danaco-official` z --root (perf_event_paranoid=4). Używaj, gdy pada „wolny program Rust”, „gdzie Rust spędza czas”, „flame graph dla crate”, „profil benchmarku cargo”. Program spoza cargo to flamegraph, bez roota valgrind callgrind, Firefox Profiler samply."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -24,7 +24,7 @@ Podkomenda `cargo flamegraph` z pakietu flamegraph-rs: buduje wskazany cel cargo
 | polecenie | `cargo flamegraph` albo `cargo-flamegraph flamegraph` → nakładka (ustawia `RUSTUP_HOME`, `CARGO_HOME` konta) |
 | wersja | `cargo-flamegraph flamegraph --version` → `flamegraph-flamegraph 0.6.14`; cargo 1.98.1 |
 | jądro | `perf_event_paranoid=4` — bez `--root`: `Failure to open any events for recording` |
-| konto admin | `cargo flamegraph --root …` — cargo buduje jako bieżące konto, tylko `perf` idzie przez `sudo`; SVG i `perf.data` należą do konta |
+| konto `danaco-official` | `cargo flamegraph --root …` — cargo buduje jako bieżące konto, tylko `perf` idzie przez `sudo`; SVG i `perf.data` należą do konta |
 
 Kiedy co innego: program spoza cargo albo w innym języku — `flamegraph`; profil bez roota —
 `valgrind --tool=callgrind` na `target/release/<program>`; profil w Firefox Profiler — `samply`;
@@ -35,7 +35,7 @@ mikrobenchmarki — `cargo bench` z criterion i porównanie `benchstat`/`hyperfi
 1. Profiluj profil release z symbolami: w `Cargo.toml` dodaj `[profile.release]` z `debug = true`
    (albo `CARGO_PROFILE_RELEASE_DEBUG=true`), inaczej ramki będą nieczytelne. `--dev` profiluje
    kod bez optymalizacji — wtedy gorące miejsca są inne niż w produkcji.
-2. Na koncie admin używaj `--root`, a nie `sudo cargo flamegraph`: `sudo` czyści `PATH`
+2. Na koncie `danaco-official` używaj `--root`, a nie `sudo cargo flamegraph`: `sudo` czyści `PATH`
    (`cargo: command not found`) i zostawia `target/` należące do roota.
 3. Domyślny tryb DWARF daje duże `perf.data` (program 2 s — 22 MB); usuń go po pracy albo
    ogranicz częstotliwość `-F 199`.
@@ -87,7 +87,7 @@ ls target/release/obc
 
 Budowa się udaje — blokada dotyczy tylko nagrywania (`perf_event_paranoid=4`).
 
-### Wykres jako konto admin
+### Wykres jako konto `danaco-official`
 
 ```bash przepis-bez-uruchomienia
 # powód: --root woła perf przez sudo; sprawdzone ręcznie 10.10.2026 — 359 próbek, ramki suma_polowek 42% i szereg_harmoniczny 58%
@@ -112,7 +112,7 @@ zapisuje je do analizy tekstowej bez przeglądarki.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `Failure to open any events for recording` | `perf_event_paranoid=4` | `--root` (konto admin) albo `valgrind --tool=callgrind` |
+| `Failure to open any events for recording` | `perf_event_paranoid=4` | `--root` (konto `danaco-official`) albo `valgrind --tool=callgrind` |
 | `sudo: cargo: command not found` | `sudo cargo flamegraph` | `cargo flamegraph --root` |
 | `target/` należy do roota | wcześniejsze `sudo cargo …` | `sudo chown -R "$USER": target` |
 | ramki z adresami, brak nazw | release bez `debug = true` | `[profile.release] debug = true` |

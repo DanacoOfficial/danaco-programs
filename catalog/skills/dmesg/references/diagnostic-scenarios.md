@@ -3,7 +3,7 @@ skill: dmesg
 danaco-id: danaco-id-1212
 program: dmesg
 plik: references/diagnostic-scenarios.md
-temat: "Diagnoza krok po kroku z dmesg: przegląd jądra, podejrzenie awarii dysku, OOM, spowolnienie, sieć, bufor od klienta, danaco-server"
+temat: "Diagnoza krok po kroku z dmesg: przegląd jądra, podejrzenie awarii dysku, OOM, spowolnienie, sieć, bufor od klienta, danaco-kvm-gra2"
 ---
 
 # Scenariusze diagnostyczne z dmesg
@@ -12,8 +12,8 @@ temat: "Diagnoza krok po kroku z dmesg: przegląd jądra, podejrzenie awarii dys
 
 Sięgnij po ten plik, gdy prowadzisz diagnozę od pytania właściciela do raportu i chcesz kolejnych
 kroków: przegląd jądra, dysk, OOM, spowolnienie, sieć, analiza bufora przysłanego przez klienta albo ten
-sam przegląd na danaco-server. Polecenia `sudo` dotyczą danaco-nexus (konta `admin` i `agent` mają
-`sudo` bez hasła); na danaco-server `sudo -n` przez SSH.
+sam przegląd na danaco-kvm-gra2. Polecenia `sudo` dotyczą danaco-nexus (konto `danaco-official` ma
+`sudo` bez hasła); na danaco-kvm-gra2 `sudo -n` przez SSH.
 
 ## 1. Przegląd jądra: „czy jądro zgłasza błędy?”
 
@@ -77,16 +77,16 @@ sudo dmesg -r > /danaco-nexus/danaco-projects/PROJEKT/diagnoza/dmesg-$(date -u +
 Zapis `-r` zachowuje poziomy, więc plik czyta później `dmesg -F` bez roota. Bufor zawiera adresy IP
 z wpisów zapory i nazwy kont, więc plik traktuj jako poufny i nie wysyłaj go poza zasoby właściciela.
 
-## 8. danaco-server
+## 8. danaco-kvm-gra2
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'sudo -n dmesg --time-format iso --level=err+ | tail -n 40'
-ssh -o BatchMode=yes danaco-server 'sudo -n dmesg --time-format iso' | bash $SKILL_DIR/scripts/klasyfikuj-komunikaty.sh 2
-ssh -o BatchMode=yes danaco-server 'journalctl -q -k -b -p err -o short-iso --no-pager'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n dmesg --time-format iso --level=err+ | tail -n 40'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n dmesg --time-format iso' | bash $SKILL_DIR/scripts/klasyfikuj-komunikaty.sh 2
+ssh -o BatchMode=yes danaco-kvm-gra2 'journalctl -q -k -b -p err -o short-iso --no-pager'
 ```
 
 Drugie polecenie przesyła bufor do danaco-nexus i klasyfikuje go lokalnym skryptem paczki (na
-danaco-server paczki nie ma). Trzecie działa bez `sudo`, bo konto `admin` na danaco-server należy do
+danaco-kvm-gra2 paczki nie ma). Trzecie działa bez `sudo`, bo konto `danaco-official` na danaco-kvm-gra2 należy do
 grupy `adm`. Bez `sudo` zdalne `dmesg` kończy się `read kernel buffer failed: Operation not permitted`.
 
 ---

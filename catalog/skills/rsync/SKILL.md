@@ -263,7 +263,7 @@ sh "$SKILL_DIR/scripts/migawka-dzienna.sh" dane kopie 2026-09-30
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga SSH do innego serwera (alias w ~/.ssh/config) i otwartego portu 22, zablokowanego w piaskownicy agenta
-rsync -a --stats src/ danaco-web:/tmp/proba/
+rsync -a --stats src/ danaco-kvm-gra2:/tmp/proba/
 ```
 
 ### Przepis 15: wdrożenie na serwer z próbą na sucho

@@ -55,7 +55,7 @@ podman-compose down
   kontenera (sprawdzone: zapis w jednym kontenerze, odczyt w kolejnym).
 - Katalog hosta: `-v "$PWD":/praca`; pliki tworzone przez roota w kontenerze należą na hoście do
   konta. Opcja `:Z` jest przyjmowana, choć serwer nie używa SELinux.
-- Woluminy i obrazy leżą w `/danaco-nexus/danaco-cache/konta/<konto>/local/share/containers`.
+- Woluminy i obrazy leżą w `/danaco-nexus/danaco-cache/accounts/<konto>/local/share/containers`.
 
 ## 5. Sprzątanie
 

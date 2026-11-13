@@ -127,7 +127,7 @@ Po `evidence-nowy raport` powstaje katalog z następującymi elementami (nazwy p
 ## 4. Naprawa katalogu HOME dla DuckDB (2 października 2026)
 
 Przed naprawą `npm run sources` i `build` kończyły się `EACCES: permission denied, mkdir
-'/danaco-nexus/danaco-user/<konto>/.duckdb/extensions/…'` oraz `Extension Autoloading Error … parquet`. Żadna tabela nie
+'/danaco-nexus/danaco-cache/accounts/<konto>/.duckdb/extensions/…'` oraz `Extension Autoloading Error … parquet`. Żadna tabela nie
 trafiała do raportu: każda strona pokazywała `Catalog Error: Table with name … does not exist!`, mimo że `npm run build`
 kończył się kodem 0. Przyczyną był zamknięty katalog domowy, do którego DuckDB-WASM zapisywał rozszerzenia.
 

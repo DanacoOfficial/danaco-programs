@@ -3,26 +3,27 @@ skill: ssh
 danaco-id: danaco-id-0341
 program: ssh
 plik: references/danaco-servers.md
-temat: "Serwery Danaco z kont admin i agent: aliasy, weryfikacja klucza hosta, klucze ed25519, podpis pliku kluczem SSH"
+temat: "Serwery Danaco z konta `danaco-official`: aliasy, weryfikacja klucza hosta, klucze ed25519, podpis pliku kluczem SSH"
 ---
 
 # Serwery Danaco: aliasy, tożsamość hostów, klucze i podpisy
 
 ## Kiedy czytać ten plik
 
-Gdy pracujesz z konta admin lub agent na serwerach Danaco albo komputerze właściciela, gdy SSH
+Gdy pracujesz z konta `danaco-official` na serwerach Danaco albo komputerze właściciela, gdy SSH
 zgłasza zmieniony klucz hosta, gdy trzeba wygenerować klucz wdrożeniowy albo podpisać plik.
 
 ## Aliasy
 
-Konfiguracja konta (`~/.ssh/config`) zawiera aliasy `danaco-nexus`, `danaco-server`,
-`danaco-system`, `danaco-web`, `danaco-data` (użytkownik `admin`, port 22, klucz techniczny
-`~/.ssh/serwery_ed25519`) oraz `komputer` — komputer właściciela przez
-`ProxyCommand /usr/local/sbin/danaco-pc-route %h %p`. Systemowo obowiązuje
-`StrictHostKeyChecking accept-new` (nowy host dopisany, zmieniony klucz — odmowa) i
-`HashKnownHosts yes` (w `known_hosts` są skróty, nie nazwy; szukaj `ssh-keygen -F host`).
-Sprawdzone 10.10.2026: `ssh -o BatchMode=yes -o ConnectTimeout=5 danaco-server hostname` zwraca
-`danaco-server`, kod 0.
+Konfiguracja SSH leży w `/etc/ssh/ssh_config.d/` (plik `27-danaco-official.conf` dla konta `danaco-official`).
+Aliasy: `danaco-nexus` (10.10.0.2, równoważny alias `danaco-kvm-rbx5`), `danaco-kvm-gra2` (10.10.0.1) oraz
+warianty publiczne `danaco-nexus-public` (5.39.69.152) i `danaco-kvm-gra2-public` (51.83.8.234). Użytkownik to
+`danaco-official`, a jeden klucz `/etc/danaco/secrets/servers/danaco-official-danaco-kvm` obowiązuje na obu
+serwerach i między nimi. Ustawienia `IdentitiesOnly yes` i `StrictHostKeyChecking yes` wymagają znanego klucza
+hosta (zmieniony lub nieznany klucz — odmowa). Komputer właściciela ma alias `danaco-official-pc`
+(`ProxyCommand /usr/local/sbin/danaco-pc-route %h %p`). Efektywną konfigurację aliasu pokazuje
+`ssh -G alias | grep -E '^(hostname|user) '`. Przykład: `ssh -o BatchMode=yes -o ConnectTimeout=5 danaco-kvm-gra2 hostname`
+zwraca `danaco-kvm-gra2`.
 
 Zasady: czytaj z wielu serwerów równolegle, zmieniaj sekwencyjnie; każdy wiersz wyniku poprzedzaj
 `hostname`; powyżej kilku poleceń i serwerów przejdź na playbook `ansible`.
@@ -30,7 +31,7 @@ Zasady: czytaj z wielu serwerów równolegle, zmieniaj sekwencyjnie; każdy wier
 ## Tożsamość serwera zamiast wyłączania sprawdzania
 
 ```bash
-H=$(ssh -G danaco-web | awk '/^hostname /{print $2}')
+H=$(ssh -G danaco-kvm-gra2 | awk '/^hostname /{print $2}')
 ssh-keyscan -t ed25519 -T 5 "$H" > skan.txt && ssh-keygen -lf skan.txt
 ssh-keygen -F "$H" > /dev/null && echo "host znany"
 ```

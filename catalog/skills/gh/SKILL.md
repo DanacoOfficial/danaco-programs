@@ -1,8 +1,8 @@
 ---
 name: gh
-description: "GitHub CLI 2.100.0: pull requesty, issues, wydania, przebiegi GitHub Actions (gh run view --log-failed), klony prywatnych repozytoriów, poświadczenia dla gita i dowolne zapytania REST i GraphQL (gh api z --jq, --paginate, --cache). Używaj zawsze, gdy zadanie dotyczy GitHuba: „utwórz albo przejrzyj PR”, „dlaczego CI na GitHubie pada”, „pobierz logi nieudanego joba”, „zapytaj GitHub API”, „wydanie z plikami”, „git push nie ma poświadczeń”, „ile zostało limitu API”. Konto admin jest zalogowane na prawdziwe, prywatne repozytoria, więc polecenia zapisujące wykonuj tylko na wyraźne zlecenie."
+description: "GitHub CLI 2.100.0: pull requesty, issues, wydania, przebiegi GitHub Actions (gh run view --log-failed), klony prywatnych repozytoriów, poświadczenia dla gita i dowolne zapytania REST i GraphQL (gh api z --jq, --paginate, --cache). Używaj zawsze, gdy zadanie dotyczy GitHuba: „utwórz albo przejrzyj PR”, „dlaczego CI na GitHubie pada”, „pobierz logi nieudanego joba”, „zapytaj GitHub API”, „wydanie z plikami”, „git push nie ma poświadczeń”, „ile zostało limitu API”. Konto `danaco-official` jest zalogowane na prawdziwe, prywatne repozytoria, więc polecenia zapisujące wykonuj tylko na wyraźne zlecenie."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/gh), bez okna; wymaga sieci i logowania (konto admin zalogowane, agent bez GH_TOKEN nie); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/gh), bez okna; wymaga sieci i logowania (konto `danaco-official` zalogowane); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-0711
   program: gh
@@ -29,12 +29,12 @@ i Actions oraz `gh api` do całego REST i GraphQL API z automatycznym uwierzytel
 
 ## Konto, konfiguracja i bezpieczeństwo
 
-- Konto `admin` jest zalogowane (`gh auth status` → „Logged in to github.com account DanacoGroup”,
-  protokół git `https`). Konto `agent` bez `GH_TOKEN` dostaje „You are not logged into any GitHub hosts”.
+- Konto `danaco-official` jest zalogowane (`gh auth status` → „Logged in to github.com account DanacoGroup”,
+  protokół git `https`). Konto bez logowania i bez `GH_TOKEN` dostaje „You are not logged into any GitHub hosts”.
 - Konfiguracja: `~/.config/gh/config.yml` i `hosts.yml` (prawa 0600, `hosts.yml` zawiera token —
   nie czytaj go i nie uruchamiaj `gh auth token`). `GH_CONFIG_DIR` przenosi konfigurację gdzie indziej.
 - Pamięć podręczna `gh api --cache` trafia do `$XDG_CACHE_HOME/gh`
-  (`/danaco-nexus/danaco-cache/konta/<konto>/xdg/gh`), nie do `~`.
+  (`/danaco-nexus/danaco-cache/accounts/<konto>/xdg/gh`), nie do `~`.
 - Polecenia zapisujące (`pr create/merge`, `issue create/close`, `release create/delete`,
   `repo create/delete/edit`, `api -X POST/PATCH/DELETE`) zmieniają prawdziwe repozytoria — tylko na
   wyraźne zlecenie, po sprawdzeniu zakresu poleceniem odczytu (`list`, `view`).

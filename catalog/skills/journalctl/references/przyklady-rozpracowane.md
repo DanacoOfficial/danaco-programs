@@ -123,7 +123,7 @@ bash $SKILL_DIR/scripts/przyczyna-restartu.sh -1
 
 **Wynik.** Rozruch −1 kończy się 08.10 03:19:57, rozruch 0 zaczyna 03:22:06 (przerwa 2 min 9 s). Dowody zamknięcia
 czystego: `systemd-logind: System is rebooting.` o 03:18:42, `Reached target reboot.target - System Reboot.` o 03:19:57,
-`systemd-journald: Journal stopped`. Poprzednio, 07.10 10:14:45, w dzienniku jest wiersz `sudo` konta `admin`
+`systemd-journald: Journal stopped`. Poprzednio, 07.10 10:14:45, w dzienniku jest wiersz `sudo` konta `danaco-official`
 z poleceniem szukającym `Automatic-Reboot` w konfiguracji (kontrola ustawień, nie restart).
 
 **Ocena.** Zamknięcie czyste, zlecone systemowo. Dziennik nie wskazuje bezpośredniego zleceniodawcy restartu

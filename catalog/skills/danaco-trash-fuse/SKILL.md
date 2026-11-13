@@ -111,7 +111,7 @@ Opcje montażu zapisane na sztywno w kodzie: `allow_other`, `default_permissions
    katalogi.
 5. **Przeniesienie to `rename(2)`.** Kosz musi leżeć na tym samym systemie plików co źródło. Inaczej kasowanie
    kończy się `EXDEV` („Invalid cross-device link”), a plik zostaje na miejscu.
-6. **Właściciel i prawa zostają**, bo to ten sam i-węzeł. W teście plik konta `admin` leżał w koszu jako
+6. **Właściciel i prawa zostają**, bo to ten sam i-węzeł. W teście plik konta `danaco-official` leżał w koszu jako
    `admin`, mimo że warstwa działała jako root.
 7. **`Rename` i `mv` nie są przechwytywane.** Nadpisanie pliku (`mv -f`, wzorzec „zapisz nowy plik, potem
    `os.rename()`”) nie tworzy kopii w koszu. Kosz chroni przed kasowaniem, nie przed nadpisaniem.
@@ -160,7 +160,7 @@ Opcje montażu zapisane na sztywno w kodzie: `allow_other`, `default_permissions
 
 Montaż wymaga uprawnień roota, bo `AllowOther` jest zapisane w kodzie. Zwykłe konto dostaje
 `option allow_other only allowed if 'user_allow_other' is set in /etc/fuse.conf`. To zamierzone zachowanie
-jądra, nie błąd programu. Konto `admin` ma pełne `sudo`, więc próby robi się przez `sudo`.
+jądra, nie błąd programu. Konto `danaco-official` ma pełne `sudo`, więc próby robi się przez `sudo`.
 
 Drugim ograniczeniem jest profil AppArmor `fusermount3`: dopuszcza punkty tylko pod `@{HOME}/**`, `/mnt/**`,
 `/media/**`, `/run/user/<uid>/**` i `/tmp/**`. Montaż w innym miejscu kończy się

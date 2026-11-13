@@ -23,7 +23,7 @@ zrobić, należy do audytującego.
 |---|---|
 | polecenie | `cargo audit …` albo `cargo-audit audit …` (nakładka `/danaco-nexus/danaco-programs/bin/cargo-audit`) |
 | wersja | 0.22.2 (`cargo-audit --version`; `cargo audit --version` wypisuje `cargo-audit-audit 0.22.2`) |
-| baza porad | `$CARGO_HOME/advisory-db` = `/danaco-nexus/danaco-cache/konta/<konto>/cargo/advisory-db`, 1296 porad; pierwsze uruchomienie na koncie klonuje ją z GitHub |
+| baza porad | `$CARGO_HOME/advisory-db` = `/danaco-nexus/danaco-cache/accounts/<konto>/cargo/advisory-db`, 1296 porad; pierwsze uruchomienie na koncie klonuje ją z GitHub |
 | kody wyjścia | 0 brak podatności (ostrzeżenia nie blokują), 1 znaleziono podatność albo ostrzeżenie podniesione `-D` |
 
 ## Kiedy cargo-audit, a kiedy inny program

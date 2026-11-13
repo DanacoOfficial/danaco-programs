@@ -2,7 +2,7 @@
 name: smartctl
 description: "smartctl (smartmontools 7.5): odczyt zdrowia dysków NVMe, SATA i SAS z danych SMART - werdykt PASSED albo FAILED, zużycie Percentage Used, zapas Available Spare, błędy Media and Data Integrity Errors, Critical Warning, temperatura, dzienniki błędów i testów własnych, wynik JSON (-j) do automatycznej oceny. Wymaga roota: bez sudo otwarcie urządzenia kończy się Permission denied, działa tylko --scan. Sięgaj po ten skill przy zleceniach: sprawdź zdrowie dysków serwera, czy dysk się zużywa albo umiera, ile zostało trwałości SSD, skąd błędy wejścia-wyjścia w dzienniku jądra, temperatura dysków, raport stanu dysków do przeglądu serwera, przed wymianą dysku w macierzy RAID."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie smartctl, odczyt urządzeń przez sudo; danaco-server: programu brak (pakiet smartmontools nie jest zainstalowany)"
+compatibility: "danaco-nexus: uruchamianie po nazwie smartctl, odczyt urządzeń przez sudo; danaco-kvm-gra2: programu brak (pakiet smartmontools nie jest zainstalowany)"
 metadata:
   danaco-id: danaco-id-1204
   program: smartctl
@@ -18,7 +18,7 @@ zdrowia, liczniki zużycia, błędy nośnika, temperaturę oraz dzienniki błęd
 dysków NVMe czyta stronę logu SMART/Health (Log 0x02), dla dysków ATA tablicę atrybutów.
 
 Najważniejsza wiedza: `smartctl` otwiera urządzenie blokowe albo znakowe, a to wymaga roota. Na
-koncie `admin` bez `sudo` każde polecenie z urządzeniem kończy się komunikatem `Permission denied`
+koncie `danaco-official` bez `sudo` każde polecenie z urządzeniem kończy się komunikatem `Permission denied`
 i kodem wyjścia 2. Bez roota działa tylko `smartctl --scan` i `smartctl --version`.
 
 Ten plik jest rdzeniem paczki: kiedy użyć `smartctl`, jak czytać wynik, jak ocenić go automatycznie
@@ -49,7 +49,7 @@ skryptem z paczki i jakie są pułapki. Pliki tematyczne są wymienione w sekcji
 
 ## 3. Kto może uruchomić: stan na danaco-nexus (09.10.2026)
 
-| Polecenie | Bez roota (konto `admin`) | Przez `sudo` |
+| Polecenie | Bez roota (konto `danaco-official`) | Przez `sudo` |
 |---|---|---|
 | `smartctl --version` | działa, kod 0 | działa |
 | `smartctl --scan`, `smartctl -j --scan` | działa, wypisuje `/dev/nvme0` i `/dev/nvme1` | działa |
@@ -59,7 +59,7 @@ skryptem z paczki i jakie są pułapki. Pliki tematyczne są wymienione w sekcji
 | `smartctl -t short` | `Permission denied` | uruchamia test (zmiana stanu dysku) |
 
 Urządzenie `/dev/nvme0` ma prawa `crw------- root root`, a `/dev/nvme0n1` należy do grupy `disk`,
-której konto `admin` nie ma. Nie dopisuj kont do grupy `disk` (to pełny dostęp do surowych danych
+której konto `danaco-official` nie ma. Nie dopisuj kont do grupy `disk` (to pełny dostęp do surowych danych
 dysku) — używaj `sudo`. Szczegóły: `references/permissions-and-servers.md`.
 
 ## 4. Instalacja i ścieżki na serwerze
@@ -317,7 +317,7 @@ Na danaco-nexus dziennik testów `/dev/nvme0` zawiera 17 krótkich testów `Comp
 Długi test (`-t long`) obciąża dysk odczytami całej powierzchni — na serwerze produkcyjnym tylko w
 oknie serwisowym. Trwający test przerywa `smartctl -X`.
 
-## 12. Serwer danaco-server
+## 12. Serwer danaco-kvm-gra2
 
 | Rzecz | Stan (09.10.2026) |
 |---|---|
@@ -327,10 +327,10 @@ oknie serwisowym. Trwający test przerywa `smartctl -X`.
 | Odczyt bez `smartctl` | model, firmware i temperatura z `/sys/class/nvme/nvme0/` (bez roota) |
 
 Instalacja pakietu to zmiana systemu: na danaco-nexus nowe pakiety blokuje straż pakietów, a decyzję
-o instalacji na danaco-server podejmuje właściciel. Do tego czasu temperaturę odczytasz tak:
+o instalacji na danaco-kvm-gra2 podejmuje właściciel. Do tego czasu temperaturę odczytasz tak:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'cat /sys/class/nvme/nvme0/model /sys/class/nvme/nvme0/hwmon*/temp1_input'
+ssh -o BatchMode=yes danaco-kvm-gra2 'cat /sys/class/nvme/nvme0/model /sys/class/nvme/nvme0/hwmon*/temp1_input'
 ```
 
 Wartość `temp1_input` jest w tysięcznych częściach stopnia Celsjusza (`29850` to 29,85 °C).
@@ -387,7 +387,7 @@ Pełna lista komunikatów i rozwiązań: `references/permissions-and-servers.md`
 | „Dyski się grzeją” | temperatura, `warning_temp_time`, porównanie z `sensors` |
 | „Raport do przeglądu serwera” | tabela z sekcji „Dyski na danaco-nexus (09.10.2026)” z aktualnymi wartościami i werdyktem skryptu |
 | „Czy wymienić dysk w macierzy?” | `media_errors`, `critical_warning`, `/proc/mdstat`; decyzja właściciela |
-| „Sprawdź dyski na danaco-server” | brak `smartctl`; sysfs przez `ssh`, rekomendacja pakietu `smartmontools` |
+| „Sprawdź dyski na danaco-kvm-gra2” | brak `smartctl`; sysfs przez `ssh`, rekomendacja pakietu `smartmontools` |
 
 ## 17. Raport z diagnozy
 
@@ -416,7 +416,7 @@ zamknięcia (twarde restarty). Warto ją zestawić z historią restartów serwer
 **Czy mogę uruchomić test własny?** Tylko na wyraźne polecenie właściciela (sekcja „Testy własne: zmiana stanu dysku”).
 
 **Czy `smartctl` widzi dyski za kontrolerem sprzętowym?** Tak, z odpowiednim `-d` (`megaraid,N`,
-`cciss,N`, `areca,N`). Na danaco-nexus i danaco-server kontrolera sprzętowego nie ma, dyski są NVMe.
+`cciss,N`, `areca,N`). Na danaco-nexus i danaco-kvm-gra2 kontrolera sprzętowego nie ma, dyski są NVMe.
 
 **Gdzie jest monitoring ciągły?** Demon `smartd` (sekcja „Demon `smartd`”); `smartctl` to odczyt na żądanie.
 
@@ -438,7 +438,7 @@ zamknięcia (twarde restarty). Warto ją zestawić z historią restartów serwer
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/nvme-and-ata-interpretation.md](references/nvme-and-ata-interpretation.md) | gdy oceniasz wartości z raportu: progi, bity ostrzeżeń, atrybuty ATA, przykłady werdyktów |
-| [references/permissions-and-servers.md](references/permissions-and-servers.md) | gdy widzisz `Permission denied`, pracujesz na danaco-server albo czytasz dziennik `smartd` |
+| [references/permissions-and-servers.md](references/permissions-and-servers.md) | gdy widzisz `Permission denied`, pracujesz na danaco-kvm-gra2 albo czytasz dziennik `smartd` |
 | [references/options-and-json-format.md](references/options-and-json-format.md) | gdy potrzebujesz opcji spoza tabeli, typu urządzenia `-d` albo kluczy JSON do skryptu |
 | [scripts/ocen-smart.py](scripts/ocen-smart.py) | gdy chcesz ocenić wynik `smartctl -j` automatycznie albo rozkodować kod wyjścia |
 

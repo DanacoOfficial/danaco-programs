@@ -1,8 +1,8 @@
 ---
 name: ping
-description: "ping z iputils 20250605: sprawdzenie osiągalności hosta przez ICMP echo, pomiar strat i opóźnień (rtt min/avg/max/mdev), IPv4 i IPv6, test MTU ścieżki z -M do -s, oraz tracepath z tego samego pakietu: ścieżka i PMTU bez roota. Działa bez sudo (cap_net_raw) na danaco-nexus i danaco-server. Sięgaj po ten skill obowiązkowo przy zleceniach: czy serwer odpowiada, czy sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack działa, gubi pakiety, rosną opóźnienia, jaka jest strata do routera, jakie MTU przejdzie przez tunel, którędy idą pakiety do hosta, porównanie z mtr. Zawsze z limitem -c i -W, wynik oceniaj po podsumowaniu, nie po pojedynczym pakiecie."
+description: "ping z iputils 20250605: sprawdzenie osiągalności hosta przez ICMP echo, pomiar strat i opóźnień (rtt min/avg/max/mdev), IPv4 i IPv6, test MTU ścieżki z -M do -s, oraz tracepath z tego samego pakietu: ścieżka i PMTU bez roota. Działa bez sudo (cap_net_raw) na danaco-nexus i danaco-kvm-gra2. Sięgaj po ten skill obowiązkowo przy zleceniach: czy serwer odpowiada, czy sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack działa, gubi pakiety, rosną opóźnienia, jaka jest strata do routera, jakie MTU przejdzie przez tunel, którędy idą pakiety do hosta, porównanie z mtr. Zawsze z limitem -c i -W, wynik oceniaj po podsumowaniu, nie po pojedynczym pakiecie."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie ping i tracepath, bez roota; danaco-server: /usr/bin/ping i /usr/bin/tracepath z iputils 20250605 przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie ping i tracepath, bez roota; danaco-kvm-gra2: /usr/bin/ping i /usr/bin/tracepath z iputils 20250605 przez ssh danaco-kvm-gra2; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-1210
   program: ping
@@ -22,7 +22,7 @@ największy pakiet przechodzi bez fragmentacji, czyli MTU ścieżki.
 (PMTU), bez roota i bez dodatkowych uprawnień. W tej paczce jest opisany jako alias: sekcja „Alias `tracepath`: ścieżka i PMTU bez roota” i plik
 `references/tracepath.md`.
 
-Najważniejsze: `ping` działa na kontach `admin` i `agent` bez `sudo` (plik `/usr/bin/ping` ma
+Najważniejsze: `ping` działa na koncie `danaco-official` bez `sudo` (plik `/usr/bin/ping` ma
 `cap_net_raw=ep`). Zawsze podawaj limit `-c N` i czas oczekiwania `-W`, bo bez `-c` program działa do
 przerwania i zawiesza skrypt. Wynik oceniasz po wierszu podsumowania (`packets transmitted`,
 `packet loss`, `rtt min/avg/max/mdev`), a nie po pojedynczym pakiecie. Kod wyjścia 0 nie oznacza braku
@@ -63,7 +63,7 @@ odpowiadają na ICMP echo (zasady `ufw` przepuszczają echo), ale wiele hostów 
 | Alias | `tracepath` (`/usr/bin/tracepath`, `tracepath from iputils 20250605`) |
 | Pakiety | `iputils-ping`, `iputils-tracepath` |
 | Dział | devops |
-| danaco-server | `/usr/bin/ping` i `/usr/bin/tracepath`, ta sama wersja, `cap_net_raw=ep` |
+| danaco-kvm-gra2 | `/usr/bin/ping` i `/usr/bin/tracepath`, ta sama wersja, `cap_net_raw=ep` |
 
 Ograniczenia konta bez roota (sprawdzone): najmniejszy odstęp `-i 0.002` (2 ms); `-i 0.001` i `-f`
 (flood) kończą się komunikatem `cannot flood, minimal interval for user must be >= 2 ms`. Rozmiar
@@ -202,7 +202,7 @@ ping -n -D -c 2 -i 0.2 127.0.0.1 | grep -cE '^\[[0-9]+\.[0-9]+\] 64 bytes from 1
 # oczekiwane: 2
 ```
 
-### Przepis 12: sieć prywatna i tunel do danaco-server
+### Przepis 12: sieć prywatna i tunel do danaco-kvm-gra2
 
 ```bash przepis-bez-uruchomienia
 # powód: zależy od stanu sieci prywatnej i tunelu (wynik zmienny); przy awarii łącza przepis nie przejdzie
@@ -281,7 +281,7 @@ przechodzący pakiet binarnie (około 15 prób, do kilkunastu sekund). Więcej: 
 
 ## 10. Typowe zlecenia krok po kroku
 
-### 10.1. „danaco-server nie odpowiada”
+### 10.1. „danaco-kvm-gra2 nie odpowiada”
 
 1. `ping -n -c 3 -W 1 10.77.0.1` i `ping -n -c 3 -W 1 10.10.0.1`: czy działa któraś droga prywatna.
 2. `ping -n -c 3 -W 1` adresu publicznego serwera: czy działa droga przez Internet.
@@ -302,13 +302,13 @@ przechodzący pakiet binarnie (około 15 prób, do kilkunastu sekund). Więcej: 
 2. `tracepath -n 10.77.0.1`: PMTU zgłaszane przez jądro.
 3. Wynik mniejszy niż MTU interfejsu: gdzieś po drodze mniejsze MTU bez komunikatów ICMP.
 
-## 11. Praca na danaco-server
+## 11. Praca na danaco-kvm-gra2
 
-`ping` i `tracepath` na danaco-server to te same wersje z `cap_net_raw`. Pomiar w drugą stronę:
+`ping` i `tracepath` na danaco-kvm-gra2 to te same wersje z `cap_net_raw`. Pomiar w drugą stronę:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'ping -n -c 20 -i 0.2 -q 10.77.0.2' | python3 $SKILL_DIR/scripts/ocena-ping.py
-ssh -o BatchMode=yes danaco-server 'tracepath -n -m 20 1.1.1.1'
+ssh -o BatchMode=yes danaco-kvm-gra2 'ping -n -c 20 -i 0.2 -q 10.77.0.2' | python3 $SKILL_DIR/scripts/ocena-ping.py
+ssh -o BatchMode=yes danaco-kvm-gra2 'tracepath -n -m 20 1.1.1.1'
 ```
 
 Pomiar z obu stron pozwala odróżnić problem jednego kierunku (np. kolejka wysyłki jednego serwera) od
@@ -339,7 +339,7 @@ Wynik na serwerach Danaco (09.10.2026):
 | `10.10.0.1` | `pmtu 9000`, potem `no reply` do limitu |
 | `1.1.1.1` | 10 przeskoków sieci dostawcy, `pmtu 1500` |
 
-`no reply` przy samym celu (danaco-server) oznacza, że zapora celu odrzuca po cichu UDP na wysokich
+`no reply` przy samym celu (danaco-kvm-gra2) oznacza, że zapora celu odrzuca po cichu UDP na wysokich
 portach (domyślna polityka `ufw`: `deny` przychodzących), więc cel nie odsyła `port unreachable`.
 PMTU z pierwszego wiersza jest nadal wiarygodne. `tracepath` nie wymaga roota, w przeciwieństwie do
 `traceroute -I` i `-T` (`traceroute` nie jest zainstalowany na nexusie). Porównanie z `mtr`, odczyt kolumn i `asymm`: `references/tracepath.md`.

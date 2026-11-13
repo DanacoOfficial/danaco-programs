@@ -25,8 +25,7 @@ dynamic_library_path = '$libdir:/danaco-nexus/danaco-programs/servers/pgvector/p
 ```
 
 - Wpisz je w `postgresql.conf` klastra (albo `-c` przy `pg_ctl -o`) i zrestartuj serwer.
-- README w `serwery/pgvector` i `serwery/postgis` podaje dawne ścieżki `/danaco/programy/...`; ten katalog
-  jest dziś pusty, więc używaj ścieżek `/danaco-nexus/danaco-programs/servers/...` (sprawdzone 2026-10-10).
+- Ścieżki rozszerzeń `pgvector` i `postgis` leżą w `/danaco-nexus/danaco-programs/servers/pgvector` i `/danaco-nexus/danaco-programs/servers/postgis`.
 - `CREATE EXTENSION` wykonuje się w każdej bazie osobno i wymaga superużytkownika albo właściciela bazy
   (rozszerzenia zaufane).
 

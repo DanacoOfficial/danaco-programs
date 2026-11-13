@@ -1,6 +1,6 @@
 ---
 name: ansible
-description: "Wykonuje jedno zadanie Ansible ad hoc (moduł albo polecenie) naraz na wielu hostach z inwentarza przez SSH, bez agenta na celu: ping, fakty systemu (setup), kopiowanie pliku, restart usługi, polecenie na grupie serwerów, sucha próba -C. Używaj zawsze, gdy trzeba szybko sprawdzić albo zmienić coś na kilku serwerach naraz (danaco-server, danaco-system, danaco-data), zebrać fakty o hostach, przetestować łączność Ansible przed playbookiem, także gdy użytkownik mówi tylko „sprawdź na wszystkich serwerach” albo „wykonaj na grupie hostów”. Powtarzalną konfigurację zapisuj jako playbook (ansible-playbook)."
+description: "Wykonuje jedno zadanie Ansible ad hoc (moduł albo polecenie) naraz na wielu hostach z inwentarza przez SSH, bez agenta na celu: ping, fakty systemu (setup), kopiowanie pliku, restart usługi, polecenie na grupie serwerów, sucha próba -C. Używaj zawsze, gdy trzeba szybko sprawdzić albo zmienić coś na kilku serwerach naraz (danaco-nexus, danaco-kvm-gra2), zebrać fakty o hostach, przetestować łączność Ansible przed playbookiem, także gdy użytkownik mówi tylko „sprawdź na wszystkich serwerach” albo „wykonaj na grupie hostów”. Powtarzalną konfigurację zapisuj jako playbook (ansible-playbook)."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -36,12 +36,12 @@ i zwraca wynik w JSON. Na celu nie trzeba instalować żadnego agenta, wystarczy
 | nakładka | `/danaco-nexus/danaco-programs/bin/ansible` (skrypt sh) |
 | środowisko | `/danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko` |
 | kolekcje wbudowane | `community.general` 13.4.0, `ansible.windows` 3.8.0 (tylko do odczytu) |
-| `ANSIBLE_HOME` | `/danaco-nexus/danaco-cache/konta/<konto>/ansible` (ustawia nakładka) |
+| `ANSIBLE_HOME` | `/danaco-nexus/danaco-cache/accounts/<konto>/ansible` (ustawia nakładka) |
 | `remote_tmp` | `/tmp/.ansible-<użytkownik>/tmp` na celu (ustawia nakładka) |
 | plik konfiguracji | brak (`config file = None`), chyba że projekt ma `ansible.cfg` |
 
 Nakładka przestawia katalogi stanu Ansible z zamkniętego `~` do pamięci konta, dlatego
-`ansible` działa jako `admin` i `agent` bez żadnych zmiennych w sesji.
+`ansible` działa jako `danaco-official` bez żadnych zmiennych w sesji.
 
 ## 3. Składnia
 
@@ -70,10 +70,9 @@ Wzorzec hostów: `all`, nazwa grupy, nazwa hosta, `web:baza` (suma), `web:&produ
    `Non-blocking file handles detected`. Zawsze dopisuj `2>&1 | cat` albo zapisuj do pliku.
 2. **Zawsze jawny inwentarz.** `/etc/ansible/hosts` nie istnieje. Bez `-i` dostępny jest tylko
    niejawny `localhost`.
-3. **Serwery Danaco przez aliasy SSH.** Inwentarz podaje same aliasy (`danaco-server`,
-   `danaco-system`, `danaco-data`, `danaco-web`); użytkownika i klucz bierze `~/.ssh/config`.
-   Sprawdzone 10.10.2026: `danaco-server` odpowiada `pong`, `danaco-web` był nieosiągalny na
-   porcie 22 (przekroczenie czasu), więc przy błędzie UNREACHABLE najpierw `ssh -o BatchMode=yes host true`.
+3. **Serwery Danaco przez aliasy SSH.** Inwentarz podaje same aliasy (`danaco-nexus`, `danaco-kvm-gra2`); użytkownika i klucz bierze `/etc/ssh/ssh_config.d/27-danaco-official.conf`.
+   Przy niedostępnym hoście (przekroczenie czasu na porcie 22) wynik to UNREACHABLE, więc najpierw
+   `ssh -o BatchMode=yes host true`.
 4. **Interpreter.** Przy `-c local` Ansible wybiera `/usr/bin/python3.14` i ostrzega o wykryciu;
    `ansible_python_interpreter=auto_silent` (w inwentarzu albo `-e`) wycisza ostrzeżenie.
 5. **`command` i `shell` zawsze zgłaszają CHANGED** i są pomijane przy `-C`. Do zmian używaj modułów
@@ -133,7 +132,7 @@ ansible web -i hosty.ini -m ansible.builtin.command -a 'uname -s' 2>&1 | cat
 
 ```bash przepis-bez-uruchomienia
 # powód: łączy się przez SSH z serwerami Danaco; przepis nie może zależeć od stanu sieci
-printf '[serwery]\ndanaco-server\ndanaco-system\ndanaco-data\n[serwery:vars]\nansible_python_interpreter=auto_silent\n' > inv.ini
+printf '[serwery]\ndanaco-nexus\ndanaco-kvm-gra2\n[serwery:vars]\nansible_python_interpreter=auto_silent\n' > inv.ini
 ansible serwery -i inv.ini -m ansible.builtin.ping 2>&1 | cat
 ansible serwery -i inv.ini -b -m ansible.builtin.command -a 'sshd -T' 2>&1 | grep -E '^danaco|^passwordauthentication'
 ```

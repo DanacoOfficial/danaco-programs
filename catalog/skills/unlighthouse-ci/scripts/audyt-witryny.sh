@@ -9,7 +9,7 @@
 # Użycie: audyt-witryny.sh <opcje unlighthouse-ci>   kod wyjścia = kod unlighthouse-ci
 set -uo pipefail
 # Krótka ścieżka: gniazdo SingletonSocket Chrome w profilu nie może przekroczyć 107 znaków.
-prywatny=$(mktemp -d "/danaco-nexus/danaco-cache/konta/$(id -un)/tmp/ul-XXXXXX")
+prywatny=$(mktemp -d "/danaco-nexus/danaco-cache/accounts/$(id -un)/tmp/ul-XXXXXX")
 TMPDIR="$prywatny" unlighthouse-ci "$@"
 kod=$?
 pkill -f -- "--user-data-dir=$prywatny/" 2>/dev/null

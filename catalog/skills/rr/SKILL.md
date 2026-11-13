@@ -2,7 +2,7 @@
 name: rr
 description: "rr 5.9 nagrywa wykonanie programu C, C++ albo Rust i odtwarza je deterministycznie w gdb, także wstecz: reverse-continue, reverse-step, reverse-finish i watchpoint cofany do miejsca zapisu. Na tym serwerze nagrywa tylko przez sudo z pełną ścieżką (perf_event_paranoid=4). Używaj zawsze, gdy błąd pojawia się raz na kilka uruchomień, gdy trzeba ustalić, kto i kiedy zepsuł wartość zmiennej, gdy pada „cofnij wykonanie”, „nagraj awarię i odtwórz”, „debugowanie wstecz”, „wyścig, którego nie da się powtórzyć”. Zwykła awaria z powtarzalnym stosem to gdb, wycieki i błędy pamięci valgrind lub ASan, Go to dlv."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie, nagrywanie i odtwarzanie przez sudo (konto admin i agent); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
+compatibility: "danaco-nexus: uruchamianie po nazwie, nagrywanie i odtwarzanie przez sudo (konto `danaco-official`); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
   danaco-id: danaco-id-0852
   program: rr
@@ -28,7 +28,7 @@ konto nie ma dostępu do liczników wydajności.
 | droga, która działa | `sudo /danaco-nexus/danaco-programs/bin/rr …` (sudo nie widzi `bin/` w PATH) i `-d /danaco-nexus/danaco-programs/bin/gdb` przy `replay` |
 | polecenia pakietu | `rr-collect-symbols`, `signal-rr-recording` (nakładki w `bin/`, bez własnych wpisów) |
 
-Zmiana `perf_event_paranoid` to decyzja właściciela serwera — nie zmieniaj jej sam. Konta admin
+Zmiana `perf_event_paranoid` to decyzja właściciela serwera — nie zmieniaj jej sam. Konta `danaco-official`
 i agent mają sudo bez hasła, więc nagrywanie jest dostępne dla obu; sprawdź to skryptem niżej.
 
 Kiedy co innego: awaria z powtarzalnym stosem — `gdb -batch -ex run -ex bt --args …`; wycieki,

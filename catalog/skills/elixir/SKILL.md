@@ -19,7 +19,7 @@ metadata:
 |---|---|
 | polecenie | `elixir` → nakładka `bin/elixir` → `/usr/bin/elixir` (pakiet systemowy) |
 | wersja | Elixir 1.18.3 (compiled with Erlang/OTP 27), erts 15.2.7.4, JIT, 32 schedulery |
-| zmienne | nakładka ustawia `MIX_HOME`, `HEX_HOME` w `/danaco-nexus/danaco-cache/konta/<konto>` i `LC_ALL=C.UTF-8`, gdy brak UTF-8 |
+| zmienne | nakładka ustawia `MIX_HOME`, `HEX_HOME` w `/danaco-nexus/danaco-cache/accounts/<konto>` i `LC_ALL=C.UTF-8`, gdy brak UTF-8 |
 | alias | `iex` — konsola interaktywna (ta sama instalacja) |
 
 ## Pułapka numer jeden: BEAM czyta stdin

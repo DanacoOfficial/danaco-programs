@@ -36,7 +36,7 @@ ukryte ramki bibliotek. Duża różnica `Duration` i `CPU time` w nagłówku ozn
 | polecenie | `/danaco-nexus/danaco-programs/bin/pyinstrument` (skrypt) → `kod/narzedzia/python-analiza-kodu/srodowisko` |
 | wersja | `pyinstrument 5.1.3, on Python 3.13.15` |
 | interpreter z API | `/danaco-nexus/danaco-programs/code/narzedzia/python-analiza-kodu/srodowisko/bin/python` |
-| sesje | każdy przebieg zapisuje `$XDG_DATA_HOME/pyinstrument/reports/<data>.pyisession` (`/danaco-nexus/danaco-cache/konta/<konto>/local/share/…`) |
+| sesje | każdy przebieg zapisuje `$XDG_DATA_HOME/pyinstrument/reports/<data>.pyisession` (`/danaco-nexus/danaco-cache/accounts/<konto>/local/share/…`) |
 
 Profilowany skrypt działa w interpreterze środowiska `python-analiza-kodu`. Pakiety innego
 środowiska albo projektu (ten sam Python 3.13) dołącz przez `PYTHONPATH=…/site-packages`

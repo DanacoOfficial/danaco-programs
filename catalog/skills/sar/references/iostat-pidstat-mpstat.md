@@ -20,7 +20,7 @@ mierzy wykorzystanie i opóźnienia urządzeń, `pidstat` przypisuje CPU, dysk i
 2. `pidstat` — procesy
 3. `mpstat` — rdzenie i przerwania
 4. Wyjście JSON
-5. Uprawnienia i danaco-server
+5. Uprawnienia i danaco-kvm-gra2
 
 ## 1. `iostat` — dyski
 
@@ -116,7 +116,7 @@ iostat -dxy -o JSON 1 1 nvme0n1 | jq '.sysstat.hosts[0].statistics[0].disk[] | {
 mpstat -P ALL -o JSON 1 1 | jq -r '.sysstat.hosts[0].statistics[0]["cpu-load"][] | select(.idle < 50) | .cpu'
 ```
 
-## 5. Uprawnienia i danaco-server
+## 5. Uprawnienia i danaco-kvm-gra2
 
 | Polecenie | Bez roota | Z `sudo` |
 |---|---|---|
@@ -125,14 +125,14 @@ mpstat -P ALL -o JSON 1 1 | jq -r '.sysstat.hosts[0].statistics[0]["cpu-load"][]
 | `pidstat -u`, `-r`, `-w` | wszystkie procesy | bez różnicy |
 | `pidstat -d` | tylko procesy własnego konta (zmierzone: 9 wierszy bez, 13 z `sudo`) | wszystkie procesy |
 
-Na danaco-server polecenia są w `/usr/bin` w tej samej wersji 12.7.7:
+Na danaco-kvm-gra2 polecenia są w `/usr/bin` w tej samej wersji 12.7.7:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'LC_ALL=C iostat -dxyz 1 3'
-ssh -o BatchMode=yes danaco-server 'sudo LC_ALL=C pidstat -d 2 3'
+ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C iostat -dxyz 1 3'
+ssh -o BatchMode=yes danaco-kvm-gra2 'sudo LC_ALL=C pidstat -d 2 3'
 ```
 
-danaco-server ma urządzenia `dm-0`, `dm-1`, `dm-2` (mapowanie urządzeń) na dyskach `nvme0n1` i
+danaco-kvm-gra2 ma urządzenia `dm-0`, `dm-1`, `dm-2` (mapowanie urządzeń) na dyskach `nvme0n1` i
 `nvme1n1`; `iostat -N` pokaże nazwy woluminów zamiast `dm-N`.
 
 ---

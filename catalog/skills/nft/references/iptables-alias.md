@@ -103,11 +103,11 @@ dockera: ręczna zmiana zostanie nadpisana przy ich przeładowaniu albo rozjedzi
 Asystent diagnostyki opisuje zalecaną regułę (z miejscem — zwykle `DOCKER-USER` dla ruchu do kontenerów
 albo reguła ufw dla ruchu do hosta) i zostawia wykonanie Właścicielowi.
 
-## 8. danaco-server
+## 8. danaco-kvm-gra2
 
 Ten sam `iptables` 1.8.11 (nf_tables). Dodatkowo tablica `inet f2b-table` fail2ban, której nie widać w
 `iptables -S` (to natywna tablica nftables, nie iptables-nft) — do niej służy `nft list table inet
-f2b-table`. Odczyt: `ssh -o BatchMode=yes danaco-server 'sudo -n iptables -S; sudo -n iptables -t nat -S'`.
+f2b-table`. Odczyt: `ssh -o BatchMode=yes danaco-kvm-gra2 'sudo -n iptables -S; sudo -n iptables -t nat -S'`.
 
 ---
 

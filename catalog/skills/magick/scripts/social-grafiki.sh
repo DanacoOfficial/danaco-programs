@@ -11,7 +11,7 @@
 set -uo pipefail; export LC_ALL=C
 FOTO=${1:?zdjęcie}; LOGO=${2:?logo}; TXT=${3:?nagłówek}; OUT=${4:?katalog}; FX=${5:-50}; FY=${6:-50}
 KROJ=${KROJ:-Figtree-Bold}; BT=${BARWA_TEKSTU:-#FFFFFF}; AK=${AKCENT:-#8BC34A}
-mkdir -p "$OUT"; T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/social.XXXX")
+mkdir -p "$OUT"; T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}/social.XXXX")
 read -r SW SH < <(magick identify -format '%w %h\n' "$FOTO[0]" | head -1)
 case "$LOGO" in *.svg) resvg -w 800 "$LOGO" "$T/logo.png" 2>/dev/null;; *) cp "$LOGO" "$T/logo.png";; esac
 for f in ${FORMATY:-og ig ig45 story}; do

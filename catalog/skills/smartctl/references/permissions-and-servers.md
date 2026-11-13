@@ -3,7 +3,7 @@ skill: smartctl
 danaco-id: danaco-id-1204
 program: smartctl
 plik: references/permissions-and-servers.md
-temat: "Uprawnienia smartctl, komunikaty błędów, praca na danaco-server bez smartctl, demon smartd i jego dziennik"
+temat: "Uprawnienia smartctl, komunikaty błędów, praca na danaco-kvm-gra2 bez smartctl, demon smartd i jego dziennik"
 ---
 
 # Uprawnienia, serwery i demon smartd
@@ -11,7 +11,7 @@ temat: "Uprawnienia smartctl, komunikaty błędów, praca na danaco-server bez s
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy `smartctl` zgłasza `Permission denied` albo inny błąd otwarcia urządzenia,
-gdy diagnozujesz dyski na danaco-server (tam `smartctl` nie jest zainstalowany), gdy chcesz odczytać
+gdy diagnozujesz dyski na danaco-kvm-gra2 (tam `smartctl` nie jest zainstalowany), gdy chcesz odczytać
 dane dysku bez roota albo gdy sprawdzasz, co zgłasza demon `smartd`.
 
 ## 1. Dlaczego potrzebny jest root
@@ -20,13 +20,13 @@ dane dysku bez roota albo gdy sprawdzasz, co zgłasza demon `smartd`.
 pozwala na to tylko procesowi, który może otworzyć urządzenie i ma uprawnienie `CAP_SYS_ADMIN` albo
 `CAP_SYS_RAWIO`. Stan uprawnień na danaco-nexus (09.10.2026):
 
-| Urządzenie | Prawa | Właściciel | Skutek dla konta `admin` |
+| Urządzenie | Prawa | Właściciel | Skutek dla konta `danaco-official` |
 |---|---|---|---|
 | `/dev/nvme0`, `/dev/nvme1` (kontroler) | `crw-------` | `root root` | brak dostępu |
 | `/dev/nvme0n1`, `/dev/nvme1n1` (przestrzeń nazw) | `brw-rw----` | `root disk` | brak dostępu, konto nie jest w grupie `disk` |
 | `/dev/ng0n1`, `/dev/ng1n1` (urządzenie ogólne) | `crw-------` | `root root` | brak dostępu |
 
-Konta `admin` i `agent` mają `sudo` bez hasła, więc pełny odczyt to `sudo smartctl ...`. Nie
+Konto `danaco-official` ma `sudo` bez hasła, więc pełny odczyt to `sudo smartctl ...`. Nie
 dopisuj kont do grupy `disk` i nie zmieniaj praw urządzeń: grupa `disk` daje odczyt i zapis
 surowych danych całego dysku z pominięciem praw plików.
 
@@ -58,9 +58,9 @@ W wyniku JSON komunikaty błędów są w `smartctl.messages[]` (`string`, `sever
 `smartctl.exit_status`. Przy błędzie otwarcia JSON nie ma sekcji `device` ani `smart_status`;
 nazwę urządzenia znajdziesz w `smartctl.argv`.
 
-## 4. danaco-server
+## 4. danaco-kvm-gra2
 
-Sprawdzone 09.10.2026 przez `ssh -o BatchMode=yes danaco-server`:
+Sprawdzone 09.10.2026 przez `ssh -o BatchMode=yes danaco-kvm-gra2`:
 
 | Rzecz | Stan |
 |---|---|
@@ -70,12 +70,12 @@ Sprawdzone 09.10.2026 przez `ssh -o BatchMode=yes danaco-server`:
 | dyski | `nvme0n1`, `nvme1n1`: SAMSUNG MZVL2512HCJQ-00B07, 476,9 GiB, firmware GXA7802Q |
 | temperatura z sysfs | `29850` (29,85 °C) dla `nvme0` |
 
-Do pełnej diagnozy SMART na danaco-server potrzebny jest pakiet `smartmontools` (dostarcza
+Do pełnej diagnozy SMART na danaco-kvm-gra2 potrzebny jest pakiet `smartmontools` (dostarcza
 `smartctl` i usługę `smartd`). Instalacja pakietu to zmiana systemu: decyzję podejmuje właściciel.
 Do tego czasu odczyt bez instalacji:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'for d in /sys/class/nvme/nvme*; do echo "$d $(cat $d/model) $(cat $d/firmware_rev) $(cat $d/hwmon*/temp1_input)"; done'
+ssh -o BatchMode=yes danaco-kvm-gra2 'for d in /sys/class/nvme/nvme*; do echo "$d $(cat $d/model) $(cat $d/firmware_rev) $(cat $d/hwmon*/temp1_input)"; done'
 ```
 
 Sysfs nie podaje zużycia, zapasu ani błędów nośnika — te pola są tylko w logu SMART.
@@ -91,7 +91,7 @@ Sysfs nie podaje zużycia, zapasu ani błędów nośnika — te pola są tylko w
 | powiadomienia | poczta do `root` przez `smartd-runner` |
 | testy według harmonogramu | brak (w konfiguracji nie ma dyrektywy `-s`) |
 
-Dziennik demona: `sudo journalctl -u smartmontools --since -7d`. Bez `sudo` konto `admin` widzi w
+Dziennik demona: `sudo journalctl -u smartmontools --since -7d`. Bez `sudo` konto `danaco-official` widzi w
 `journalctl` tylko część wpisów; polecenie `journalctl -t smartd` bez roota zwróciło `-- No entries --`.
 Zmiana `/etc/smartd.conf` i restart usługi to zmiana konfiguracji systemu — tylko na polecenie
 właściciela.

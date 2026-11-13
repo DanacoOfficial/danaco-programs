@@ -22,7 +22,7 @@ pracuje tymi poleceniami, a GUI uruchamia tylko wtedy, gdy właściciel chce pra
 |---|---|
 | polecenie | `mkvtoolnix-gui` → dowiązanie do `/danaco-nexus/danaco-programs/video/mkvtoolnix/program/app/AppRun` |
 | wersja | `mkvtoolnix-gui v102.0 ('Little Houses') 64-bit` |
-| ekran | `:99`, wymaga odczytu `/etc/danaco/xvfb/xvfb.xauth` (grupa `ekran`; konto `agent` jej nie ma) |
+| ekran | `:99`, wymaga odczytu `/etc/danaco/xvfb/xvfb.xauth` (grupa `ekran`; konto `danaco-official` jej nie ma) |
 | bez ekranu | `QT_QPA_PLATFORM=offscreen` — program startuje bez okna (wersja, pomoc, próba uruchomienia) |
 | ustawienia | `$XDG_CONFIG_HOME/bunkus.org/mkvtoolnix-gui/mkvtoolnix-gui.ini` |
 | sieć | przy starcie sprawdza dostępność nowej wersji (połączenie wychodzące) |

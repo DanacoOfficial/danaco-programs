@@ -79,7 +79,7 @@ jmap -finalizerinfo "$P"
 - **`live` wymusza pełne GC** i zatrzymuje aplikację na czas GC i zrzutu. Na produkcji najpierw
   lekki `-histo` bez `live`; pełny zrzut tylko wtedy, gdy histogram nie wystarcza.
 - **Zrzut ma rozmiar zajętej sterty** (gigabajty przy dużych usługach). Pisz do `$TMPDIR`
-  (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`, czyszczony po 2 dniach) albo katalogu projektu,
+  (`/danaco-nexus/danaco-cache/accounts/<konto>/tmp`, czyszczony po 2 dniach) albo katalogu projektu,
   nigdy do `~` (zamknięty do zapisu); używaj `gz=1`; sprawdź wolne miejsce `df -h`.
 - **Zrzut zawiera dane klientów i hasła** z pamięci — nie przenoś go poza serwer bez zgody
   właściciela, usuń po analizie.

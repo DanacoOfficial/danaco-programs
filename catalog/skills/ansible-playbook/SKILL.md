@@ -34,7 +34,7 @@ z tych dowodów; ta paczka uczy pętli, w której każdy z nich jest zmierzony l
 
 ansible-core 2.21.4 w środowisku `/danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko`,
 nakładka `/danaco-nexus/danaco-programs/bin/ansible-playbook` ustawia `ANSIBLE_HOME` w
-`/danaco-nexus/danaco-cache/konta/<konto>/ansible` i `remote_tmp` w `/tmp/.ansible-<użytkownik>`
+`/danaco-nexus/danaco-cache/accounts/<konto>/ansible` i `remote_tmp` w `/tmp/.ansible-<użytkownik>`
 (`~` jest zamknięty do zapisu). Kolekcje: `community.general` 13.4.0, `ansible.windows` 3.8.0 (bez
 `pywinrm` hostów Windows nie obsłużysz). `ansible-lint` jest poleceniem katalogu (nakładka `bin/ansible-lint`, od 12.10.2026); `scripts/lint.sh`
 woła go z profilem `production` (`references/ansible-lint.md`).
@@ -237,8 +237,8 @@ bash "$SKILL_DIR"/scripts/zgodnosc-check.sh site.yml
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga SSH do serwerów Danaco i zmienia ich stan
-ansible-playbook -i inv.ini site.yml --check --diff --limit danaco-server 2>&1 | tee check.log
-ansible-playbook -i inv.ini site.yml --limit danaco-server 2>&1 | tee wdrozenie.log
+ansible-playbook -i inv.ini site.yml --check --diff --limit danaco-kvm-gra2 2>&1 | tee check.log
+ansible-playbook -i inv.ini site.yml --limit danaco-kvm-gra2 2>&1 | tee wdrozenie.log
 ```
 
 ## 8. Pliki paczki

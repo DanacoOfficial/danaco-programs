@@ -23,7 +23,7 @@ dla v1 w większości nie działają.
 |---|---|
 | polecenie | `golangci-lint` → `/danaco-nexus/danaco-programs/code/go/golangci-lint/golangci-lint` |
 | wersja | 2.13.2 (zbudowany go1.27.0; analizuje kod Go 1.26.0 z serwera) |
-| pamięć | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/golangci-lint` (`golangci-lint cache status`) |
+| pamięć | `/danaco-nexus/danaco-cache/accounts/<konto>/xdg/golangci-lint` (`golangci-lint cache status`) |
 | kody wyjścia | 0 brak ustaleń; 1 są ustalenia; 3 błąd konfiguracji (`config verify`) |
 | domyślny zestaw | `errcheck`, `govet`, `ineffassign`, `staticcheck`, `unused` (bez pliku konfiguracji) |
 

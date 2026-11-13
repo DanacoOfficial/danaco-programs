@@ -38,8 +38,8 @@ numer i nazwę użytkownika, grupę główną i grupy dodatkowe. Niczego nie zap
 - **Sesja a baza kont.** `id` bez nazwy pokazuje grupy procesu ustalone przy logowaniu; grupa dodana
   później jest widoczna tylko w `id KONTO`, a działa dopiero w nowej sesji. Rozbieżność obu wyników
   wyjaśnia „Permission denied” mimo członkostwa.
-- **Nie zakładaj grup z pamięci.** Stan z 10.10.2026: `admin` i `agent` należą do `docker`,
-  `programy-zapis`, `wlasciciel`, `danaco-vm-clients`, `kvm`; zawsze sprawdzaj poleceniem.
+- **Nie zakładaj grup z pamięci.** Konto `danaco-official` należy m.in. do grup `adm`, `docker`, `danaco-programs-users-access`,
+  `danaco-vm-users-access`, `danaco-xvfb`, `kvm`; zawsze sprawdzaj poleceniem `id`.
 - **Nieistniejące konto** kończy się komunikatem `id: 'nazwa': no such user` i kodem 1 — w skryptach
   sprawdzaj kod wyjścia.
 - **Dostęp przez grupę** wymaga też prawa przejścia (`x`) na każdym katalogu ścieżki: `namei -l ŚCIEŻKA`.

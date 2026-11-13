@@ -22,7 +22,7 @@ importów i typów. Działa jako serwer MCP; z powłoki wywołuje się ją skryp
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| polecenia | `serena` i `serena-agent` (alias) → nakładka ustawia `SERENA_HOME=/danaco-nexus/danaco-cache/konta/<konto>/serena`; `serena-hooks` — osobny skill |
+| polecenia | `serena` i `serena-agent` (alias) → nakładka ustawia `SERENA_HOME=/danaco-nexus/danaco-cache/accounts/<konto>/serena`; `serena-hooks` — osobny skill |
 | wersja | Serena 1.7.0; 28 narzędzi MCP w kontekście `agent` |
 | serwery języka | Pyright gotowy; inne języki (np. TypeScript, 26 MB) pobierane przy pierwszym projekcie, osobno dla każdego konta |
 | projekt | `.serena/` w katalogu projektu: `project.yml` i `memories/` do repozytorium, `cache/` i `project.local.yml` nie |

@@ -24,7 +24,7 @@ konta.
 |---|---|
 | bez `path` (domyślnie) | korzysta z `GEM_PATH`: gemy konta (`$XDG_DATA_HOME/gem/ruby/3.4.0`) i gemy dołączone do Rubiego (rake, minitest, csv…); nowe gemy instaluje do `GEM_HOME` konta |
 | `bundle config set --local path vendor/bundle` | wszystko w `vendor/bundle` projektu; gemy konta i dołączone są **pomijane** |
-| `BUNDLE_USER_HOME` | `/danaco-nexus/danaco-cache/konta/<konto>/bundle` (konfiguracja i pamięć użytkownika, poza `~`) |
+| `BUNDLE_USER_HOME` | `/danaco-nexus/danaco-cache/accounts/<konto>/bundle` (konfiguracja i pamięć użytkownika, poza `~`) |
 | `.bundle/config` | ustawienia `--local` projektu (np. `BUNDLE_PATH`) |
 
 ## Przepisy

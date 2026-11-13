@@ -101,7 +101,7 @@ danaco-descriptions-test --katalog "$PWD/kat" --polecenie rm || echo "kod=$?"
 2. Długość liczona jest w znakach Unicode (polskie litery to jeden znak), po usunięciu niczego — spacja
    na początku lub końcu jest osobnym błędem.
 3. Opis nie może zaczynać się nazwą programu („cut wycina…”) — zacznij od czynności („Wycina…”).
-4. Sekcja spoza listy (np. „Odpowiednik na danaco-server:”) narusza układ — przenieś treść do
+4. Sekcja spoza listy (np. „Odpowiednik na danaco-kvm-gra2:”) narusza układ — przenieś treść do
    `Pułapki` albo `Powiązane programy`.
 5. Test czyta pliki bez blokady rejestru; przy równoległych zapisach powtórz go po zakończeniu zapisów.
 

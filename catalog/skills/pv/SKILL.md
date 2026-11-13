@@ -100,7 +100,7 @@ dziesiętną; w polskim locale pv pisze `1,91MiB`.
 ```bash
 pv zrzut.sql.gz | gunzip | psql baza_projektu                      # import zrzutu z ETA
 tar -cf - katalog | pv -s "$(du -sb katalog | cut -f1)" | zstd -T4 > katalog.tar.zst
-pv -L 20m duzy.iso | ssh danaco-data 'cat > /dane/duzy.iso'           # bez zapchania łącza
+pv -L 20m duzy.iso | ssh danaco-kvm-gra2 'cat > /dane/duzy.iso'           # bez zapchania łącza
 pv -d "$(pgrep -n pg_restore)"                                         # jak daleko jest działający proces
 ```
 

@@ -36,7 +36,7 @@ Most staje się gotowy po 4–8 s, więc w skrypcie czekaj na odpowiedź HTTP w 
 
 ## Katalog wyników
 
-Pliki z `get_canvas` trafiają do `$KRITA_MCP_OUTPUT`, a gdy zmienna jest pusta, do `$XDG_DATA_HOME/krita-mcp-output` (u kont Danaco `/danaco-nexus/danaco-cache/konta/<konto>/local/share/krita-mcp-output`). Starsza wersja pisała do
+Pliki z `get_canvas` trafiają do `$KRITA_MCP_OUTPUT`, a gdy zmienna jest pusta, do `$XDG_DATA_HOME/krita-mcp-output` (u kont Danaco `/danaco-nexus/danaco-cache/accounts/<konto>/local/share/krita-mcp-output`). Starsza wersja pisała do
 `~/krita-mcp-output`, co przy zamkniętym `~` kończyło się błędem zapisu i mostem, który w ogóle nie startował. `most-krita.sh start KATALOG` ustawia `KRITA_MCP_OUTPUT` na wskazany katalog projektu.
 Zapis `save` przyjmuje pełną ścieżkę.
 

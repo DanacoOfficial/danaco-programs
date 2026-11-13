@@ -23,7 +23,7 @@ Rocky i openSUSE — nie do instalowania czegokolwiek w systemie. Polecenia paki
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | wersja | `RPM version 6.0.1` (przenośna, `kod/pakowanie-linux/program`) |
-| baza RPM | nakładka ustawia `_dbpath` na `/danaco-nexus/danaco-cache/konta/<konto>/rpm/db` — wspólna dla wszystkich zadań konta |
+| baza RPM | nakładka ustawia `_dbpath` na `/danaco-nexus/danaco-cache/accounts/<konto>/rpm/db` — wspólna dla wszystkich zadań konta |
 | drzewo budowy | `rpmbuild` buduje w `$RPM_TOPDIR` (domyślnie drzewo konta) — ustawiaj na katalog projektu |
 | klucze GPG | `gpg` bez `GNUPGHOME` używa pęku konta — dla wydania klienta osobny `GNUPGHOME` |
 

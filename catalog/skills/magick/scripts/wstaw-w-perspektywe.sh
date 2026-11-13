@@ -10,7 +10,7 @@
 #   SILA – krycie grafiki (nadruk na murze 0,8–0,9).
 set -uo pipefail; export LC_ALL=C
 Z=${1:?zdjęcie}; G=${2:?grafika}; P=${3:?narożniki}; OUT=${4:?wyjście}; TRYB=${5:-nadruk}; S=${6:-0.85}
-T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/persp.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}/persp.XXXX")
 case "$G" in *.svg) resvg -w 2000 "$G" "$T/g.png" 2>/dev/null;; *) magick "$G" "$T/g.png";; esac
 read -r ZW ZH < <(magick identify -format '%w %h\n' "$Z[0]" | head -1)
 read -r GW GH < <(magick identify -format '%w %h\n' "$T/g.png")

@@ -2,7 +2,7 @@
 name: nvme
 description: "nvme (nvme-cli 2.16): diagnostyka dysków NVMe - lista dysków z modelem, firmware i zajętością (nvme list działa bez roota), log SMART przez smart-log z percent_used, avail_spare, media_errors, critical_warning i temperaturą w kelwinach, dziennik błędów error-log, identyfikacja kontrolera id-ctrl, log firmware i testów własnych, wynik JSON (-o json). Odczyt logów wymaga sudo, bez niego Permission denied. Polecenia zapisu (format, sanitize, fw-download, fw-commit, delete-ns) niszczą dane i są poza zakresem diagnostyki. Sięgaj po ten skill przy zleceniach: lista dysków NVMe serwera, zużycie i zdrowie SSD NVMe, temperatura dysków NVMe, błędy kontrolera NVMe w dzienniku, wersja firmware dysków, raport stanu dysków do przeglądu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie nvme, logi i identyfikacja przez sudo, nvme list bez roota; danaco-server: programu brak (pakiet nvme-cli nie jest zainstalowany)"
+compatibility: "danaco-nexus: uruchamianie po nazwie nvme, logi i identyfikacja przez sudo, nvme list bez roota; danaco-kvm-gra2: programu brak (pakiet nvme-cli nie jest zainstalowany)"
 metadata:
   danaco-id: danaco-id-1205
   program: nvme
@@ -48,7 +48,7 @@ Ten plik jest rdzeniem paczki. Pliki tematyczne są wymienione w sekcji „Pliki
 
 ## 3. Kto może uruchomić: stan na danaco-nexus (09.10.2026)
 
-| Polecenie | Bez roota (konto `admin`) | Przez `sudo` |
+| Polecenie | Bez roota (konto `danaco-official`) | Przez `sudo` |
 |---|---|---|
 | `nvme version` | działa | działa |
 | `nvme list`, `nvme list -o json`, `nvme list -v` | działa (dane z sysfs) | działa |
@@ -127,7 +127,7 @@ JSON, `-o binary` surowe bajty. Pełne opcje: `references/polecenia-i-opcje.md`.
 `nvme help` wymienia 32 wtyczki, m.in. `intel`, `micron`, `wdc`, `seagate`, `solidigm`, `dell`,
 `ocp` (dyski chmurowe OCP), `sed` (szyfrowanie Opal), `zns` (strefowe przestrzenie nazw). Wtyczki
 czytają logi specyficzne dla producenta: `nvme <wtyczka> help` pokazuje polecenia. Dla dysków
-Samsung na danaco-nexus i danaco-server osobnej wtyczki nie ma — wystarczają standardowe logi.
+Samsung na danaco-nexus i danaco-kvm-gra2 osobnej wtyczki nie ma — wystarczają standardowe logi.
 
 | Wtyczka | Kiedy może się przydać |
 |---|---|
@@ -297,7 +297,7 @@ dysk i jakie dane zostaną utracone (na danaco-nexus każdy dysk należy do maci
 Szczegóły i lista kontrolna przed każdym poleceniem spoza odczytu:
 `references/uprawnienia-i-bezpieczenstwo.md`.
 
-## 11. Serwer danaco-server
+## 11. Serwer danaco-kvm-gra2
 
 | Rzecz | Stan (09.10.2026) |
 |---|---|
@@ -309,7 +309,7 @@ Szczegóły i lista kontrolna przed każdym poleceniem spoza odczytu:
 Instalację pakietu zatwierdza właściciel. Do tego czasu:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'for d in /sys/class/nvme/nvme*; do echo "$d $(cat $d/model) $(cat $d/firmware_rev) $(cat $d/state)"; done'
+ssh -o BatchMode=yes danaco-kvm-gra2 'for d in /sys/class/nvme/nvme*; do echo "$d $(cat $d/model) $(cat $d/firmware_rev) $(cat $d/state)"; done'
 ```
 
 ## 12. Pułapki
@@ -344,7 +344,7 @@ ssh -o BatchMode=yes danaco-server 'for d in /sys/class/nvme/nvme*; do echo "$d 
 | „W dzienniku jądra są resety NVMe” | `journalctl -k`, `sudo nvme error-log -e 16`, `num_err_log_entries` |
 | „Jaki firmware mają dyski?” | `nvme list` (kolumna `FW Rev`), `sudo nvme fw-log` dla slotów |
 | „Zaktualizuj firmware” | poza diagnostyką; tylko na polecenie właściciela, z planem i oknem serwisowym |
-| „Dyski na danaco-server” | brak `nvme`; sysfs przez `ssh`, rekomendacja pakietu `nvme-cli` |
+| „Dyski na danaco-kvm-gra2” | brak `nvme`; sysfs przez `ssh`, rekomendacja pakietu `nvme-cli` |
 
 ## 15. Raport z diagnozy
 
@@ -354,7 +354,7 @@ godziny pracy, werdykt `ocen-nvme.py`, zestawienie z `smartctl` i dziennikiem j�
 
 ## 16. Pytania i odpowiedzi
 
-**Czy `nvme list` wymaga roota?** Nie. Dane pochodzą z sysfs, działa na koncie `admin`.
+**Czy `nvme list` wymaga roota?** Nie. Dane pochodzą z sysfs, działa na koncie `danaco-official`.
 
 **Czym `nvme smart-log` różni się od `smartctl -a`?** Te same liczniki z tej samej strony logu.
 `nvme` podaje nazwy pól ze specyfikacji i temperaturę w kelwinach w JSON; `smartctl` dodaje

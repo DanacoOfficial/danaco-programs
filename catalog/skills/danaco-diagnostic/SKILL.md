@@ -166,7 +166,7 @@ LC_ALL=C sar -q 1 1 | grep -E 'runq-sz|Average:'
 ### Przepis 9: jednorazowe zebranie stanu (root)
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga roota (sudo); konto admin nie czyta pliku ustawień usługi, a przepisy uruchamiane nie mogą używać sudo
+# powód: wymaga roota (sudo); konto `danaco-official` nie czyta pliku ustawień usługi, a przepisy uruchamiane nie mogą używać sudo
 sudo danaco-diagnostic stan > biezacy.json
 test -s biezacy.json && jq -r '"\(.serwer) osiagalny=\(.osiagalny)"' biezacy.json
 ```
@@ -188,7 +188,7 @@ sudo danaco-diagnostic sprawdz | head -12
 5. Alarm `kontrola:` jest zapisany osobno i bywa starszy; wiek w `kontrole.zrodla[].zmierzono`.
 6. `krytyczny: true` w procesie to usługa chroniona, nie poziom awarii; jej procesów nie zatrzymujesz.
 7. `oom_od_rozruchu` jest sumą od rozruchu; ostatnie zdarzenie ustal w dzienniku jądra.
-8. Serwery wyłączone (`danaco-system`, `danaco-web`, `danaco-data` na 11.10.2026) mają `osiagalny: false` i
+8. Serwery wyłączone (jak wpisy w dokumentach przykładowych `assets/`) mają `osiagalny: false` i
    `wylaczony: true`: stan zamierzony, brak danych, nie alarm.
 9. Podpolecenia `wykonaj-podpisane`, `pliki`, `poczta`, `aktualizuj`, `usluga`, `strona`, `asystent` zmieniają stan
    serwera lub uruchamiają procesy; poza diagnozą, tylko na polecenie właściciela.

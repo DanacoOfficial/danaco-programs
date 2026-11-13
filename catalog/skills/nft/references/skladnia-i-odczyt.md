@@ -69,7 +69,7 @@ odrzucenie (`drop`) w którymkolwiek kończy jego drogę.
 **Ruch wychodzący procesów:** `inet danaco_nexus_runners output` (0) dla kont runnerów, `ip filter
 OUTPUT` (łańcuchy `ufw-*-output`), `ip nat OUTPUT` (DNAT dockera dla połączeń lokalnych).
 
-**danaco-server, ruch przychodzący:** `inet f2b-table f2b-chain` (hak `input`, priorytet `filter - 1`)
+**danaco-kvm-gra2, ruch przychodzący:** `inet f2b-table f2b-chain` (hak `input`, priorytet `filter - 1`)
 → `ip filter INPUT` (ufw). Adres zablokowany przez fail2ban nie dociera do reguł ufw.
 
 ## 4. Wyrażenia spotykane w regułach
@@ -97,7 +97,7 @@ OUTPUT` (łańcuchy `ufw-*-output`), `ip nat OUTPUT` (DNAT dockera dla połącze
 ## 5. Zbiory i liczniki
 
 - Zbiór nazwany (`set`) ma typ (`ipv4_addr`, `inet_service`), flagi (`interval` dla zakresów, `timeout`
-  dla wpisów wygasających) i elementy. fail2ban na danaco-server trzyma zablokowane adresy w zbiorze
+  dla wpisów wygasających) i elementy. fail2ban na danaco-kvm-gra2 trzyma zablokowane adresy w zbiorze
   `addr-set-sshd` tablicy `inet f2b-table`, a reguła `tcp dport 22 ip saddr @addr-set-sshd reject with
   icmp port-unreachable` je odrzuca; liczba elementów to liczba aktywnych blokad.
 - Licznik anonimowy (`counter` w regule) liczy pakiety i bajty, które dopasowały regułę.

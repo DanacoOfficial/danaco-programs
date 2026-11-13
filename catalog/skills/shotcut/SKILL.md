@@ -29,7 +29,7 @@ w tej samej paczce). Agent przygotowuje projekty i sprawdza je zrzutem okna pod 
 
 ## Zasady
 
-- Zawsze `--appdata` (np. `/danaco-nexus/danaco-cache/konta/$USER/shotcut`), żeby nic nie trafiało
+- Zawsze `--appdata` (np. `/danaco-nexus/danaco-cache/accounts/$USER/shotcut`), żeby nic nie trafiało
   do katalogu domowego, i `--noupgrade`.
 - Projekt podawaj ścieżką **bezwzględną** — skrypt startowy przechodzi do katalogu programu, więc
   ścieżka względna daje „Błąd otwierania” i pusty ekran startowy.
@@ -86,7 +86,7 @@ Obejrzyj `okno.png` narzędziem Read: oś czasu z klipem na V1 i polski interfej
 ```bash przepis-bez-uruchomienia
 # powód: otwiera okno na wspólnym ekranie :99 i czeka na człowieka
 DISPLAY=:99 XAUTHORITY=/etc/danaco/xvfb/xvfb.xauth shotcut --noupgrade \
-  --appdata /danaco-nexus/danaco-cache/konta/$USER/shotcut /danaco-nexus/danaco-projects/film/projekt.mlt &
+  --appdata /danaco-nexus/danaco-cache/accounts/$USER/shotcut /danaco-nexus/danaco-projects/film/projekt.mlt &
 ```
 
 ## Pułapki

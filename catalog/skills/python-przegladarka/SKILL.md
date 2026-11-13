@@ -38,7 +38,7 @@ interpreterem środowiska: nakładka ustawia ścieżkę przeglądarek i katalogi
 | środowisko | `/danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko`, Python 3.13.15 |
 | biblioteki | playwright 1.63.0, crawl4ai 0.9.4, scrapy 2.19.0, scrapy-playwright 0.0.48, parsel 1.12.0, lxml 6.1.3, protego 0.7.0, httpx 0.28.1, beautifulsoup4 4.15.0, uiautomator2 3.7.0, ansible-core 2.21.4 |
 | przeglądarki | `/danaco-nexus/danaco-programs/web/playwright` (nakładka ustawia `PLAYWRIGHT_BROWSERS_PATH`) |
-| stan Crawl4AI i Ansible | `/danaco-nexus/danaco-cache/konta/<konto>/crawl4ai`, `…/ansible` |
+| stan Crawl4AI i Ansible | `/danaco-nexus/danaco-cache/accounts/<konto>/crawl4ai`, `…/ansible` |
 
 Nie uruchamiaj `playwright install` ani `pip install` w tym środowisku: katalog programów jest tylko do odczytu,
 a druga kopia przeglądarek trafiłaby do pamięci konta. Brakującą bibliotekę zgłoś właścicielowi.

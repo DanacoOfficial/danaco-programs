@@ -3,7 +3,7 @@ skill: sar
 danaco-id: danaco-id-1202
 program: sar
 plik: references/pliki-danych-i-zbieranie.md
-temat: "Jak sysstat zbiera dane: timery, pliki saDD i sarDD, HISTORY, zakres SADC_OPTIONS, własny zapis sar -o, odczyt z danaco-server"
+temat: "Jak sysstat zbiera dane: timery, pliki saDD i sarDD, HISTORY, zakres SADC_OPTIONS, własny zapis sar -o, odczyt z danaco-kvm-gra2"
 ---
 
 # Pliki danych sysstat i zbieranie
@@ -12,7 +12,7 @@ temat: "Jak sysstat zbiera dane: timery, pliki saDD i sarDD, HISTORY, zakres SAD
 
 Sięgnij po ten plik, gdy `sar` nie pokazuje danych, których się spodziewasz („Cannot open”,
 „Requested activities not available”), gdy trzeba wybrać plik konkretnego dnia, nagrać własny pomiar o
-gęstszym interwale albo przenieść dane z danaco-server na danaco-nexus.
+gęstszym interwale albo przenieść dane z danaco-kvm-gra2 na danaco-nexus.
 
 ## Spis treści
 
@@ -20,12 +20,12 @@ gęstszym interwale albo przenieść dane z danaco-server na danaco-nexus.
 2. Pliki w `/var/log/sysstat`
 3. Co jest zbierane, a czego nie ma
 4. Własny zapis `sar -o`
-5. Dane z danaco-server
+5. Dane z danaco-kvm-gra2
 6. Zmiany konfiguracji (tylko ilustracja)
 
 ## 1. Zbieranie na serwerach Danaco
 
-Stan sprawdzony 09.10.2026 na danaco-nexus i danaco-server (identyczny):
+Stan sprawdzony 09.10.2026 na danaco-nexus i danaco-kvm-gra2 (identyczny):
 
 | Element | Wartość |
 |---|---|
@@ -91,16 +91,16 @@ bash "$SKILL_DIR/scripts/podsumowanie-dnia.sh" "$TMPDIR/pomiar.sa"
 - Plik zapisuj w `$TMPDIR` albo katalogu projektu, nigdy w `/var/log/sysstat` ani `~`.
 - Pomiar w tle zatrzymasz `kill %1` albo po PID z `pgrep -f 'sar -o'`.
 
-## 5. Dane z danaco-server
+## 5. Dane z danaco-kvm-gra2
 
-danaco-server ma sysstat 12.7.7 i te same ustawienia; locale konta to `C.UTF-8`, więc wynik jest od
+danaco-kvm-gra2 ma sysstat 12.7.7 i te same ustawienia; locale konta to `C.UTF-8`, więc wynik jest od
 razu z kropką i `Average:`. Trzy sposoby:
 
-1. Polecenie przez SSH: `ssh -o BatchMode=yes danaco-server 'LC_ALL=C sar -q -1'`.
-2. Eksport JSON przez SSH: `ssh -o BatchMode=yes danaco-server 'sadf -j -1 -- -u -q -r -d' > plik.json`.
+1. Polecenie przez SSH: `ssh -o BatchMode=yes danaco-kvm-gra2 'LC_ALL=C sar -q -1'`.
+2. Eksport JSON przez SSH: `ssh -o BatchMode=yes danaco-kvm-gra2 'sadf -j -1 -- -u -q -r -d' > plik.json`.
 3. Kopia pliku binarnego i lokalny `sar -f` (format zgodny, bo wersje są równe).
 
-Nagłówek pliku z danaco-server ma `nodename: danaco-server` i 24 CPU — skrypty paczki biorą te
+Nagłówek pliku z danaco-kvm-gra2 ma `nodename: danaco-kvm-gra2` i 24 CPU — skrypty paczki biorą te
 wartości z pliku, więc działają bez zmian.
 
 ## 6. Zmiany konfiguracji (tylko ilustracja)

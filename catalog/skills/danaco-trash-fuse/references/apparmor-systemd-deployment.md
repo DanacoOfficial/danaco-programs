@@ -50,7 +50,7 @@ projektów. Nie obchodź komunikatu zmianą `/etc/fuse.conf` bez zgody administr
 - `/tmp/**`,
 - lokalnie dopuszczony `/danaco/**/win_toolchain/vs_files/` (dla Chromium).
 
-Montaż jako root z punktem w `/danaco-nexus/danaco-cache/konta/admin/tmp/...` zakończył się (sprawdzone 1 października 2026):
+Montaż jako root z punktem w `/danaco-nexus/danaco-cache/accounts/admin/tmp/...` zakończył się (sprawdzone 1 października 2026):
 
 ```
 /usr/bin/fusermount3: mount failed: Permission denied
@@ -81,7 +81,7 @@ pusty punkt montażu w `/tmp/**`; źródło i kosz mogą leżeć gdzie indziej, 
 - Program tylko przenosi. Nie ma wbudowanego czyszczenia starych wpisów, więc polityka retencji to osobny
   mechanizm; bez niego `/danaco-nexus/danaco-trash` rośnie bez ograniczeń.
 - Nakładka `rm` nie przenosi do kosza plików z `/tmp`, `/var/tmp`, `$TMPDIR` kont
-  (`/danaco-nexus/danaco-cache/konta/*/tmp`) i kilku katalogów roboczych Nexusa. Tam `rm` kasuje od razu.
+  (`/danaco-nexus/danaco-cache/accounts/*/tmp`) i kilku katalogów roboczych Nexusa. Tam `rm` kasuje od razu.
 - Natychmiastowe opróżnienie wpisu to polecenie właściciela, poza zakresem agenta.
 
 ## 4. Stan wdrożenia i współpraca z nakładką rm

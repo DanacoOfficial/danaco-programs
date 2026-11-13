@@ -11,7 +11,7 @@ temat: "SSH z piaskownicy klientów Nexusa: proxy tylko na portach 80 i 443, SSH
 ## Kiedy czytać ten plik
 
 Gdy polecenie SSH, `scp`, `sftp`, `git@…` albo `rsync -e ssh` ma działać w zadaniu uruchamianym
-w piaskownicy Nexusa (narzędzie `run_program`), a nie w sesji konta admin lub agent.
+w piaskownicy Nexusa (narzędzie `run_program`), a nie w sesji konta `danaco-official`.
 
 ## Ograniczenie sieci
 

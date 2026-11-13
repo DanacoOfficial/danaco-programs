@@ -23,7 +23,7 @@ wywołania, różnice API wersji 0.16 względem przykładów z sieci i pułapki.
 |---|---|
 | polecenie | `zig` → `/danaco-nexus/danaco-programs/bin/zig` → `kod/zig/program/zig` |
 | wersja | 0.16.0 (`zig version`), host `x86_64-linux-gnu.2.43` |
-| pamięć podręczna | globalna `$XDG_CACHE_HOME/zig` (`/danaco-nexus/danaco-cache/konta/<konto>/xdg/zig`), lokalna `.zig-cache/` w projekcie |
+| pamięć podręczna | globalna `$XDG_CACHE_HOME/zig` (`/danaco-nexus/danaco-cache/accounts/<konto>/xdg/zig`), lokalna `.zig-cache/` w projekcie |
 | czas | pierwsza kompilacja libc dla nowego celu: kilka–kilkanaście sekund na wielu rdzeniach; kolejne z pamięci |
 
 Kiedy co innego: kompilacja C/C++ na ten serwer w istniejącym projekcie — `gcc`, `clang`, `cmake`;

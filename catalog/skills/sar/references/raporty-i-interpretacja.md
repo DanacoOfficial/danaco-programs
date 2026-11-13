@@ -11,7 +11,7 @@ temat: "Kolumny raportów sar (CPU, kolejka, PSI, pamięć, wymiana, dyski, sie�
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy masz wynik `sar` (z historii albo na żywo) i trzeba ocenić, czy wartości
-oznaczają problem: co znaczy kolumna, jakie są typowe wartości na danaco-nexus i danaco-server, które
+oznaczają problem: co znaczy kolumna, jakie są typowe wartości na danaco-nexus i danaco-kvm-gra2, które
 wskaźniki łączyć, żeby wniosek był pewny.
 
 ## Spis treści

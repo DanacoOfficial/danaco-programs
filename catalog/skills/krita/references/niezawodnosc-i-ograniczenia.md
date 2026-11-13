@@ -45,7 +45,7 @@ Do samego podglądu użyj `mergedimage.png` z archiwum (`plik-kra.md`).
 
 ## Pliki tymczasowe i zasoby
 
-Pierwszy start kopiuje zasoby (pędzle, pakiety, palety) do `$XDG_DATA_HOME/krita`, na serwerze `/danaco-nexus/danaco-cache/konta/$USER/local/share/krita`
+Pierwszy start kopiuje zasoby (pędzle, pakiety, palety) do `$XDG_DATA_HOME/krita`, na serwerze `/danaco-nexus/danaco-cache/accounts/$USER/local/share/krita`
 (145 MB); nie usuwaj ich przy każdym przebiegu. Ustawienia `~/.config/kritarc` i `~/.config/kritadisplayrc` są nadpisywane przy każdym starcie.
 Pliki `.kra` od grafika traktuj jako oryginały i nie eksportuj do tej samej nazwy. Nakładka ustawia `FONTCONFIG_FILE=/etc/fonts/fonts.conf`.
 

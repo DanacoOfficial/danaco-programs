@@ -124,7 +124,7 @@ buf generate && find gen -name '*.py*' | sort
   kod Go i gRPC wymaga zainstalowania wtyczek (`go install` z `GOBIN` w katalogu projektu) albo
   `remote:` z siecią — kod źródłowy trafia wtedy do buf.build, więc nie używaj tego z kodem klienta
   bez zgody.
-- **Pamięć podręczna** buf trafia do `$XDG_CACHE_HOME/buf` (`/danaco-nexus/danaco-cache/konta/<konto>/xdg`),
+- **Pamięć podręczna** buf trafia do `$XDG_CACHE_HOME/buf` (`/danaco-nexus/danaco-cache/accounts/<konto>/xdg`),
   bo `~` jest zamknięty do zapisu; nie zmieniaj tego ustawienia.
 - **Obrazy i wyniki prób** zapisuj w katalogu projektu albo `$TMPDIR`; usuwasz przez `rm` (kosz).
 

@@ -23,7 +23,7 @@ z jego pliku kubeconfig.
 |---|---|
 | polecenie | `kubectl` → nakładka `/danaco-nexus/danaco-programs/bin/kubectl` → `devops/kubectl/program/kubectl` |
 | wersja | Client v1.37.1, Kustomize v5.8.1 |
-| konfiguracja | `KUBECONFIG` domyślnie `/danaco-nexus/danaco-cache/konta/<konto>/kube/config` (nakładka), pamięć `--cache-dir` w tym samym katalogu |
+| konfiguracja | `KUBECONFIG` domyślnie `/danaco-nexus/danaco-cache/accounts/<konto>/kube/config` (nakładka), pamięć `--cache-dir` w tym samym katalogu |
 | klaster prób | `kind` (podman), węzeł `kindest/node:v1.37.0`, start około 25 s |
 
 Kiedy co innego: aplikacja z wieloma zasobami, wartościami i wycofaniem wydania — `helm`; postawienie

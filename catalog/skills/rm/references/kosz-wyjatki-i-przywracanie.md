@@ -37,8 +37,8 @@ nie kolidują. Znacznik czasu, PID i liczba losowa odróżniają wielokrotne usu
 |---|---|
 | `/proc`, `/sys`, `/dev`, `/run` | systemy pseudoplikowe jądra |
 | `/tmp`, `/var/tmp` | pamięć ulotna |
-| `/danaco-nexus/danaco-user/*/tmp`, `/home/*/tmp` | katalogi tymczasowe kont |
-| `/danaco-nexus/danaco-cache/konta/*/tmp` (czyli `$TMPDIR`) | materiał jednorazowy sesji |
+| `/danaco-nexus/danaco-cache/accounts/*/tmp`, `/home/*/tmp` | katalogi tymczasowe kont |
+| `/danaco-nexus/danaco-cache/accounts/*/tmp` (czyli `$TMPDIR`) | materiał jednorazowy sesji |
 | `/danaco-nexus/danaco-mail/server` oraz katalogi danych wrażliwych i roboczych Nexusa | dane wrażliwe (RODO) i pliki robocze |
 | `/danaco-nexus/danaco-trash` | inaczej nie dałoby się go opróżnić |
 | `/var/cache`, `/var/lib/apt`, `/var/log` | katalogi podręczne systemu i dzienniki |
@@ -84,8 +84,8 @@ Zasady przywracania:
 
 Usunięcie to `mv` w obrębie tego samego systemu plików, więc nie zależy od rozmiaru. Pomiar: katalog z 2000
 plikami i 500 MB usunięty w 0,026 s, w koszu 508 MB i 2001 wpisów. Przywrócenie: `mv "$T" ./duzy`. Duże
-usunięcia zajmują miejsce na dysku `/danaco` do najbliższego czyszczenia kosza; przy zajętości dysku około 81
-procent sprawdź `df -h /danaco` przed usunięciem setek GB.
+usunięcia zajmują miejsce na dysku `/danaco-nexus` do najbliższego czyszczenia kosza; przy zajętości dysku około 81
+procent sprawdź `df -h /danaco-nexus` przed usunięciem setek GB.
 
 ## Usuwanie z innego dysku
 
@@ -96,7 +96,7 @@ z komunikatem o braku miejsca (kod 1). Czas takiej operacji rośnie z rozmiarem,
 
 ## Uprawnienia do kosza
 
-Kosz należy do `root:admin` z ACL dla konta `agent`. Konta `admin` i `agent` widzą i przywracają swoje pliki.
+Kosz należy do `root:danaco-official`; konto `danaco-official` widzi i przywraca swoje pliki.
 Inne konta (na przykład usługi Nexusa) nie mają dostępu, a ich pomyłki odzyskuje admin. Bit sticky (`T`)
 chroni przed usuwaniem cudzych wpisów.
 

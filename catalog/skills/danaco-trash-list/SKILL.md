@@ -1,6 +1,6 @@
 ---
 name: danaco-trash-list
-description: "danaco-trash-list: skrypt naprawczy kosza serwera danaco-nexus. Zakłada katalog /danaco-nexus/danaco-trash i przywraca mu właściciela root:admin oraz tryb 3770 (setgid utrzymuje grupę wpisów, sticky chroni cudze wpisy), z którego korzysta nakładka rm przenosząca usuwane pliki do kosza. Uruchamia go co 15 minut danaco-trash-permissions.timer; ręcznie tylko jako root. Skrypt paczki sprawdza stan kosza bez roota. Sięgaj po ten skill przy zleceniach: rm zgłasza brak prawa zapisu do kosza, Permission denied przy usuwaniu, sprawdź konfigurację kosza, prawa kosza po zmianie właściciela katalogów, czy kosz jest zapisywalny dla kont admin i agent, kiedy kosz się opróżnia."
+description: "danaco-trash-list: skrypt naprawczy kosza serwera danaco-nexus. Zakłada katalog /danaco-nexus/danaco-trash i przywraca mu właściciela root:danaco-official oraz tryb 3770 (setgid utrzymuje grupę wpisów, sticky chroni cudze wpisy), z którego korzysta nakładka rm przenosząca usuwane pliki do kosza. Uruchamia go co 15 minut danaco-trash-permissions.timer; ręcznie tylko jako root. Skrypt paczki sprawdza stan kosza bez roota. Sięgaj po ten skill przy zleceniach: rm zgłasza brak prawa zapisu do kosza, Permission denied przy usuwaniu, sprawdź konfigurację kosza, prawa kosza po zmianie właściciela katalogów, czy kosz jest zapisywalny dla konta `danaco-official`, kiedy kosz się opróżnia."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: /usr/local/sbin/danaco-trash-permissions (naprawa przez sudo), odczyt stanu bez roota; pozostałe serwery: nie dotyczy"
 metadata:
@@ -19,16 +19,16 @@ działa tylko wtedy, gdy ma właściwe prawa. `danaco-trash-list` (`/usr/local/s
 idempotentny skrypt, który je przywraca:
 
 ```text
-install -d -m 3770 -o root -g admin /danaco-nexus/danaco-trash
-chown root:admin /danaco-nexus/danaco-trash
+install -d -m 3770 -o root -g danaco-official /danaco-nexus/danaco-trash
+chown root:danaco-official /danaco-nexus/danaco-trash
 chmod 3770 /danaco-nexus/danaco-trash
 ```
 
 | Element | Wartość | Po co |
 |---|---|---|
-| właściciel | `root:admin` | konto człowieka (grupa `admin`) wrzuca wpisy |
+| właściciel | `root:danaco-official` | konto `danaco-official` (grupa `danaco-official`) wrzuca wpisy |
 | tryb | `3770` = setgid + sticky + `rwxrwx---` | setgid: wpisy dziedziczą grupę; sticky: nie da się usunąć cudzego wpisu |
-| ACL | `user:agent:rwx` i domyślne ACL dla `agent` | konto `agent` (spoza grupy `admin`) też może wrzucać |
+| ACL | `u:danaco-diagnostic-service:rwx` i domyślne ACL dla tego konta | usługa panelu diagnostyki też może wrzucać i odczytywać wpisy |
 | uruchamianie | `danaco-trash-permissions.timer`: 2 min po starcie, potem co 15 min | prawa wracają same po przypadkowej zmianie |
 | opróżnianie | `danaco-trash-cleanup.timer` o 21:45 UTC: wpisy starsze niż 24 h | przed nocną kopią OVH o 22:00 |
 
@@ -51,7 +51,7 @@ bash $SKILL_DIR/scripts/sprawdz-kosz.sh
 sudo danaco-trash-list && stat -c '%U:%G %a' /danaco-nexus/danaco-trash
 ```
 
-Pierwsze: kontrola bez roota (właściciel, tryb, ACL agenta, timer). Drugie: naprawa, gdy kontrola
+Pierwsze: kontrola bez roota (właściciel, tryb, ACL usługi panelu diagnostyki, timer). Drugie: naprawa, gdy kontrola
 zgłosi błąd.
 
 ## 3. Przepisy
@@ -60,14 +60,14 @@ zgłosi błąd.
 
 ```bash przepis
 stat -c '%U:%G %a' /danaco-nexus/danaco-trash
-# oczekiwane: root:admin 3770
+# oczekiwane: root:danaco-official 3770
 ```
 
 ### Przepis 2: kontrola kosza bez roota
 
 ```bash przepis
 bash $SKILL_DIR/scripts/sprawdz-kosz.sh
-# oczekiwane: właściciel root:admin: tak
+# oczekiwane: właściciel root:danaco-official: tak
 # oczekiwane: kosz poprawny
 ```
 
@@ -90,7 +90,7 @@ sudo danaco-trash-list && stat -c '%U:%G %a' /danaco-nexus/danaco-trash
 ## 4. Pułapki
 
 1. `danaco-trash-list --help` nie wyświetla pomocy, tylko uruchamia naprawę.
-2. Skrypt nie opróżnia kosza i nie zmienia ACL — ACL dla `agent` ustawia się osobno (decyzja właściciela).
+2. Skrypt nie opróżnia kosza i nie zmienia ACL — ACL kont innych niż `danaco-diagnostic-service` ustawia się osobno.
 3. Pliki z dysku systemowego `/` trafiają do kosza kopią (nakładka pilnuje zapasu miejsca), pliki
    z `/danaco-nexus` — przemianowaniem; dlatego duże usunięcia z `/` trwają dłużej.
 4. `sudo rm` i `/usr/bin/rm` omijają kosz i kasują od razu — tylko na wyraźne polecenie właściciela.
@@ -109,7 +109,7 @@ sudo danaco-trash-list && stat -c '%U:%G %a' /danaco-nexus/danaco-trash
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [scripts/sprawdz-kosz.sh](scripts/sprawdz-kosz.sh) | gdy chcesz bez roota sprawdzić właściciela, tryb, ACL agenta i timer kosza |
+| [scripts/sprawdz-kosz.sh](scripts/sprawdz-kosz.sh) | gdy chcesz bez roota sprawdzić właściciela, tryb, ACL usługi panelu diagnostyki i timer kosza |
 
 ---
 

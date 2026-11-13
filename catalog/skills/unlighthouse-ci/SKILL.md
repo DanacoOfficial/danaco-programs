@@ -23,7 +23,7 @@ wielostronicowej jednym poleceniem zamiast `lighthouse` adres po adresie.
 |---|---|
 | polecenie | `unlighthouse-ci` → nakładka `/danaco-nexus/danaco-programs/bin/unlighthouse-ci` → `kod/node/bin/unlighthouse-ci` |
 | wersja | `unlighthouse-ci --version` → `unlighthouse/0.19.0` |
-| przeglądarka | nakładka ustawia `CHROME_PATH` na `/danaco-nexus/danaco-programs/bin/chrome` (log: `Using system Chrome`) i `HOME` na `/danaco-nexus/danaco-cache/konta/<konto>/unlighthouse` |
+| przeglądarka | nakładka ustawia `CHROME_PATH` na `/danaco-nexus/danaco-programs/bin/chrome` (log: `Using system Chrome`) i `HOME` na `/danaco-nexus/danaco-cache/accounts/<konto>/unlighthouse` |
 | czas | ok. 12–25 s na małą stronę lokalnie; strony audytowane równolegle |
 | wynik | `--output-path` (domyślnie `.unlighthouse/` w bieżącym katalogu): `ci-result.json` lub `.csv`, katalog `reports/` |
 

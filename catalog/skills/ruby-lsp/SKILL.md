@@ -109,7 +109,7 @@ w nim `rubocop`, zgłasza naruszenia RuboCopa jako diagnostykę i formatuje nim 
   W wierszach z polskimi literami przed symbolem kolumna to numer znaku, nie bajtu.
 - **Pierwszy start w dużym projekcie Rails** indeksuje wszystkie gemy (dziesiątki sekund) — dawaj
   `--limit` w skrypcie albo `# limit:` w przepisach.
-- **`GEM_HOME` w `~`** — nie ustawiaj; gemy konta leżą w `/danaco-nexus/danaco-cache/konta/<konto>`.
+- **`GEM_HOME` w `~`** — nie ustawiaj; gemy konta leżą w `/danaco-nexus/danaco-cache/accounts/<konto>`.
 
 ## Kiedy nie ruby-lsp
 

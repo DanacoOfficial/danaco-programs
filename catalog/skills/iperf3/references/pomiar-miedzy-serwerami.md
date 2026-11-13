@@ -3,10 +3,10 @@ skill: iperf3
 danaco-id: danaco-id-1219
 program: iperf3
 plik: references/pomiar-miedzy-serwerami.md
-temat: "Pomiar przepustowości danaco-nexus i danaco-server: stan programów i zapory, decyzje właściciela, kolejność pomiaru, tunel SSH, sprzątanie po teście"
+temat: "Pomiar przepustowości danaco-nexus i danaco-kvm-gra2: stan programów i zapory, decyzje właściciela, kolejność pomiaru, tunel SSH, sprzątanie po teście"
 ---
 
-# Pomiar między danaco-nexus a danaco-server
+# Pomiar między danaco-nexus a danaco-kvm-gra2
 
 ## Kiedy czytać ten plik
 
@@ -17,7 +17,7 @@ jak po nim posprzątać. Stan sprawdzisz w każdej chwili skryptem `scripts/spra
 
 ## 1. Stan na 09.10.2026
 
-| Element | danaco-nexus | danaco-server |
+| Element | danaco-nexus | danaco-kvm-gra2 |
 |---|---|---|
 | `iperf3` | 3.22, `/danaco-nexus/danaco-programs/bin/iperf3` | brak; `apt-cache policy iperf3`: `Installed: (none)`, `Candidate: 3.20-2` |
 | straż pakietów | jest | jest (`/etc/danaco/pakiety-dozwolone`, 7 pozycji, bez `iperf3`) |
@@ -28,7 +28,7 @@ jak po nim posprzątać. Stan sprawdzisz w każdej chwili skryptem `scripts/spra
 | `danaco-vrack` | 10.77.0.2/24, MTU 1420 | 10.77.0.1/24, MTU 1420 |
 | ping między serwerami | około 2 ms, 0% strat obiema drogami | — |
 
-Wynik skryptu gotowości dla tunelu: `iperf3 na danaco-server: brak`, `zapora na danaco-server: brak reguły
+Wynik skryptu gotowości dla tunelu: `iperf3 na danaco-kvm-gra2: brak`, `zapora na danaco-kvm-gra2: brak reguły
 dla portu 5201`, `braki: 2`, kod 3.
 
 ## 2. Decyzje właściciela
@@ -37,12 +37,12 @@ Asystent diagnostyczny nie instaluje pakietów i nie zmienia zapory. Przedstawia
 
 | Wariant | Co trzeba zrobić | Zalety | Wady |
 |---|---|---|---|
-| A. pakiet systemowy | właściciel zatwierdza pakiet w straży na danaco-server i instaluje `iperf3` (3.20-2) | aktualizacje z systemu | zmiana listy pakietów; inna wersja niż na nexusie |
-| B. kopia binarki | jednorazowe skopiowanie `bin/iperf3` z nexusa do katalogu tymczasowego na danaco-server i usunięcie po teście | ta sama wersja 3.22, nic nie zostaje | ręczna czynność przy każdym pomiarze |
+| A. pakiet systemowy | właściciel zatwierdza pakiet w straży na danaco-kvm-gra2 i instaluje `iperf3` (3.20-2) | aktualizacje z systemu | zmiana listy pakietów; inna wersja niż na nexusie |
+| B. kopia binarki | jednorazowe skopiowanie `bin/iperf3` z nexusa do katalogu tymczasowego na danaco-kvm-gra2 i usunięcie po teście | ta sama wersja 3.22, nic nie zostaje | ręczna czynność przy każdym pomiarze |
 | C. tunel SSH | bez zmian zapory: `ssh -L` do portu na 127.0.0.1 serwera; nadal wymaga programu (A lub B) | brak reguły zapory | tylko TCP; wynik ograniczony szyfrowaniem SSH |
 
 Do wariantów A i B potrzebna jest reguła zapory na czas testu, ograniczona do interfejsu i portu,
-na przykład (polecenia dla właściciela, wymagają `sudo` na danaco-server):
+na przykład (polecenia dla właściciela, wymagają `sudo` na danaco-kvm-gra2):
 
 ```bash
 sudo ufw allow in on danaco-vrack to any port 5201 proto tcp comment 'iperf3 pomiar'
@@ -54,11 +54,11 @@ Dla testów UDP ta sama reguła z `proto udp`. Regułę usuwa się po pomiarze.
 
 ## 3. Kolejność pomiaru po decyzji właściciela
 
-1. `bash $SKILL_DIR/scripts/sprawdz-gotowosc.sh danaco-server 10.77.0.1` (oraz 10.10.0.1): `braki: 0`.
-2. Serwer jednorazowy z limitem po stronie danaco-server, związany z adresem drogi:
+1. `bash $SKILL_DIR/scripts/sprawdz-gotowosc.sh danaco-kvm-gra2 10.77.0.1` (oraz 10.10.0.1): `braki: 0`.
+2. Serwer jednorazowy z limitem po stronie danaco-kvm-gra2, związany z adresem drogi:
 
    ```bash
-   ssh -o BatchMode=yes danaco-server 'timeout 120 iperf3 -s -1 -p 5201 -B 10.10.0.1' &
+   ssh -o BatchMode=yes danaco-kvm-gra2 'timeout 120 iperf3 -s -1 -p 5201 -B 10.10.0.1' &
    ```
 
 3. Klient na nexusie po sekundzie przerwy, z wiązaniem i rozbiegiem:
@@ -75,8 +75,8 @@ Dla testów UDP ta sama reguła z `proto udp`. Regułę usuwa się po pomiarze.
 ## 4. Wariant z tunelem SSH (bez zmiany zapory)
 
 ```bash
-ssh -o BatchMode=yes -f -N -L 15201:127.0.0.1:5201 danaco-server
-ssh -o BatchMode=yes danaco-server 'timeout 60 iperf3 -s -1 -p 5201 -B 127.0.0.1' &
+ssh -o BatchMode=yes -f -N -L 15201:127.0.0.1:5201 danaco-kvm-gra2
+ssh -o BatchMode=yes danaco-kvm-gra2 'timeout 60 iperf3 -s -1 -p 5201 -B 127.0.0.1' &
 iperf3 -c 127.0.0.1 -p 15201 -t 10 -O 1 -J > "$TMPDIR/ssh.json"
 ```
 
@@ -86,7 +86,7 @@ surowego łącza. Opcja `-R` działa, UDP nie. Tunel `ssh -f -N` zamykasz po te�
 ## 5. Pomiar w obu kierunkach i z obu stron
 
 `-R` mierzy kierunek serwer → klient bez zamiany ról. Gdy wynik jest zaskakujący, warto zamienić role
-(serwer na nexusie, klient na danaco-server); wymaga to reguły zapory na nexusie (tam także `deny
+(serwer na nexusie, klient na danaco-kvm-gra2); wymaga to reguły zapory na nexusie (tam także `deny
 (incoming)`). Porównanie obu układów odróżnia problem kierunku od problemu jednej maszyny.
 
 ## 6. Co zapisać w raporcie

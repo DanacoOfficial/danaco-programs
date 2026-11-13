@@ -36,7 +36,7 @@ o 15–25% szybszy w pętlach czystego Pythona. Ceną jest dłuższa budowa i wy
 | wersja | `4.2.2`, `Commercial: None` (edycja otwarta) |
 | interpreter | Python 3.13.15 (python-build-standalone) z pakietem `zstandard` (kompresja onefile) |
 | kompilator | `gcc 15.2.0` (wykrywany sam), `ccache 4.12.3`, `patchelf 0.18.0` — niczego nie trzeba doinstalowywać |
-| pamięć podręczna | `$XDG_CACHE_HOME/Nuitka` = `/danaco-nexus/danaco-cache/konta/<konto>/xdg/Nuitka` (ccache, moduły, nagłówki) |
+| pamięć podręczna | `$XDG_CACHE_HOME/Nuitka` = `/danaco-nexus/danaco-cache/accounts/<konto>/xdg/Nuitka` (ccache, moduły, nagłówki) |
 | sieć | sprawdza nowe wydanie (stan w pamięci podręcznej); kompilacja działa offline |
 
 Zmierzone na serwerze (mały skrypt, ccache częściowo ciepły): accelerated ok. 13 s, module ok. 11 s,

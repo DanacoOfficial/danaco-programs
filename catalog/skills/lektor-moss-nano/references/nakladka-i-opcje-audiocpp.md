@@ -49,7 +49,7 @@ Wagi leżą w formacie safetensors razem z tokenizerem, a nie w pakiecie GGUF ja
 ## Zapis wyniku
 
 - Katalog programu jest tylko do odczytu; plik WAV zapisuj w katalogu roboczym albo w katalogu projektu.
-- Zapis do katalogu konta działa z kont `agent` i `danaco-nexus`.
+- Zapis do katalogu konta działa z kont `danaco-official` i `danaco-nexus`.
 - Nie zapisuj wyników w katalogu domowym.
 
 ## Wydajność i pamięć

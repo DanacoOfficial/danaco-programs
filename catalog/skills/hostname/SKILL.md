@@ -21,7 +21,7 @@ tylko do odczytu.
 - Na której maszynie działa skrypt, nazwa do logu: `hostname`.
 - Adresy maszyny w skrócie: `hostname -I`; szczegóły interfejsów i stały adres do skryptu: `ip -4 addr`.
 - Rekordy DNS domeny: `dig`; porty: `ss -ltnp`; konto: `id`; jądro: `uname -r`.
-- Inne serwery właściciela (danaco-server, danaco-web, danaco-data, danaco-system): `ssh NAZWA`.
+- Drugi serwer (danaco-kvm-gra2): `ssh danaco-kvm-gra2`.
 
 ## Opcje (stan 10.10.2026)
 

@@ -18,7 +18,7 @@ metadata:
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `mix` → nakładka `bin/mix` (Elixir 1.18.3 z `/usr/bin`, Erlang/OTP 27) |
-| `MIX_HOME`, `HEX_HOME` | `/danaco-nexus/danaco-cache/konta/<konto>/mix` i `…/hex`; archiwum Hex zainstalowane na koncie admin |
+| `MIX_HOME`, `HEX_HOME` | `/danaco-nexus/danaco-cache/accounts/<konto>/mix` i `…/hex`; archiwum Hex zainstalowane na koncie `danaco-official` |
 | sieć | `deps.get`, `hex.*`, `archive.install` łączą się z hex.pm; kompilacja i testy działają offline |
 | wynik budowy | `_build/<środowisko>` i `deps/` w katalogu projektu |
 

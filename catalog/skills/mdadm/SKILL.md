@@ -24,7 +24,7 @@ odbudowa. Szybki przegląd bez roota daje plik `/proc/mdstat`; szczegóły — `
 | `md1` | RAID1 (metadane 0.90) | `nvme0n1p1`, `nvme1n1p1` | `/boot/efi` (vfat) | 511 MiB |
 | `md2` | RAID0 | `nvme0n1p2`, `nvme1n1p2` | `/boot` (ext4) | 1020 MiB |
 | `md3` | RAID0 | `nvme0n1p3`, `nvme1n1p3` | `/` (ext4) | 30 GiB |
-| `md5` | RAID0 | `nvme0n1p5`, `nvme1n1p5` | `/danaco-nexus`, `/danaco` (ext4) | 1,7 TiB |
+| `md5` | RAID0 | `nvme0n1p5`, `nvme1n1p5` | `/danaco-nexus` (ext4) | 1,7 TiB |
 
 Najważniejsza wiedza: `md2`, `md3` i `md5` to **RAID0** (striping) — awaria jednego dysku NVMe oznacza
 utratę całego systemu i danych, nie odbudowę. Tylko `md1` (partycja EFI) ma kopię lustrzaną. Zdrowie

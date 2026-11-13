@@ -26,7 +26,7 @@ i jest poza zasięgiem prób na serwerze.
 | polecenie | `pwsh` → `/danaco-nexus/danaco-programs/bin/pwsh` |
 | wersja | PowerShell 7.6.6 |
 | kultura | `pl-PL`: `(1234.5).ToString()` daje `1234,5`, `N2` daje `1 234,50` ze spacją niełamliwą U+00A0 |
-| moduły konta | `Install-PSResource -Scope CurrentUser` → `/danaco-nexus/danaco-cache/konta/<konto>/local/share/powershell/Modules` (admin ma Pester 5.7.1) |
+| moduły konta | `Install-PSResource -Scope CurrentUser` → `/danaco-nexus/danaco-cache/accounts/<konto>/local/share/powershell/Modules` (admin ma Pester 5.7.1) |
 | kolory | komunikaty błędów z kodami ANSI; w dziennikach ustaw `NO_COLOR=1` |
 | Windows | maszyna testowa przez `danaco-vm windows ssh` (PowerShell 5.1) — `references/windows-and-pester.md` |
 

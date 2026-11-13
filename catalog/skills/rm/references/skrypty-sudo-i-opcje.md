@@ -91,7 +91,7 @@ Nie omijaj nakładki w projektach. Do plików tymczasowych w `$TMPDIR` kosz nie 
 3. W koszu: `find /danaco-nexus/danaco-trash<odpowiadająca_ścieżka> -maxdepth 1` pokazuje wpis (poza wyjątkami, gdzie wpisu
    być nie powinno).
 
-Przed masowym usuwaniem sprawdź `du -sh` usuwanego katalogu i `df -h /danaco`.
+Przed masowym usuwaniem sprawdź `du -sh` usuwanego katalogu i `df -h /danaco-nexus`.
 
 ## Punkt montowania
 

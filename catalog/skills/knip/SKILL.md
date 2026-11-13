@@ -62,7 +62,7 @@ identyczny, więc wystarczy `knip`.
 6. `--fix` zmienia pliki i `package.json`, a z `--allow-remove-files` kasuje pliki — tylko na czystym
    stanie gita, potem przegląd diffu, formater, `tsc --noEmit`, testy i `npm install`.
 7. `--cache` zostawia `node_modules/.cache/knip` w projekcie; poza projektem:
-   `--cache-location /danaco-nexus/danaco-cache/konta/$USER/knip/<projekt>`. Raporty zapisuj w `$TMPDIR`.
+   `--cache-location /danaco-nexus/danaco-cache/accounts/$USER/knip/<projekt>`. Raporty zapisuj w `$TMPDIR`.
 
 ## 4. Przepisy
 

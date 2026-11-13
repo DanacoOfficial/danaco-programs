@@ -12,8 +12,8 @@ set -uo pipefail
 SVG=${1:?svg}; OUT=${2:?glb}; SI=${3:-0.25}
 if [ $# -ge 3 ]; then shift 3; else shift $#; fi; [ "${1:-}" = "--" ] && shift
 TU=$(dirname "$(readlink -f "$0")")
-T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/glbweb.XXXX")
-K=/danaco-nexus/danaco-cache/konta/$(id -un); export XDG_CACHE_HOME="$K/.cache" BLENDER_USER_RESOURCES="$K/blender-logo3d"
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/accounts/$USER/tmp}/glbweb.XXXX")
+K=/danaco-nexus/danaco-cache/accounts/$(id -un); export XDG_CACHE_HOME="$K/.cache" BLENDER_USER_RESOURCES="$K/blender-logo3d"
 bash "$TU/l3d.sh" --svg "$SVG" --scena przezroczysta --probki 1 --rozdzielczosc 64x36 "$@" \
      --blend "$T/s.blend" -o "$T/x.png" > "$T/log" 2>&1 || { echo "BŁĄD logo3d ($T/log)"; exit 1; }
 nice -n 19 /danaco-nexus/danaco-programs/3d/blender/program/blender -b "$T/s.blend" -t "${WATKI:-8}" --python-exit-code 1 \

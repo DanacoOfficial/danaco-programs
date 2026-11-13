@@ -15,7 +15,7 @@ temat: "Izolowany węzeł RabbitMQ per projekt dla poleceń rabbitmq-upgrade: zm
 - Polecenie `/danaco-nexus/danaco-programs/bin/rabbitmq-upgrade` to nakładka na `/danaco-nexus/danaco-programs/servers/rabbitmq/program/sbin/rabbitmq-upgrade`.
 - Łączy się z węzłem przez Erlang, używając nazwy węzła i ciasteczka.
 - Domyślny węzeł `rabbit@danaco-nexus` nie istnieje. Zawsze podawaj `-n projekt@localhost` (to samo, co `RABBITMQ_NODENAME` serwera) albo wczytaj środowisko węzła.
-- Ciasteczko Erlanga musi być to samo co węzła. Nakładka bierze `~/.erlang.cookie` albo `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom`. Uruchamiaj polecenia z tego samego konta co serwer.
+- Ciasteczko Erlanga musi być to samo co węzła. Nakładka bierze `~/.erlang.cookie` albo `/danaco-nexus/danaco-cache/accounts/<konto>/rabbitmq-dom`. Uruchamiaj polecenia z tego samego konta co serwer.
 
 ## Zmienne środowiska węzła projektu
 

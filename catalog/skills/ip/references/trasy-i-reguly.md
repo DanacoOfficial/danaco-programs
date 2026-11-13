@@ -105,11 +105,11 @@ lookup 100` albo `fwmark 0x1 lookup 200`) pojawiają się przy VPN-ach i wielu �
 
 | Cel z nexusa | Interfejs | MTU | Uwagi |
 |---|---|---|---|
-| `10.10.0.1` (danaco-server) | `enp7s0` | 9000 | sieć prywatna; `ping -M do -s 8972` przechodzi |
-| `10.77.0.1` (danaco-server) | `danaco-vrack` | 1420 | WireGuard; `ping -M do -s 1392` przechodzi, `1393` nie |
-| adres publiczny danaco-server | `enp6s0` | 1500 | przez Internet i router dostawcy |
+| `10.10.0.1` (danaco-kvm-gra2) | `enp7s0` | 9000 | sieć prywatna; `ping -M do -s 8972` przechodzi |
+| `10.77.0.1` (danaco-kvm-gra2) | `danaco-vrack` | 1420 | WireGuard; `ping -M do -s 1392` przechodzi, `1393` nie |
+| adres publiczny danaco-kvm-gra2 | `enp6s0` | 1500 | przez Internet i router dostawcy |
 
-Trasa w drugą stronę na danaco-server: `ip route get 10.10.0.2` daje `dev enp7s0 src 10.10.0.1`. Gdy obie
+Trasa w drugą stronę na danaco-kvm-gra2: `ip route get 10.10.0.2` daje `dev enp7s0 src 10.10.0.1`. Gdy obie
 strony wybierają ten sam rodzaj łącza, ruch jest symetryczny; asymetria (zapytanie przez `enp7s0`,
 odpowiedź przez `danaco-vrack`) kończy się odrzuceniem przez zapory ze stanem.
 

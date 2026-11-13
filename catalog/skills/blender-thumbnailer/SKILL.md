@@ -122,7 +122,7 @@ Nie wołaj pliku z katalogu `program/` wprost: polecenie z `/danaco-nexus/danaco
 - Nie czyta konfiguracji użytkownika.
 - Nie tworzy plików tymczasowych.
 
-Dzięki temu `blender-thumbnailer` działa tak samo z sesji konta admin, agent i z piaskownicy `run_program`.
+Dzięki temu `blender-thumbnailer` działa tak samo z sesji konta `danaco-official` i z piaskownicy `run_program`.
 Warunek: dostęp do czytanego pliku `.blend` i do katalogu docelowego.
 Na pozostałych serwerach Danaco programu nie ma.
 Używaj go wyłącznie na danaco-nexus, bezpośrednio po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.

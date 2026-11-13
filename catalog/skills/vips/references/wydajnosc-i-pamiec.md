@@ -55,7 +55,7 @@ Na współdzielonym serwerze nie przekraczaj 8–16 procesów i dodaj `nice -n 1
 
 - Operacje z dostępem losowym na formatach bez kafelków (np. `vips rot` na dużym PNG) dekompresują
   obraz na dysk, gdy jest większy niż `VIPS_DISC_THRESHOLD`. Plik anonimowy (`O_TMPFILE`) powstaje
-  w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`) i znika po zakończeniu; przy bardzo
+  w `$TMPDIR` (`/danaco-nexus/danaco-cache/accounts/$USER/tmp`) i znika po zakończeniu; przy bardzo
   dużych obrazach sprawdź `df -h "$TMPDIR"`.
 - `vipsthumbnail` czyta sekwencyjnie i nie tworzy pliku tymczasowego.
 - Pamięć podręczna operacji jest tylko w procesie (`--vips-cache-max-memory`); trwałego cache brak.

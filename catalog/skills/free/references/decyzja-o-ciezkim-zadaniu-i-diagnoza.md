@@ -28,7 +28,7 @@ Wykorzystanie bez nasycenia nie jest problemem.
 nproc; cat /proc/loadavg
 cat /proc/pressure/cpu /proc/pressure/memory /proc/pressure/io
 LC_ALL=C free -m | awk '/^Mem:/ {print "dostepne MB:", $7}'
-df -h --output=avail,target / /danaco "$TMPDIR"
+df -h --output=avail,target / /danaco-nexus "$TMPDIR"
 ```
 
 Decyzja:
@@ -72,12 +72,12 @@ Sprawdzone 01.10.2026:
 | swap | 16 GiB (dwie partycje po 8 GiB) |
 | typowy stan wieczorny | użyte 15 GB, wolne 21 GB, buf/cache 93 GB, dostępne 113 GB |
 | zajęty swap | 11,5 GB przy `si` i `so` równym 0 |
-| dyski | `/` 30 GB, `/danaco` 1,7 TB, `/tmp` tmpfs 63 GB |
+| dyski | `/` 30 GB, `/danaco-nexus` 1,7 TB, `/tmp` tmpfs 63 GB |
 | największe procesy | maszyna wirtualna `windows` (7,8 GB RSS), `java`, przeglądarki, procesy Danaco Code CLI |
 
 ## Gdzie co widać
 
-W sesji konta (admin, agent) widać cały serwer; `sudo` daje pełny dziennik jądra. W piaskownicy `run_program`
+W sesji konta `danaco-official` widać cały serwer; `sudo` daje pełny dziennik jądra. W piaskownicy `run_program`
 agenta widać tylko procesy własnego zadania, a `free`, `uptime` i `/proc/pressure` nadal pokazują całą
 maszynę.
 

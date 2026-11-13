@@ -88,7 +88,7 @@ Polecenie: `docker inspect --format '{{range .State.Health.Log}}{{.End}} kod={{.
 | Sterownik | `docker logs` | Gdzie leży | Host |
 |---|---|---|---|
 | `local` | tak | katalog kontenera w `data-root`, format binarny, rotacja 20m × 3 | danaco-nexus |
-| `json-file` | tak | `…/containers/ID/ID-json.log`, rotacja 10m × 3 | danaco-server |
+| `json-file` | tak | `…/containers/ID/ID-json.log`, rotacja 10m × 3 | danaco-kvm-gra2 |
 | `journald` | tak | dziennik systemowy | — |
 | `syslog`, `fluentd`, `none` | nie | poza dockerem | — |
 
