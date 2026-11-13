@@ -27,7 +27,7 @@ próbują niczego pobierać. Pracujesz skryptami z `scripts/` albo własnym kode
 | powiększenie zdjęcia bez twarzy (produkt, krajobraz) | `realesrgan` |
 | usunięcie tła | `rembg` (po przywróceniu twarzy, nie przed) |
 | zamiana twarzy, animacja, synchronizacja ust | programy awatarów |
-| CodeFormer | niedostępny: są wagi, nie ma kodu (`references/gfpgan-parametry.md`) |
+| CodeFormer | niedostępny: są wagi, nie ma kodu (`references/gfpgan-parameters.md`) |
 
 ## Przepisy
 
@@ -107,9 +107,9 @@ dlatego siłę ustala mieszanie z oryginałem.
 | `scripts/anonimizuj-twarze.py` | zamazanie albo zamalowanie twarzy z progiem pewności i marginesem; kod 2 przy braku twarzy |
 | `scripts/zestawienie.py` | obrazy obok siebie z podpisami do oceny przed i po oraz wyboru wariantu |
 | `assets/portret-slaby.jpg` | zaszumiony, rozmyty portret 256×256 do prób i przepisów |
-| `references/gfpgan-parametry.md` | API GFPGANer i facexlib, modele na dysku, zgodność checkpointu, tło Real-ESRGAN, CodeFormer |
-| `references/jakosc-i-ocena.md` | kolejność obróbki, siła rekonstrukcji, ocena wyniku, czasy na CPU, dane osobowe |
-| `references/anonimizacja.md` | próg, margines, rozmycie a zamalowanie, kontrola wyniku, anonimizacja wideo |
+| `references/gfpgan-parameters.md` | API GFPGANer i facexlib, modele na dysku, zgodność checkpointu, tło Real-ESRGAN, CodeFormer |
+| `references/quality-and-evaluation.md` | kolejność obróbki, siła rekonstrukcji, ocena wyniku, czasy na CPU, dane osobowe |
+| `references/anonymization.md` | próg, margines, rozmycie a zamalowanie, kontrola wyniku, anonimizacja wideo |
 
 ---
 

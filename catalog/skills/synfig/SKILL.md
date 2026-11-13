@@ -31,7 +31,7 @@ poleceniem `synfig` bez okna. Paczka daje generator wykresu, dwa szablony i skry
 ## Pułapki, które psują wynik bez błędu
 
 - **Napisy.** Druga i kolejne warstwy `text` z tą samą czcionką (rodzina, styl, wytłuszczenie) renderują się jako nieczytelne
-  znaki; poprawna jest tylko pierwsza. Napisy rób obrazami PNG z `ffmpeg` (`drawtext`, kroje z `zasoby/kroje`) i warstwą
+  znaki; poprawna jest tylko pierwsza. Napisy rób obrazami PNG z `ffmpeg` (`drawtext`, kroje z `assets/kroje`) i warstwą
   `import`; sposób jest w `references/napisy-i-kolory.md`, a `wykres-slupkowy-sif.py` robi to sam.
 - **Kolory.** Domyślne `gamma-r/g/b="2.2"` w płótnie traktuje kolory jako liniowe i rozjaśnia obraz. Ustaw gamma `1.0`
   i podawaj ułamki sRGB (`#d8452b` to 0.847, 0.271, 0.169); wynik trafia na piksel bez zmian.

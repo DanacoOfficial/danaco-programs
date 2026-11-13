@@ -35,7 +35,7 @@ decydują, czy odbiorca w ogóle je przeczyta na telefonie.
    (`--layout-align`, `--layout-align-offset`). Domyślny `word-focus` leży na środku i zasłania treść.
 2. **Jaki charakter ma mieć mowa?** Wiadomość handlowa: duże wersaliki z akcentem na aktywnym słowie; wykład:
    spokojny, cały segment. Styl dobieraj do energii lektora, nie do mody.
-3. **Treść najpierw.** Popraw transkrypcję, zanim oglądasz style (`references/transkrypcja-i-poprawki.md`):
+3. **Treść najpierw.** Popraw transkrypcję, zanim oglądasz style (`references/transcription-and-corrections.md`):
    błędne słowo w dużym napisie jest gorsze niż brak napisu.
 4. **Test koncepcji:** render z gotowych słów (8–10 s) i arkusz czterech klatek, nie pełny przebieg Whispera.
 
@@ -48,7 +48,7 @@ każdego materiału, napisy na twarzy.
 2. Warianty stylu: `bash $SKILL_DIR/scripts/napisy.sh film.mp4 wynik.mp4 word-focus --transcript slowa.json
    --transcript-format whisper_json --layout-align bottom` (kontrola pliku i długości w jednym kroku).
 3. Kontrola: `bash $SKILL_DIR/scripts/arkusz-klatek.sh wynik.mp4 arkusz.png 4` i obejrzenie arkusza.
-4. Szablon marki: `references/szablony-i-styl.md`, rozdz. 3.
+4. Szablon marki: `references/templates-and-style.md`, rozdział „Własny szablon (styl marki)”.
 5. Próbny materiał, gdy nie ma prawdziwego: `bash $SKILL_DIR/scripts/klip-testowy.sh katalog`.
 
 ## 4. Pułapki
@@ -69,15 +69,15 @@ każdego materiału, napisy na twarzy.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/szablony-i-styl.md` | wybór szablonu, układ, kolor, własny szablon marki, czytelność |
-| `references/transkrypcja-i-poprawki.md` | źródła słów, formaty transkrypcji, poprawa nazw, czasy, podgląd |
+| `references/templates-and-style.md` | wybór szablonu, układ, kolor, własny szablon marki, czytelność |
+| `references/transcription-and-corrections.md` | źródła słów, formaty transkrypcji, poprawa nazw, czasy, podgląd |
 | `scripts/napisy.sh` | render z niskim priorytetem i kontrolą pliku wynikowego |
 | `scripts/arkusz-klatek.sh` | arkusz klatek do oceny napisów wzrokiem |
 | `scripts/klip-testowy.sh` | klip próbny z lektorem i plik słów `whisper_json` |
 
 ## 6. Przepisy
 
-### Przepis 1: lista szablonów
+### Lista szablonów
 
 ```bash przepis
 pycaps template list > szablony.txt
@@ -86,7 +86,7 @@ grep -E 'word-focus|hype|classic' szablony.txt
 # oczekiwane: hype
 ```
 
-### Przepis 2: napisy ze słów własnych i arkusz kontrolny
+### Napisy ze słów własnych i arkusz kontrolny
 
 ```bash przepis
 bash $SKILL_DIR/scripts/klip-testowy.sh praca > /dev/null
@@ -98,7 +98,7 @@ bash $SKILL_DIR/scripts/arkusz-klatek.sh praca/wynik.mp4 praca/arkusz.png 4
 # limit: 300
 ```
 
-### Przepis 3: nieznany szablon jest zgłaszany
+### Nieznany szablon jest zgłaszany
 
 ```bash przepis
 bash $SKILL_DIR/scripts/klip-testowy.sh praca > /dev/null
@@ -109,7 +109,7 @@ bash $SKILL_DIR/scripts/napisy.sh praca/klip.mp4 praca/wynik.mp4 nieistnieje --t
 # limit: 200
 ```
 
-### Przepis 4: własny szablon z większą czcionką i napisem na dole
+### Własny szablon z większą czcionką i napisem na dole
 
 ```bash przepis
 bash $SKILL_DIR/scripts/klip-testowy.sh praca > /dev/null
@@ -125,7 +125,7 @@ bash $SKILL_DIR/scripts/napisy.sh praca/klip.mp4 praca/marka.mp4 szablony/marka 
 # limit: 300
 ```
 
-### Przepis 5: pełna ścieżka z Whisperem i zapis transkrypcji
+### Pełna ścieżka z Whisperem i zapis transkrypcji
 
 ```bash przepis
 bash $SKILL_DIR/scripts/klip-testowy.sh praca > /dev/null

@@ -142,7 +142,7 @@ buduj z `-gcflags='all=-N -l'`.
 ## Pliki paczki
 
 - `scripts/program-probny.sh` — moduł próbny z pakietem `rabat`, nieudanym testem i programem `main`.
-- `references/headless-i-panika.md` — serwer headless, sterowanie JSON-RPC z Pythona, zatrzymanie na panice, `set` i `call`, `--init`; czytaj przy automatyzacji debugowania albo analizie paniki.
+- `references/headless-and-panic.md` — serwer headless, sterowanie JSON-RPC z Pythona, zatrzymanie na panice, `set` i `call`, `--init`; czytaj przy automatyzacji debugowania albo analizie paniki.
 
 ---
 

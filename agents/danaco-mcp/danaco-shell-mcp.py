@@ -40,14 +40,14 @@ STANDARD_LEVEL = "S"  # kody poziomów schematu rdzenia: S widoczne od standard,
 FULL_LEVEL = "F"
 STATE_PL = {"running": "działa", "done": "zakończone", "failed": "zakończone błędem", "stopped": "zatrzymane", "lost": "utracone"}
 
-NOTIFY_PARAM = "JOBS_NOTIFY"  # DCC_TOOLS_SHELL_JOBS_NOTIFY (none|error|exit, domyślnie exit); pole `notify` ma pierwszeństwo
-PROGRESS_REGEX_PARAM = "PROGRESS_REGEX"  # DCC_TOOLS_SHELL_PROGRESS_REGEX (domyślne wyrażenie z grupą 1 liczbową; puste = wyłączone)
+NOTIFY_PARAM = "JOBS_NOTIFY"  # DANACO_CODE_CLI_TOOLS_SHELL_JOBS_NOTIFY (none|error|exit, domyślnie exit); pole `notify` ma pierwszeństwo
+PROGRESS_REGEX_PARAM = "PROGRESS_REGEX"  # DANACO_CODE_CLI_TOOLS_SHELL_PROGRESS_REGEX (domyślne wyrażenie z grupą 1 liczbową; puste = wyłączone)
 _MANAGERS: dict = {}
 _MANAGERS_LOCK = threading.Lock()
 
 
 def shell_setting(param: str, call=None, default=None, kind: str = "str", choices=None):
-    """Ustawienie obszaru SHELL: pole wywołania > DCC_TOOLS_SHELL_<PARAM> > DCC_TOOLS_CORE_<PARAM> > wartość domyślna."""
+    """Ustawienie obszaru SHELL: pole wywołania > DANACO_CODE_CLI_TOOLS_SHELL_<PARAM> > DANACO_CODE_CLI_TOOLS_CORE_<PARAM> > wartość domyślna."""
     return core.setting(AREA, param, call, default, kind, choices)
 
 
@@ -139,7 +139,7 @@ def env_allowed_names() -> list[str]:
 def child_environment(extra: dict | None = None) -> dict:
     """Środowisko polecenia: `command_environment` (zestaw systemowy bez poświadczeń) + jawny dopis DANACO_SESSION, TMPDIR
     i DANACO_CODE_CLI_SESSION_ID (identyfikator sesji Code CLI; `CLAUDE_CODE_SESSION_ID` do poleceń nie przechodzi)
-    + nazwy z DCC_TOOLS_SHELL_ENV_ALLOWED (wartości z procesu serwera) + zmienne z pola `env` (zwalidowane)."""
+    + nazwy z DANACO_CODE_CLI_TOOLS_SHELL_ENV_ALLOWED (wartości z procesu serwera) + zmienne z pola `env` (zwalidowane)."""
     explicit = {"TMPDIR": os.environ.get("TMPDIR") or tempfile.gettempdir()}
     if os.environ.get("DANACO_SESSION"):
         explicit["DANACO_SESSION"] = os.environ["DANACO_SESSION"]
@@ -170,7 +170,7 @@ def env_argument(arg: dict) -> dict:
             raise core.ToolError("invalid_argument", f"Zmienna {name} niesie poświadczenie i nie może trafić do polecenia.",
                                  "Poświadczenia podaje się plikiem o prawach 0600 odczytywanym przez polecenie, nie zmienną.")
         if name not in allowed:
-            raise core.ToolError("invalid_argument", f"Zmienna {name} nie należy do listy dozwolonej (DCC_TOOLS_SHELL_ENV_ALLOWED).",
+            raise core.ToolError("invalid_argument", f"Zmienna {name} nie należy do listy dozwolonej (DANACO_CODE_CLI_TOOLS_SHELL_ENV_ALLOWED).",
                                  f"Ustaw ją w poleceniu: {name}=wartość polecenie.")
         if not isinstance(item, str) or len(item) > 4096 or "\x00" in item:
             raise core.ArgumentError(f"Wartość zmiennej {name} musi być napisem do 4096 znaków bez znaku NUL.")
@@ -271,7 +271,7 @@ class ShellRequest:
 
 
 def progress_regex_argument(arg: dict) -> str:
-    """Pole `progress_regex` (≤200 znaków, poprawne wyrażenie) albo DCC_TOOLS_SHELL_PROGRESS_REGEX; pusty napis = brak postępu w procentach.
+    """Pole `progress_regex` (≤200 znaków, poprawne wyrażenie) albo DANACO_CODE_CLI_TOOLS_SHELL_PROGRESS_REGEX; pusty napis = brak postępu w procentach.
     Wyrażenie ze zmiennej, które jest niepoprawne albo za długie, jest pomijane (wyłączone), bo zmienna nie jest argumentem wywołania."""
     source = core.text_argument(arg, "progress_regex", high=shell_jobs.PROGRESS_REGEX_MAX)
     if source:
@@ -286,7 +286,7 @@ def progress_regex_argument(arg: dict) -> str:
 
 
 def notify_argument(arg: dict) -> str:
-    """Pole `notify` (none, exit, error) albo DCC_TOOLS_SHELL_JOBS_NOTIFY (domyślnie exit); poza background=true bez skutku."""
+    """Pole `notify` (none, exit, error) albo DANACO_CODE_CLI_TOOLS_SHELL_JOBS_NOTIFY (domyślnie exit); poza background=true bez skutku."""
     explicit = core.choice_argument(arg, "notify", shell_jobs.NOTIFY_MODES, "")
     return shell_setting(NOTIFY_PARAM, explicit or None, "exit", choices=shell_jobs.NOTIFY_MODES)
 
@@ -297,7 +297,7 @@ def parse_shell_request(arg: dict, ctx: core.Context, mgr: shell_jobs.JobManager
         raise core.ArgumentError("Pole command nie może zawierać znaku NUL.")
     background = core.boolean_argument(arg, "background", False)
     if not background and not shell_setting("FOREGROUND", default=True, kind="bool"):
-        raise core.ToolError("disabled", "Polecenia na pierwszym planie są wyłączone (DCC_TOOLS_SHELL_FOREGROUND=0).",
+        raise core.ToolError("disabled", "Polecenia na pierwszym planie są wyłączone (DANACO_CODE_CLI_TOOLS_SHELL_FOREGROUND=0).",
                              "Dodaj background=true i odczytaj wynik narzędziem danaco_shell_job.")
     timeout_max = max(1, int(shell_setting("TIMEOUT_MAX_S", default=86400, kind="int")))
     timeout_default = min(timeout_max, max(1, int(shell_setting("TIMEOUT_DEFAULT_S", default=120, kind="int"))))
@@ -599,7 +599,7 @@ def digest_for_job(job: shell_jobs.Job) -> str:
 
 
 def wait_ceiling() -> int:
-    """Najdłuższe czekanie jednego wywołania w sekundach: DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S, domyślnie 120."""
+    """Najdłuższe czekanie jednego wywołania w sekundach: DANACO_CODE_CLI_TOOLS_SHELL_JOBS_WAIT_MAX_S, domyślnie 120."""
     return max(0, int(shell_setting("JOBS_WAIT_MAX_S", default=120, kind="int")))
 
 
@@ -817,7 +817,7 @@ SHELL_TEXT = """Wykonuje polecenie bash na hoście sesji: na pierwszym planie z 
 - Polecenie długie wymaga background=true: wynik zawiera jobId, a dalszą obsługę prowadzi danaco_shell_job.
 - Pełne wyjście leży w plikach stdoutPath i stderrPath (prawa 0600); wynik zawiera początek i koniec wyjścia.
 - Kod różny od 0 jest zgłaszany pierwszym wierszem: EXIT, SIG, LOST albo TIMEOUT.
-- Job w tle zapisuje postęp (40%) do pliku wskazanego zmienną DCC_TOOLS_SHELL_JOB_PROGRESS; wartość zwraca pole percent.
+- Job w tle zapisuje postęp (40%) do pliku wskazanego zmienną DANACO_CODE_CLI_TOOLS_SHELL_JOB_PROGRESS; wartość zwraca pole percent.
 - progress_regex (grupa 1 liczbowa, przykład: (\\d+)%) dodaje procent do powiadomień postępu; notify (exit, error, none) filtruje powiadomienie o końcu job w tle.
 
 NIE należy używać do programów katalogu Danaco z plikami wejściowymi i wyjściowymi; służy do tego danaco_programs_run. NIE należy wpisywać poświadczeń w poleceniu ani w env. NIGDY nie należy uruchamiać poleceń interaktywnych, które czekają na terminal.
@@ -829,10 +829,10 @@ SHELL_JOB_TEXT = """Obsługuje job w tle uruchomione przez danaco_shell: stan, w
 # Instrukcje
 - Bez job_id status i output dotyczą ostatniego job w tle; stop i rerun wymagają job_id.
 - output zwraca nowe wyjście od cursor (pole next_cursor danych strukturalnych) albo od bajtu since.
-- wait_s czeka najwyżej DCC_TOOLS_SHELL_JOBS_WAIT_MAX_S (120 s) na koniec job lub nowe wyjście.
+- wait_s czeka najwyżej DANACO_CODE_CLI_TOOLS_SHELL_JOBS_WAIT_MAX_S (120 s) na koniec job lub nowe wyjście.
 - stop wysyła signal do grupy procesów, a po grace_s sekundach KILL; rerun uruchamia to samo polecenie jako nowy job.
 - Stan to wiersz: RUN, DONE, FAIL, STOP albo STALL (brak wyjścia dłużej niż 300 s), job_id, kod wyjścia i wiek w sekundach.
-- Zakończone job są usuwane po DCC_TOOLS_SHELL_JOBS_KEEP_DAYS dobach (domyślnie 2).
+- Zakończone job są usuwane po DANACO_CODE_CLI_TOOLS_SHELL_JOBS_KEEP_DAYS dobach (domyślnie 2).
 - wait_any czeka do wait_s na zakończenie dowolnego job w tle i zwraca jego stan jak status; po upływie czasu zwraca OK 0 i wiersz „w toku”.
 - progress_regex (grupa 1 liczbowa, przykład: (\\d+)%) dopisuje do wiersza stanu procent postępu.
 - Wyniki niosą odnośniki danaco://job/<id>/stdout, stderr i status oraz danaco://jobs.
@@ -878,10 +878,10 @@ SHELL_PROPERTIES = {
     "nice": {"type": "integer", "minimum": 0, "maximum": 19, "description": "Obniżenie priorytetu polecenia (nice), 0–19. Domyślnie 0."},
     "progress_regex": {"type": "string", "maxLength": shell_jobs.PROGRESS_REGEX_MAX,
                        "description": "Wyrażenie regularne z grupą 1 liczbową, przykład: (\\d+)%; ostatnie trafienie w wyjściu daje procent postępu "
-                                      "w powiadomieniu postępu i w wierszu stanu zadania. Domyślnie wartość DCC_TOOLS_SHELL_PROGRESS_REGEX (pusta = wyłączone)."},
+                                      "w powiadomieniu postępu i w wierszu stanu zadania. Domyślnie wartość DANACO_CODE_CLI_TOOLS_SHELL_PROGRESS_REGEX (pusta = wyłączone)."},
     "notify": {"type": "string", "enum": list(shell_jobs.NOTIFY_MODES),
                "description": "Z background=true: powiadomienie dziennika do klienta po zakończeniu zadania: exit (zawsze), error (tylko kod "
-                              "wyjścia różny od zera) albo none. Domyślnie wartość DCC_TOOLS_SHELL_JOBS_NOTIFY (exit)."},
+                              "wyjścia różny od zera) albo none. Domyślnie wartość DANACO_CODE_CLI_TOOLS_SHELL_JOBS_NOTIFY (exit)."},
 }
 SHELL_LEVELS = {k: STANDARD_LEVEL for k in ("output", "output_filter", "filter_context", "dedupe_lines", "quiet_on_success", "label",
                                             "progress_regex", "notify")}
@@ -925,7 +925,7 @@ SHELL_JOB_PROPERTIES = {
     "progress_regex": {"type": "string", "maxLength": shell_jobs.PROGRESS_REGEX_MAX,
                        "description": "Dla status i output: wyrażenie regularne z grupą 1 liczbową, przykład: (\\d+)%; ostatnie trafienie w wyjściu "
                                       "zadania daje procent na końcu wiersza stanu i w powiadomieniu postępu. Domyślnie wartość zapisana przy "
-                                      "starcie zadania albo DCC_TOOLS_SHELL_PROGRESS_REGEX (bez dopisku w wierszu stanu)."},
+                                      "starcie zadania albo DANACO_CODE_CLI_TOOLS_SHELL_PROGRESS_REGEX (bez dopisku w wierszu stanu)."},
 }
 SHELL_JOB_LEVELS = {k: STANDARD_LEVEL for k in ("wait_for", "until", "output", "output_filter", "filter_context", "dedupe_lines",
                                                 "signal", "grace_s", "progress_regex")}

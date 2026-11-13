@@ -512,6 +512,7 @@
     },
     {
       "command": "cargo",
+      "skill_required": true,
       "id": "danaco-id-0649",
       "path": "/danaco-nexus/danaco-programs/bin/cargo",
       "category": "code",
@@ -1559,7 +1560,7 @@
         "code"
       ],
       "short_description": "Pokazuje mapę: na jaką platformę (Windows, Android, iOS, macOS, Linux, Web) i jaką technologią da się zbudować aplikację z tego serwera, z gotowym poleceniem budowy. Z opcją sprawdzenia robi realne próby, w tym budowy krzyżowe Go i wykrycie dotnet, cargo-xwin, MSVC, Fluttera z NDK i strefy Windows, oraz zapisuje datę i wynik. Uruchom go, zanim stwierdzisz brak środowiska. Samą budowę wykonują go, dotnet, cargo-xwin, flutter i maszyna-windows, a iOS z interfejsem wymaga zdalnego macOS.",
-      "detailed_description": "Do czego: danaco-platforms (/danaco-nexus/danaco-programs/bin/danaco-platforms, skrypt bash w kod/platformy-budowy) drukuje 20 wierszy mapy platforma, technologia, polecenie; --sprawdz wykonuje próby w $TMPDIR i zapisuje /danaco-nexus/danaco-cache/build/platforms/stan-<konto>.json, --json zwraca ten zapis, --pelny dokłada publikację .NET win-x64.\nKiedy używać: przed budową na platformę inną niż Linux; gdy trzeba ustalić, co powstanie z Linuksa, a co przez strefę maszyna-windows albo zdalny macOS; zanim powiesz, że brak środowiska; w skrypcie decyzja na podstawie --json.\nKiedy nie używać: gdy platforma i narzędzie są ustalone — od razu go, dotnet, cargo-xwin, flutter, gradle, maszyna-windows; podpis i wysyłka iOS — rcodesign i App Store Connect.\nWywołanie (przykład): danaco-platforms --sprawdz && danaco-platforms --json\nTest działania: `danaco-platforms >/dev/null` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (--sprawdz w 27 s: Go windows/amd64 i darwin/arm64 OK, stan zapisany, dotnet windows: tak); poprawiony wiersz strefy maszyna-windows (wypisywał „{” z JSON).\nPułapki:\n- Bez --sprawdz kolumna STAN zawiera ? — to nie jest fakt z dnia; ostatni wynik daje --json z polem zweryfikowano.\n- --json bez wcześniejszego --sprawdz kończy się kodem 1.\n- Rust na Windows i Tauri lub React Native na Androida są warunkowe: sysroot xwin przy pierwszej budowie, brak celów Rust *-linux-android.\n- iOS z interfejsem wymaga macOS; z Linuksa tylko podpis, notaryzacja i wysyłka.\n- Program nie czyta .danaco/platformy.toml — to zapis decyzji projektu dla agenta.\nPowiązane programy: go, dotnet, cargo-xwin, flutter, maszyna-windows, wine, rcodesign, zig.\nPełna instrukcja: skill danaco-platforms — /danaco-nexus/danaco-programs/catalog/skills/danaco-platformy/SKILL.md",
+      "detailed_description": "Do czego: danaco-platforms (/danaco-nexus/danaco-programs/bin/danaco-platforms, skrypt bash w kod/platformy-budowy) drukuje 20 wierszy mapy platforma, technologia, polecenie; --sprawdz wykonuje próby w $TMPDIR i zapisuje /danaco-nexus/danaco-cache/build/platforms/stan-<konto>.json, --json zwraca ten zapis, --pelny dokłada publikację .NET win-x64.\nKiedy używać: przed budową na platformę inną niż Linux; gdy trzeba ustalić, co powstanie z Linuksa, a co przez strefę maszyna-windows albo zdalny macOS; zanim powiesz, że brak środowiska; w skrypcie decyzja na podstawie --json.\nKiedy nie używać: gdy platforma i narzędzie są ustalone — od razu go, dotnet, cargo-xwin, flutter, gradle, maszyna-windows; podpis i wysyłka iOS — rcodesign i App Store Connect.\nWywołanie (przykład): danaco-platforms --sprawdz && danaco-platforms --json\nTest działania: `danaco-platforms >/dev/null` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (--sprawdz w 27 s: Go windows/amd64 i darwin/arm64 OK, stan zapisany, dotnet windows: tak); poprawiony wiersz strefy maszyna-windows (wypisywał „{” z JSON).\nPułapki:\n- Bez --sprawdz kolumna STAN zawiera ? — to nie jest fakt z dnia; ostatni wynik daje --json z polem zweryfikowano.\n- --json bez wcześniejszego --sprawdz kończy się kodem 1.\n- Rust na Windows i Tauri lub React Native na Androida są warunkowe: sysroot xwin przy pierwszej budowie, brak celów Rust *-linux-android.\n- iOS z interfejsem wymaga macOS; z Linuksa tylko podpis, notaryzacja i wysyłka.\n- Program nie czyta .danaco/platformy.toml — to zapis decyzji projektu dla agenta.\nPowiązane programy: go, dotnet, cargo-xwin, flutter, maszyna-windows, wine, rcodesign, zig.\nPełna instrukcja: skill danaco-platforms — /danaco-nexus/danaco-programs/catalog/skills/danaco-platforms/SKILL.md",
       "standard": 2,
       "when_not_to_use": "Gdy platforma i narzędzie są ustalone — od razu go, dotnet, cargo-xwin, flutter albo maszyna-windows."
     },
@@ -2317,6 +2318,7 @@
     },
     {
       "command": "gh",
+      "skill_required": true,
       "id": "danaco-id-0711",
       "path": "/danaco-nexus/danaco-programs/bin/gh",
       "category": "code",
@@ -2339,6 +2341,7 @@
     },
     {
       "command": "git",
+      "skill_required": true,
       "id": "danaco-id-0712",
       "path": "/danaco-nexus/danaco-programs/bin/git",
       "category": "code",
@@ -2472,6 +2475,7 @@
     },
     {
       "command": "go",
+      "skill_required": true,
       "id": "danaco-id-0718",
       "path": "/danaco-nexus/danaco-programs/bin/go",
       "category": "code",
@@ -2685,6 +2689,7 @@
     },
     {
       "command": "gradle",
+      "skill_required": true,
       "id": "danaco-id-0726",
       "path": "/danaco-nexus/danaco-programs/bin/gradle",
       "category": "code",
@@ -4127,6 +4132,7 @@
     },
     {
       "command": "mvn",
+      "skill_required": true,
       "id": "danaco-id-0790",
       "path": "/danaco-nexus/danaco-programs/bin/mvn",
       "category": "code",
@@ -4276,6 +4282,7 @@
     },
     {
       "command": "node",
+      "skill_required": true,
       "id": "danaco-id-0797",
       "path": "/danaco-nexus/danaco-programs/bin/node",
       "category": "code",
@@ -4319,6 +4326,7 @@
     },
     {
       "command": "npm",
+      "skill_required": true,
       "id": "danaco-id-0799",
       "path": "/danaco-nexus/danaco-programs/bin/npm",
       "category": "code",
@@ -6685,6 +6693,7 @@
     },
     {
       "command": "uv",
+      "skill_required": true,
       "id": "danaco-id-0905",
       "path": "/danaco-nexus/danaco-programs/bin/uv",
       "category": "code",

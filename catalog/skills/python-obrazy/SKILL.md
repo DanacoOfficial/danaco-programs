@@ -56,7 +56,7 @@ ls szkice
 ```
 
 Jeden krok 512×512 trwa około 10 s, wczytanie potoku do 21 s. Zasady (bez CFG, 1–4 kroki, rozmiar
-512): `references/sdxl-turbo-szkice.md`.
+512): `references/sdxl-turbo-drafts.md`.
 
 ### Przeróbka obrazu w stronę opisu i ocena SigLIP
 
@@ -75,7 +75,7 @@ test -s przer/szkic_1.png && echo przerobka-gotowa
 ```
 
 Siła 0,5 zmienia tło i światło, obiekt zostaje; kosinusy SigLIP czytaj tylko w porównaniu z opisami
-alternatywnymi (`references/ocena-i-checkpointy.md`).
+alternatywnymi (`references/evaluation-and-checkpoints.md`).
 
 ### Co jest w pliku safetensors
 
@@ -104,7 +104,7 @@ OMP_NUM_THREADS=8 nice -n 19 timeout 1800 python-obrazy "$SKILL_DIR/scripts/sdxl
 ```
 
 Nastawy (DPM++ 2M Karras, 12 kroków, CFG 5, 768 px), img2img i własny kod:
-`references/sdxl-realvis-fotorealizm.md`.
+`references/sdxl-realvis-photorealism.md`.
 
 ## Pułapki
 
@@ -123,9 +123,9 @@ Nastawy (DPM++ 2M Karras, 12 kroków, CFG 5, 768 px), img2img i własny kod:
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/sdxl-turbo-szkice.md` | szkice i szybkie przeróbki: kroki, siła, rozmiar, droga do finału |
-| `references/sdxl-realvis-fotorealizm.md` | finał fotorealistyczny, img2img, nastawy, własny kod potoku SDXL |
-| `references/ocena-i-checkpointy.md` | wybór wariantu SigLIP, rozpoznanie i szacunek pamięci pliku safetensors |
+| `references/sdxl-turbo-drafts.md` | szkice i szybkie przeróbki: kroki, siła, rozmiar, droga do finału |
+| `references/sdxl-realvis-photorealism.md` | finał fotorealistyczny, img2img, nastawy, własny kod potoku SDXL |
+| `references/evaluation-and-checkpoints.md` | wybór wariantu SigLIP, rozpoznanie i szacunek pamięci pliku safetensors |
 | `scripts/sdxl-turbo.py` | szkice tekst → obraz i przeróbki img2img SDXL-Turbo |
 | `scripts/sdxl-realvis.py` | fotorealistyczny obraz albo img2img RealVisXL 5 |
 | `scripts/clipscore.py` | zgodność obrazów z kilkoma opisami (SigLIP) |

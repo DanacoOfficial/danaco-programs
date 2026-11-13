@@ -1,6 +1,6 @@
 ---
 name: danaco-descriptions-test
-description: "danaco-descriptions-test: kontrola opisów katalogu programów Danaco według standardu 2 (catalog/skill-standard.md, rozdz. 1 i 7): opisy dziedzin w categories.json (450–500 znaków, kiedy obowiązkowo użyć programów, polecenie narzędzia lista), krotki_opis wpisów (450–500 znaków, jeden wiersz, polski, nie zaczyna się nazwą programu) i opis_szczegolowy (1200–3000 znaków, stały układ sekcji, wskazanie własnej paczki skilla). --dzial i --polecenie zawężają, --komplet wymaga przepisania wszystkich wybranych wpisów, --json daje raport maszynowy. Sięgaj po ten skill przy zleceniach: sprawdź opisy programów, czy dziedzina jest w całości przepisana, dlaczego wpis jest niezgodny, kontrola po danaco-registry zastap."
+description: "danaco-descriptions-test: kontrola opisów katalogu programów Danaco według standardu 2 (catalog/skill-standard.md, rozdziały „Trzy poziomy informacji dla modelu” i „Opisy w rejestrze”): opisy dziedzin w categories.json (450–500 znaków, kiedy obowiązkowo użyć programów, polecenie narzędzia lista), krotki_opis wpisów (450–500 znaków, jeden wiersz, polski, nie zaczyna się nazwą programu) i opis_szczegolowy (1200–3000 znaków, stały układ sekcji, wskazanie własnej paczki skilla). --dzial i --polecenie zawężają, --komplet wymaga przepisania wszystkich wybranych wpisów, --json daje raport maszynowy. Sięgaj po ten skill przy zleceniach: sprawdź opisy programów, czy dziedzina jest w całości przepisana, dlaczego wpis jest niezgodny, kontrola po danaco-registry zastap."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie danaco-descriptions-test (tylko odczyt); pozostałe serwery: nie dotyczy"
 metadata:
@@ -26,7 +26,7 @@ budowania indeksu. Niczego nie zmienia.
 | `krotki_opis` | 450–500 znaków, jeden wiersz, bez spacji na brzegach, polskie litery, nie zaczyna się nazwą programu, bez emoji i tekstu zastępczego |
 | `opis_szczegolowy` | 1200–3000 znaków, sekcje od początku wiersza w kolejności: `Do czego:`, `Kiedy używać:`, `Kiedy nie używać:`, (`Wejście i wyjście:`), `Wywołanie (przykład):`, `Test działania:`, `Pułapki:`, `Powiązane programy:`, (`Aliasy:`), `Pełna instrukcja: skill <nazwa> — …/SKILL.md` |
 | `skill` | własna paczka programu |
-| zapisy o prawach | w każdym wybranym wpisie (także bez standardu 2) i w opisie dziedziny: żadnych zapisów z rozdz. 10 standardu; wyjątki i wzorce: `/danaco-nexus/danaco-programs/agents/narzedzia-danaco/licencje_kontrola.py` |
+| zapisy o prawach | w każdym wybranym wpisie (także bez standardu 2) i w opisie dziedziny: żadnych zapisów z rozdziału „Zapisy licencyjne” standardu; wyjątki i wzorce: `/danaco-nexus/danaco-programs/agents/narzedzia-danaco/licencje_kontrola.py` |
 
 Wpisy bez `"standard": 2` są w okresie przejściowym pomijane; z `--komplet` stają się błędem.
 

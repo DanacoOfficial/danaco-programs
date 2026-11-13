@@ -25,7 +25,7 @@ import result_snapshot  # noqa: E402
 SERVER = MCP / "danaco-programs-mcp.py"
 RUN = "danaco_programs_run"
 PNG = next((TESTS / "snapshots" / "fixtures").glob("*.png"))
-FAST_PROGRESS = {"DCC_TOOLS_CORE_PROGRESS_AFTER_MS": "0", "DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS": "100"}
+FAST_PROGRESS = {"DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS": "0", "DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS": "100"}
 HEADER = r"Zadanie \d{8}-\d{6}-[0-9a-f]{6} na danaco-nexus \(lokalnie\): kod wyjścia 0, czas \d+\.\d s\."
 
 
@@ -34,7 +34,7 @@ class RunServer:
 
     def __init__(self, tmp: str, extra_env: dict[str, str] | None = None, assignment: dict | None = None) -> None:
         env = result_snapshot.server_environment(tmp, False)
-        env.update({"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1", **(extra_env or {})})
+        env.update({"DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT": "1", **(extra_env or {})})
         if assignment is not None:
             Path(env["DANACO_ASSIGNMENT"]).write_text(json.dumps(assignment), encoding="utf-8")
         self.process = subprocess.Popen(["env", "-i", *[f"{key}={value}" for key, value in env.items()], "/usr/bin/python3", "-I", str(SERVER)],
@@ -101,7 +101,7 @@ class ProgressTests(RunViewCase):
             source = Path(self.tmp) / f"we{index}.txt"
             source.write_text("x", encoding="utf-8")
             sources.append(str(source))
-        notifications, result = self.server({**FAST_PROGRESS, "DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS": "100"}).call(
+        notifications, result = self.server({**FAST_PROGRESS, "DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS": "100"}).call(
             {"command": "true", "files": sources, "results_dir": self.results("w-many")}, token=5)
         self.assertFalse(result["isError"])
         messages = [n["params"].get("message", "") for n in notifications]
@@ -155,7 +155,7 @@ class LinksTests(RunViewCase):
                          [("output-stdout.txt", "pełne stdout"), ("output-stderr.txt", "pełne stderr"), ("z.pdf", "pdf, 1 B")])
 
     def test_links_max_limits_blocks(self):
-        _, result = self.server({"DCC_TOOLS_CORE_RESULT_LINKS_MAX": "2"}).call(
+        _, result = self.server({"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX": "2"}).call(
             {"command": "seq 1 5000; seq 1 3000 >&2; printf a > $OUTPUT_DIR/a.txt", "results_dir": self.results("w5")})
         links = [block["name"] for block in result["content"] if block["type"] == "resource_link"]
         self.assertEqual(links, ["output-stdout.txt", "output-stderr.txt"])
@@ -170,7 +170,7 @@ class PreviewTests(RunViewCase):
         shutil.copy(PNG, self.image)
 
     def test_preview_image_between_text_and_links(self):
-        server = self.server({"DCC_TOOLS_PROGRAMS_RUN_PREVIEW_IMAGES": "1"})
+        server = self.server({"DANACO_CODE_CLI_TOOLS_PROGRAMS_RUN_PREVIEW_IMAGES": "1"})
         _, result = server.call({"command": self.COMMAND, "files": [self.image], "results_dir": self.results("w6")})
         self.assertEqual([block["type"] for block in result["content"]], ["text", "image", "resource_link", "resource_link"])
         image = result["content"][1]
@@ -183,7 +183,7 @@ class PreviewTests(RunViewCase):
         self.assertEqual([block["type"] for block in result["content"]], ["text", "resource_link", "resource_link"])
 
     def test_no_preview_on_error(self):
-        server = self.server({"DCC_TOOLS_PROGRAMS_RUN_PREVIEW_IMAGES": "1"})
+        server = self.server({"DANACO_CODE_CLI_TOOLS_PROGRAMS_RUN_PREVIEW_IMAGES": "1"})
         _, result = server.call({"command": self.COMMAND + "; exit 3", "files": [self.image], "results_dir": self.results("w8")})
         self.assertNotIn("image", [block["type"] for block in result["content"]])
 

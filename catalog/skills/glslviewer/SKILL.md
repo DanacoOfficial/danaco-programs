@@ -51,7 +51,7 @@ $SKILL_DIR/scripts/renderuj-shader.sh $SKILL_DIR/assets/fbm.frag tlo.png 640 360
 # oczekiwane: OK tlo.png 640x360
 ```
 
-Oktawy: domyślnie 6 (`#ifndef OKTAWY`). W 4K ten sam przepis to `3840 2160` i 0,7 s. Szczegóły szumu: `references/kolor-i-pasmowanie.md`.
+Oktawy: domyślnie 6 (`#ifndef OKTAWY`). W 4K ten sam przepis to `3840 2160` i 0,7 s. Szczegóły szumu: `references/color-and-banding.md`.
 
 ### Gradient bez pasm (dithering)
 
@@ -90,7 +90,7 @@ magick neg.png -format '%[pixel:p{100,5}]\n' info:
 # oczekiwane: srgba(13,255,242,1)
 ```
 
-U góry źródła jest czerwień, więc negatyw u góry ma turkus; bez `-vFlip` byłby tam odwrotny kolor. Więcej o teksturach i geometrii: `references/tekstury-i-geometria.md`.
+U góry źródła jest czerwień, więc negatyw u góry ma turkus; bez `-vFlip` byłby tam odwrotny kolor. Więcej o teksturach i geometrii: `references/textures-and-geometry.md`.
 
 ### Brakujący plik shadera nie jest błędem programu
 
@@ -111,7 +111,7 @@ Sam `glslViewer nie-ma.frag …` utworzyłby domyślny shader i zwrócił kod 0,
 | pętla skacze | liniowy `u_time` w shaderze | faza okresowa, ruch po okręgu |
 | 4K na wspólnym serwerze obciąża CPU | llvmpipe używa wszystkich rdzeni | `LP_NUM_THREADS=8`, `nice -n 19` |
 
-Pomiary czasu, pełna tabela błędów i kontrola wyniku: `references/wydajnosc-i-diagnostyka.md`.
+Pomiary czasu, pełna tabela błędów i kontrola wyniku: `references/performance-and-diagnostics.md`.
 
 ## Pliki paczki
 
@@ -123,9 +123,9 @@ Pomiary czasu, pełna tabela błędów i kontrola wyniku: `references/wydajnosc-
 | `assets/gradient.frag` | gradient z opcjami `-DDITHER` i `-DOKLAB` |
 | `assets/petla.frag` | wzór pętli okresowej (okres 4 s) |
 | `assets/efekt-negatyw.frag` | wzór efektu na obrazie z `u_tex0` |
-| `references/kolor-i-pasmowanie.md` | gradienty, dithering, OKLab, szum, paleta i kontrast |
-| `references/tekstury-i-geometria.md` | tekstury, `-vFlip`, własne nazwy tekstur, model 3D, mapa środowiska |
-| `references/wydajnosc-i-diagnostyka.md` | czasy renderu, błędy bez zmiany kodu wyjścia, kontrola wyniku |
+| `references/color-and-banding.md` | gradienty, dithering, OKLab, szum, paleta i kontrast |
+| `references/textures-and-geometry.md` | tekstury, `-vFlip`, własne nazwy tekstur, model 3D, mapa środowiska |
+| `references/performance-and-diagnostics.md` | czasy renderu, błędy bez zmiany kodu wyjścia, kontrola wyniku |
 
 ---
 

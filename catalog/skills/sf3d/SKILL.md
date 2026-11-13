@@ -43,7 +43,7 @@ Czas generowania zależy głównie od obciążenia serwera: te same obiekty na w
 
 ## Droga pracy
 
-1. **Cel**: konfigurator, mockup, scena? Kolor z jednego zdjęcia jest wiarygodny od strony zdjęcia i zgadnięty z tyłu (`references/cel-zdjecie-ocena.md`).
+1. **Cel**: konfigurator, mockup, scena? Kolor z jednego zdjęcia jest wiarygodny od strony zdjęcia i zgadnięty z tyłu (`references/photo-target-evaluation.md`).
 2. **Zdjęcie**: jeden obiekt, widok z przodu pod lekkim kątem z góry, miękkie światło bez ostrych odblasków (odblask zostanie „wypieczony” w kolor).
 3. **Wycięcie tła**: `rembg i -m isnet-general-use zdjecie.jpg obiekt.png`.
 4. **Generowanie**: `sf3d obiekt.png -o model.glb`.
@@ -114,7 +114,7 @@ python-3d "$SKILL_DIR/scripts/kontrola-modelu.py" krzeslo.glb
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/cel-zdjecie-ocena.md` | cel modelu, przygotowanie zdjęcia, kryteria oceny, porównanie z hunyuan3d i TripoSR, zmierzone czasy |
+| `references/photo-target-evaluation.md` | cel modelu, przygotowanie zdjęcia, kryteria oceny, porównanie z hunyuan3d i TripoSR, zmierzone czasy |
 | `scripts/kontrola-modelu.py` | tekstura, szczelność, składowe i werdykt; po każdym modelu |
 | `assets/przyklady/krzeslo.png` | wejście próbne: krzesło 512 × 512 z przezroczystym tłem |
 | `assets/przyklady/krzeslo-sf3d.glb` | wynik: model z UV i teksturą 1024 × 1024 do kontroli skryptem |

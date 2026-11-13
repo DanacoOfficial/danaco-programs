@@ -70,7 +70,7 @@ gltf-transform <polecenie> <wejście> <wyjście> [opcje]
 Większość poleceń przyjmuje plik wejściowy i wyjściowy jako dwa pierwsze argumenty; wyjątki to
 `inspect` i `validate` (jeden plik, bez zapisu) oraz `merge` (kilka wejść i jedno wyjście na końcu).
 Rozszerzenie wyjścia wybiera format: `.glb` daje plik binarny, `.gltf` plik z zasobami obok.
-Pełny wykaz poleceń i opcji z opisem: `references/opcje-wiersza-polecen.md`.
+Pełny wykaz poleceń i opcji z opisem: `references/command-line-options.md`.
 
 ## Najważniejsze polecenia
 
@@ -119,8 +119,8 @@ tekstur, ani geometrii, a na bardzo małych modelach potrafi powiększyć plik (
 5. `gltf-transform validate` po zmianach i kontrola wizualna renderu przed i po (przepis 7).
 
 Liczby z pomiaru na realnym modelu oraz strategie dla produktu, sceny i skanu fotogrametrycznego
-z kolejnością operacji: `references/strategie-i-kolejnosc.md`. Dobór Draco albo Meshopt:
-`references/kompresja-geometrii.md`. Dobór formatu i rozmiaru tekstur: `references/tekstury.md`.
+z kolejnością operacji: `references/strategies-and-order.md`. Dobór Draco albo Meshopt:
+`references/geometry-compression.md`. Dobór formatu i rozmiaru tekstur: `references/textures.md`.
 
 ## Przepisy sprawdzalne
 
@@ -234,7 +234,7 @@ oryginał — modeli z Draco, Meshopt i WebP nie otwiera.
 - **Dekoder po stronie odbiorcy.** Strona bez `DRACOLoader` albo `MeshoptDecoder` nie pokaże
   modelu.
 - **Kolejność kroków.** Kompresja ma być ostatnia; `optimize` sam trzyma kolejność, ręczne
-  łańcuchy układaj według `references/strategie-i-kolejnosc.md`.
+  łańcuchy układaj według `references/strategies-and-order.md`.
 
 
 ## Weryfikacja wyniku
@@ -248,13 +248,13 @@ oryginał — modeli z Draco, Meshopt i WebP nie otwiera.
 
 ## Pliki paczki
 
-- `references/opcje-wiersza-polecen.md` — sięgnij po niego, gdy potrzebujesz pełnego wykazu poleceń
+- `references/command-line-options.md` — sięgnij po niego, gdy potrzebujesz pełnego wykazu poleceń
   i opcji z opisem działania każdego z nich.
-- `references/kompresja-geometrii.md` — sięgnij po niego, gdy wybierasz między Draco a Meshopt albo
+- `references/geometry-compression.md` — sięgnij po niego, gdy wybierasz między Draco a Meshopt albo
   tłumaczysz klientowi, dlaczego model wymaga dekodera.
-- `references/tekstury.md` — sięgnij po niego, gdy dobierasz format (WebP, AVIF, KTX2) i
+- `references/textures.md` — sięgnij po niego, gdy dobierasz format (WebP, AVIF, KTX2) i
   rozdzielczość tekstur albo liczysz zużycie pamięci GPU.
-- `references/strategie-i-kolejnosc.md` — sięgnij po niego, gdy model to produkt, scena albo skan
+- `references/strategies-and-order.md` — sięgnij po niego, gdy model to produkt, scena albo skan
   fotogrametryczny, gdy układasz własny łańcuch poleceń zamiast `optimize` albo potrzebujesz liczb
   z pomiaru na realnym modelu.
 - `scripts/generuj-model.py` — sięgnij po niego, gdy potrzebujesz modelu GLB z teksturą do przepisu

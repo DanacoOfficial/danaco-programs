@@ -96,7 +96,7 @@ Katalog modeli `/danaco-nexus/danaco-programs/models` wymaga uprawnień grupy za
 | `--overwrite` | nadpisanie istniejącego wyniku |
 | `--allow-missing-model-spec` | zgoda na brak specyfikacji; tylko próby |
 
-Szczegóły konwersji i kwantyzacji: `references/konwersja-i-kwantyzacja.md`. Inspekcja i pakiet MiniMax Music 3: `references/inspekcja-pakietow.md`.
+Szczegóły konwersji i kwantyzacji: `references/conversion-and-quantization.md`. Inspekcja i pakiet MiniMax Music 3: `references/package-inspection.md`.
 
 ## Przepisy
 
@@ -182,7 +182,7 @@ audiocpp-audiocpp_gguf --input enc=encoder.safetensors --input dec=decoder.safet
 
 1. Uruchom `scripts/opisz-pakiet-gguf.sh KATALOG`.
 2. Sprawdź, że każdy plik ma wiersz z rozmiarem, tensorami i rodziną.
-3. Porównaj listę plików z tabelą w `references/inspekcja-pakietow.md` albo z dokumentacją rodziny.
+3. Porównaj listę plików z tabelą w `references/package-inspection.md` albo z dokumentacją rodziny.
 4. Opisz cały pakiet bez ładowania modelu poleceniem `audiocpp-audiocpp_cli --inspect`.
 
 ### C. Konwersja z kwantyzacją
@@ -376,7 +376,7 @@ Nie przepisuj do raportu całego wyniku inspekcji: wybierz wskaźniki istotne dl
 
 1. Zlecenie: "sprawdź, czy pakiet MiniMax Music 3 jest kompletny".
 2. Uruchomienie `scripts/opisz-pakiet-gguf.sh` na katalogu pakietu.
-3. Porównanie listy plików z tabelą w `references/inspekcja-pakietow.md`: pięć plików GGUF.
+3. Porównanie listy plików z tabelą w `references/package-inspection.md`: pięć plików GGUF.
 4. Opis całego pakietu poleceniem `audiocpp-audiocpp_cli --task gen --family minimax_music3 --model KATALOG --backend cpu --inspect`.
 5. Raport: pliki, rozmiary, liczba tensorów, rodzina, kod wyjścia inspekcji; informacja, że ładowania modelu nie wykonywano.
 
@@ -434,8 +434,8 @@ Bez odpowiedzi na pierwsze dwa pytania nie rozpoczynaj konwersji: nie ma na czym
 
 ## Pliki paczki
 
-- `references/konwersja-i-kwantyzacja.md`: sięgnij po nią, gdy konwertujesz wagi na GGUF, dobierasz typ kwantyzacji, `--keep-type` i `--sidecar` albo planujesz pamięć i miejsce zapisu.
-- `references/inspekcja-pakietow.md`: sięgnij po nią, gdy sprawdzasz plik GGUF lub komplet pakietu MiniMax Music 3 albo odróżniasz audio.cpp od narzędzi llama.cpp.
+- `references/conversion-and-quantization.md`: sięgnij po nią, gdy konwertujesz wagi na GGUF, dobierasz typ kwantyzacji, `--keep-type` i `--sidecar` albo planujesz pamięć i miejsce zapisu.
+- `references/package-inspection.md`: sięgnij po nią, gdy sprawdzasz plik GGUF lub komplet pakietu MiniMax Music 3 albo odróżniasz audio.cpp od narzędzi llama.cpp.
 - `scripts/opisz-pakiet-gguf.sh`: uruchom go z katalogiem plików GGUF, żeby dostać wiersz z rozmiarem, liczbą tensorów i rodziną dla każdego pliku.
 
 ---

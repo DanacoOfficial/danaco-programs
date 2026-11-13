@@ -56,7 +56,7 @@ def native_dir(session: str) -> str | None:
 
 
 def progress_bar_enabled() -> bool:
-    """`DCC_TOOLS_TASKS_PROGRESS_BAR` (domyślnie 1): widoki zadań i tablica tasks.md pokazują pasek postępu przy zadaniach z polem progress."""
+    """`DANACO_CODE_CLI_TOOLS_TASKS_PROGRESS_BAR` (domyślnie 1): widoki zadań i tablica tasks.md pokazują pasek postępu przy zadaniach z polem progress."""
     return bool(core.setting(AREA, "PROGRESS_BAR", default=True, kind="bool"))
 
 
@@ -568,7 +568,7 @@ def report_enabled() -> bool:
 
 def report(arg: dict, ctx: core.Context) -> core.ToolResult:
     if not report_enabled():
-        raise core.ToolError("disabled", "Raport jest wyłączony (DCC_TOOLS_CORE_REPORT_ENABLED=0 albo DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0).")
+        raise core.ToolError("disabled", "Raport jest wyłączony (DANACO_CODE_CLI_TOOLS_CORE_REPORT_ENABLED=0 albo DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0).")
     if arg.get("action") in (None, ""):
         core.choice_argument(arg, "action", rt.ACTIONS_BASE, "", blank_default=False)  # brak action: komunikat z pięcioma pierwotnymi wartościami
     action = core.choice_argument(arg, "action", rt.ACTIONS, "", blank_default=False)
@@ -645,7 +645,7 @@ GET_DESCRIPTION = (
 LIST_DESCRIPTION = (
     "Wypisuje zadania sesji z filtrami oraz widokami list, summary, board i tree; zwraca wiersze zadań albo liczniki.\n\n"
     "# Instrukcje\n"
-    "- Zadania zamknięte (completed, cancelled) starsze niż DCC_TOOLS_TASKS_LIST_DONE_DAYS dni (domyślnie 7) są ukryte; "
+    "- Zadania zamknięte (completed, cancelled) starsze niż DANACO_CODE_CLI_TOOLS_TASKS_LIST_DONE_DAYS dni (domyślnie 7) są ukryte; "
     "include_done=true albo jawny status pokazuje je.\n"
     "- Wiersz: numer, status, priorytet, temat, potem pary klucz=wartość: przypisanie, wait (zadania blokujące), due i tags. Pusty wynik to 0.\n"
     "- Kolejną stronę widoku list wskazuje offset albo cursor (pole next_cursor danych strukturalnych).\n"
@@ -668,13 +668,13 @@ UPDATE_DESCRIPTION = (
 REPORT_DESCRIPTION = (
     "Składa raport sesji (wykonane, problemy, decyzje, następne) z dziennika aktywności, zadań i wpisów ręcznych bez udziału modelu.\n\n"
     "# Instrukcje\n"
-    "- add dopisuje items, title i summary; show zwraca wpisy ręczne; config zwraca zmienne DCC_TOOLS_*; "
+    "- add dopisuje items, title i summary; show zwraca wpisy ręczne; config zwraca zmienne DANACO_CODE_CLI_TOOLS_*; "
     "render zwraca raport i przy scope=session zapisuje plik report.md w katalogu wyników sesji.\n"
     "- stats zwraca liczniki zdarzeń: errors (błędy narzędzi i limity), denied (odmowy), exited (polecenia z kodem wyjścia różnym od 0), "
     "stopped (zatrzymane), unchanged (wyniki bez zmian).\n"
     "- activity wypisuje zdarzenia dziennika aktywności (filtry statuses, tools, limit; starsze zdarzenia przez cursor); "
     "export zapisuje raport do reports/report.<md|html|json> (export_format) i zwraca odnośnik.\n"
-    "- Zadania pochodzą z katalogu DCC_TOOLS_TASKS_DIR; przy domyślnym katalogu raport obejmuje zadania bieżącej sesji, "
+    "- Zadania pochodzą z katalogu DANACO_CODE_CLI_TOOLS_TASKS_DIR; przy domyślnym katalogu raport obejmuje zadania bieżącej sesji, "
     "a zdarzenia wszystkich sesji z zakresu.\n\n"
     "NIE należy przepisywać raportu ręcznie do wyniku ani wpisywać do niego treści poufnych. "
     "NIE należy używać do zarządzania zadaniami; służy do tego danaco_task_update.\n\n"
@@ -839,7 +839,7 @@ def report_spec() -> core.ToolSpec:
                        "description": "Dla activity: liczba ostatnich zdarzeń, 1–500. Domyślnie 50."},
              "export_format": {"type": "string", "enum": list(rt.EXPORT_FORMATS),
                                "description": "Dla export: postać pliku raportu (md, html albo json). Domyślnie wartość "
-                                              "DCC_TOOLS_CORE_REPORT_EXPORT_FORMAT (md)."}},
+                                              "DANACO_CODE_CLI_TOOLS_CORE_REPORT_EXPORT_FORMAT (md)."}},
             ["action"], {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
             {"added": {"type": "integer"}, "total": {"type": "integer"}, "title": {"type": "string"}, "summary": {"type": "string"},
              "items": {"type": "array"}, "sections": {"type": "object"}, "sources": {"type": "object"}, "report_file": {"type": "string"},

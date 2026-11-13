@@ -21,7 +21,7 @@ retransmisje TCP, a dla UDP także jitter i utracone datagramy.
 Najważniejsze: pomiar wymaga programu po obu stronach i otwartego portu u serwera (domyślnie 5201/tcp,
 dla UDP także 5201/udp). Na danaco-nexus `iperf3` 3.22 jest zainstalowany i działa bez roota. Na
 danaco-server programu nie ma, a zapora `ufw` ma domyślną politykę `deny (incoming)` bez reguły dla
-5200. Pomiar między serwerami jest więc dziś niemożliwy bez decyzji właściciela (sekcja 11). Lokalnie,
+5200. Pomiar między serwerami jest więc dziś niemożliwy bez decyzji właściciela (sekcja „Pomiar między nexusem a danaco-server: czego brakuje (09.10.2026)”). Lokalnie,
 na 127.0.0.1 albo w izolowanej przestrzeni nazw z ograniczeniem pasma, test działa od razu.
 
 Ten plik jest rdzeniem paczki: kiedy sięgnąć po `iperf3`, jak bezpiecznie uruchomić serwer i klienta,
@@ -320,7 +320,7 @@ Tunel `danaco-vrack` jest zestawiony przez adresy publiczne (punkt końcowy peer
 | `enp6s0`, adresy publiczne | 1 Gbit/s i limity dostawcy | zależnie od drogi w Internecie | ruch usług publicznych |
 
 Wartości w drugiej i trzeciej kolumnie to oczekiwania wynikające z prędkości kart, nie pomiary: pomiaru
-między serwerami nie wykonano, bo brakuje programu na danaco-server (sekcja 11). Pierwszy pomiar po
+między serwerami nie wykonano, bo brakuje programu na danaco-server (sekcja „Pomiar między nexusem a danaco-server: czego brakuje (09.10.2026)”). Pierwszy pomiar po
 decyzji właściciela ustala punkt odniesienia; zapisz go w raporcie z datą.
 
 ## 13. Serwer w tle i sprzątanie

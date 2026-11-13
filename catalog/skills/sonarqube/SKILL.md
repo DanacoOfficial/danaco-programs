@@ -54,7 +54,7 @@ zatrzymanie — prowadź w jednym skrypcie (`scripts/cykl-analizy.sh`).
 1. Sprawdź wolną pamięć (`free -h`) i wybierz projekt; dla repozytorium z historią zadbaj o pełne drzewo commitów.
 2. Uruchom: `bash $SKILL_DIR/scripts/cykl-analizy.sh KATALOG_PROJEKTU KLUCZ_PROJEKTU`.
 3. Odczytaj kod wyjścia: 0 kontrola przeszła, 3 niezaliczona, 1 błąd uruchomienia; metryki wypisane jako `metryka NAZWA WARTOŚĆ`.
-4. Do raportu użyj API (`references/api-i-metryki.md`): zgłoszenia z liniami, status kontroli z warunkami, punkty bezpieczeństwa.
+4. Do raportu użyj API (`references/api-and-metrics.md`): zgłoszenia z liniami, status kontroli z warunkami, punkty bezpieczeństwa.
 5. Potwierdź, że po skrypcie nie zostały procesy `sonar-application` ani katalog instancji.
 
 ## Przepisy
@@ -135,13 +135,13 @@ sonarqube /sciezka/instancji 29000
 | zostały procesy lub 1,1 GB w katalogu | pominięte sprzątanie | `kill` i `wait` numeru procesu, `rm -r` katalogu instancji |
 | `nice` nie ogranicza zużycia procesora | instancja jest wielowątkowa | uruchamiaj poza godzinami obciążenia, jedna naraz |
 
-Szczegóły API, metryk i konfiguracji: `references/api-i-metryki.md`.
+Szczegóły API, metryk i konfiguracji: `references/api-and-metrics.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/api-i-metryki.md](references/api-i-metryki.md) | gdy odczytujesz wyniki przez API, ustawiasz kontrolę jakości, importujesz pokrycie albo zmieniasz konfigurację instancji |
+| [references/api-and-metrics.md](references/api-and-metrics.md) | gdy odczytujesz wyniki przez API, ustawiasz kontrolę jakości, importujesz pokrycie albo zmieniasz konfigurację instancji |
 | [scripts/cykl-analizy.sh](scripts/cykl-analizy.sh) | gdy chcesz jednym poleceniem uruchomić instancję, przeanalizować projekt, odczytać metryki i posprzątać |
 | [assets/analizowany.py](assets/analizowany.py) | gdy próbujesz wykrywanie literału hasła i zduplikowanej gałęzi w Pythonie |
 | [assets/analizowany.js](assets/analizowany.js) | gdy próbujesz analizę drugiego języka (`eval`) w tym samym projekcie |

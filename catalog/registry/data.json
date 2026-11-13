@@ -522,6 +522,7 @@
     },
     {
       "command": "duckdb",
+      "skill_required": true,
       "id": "danaco-id-0130",
       "path": "/danaco-nexus/danaco-programs/bin/duckdb",
       "category": "data",
@@ -910,6 +911,7 @@
     },
     {
       "command": "mariadb",
+      "skill_required": true,
       "id": "danaco-id-0148",
       "path": "/danaco-nexus/danaco-programs/bin/mariadb",
       "category": "data",
@@ -1383,6 +1385,7 @@
     },
     {
       "command": "pg_dump",
+      "skill_required": true,
       "id": "danaco-id-0171",
       "path": "/danaco-nexus/danaco-programs/bin/pg_dump",
       "category": "data",
@@ -1405,6 +1408,7 @@
     },
     {
       "command": "pg_dumpall",
+      "skill_required": true,
       "id": "danaco-id-0172",
       "path": "/danaco-nexus/danaco-programs/bin/pg_dumpall",
       "category": "data",
@@ -1511,6 +1515,7 @@
     },
     {
       "command": "pg_restore",
+      "skill_required": true,
       "id": "danaco-id-0177",
       "path": "/danaco-nexus/danaco-programs/bin/pg_restore",
       "category": "data",
@@ -1874,6 +1879,7 @@
     },
     {
       "command": "psql",
+      "skill_required": true,
       "id": "danaco-id-0194",
       "path": "/danaco-nexus/danaco-programs/bin/psql",
       "category": "data",
@@ -2403,6 +2409,7 @@
     },
     {
       "command": "sqlite3",
+      "skill_required": true,
       "id": "danaco-id-0219",
       "path": "/danaco-nexus/danaco-programs/bin/sqlite3",
       "category": "data",

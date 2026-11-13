@@ -126,7 +126,7 @@ Kodu z `protoc`, `sqlc` czy `mockery` nie przepuszczaj przez `goimports -w`. Lis
 
 ## Pliki paczki
 
-- `references/przypadki-szczegolne.md` — importy `_` i `.`, cgo, tagi budowania, stdin z `-srcdir`, diagnoza `-v`,
+- `references/edge-cases.md` — importy `_` i `.`, cgo, tagi budowania, stdin z `-srcdir`, diagnoza `-v`,
   vendor, `golangci-lint fmt`; czytaj, gdy wynik goimports jest nieoczywisty albo budujesz hak lub CI.
 
 ---

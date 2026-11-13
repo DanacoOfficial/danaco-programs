@@ -149,13 +149,13 @@ kill "$instancja"; wait "$instancja" 2> /dev/null || true; sleep 2; rm -r instan
 | brak pokrycia w raporcie | skaner go nie liczy | przekaż raport właściwością `…reportPaths` |
 | nieznane pliki w analizie | brak wykluczeń | `sonar.exclusions` |
 
-Właściwości i integracja z CI: `references/wlasciwosci-i-ci.md`.
+Właściwości i integracja z CI: `references/properties-and-ci.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/wlasciwosci-i-ci.md](references/wlasciwosci-i-ci.md) | gdy dobierasz właściwości analizy, raporty pokrycia, wykluczenia albo kroki CI |
+| [references/properties-and-ci.md](references/properties-and-ci.md) | gdy dobierasz właściwości analizy, raporty pokrycia, wykluczenia albo kroki CI |
 | [scripts/skan-projektu.sh](scripts/skan-projektu.sh) | gdy chcesz jednym poleceniem przeskanować projekt i dostać status kontroli |
 | [assets/sonar-project.properties](assets/sonar-project.properties) | gdy potrzebujesz wzoru pliku konfiguracji projektu |
 | [assets/analizowany.py](assets/analizowany.py) | gdy potrzebujesz próbnego kodu Pythona z problemami |

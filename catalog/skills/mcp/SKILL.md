@@ -90,7 +90,7 @@ wywołań i zasób.
 | `dev` | `mcp dev serwer.py` | uruchamia Inspector przez `npx`: wymaga sieci i przeglądarki, na serwerze bez okna nie używaj |
 | `install` | `mcp install serwer.py` | zapisuje do konfiguracji aplikacji desktopowej w katalogu użytkownika; na serwerze katalog domowy jest zamknięty do zapisu |
 
-Szczegóły, konfiguracja klienta i ograniczenia: `references/polecenia-mcp.md`.
+Szczegóły, konfiguracja klienta i ograniczenia: `references/mcp-commands.md`.
 
 ## 6. Minimalny serwer
 
@@ -147,7 +147,7 @@ komunikat błędu. Z tego wynikają reguły:
 6. Testuj zawsze prawdziwym klientem. Samo „serwer się uruchamia” nic nie mówi o tym, co
    zobaczy model.
 
-Pełne omówienie: `references/projektowanie-serwera.md`.
+Pełne omówienie: `references/server-design.md`.
 
 ## 8. Test klientem
 
@@ -171,7 +171,7 @@ zasób: 23 – podstawowa; 8 i 5 – obniżone; 0 – eksport/WDT
 
 Skrypt ma wpisane na stałe nazwy narzędzi z serwera paczki. Dla własnego serwera zmień
 wywołania w funkcji `sprawdz_serwer`. Opis kroków protokołu, odczyt wyników i typowe
-nieprawidłowości: `references/klient-i-testy.md`.
+nieprawidłowości: `references/client-and-tests.md`.
 
 ## 9. Przepisy
 
@@ -331,7 +331,7 @@ trzeba wtedy dostarczyć na ten komputer razem z interpretera mającego pakiet `
 
 | Zlecenie | Co zrobić |
 |---|---|
-| „Napisz serwer MCP z narzędziem do ...” | serwer FastMCP według sekcji 6 i 7, test `test-mcp.py` |
+| „Napisz serwer MCP z narzędziem do ...” | serwer FastMCP według sekcji „Minimalny serwer” i „Co decyduje o jakości serwera”, test `test-mcp.py` |
 | „Dlaczego model źle wywołuje moje narzędzie?” | `list_tools` w teście: opis, jednostki, dopuszczalne wartości, typy |
 | „Sprawdź ten cudzy serwer MCP” | uruchom `test-mcp.py` jego interpreterem i dostosuj wywołania |
 | „Dodaj serwer do aplikacji z klientem MCP” | wpis według `assets/konfiguracja-klienta.json` na komputerze użytkownika |
@@ -353,8 +353,8 @@ trzeba wtedy dostarczyć na ten komputer razem z interpretera mającego pakiet `
 6. Zamień wszystkie `print` na `logging` kierowane na stderr.
 7. Zmień wywołania w `test-mcp.py` (funkcja `sprawdz_serwer`) na własne narzędzia i uruchom
    test interpretera, który ma pakiet `mcp`.
-8. Sprawdź cztery rzeczy z sekcji 12: opisy, wynik poprawny, błąd, zasób.
-9. Dopiero potem dopisz serwer do konfiguracji klienta (sekcja 10).
+8. Sprawdź cztery rzeczy z sekcji „Weryfikacja wyniku”: opisy, wynik poprawny, błąd, zasób.
+9. Dopiero potem dopisz serwer do konfiguracji klienta (sekcja „Konfiguracja klienta MCP”).
 
 ## 15. Zasoby i dane tylko do odczytu
 
@@ -432,9 +432,9 @@ Jeśli odpowiedź na któreś pytanie brzmi „nie”, popraw opis, zanim ruszys
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/projektowanie-serwera.md](references/projektowanie-serwera.md) | gdy piszesz serwer FastMCP: narzędzia, opisy, schematy, błędy, zasoby, stdout |
-| [references/klient-i-testy.md](references/klient-i-testy.md) | gdy testujesz serwer klientem stdio i czytasz wyniki |
-| [references/polecenia-mcp.md](references/polecenia-mcp.md) | gdy używasz samego polecenia `mcp` albo konfigurujesz klienta |
+| [references/server-design.md](references/server-design.md) | gdy piszesz serwer FastMCP: narzędzia, opisy, schematy, błędy, zasoby, stdout |
+| [references/client-and-tests.md](references/client-and-tests.md) | gdy testujesz serwer klientem stdio i czytasz wyniki |
+| [references/mcp-commands.md](references/mcp-commands.md) | gdy używasz samego polecenia `mcp` albo konfigurujesz klienta |
 | [scripts/serwer-mcp.py](scripts/serwer-mcp.py) | gdy potrzebujesz gotowego serwera jako wzorca albo do próby |
 | [scripts/test-mcp.py](scripts/test-mcp.py) | gdy chcesz sprawdzić serwer prawdziwym klientem |
 | [assets/konfiguracja-klienta.json](assets/konfiguracja-klienta.json) | gdy dopisujesz serwer do konfiguracji aplikacji z klientem MCP |

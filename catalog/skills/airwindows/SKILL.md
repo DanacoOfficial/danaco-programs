@@ -89,7 +89,7 @@ To narzędzie ostatniego etapu obróbki gotowego pliku: nadaje charakter, a gło
 
 Efekt z parametrami: `-e "Galactic:bigness=0.5,dry_wet=0.25"`; kilka parametrów rozdziela przecinek.
 
-Dobór efektu i tabela poziomów dB: `references/wybor-efektu-i-parametry.md`.
+Dobór efektu i tabela poziomów dB: `references/effect-and-parameter-selection.md`.
 
 ### Wzorce wywołań
 
@@ -280,7 +280,7 @@ done
 | wartość spoza zakresu zniekształca efekt | skala 0–1, nie jednostki | podawaj surowe wartości |
 | plik zbyt długi dla pamięci | cały plik w pamięci naraz | dziel nagranie albo użyj `python-dzwiek` |
 
-Pełne omówienie: `references/wyjscie-16-bit-i-ogon-poglosu.md`.
+Pełne omówienie: `references/16-bit-output-and-reverb-tail.md`.
 
 ## 8. Weryfikacja wyniku
 
@@ -313,7 +313,7 @@ Pełne omówienie: `references/wyjscie-16-bit-i-ogon-poglosu.md`.
 ### 9.3. Dobór efektu do opisu klienta
 
 1. Zapisz opis brzmienia klienta własnymi słowami.
-2. Wybierz kategorię i kandydatów z tabeli w `references/wybor-efektu-i-parametry.md`.
+2. Wybierz kategorię i kandydatów z tabeli w `references/effect-and-parameter-selection.md`.
 3. Sprawdź oznaczenia `Recommended` i `Latest`.
 4. Wypróbuj dwóch lub trzech kandydatów na tym samym fragmencie.
 5. Porównaj przy wyrównanej głośności.
@@ -443,9 +443,9 @@ Można, ale zwykle nie ma takiej potrzeby; na muzyce liczy się głośność dos
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/wybor-efektu-i-parametry.md](references/wybor-efektu-i-parametry.md) | gdy dobierasz efekt do opisu brzmienia, ustawiasz parametry lub poziomy w dB |
-| [references/wyjscie-16-bit-i-ogon-poglosu.md](references/wyjscie-16-bit-i-ogon-poglosu.md) | gdy słychać przester, pogłos się urywa, wystąpił `KeyError` albo przetwarzasz serię plików |
-| [references/pomiar-i-porownanie-ab.md](references/pomiar-i-porownanie-ab.md) | gdy mierzysz skutek efektu, porównujesz wersje A/B albo wykonujesz kontrolę końcową |
+| [references/effect-and-parameter-selection.md](references/effect-and-parameter-selection.md) | gdy dobierasz efekt do opisu brzmienia, ustawiasz parametry lub poziomy w dB |
+| [references/16-bit-output-and-reverb-tail.md](references/16-bit-output-and-reverb-tail.md) | gdy słychać przester, pogłos się urywa, wystąpił `KeyError` albo przetwarzasz serię plików |
+| [references/measurement-and-ab-comparison.md](references/measurement-and-ab-comparison.md) | gdy mierzysz skutek efektu, porównujesz wersje A/B albo wykonujesz kontrolę końcową |
 | [scripts/pomiar-efektu.py](scripts/pomiar-efektu.py) | gdy trzeba zmierzyć głośność, true peak, widmo, crest i THD przed i po efekcie |
 
 ---

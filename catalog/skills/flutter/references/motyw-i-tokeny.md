@@ -51,7 +51,7 @@ Próg tekstu 4,5:1 (3:1 od 24 px albo 19 px pogrubionego). Każdą nową parę p
 
 ## Pismo
 
-- **Krój zmienny z `zasoby/kroje`** (np. `Figtree[wght].ttf`, 62 KB, ma polskie znaki) skopiuj do
+- **Krój zmienny z `assets/kroje`** (np. `Figtree[wght].ttf`, 62 KB, ma polskie znaki) skopiuj do
   `assets/kroje/` i zadeklaruj w `pubspec.yaml` pod `flutter: fonts:`. Ciężary ustawiasz przez
   `fontVariations: [FontVariation('wght', 650)]`, a `fontWeight` zostaw jako przybliżenie dla silnika
   bez obsługi osi.

@@ -67,9 +67,9 @@ REGISTRY_DIR, SKILLS_DIR = "registry", "skills"
 VMS_FILE, CATEGORIES_FILE, ALIASES_FILE = "vms.json", "categories.json", "aliases.json"
 EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cache/system/programs-jobs")
 GROUP_LIMIT = 500  # znaków opisu kategorii w `catalog` bez category i opisu maszyny w `vm_catalog`
-CATEGORY_TEXT_LIMIT = 160  # etap 1: znaków opisu narzędzia kategorii (pierwsze zdanie opisu kategorii)
-LIST_LIMIT = 250  # etap 1: znaków opisu programu w wykazie kategorii i w `search`
-DESCRIBE_LIMIT = 1500  # etap 2: znaków opisu programu w `describe`
+CATEGORY_TEXT_LIMIT = 160  # wykaz kategorii: znaków opisu narzędzia kategorii (pierwsze zdanie opisu kategorii)
+LIST_LIMIT = 250  # wykaz kategorii: znaków opisu programu w wykazie kategorii i w `search`
+DESCRIBE_LIMIT = 1500  # karta programu: znaków opisu programu w `describe`
 CATEGORY_QUERY_LIMIT = 30  # pozycji wyniku narzędzia kategorii z polem `query`
 RESULT_LIMIT = 10000  # znaków wyniku narzędzia (MAX_MCP_OUTPUT_TOKENS=4000); reszta w pliku
 SKILL_MARGIN = 700  # znaków zapasu na nagłówek skilla, wskazanie pliku i wykaz materiałów dodatkowych
@@ -446,7 +446,7 @@ def trim_description(text: str, limit: int) -> str:
 
 
 def describe_card(name: str, entry: dict) -> str:
-    """Karta programu (etap 2): nagłówek i opis szczegółowy w granicach DESCRIBE_LIMIT; pełny wpis w pliku rejestru."""
+    """Karta programu (narzędzie `describe`): nagłówek i opis szczegółowy w granicach DESCRIBE_LIMIT; pełny wpis w pliku rejestru."""
     header = [f"{name} — kategoria {entry['_category']}" + (" [skill opcjonalny]" if optional_skill(entry) else ""),
               f"ścieżka: {entry.get('path', '-')}" + (f" | wersja: {entry['version']}" if entry.get("version") else "")
               + (f" | zweryfikowano: {entry['verified']}" if entry.get("verified") else "")]
@@ -926,7 +926,7 @@ def tool_catalog(arg: dict) -> str:
     """Bez `category` wykaz kategorii, z `category` programy tej kategorii; po tekście odnośniki do zasobu katalogu i skilli."""
     category = text_argument(arg, "category", high=60)
     text = tool_list({"category": category}) if category else tool_categories({})
-    catalog_link(programs_prompts.CATALOG_URI, catalog_path(CATEGORIES_FILE), "kategorie i programy przydziału (etap 1+2)", "katalog")
+    catalog_link(programs_prompts.CATALOG_URI, catalog_path(CATEGORIES_FILE), "kategorie i programy przydziału (instrukcja serwera i wykaz programów kategorii)", "katalog")
     if category:
         catalog_skill_links(category)
     return text
@@ -1211,7 +1211,7 @@ def category_listing(name: str) -> str:
 
 
 def catalog_resource_text() -> str:
-    """Zasób `danaco://programs/catalog`: etap 1 (instrukcja serwera) i etap 2 (programy) dla każdej kategorii przydziału."""
+    """Zasób `danaco://programs/catalog`: instrukcja serwera i wykaz programów dla każdej kategorii przydziału."""
     text = [instructions(), "", catalog_overview()]
     for name, category in sorted(INDEX.categories.items()):
         if category["count"]:

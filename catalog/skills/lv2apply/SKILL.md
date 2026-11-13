@@ -147,7 +147,7 @@ mkdir -p "$TMPDIR/spis" && cd "$TMPDIR/spis" && sh "$SKILL_DIR/scripts/spis-wtyc
 | LSP `chorus`, `flanger`, `phaser`, `filter`, `slap_delay`, `impulse_reverb` | z `lv2info` | działają |
 
 Nie działają: kompresory, limitery, korektory i noise gate'y LSP (kod 139), x42 `dpl`, `fil4`, `fat1` i wtyczki
-MIDI (porty atom), pogłosy Dragonfly. Pełny spis z liczbami: `references/zgodnosc-wtyczek.md`.
+MIDI (porty atom), pogłosy Dragonfly. Pełny spis z liczbami: `references/plugin-compatibility.md`.
 
 ## Procedura dla zlecenia
 
@@ -169,8 +169,8 @@ MIDI (porty atom), pogłosy Dragonfly. Pełny spis z liczbami: `references/zgodn
 
 ## Pliki paczki
 
-- `references/przepisy-efektow.md` — sięgnij przy doborze parametrów kompresora, pogłosu i zmiany wysokości, budowie łańcucha i pomiarze wyniku.
-- `references/zgodnosc-wtyczek.md` — sięgnij, gdy wybierasz wtyczkę według zgodności z hostem albo dostajesz kod 139 lub 5–6.
+- `references/effect-recipes.md` — sięgnij przy doborze parametrów kompresora, pogłosu i zmiany wysokości, budowie łańcucha i pomiarze wyniku.
+- `references/plugin-compatibility.md` — sięgnij, gdy wybierasz wtyczkę według zgodności z hostem albo dostajesz kod 139 lub 5–6.
 - `scripts/zastosuj-efekt.sh` — nakłada wtyczkę i od razu sprawdza kod wyjścia i długość wyniku; używaj w pętlach.
 - `scripts/spis-wtyczek.sh` — buduje własny spis zgodności wszystkich wtyczek (ok. 4 minuty), tylko po aktualizacji pakietów.
 

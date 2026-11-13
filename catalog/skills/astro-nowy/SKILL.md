@@ -111,7 +111,7 @@ cd .. && (astro-nowy strona 2>&1 || echo "kod $?")
 | `npx astro build --site https://domena.pl` | budowa z inną domeną bez edycji konfiguracji |
 | `astro-nowy --version` | wersja Astro w szablonie |
 
-Kolekcje, MDX, obrazy, wyspy interaktywne, Tailwind i wdrożenie: `references/tresc-i-wdrozenie.md`.
+Kolekcje, MDX, obrazy, wyspy interaktywne, Tailwind i wdrożenie: `references/content-and-deployment.md`.
 
 ## Pułapki
 
@@ -131,7 +131,7 @@ Kolekcje, MDX, obrazy, wyspy interaktywne, Tailwind i wdrożenie: `references/tr
 
 ## Pliki paczki
 
-- `references/tresc-i-wdrozenie.md` — czytaj, gdy rozbudowujesz kolekcje i schemat, używasz MDX
+- `references/content-and-deployment.md` — czytaj, gdy rozbudowujesz kolekcje i schemat, używasz MDX
   i komponentów, obrazów `astro:assets`, wysp interaktywnych, Tailwind albo wdrażasz `dist/`.
 
 ---

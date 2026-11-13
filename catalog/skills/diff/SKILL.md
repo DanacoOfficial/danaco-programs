@@ -98,7 +98,7 @@ Format unified (`-u`) wygląda tak:
 - Domyślnie diff dodaje 3 wiersze kontekstu; `-U N` zmienia tę liczbę.
 - `\ No newline at end of file` informuje, że poprzedni wiersz nie kończy się znakiem nowej linii.
 
-Pozostałe formaty (normalny, kontekstowy, dwie kolumny, `ed`, dyrektywy preprocesora): `references/formaty-wyjscia.md`.
+Pozostałe formaty (normalny, kontekstowy, dwie kolumny, `ed`, dyrektywy preprocesora): `references/output-formats.md`.
 
 ## 6. Opcje
 
@@ -151,7 +151,7 @@ Pozostałe formaty (normalny, kontekstowy, dwie kolumny, `ed`, dyrektywy preproc
 | `--speed-large-files` | przyspiesza porównanie bardzo dużych plików kosztem dokładności |
 | `--version` | wersja programu |
 
-Pełne opisy opcji dla katalogów i łatek: `references/lataki-i-katalogi.md`.
+Pełne opisy opcji dla katalogów i łatek: `references/patches-and-directories.md`.
 
 ## 7. Przepisy
 
@@ -447,8 +447,8 @@ Brakuje `-N`. Bez niego `diff -r` zgłasza tylko „Only in …”.
 
 ## 11. Pliki paczki
 
-- `references/formaty-wyjscia.md` — sięgnij, gdy trzeba dobrać format różnic do odbiorcy albo rozpoznać format cudzej łatki.
-- `references/lataki-i-katalogi.md` — sięgnij przy porównywaniu drzew, robieniu, sprawdzaniu, stosowaniu i cofaniu łatek oraz przy doborze `-p`.
+- `references/output-formats.md` — sięgnij, gdy trzeba dobrać format różnic do odbiorcy albo rozpoznać format cudzej łatki.
+- `references/patches-and-directories.md` — sięgnij przy porównywaniu drzew, robieniu, sprawdzaniu, stosowaniu i cofaniu łatek oraz przy doborze `-p`.
 - `scripts/zrob-latke.sh` — tworzy łatkę z wykluczeniami i dowodzi na kopii, że odtwarza katalog docelowy.
 - `scripts/raport-roznic.sh` — podsumowuje różnice dwóch katalogów trzema liczbami.
 

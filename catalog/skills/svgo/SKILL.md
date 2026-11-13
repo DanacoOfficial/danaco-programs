@@ -158,7 +158,7 @@ Pusty plik nie jest błędem (kod 0) — w skryptach odrzucaj pliki o rozmiarze 
 Przy pierwszym pliku z nowego źródła porównaj render przed i po: `resvg we.svg a.png`,
 `resvg wy.svg b.png`, `magick compare -metric AE a.png b.png null:` — 0 oznacza identyczne piksele.
 Gdy coś zniknęło, wyłączaj po kolei `mergePaths`, `collapseGroups`, `convertPathData`, `inlineStyles`
-i podnieś `-p`. Szczegóły wtyczek: `references/wtyczki-i-pulapki.md`.
+i podnieś `-p`. Szczegóły wtyczek: `references/plugins-and-pitfalls.md`.
 
 ## Pułapki
 
@@ -174,7 +174,7 @@ i podnieś `-p`. Szczegóły wtyczek: `references/wtyczki-i-pulapki.md`.
 
 ## Pliki paczki
 
-- `references/wtyczki-i-pulapki.md` — kategorie wtyczek `preset-default`, ryzyko wizualne każdej
+- `references/plugins-and-pitfalls.md` — kategorie wtyczek `preset-default`, ryzyko wizualne każdej
   grupy i procedura szukania wtyczki, która zepsuła plik; czytaj, gdy wynik różni się od oryginału
   albo piszesz własną konfigurację.
 - `assets/svgo-logo.config.mjs` — konfiguracja dla gotowego logo (warstwy, `id`, precyzja 3);

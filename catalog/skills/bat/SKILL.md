@@ -125,9 +125,9 @@ printf '\033[31mczerwony\033[0m\n' | bat --paging=never --strip-ansi=always -n |
 
 ## Pliki paczki
 
-- `references/opcje-zakresy-i-styl.md` — czytaj, gdy potrzebujesz pełnej listy opcji, składni
+- `references/options-ranges-and-style.md` — czytaj, gdy potrzebujesz pełnej listy opcji, składni
   zakresów, komponentów stylu, motywów albo zmiennych `BAT_*` i pliku konfiguracji.
-- `references/znaki-git-skladnie-i-wydajnosc.md` — czytaj przy szukaniu niewidocznych znaków, pracy
+- `references/git-marks-syntax-and-performance.md` — czytaj przy szukaniu niewidocznych znaków, pracy
   ze znacznikami git, dodawaniu własnej składni i przy dużych plikach.
 - `scripts/kontekst-zgloszen.sh` — uruchamiaj, gdy linter albo kompilator zwraca wiele zgłoszeń
   `plik:wiersz:kolumna` i każde trzeba obejrzeć w kontekście.

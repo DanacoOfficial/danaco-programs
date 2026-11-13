@@ -144,6 +144,7 @@
     },
     {
       "command": "ansible-playbook",
+      "skill_required": true,
       "id": "danaco-id-0245",
       "path": "/danaco-nexus/danaco-programs/bin/ansible-playbook",
       "category": "devops",
@@ -170,6 +171,7 @@
     },
     {
       "command": "ansible-vault",
+      "skill_required": true,
       "id": "danaco-id-0246",
       "path": "/danaco-nexus/danaco-programs/bin/ansible-vault",
       "category": "devops",
@@ -193,6 +195,7 @@
     },
     {
       "command": "apt",
+      "skill_required": true,
       "id": "danaco-id-1215",
       "path": "/danaco-nexus/danaco-programs/bin/apt",
       "category": "devops",
@@ -506,6 +509,7 @@
     },
     {
       "command": "curl",
+      "skill_required": true,
       "id": "danaco-id-0261",
       "path": "/danaco-nexus/danaco-programs/bin/curl",
       "category": "devops",
@@ -612,6 +616,7 @@
     },
     {
       "command": "docker",
+      "skill_required": true,
       "id": "danaco-id-1211",
       "path": "/danaco-nexus/danaco-programs/bin/docker",
       "category": "devops",
@@ -635,6 +640,7 @@
     },
     {
       "command": "dpkg",
+      "skill_required": true,
       "id": "danaco-id-1216",
       "path": "/danaco-nexus/danaco-programs/bin/dpkg",
       "category": "devops",
@@ -658,6 +664,7 @@
     },
     {
       "command": "find",
+      "skill_required": true,
       "id": "danaco-id-0269",
       "path": "/danaco-nexus/danaco-programs/bin/find",
       "category": "devops",
@@ -839,6 +846,7 @@
     },
     {
       "command": "helm",
+      "skill_required": true,
       "id": "danaco-id-0278",
       "path": "/danaco-nexus/danaco-programs/bin/helm",
       "category": "devops",
@@ -1150,6 +1158,7 @@
     },
     {
       "command": "kubectl",
+      "skill_required": true,
       "id": "danaco-id-0292",
       "path": "/danaco-nexus/danaco-programs/bin/kubectl",
       "category": "devops",
@@ -1465,6 +1474,7 @@
     },
     {
       "command": "mv",
+      "skill_required": true,
       "id": "danaco-id-0310",
       "path": "/danaco-nexus/danaco-programs/bin/mv",
       "category": "devops",
@@ -1657,6 +1667,7 @@
     },
     {
       "command": "podman",
+      "skill_required": true,
       "id": "danaco-id-0318",
       "path": "/danaco-nexus/danaco-programs/bin/podman",
       "category": "devops",
@@ -1932,6 +1943,7 @@
     },
     {
       "command": "rclone",
+      "skill_required": true,
       "id": "danaco-id-0332",
       "path": "/danaco-nexus/danaco-programs/bin/rclone",
       "category": "devops",
@@ -2025,6 +2037,7 @@
     },
     {
       "command": "rm",
+      "skill_required": true,
       "id": "danaco-id-0336",
       "path": "/danaco-nexus/danaco-programs/bin/rm",
       "category": "devops",
@@ -2046,6 +2059,7 @@
     },
     {
       "command": "rsync",
+      "skill_required": true,
       "id": "danaco-id-0337",
       "path": "/danaco-nexus/danaco-programs/bin/rsync",
       "category": "devops",
@@ -2112,6 +2126,7 @@
     },
     {
       "command": "ssh",
+      "skill_required": true,
       "id": "danaco-id-0341",
       "path": "/danaco-nexus/danaco-programs/bin/ssh",
       "category": "devops",
@@ -2266,6 +2281,7 @@
     },
     {
       "command": "tar",
+      "skill_required": true,
       "id": "danaco-id-0349",
       "path": "/danaco-nexus/danaco-programs/bin/tar",
       "category": "devops",
@@ -2309,6 +2325,7 @@
     },
     {
       "command": "tofu",
+      "skill_required": true,
       "id": "danaco-id-0351",
       "path": "/danaco-nexus/danaco-programs/bin/tofu",
       "category": "devops",

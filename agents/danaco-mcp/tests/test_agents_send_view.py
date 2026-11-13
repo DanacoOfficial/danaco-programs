@@ -56,7 +56,7 @@ class SendViewTests(WatchCase):
     def test_text_is_identical_with_links_disabled(self) -> None:
         self.started()
         with_links = self.call_send(1, "treść wiadomości")["content"][0]["text"]
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "0"}):
             plain = self.call_send(1, "treść wiadomości")
         self.assertEqual([block["type"] for block in plain["content"]], ["text"])
         self.assertEqual(plain["content"][0]["text"], with_links)

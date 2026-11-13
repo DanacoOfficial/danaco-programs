@@ -79,7 +79,7 @@ Raporty zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest 
 `log { output file … }` w bloku witryny). Plik `caddy.log` w `…/logs/caddy/` to dziennik pracy samego
 Caddy (start, certyfikaty, błędy), nie dziennik dostępu. Katalog `/etc/danaco/caddy` na danaco-nexus
 zawiera tylko sekrety serwera Caddy, nie dzienniki. Pełna lista i obsługa rotacji:
-`references/dzienniki-caddy.md`.
+`references/caddy-logs.md`.
 
 ## 5. Szybki start
 
@@ -117,7 +117,7 @@ liczy raport z jednego dnia z poprawnym czasem obsługi, czwarte czyta prawdziwy
 | `--no-global-config` | bez pliku konfiguracji instalacji (wraca panel REFERRERS) |
 | `--dcf` | ścieżka domyślnej konfiguracji |
 
-Pełny opis opcji, paneli i formatów: `references/opcje-i-formaty.md`.
+Pełny opis opcji, paneli i formatów: `references/options-and-formats.md`.
 
 ## 7. Zmierzone zachowania
 
@@ -436,8 +436,8 @@ wydziela je do osobnych plików).
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/opcje-i-formaty.md](references/opcje-i-formaty.md) | gdy potrzebujesz pełnej listy opcji, paneli, formatów dziennika albo własnego `--log-format` |
-| [references/dzienniki-caddy.md](references/dzienniki-caddy.md) | gdy szukasz dziennika witryny na danaco-nexus lub danaco-server, łączysz pliki po rotacji albo czytasz JSON Caddy |
+| [references/options-and-formats.md](references/options-and-formats.md) | gdy potrzebujesz pełnej listy opcji, paneli, formatów dziennika albo własnego `--log-format` |
+| [references/caddy-logs.md](references/caddy-logs.md) | gdy szukasz dziennika witryny na danaco-nexus lub danaco-server, łączysz pliki po rotacji albo czytasz JSON Caddy |
 | [scripts/filtr-dziennika.py](scripts/filtr-dziennika.py) | gdy trzeba wyciąć okno dat albo jeden host przed raportem |
 | [scripts/raport-caddy.sh](scripts/raport-caddy.sh) | gdy raport z dziennika Caddy ma mieć poprawny czas obsługi żądań |
 | [scripts/podsumuj-raport.py](scripts/podsumuj-raport.py) | gdy z raportu JSON potrzebne jest krótkie podsumowanie tekstowe |

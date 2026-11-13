@@ -4,7 +4,7 @@
 Moduł należy do serwera `danaco-agents-mcp`. Obserwator to wątek-demon: startuje przy pierwszym `danaco_agent_start` albo `danaco_agent_send`
 w procesie (`ensure_started`), co 2 s czyta wpisy rejestru TEJ sesji (`<konto>.<sesja>.<numer>.json` w `agent_registry.registry_dir()`; bez
 zamków zapisu, wpis niepełny jest pomijany do następnego cyklu) i przy zmianie `state` wysyła:
-  - `notifications/message` (logger `danaco.agents`) wg pola `notify` wpisu (none | error | finish; brak pola = `DCC_BACKGROUND_AGENTS_NOTIFY`,
+  - `notifications/message` (logger `danaco.agents`) wg pola `notify` wpisu (none | error | finish; brak pola = `DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY`,
     domyślnie finish),
   - `notifications/resources/updated` dla `danaco://agent/<n>/status` (i `…/result` przy finished/error),
   - odświeżenie `session.json` (`session_summary.refresh("agent")`).
@@ -46,7 +46,7 @@ ACTIVE_STATES = ("starting", "working", "ready")
 RESULT_STATES = ("finished", "error", "stopped")
 NOTIFY_VALUES = ("none", "finish", "error")
 NOTIFY_DEFAULT = "finish"
-NOTIFY_VARIABLE = "DCC_BACKGROUND_AGENTS_NOTIFY"
+NOTIFY_VARIABLE = "DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY"
 STATUS_URI = "danaco://agent/{number}/status"
 RESULT_URI = "danaco://agent/{number}/result"
 AGENTS_URI = "danaco://agents"

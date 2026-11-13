@@ -20,7 +20,7 @@ import agent_watch as W  # noqa: E402
 import background_agents as A  # noqa: E402
 import test_agents_watch as TW  # noqa: E402
 
-PROGRESS_ENV = {"DCC_TOOLS_CORE_PROGRESS_AFTER_MS": "0", "DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS": "100"}
+PROGRESS_ENV = {"DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS": "0", "DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS": "100"}
 
 
 class ResultViewCase(TW.WatchCase):
@@ -102,7 +102,7 @@ class ResultLinksTests(ResultViewCase):
         self.started()
         self.write_result()
         self.set_state(1, "zakonczony", koniec=A.teraz(), tur=2)
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "0"}):
             plain = self.call({"number": 1})
         response = self.call({"number": 1})
         content = response["result"]["content"]

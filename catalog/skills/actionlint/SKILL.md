@@ -110,7 +110,7 @@ actionlint -config-file .github/actionlint.yaml s.yml && echo "z -config-file: c
 
 ## Pliki paczki
 
-- `references/format-i-konfiguracja.md` — czytaj, gdy budujesz raport z wielu plików (pola JSON,
+- `references/format-and-configuration.md` — czytaj, gdy budujesz raport z wielu plików (pola JSON,
   szablony `-format`), konfigurujesz `actionlint.yaml` (zmienne konfiguracji, ignorowanie per
   plik) albo wpinasz actionlint w pre-commit lub CI.
 - `assets/poprawny.yml` — wzorcowy, czysty workflow do prób i jako punkt odniesienia.

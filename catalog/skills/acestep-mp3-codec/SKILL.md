@@ -89,8 +89,8 @@ bash "$SKILL_DIR/scripts/parametry-audio.sh" ton16.wav | grep -E 'sample_rate|bi
 |---|---|
 | `scripts/obieg-mp3.sh` | kodowanie WAV do MP3 i powrót do WAV z kontrolą nadpisania i rozmiarami |
 | `scripts/parametry-audio.sh` | kontrola wyniku: kodek, częstotliwość, kanały, głębia, czas, rozmiar |
-| `references/tryby-i-przeplywnosc.md` | kierunek pracy, przepływność, głębia WAV, częstotliwość, pomiary |
-| `references/ograniczenia-i-alternatywy.md` | czego polecenie nie robi i kiedy wybrać `lame`, `ffmpeg`, `sox`, `flac` |
+| `references/modes-and-throughput.md` | kierunek pracy, przepływność, głębia WAV, częstotliwość, pomiary |
+| `references/limitations-and-alternatives.md` | czego polecenie nie robi i kiedy wybrać `lame`, `ffmpeg`, `sox`, `flac` |
 
 ---
 

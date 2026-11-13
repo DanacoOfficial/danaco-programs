@@ -91,7 +91,7 @@ Serwer bez `--ui-management` niczego nie zapisuje poza plikami tymczasowymi, kt�
 | `--min-free-memory-mb N` | minimalna wolna pamięć przy ładowaniu |
 | `--busy-timeout-ms N` | czas oczekiwania na zajęty model |
 
-Opcji spoza tabeli nie dopisuj z pamięci: sprawdź `--help`. Szczegóły konfiguracji: `references/konfiguracja-serwera.md`.
+Opcji spoza tabeli nie dopisuj z pamięci: sprawdź `--help`. Szczegóły konfiguracji: `references/server-configuration.md`.
 
 ## Przepisy
 
@@ -175,7 +175,7 @@ curl -s http://127.0.0.1:28091/health
 ### C. Usługa z modelem syntezy lub rozpoznawania
 
 1. Ustal rodzinę i sprawdź, czy wagi z jednym plikiem GGUF są na serwerze.
-2. Przygotuj `server.json` według wzoru z `references/konfiguracja-serwera.md`, z `lazy_load: true`.
+2. Przygotuj `server.json` według wzoru z `references/server-configuration.md`, z `lazy_load: true`.
 3. Ustaw limity pamięci i bezczynności.
 4. Uruchom serwer w tle z dziennikiem w `$TMPDIR`.
 5. Sprawdź `/health` i `/v1/models`, a po pierwszym żądaniu ponownie `/health`.
@@ -433,8 +433,8 @@ Serwer jest współdzielony z innymi usługami, więc nie zajmuj wszystkich wąt
 
 ## Pliki paczki
 
-- `references/konfiguracja-serwera.md`: sięgnij po nią, gdy uruchamiasz serwer z interfejsem lub plikiem konfiguracji, ustawiasz limity pamięci albo analizujesz błąd startu.
-- `references/eksploatacja-i-diagnostyka.md`: sięgnij po nią, gdy sprawdzasz stan serwera, wybierasz port, zatrzymujesz serwer albo diagnozujesz błędy.
+- `references/server-configuration.md`: sięgnij po nią, gdy uruchamiasz serwer z interfejsem lub plikiem konfiguracji, ustawiasz limity pamięci albo analizujesz błąd startu.
+- `references/operations-and-diagnostics.md`: sięgnij po nią, gdy sprawdzasz stan serwera, wybierasz port, zatrzymujesz serwer albo diagnozujesz błędy.
 - `scripts/serwer-probny.sh`: uruchom go, żeby wystartować serwer próbny na adresie lokalnym, odczytać stan i zatrzymać serwer.
 
 ---

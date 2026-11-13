@@ -1,6 +1,6 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Bloki `resource_link` w wyniku `danaco_programs_catalog`: odnośnik do zasobu katalogu, odnośniki do skilli programów kategorii,
-odnośniki `file://` przy wyłączonych zasobach, kategoria spoza przydziału, `DCC_TOOLS_CORE_RESULT_LINKS=0` i `tools/list` bez różnic."""
+odnośniki `file://` przy wyłączonych zasobach, kategoria spoza przydziału, `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS=0` i `tools/list` bez różnic."""
 from __future__ import annotations
 
 import json
@@ -18,7 +18,7 @@ sys.path.insert(0, str(TESTS.parent))
 import test_prompts as fixtures  # noqa: E402
 import tools_list_snapshot  # noqa: E402
 
-CATALOG_DESCRIPTION = "kategorie i programy przydziału (etap 1+2)"
+CATALOG_DESCRIPTION = "kategorie i programy przydziału (instrukcja serwera i wykaz programów kategorii)"
 
 
 def links_of(result: dict) -> list[dict]:
@@ -39,7 +39,7 @@ class CatalogLinksTests(unittest.TestCase):
         (self.root / "exchange").mkdir()
         self.env = dict(os.environ, DANACO_CATALOG=str(self.catalog), DANACO_PROGRAMS_MODE="local",
                         DANACO_EXCHANGE_DIR=str(self.root / "exchange"), HOME=str(self.root), TMPDIR=str(self.root))
-        for variable in ("DANACO_ASSIGNMENT", "DCC_TOOLS_CORE_RESOURCES", "DCC_TOOLS_CORE_RESULT_LINKS", "DCC_TOOLS_CORE_RESULT_LINKS_MAX"):
+        for variable in ("DANACO_ASSIGNMENT", "DANACO_CODE_CLI_TOOLS_CORE_RESOURCES", "DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS", "DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX"):
             self.env.pop(variable, None)
         self.clients: list[fixtures.Client] = []
 
@@ -84,12 +84,12 @@ class CatalogLinksTests(unittest.TestCase):
 
     def test_result_links_disabled_gives_no_blocks(self):
         for arguments in ({}, {"category": "data"}):
-            result = self.call(arguments, {"categories": ["data"]}, DCC_TOOLS_CORE_RESULT_LINKS="0")
+            result = self.call(arguments, {"categories": ["data"]}, DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS="0")
             self.assertEqual(links_of(result), [])
             self.assertEqual(len(result["content"]), 1)
 
     def test_resources_disabled_gives_file_links(self):
-        result = self.call({"category": "data"}, {"categories": ["data"]}, DCC_TOOLS_CORE_RESOURCES="0")
+        result = self.call({"category": "data"}, {"categories": ["data"]}, DANACO_CODE_CLI_TOOLS_CORE_RESOURCES="0")
         links = links_of(result)
         self.assertEqual([link["uri"] for link in links],
                          [(self.catalog / "categories.json").as_uri(), (self.catalog / "skills" / "csvx-skill" / "SKILL.md").as_uri(),
@@ -97,19 +97,19 @@ class CatalogLinksTests(unittest.TestCase):
         self.assertEqual(links[0]["mimeType"], "application/json")
 
     def test_links_limit_keeps_catalog_first(self):
-        result = self.call({"category": "data"}, {"categories": ["data"]}, DCC_TOOLS_CORE_RESULT_LINKS_MAX="2")
+        result = self.call({"category": "data"}, {"categories": ["data"]}, DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX="2")
         self.assertEqual([link["uri"] for link in links_of(result)], ["danaco://programs/catalog", "danaco://programs/skill/csvx-skill"])
 
     def test_text_is_identical_with_and_without_links(self):
         for arguments in ({}, {"category": "data"}):
             with_links = self.call(arguments, {"categories": ["data"]})["content"][0]["text"]
-            without = self.call(arguments, {"categories": ["data"]}, DCC_TOOLS_CORE_RESULT_LINKS="0")["content"][0]["text"]
+            without = self.call(arguments, {"categories": ["data"]}, DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS="0")["content"][0]["text"]
             self.assertEqual(with_links, without)
 
     def test_tools_list_unchanged_by_links(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "0"}):
             off = tools_list_snapshot.dump("programs")
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "1"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "1"}):
             on = tools_list_snapshot.dump("programs")
         self.assertEqual(on, off)
         names = [t["name"] for t in json.loads(on.decode("utf-8").splitlines()[2])["result"]["tools"]]

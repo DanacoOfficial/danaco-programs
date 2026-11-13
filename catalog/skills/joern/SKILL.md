@@ -41,7 +41,7 @@ Mocne strony potwierdzone na serwerze:
 - Ten sam silnik CPGQL działa niezależnie od języka analizowanego kodu.
 - Tryb serwera REST działa w pełnym cyklu: `POST /query` zwraca `uuid`, a `GET /result/<uuid>`
   zwraca wynik.
-- Pierwsze zapytanie można zbudować z kilku operatorów (sekcja 6), bez nauki całej dokumentacji.
+- Pierwsze zapytanie można zbudować z kilku operatorów (sekcja „Podstawy CPGQL”), bez nauki całej dokumentacji.
 
 ## 2. Kiedy inny program zamiast `joern`
 
@@ -99,7 +99,7 @@ Zasady dla automatyzacji:
 | `importCode("katalog")` w skrypcie | zbudowanie CPG wewnątrz skryptu |
 | `cpg.method`, `cpg.call`, `.reachableByFlows(...)` | podstawowe operatory CPGQL |
 
-Katalog roboczy `workspace/` powstaje w katalogu uruchomienia (sekcja 8).
+Katalog roboczy `workspace/` powstaje w katalogu uruchomienia (sekcja „Katalog workspace”).
 
 ## 6. Podstawy CPGQL
 
@@ -319,7 +319,7 @@ Uruchomienie, cykl i zatrzymanie: `references/serwer-rest.md`.
 
 | Zlecenie | Co zrobić |
 |---|---|
-| „Czy dane od użytkownika trafiają do tej funkcji?” | zapytanie `reachableByFlows` ze źródłem i celem (sekcja 6) |
+| „Czy dane od użytkownika trafiają do tej funkcji?” | zapytanie `reachableByFlows` ze źródłem i celem (sekcja „Podstawy CPGQL”) |
 | „Kto wywołuje `eval`?” | `cpg.call.name("eval")` i `.caller.name.l` |
 | „Znajdź magiczne liczby w kodzie” | `cpg.literal.code.l` |
 | „Jakich zmiennych używa ta funkcja?” | `cpg.method.name("f").ast.isIdentifier.name.l.distinct` |
@@ -374,7 +374,7 @@ krokiem (`joern-parse`), opisanym w skillu `joern-parse`.
 1. Przygotuj kod do analizy w katalogu `kod_c` (albo innym) w katalogu roboczym.
 2. W skrypcie zacznij od `importCode("katalog")`.
 3. Sformułuj pytanie jednym zdaniem, na przykład „czy dane z `argv` dochodzą do `strcpy`?”.
-4. Wybierz punkt startowy i filtr dla źródła i dla celu (sekcja 6): `cpg.method.name("main").parameter.name("argv")`
+4. Wybierz punkt startowy i filtr dla źródła i dla celu (sekcja „Podstawy CPGQL”): `cpg.method.name("main").parameter.name("argv")`
    i `cpg.call.name("strcpy").argument(2)`.
 5. Połącz je operatorem `reachableByFlows` i zakończ materializacją `.l`.
 6. Wypisz wynik jawnie: `println` z liczbą ścieżek i `foreach(println)` dla elementów.
@@ -421,7 +421,7 @@ wyniku. Zawsze sprawdzaj źródło i cel osobno, zanim uznasz pusty wynik za dow
 5. Wynik porównano z niezależnym narzędziem lub ręcznym przeglądem kodu.
 6. Katalog `workspace/` usunięto przed analizą zmienionego kodu.
 7. Serwer REST (jeśli był) zatrzymano, port wolny.
-8. W raporcie jest informacja, że analiza statyczna może pominąć przepływy (sekcja 18).
+8. W raporcie jest informacja, że analiza statyczna może pominąć przepływy (sekcja „Ograniczenia analizy przepływu”).
 9. Raport wymienia, które pliki i które języki objęto grafem, a które pominięto.
 10. Raport podaje wersję Joern (4.0.640) i polecenia, którymi wynik można powtórzyć.
 11. Skrypty `.sc` użyte w analizie zapisano w katalogu projektu, a nie w `~`.

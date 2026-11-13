@@ -124,7 +124,7 @@ reguły z kodami i nazwami (`layout.spacing`, `capitalisation.keywords`).
 
 ## Pliki paczki
 
-- `references/konfiguracja-i-ci.md` — czytaj, gdy piszesz `.sqlfluff` dla projektu (reguły, długość
+- `references/configuration-and-ci.md` — czytaj, gdy piszesz `.sqlfluff` dla projektu (reguły, długość
   wiersza, wielkość liter, szablony Jinja), wpinasz sqlfluff w pre-commit albo CI, albo przyjmujesz
   istniejący kod z setkami naruszeń.
 

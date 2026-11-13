@@ -25,7 +25,7 @@ man i metadanymi. Pakiet `linux system` korzysta z systemowego Pythona dystrybuc
 | jeden plik wykonywalny bez Pythona u odbiorcy | `pyinstaller`, `nuitka` |
 | `.deb` albo `.rpm` z gotowych plików dowolnego języka | `nfpm` |
 | Flatpak z ręcznego manifestu | `flatpak-builder` (wymaga runtime z Flathub) |
-| AppImage | `linuxdeploy`, `appimagetool` (`briefcase … appimage` nie działa, sekcja 2) |
+| AppImage | `linuxdeploy`, `appimagetool` (`briefcase … appimage` nie działa, sekcja „Instalacja i stan na serwerze”) |
 | aplikacja okienkowa Qt w Pythonie | `python-aplikacje` (PySide6), pakowanie `pyinstaller` |
 | narzędzie CLI dla programistów | wheel, `uv tool install` |
 

@@ -39,7 +39,7 @@ gotestsum --format testname --junitfile junit.xml -- -race -count=1 ./...
 Flagi gotestsum przed `--`, flagi `go test` (`-race`, `-cover`, `-run`, `-count`, `-short`) po `--`.
 Najważniejsze flagi gotestsum: `--format`, `--junitfile`, `--jsonfile`, `--rerun-fails`,
 `--packages`, `--rerun-fails-report`, `--max-fails`, `--hide-summary`. Pełny przegląd:
-`references/opcje-i-formaty.md`.
+`references/options-and-formats.md`.
 
 ## Przepisy
 
@@ -148,7 +148,7 @@ tail -1 wynik.txt
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [scripts/modul-probny.sh](scripts/modul-probny.sh) | gdy chcesz sprawdzić działanie gotestsum na module z porażką, testem niestabilnym i wolnym testem |
-| [references/opcje-i-formaty.md](references/opcje-i-formaty.md) | gdy potrzebujesz pełnej listy opcji, formatów, nazw w JUnit, akcji po testach albo zasad nazywania testów |
+| [references/options-and-formats.md](references/options-and-formats.md) | gdy potrzebujesz pełnej listy opcji, formatów, nazw w JUnit, akcji po testach albo zasad nazywania testów |
 
 ---
 

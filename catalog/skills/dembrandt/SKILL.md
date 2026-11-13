@@ -78,7 +78,7 @@ Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w `$TMPDIR`, nigdy w `~`.
 
 ## 4. Najważniejsze opcje
 
-Wzorzec: `dembrandt URL [ścieżki...] [opcje]`. Pełna tabela opcji: `references/opcje-i-formaty-eksportu.md`.
+Wzorzec: `dembrandt URL [ścieżki...] [opcje]`. Pełna tabela opcji: `references/options-and-export-formats.md`.
 
 | Opcja | Działanie |
 |---|---|
@@ -104,7 +104,7 @@ Wzorzec: `dembrandt URL [ścieżki...] [opcje]`. Pełna tabela opcji: `reference
 - Plik shadcn wylicza sloty, których nie wykryto; zostają na wartościach domyślnych.
 - `--compare` zwraca liczbę dryfu względem progu 10 oraz kod wyjścia.
 
-Warstwy tokenów i porządkowanie palety: `references/system-tokenow-ze-strony.md`.
+Warstwy tokenów i porządkowanie palety: `references/token-system-from-page.md`.
 
 ## 6. Zasady działania
 
@@ -299,7 +299,7 @@ dembrandt https://klient.pl --stealth --no-sandbox
 3. Zapisz role i prymitywy w `_brand.yml` (`python-brand-yml`).
 4. Wygeneruj zmienne CSS i inne formaty (`style-dictionary`).
 
-Szczegóły: `references/system-tokenow-ze-strony.md`.
+Szczegóły: `references/token-system-from-page.md`.
 
 ## 12. Diagnoza: ekstrakcja nie działa
 
@@ -460,8 +460,8 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/opcje-i-formaty-eksportu.md` | gdy trzeba dobrać opcje, formaty eksportu, kontrolę dryfu i kontrast albo rozwiązać błąd |
-| `references/system-tokenow-ze-strony.md` | gdy wynik ma stać się systemem tokenów, audytem lub monitoringiem |
+| `references/options-and-export-formats.md` | gdy trzeba dobrać opcje, formaty eksportu, kontrolę dryfu i kontrast albo rozwiązać błąd |
+| `references/token-system-from-page.md` | gdy wynik ma stać się systemem tokenów, audytem lub monitoringiem |
 | `scripts/uruchom-na-stronie-lokalnej.sh` | gdy trzeba uruchomić `dembrandt` na lokalnym pliku HTML (przepisy 2 do 12) |
 | `assets/strona-testowa.html` | gdy potrzebna jest strona wzorcowa do przepisów i prób |
 

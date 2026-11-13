@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Buduje z rejestru catalog/registry/<dzial>.json (16 dzialow, opisy w catalog/categories.json):
 - /danaco-nexus/danaco-programs/catalog/INDEX.md - spis programow z opisami (dowiazanie: /danaco-nexus/danaco-programs/INDEX.md;
   lezy w katalog/, bo katalog jest zapisywalny dla grupy danaco-programs-write),
@@ -98,7 +99,7 @@ def _rozwin(schemat, korzen):
 def waliduj(wartosc, schemat, korzen, sciezka="$"):
     """Zwraca liste bledow (napisy). Obsluguje: type, enum, const, required, properties,
     additionalProperties (false), items, minItems, maxItems, minLength, maxLength, pattern, $ref,
-    if/then (z required/const w warunku)."""
+    if/then (z required/const w warunku), not (wykluczenie pól przez required)."""
     s = _rozwin(schemat, korzen)
     bledy = []
     typ = s.get("type")
@@ -136,6 +137,9 @@ def waliduj(wartosc, schemat, korzen, sciezka="$"):
                 bledy.append(f"{sciezka}: nieznane pole {pole}")
         if "if" in s and "then" in s and not waliduj(wartosc, s["if"], korzen, sciezka):
             bledy += waliduj(wartosc, s["then"], korzen, sciezka)
+        # "not": wartość nie może spełniać podschematu (np. wykluczające się pola skill_optional i skill_required)
+        if "not" in s and not waliduj(wartosc, s["not"], korzen, sciezka):
+            bledy.append(f"{sciezka}: niedozwolone połączenie pól {s['not'].get('required', [])}")
     return bledy
 
 

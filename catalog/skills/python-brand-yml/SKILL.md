@@ -96,7 +96,7 @@ Najczęściej używane elementy biblioteki:
   tokeny zachowały odwołania `{color.palette.nazwa}`.
 - `ValidationError` wskazuje ścieżkę błędnego pola, na przykład `typography.fonts.0.file.files.0`.
 
-Format pliku i walidacja: `references/format-brand-yml-i-walidacja.md`.
+Format pliku i walidacja: `references/brand-yml-format-and-validation.md`.
 
 ## 6. Zasady działania
 
@@ -271,7 +271,7 @@ Plik `tokeny.json` w formacie DTCG przyjmie Penpot; sposób importu opisuje skil
 3. Zbuduj zmienne CSS `style-dictionary` z `outputReferences`.
 4. Sprawdź kontrast par tekst i tło.
 
-Warstwy tokenów, konfiguracja `style-dictionary` i porządkowanie palety: `references/potok-tokenow-dtcg-i-css.md`.
+Warstwy tokenów, konfiguracja `style-dictionary` i porządkowanie palety: `references/dtcg-and-css-token-pipeline.md`.
 
 ## 12. Diagnoza: plik marki nie działa
 
@@ -442,8 +442,8 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/format-brand-yml-i-walidacja.md` | gdy trzeba napisać lub poprawić `_brand.yml`, zrozumieć role kolorów albo błąd walidacji |
-| `references/potok-tokenow-dtcg-i-css.md` | gdy z pliku marki trzeba zrobić tokeny DTCG i CSS albo uporządkować paletę z `dembrandt` |
+| `references/brand-yml-format-and-validation.md` | gdy trzeba napisać lub poprawić `_brand.yml`, zrozumieć role kolorów albo błąd walidacji |
+| `references/dtcg-and-css-token-pipeline.md` | gdy z pliku marki trzeba zrobić tokeny DTCG i CSS albo uporządkować paletę z `dembrandt` |
 | `scripts/brand-na-dtcg.py` | gdy trzeba zamienić `_brand.yml` na tokeny DTCG z odwołaniami (przepisy 6 do 9) |
 | `assets/przyklad-brand.yml` | gdy potrzebny jest wzorcowy plik marki do przepisów i jako szablon (przepisy 2 do 9) |
 

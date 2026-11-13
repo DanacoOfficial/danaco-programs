@@ -129,7 +129,7 @@ Lista 18 wpisów (Joern 4.0.640): `swiftsrc`, `csharpsrc`, `golang`, `csharp`, `
 
 ## 8. Typowy przebieg
 
-1. Ustal katalogi z kodem do analizy (tylko potrzebne; sekcja 10).
+1. Ustal katalogi z kodem do analizy (tylko potrzebne; sekcja „Czas i pamięć”).
 2. Sprawdź listę frontendów: `joern-parse --list-languages`.
 3. Zbuduj graf: `joern-parse katalog -o cpg-projekt.bin < /dev/null`.
 4. Potwierdź wynik: komunikat `Successfully wrote graph to` i niepusty plik.
@@ -287,7 +287,7 @@ wynikowych i porządek po pracy: `references/duze-repozytoria.md`.
 
 | Zlecenie | Co zrobić |
 |---|---|
-| „Zbuduj graf kodu tego projektu” | `joern-parse katalog -o cpg-projekt.bin`, potem weryfikacja z sekcji 12 |
+| „Zbuduj graf kodu tego projektu” | `joern-parse katalog -o cpg-projekt.bin`, potem weryfikacja z sekcji „Weryfikacja wyniku” |
 | „Zrób analizę dużego repozytorium, potem kilka zapytań” | graf raz, zapytania w skillu `joern` |
 | „Projekt jest w Pythonie i JavaScripcie” | dwa grafy: `--language pythonsrc` i `--language jssrc` |
 | „Graf wyszedł pusty” | sprawdź `--list-languages` i wskaż `--language` |

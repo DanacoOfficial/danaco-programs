@@ -3,6 +3,7 @@
   "tools": [
     {
       "command": "adb",
+      "skill_required": true,
       "id": "danaco-id-0930",
       "path": "/danaco-nexus/danaco-programs/bin/adb",
       "category": "mobile",
@@ -264,6 +265,7 @@
     },
     {
       "command": "fastboot",
+      "skill_required": true,
       "id": "danaco-id-0938",
       "path": "/danaco-nexus/danaco-programs/bin/fastboot",
       "category": "mobile",
@@ -309,6 +311,7 @@
     },
     {
       "command": "flutter",
+      "skill_required": true,
       "id": "danaco-id-0940",
       "path": "/danaco-nexus/danaco-programs/bin/flutter",
       "category": "mobile",

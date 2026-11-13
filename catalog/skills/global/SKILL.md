@@ -185,20 +185,20 @@ ls HTML | grep -c html
 | etykiety `pygments` nie działają | brak skryptu parsera w zaszytej ścieżce | `native-ctags` |
 | `global -x main` w Go zwraca też `package main` | wyjątek w etykiecie ctags: słowo kluczowe w deklaracji pakietu traktowane jak symbol | odfiltruj wynik po rodzaju symbolu albo po pliku |
 
-Dodatkowe: `references/etykiety-jezyki-i-htags.md`.
+Dodatkowe: `references/labels-languages-and-htags.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/etykiety-jezyki-i-htags.md](references/etykiety-jezyki-i-htags.md) | gdy dobierasz etykietę parsera, ustalasz obsługiwane języki, używasz htags albo opcji spoza podstawowych |
+| [references/labels-languages-and-htags.md](references/labels-languages-and-htags.md) | gdy dobierasz etykietę parsera, ustalasz obsługiwane języki, używasz htags albo opcji spoza podstawowych |
 | [scripts/szukaj-symbolu.sh](scripts/szukaj-symbolu.sh) | gdy chcesz jednym poleceniem znaleźć definicję i odwołania symbolu bez zapisu w drzewie źródeł |
 | [assets/main.c](assets/main.c) | gdy ćwiczysz wyszukiwanie wywołań funkcji w C |
 | [assets/narzedzia.c](assets/narzedzia.c) | gdy ćwiczysz wyszukiwanie definicji w C |
 | [assets/narzedzia.h](assets/narzedzia.h) | gdy ćwiczysz różnicę między deklaracją a definicją |
 | [assets/przelicznik.py](assets/przelicznik.py) | gdy ćwiczysz indeksowanie Pythona przez Universal Ctags |
 | [assets/serwis.go](assets/serwis.go) | gdy ćwiczysz indeksowanie Go przez Universal Ctags |
-| [references/dobor-narzedzia-pomiar.md](references/dobor-narzedzia-pomiar.md) | gdy wybierasz narzędzie do szukania w kodzie albo liczysz użycia funkcji (rg: 43 trafienia, ast-grep: 15 prawdziwych wywołań) |
+| [references/tool-selection-measurement.md](references/tool-selection-measurement.md) | gdy wybierasz narzędzie do szukania w kodzie albo liczysz użycia funkcji (rg: 43 trafienia, ast-grep: 15 prawdziwych wywołań) |
 
 ---
 

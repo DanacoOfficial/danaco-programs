@@ -40,7 +40,7 @@ Mocne strony:
 - praca w pełni lokalna, bez sieci, bez modeli AI, wyłącznie CPU.
 
 Metadane takie jak GPS, imię i nazwisko autora czy identyfikator konta są w rozumieniu RODO danymi osobowymi.
-Opis tej strony sprawy: `references/pulapki-i-przygotowanie-plikow.md`.
+Opis tej strony sprawy: `references/pitfalls-and-file-preparation.md`.
 
 ## 2. Kiedy innego programu
 
@@ -112,7 +112,7 @@ Dwie decyzje, które trzeba podjąć przy każdym zleceniu:
 2. **Kopia czy nadpisanie.** Domyślna kopia jest bezpieczna. `--inplace` stosuj tylko na kopii materiału, bo nie
    ma mechanizmu cofnięcia.
 
-Szczegóły formatów, zależności i polityk archiwów: `references/formaty-i-opcje.md`.
+Szczegóły formatów, zależności i polityk archiwów: `references/formats-and-options.md`.
 
 ### 4.1. Jak czytać wynik --show
 
@@ -415,7 +415,7 @@ dopisał metadanych z powrotem. Dokumenty z `libreoffice`, `weasyprint` i `scrib
 | `DeprecationWarning` po `--no-sandbox` | piaskownica usunięta w 0.14.0 | usuń flagę |
 | brak wyjścia JSON | `--show` drukuje tekst | parsuj format `klucz: wartość` |
 
-Pełny opis każdej pułapki: `references/pulapki-i-przygotowanie-plikow.md`.
+Pełny opis każdej pułapki: `references/pitfalls-and-file-preparation.md`.
 
 ## 9. Weryfikacja wyniku
 
@@ -430,8 +430,8 @@ Pełny opis każdej pułapki: `references/pulapki-i-przygotowanie-plikow.md`.
 
 ## 10. Pliki paczki
 
-- `references/formaty-i-opcje.md` — sięgnij, gdy trzeba ustalić, czy format klienta jest obsługiwany, wybrać tryb pełny lub lekki, kopię lub nadpisanie, albo politykę dla nierozpoznanych składników archiwów.
-- `references/pulapki-i-przygotowanie-plikow.md` — sięgnij przy planowaniu całego procesu przed wysyłką, przy błędzie bez opisu, przy zaszyfrowanym PDF i gdy trzeba uzasadnić czyszczenie względem danych osobowych.
+- `references/formats-and-options.md` — sięgnij, gdy trzeba ustalić, czy format klienta jest obsługiwany, wybrać tryb pełny lub lekki, kopię lub nadpisanie, albo politykę dla nierozpoznanych składników archiwów.
+- `references/pitfalls-and-file-preparation.md` — sięgnij przy planowaniu całego procesu przed wysyłką, przy błędzie bez opisu, przy zaszyfrowanym PDF i gdy trzeba uzasadnić czyszczenie względem danych osobowych.
 - `scripts/przygotuj-pliki.sh` — tworzy pliki testowe z metadanymi do przepisów; użyj go, gdy potrzebujesz wejścia bez zewnętrznych plików.
 - `scripts/czysc-katalog.sh` — czyści wszystkie pliki katalogu z pominięciem `*.cleaned.*`; użyj go przy wsadzie, żeby uniknąć podwójnego czyszczenia.
 

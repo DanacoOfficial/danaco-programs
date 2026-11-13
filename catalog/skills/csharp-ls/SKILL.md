@@ -54,7 +54,7 @@ rozmowę z serwerem jednym poleceniem.
    Skrypt wypisuje diagnostykę pliku, miejsce definicji, podpowiedź i listę odwołań.
 3. Przy błędzie ładowania uruchom z `--rpclog log.txt` i czytaj ruch JSON-RPC oraz komunikaty
    `window/logMessage` (kody `READ`, `WRITE`, `ERROR`).
-4. Zmianę nazwy lub akcję kodu wykonaj własnym klientem według `references/protokol-lsp.md`.
+4. Zmianę nazwy lub akcję kodu wykonaj własnym klientem według `references/lsp-protocol.md`.
 
 ## Przepisy
 
@@ -176,8 +176,8 @@ cd projekt && csharp-ls --solution App.sln --loglevel info
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/protokol-lsp.md](references/protokol-lsp.md) | gdy piszesz własnego klienta LSP: ramki, kolejność wiadomości, zapytania i odpowiedzi |
-| [references/ladowanie-projektu-i-opcje.md](references/ladowanie-projektu-i-opcje.md) | gdy projekt się nie ładuje, trzeba wybrać rozwiązanie albo dobrać opcje serwera |
+| [references/lsp-protocol.md](references/lsp-protocol.md) | gdy piszesz własnego klienta LSP: ramki, kolejność wiadomości, zapytania i odpowiedzi |
+| [references/project-loading-and-options.md](references/project-loading-and-options.md) | gdy projekt się nie ładuje, trzeba wybrać rozwiązanie albo dobrać opcje serwera |
 | [scripts/lsp-zapytanie.py](scripts/lsp-zapytanie.py) | gdy chcesz jednym poleceniem zapytać o definicję, podpowiedź, odwołania i diagnostykę |
 | [assets/Program.cs](assets/Program.cs) | gdy ćwiczysz zapytania na małym programie z metodą i jednym wywołaniem |
 

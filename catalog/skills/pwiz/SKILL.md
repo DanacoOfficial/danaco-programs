@@ -111,9 +111,9 @@ bash "$SKILL_DIR/scripts/kontrola-modeli.sh" k.db
 
 ## Pliki paczki
 
-- `references/praca-z-modelami.md` — ścieżka bazy w modelach, mapowanie typów i kluczy, zapytania, ponowne generowanie; sięgnij, gdy modele trafiają do kodu projektu.
+- `references/working-with-models.md` — ścieżka bazy w modelach, mapowanie typów i kluczy, zapytania, ponowne generowanie; sięgnij, gdy modele trafiają do kodu projektu.
 - `scripts/generuj-modele.sh` — generuje modele i podmienia zaszytą ścieżkę bazy na odroczoną (`SqliteDatabase(None)`).
-- `references/mapowanie-typow-i-nazw.md` — mapowanie typów SQLite na pola Peewee, nazwy klas i pól, tabele bez klucza, `sqlite_sequence`, wartości domyślne; sięgnij, gdy baza ma nietypowe typy lub nazwy.
+- `references/type-and-name-mapping.md` — mapowanie typów SQLite na pola Peewee, nazwy klas i pól, tabele bez klucza, `sqlite_sequence`, wartości domyślne; sięgnij, gdy baza ma nietypowe typy lub nazwy.
 - `scripts/kontrola-modeli.sh` — wypisuje pola o nieznanym typie, tabele bez klucza głównego i ostrzeżenie o `sqlite_sequence`.
 
 ## Weryfikacja wyniku

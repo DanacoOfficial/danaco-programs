@@ -1,6 +1,6 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy odnośników `resource_link` i postępu narzędzia `danaco_stat` (PW-33): bloki dla istniejących plików zwykłych spoza listy chronionej,
-`DCC_TOOLS_CORE_RESULT_LINKS=0`, odpowiedź „bez zmian” oraz powiadomienie postępu haszowania."""
+`DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS=0`, odpowiedź „bez zmian” oraz powiadomienie postępu haszowania."""
 from __future__ import annotations
 
 import os
@@ -48,7 +48,7 @@ class StatLinkTests(files_tests.FilesCase):
 
     def test_text_is_identical_with_links_disabled(self):
         enabled = self.ok("danaco_stat", self.arguments)
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "0"}):
             disabled = self.ok("danaco_stat", self.arguments)
         self.assertEqual(links_of(disabled), [])
         self.assertEqual(enabled["content"][0]["text"], disabled["content"][0]["text"])

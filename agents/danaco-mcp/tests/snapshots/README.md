@@ -188,7 +188,7 @@ Test `tests/test_byte_identity.py`, test `tests/test_logging_notify.py` i progra
 
 ## Wykaz
 
-Pełny wykaz stoi w rozdziale 4:
+Pełny wykaz stoi w rozdziale „Struktura zawartości”:
 
 - `fixtures/` — dane wejściowe przypadków · tworzy: danaco-official · trwały: tak
 - `results/` — zrzuty wyników, po jednym katalogu na serwer · tworzy: danaco-official · trwały: tak
@@ -198,7 +198,7 @@ Pełny wykaz stoi w rozdziale 4:
 ## Sprzątanie
 
 Zrzuty zmienia się wyłącznie na wyraźne polecenie, razem z uzasadnieniem zmiany tekstu wyniku. Pliki
-robocze porównania powstają w `$TMPDIR`. Nowy plik dopisuje się do wykazu w rozdziale 4.
+robocze porównania powstają w `$TMPDIR`. Nowy plik dopisuje się do wykazu w rozdziale „Struktura zawartości”.
 
 ---
 

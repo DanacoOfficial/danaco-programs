@@ -36,7 +36,7 @@ więc sesji z aplikacją tu nie utworzysz. Poniższe przepisy sprawdzają wszyst
 1. `adb devices -l` — urządzenie ma stan `device` (debugowanie USB włączone, klucz zaakceptowany).
 2. `scripts/serwer-appium.sh start` — serwer na wolnym porcie, tylko na pętli zwrotnej.
 3. Klient (`webdriverio`, Python `Appium-Python-Client`) łączy się z `http://127.0.0.1:PORT` i podaje capabilities
-   (`references/sesje-i-capabilities.md`): `platformName: Android`, `appium:automationName: UiAutomator2`, `appium:udid`,
+   (`references/sessions-and-capabilities.md`): `platformName: Android`, `appium:automationName: UiAutomator2`, `appium:udid`,
    `appium:app` albo `appium:appPackage` z `appium:appActivity`.
 4. Selektory: `~accessibility-id` (najstabilniejszy), `android=new UiSelector()…`, `id` zasobu; hierarchię widoków czytaj
    `getPageSource()`.
@@ -112,8 +112,8 @@ urządzenia czekają ok. 20 s i oznaczają stan środowiska.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/sesje-i-capabilities.md` | capabilities, selektory, przykłady klienta webdriverio i Pythona, czekanie na elementy |
-| `references/urzadzenie-i-diagnoza.md` | wymagania sprzętowe, emulator, równoległe sesje, nagrywanie, błędy sesji |
+| `references/sessions-and-capabilities.md` | capabilities, selektory, przykłady klienta webdriverio i Pythona, czekanie na elementy |
+| `references/device-and-diagnosis.md` | wymagania sprzętowe, emulator, równoległe sesje, nagrywanie, błędy sesji |
 | `scripts/serwer-appium.sh` | start serwera na wolnym porcie (pętla zwrotna), odczyt statusu, sesja próbna curl, zatrzymanie |
 
 ---

@@ -2,17 +2,17 @@
 """Zgodność `README.md` katalogu z kodem: narzędzia, parametry, zmienne sterujące, kody błędów i stany dziennika.
 
 Źródła prawdy: odpowiedź `tools/list` każdego serwera z `servers.tsv` (poziomy schematu `basic`, `standard`, `full`), kod `*.py`
-katalogu (zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*`), `mcp_core.ERROR_CODES` oraz `activity.STATUS_LABELS`.
+katalogu (zmienne `DANACO_CODE_CLI_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*`), `mcp_core.ERROR_CODES` oraz `activity.STATUS_LABELS`.
 
 Parametry narzędzi stoją w README jako listy `- **`parametr`:** …` między znacznikami
 `<!-- generowane: parametry NARZĘDZIE -->` i `<!-- /generowane -->`, a zmienne sterujące jako lista między znacznikami
-`<!-- generowane: zmienne -->` i `<!-- /generowane -->`, a macierz pól wspólnych (rozdział 2) jako lista między znacznikami
+`<!-- generowane: zmienne -->` i `<!-- /generowane -->`, a macierz pól wspólnych (rozdział „Architektura”) jako lista między znacznikami
 `<!-- generowane: macierz -->` i `<!-- /generowane -->` (odtwarzana z `mcp_core.COMMON_MATRIX` zawężonej do narzędzi własnych).
 Regiony parametrów odtwarza z `tools/list`, a region zmiennych
 z wykazu `<korzeń konfiguracji>/danaco-code-cli-config/variables/code-cli-variables.json` (korzeń: `DANACO_CONFIG_ROOT`, a bez niej
 `/danaco-nexus/danaco-config`; typ, wartość domyślna, opis, dozwolone wartości) jedno polecenie:
 `python3 /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/test_readme_contract.py --write` (zapis w README).
-`DCC_README_DUMP=1 pytest -s -k dump` na tym pliku wypisuje te same regiony na standardowe wyjście bez zapisu.
+`DANACO_CODE_CLI_README_DUMP=1 pytest -s -k dump` na tym pliku wypisuje te same regiony na standardowe wyjście bez zapisu.
 Test porównuje regiony z README wiersz po wierszu, nazwy zmiennych z kodem, a kody błędów i stany dziennika po nazwach.
 Opisy pól trafiają do README z jedną normalizacją (`EDITORIAL_REPLACEMENTS`): zapisy „np.” i „na przykład” zastępuje „przykład:”.
 """
@@ -42,7 +42,7 @@ REQUEST = "\n".join(json.dumps(m) for m in (
     {"jsonrpc": "2.0", "method": "notifications/initialized"},
     {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})) + "\n"
 DEFAULT_SENTENCE = re.compile(r"\s*Domyślnie\s+(.+?)\.?\s*$", re.DOTALL)
-VARIABLE_LITERAL = re.compile(r"\b(?:DCC_TOOLS|DANACO_CODE_CLI_TOOLS)_[A-Z0-9_]*[A-Z0-9]\b")
+VARIABLE_LITERAL = re.compile(r"\b(?:DANACO_CODE_CLI_TOOLS|DANACO_CODE_CLI_TOOLS)_[A-Z0-9_]*[A-Z0-9]\b")
 SETTING_CALL = re.compile(r'\bsetting\(\s*("[A-Z]+"|area)\s*,\s*"([A-Z][A-Z0-9_]*)"')
 #: Obszar zmiennych czytanych bez jawnego obszaru: parametr podany jako pierwszy napis wielkimi literami argumentu wywołania.
 FILE_AREAS = {"danaco-files-mcp.py": "FILES", "files_ops.py": "FILES", "files_read_tools.py": "FILES", "files_search.py": "FILES",
@@ -53,7 +53,7 @@ PARAMETER_ARGUMENT = re.compile(r'(?:\w*[sS]etting\w*|\b_opt|\bresolve_diff_mode
                                 r'|\bcapped_limit\(.*"(LIMIT_[A-Z0-9_]+)"\)')
 NOT_VARIABLES = {"LC_ALL", "GET", "HEAD", "POST", "TERM", "INT", "HUP", "KILL", "HOME", "PATH", "TMPDIR", "CORE", "FILES", "SHELL",
                  "WEB", "TASKS"}
-NOT_VARIABLE_PREFIXES = ("CLAUDE_", "DANACO_", "DCC_")
+NOT_VARIABLE_PREFIXES = ("CLAUDE_", "DANACO_", "DANACO_CODE_CLI_")
 NOT_VARIABLE_NAMES: set[str] = set()
 NAMING_MARK = re.compile(r"\s*<!-- nazwy-ok -->\s*$")  # oznaczenie walidatora nazewnictwa na końcu wiersza listy
 NAMING_MARK_TEXT = " <!-- nazwy-ok -->"
@@ -65,7 +65,7 @@ EDITORIAL_REPLACEMENTS = ((", np. ", ", przykład: "), (" np. ", " przykład: ")
                           ("został odczytany wcześniej w tej sesji", "został odczytany w tej sesji"),
                           ("„w toku”", "`W TOKU`"))
 VARIABLES_FILE = os.path.join(mcp_environment.config_root(), "danaco-code-cli-config", "variables", "code-cli-variables.json")
-VARIABLE_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
+VARIABLE_PREFIXES = ("DANACO_CODE_CLI_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
 #: Wykonane podmiany redakcyjne: (miejsce, zapis przed podmianą). Test zgłasza je jako ostrzeżenia.
 REPLACEMENT_LOG: list[tuple[str, str]] = []
 VARIABLES_REGION = "zmienne"
@@ -78,7 +78,7 @@ FIXED_PROGRAMS_TOOLS = ("danaco_programs_search", "danaco_programs_catalog", "da
                         "danaco_vm_catalog")
 VM_PREFIX = "danaco-vm-"  # serwery maszyn wirtualnych: nazwy narzędzi (`exec`, `info`, …) powtarzają się w serwerach, więc region na serwer
 VM_REGION_PREFIX = "vm:"
-#: Kolejność nazw narzędzi własnych (skróconych) w wierszach macierzy pól wspólnych w rozdziale 2.
+#: Kolejność nazw narzędzi własnych (skróconych) w wierszach macierzy pól wspólnych w rozdziale „Architektura”.
 MATRIX_TOOL_ORDER = ("read", "glob", "grep", "stat", "write", "edit", "notebook_edit", "shell", "shell_job", "web_fetch", "task_create",
                      "task_get", "task_list", "task_update", "report", "status")
 MATRIX_LEVEL_NAMES = {"V": "basic", "S": "standard", "F": "full"}
@@ -100,7 +100,7 @@ def server_files() -> list[tuple[str, str]]:
 
 
 def list_tools(file: str, level: str) -> list[dict]:
-    env = {"PYTHONDONTWRITEBYTECODE": "1", "DCC_TOOLS_CORE_SCHEMA_LEVEL": level}
+    env = {"PYTHONDONTWRITEBYTECODE": "1", "DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": level}
     done = subprocess.run(["/usr/bin/python3", "-I", os.path.join(ROOT, file)], input=REQUEST, capture_output=True, text=True,
                           env=env, timeout=60, check=False)
     for line in done.stdout.splitlines():
@@ -312,7 +312,7 @@ def matrix_tools_text(names: list[str], own: list[str]) -> str:
 
 
 def render_matrix(own: list[str]) -> list[str]:
-    """Region macierzy pól wspólnych (rozdział 2): jedna pozycja listy na pole, w kolejności `COMMON_MATRIX`."""
+    """Region macierzy pól wspólnych (rozdział „Architektura”): jedna pozycja listy na pole, w kolejności `COMMON_MATRIX`."""
     lines: list[str] = []
     for field, (level, names) in matrix_expected(own).items():
         lines += render_text_item(f"- **`{field}`:** poziom `{level}` · narzędzia: {matrix_tools_text(names, own)}")
@@ -387,13 +387,13 @@ def code_variables() -> set[str]:
         if "DANACO_CODE_CLI_TOOLS_{" in source:
             names.update(f"DANACO_CODE_CLI_TOOLS_{area}_ENABLED" for area in mcp_core.AREAS)
         for area_token, param in SETTING_CALL.findall(source):
-            names.add(f"DCC_TOOLS_{area_token.strip(chr(34)) if area_token.startswith(chr(34)) else 'CORE'}_{param}")
+            names.add(f"DANACO_CODE_CLI_TOOLS_{area_token.strip(chr(34)) if area_token.startswith(chr(34)) else 'CORE'}_{param}")
         area = FILE_AREAS.get(file)
         if area:
             for first, second in PARAMETER_ARGUMENT.findall(source):
                 param = first or second
                 if param not in NOT_VARIABLES and not param.startswith(NOT_VARIABLE_PREFIXES):
-                    names.add(f"DCC_TOOLS_{area}_{param}")
+                    names.add(f"DANACO_CODE_CLI_TOOLS_{area}_{param}")
     return {name for name in names if not name.endswith("_")} - NOT_VARIABLE_NAMES
 
 
@@ -420,8 +420,8 @@ class ReadmeContractTest(unittest.TestCase):
             cls.documented = readme_regions(stream.read())
 
     def test_dump(self):
-        if os.environ.get("DCC_README_DUMP") != "1":
-            self.skipTest("DCC_README_DUMP=1 wypisuje regiony parametrów")
+        if os.environ.get("DANACO_CODE_CLI_README_DUMP") != "1":
+            self.skipTest("DANACO_CODE_CLI_README_DUMP=1 wypisuje regiony parametrów")
         for server, _file in server_files():
             for tool in (t for t, name in self.tool_server.items() if name == server):
                 print(f"\n#### `{tool}`\n")
@@ -476,7 +476,7 @@ class ReadmeContractTest(unittest.TestCase):
 
     def test_readme_has_no_unresolved_variable_template(self):
         with open(README, encoding="utf-8") as stream:
-            self.assertNotIn("DCC_TOOLS__", stream.read())
+            self.assertNotIn("DANACO_CODE_CLI_TOOLS__", stream.read())
 
     def test_all_tests_criterion_does_not_expect_failures(self):
         with open(README, encoding="utf-8") as stream:

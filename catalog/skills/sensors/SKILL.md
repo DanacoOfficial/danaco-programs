@@ -98,7 +98,7 @@ Dopasowanie układu do urządzenia: `nvme-pci-0100` to adres PCI `0000:01:00.0`,
 
 Progi procesora pochodzą ze specyfikacji producenta, nie z serwera: AMD podaje dla Ryzen 9 9950X i
 9900X maksymalną temperaturę 95 °C. Przy pełnym obciążeniu wszystkich rdzeni `Tctl` powyżej 90 °C
-oznacza pracę przy granicy i obniżanie taktowania. Szczegóły i progi: `references/czujniki-i-progi.md`.
+oznacza pracę przy granicy i obniżanie taktowania. Szczegóły i progi: `references/sensors-and-thresholds.md`.
 
 ## 7. Opcje
 
@@ -151,7 +151,7 @@ sensors -c "$TMPDIR/czujniki.conf" 'k10temp-*'
 ```
 
 Plik `-c` zastępuje domyślny, więc etykiety innych układów znikają (dla `k10temp` i `nvme` bez znaczenia).
-Więcej: `references/konfiguracja-i-sysfs.md`.
+Więcej: `references/configuration-and-sysfs.md`.
 
 ## 10. Uprawnienia
 
@@ -437,8 +437,8 @@ Raport zawiera: serwer, czas pomiaru (UTC), obciążenie w tym czasie, temperatu
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/czujniki-i-progi.md](references/czujniki-i-progi.md) | gdy oceniasz, czy temperatury procesora lub NVMe są bezpieczne, i łączysz je z obciążeniem |
-| [references/konfiguracja-i-sysfs.md](references/konfiguracja-i-sysfs.md) | gdy zmieniasz etykiety, czytasz czujniki bez programu (danaco-server) albo szukasz brakującego czujnika |
+| [references/sensors-and-thresholds.md](references/sensors-and-thresholds.md) | gdy oceniasz, czy temperatury procesora lub NVMe są bezpieczne, i łączysz je z obciążeniem |
+| [references/configuration-and-sysfs.md](references/configuration-and-sysfs.md) | gdy zmieniasz etykiety, czytasz czujniki bez programu (danaco-server) albo szukasz brakującego czujnika |
 | [scripts/temperatury.sh](scripts/temperatury.sh) | gdy potrzebujesz tabeli temperatur z oceną progów i kodem wyjścia do monitoringu |
 
 ---

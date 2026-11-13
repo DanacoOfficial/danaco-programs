@@ -90,7 +90,7 @@ xvfb-run -a -s "-screen 0 1600x1000x24" timeout 40 audacity nagranie.wav
 Pierwsze polecenie wypisuje wersję bez okna. Drugie uruchamia okno na własnym wirtualnym ekranie; kod 124 oznacza,
 że program działał do końca limitu, co dla programu okienkowego jest oczekiwane. Zrzut okna robi skrypt
 `scripts/zrzut-okna-audacity.sh`. Szczegóły, okno „Zweryfikuj wtyczki dźwiękowe”, komunikaty ALSA i projekty
-`.aup3`: `references/okno-ustawienia-i-projekty.md`.
+`.aup3`: `references/window-settings-and-projects.md`.
 
 Ważne opcje programu: `-F` (`--factory-settings`) start z ustawieniami fabrycznymi, `--register-audio-plugin
 <ścieżka>` sprawdzenie wtyczki VST3 lub LV2, `--plugin-registration-self-test`. Nie ma opcji eksportu, makr ani
@@ -445,9 +445,9 @@ Odpowiedzi przesądzają o łańcuchu operacji, normie głośności i o tym, czy
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/odpowiedniki-menu-sox-ffmpeg.md` | gdy zlecenie jest opisane słowami z menu Audacity i trzeba je wykonać wsadowo |
-| `references/glosnosc-i-odszumianie.md` | gdy chodzi o normalizację głośności, normy LUFS albo odszumianie |
-| `references/okno-ustawienia-i-projekty.md` | gdy człowiek ma pracować w oknie, potrzebny jest zrzut, plik nie otwiera się albo chodzi o projekt `.aup3` |
+| `references/menu-equivalents-sox-ffmpeg.md` | gdy zlecenie jest opisane słowami z menu Audacity i trzeba je wykonać wsadowo |
+| `references/loudness-and-denoising.md` | gdy chodzi o normalizację głośności, normy LUFS albo odszumianie |
+| `references/window-settings-and-projects.md` | gdy człowiek ma pracować w oknie, potrzebny jest zrzut, plik nie otwiera się albo chodzi o projekt `.aup3` |
 | `scripts/lancuch-mowy.sh` | gdy trzeba przepuścić mowę przez korektor, kompresor, normalizację i limiter (przepis 6) |
 | `scripts/zrzut-okna-audacity.sh` | gdy trzeba zrobić zrzut okna na własnym Xvfb (przepis 12) |
 

@@ -124,7 +124,7 @@ python3 -c 'import json; d=json.load(open("dane.json")); print(d["tytul"], d["ka
 | `-a stan.json`, `--auth-username`, `--auth-password` | sesja zapisana `shot-scraper auth`, Basic Auth |
 
 Regresja wizualna z progami, PDF (tło, orientacja, style ekranowe), `html`, `accessibility`,
-logowanie: `references/regresja-pdf-dane.md`.
+logowanie: `references/pdf-regression-data.md`.
 
 ## Pułapki
 
@@ -148,7 +148,7 @@ Wymiary pliku zgodne z szerokością (×2 przy `--retina`), dwa zrzuty tej samej
   i zamień `PORT` oraz adresy.
 - `assets/strona-proba.html` — strona próbna z animacją, czasem i treścią dopisywaną po 1,5 s;
   użyj do sprawdzania opcji przed pracą na stronie klienta.
-- `references/regresja-pdf-dane.md` — czytaj, gdy porównujesz wersje strony (progi `odiff`),
+- `references/pdf-regression-data.md` — czytaj, gdy porównujesz wersje strony (progi `odiff`),
   tworzysz PDF, wyciągasz dane albo drzewo dostępności, pracujesz za logowaniem.
 
 ---

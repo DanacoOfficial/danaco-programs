@@ -79,7 +79,7 @@ go build ./... && go test -count=1 ./... | cut -c1-2
 
 Kolejność: `rename -l` (pliki) → `-d` (diff) → `-w` → `go build` i testy. Zmienia się też komentarz
 dokumentacyjny, ale nie nazwa testu `TestPowitanie` — to osobny identyfikator. Pliki za tagami budowania są
-niewidoczne bez `GOFLAGS=-tags=…` (szczegóły w `references/zaawansowane.md`).
+niewidoczne bez `GOFLAGS=-tags=…` (szczegóły w `references/advanced.md`).
 
 ### Implementacje interfejsu i spis symboli
 
@@ -126,7 +126,7 @@ zewnętrznych wybiera właściwy moduł tam, gdzie `goimports` zgaduje ze wspól
 ## Pliki paczki
 
 - `scripts/modul-probny.sh` — zakłada moduł próbny z funkcją, testem i interfejsem.
-- `references/zaawansowane.md` — pełna lista poleceń, `codeaction` (wydzielenie funkcji, fillStruct),
+- `references/advanced.md` — pełna lista poleceń, `codeaction` (wydzielenie funkcji, fillStruct),
   `codelens`, tagi budowania, `go.work`, serwer MCP z narzędziami `go_*`, wydajność; czytaj przy refaktoryzacji
   wykraczającej poza zmianę nazwy albo przy podłączaniu gopls do agenta.
 

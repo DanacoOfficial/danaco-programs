@@ -63,7 +63,7 @@ python3 $SKILL_DIR/scripts/kontrola-mpd.py wyjscie/film.mpd
 ```
 
 `zloz-mpd.sh` pakuje każde źródło w katalogu `wyjscie`, składa manifest i uruchamia kontrolę; kod 0 i `mpd-ok` oznaczają, że pliki
-istnieją, zakresy mieszczą się w plikach, a `ftyp` i `sidx` leżą tam, gdzie wskazuje manifest. Szczegóły: `references/media-info-i-manifest.md`.
+istnieją, zakresy mieszczą się w plikach, a `ftyp` i `sidx` leżą tam, gdzie wskazuje manifest. Szczegóły: `references/media-info-and-manifest.md`.
 
 ## Kiedy inny program
 
@@ -78,8 +78,8 @@ istnieją, zakresy mieszczą się w plikach, a `ftyp` i `sidx` leżą tam, gdzie
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/media-info-i-manifest.md` | pola `.media_info`, budowa manifestu, dokładanie wariantu, publikacja i adresy |
-| `references/diagnoza.md` | objaw → przyczyna → naprawa, lista kontrolna |
+| `references/media-info-and-manifest.md` | pola `.media_info`, budowa manifestu, dokładanie wariantu, publikacja i adresy |
+| `references/diagnosis.md` | objaw → przyczyna → naprawa, lista kontrolna |
 | `scripts/zloz-mpd.sh` | pakowanie źródeł osobno i złożenie manifestu z kontrolą |
 | `scripts/kontrola-mpd.py` | kontrola gotowego manifestu on-demand |
 

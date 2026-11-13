@@ -30,7 +30,7 @@ import mcp_notify  # noqa: E402
 import mcp_resources  # noqa: E402
 from module_loader import load_module  # noqa: E402
 
-os.environ.pop("DCC_BACKGROUND_AGENTS_ALLOWED_MODELS", None)  # lista modeli w opisie `model` z agents.json, jak w zrzutach
+os.environ.pop("DANACO_CODE_CLI_BACKGROUND_AGENTS_ALLOWED_MODELS", None)  # lista modeli w opisie `model` z agents.json, jak w zrzutach
 AGENTS = load_module("danaco_agents_mcp_start_notify", MCP / "danaco-agents-mcp.py")
 SESSION = "s1"
 ACCOUNT = "danaco-official"
@@ -57,10 +57,10 @@ class StartNotifyCase(unittest.TestCase):
         RG.registry_dir = lambda: str(root / "registry")
         (root / "project").mkdir()
         self.env = mock.patch.dict(os.environ, {**LAUNCH_ENABLED, "TMPDIR": str(root), "CLAUDE_CODE_SESSION_ID": SESSION,
-                                                "DCC_TOOLS_CORE_RESULTS_DIR": str(root / "results"),
-                                                "DCC_TOOLS_CORE_AUDIT_FILE": str(root / "audit.jsonl")})
+                                                "DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR": str(root / "results"),
+                                                "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE": str(root / "audit.jsonl")})
         self.env.start()
-        for name in [k for k in os.environ if (k.startswith("DCC_") and k not in ("DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE"))
+        for name in [k for k in os.environ if (k.startswith("DANACO_CODE_CLI_") and k not in ("DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR", "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE") and k not in LAUNCH_ENABLED)
                      or k == "DANACO_SUBAGENT" or (k.startswith("DANACO_CODE_CLI_") and k not in LAUNCH_ENABLED)]:
             os.environ.pop(name)
         mcp_resources.reset()
@@ -110,7 +110,7 @@ class StartNotifySchemaTests(unittest.TestCase):
         field = schema["properties"]["notify"]
         self.assertEqual(field["type"], "string")
         self.assertEqual(field["enum"], ["none", "finish", "error"])
-        self.assertIn("DCC_BACKGROUND_AGENTS_NOTIFY", field["description"])
+        self.assertIn("DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY", field["description"])
         self.assertNotIn("notify", schema["required"])
         self.assertIs(schema["additionalProperties"], False)
 
@@ -130,7 +130,7 @@ class StartNotifyTests(StartNotifyCase):
         self.assertEqual(W.notify_mode(self.registry_entry()), "error")
 
     def test_notify_from_variable_when_field_missing(self) -> None:
-        with mock.patch.dict(os.environ, {"DCC_BACKGROUND_AGENTS_NOTIFY": "none"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY": "none"}):
             self.assertFalse(self.call_start()["isError"])
         self.assertEqual(self.registry_entry()["notify"], "none")
 
@@ -139,14 +139,14 @@ class StartNotifyTests(StartNotifyCase):
         self.assertEqual(self.registry_entry()["notify"], "finish")
 
     def test_invalid_variable_falls_back_to_finish(self) -> None:
-        with mock.patch.dict(os.environ, {"DCC_BACKGROUND_AGENTS_NOTIFY": "x"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY": "x"}):
             self.assertFalse(self.call_start()["isError"])
         self.assertEqual(self.registry_entry()["notify"], "finish")
 
     def test_entry_without_notify_is_read_like_the_default(self) -> None:
         entry = {"state": "working"}
         self.assertEqual(W.notify_mode(entry), "finish")
-        with mock.patch.dict(os.environ, {"DCC_BACKGROUND_AGENTS_NOTIFY": "none"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY": "none"}):
             self.assertEqual(W.notify_mode(entry), "none")
 
     def test_entry_from_agent_ignores_foreign_notify_value(self) -> None:
@@ -177,10 +177,10 @@ class StartLinksTests(StartNotifyCase):
     def test_text_does_not_mention_notify(self) -> None:
         text = self.call_start(task="Zadanie próbne bez zmian plików; wynik w katalogu agenta.", notify="none")["content"][0]["text"]
         self.assertNotIn("notify", text.lower())
-        self.assertNotIn("DCC_BACKGROUND_AGENTS", text)
+        self.assertNotIn("DANACO_CODE_CLI_BACKGROUND_AGENTS", text)
 
     def test_limit_error_has_no_blocks(self) -> None:
-        with mock.patch.dict(os.environ, {"DCC_BACKGROUND_AGENTS_RUNNING_LIMIT": "1"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_BACKGROUND_AGENTS_RUNNING_LIMIT": "1"}):
             self.assertFalse(self.call_start()["isError"])
             second = self.call_start(task=TASK + " Drugi agent.")
         self.assertTrue(second["isError"])

@@ -30,8 +30,8 @@ metadata:
 
 1. **Zapisz z kontrolą statusu**: `bash $SKILL_DIR/scripts/zapisz-strone.sh URL strona.html`. Skrypt używa `--dump-json`, więc wie, jaki kod HTTP zwrócił serwer, i kończy się błędem przy 400 i wyżej. Sam `single-file` zapisuje stronę błędu i kończy się kodem 0.
 2. **Sprawdź samodzielność**: `python3 $SKILL_DIR/scripts/sprawdz-zapis.py strona.html` wypisuje tytuł, liczbę zasobów `data:` i odwołania do zasobów zewnętrznych (kod 1, gdy jakieś zostały).
-3. **Dostrój wynik**: baner cookies (`--removed-elements-selector`), leniwe obrazy (`--load-deferred-content-max-idle-time`, `--browser-wait-delay`), tryb telefonu (`--browser-mobile-emulation`), sesja (`--browser-cookies-file`). Opcje i domyślne wartości: `references/opcje.md`; przypadki trudne: `references/strony-trudne.md`.
-4. **Wiele stron**: `--urls-file lista.txt` albo `--crawl-links` z archiwum ZIP; szczegóły w `references/serie-i-archiwa.md`.
+3. **Dostrój wynik**: baner cookies (`--removed-elements-selector`), leniwe obrazy (`--load-deferred-content-max-idle-time`, `--browser-wait-delay`), tryb telefonu (`--browser-mobile-emulation`), sesja (`--browser-cookies-file`). Opcje i domyślne wartości: `references/options.md`; przypadki trudne: `references/difficult-pages.md`.
+4. **Wiele stron**: `--urls-file lista.txt` albo `--crawl-links` z archiwum ZIP; szczegóły w `references/series-and-archives.md`.
 5. **Plik z sesją użytkownika jest poufny**: zawiera dane widoczne po zalogowaniu; zapisuj go w katalogu projektu z prawami 600, nigdy w publicznym.
 
 ## Przepisy
@@ -146,9 +146,9 @@ Domyślnie `--crawl-inner-links-only` zostawia linki zewnętrzne poza archiwum, 
 
 ## Pliki paczki
 
-- `references/opcje.md` — opcje pogrupowane według zadania z wartościami domyślnymi z pomocy 2.16.3; sięgnij, gdy dobierasz opcje do konkretnej strony.
-- `references/strony-trudne.md` — logowanie i ciasteczka, baner, leniwe obrazy, aplikacje jednostronicowe, tryb telefonu i ciemny, ramki; sięgnij, gdy zapis domyślny nie odtwarza strony.
-- `references/serie-i-archiwa.md` — lista adresów, przeszukiwanie linków, archiwum ZIP i samorozpakowujące się, porównanie przed i po; sięgnij przy zapisie wielu stron.
+- `references/options.md` — opcje pogrupowane według zadania z wartościami domyślnymi z pomocy 2.16.3; sięgnij, gdy dobierasz opcje do konkretnej strony.
+- `references/difficult-pages.md` — logowanie i ciasteczka, baner, leniwe obrazy, aplikacje jednostronicowe, tryb telefonu i ciemny, ramki; sięgnij, gdy zapis domyślny nie odtwarza strony.
+- `references/series-and-archives.md` — lista adresów, przeszukiwanie linków, archiwum ZIP i samorozpakowujące się, porównanie przed i po; sięgnij przy zapisie wielu stron.
 - `scripts/zapisz-strone.sh` — zapis z kontrolą kodu HTTP i podsumowaniem.
 - `scripts/sprawdz-zapis.py` — kontrola, że plik jest samodzielny, i zestawienie zasobów.
 - `assets/oferta.html` — strona próbna z banerem cookies, leniwym obrazem i treścią dodawaną skryptem.

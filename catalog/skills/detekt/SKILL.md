@@ -139,7 +139,7 @@ można trzymać w `detekt.yml` (`build: maxIssues:`).
 
 ## Pliki paczki
 
-- `references/kategorie-regul-i-config.md` — kategorie reguł, przykładowy `detekt.yml`, znaczenie
+- `references/rule-categories-and-config.md` — kategorie reguł, przykładowy `detekt.yml`, znaczenie
   statystyk raportu, hak lefthook i wtyczka formatowania; czytaj przy dostosowaniu reguł do projektu.
 
 ---

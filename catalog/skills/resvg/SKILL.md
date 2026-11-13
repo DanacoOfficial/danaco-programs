@@ -60,7 +60,7 @@ Pełna tabela z wartościami domyślnymi i lista kontrolna „napis zniknął”
 ## Przepisy
 
 Każdy przepis tworzy własne dane. Ostrzeżenia `fontdb ... malformed font` o czterech plikach
-open-sauce-sans z `zasoby/kroje` są szumem przy każdym uruchomieniu; przepisy je odfiltrowują.
+open-sauce-sans z `assets/kroje` są szumem przy każdym uruchomieniu; przepisy je odfiltrowują.
 
 ### 1. Napis znika bez błędu — i jak go odzyskać
 

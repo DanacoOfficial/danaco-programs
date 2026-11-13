@@ -99,7 +99,7 @@ jq -r '.tables[1].tableSchema.foreignKeys[0].reference.resource' zbior-metadata.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/metadane-do-uzupelnienia.md` | gdy szkic ma trafić do walidacji lub konwersji: braki szkicu, skutki typu `number`, zapisy ograniczeń i kluczy, diagnoza błędów |
+| `references/metadata-to-complete.md` | gdy szkic ma trafić do walidacji lub konwersji: braki szkicu, skutki typu `number`, zapisy ograniczeń i kluczy, diagnoza błędów |
 | `scripts/popraw-szkic.py` | gdy trzeba jednym poleceniem usunąć pola Data Package, dopisać `dialect`, zmienić typy, ustawić klucz główny, klucze obce i `required` |
 
 ---

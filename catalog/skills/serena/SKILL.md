@@ -120,7 +120,7 @@ sesji: pary `NARZĘDZIE 'JSON'` jedna po drugiej albo `--wsad plik.jsonl`.
 | `relative_path` nie znaleziony | ścieżka od bieżącego katalogu zamiast od korzenia projektu | ścieżka od korzenia (`sklep/ceny.py`) |
 
 Konfiguracji Claude kont nie zmieniaj; wzorzec `.mcp.json` i hooków przekaż właścicielowi
-(`references/przepisy.md`, przepis 9).
+(`references/recipes.md`, przepis „Podłączenie do klienta MCP i hooki sesji – WZORZEC”).
 
 ## Pliki paczki
 
@@ -131,12 +131,12 @@ Konfiguracji Claude kont nie zmieniaj; wzorzec `.mcp.json` i hooków przekaż w�
 - `scripts/zmien-nazwe.sh` — zmiana nazwy z diagnostyką, testami i cofnięciem.
 - `scripts/mapa-projektu.py` — mapa symboli repozytorium w Markdown.
 - `scripts/projekt-probny.sh` — repozytorium próbne do przepisów i sprawdzenia, czy Serena działa.
-- `references/praca-agenta.md` — czytaj przed pracą w dużym repozytorium i przy wyborze Serena
+- `references/agent-work.md` — czytaj przed pracą w dużym repozytorium i przy wyborze Serena
   kontra ast-grep; zawiera sprawdzone przykłady.
-- `references/przepisy.md` — czytaj, gdy potrzebny jest kod klienta MCP dla konkretnego narzędzia,
+- `references/recipes.md` — czytaj, gdy potrzebny jest kod klienta MCP dla konkretnego narzędzia,
   TypeScript, pamięć projektu, tryb tylko do odczytu, serwer HTTP albo wzorzec `.mcp.json`.
-- `references/srodowisko-i-cli.md` — czytaj przy poleceniach CLI, kontekstach i liście narzędzi.
-- `references/integracja-wydajnosc-bledy.md` — czytaj przy błędzie Sereny i przy łączeniu z testami.
+- `references/environment-and-cli.md` — czytaj przy poleceniach CLI, kontekstach i liście narzędzi.
+- `references/integration-performance-errors.md` — czytaj przy błędzie Sereny i przy łączeniu z testami.
 
 ---
 

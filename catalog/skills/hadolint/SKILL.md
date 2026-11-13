@@ -120,7 +120,7 @@ ze stdin (plik w raporcie nazywa się `-`).
 
 ## Pliki paczki
 
-- `references/reguly-i-integracje.md` — czytaj, gdy trzeba naprawić konkretną regułę DL (tabela
+- `references/rules-and-integrations.md` — czytaj, gdy trzeba naprawić konkretną regułę DL (tabela
   najczęstszych z poprawką, reguły apk, npm, yarn, wget), ustalić politykę etykiet i rejestrów albo
   wpiąć hadolint w lefthook, pre-commit lub CI.
 - `assets/Dockerfile.wzorcowy` — wieloetapowy Dockerfile bez zgłoszeń, punkt odniesienia przy naprawie.

@@ -173,7 +173,7 @@ d2 --font-regular "/danaco-nexus/danaco-programs/assets/kroje/Inter[opsz,wght].t
   i Inkscape podstawią krój systemowy (znika pogrubienie i kursywa etykiet). PNG i PDF generuj
   wprost z d2, SVG publikuj na WWW.
 - Plik z `layers`, `scenarios` albo `steps` renderowany do `.svg` tworzy katalog z wieloma plikami,
-  nie jeden plik (szczegóły w `references/motywy-i-ksztalty.md`).
+  nie jeden plik (szczegóły w `references/themes-and-shapes.md`).
 - Ikony z adresów URL wymagają sieci; w piaskownicy kończą się błędem 403 i częściowym renderem.
   Używaj lokalnych plików SVG.
 - W wyjściu `.txt` znaki z ogonkami rozsuwają tekst o spację („Zamó wienie”) — ASCII służy do kontroli
@@ -181,13 +181,13 @@ d2 --font-regular "/danaco-nexus/danaco-programs/assets/kroje/Inter[opsz,wght].t
 - PNG ma limit 32768 px na bok; bardzo szeroki diagram dziel na plansze albo generuj PDF.
 - Czytelność: do około 20 węzłów na diagram, najwyżej dwa poziomy kontenerów, pismo w docelowym
   rozmiarze co najmniej 12 px na ekranie i 8 pt w druku. Po renderze obejrzyj PNG — `d2 validate`
-  i kod 0 nie wykryją błędu z przepisu 3.
+  i kod 0 nie wykryją błędu opisanego w przepisie „Pułapka: etykieta i krawędź w jednym wierszu”.
 
 ## Pliki paczki
 
-- `references/motywy-i-ksztalty.md` — numery motywów, kształty i ich znaczenie, pola `style`, klasy,
+- `references/themes-and-shapes.md` — numery motywów, kształty i ich znaczenie, pola `style`, klasy,
   warstwy, scenariusze, kroki i ikony lokalne; sięgnij, gdy dobierasz wygląd albo budujesz kilka plansz.
-- `assets/motyw-ciemny-marki.d2` — wzorzec nadpisania palety (przepis 4); skopiuj i podmień kolory
+- `assets/motyw-ciemny-marki.d2` — wzorzec nadpisania palety (przepis „Paleta marki zamiast gotowego motywu”); skopiuj i podmień kolory
   na wartości z księgi znaku.
 
 ---

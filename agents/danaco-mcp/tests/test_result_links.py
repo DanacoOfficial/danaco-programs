@@ -1,6 +1,6 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Testy bloków `resource_link` w wyniku narzędzia (PW-03): odnośniki rdzenia (nadwyżka, `save_to`), `ToolResult.links`, serwery krotkowe,
-zmienne `DCC_TOOLS_CORE_RESULT_LINKS` i `DCC_TOOLS_CORE_RESULT_LINKS_MAX`, kolejność bloków oraz zasada adresów `danaco://`.
+zmienne `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS` i `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX`, kolejność bloków oraz zasada adresów `danaco://`.
 
 Adresy `danaco://` są emitowane tylko do zasobów zarejestrowanych w procesie (`mcp_resources.is_registered`); moduł zasobów (PW-04)
 nie jest częścią tego testu, więc rejestr zastępuje moduł próbny wstawiony do `sys.modules`.
@@ -46,7 +46,7 @@ class LinkCase(files_tests.FilesCase):
 
     def setUp(self) -> None:
         super().setUp()
-        patch = mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_MAX_CHARS": "500"})
+        patch = mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_MAX_CHARS": "500"})
         patch.start()
         self.addCleanup(patch.stop)
         self.big = self.put("big.txt", BIG)
@@ -97,7 +97,7 @@ class OverflowLinkTests(LinkCase):
     def test_links_disabled_leave_text_and_blocks_unchanged(self):
         with served("danaco://overflow/"):
             enabled = self.result("danaco_read", {"file_path": self.big})
-            with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "0"}):
+            with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "0"}):
                 disabled = self.result("danaco_read", {"file_path": self.big})
         self.assertTrue(links_of(enabled))
         self.assertEqual(links_of(disabled), [])
@@ -111,7 +111,7 @@ class OverflowLinkTests(LinkCase):
         self.assertEqual(links_of(result), [])
 
     def test_unreadable_values_of_variables_fall_back_to_defaults(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "?", "DCC_TOOLS_CORE_RESULT_LINKS_MAX": "dużo"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "?", "DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX": "dużo"}):
             self.assertTrue(links_of(self.result("danaco_read", {"file_path": self.big})))
 
 
@@ -137,7 +137,7 @@ class SaveToLinkTests(LinkCase):
     def test_absolute_save_to_in_roots_is_file_uri(self):
         self.put("a.txt", "x")
         target = self.root / "abs"
-        with served("danaco://session/", "danaco://overflow/"), mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SAVE_TO_ROOTS": str(target)}):
+        with served("danaco://session/", "danaco://overflow/"), mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SAVE_TO_ROOTS": str(target)}):
             result = self.ok("danaco_glob", {"pattern": "*.txt", "path": str(self.work), "save_to": str(target / "list.txt")})
         self.assertEqual(links_of(result)[-1]["uri"], (target / "list.txt").as_uri())
 
@@ -152,7 +152,7 @@ class SaveToLinkTests(LinkCase):
         arguments = {"file_path": self.big, "save_to": "large.txt"}
         with served("danaco://session/", "danaco://overflow/"):
             both = links_of(self.ok("danaco_read", arguments))
-            with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS_MAX": "1"}):
+            with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX": "1"}):
                 one = links_of(self.ok("danaco_read", {**arguments, "save_to": "large2.txt"}))
         self.assertGreaterEqual(len(both), 2)
         self.assertTrue(both[0]["uri"].startswith("danaco://overflow/"))
@@ -164,7 +164,7 @@ class SaveToLinkTests(LinkCase):
 class BlockOrderTests(files_tests.FilesCase):
     def test_image_block_precedes_links(self):
         path = self.put("obraz.png", files_tests.png_bytes())
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_READ_IMAGE_MODE": "block"}), served("danaco://session/"):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_FILES_READ_IMAGE_MODE": "block"}), served("danaco://session/"):
             result = self.ok("danaco_read", {"file_path": path, "save_to": ""})
             plain = self.ok("danaco_read", {"file_path": path})
         self.assertEqual([b["type"] for b in plain["content"]], ["text", "image", "resource_link"])  # odnośnik do pliku źródłowego obrazu
@@ -277,9 +277,9 @@ class LimitTests(LinkServerCase):
         self.assertEqual(len(links_of(self.result("danaco_links"))), 20)
 
     def test_limit_variable_and_minimum(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS_MAX": "3"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX": "3"}):
             self.assertEqual([b["name"] for b in links_of(self.result("danaco_links"))], ["result-0.json", "result-1.json", "result-2.json"])
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS_MAX": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX": "0"}):
             self.assertEqual(len(links_of(self.result("danaco_links"))), 1)
 
 
@@ -310,7 +310,7 @@ class PairServerTests(LinkServerCase):
         self.assertRegex(block["description"], r"^nadwyżka wyniku \(2000 wierszy\)$")
 
     def test_links_disabled_for_pair_servers(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "0"}):
             self.assertEqual([b["type"] for b in self.result("danaco_pair")["content"]], ["text"])
             self.assertEqual([b["type"] for b in self.result("danaco_big")["content"]], ["text"])
 

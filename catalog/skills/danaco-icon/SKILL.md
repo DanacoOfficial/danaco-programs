@@ -95,7 +95,7 @@ Tego uczy ten skill.
 - `--kategoria` dopasowuje dokładny tekst kategorii (`"UI 24px"`, `"Material"`, `"Logos"`).
 - `--kolor` ustawia `stroke` albo `fill` zależnie od zestawu; ikony wielobarwne (`logos:`) zachowują własne kolory.
 - `--wyjscie` zapisuje SVG do pliku; bez niego SVG idzie na standardowe wyjście.
-- Grubość obrysu nie ma opcji; sposób zmiany opisuje `references/dobor-ikony-rozmiar-i-dostepnosc.md`.
+- Grubość obrysu nie ma opcji; sposób zmiany opisuje `references/icon-size-and-accessibility-selection.md`.
 
 ### Wzorce wywołań
 
@@ -125,7 +125,7 @@ danaco-icon zestawy --kategoria "UI 24px"
 
 ## 5. Zasady doboru ikon
 
-Pełne omówienie: `references/wybor-zestawu.md` i `references/dobor-ikony-rozmiar-i-dostepnosc.md`.
+Pełne omówienie: `references/set-selection.md` i `references/icon-size-and-accessibility-selection.md`.
 
 - **Jeden zestaw podstawowy na cały produkt.** Mieszanie zestawów daje różne grubości linii i rogi.
 - **Domyślny wybór do aplikacji i stron:** `lucide` (obrys 2 px).
@@ -277,7 +277,7 @@ danaco-icon zestawy --kategoria biznes-i-finanse --podkategoria pieniadze 2> /de
 | ikony w pasku mają różne grubości i rogi | zmieszane zestawy | jeden zestaw podstawowy; arkusz przed wstawieniem |
 | ikona nie zmienia koloru przy `:hover` | `--kolor` wpisał kolor na sztywno | generuj bez `--kolor`, kolor w CSS (`color:`) |
 | `--kolor` nic nie zmienił | zestaw wielobarwny (`logos`) | to celowe; dla jednobarwnego logo użyj `simple-icons` |
-| czytnik ekranu czyta „grafika” albo nic | brak `aria-label` lub `aria-hidden` | atrybuty w HTML (`references/dobor-ikony-rozmiar-i-dostepnosc.md`) |
+| czytnik ekranu czyta „grafika” albo nic | brak `aria-label` lub `aria-hidden` | atrybuty w HTML (`references/icon-size-and-accessibility-selection.md`) |
 | 0 wyników lub dziwne trafienia | polskie słowo lub podłańcuch | angielski temat, opcja `--zestaw` |
 | ikona rozmyta przy 16 px | gęsty motyw, ułamkowe położenie | prostszy motyw; rozmiary 16, 20, 24, bez 17 i 18 |
 | kod 2 `brak ikony` | nazwa z innego zestawu albo stara | wykonaj podpowiedziane `szukaj` |
@@ -298,8 +298,8 @@ Najpierw drzewo tematów (`danaco-icon kategorie`), potem wybór tematu i zestaw
 
 1. Wypisz funkcje interfejsu wymagające ikon: nawigacja, akcje, statusy.
 2. Uruchom `danaco-icon zestawy --kategoria "UI 24px"` i wybierz zestaw.
-3. Dla każdej funkcji weź nazwę ze słownika w `references/dobor-ikony-rozmiar-i-dostepnosc.md` albo uruchom `danaco-icon szukaj "TEMAT" --zestaw lucide --limit 10`.
-4. Zbuduj arkusz kandydatów (przepis 6.7) i oceń spójność w 16 i 24 px.
+3. Dla każdej funkcji weź nazwę ze słownika w `references/icon-size-and-accessibility-selection.md` albo uruchom `danaco-icon szukaj "TEMAT" --zestaw lucide --limit 10`.
+4. Zbuduj arkusz kandydatów (przepis „Arkusz porównawczy kandydatów”) i oceń spójność w 16 i 24 px.
 5. Wygeneruj pliki i zapisz listę `funkcja → zestaw:nazwa` w projekcie, na przykład w `ikony.tsv`.
 
 Generowanie plików z listy:
@@ -341,7 +341,7 @@ done < ikony.tsv
 ### 9.6. Sprite przy dużej liczbie ikon
 
 1. Zapisz ikony do `src/ikony/`.
-2. Złóż je poleceniem `svg-sprite` (przepis 6.9).
+2. Złóż je poleceniem `svg-sprite` (przepis „Sprite z wielu ikon”).
 3. Odwołuj się przez `<use href="/ikony.svg#house"/>`, gdzie `id` to nazwa pliku.
 4. Ustaw `aria-hidden="true"` na zewnętrznym `<svg>`, jeśli ikona jest dekoracyjna.
 
@@ -377,7 +377,7 @@ Nie. Zbiór jest lokalny.
 `danaco-icon szukaj house`. Polskie „dom” trafia w przypadkowe podłańcuchy.
 
 **Czy mogę zmienić grubość obrysu?**
-Nie ma opcji. Zmień atrybut `stroke-width` przez `sed` (przepis 6.6).
+Nie ma opcji. Zmień atrybut `stroke-width` przez `sed` (przepis „Zmiana grubości obrysu”).
 
 **Dlaczego `--kolor` nie działa dla logotypu?**
 Zestaw `logos` ma kolory zaszyte w ikonie.
@@ -425,8 +425,8 @@ Nie. Na tym zbiorze daje około 0,3 %, bo pliki są już zoptymalizowane.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/wybor-zestawu.md](references/wybor-zestawu.md) | gdy wybierasz zestaw ikon dla projektu albo porównujesz zestawy |
-| [references/dobor-ikony-rozmiar-i-dostepnosc.md](references/dobor-ikony-rozmiar-i-dostepnosc.md) | gdy dobierasz ikonę do funkcji, ustalasz rozmiar, kolor i grubość, dbasz o dostępność albo składasz sprite i favicon |
+| [references/set-selection.md](references/set-selection.md) | gdy wybierasz zestaw ikon dla projektu albo porównujesz zestawy |
+| [references/icon-size-and-accessibility-selection.md](references/icon-size-and-accessibility-selection.md) | gdy dobierasz ikonę do funkcji, ustalasz rozmiar, kolor i grubość, dbasz o dostępność albo składasz sprite i favicon |
 | [scripts/arkusz-ikon.sh](scripts/arkusz-ikon.sh) | gdy trzeba porównać kandydatów w trzech rozmiarach na jednym arkuszu PNG |
 
 ---

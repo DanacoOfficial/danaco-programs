@@ -121,7 +121,7 @@ Bardzo długa linia — cytat z umowy.
 
 ## Pliki paczki
 
-- `references/reguly-i-integracje.md` — czytaj, gdy trzeba zinterpretować albo naprawić konkretną
+- `references/rules-and-integrations.md` — czytaj, gdy trzeba zinterpretować albo naprawić konkretną
   regułę MD (ściąga), ustawić hak lefthook lub pre-commit, poprawić hurtowo istniejącą dokumentację
   bez zmiany treści albo dodać własną regułę.
 - `assets/markdownlint-cli2.jsonc` — konfiguracja projektu dla dokumentacji po polsku (skopiuj jako

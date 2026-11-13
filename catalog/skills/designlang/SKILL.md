@@ -32,9 +32,9 @@ metadata:
 2. **Wyciągnij**: `env -u DISPLAY designlang URL -o katalog -n prefiks --quiet`. Podawaj osobny katalog i prefiks (`-n`) na każdą stronę, bo domyślny prefiks to host i dla `127.0.0.1` wszystkie strony zlewają się w `127-0-0-1-*`.
 3. **Zweryfikuj ze źródłem**: jeśli strona używa zmiennych CSS, `scripts/zmienne-css.sh URL` pokazuje prawdziwe wartości; ekstrakcja pomija stany (`:hover`, `:focus`) i część odstępów.
 4. **Oceń kontrast samodzielnie**: `scripts/kontrast.py` dla par użytych w interfejsie; `lint` sprawdza też pary z wygenerowanych ramp, których strona nie używa.
-5. **Przekaż dalej**: wybierz plik wynikowy do projektu docelowego (tabela w `references/pliki-wynikowe.md`) i zapisz rozbieżności ze źródłem w raporcie.
+5. **Przekaż dalej**: wybierz plik wynikowy do projektu docelowego (tabela w `references/output-files.md`) i zapisz rozbieżności ze źródłem w raporcie.
 
-Gdy zadanie to nie audyt, lecz nowy projekt oparty na cudzej stronie, przeczytaj najpierw `references/od-audytu-do-kierunku.md`: ekstrakcja daje materiał, a nie pomysł.
+Gdy zadanie to nie audyt, lecz nowy projekt oparty na cudzej stronie, przeczytaj najpierw `references/from-audit-to-direction.md`: ekstrakcja daje materiał, a nie pomysł.
 
 ## Przepisy
 
@@ -139,9 +139,9 @@ ls diff ts rx
 
 ## Pliki paczki
 
-- `references/ocena-systemu.md` — kryteria dobrego systemu projektowego z progami, rozjazdy ocen `score` z rzeczywistością; sięgnij przy audycie i raporcie dla klienta.
-- `references/pliki-wynikowe.md` — wykaz 35 plików wyniku, podpolecenia i opcje, strony za logowaniem; sięgnij, gdy wybierasz plik do projektu docelowego albo opcję ekstrakcji.
-- `references/od-audytu-do-kierunku.md` — jak z ekstrakcji zrobić nowy kierunek wizualny zamiast kopii; sięgnij przy projekcie opartym na istniejącej stronie.
+- `references/system-evaluation.md` — kryteria dobrego systemu projektowego z progami, rozjazdy ocen `score` z rzeczywistością; sięgnij przy audycie i raporcie dla klienta.
+- `references/output-files.md` — wykaz 35 plików wyniku, podpolecenia i opcje, strony za logowaniem; sięgnij, gdy wybierasz plik do projektu docelowego albo opcję ekstrakcji.
+- `references/from-audit-to-direction.md` — jak z ekstrakcji zrobić nowy kierunek wizualny zamiast kopii; sięgnij przy projekcie opartym na istniejącej stronie.
 - `scripts/tabela-liczb.py` — tabela porównawcza liczb z kilku stron.
 - `scripts/kontrast.py` — kontrast WCAG par kolorów z kodem wyjścia dla CI.
 - `scripts/zmienne-css.sh` — zmienne CSS ze źródła strony.

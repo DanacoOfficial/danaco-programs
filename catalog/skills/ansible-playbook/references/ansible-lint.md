@@ -26,7 +26,7 @@ PROFIL=basic bash "$SKILL_DIR"/scripts/lint.sh site.yml
 | `name[play]`, `name[missing]` | play lub zadanie bez nazwy | nazwa od wielkiej litery, rzeczownik stanu |
 | `name[casing]` | nazwa od małej litery | wielka litera na początku |
 | `fqcn[action-core]` | `shell:` zamiast `ansible.builtin.shell:` | pełna nazwa modułu |
-| `no-changed-when` | `command`/`shell` bez `changed_when`/`creates` | wzorce z `idempotencja-i-check.md` |
+| `no-changed-when` | `command`/`shell` bez `changed_when`/`creates` | wzorce z `idempotence-and-check.md` |
 | `no-free-form` | `copy: content=... dest=...` | argumenty jako słownik YAML |
 | `package-latest` | `state: latest` | `present`, wersja jawna |
 | `ignore-errors` | `ignore_errors: yes` | `failed_when` z warunkiem |

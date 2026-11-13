@@ -143,9 +143,9 @@ harmonogramowi odróżnić błąd od zwykłego pominięcia.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/szkielet-skryptu.sh` | punkt wyjścia skryptu operacyjnego: opcje, tryb na sucho, dziennik, blokada `flock`, sprzątanie |
-| `references/wzorce-skryptow.md` | blokada, tryb na sucho, tablice asocjacyjne, rozwinięcia parametrów, pętle a podpowłoki, równoległość z `wait -n` |
-| `references/polskie-znaki-i-locale.md` | gdy skrypt liczy, sortuje, wyrównuje lub zmienia wielkość polskiego tekstu albo działa w środowisku bez `LANG` |
-| `references/diagnoza-i-pulapki.md` | ślad `set -x`, maskowanie kodu przez `local`, SIGPIPE, wyjątki od `set -e`, CRLF, środowisko harmonogramu |
+| `references/script-patterns.md` | blokada, tryb na sucho, tablice asocjacyjne, rozwinięcia parametrów, pętle a podpowłoki, równoległość z `wait -n` |
+| `references/polish-characters-and-locale.md` | gdy skrypt liczy, sortuje, wyrównuje lub zmienia wielkość polskiego tekstu albo działa w środowisku bez `LANG` |
+| `references/diagnosis-and-pitfalls.md` | ślad `set -x`, maskowanie kodu przez `local`, SIGPIPE, wyjątki od `set -e`, CRLF, środowisko harmonogramu |
 | `scripts/getopts-wzor.sh` | wzór skryptu z opcjami (`getopts`, opcja wymagana przez `${x:?}`, reszta argumentów) do skopiowania i przerobienia |
 
 ### Polskie litery: długość, wielkość liter i sortowanie zależą od LC_ALL

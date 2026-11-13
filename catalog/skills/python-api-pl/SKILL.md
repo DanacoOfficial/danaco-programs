@@ -19,7 +19,7 @@ faktury FA(3)), bazą REGON GUS (BIR), płatnościami Przelewy24, podpisem XML (
 API. Obok bibliotek specjalistycznych są `httpx`, `pydantic` i `xsdata`.
 
 Używasz go, gdy integracja ma być kodem w projekcie klienta. Gdy wystarczy jedno zapytanie, jest
-gotowe polecenie (sekcja 2) i nie trzeba pisać programu.
+gotowe polecenie (sekcja „Kiedy gotowe polecenie zamiast `python-api-pl`”) i nie trzeba pisać programu.
 
 Ten plik jest rdzeniem paczki: mówi, kiedy użyć `python-api-pl`, jakie biblioteki są dostępne,
 jak działają skrypty paczki, jakie są pułapki i gdzie szukać szczegółów. Pliki tematyczne i skrypty
@@ -92,7 +92,7 @@ bibliotek i ich wersje. Trzeci pobiera bieżący kurs EUR z NBP przez `httpx`.
 
 Nazwy modułów różnią się od nazw pakietów (`ksef_client`, `RegonAPI`, `przelewy24`). Sprawdzaj import
 przed pisaniem kodu. Wersje zmierzone: `httpx` 0.28.1, `zeep` 4.3.3, `RegonAPI` 1.1.1 (według
-rejestru). Szczegóły środowiska, wersje i dodatkowe pakiety: `references/biblioteki-i-srodowisko.md`.
+rejestru). Szczegóły środowiska, wersje i dodatkowe pakiety: `references/libraries-and-environment.md`.
 
 ## 6. Skrypty paczki
 
@@ -129,7 +129,7 @@ Wyznacza kurs z ostatniego dnia roboczego poprzedzającego podaną datę.
 | `data` | dzień powstania obowiązku podatkowego `RRRR-MM-DD` |
 
 Wyjście: `tabela:`, `data_tabeli:`, `kurs:`, `podstawa:`. Zasady i przykłady:
-`references/kursy-nbp-i-faktury-walutowe.md`.
+`references/nbp-rates-and-foreign-currency-invoices.md`.
 
 ### 6.4. `scripts/sprawdz-sekrety.py`
 
@@ -139,7 +139,7 @@ Sprawdza, czy zmienne środowiska są ustawione, bez wypisywania wartości.
 GUS_BIR_KLUCZ=x python-api-pl $SKILL_DIR/scripts/sprawdz-sekrety.py GUS_BIR_KLUCZ GUS_BIR_KLUCZ_PLIK
 ```
 
-Wyjście: `NAZWA: ustawiona` albo `NAZWA: brak`. Zasady kluczy: `references/kontrahent-i-sekrety.md`.
+Wyjście: `NAZWA: ustawiona` albo `NAZWA: brak`. Zasady kluczy: `references/counterparty-and-secrets.md`.
 
 ### 6.5. `scripts/walidacja-identyfikatorow.py`
 
@@ -158,7 +158,7 @@ nie istnienie podmiotu ani rachunku.
 
 ## 7. Zasady pisania integracji
 
-1. Zacznij od sprawdzenia importów i wersji bibliotek (sekcja 4).
+1. Zacznij od sprawdzenia importów i wersji bibliotek (sekcja „Szybki start”).
 2. Dla każdej usługi ustal środowisko: testowe czy produkcyjne, i zapisz je w raporcie.
 3. W `httpx` zawsze podawaj `timeout`; bez niego zapytanie może wisieć bez końca.
 4. Obsługuj osobno błąd sieci (`httpx.ConnectError`) i błąd usługi (kod HTTP, kod błędu w JSON).
@@ -316,9 +316,9 @@ weryfikować w zainstalowanej wersji. Kolejność pracy:
 2. Przeczytaj dokumentację zainstalowanej wersji biblioteki.
 3. Ustal środowisko usługi (testowe, produkcyjne) i sposób uwierzytelniania.
 4. Napisz klienta na środowisku testowym; obsłuż odpowiedzi poprawne i błędne.
-5. Klucze i certyfikaty podawaj bezpiecznie (sekcja 11).
+5. Klucze i certyfikaty podawaj bezpiecznie (sekcja „Klucze i sekrety”).
 
-Zakres bibliotek, granice paczki i zasady pracy z podpisem: `references/ksef-przelewy24-i-podpis-xml.md`.
+Zakres bibliotek, granice paczki i zasady pracy z podpisem: `references/ksef-przelewy24-and-xml-signature.md`.
 Procedury dla samego KSeF opisuje skill `ksef`.
 
 ## 11. Klucze i sekrety
@@ -336,7 +336,7 @@ Kontrola kontrahenta przed przelewem B2B powyżej 15 000 zł brutto ma skutki po
 integracja powinna zapisać dowód kontroli (`requestId` białej listy, data, NIP, skrót rachunku).
 GUS BIR bez klucza działa na środowisku testowym z danymi testowymi, a bez zastrzeżenia w
 raporcie może zostać pomylony z produkcją. Zasady prawne (stan do zweryfikowania przy zmianach
-przepisów), kolejność zapytań i obsługa środowisk: `references/kontrahent-i-sekrety.md`.
+przepisów), kolejność zapytań i obsługa środowisk: `references/counterparty-and-secrets.md`.
 
 ## 13. Najczęstsze pułapki
 
@@ -434,10 +434,10 @@ trzymaj osobno.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/biblioteki-i-srodowisko.md](references/biblioteki-i-srodowisko.md) | gdy potrzebujesz listy bibliotek, nazw modułów, wersji albo dodatkowych pakietów |
-| [references/kursy-nbp-i-faktury-walutowe.md](references/kursy-nbp-i-faktury-walutowe.md) | gdy pobierasz kursy NBP albo przeliczasz fakturę w walucie |
-| [references/kontrahent-i-sekrety.md](references/kontrahent-i-sekrety.md) | gdy sprawdzasz kontrahenta (biała lista, GUS) albo obsługujesz klucze |
-| [references/ksef-przelewy24-i-podpis-xml.md](references/ksef-przelewy24-i-podpis-xml.md) | gdy piszesz integrację z KSeF, Przelewy24 albo podpisujesz XML |
+| [references/libraries-and-environment.md](references/libraries-and-environment.md) | gdy potrzebujesz listy bibliotek, nazw modułów, wersji albo dodatkowych pakietów |
+| [references/nbp-rates-and-foreign-currency-invoices.md](references/nbp-rates-and-foreign-currency-invoices.md) | gdy pobierasz kursy NBP albo przeliczasz fakturę w walucie |
+| [references/counterparty-and-secrets.md](references/counterparty-and-secrets.md) | gdy sprawdzasz kontrahenta (biała lista, GUS) albo obsługujesz klucze |
+| [references/ksef-przelewy24-and-xml-signature.md](references/ksef-przelewy24-and-xml-signature.md) | gdy piszesz integrację z KSeF, Przelewy24 albo podpisujesz XML |
 | [scripts/sprawdz-biblioteki.py](scripts/sprawdz-biblioteki.py) | gdy chcesz sprawdzić moduły środowiska i ich wersje |
 | [scripts/kurs-nbp.py](scripts/kurs-nbp.py) | gdy chcesz pobrać kurs NBP w skrypcie albo użyć go jako wzoru |
 | [scripts/kurs-do-faktury.py](scripts/kurs-do-faktury.py) | gdy przeliczasz fakturę w walucie obcej |

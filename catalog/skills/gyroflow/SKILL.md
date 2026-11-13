@@ -135,7 +135,7 @@ $PY "$SKILL_DIR/scripts/puste-rogi.py" fov12.mp4 | tail -1 | cut -f3
 | `scripts/kolysanie-testowe.py` | gdy potrzebny klip z kołysaniem i zgodny GCSV do prób ustawień |
 | `scripts/drgania.py` | pomiar obrotu i przesunięcia między klatkami przed i po stabilizacji |
 | `scripts/puste-rogi.py` | udział klatek z czarnymi rogami po stabilizacji |
-| `references/telemetria-i-parametry.md` | jak działa stabilizacja z żyroskopu, format GCSV, opcje CLI, parametry presetu (smoothness, fov, zoom, horyzont, rolling shutter), progi oceny, Gyroflow a vidstab |
+| `references/telemetry-and-parameters.md` | jak działa stabilizacja z żyroskopu, format GCSV, opcje CLI, parametry presetu (smoothness, fov, zoom, horyzont, rolling shutter), progi oceny, Gyroflow a vidstab |
 
 ---
 

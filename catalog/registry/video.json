@@ -3,6 +3,7 @@
   "tools": [
     {
       "command": "MP4Box",
+      "skill_required": true,
       "id": "danaco-id-1122",
       "path": "/danaco-nexus/danaco-programs/bin/MP4Box",
       "category": "video",
@@ -26,6 +27,7 @@
     },
     {
       "command": "NatronRenderer",
+      "skill_required": true,
       "id": "danaco-id-1123",
       "path": "/danaco-nexus/danaco-programs/bin/NatronRenderer",
       "category": "video",
@@ -48,6 +50,7 @@
     },
     {
       "command": "SvtAv1EncApp",
+      "skill_required": true,
       "id": "danaco-id-1124",
       "path": "/danaco-nexus/danaco-programs/bin/SvtAv1EncApp",
       "category": "video",
@@ -68,6 +71,7 @@
     },
     {
       "command": "ab-av1",
+      "skill_required": true,
       "id": "danaco-id-1125",
       "path": "/danaco-nexus/danaco-programs/bin/ab-av1",
       "category": "video",
@@ -130,6 +134,7 @@
     },
     {
       "command": "av1an",
+      "skill_required": true,
       "id": "danaco-id-1243",
       "path": "/danaco-nexus/danaco-programs/bin/av1an",
       "category": "video",
@@ -151,6 +156,7 @@
     },
     {
       "command": "depthflow",
+      "skill_required": true,
       "id": "danaco-id-1128",
       "path": "/danaco-nexus/danaco-programs/bin/depthflow",
       "category": "video",
@@ -176,6 +182,7 @@
     },
     {
       "command": "fastwan",
+      "skill_required": true,
       "id": "danaco-id-1129",
       "path": "/danaco-nexus/danaco-programs/bin/fastwan",
       "category": "video",
@@ -195,6 +202,7 @@
     },
     {
       "command": "ffmpeg",
+      "skill_required": true,
       "id": "danaco-id-1130",
       "path": "/danaco-nexus/danaco-programs/bin/ffmpeg",
       "category": "video",
@@ -313,6 +321,7 @@
     },
     {
       "command": "gpac",
+      "skill_required": true,
       "id": "danaco-id-1137",
       "path": "/danaco-nexus/danaco-programs/bin/gpac",
       "category": "video",
@@ -354,6 +363,7 @@
     },
     {
       "command": "hyperframes",
+      "skill_required": true,
       "id": "danaco-id-1139",
       "path": "/danaco-nexus/danaco-programs/bin/hyperframes",
       "category": "video",
@@ -439,6 +449,7 @@
     },
     {
       "command": "ltx-video",
+      "skill_required": true,
       "id": "danaco-id-1271",
       "path": "/danaco-nexus/danaco-programs/bin/ltx-video",
       "category": "video",
@@ -461,6 +472,7 @@
     },
     {
       "command": "manim",
+      "skill_required": true,
       "id": "danaco-id-1143",
       "path": "/danaco-nexus/danaco-programs/bin/manim",
       "category": "video",
@@ -485,6 +497,7 @@
     },
     {
       "command": "melt",
+      "skill_required": true,
       "id": "danaco-id-1145",
       "path": "/danaco-nexus/danaco-programs/bin/melt",
       "category": "video",
@@ -546,6 +559,7 @@
     },
     {
       "command": "mkvmerge",
+      "skill_required": true,
       "id": "danaco-id-1148",
       "path": "/danaco-nexus/danaco-programs/bin/mkvmerge",
       "category": "video",
@@ -924,6 +938,7 @@
     },
     {
       "command": "remotion",
+      "skill_required": true,
       "id": "danaco-id-1166",
       "path": "/danaco-nexus/danaco-programs/bin/remotion",
       "category": "video",
@@ -1015,6 +1030,7 @@
     },
     {
       "command": "shaka-packager",
+      "skill_required": true,
       "id": "danaco-id-1170",
       "path": "/danaco-nexus/danaco-programs/bin/shaka-packager",
       "category": "video",
@@ -1149,6 +1165,7 @@
     },
     {
       "command": "wan-a14b",
+      "skill_required": true,
       "id": "danaco-id-1304",
       "path": "/danaco-nexus/danaco-programs/bin/wan-a14b",
       "category": "video",
@@ -1170,6 +1187,7 @@
     },
     {
       "command": "yt-dlp",
+      "skill_required": true,
       "id": "danaco-id-1175",
       "path": "/danaco-nexus/danaco-programs/bin/yt-dlp",
       "category": "video",

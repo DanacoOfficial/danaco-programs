@@ -111,7 +111,7 @@ mkdir -p zrzuty && shot-scraper multi zrzuty.yml --silent < /dev/null; kill $SER
 | `storybook doctor`, `storybook upgrade` | diagnoza konfiguracji, aktualizacja pakietów |
 
 Stories dla React i shadcn, `preview` z motywem ciemnym i stylami, audyt dostępności każdej story
-i reguły stronowe do odfiltrowania: `references/stories-i-kontrola.md`.
+i reguły stronowe do odfiltrowania: `references/stories-and-verification.md`.
 
 ## Pułapki
 
@@ -132,7 +132,7 @@ zrzut każdej story bez pustego kadru, audyt dostępności bez naruszeń poza re
 
 - `scripts/stories-do-yaml.py` — z `index.json` tworzy plik serii zrzutów `shot-scraper multi`
   (jedna pozycja na story, adres `iframe.html`); użyj po każdym buildzie katalogu.
-- `references/stories-i-kontrola.md` — czytaj, gdy piszesz stories dla React lub shadcn, ustawiasz
+- `references/stories-and-verification.md` — czytaj, gdy piszesz stories dla React lub shadcn, ustawiasz
   motyw i style w `preview`, albo audytujesz dostępność każdej story.
 
 ---

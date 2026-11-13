@@ -26,16 +26,16 @@ w przeglądarce. Ta paczka uczy pętli, w której każdy krok kończy się czym�
 
 1. **Rdzeń i ograniczenia**: co gracz ma czuć (jedno zdanie), platformy, sterowanie, długość rundy (30–60 s).
 2. **Przegląd wzorców** (`wzorce-przegladaj`, grupa `web`): 3 cechy dobrych wykonań i 3 banały. Hook wymaga tego przed pracą wizualną.
-3. **Koncepcja**: trzy kierunki różne ideą, test koncepcji, karta gry (rdzeń, pętla, kadr, paleta, krój, światło) → `references/koncepcja-gry.md`.
-4. **Szkielet i logika przed grafiką**: `scripts/nowy-projekt.sh`, zasady w klasie bez węzłów, testy z kodem wyjścia → `references/testy-logiki.md`.
-5. **Sceny i interfejs pisane tekstowo**, mapa wejścia, motyw → `references/sceny-tscn-tekstowo.md`, `references/sterowanie-i-interfejs.md`.
-6. **Zrzut stanów gry, pomiar, obejrzenie (Read), jedna poprawka na obrót** → `references/zrzuty-i-ocena.md` (najwyżej trzy obroty, potem wróć do koncepcji).
-7. **Eksport i kontrola celu**: Linux uruchomiony, Web obejrzany w przeglądarce, Windows na strefie → `references/eksport.md`.
+3. **Koncepcja**: trzy kierunki różne ideą, test koncepcji, karta gry (rdzeń, pętla, kadr, paleta, krój, światło) → `references/game-concept.md`.
+4. **Szkielet i logika przed grafiką**: `scripts/nowy-projekt.sh`, zasady w klasie bez węzłów, testy z kodem wyjścia → `references/logic-tests.md`.
+5. **Sceny i interfejs pisane tekstowo**, mapa wejścia, motyw → `references/tscn-scenes-as-text.md`, `references/control-and-interface.md`.
+6. **Zrzut stanów gry, pomiar, obejrzenie (Read), jedna poprawka na obrót** → `references/screenshots-and-evaluation.md` (najwyżej trzy obroty, potem wróć do koncepcji).
+7. **Eksport i kontrola celu**: Linux uruchomiony, Web obejrzany w przeglądarce, Windows na strefie → `references/export.md`.
 
 Wzorcowa gra **Latarnik** (granat, bursztyn i morski; poświata jako postać, iskry z licznikiem życia, mnożnik serii) leży w
-`assets/gra-szablon/` i jest rozpracowana z pomiarami w `references/przyklad-latarnik.md`. Zmieniasz w niej zasady,
-sceny i motyw zamiast zaczynać od pustego projektu. Typowe błędy agenta (29 wpisów, złe i dobre): `references/bledy-typowe-agenta.md`.
-Progi jakości i lista kontrolna przed oddaniem: `references/kryteria-jakosci.md`.
+`assets/gra-szablon/` i jest rozpracowana z pomiarami w `references/example-lighthouse-keeper.md`. Zmieniasz w niej zasady,
+sceny i motyw zamiast zaczynać od pustego projektu. Typowe błędy agenta (29 wpisów, złe i dobre): `references/common-agent-mistakes.md`.
+Progi jakości i lista kontrolna przed oddaniem: `references/quality-criteria.md`.
 
 Trzy rzeczy, które agent pomija najczęściej: (a) logika w węzłach zamiast w `RefCounted`, więc nic nie testuje;
 (b) interfejs bez `motyw.tres` i bez stylu fokusu; (c) zrzut nieobejrzany albo jeden zamiast stanów (start, ruch,
@@ -255,7 +255,7 @@ bash "$SKILL_DIR/scripts/testy.sh"; echo "kod=$?"
 ```
 
 `testy.sh` importuje zasoby, sprawdza składnię każdego `.gd` (w szablonie `untyped_declaration=2`, więc także brak typów)
-i uruchamia `testy/testy.gd`. Szczegóły: `references/testy-logiki.md`.
+i uruchamia `testy/testy.gd`. Szczegóły: `references/logic-tests.md`.
 
 ### 11. Zęby testów: celowo zepsuta zasada daje kod 1
 
@@ -284,7 +284,7 @@ python-ocena "$SKILL_DIR/scripts/ocena-zrzutu.py" zrzuty/gra-0230.png --region w
 ```
 
 Kod `ocena-zrzutu.py` jest 1, gdy kontrast regionu spadnie poniżej 4,5 albo kadr jest pusty. Zrzuty `zrzuty/gra-*.png`
-obejrzyj narzędziem Read: `references/zrzuty-i-ocena.md` (osiem pytań, progi).
+obejrzyj narzędziem Read: `references/screenshots-and-evaluation.md` (osiem pytań, progi).
 
 ### 13. Eksport Web z wątkami i kontrola w przeglądarce
 
@@ -304,7 +304,7 @@ head -2 kontrola.txt
 ```
 
 `build/.gdignore` z szablonu sprawia, że obok wyniku nie powstają pliki `.import` (wiersz `plików import: 0`). Zrzut
-`web.png` obejrzyj: ekran błędu silnika też daje pomiar `ok` (`references/zrzuty-i-ocena.md`, rozdz. 7).
+`web.png` obejrzyj: ekran błędu silnika też daje pomiar `ok` (`references/screenshots-and-evaluation.md`, rozdział „Błąd wyglądający jak sukces”).
 
 ### 14. Serwer z nagłówkami COOP i COEP
 
@@ -338,20 +338,20 @@ Mapa: czytaj `SKILL.md`, potem plik odpowiedni do etapu.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/przeplyw-pracy.md` | na początku zlecenia: kolejność kroków, czas, decyzje na każdym etapie |
-| `references/koncepcja-gry.md` | przed kodem: rdzeń, trzy kierunki, test koncepcji, karta gry, reguły kadru i palety z progami |
-| `references/gdscript-typowany.md` | gdy piszesz skrypty: typowanie jako kontrola, sygnały, podział logiki i węzłów, `Resource`, składnia Godot 3 a 4 |
-| `references/sceny-tscn-tekstowo.md` | gdy piszesz `.tscn` i `.tres` bez edytora: gramatyka, kontenery, motyw, weryfikacja |
-| `references/sterowanie-i-interfejs.md` | gdy definiujesz wejście (`[input]`, kody klawiszy) i budujesz HUD, menu, stany ekranu |
-| `references/testy-logiki.md` | gdy dodajesz zasadę gry: determinizm, testy sceny z wejściem, zęby testów, CI |
-| `references/zrzuty-i-ocena.md` | po każdej zmianie wyglądu: plan zrzutów, pomiar, osiem pytań, film, błąd wyglądający jak sukces |
-| `references/kryteria-jakosci.md` | przed oddaniem: progi liczbowe i lista kontrolna |
-| `references/bledy-typowe-agenta.md` | po pierwszej wersji gry: 29 błędów, zapis zły i dobry |
-| `references/przyklad-latarnik.md` | gdy chcesz zobaczyć cały obrót pracy z pomiarami na realnej grze |
-| `references/gdscript-wzorce.md` | gdy piszesz skrypt bez okna: tryby uruchomienia, cykl życia, `class_name`, AStarGrid2D, scena 3D z kodu, API silnika |
-| `references/eksport.md` | przy eksporcie: klucze `export_presets.cfg`, `.pck`, Web z nagłówkami i kontrolą w przeglądarce, Windows |
-| `references/pulapki-i-weryfikacja.md` | gdy `godot` zgłasza błąd lub się zawiesza (objaw, przyczyna, naprawa) i przed oddaniem |
-| `references/integracje.md` | gdy gra potrzebuje modelu, grafiki, kompresji, serwowania Web, filmu lub strefy Windows |
+| `references/workflow.md` | na początku zlecenia: kolejność kroków, czas, decyzje na każdym etapie |
+| `references/game-concept.md` | przed kodem: rdzeń, trzy kierunki, test koncepcji, karta gry, reguły kadru i palety z progami |
+| `references/typed-gdscript.md` | gdy piszesz skrypty: typowanie jako kontrola, sygnały, podział logiki i węzłów, `Resource`, składnia Godot 3 a 4 |
+| `references/tscn-scenes-as-text.md` | gdy piszesz `.tscn` i `.tres` bez edytora: gramatyka, kontenery, motyw, weryfikacja |
+| `references/control-and-interface.md` | gdy definiujesz wejście (`[input]`, kody klawiszy) i budujesz HUD, menu, stany ekranu |
+| `references/logic-tests.md` | gdy dodajesz zasadę gry: determinizm, testy sceny z wejściem, zęby testów, CI |
+| `references/screenshots-and-evaluation.md` | po każdej zmianie wyglądu: plan zrzutów, pomiar, osiem pytań, film, błąd wyglądający jak sukces |
+| `references/quality-criteria.md` | przed oddaniem: progi liczbowe i lista kontrolna |
+| `references/common-agent-mistakes.md` | po pierwszej wersji gry: 29 błędów, zapis zły i dobry |
+| `references/example-lighthouse-keeper.md` | gdy chcesz zobaczyć cały obrót pracy z pomiarami na realnej grze |
+| `references/gdscript-patterns.md` | gdy piszesz skrypt bez okna: tryby uruchomienia, cykl życia, `class_name`, AStarGrid2D, scena 3D z kodu, API silnika |
+| `references/export.md` | przy eksporcie: klucze `export_presets.cfg`, `.pck`, Web z nagłówkami i kontrolą w przeglądarce, Windows |
+| `references/pitfalls-and-verification.md` | gdy `godot` zgłasza błąd lub się zawiesza (objaw, przyczyna, naprawa) i przed oddaniem |
+| `references/integrations.md` | gdy gra potrzebuje modelu, grafiki, kompresji, serwowania Web, filmu lub strefy Windows |
 | `scripts/nowy-projekt.sh` | zakłada projekt gry z szablonu i importuje zasoby |
 | `scripts/testy.sh` | import, składnia wszystkich `.gd`, testy z kodem wyjścia |
 | `scripts/zrzut-sekwencji.sh` | zrzuty stanów gry z wstrzykiwanymi akcjami i przewijaniem czasu; zmienna `FILM` nagrywa AVI |

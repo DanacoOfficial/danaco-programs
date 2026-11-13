@@ -6,7 +6,7 @@ Protokół, filtr konta, pola wspólne i render wyniku zapewnia `mcp_core.py`; n
 Każdy moduł udostępnia `tool_specs() -> {nazwa: ToolSpec}`. Moduł `files_write_tools` jest opcjonalny: gdy go brak, serwer
 udostępnia wyłącznie narzędzia odczytu.
 
-Zmienne: `DANACO_CODE_CLI_TOOLS_FILES_ENABLED` (głowa grupy; 0 = obszar wyłączony) i członkowie `DCC_TOOLS_FILES_*`.
+Zmienne: `DANACO_CODE_CLI_TOOLS_FILES_ENABLED` (głowa grupy; 0 = obszar wyłączony) i członkowie `DANACO_CODE_CLI_TOOLS_FILES_*`.
 """
 import importlib
 import os

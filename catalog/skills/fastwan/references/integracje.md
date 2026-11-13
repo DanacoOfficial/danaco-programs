@@ -35,7 +35,7 @@ koncepcja → obraz startowy (sd-cpp / comfyui) → wybór wzrokiem i ocena-este
 
 ## Receptury ffmpeg
 
-Napis na ujęciu (model nie pisze tekstu; kroje z `zasoby/kroje`):
+Napis na ujęciu (model nie pisze tekstu; kroje z `assets/kroje`):
 
 ```bash
 ffmpeg -nostdin -v error -y -i ujecie.webm -vf "drawtext=fontfile=/danaco-nexus/danaco-programs/assets/kroje/Inter[opsz,wght].ttf:text='Poranek':fontsize=44:fontcolor=white:x=(w-text_w)/2:y=h*0.82:shadowcolor=black@0.5:shadowx=2:shadowy=2" -c:v libx264 -crf 20 -pix_fmt yuv420p napis.mp4

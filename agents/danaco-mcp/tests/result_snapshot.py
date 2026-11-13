@@ -5,7 +5,7 @@ Użycie:
     python3 result_snapshot.py --write   zapisuje zrzuty do katalogu /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/snapshots/results/<serwer>/
     python3 result_snapshot.py           porównuje bieżące wyniki ze zrzutami i wypisuje różnice (kod 1 przy różnicach)
 
-Każdy serwer z servers.tsv startuje jak w README rozdz. 8 (`env -i`, PYTHONDONTWRITEBYTECODE=1, /usr/bin/python3 -I)
+Każdy serwer z servers.tsv startuje jak w README, rozdział „Eksploatacja i utrzymanie” (`env -i`, PYTHONDONTWRITEBYTECODE=1, /usr/bin/python3 -I)
 w ustalonym środowisku próbnym (katalog tymczasowy, dane z katalogu /danaco-nexus/danaco-programs/agents/danaco-mcp/tests/snapshots/fixtures). Dla przypadku `CASES` zapisywany jest
 pierwszy blok `text` odpowiedzi (`<narzędzie>-<nr>.txt`) oraz `isError` i typy bloków `content` (`<narzędzie>-<nr>.json`).
 Normalizowane są wyłącznie fragmenty zmienne w czasie: czasy w milisekundach, daty ISO, katalog tymczasowy i adres lokalnego
@@ -36,7 +36,7 @@ FIXTURES = Path(__file__).resolve().parent / "snapshots" / "fixtures"
 RESULTS = Path(__file__).resolve().parent / "snapshots" / "results"
 NEXUS_HOST = "danaco-nexus"
 TIMEOUT_S = 60
-LOCAL_WEB = "danaco-web-mcp+local"  # drugi proces serwera sieci z DCC_TOOLS_WEB_LOCAL_ALLOWED=1
+LOCAL_WEB = "danaco-web-mcp+local"  # drugi proces serwera sieci z DANACO_CODE_CLI_TOOLS_WEB_LOCAL_ALLOWED=1
 
 
 @dataclass
@@ -414,16 +414,16 @@ def build_catalog(root: Path) -> Path:
 def server_environment(tmp: str, local_web: bool) -> dict[str, str]:
     assignment = Path(tmp) / "assignment.json"
     assignment.write_text(json.dumps({"categories": [], "programs": [], "all": True}), encoding="utf-8")
-    env = {"PYTHONDONTWRITEBYTECODE": "1", "TMPDIR": tmp, "DANACO_SESSION": tmp, "DCC_TOOLS_CORE_RESULTS_DIR": f"{tmp}/activity",
-           "DCC_TOOLS_TASKS_DIR": f"{tmp}/tasks", "DCC_TOOLS_SHELL_JOBS_DIR": f"{tmp}/jobs", "DCC_TOOLS_FILES_STATE_DIR": f"{tmp}/state",
-           "DCC_TOOLS_CORE_AUDIT_FILE": f"{tmp}/audit.jsonl", "DCC_TOOLS_CORE_CACHE_DIR": f"{tmp}/cache",
-           "DCC_TOOLS_WEB_FETCH_CACHE_TTL_S": "0", "DANACO_ASSIGNMENT": str(assignment),
+    env = {"PYTHONDONTWRITEBYTECODE": "1", "TMPDIR": tmp, "DANACO_SESSION": tmp, "DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR": f"{tmp}/activity",
+           "DANACO_CODE_CLI_TOOLS_TASKS_DIR": f"{tmp}/tasks", "DANACO_CODE_CLI_TOOLS_SHELL_JOBS_DIR": f"{tmp}/jobs", "DANACO_CODE_CLI_TOOLS_FILES_STATE_DIR": f"{tmp}/state",
+           "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE": f"{tmp}/audit.jsonl", "DANACO_CODE_CLI_TOOLS_CORE_CACHE_DIR": f"{tmp}/cache",
+           "DANACO_CODE_CLI_TOOLS_WEB_FETCH_CACHE_TTL_S": "0", "DANACO_ASSIGNMENT": str(assignment),
            # Serwer programów: katalog wzorcowy w trybie local (jak w tools_list_snapshot.py), niezależny od żywego katalogu programów.
            "HOME": tmp, "DANACO_PROGRAMS_MODE": "local", "DANACO_CATALOG": str(build_catalog(Path(tmp))),
            "DANACO_EXCHANGE_DIR": str(Path(tmp) / "exchange")}
     (Path(tmp) / "exchange").mkdir(exist_ok=True)
     if local_web:
-        env["DCC_TOOLS_WEB_LOCAL_ALLOWED"] = "1"
+        env["DANACO_CODE_CLI_TOOLS_WEB_LOCAL_ALLOWED"] = "1"
     return env
 
 

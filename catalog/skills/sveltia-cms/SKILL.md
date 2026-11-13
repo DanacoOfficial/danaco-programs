@@ -49,7 +49,7 @@ Polecenie `sveltia-cms` (nakładka Danaco na pakiet `@sveltia/cms` 0.233.1) ma d
    z frontmatterem używanym przez szablony.
 5. **Logowanie:** GitHub wymaga aplikacji OAuth i małego serwera wymiany tokenu (np. Cloudflare
    Worker `sveltia-cms-auth`) albo tokenu osobistego wpisanego w panelu; GitLab i Gitea mają PKCE
-   bez serwera. Konfiguracja logowania: `references/konfiguracja-i-migracja.md`.
+   bez serwera. Konfiguracja logowania: `references/configuration-and-migration.md`.
 
 ## Przepisy
 
@@ -107,7 +107,7 @@ sveltia-cms nowy admin 2>&1 || echo "kod $?"
 
 - Schemat dopuszcza własne widżety, więc literówka w nazwie widżetu (`strin`) przechodzi
   `sprawdz`; panel pokaże wtedy pole jako nieznane. Nazwy widżetów porównaj z listą
-  w `references/konfiguracja-i-migracja.md`.
+  w `references/configuration-and-migration.md`.
 - Przy błędzie w kolekcji raport zawiera komunikaty wszystkich wariantów schematu (`files`,
   `divider`, `anyOf`); właściwą przyczynę wskazuje zwykle wiersz `additional properties (nazwa)`.
 - Domyślne `--repo wlasciciel/repozytorium` przechodzi kontrolę, ale panel się nie zaloguje —
@@ -123,7 +123,7 @@ odpowiadają frontmatterowi istniejących wpisów.
 
 ## Pliki paczki
 
-- `references/konfiguracja-i-migracja.md` — czytaj, gdy rozbudowujesz `config.yml` (widżety,
+- `references/configuration-and-migration.md` — czytaj, gdy rozbudowujesz `config.yml` (widżety,
   kolekcje plików, i18n), konfigurujesz logowanie GitHub, GitLab albo Gitea, albo przenosisz
   panel z Decap CMS.
 

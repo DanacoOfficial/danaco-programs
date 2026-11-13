@@ -221,7 +221,7 @@ class NonUtf8NameTests(base.FilesCase):
     def test_server_process_writes_valid_json_for_such_names(self):
         request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                    "params": {"name": "danaco_glob", "arguments": {"pattern": "*.txt", "path": str(self.work), "format": "json"}}}
-        environment = {name: value for name, value in os.environ.items() if not name.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_"))}
+        environment = {name: value for name, value in os.environ.items() if not name.startswith(("DANACO_CODE_CLI_TOOLS_", "DANACO_CODE_CLI_TOOLS_"))}
         done = subprocess.run([sys.executable, str(MCP / "danaco-files-mcp.py")], input=json.dumps(request) + "\n", text=True,
                               capture_output=True, env=environment, timeout=60, check=False)
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -279,7 +279,7 @@ class OutputBudgetTests(base.FilesCase):
         self.assertRegex(text.split("\n")[-1], r"^…\[\+\d+L, cursor=\S+\]$")
 
     def test_glob_lines_column_reads_only_the_shown_page_not_every_match(self):
-        """WYD-2: przy kolumnie lines odczyt plików (liczenie wierszy) następuje tylko dla wpisów renderowanej strony, nie dla wszystkich dopasowań."""
+        """Przy kolumnie lines odczyt plików (liczenie wierszy) następuje tylko dla wpisów renderowanej strony, nie dla wszystkich dopasowań."""
         for index in range(200):
             self.put(f"many/f-{index:04d}.txt", "a\nb\nc\n")
         calls: list[str] = []
@@ -292,7 +292,7 @@ class OutputBudgetTests(base.FilesCase):
         self.assertLess(len(calls), 200)
 
     def test_glob_lines_column_renders_only_the_budget_page_without_limit(self):
-        """WYD-1: bez pola limit (domyślnie 1000) odczyt plików obejmuje tylko wiersze mieszczące się w budżecie strony, nie całe okno limitu."""
+        """Bez pola limit (domyślnie 1000) odczyt plików obejmuje tylko wiersze mieszczące się w budżecie strony, nie całe okno limitu."""
         for index in range(400):
             self.put(f"many/file-with-a-fairly-long-name-{index:04d}.txt", "a\nb\n")
         calls: list[str] = []
@@ -305,7 +305,7 @@ class OutputBudgetTests(base.FilesCase):
         self.assertLessEqual(len(calls), len(rows) + 1)
 
     def test_glob_columns_second_cursor_page_renders_rows_and_reads_only_its_page(self):
-        """WYD-2: druga strona kursora z columns odtwarza render z migawki — wiersze z kolumnami, odczyt tylko dla pokazanych wpisów."""
+        """Druga strona kursora z columns odtwarza render z migawki — wiersze z kolumnami, odczyt tylko dla pokazanych wpisów."""
         for index in range(30):
             self.put(f"many/f-{index:02d}.txt", "a\nb\nc\n")
         first = self.ok("danaco_glob", {"pattern": "many/*.txt", "path": str(self.work), "columns": ["size", "lines"], "limit": 4, "sort": "name"})

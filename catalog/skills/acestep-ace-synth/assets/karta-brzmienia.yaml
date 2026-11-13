@@ -2,7 +2,7 @@
 # danaco-id: danaco-id-0477
 # program: acestep-ace-synth
 # plik: assets/karta-brzmienia.yaml
-# Karta brzmienia: wypełnij przed pierwszym generowaniem (references/koncepcja-brzmienia.md).
+# Karta brzmienia: wypełnij przed pierwszym generowaniem (references/sound-concept.md).
 # Karta brzmienia: wypełnij przed generowaniem, dopisz ziarno i parametry po wyborze.
 zlecenie: ""            # film, marka, miejsce użycia (sieć, film, pod lektora)
 rdzen: ""               # jedno zdanie: komu, po co, w jakim momencie gra ta muzyka

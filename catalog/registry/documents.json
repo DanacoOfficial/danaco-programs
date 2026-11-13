@@ -559,6 +559,7 @@
     },
     {
       "command": "ebook-convert",
+      "skill_required": true,
       "id": "danaco-id-0397",
       "path": "/danaco-nexus/danaco-programs/bin/ebook-convert",
       "category": "documents",
@@ -683,6 +684,7 @@
     },
     {
       "command": "gs",
+      "skill_required": true,
       "id": "danaco-id-0403",
       "path": "/danaco-nexus/danaco-programs/bin/gs",
       "category": "documents",
@@ -907,6 +909,7 @@
     },
     {
       "command": "libreoffice",
+      "skill_required": true,
       "id": "danaco-id-0413",
       "path": "/danaco-nexus/danaco-programs/bin/libreoffice",
       "category": "documents",
@@ -1131,6 +1134,7 @@
     },
     {
       "command": "ocrmypdf",
+      "skill_required": true,
       "id": "danaco-id-0423",
       "path": "/danaco-nexus/danaco-programs/bin/ocrmypdf",
       "category": "documents",
@@ -1223,6 +1227,7 @@
     },
     {
       "command": "pandoc",
+      "skill_required": true,
       "id": "danaco-id-0427",
       "path": "/danaco-nexus/danaco-programs/bin/pandoc",
       "category": "documents",
@@ -1312,6 +1317,7 @@
     },
     {
       "command": "pdftk",
+      "skill_required": true,
       "id": "danaco-id-0431",
       "path": "/danaco-nexus/danaco-programs/bin/pdftk",
       "category": "documents",
@@ -1591,6 +1597,7 @@
     },
     {
       "command": "qpdf",
+      "skill_required": true,
       "id": "danaco-id-0444",
       "path": "/danaco-nexus/danaco-programs/bin/qpdf",
       "category": "documents",
@@ -1891,6 +1898,7 @@
     },
     {
       "command": "tesseract",
+      "skill_required": true,
       "id": "danaco-id-0457",
       "path": "/danaco-nexus/danaco-programs/bin/tesseract",
       "category": "documents",
@@ -2040,6 +2048,7 @@
     },
     {
       "command": "typst",
+      "skill_required": true,
       "id": "danaco-id-0464",
       "path": "/danaco-nexus/danaco-programs/bin/typst",
       "category": "documents",
@@ -2077,7 +2086,7 @@
       "skill": "typst-offline",
       "version": "typst 0.15.1, 58 pakietów",
       "short_description": "Uruchamia typst 0.15.1 z lokalną kopią 58 pakietów Typst Universe, więc importy @preview działają bez sieci: diagramy fletcher i cetz, wykresy lilaq, slajdy touying, kody QR i EAN tiaoma, szablony listu, faktury, CV, raportu i książki, ramki i bloki kodu. Wybierz go, gdy dokument Typst importuje pakiet albo skład ma działać bez pobierania. Import działa tylko z wersją z kopii. Dokument bez pakietów składa typst, slajdy z Markdown marp lub slidev.",
-      "detailed_description": "Do czego: nakładka sh ustawiająca TYPST_PACKAGE_CACHE_PATH na /danaco-nexus/danaco-programs/documents/typst-pakiety/pakiety (58 pakietów, 22 MB, tylko do odczytu) i uruchamiająca kompilator typst 0.15.1 z tymi samymi opcjami. Wykaz pakietów z wersjami i opisem po polsku jest w paczce (references/pakiety.md).\nKiedy używać: dokument z #import \"@preview/…\"; slajdy touying; diagram fletcher lub cetz; kod QR, EAN albo Code 128 (tiaoma); list DIN 5008 (letter-pro), faktura (invoice-maker, invoice-pro), CV (brilliant-cv); projekt z szablonu przez init z wersją z kopii.\nKiedy nie używać: dokument bez pakietów — typst; pakiet albo wersja spoza kopii przy dostępnej sieci — typst (pobierze do pamięci konta); slajdy z Markdown — marp, slidev; dokument LaTeX — tectonic.\nWywołanie (przykład): typst-offline compile --ignore-system-fonts slajdy.typ slajdy.pdf\nTest działania: `test -d /danaco-nexus/danaco-programs/documents/typst-pakiety/pakiety/preview/cetz` — wynik weryfikacji 2026-10-10: działa; fletcher 0.5.8 i tiaoma 0.3.0 dały diagram i kody, touying 0.8.0 trzy slajdy 16:9, cetz 0.4.2 spoza kopii → Permission denied, kod 1; 4 przepisy paczki przechodzą.\nPułapki:\n- Wersja spoza kopii kończy się „failed to load package … Permission denied” — sprawdź wersję w references/pakiety.md.\n- Szablony zakładają kroje spoza serwera (letter-pro: Source Sans Pro) — PDF w kroju zastępczym; ustaw krój z zasoby/kroje i sprawdź pdffonts.\n- init bez numeru wersji szuka najnowszej w sieci.\n- Ustawiony w otoczeniu TYPST_PACKAGE_CACHE_PATH ma pierwszeństwo przed kopią.\nPowiązane programy: typst, pandoc, marp, slidev, tectonic.\nPełna instrukcja: skill typst-offline — /danaco-nexus/danaco-programs/catalog/skills/typst-offline/SKILL.md",
+      "detailed_description": "Do czego: nakładka sh ustawiająca TYPST_PACKAGE_CACHE_PATH na /danaco-nexus/danaco-programs/documents/typst-pakiety/pakiety (58 pakietów, 22 MB, tylko do odczytu) i uruchamiająca kompilator typst 0.15.1 z tymi samymi opcjami. Wykaz pakietów z wersjami i opisem po polsku jest w paczce (references/pakiety.md).\nKiedy używać: dokument z #import \"@preview/…\"; slajdy touying; diagram fletcher lub cetz; kod QR, EAN albo Code 128 (tiaoma); list DIN 5008 (letter-pro), faktura (invoice-maker, invoice-pro), CV (brilliant-cv); projekt z szablonu przez init z wersją z kopii.\nKiedy nie używać: dokument bez pakietów — typst; pakiet albo wersja spoza kopii przy dostępnej sieci — typst (pobierze do pamięci konta); slajdy z Markdown — marp, slidev; dokument LaTeX — tectonic.\nWywołanie (przykład): typst-offline compile --ignore-system-fonts slajdy.typ slajdy.pdf\nTest działania: `test -d /danaco-nexus/danaco-programs/documents/typst-pakiety/pakiety/preview/cetz` — wynik weryfikacji 2026-10-10: działa; fletcher 0.5.8 i tiaoma 0.3.0 dały diagram i kody, touying 0.8.0 trzy slajdy 16:9, cetz 0.4.2 spoza kopii → Permission denied, kod 1; 4 przepisy paczki przechodzą.\nPułapki:\n- Wersja spoza kopii kończy się „failed to load package … Permission denied” — sprawdź wersję w references/pakiety.md.\n- Szablony zakładają kroje spoza serwera (letter-pro: Source Sans Pro) — PDF w kroju zastępczym; ustaw krój z assets/kroje i sprawdź pdffonts.\n- init bez numeru wersji szuka najnowszej w sieci.\n- Ustawiony w otoczeniu TYPST_PACKAGE_CACHE_PATH ma pierwszeństwo przed kopią.\nPowiązane programy: typst, pandoc, marp, slidev, tectonic.\nPełna instrukcja: skill typst-offline — /danaco-nexus/danaco-programs/catalog/skills/typst-offline/SKILL.md",
       "standard": 2
     },
     {

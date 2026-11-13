@@ -103,7 +103,7 @@ maszyna-windows pobierz publish TestResults --do ./wyniki-windows
 maszyna-windows stop
 ```
 
-Konsola .NET 10 (`dotnet run`) trwa ok. 7 s w czystej sesji z odtworzeniem pakietów. MAUI i WinUI: `references/dotnet-i-maui.md`.
+Konsola .NET 10 (`dotnet run`) trwa ok. 7 s w czystej sesji z odtworzeniem pakietów. MAUI i WinUI: `references/dotnet-and-maui.md`.
 
 ### Przepis 2. Program z oknem i test interfejsu
 
@@ -116,7 +116,7 @@ maszyna-windows vnc move 640 359 click 1 pause 1
 maszyna-windows ekran po.png
 ```
 
-Procesy z samego `ssh` działają w sesji 0, bez pulpitu: okno widać tylko przy `--pulpit` (zadanie harmonogramu w sesji konsoli), a wyjście trafia do `C:\praca\.srodowisko\okno-*.log`. `Get-Process` z `ssh` pokazuje `MainWindowHandle 0` także dla widocznego okna, więc wierz zrzutowi. Współrzędne klików bierz ze zrzutu. Szczegóły: `references/pulpit-i-sterowanie.md`.
+Procesy z samego `ssh` działają w sesji 0, bez pulpitu: okno widać tylko przy `--pulpit` (zadanie harmonogramu w sesji konsoli), a wyjście trafia do `C:\praca\.srodowisko\okno-*.log`. `Get-Process` z `ssh` pokazuje `MainWindowHandle 0` także dla widocznego okna, więc wierz zrzutowi. Współrzędne klików bierz ze zrzutu. Szczegóły: `references/dashboard-and-control.md`.
 
 ### Przepis 3. MSVC, Flutter-Windows i Tauri
 
@@ -140,16 +140,16 @@ maszyna-windows pobierz build/windows/x64/runner/Release --do ./wyniki-windows
 | kod 124 | przekroczony `--czas` | dłuższy limit, do 7200 s |
 | `'cl' is not recognized`, brak `signtool` | polecenie poza środowiskiem MSVC | `VsDevCmd.bat -arch=x64` (przepis 3) |
 | `link.exe not found` w Ruście | target GNU zamiast MSVC | `--target x86_64-pc-windows-msvc` |
-| kod -1073741515 (0xC0000135) | brak bibliotek VC++ na czystym Windows | `/MT` albo biblioteki obok programu; inne kody w `references/diagnoza.md` |
+| kod -1073741515 (0xC0000135) | brak bibliotek VC++ na czystym Windows | `/MT` albo biblioteki obok programu; inne kody w `references/diagnosis.md` |
 | wzorzec nie działa po 30.12.2026 | wygasła wersja próbna systemu | odbudowa wzorca (README-budowa), zgłoszenie właścicielowi |
 
 ## Pliki paczki
 
-- `references/dotnet-i-maui.md`: testy i publikacja .NET, WPF i WinForms, MAUI-Windows (WinUI 3) z jego pułapkami; czytaj, gdy budujesz aplikację .NET.
+- `references/dotnet-and-maui.md`: testy i publikacja .NET, WPF i WinForms, MAUI-Windows (WinUI 3) z jego pułapkami; czytaj, gdy budujesz aplikację .NET.
 - `references/msvc-flutter-tauri.md`: środowisko MSVC, C i C++, Flutter, Tauri, Electron, moduły natywne Node, Rust MSVC kontra GNU; czytaj przy budowie natywnej.
-- `references/instalatory.md`: MSI (WiX 5), NSIS, MSIX, kody `msiexec`, cicha instalacja i odinstalowanie; czytaj, gdy sprawdzasz albo budujesz instalator.
-- `references/pulpit-i-sterowanie.md`: okno na pulpicie, zrzuty, `vnc`, wklejanie polskich znaków, kodowanie wyjścia i BOM; czytaj przy teście interfejsu.
-- `references/diagnoza.md`: kody błędów systemu, dziennik zdarzeń, skan Defendera, SmartScreen; czytaj, gdy program pada na Windows.
+- `references/installers.md`: MSI (WiX 5), NSIS, MSIX, kody `msiexec`, cicha instalacja i odinstalowanie; czytaj, gdy sprawdzasz albo budujesz instalator.
+- `references/dashboard-and-control.md`: okno na pulpicie, zrzuty, `vnc`, wklejanie polskich znaków, kodowanie wyjścia i BOM; czytaj przy teście interfejsu.
+- `references/diagnosis.md`: kody błędów systemu, dziennik zdarzeń, skan Defendera, SmartScreen; czytaj, gdy program pada na Windows.
 
 ---
 

@@ -103,7 +103,7 @@ wiersza i regułę, nie cały komunikat.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
-| `references/diagnoza-wynikow.md` | gdy `FAIL` wymaga wyjaśnienia, wynik `OK` budzi wątpliwość albo trzeba opisać błąd klientowi: komunikaty, kody, przypadki przepuszczone |
+| `references/results-diagnosis.md` | gdy `FAIL` wymaga wyjaśnienia, wynik `OK` budzi wątpliwość albo trzeba opisać błąd klientowi: komunikaty, kody, przypadki przepuszczone |
 | `scripts/raport-bledow.sh` | gdy potrzebny skrócony raport: `csvwvalidate -v` bez opisu `Datatype(…)`, z klasą błędu i zachowanym kodem wyjścia |
 
 ---

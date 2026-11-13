@@ -273,6 +273,7 @@
     },
     {
       "command": "gpg",
+      "skill_required": true,
       "id": "danaco-id-0064",
       "path": "/danaco-nexus/danaco-programs/bin/gpg",
       "category": "security",
@@ -588,6 +589,7 @@
     },
     {
       "command": "nft",
+      "skill_required": true,
       "id": "danaco-id-1208",
       "path": "/danaco-nexus/danaco-programs/bin/nft",
       "category": "security",
@@ -725,6 +727,7 @@
     },
     {
       "command": "openssl",
+      "skill_required": true,
       "id": "danaco-id-0081",
       "path": "/danaco-nexus/danaco-programs/bin/openssl",
       "category": "security",
@@ -955,6 +958,7 @@
     },
     {
       "command": "ufw",
+      "skill_required": true,
       "id": "danaco-id-1207",
       "path": "/danaco-nexus/danaco-programs/bin/ufw",
       "category": "security",

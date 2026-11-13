@@ -102,6 +102,7 @@
     },
     {
       "command": "flux-kontext",
+      "skill_required": true,
       "id": "danaco-id-0035",
       "path": "/danaco-nexus/danaco-programs/bin/flux-kontext",
       "category": "ai",
@@ -169,6 +170,7 @@
     },
     {
       "command": "hf",
+      "skill_required": true,
       "id": "danaco-id-0037",
       "path": "/danaco-nexus/danaco-programs/bin/hf",
       "category": "ai",
@@ -191,6 +193,7 @@
     },
     {
       "command": "llama-cli",
+      "skill_required": true,
       "id": "danaco-id-0038",
       "path": "/danaco-nexus/danaco-programs/bin/llama-cli",
       "category": "ai",
@@ -231,6 +234,7 @@
     },
     {
       "command": "llama-server",
+      "skill_required": true,
       "id": "danaco-id-0040",
       "path": "/danaco-nexus/danaco-programs/bin/llama-server",
       "category": "ai",
@@ -396,6 +400,7 @@
     },
     {
       "command": "sd-cpp",
+      "skill_required": true,
       "id": "danaco-id-0047",
       "path": "/danaco-nexus/danaco-programs/bin/sd-cpp",
       "category": "ai",
@@ -496,6 +501,7 @@
     },
     {
       "command": "transformers",
+      "skill_required": true,
       "id": "danaco-id-0051",
       "path": "/danaco-nexus/danaco-programs/bin/transformers",
       "category": "ai",

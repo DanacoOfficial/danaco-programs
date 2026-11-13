@@ -91,13 +91,13 @@ Kod 1 z `run` oznacza brak trafień, nie awarię. `--stdin` wymaga `--lang`, ina
 | skrypt wisi | tryb interaktywny `-i` | podgląd bez `-i`, zapis `-U` |
 | zmiana psuje kompilację | ast-grep nie zna typów i importów | kompilator, testy i formater po każdym codemodzie |
 
-Składnia wzorców, polecenia, opcje, kody wyjścia i reguły YAML: `references/skladnia-wzorcow.md`.
+Składnia wzorców, polecenia, opcje, kody wyjścia i reguły YAML: `references/pattern-syntax.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/skladnia-wzorcow.md` | wzorce z metazmiennymi, polecenia `run`, `scan`, `test`, `outline`, opcje, kody wyjścia, reguły YAML, pułapki wzorców |
+| `references/pattern-syntax.md` | wzorce z metazmiennymi, polecenia `run`, `scan`, `test`, `outline`, opcje, kody wyjścia, reguły YAML, pułapki wzorców |
 
 ---
 

@@ -94,7 +94,7 @@ bash "$SKILL_DIR/scripts/przygotuj-katalog.sh" sklep-metadata.json wyniki-ds || 
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
-| `references/przygotowanie-i-sprawdzenie.md` | gdy konwersja kończy się błędem, typy lub `rowid` w bazie zaskakują albo trzeba sprawdzić wynik trybem `--get` przed publikacją |
+| `references/preparation-and-checking.md` | gdy konwersja kończy się błędem, typy lub `rowid` w bazie zaskakują albo trzeba sprawdzić wynik trybem `--get` przed publikacją |
 | `scripts/przygotuj-katalog.sh` | gdy trzeba bezpiecznie utworzyć katalog wynikowy: odmawia nadpisania bazy i wypisuje tabele z liczbami wierszy |
 
 ---

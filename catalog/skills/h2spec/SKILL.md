@@ -82,7 +82,7 @@ grep -c '<testcase' junit.xml
 
 ## Pliki paczki
 
-- `references/interpretacja-wyniku.md` — kiedy czytać wynik przebiegu: mapa rozdziałów RFC na grupy przypadków, typowe niezaliczone przypadki i ich znaczenie.
+- `references/result-interpretation.md` — kiedy czytać wynik przebiegu: mapa rozdziałów RFC na grupy przypadków, typowe niezaliczone przypadki i ich znaczenie.
 
 ---
 

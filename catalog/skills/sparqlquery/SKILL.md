@@ -100,7 +100,7 @@ sparqlquery - -q 'ZAPYTANIE'
 | `-` | dane ze standardowego wejścia |
 
 Domyślne formaty: SELECT dla JSON, ASK dla XML, CONSTRUCT i DESCRIBE dla Turtle. Opcji spoza tej tabeli nie
-dopisuj z pamięci. Pełny opis składni i formatów: `references/skladnia-i-formaty.md`.
+dopisuj z pamięci. Pełny opis składni i formatów: `references/syntax-and-formats.md`.
 
 ## Przepisy
 
@@ -438,9 +438,9 @@ trójek rdflib w pamięci nie wystarcza; zgłoś zamawiającemu potrzebę silnik
 
 ## Pliki paczki
 
-- `references/skladnia-i-formaty.md`: sięgnij po nią, gdy układasz wywołanie, wybierasz format wyniku, piszesz
+- `references/syntax-and-formats.md`: sięgnij po nią, gdy układasz wywołanie, wybierasz format wyniku, piszesz
   zapytanie z agregatami lub regułą jakości, wynik jest pusty albo zapytanie ma trafić do zdalnego punktu.
-- `references/wydajnosc-i-integracje.md`: sięgnij po nią, gdy zapytanie jest wolne lub pamięciożerne, wykonujesz
+- `references/performance-and-integrations.md`: sięgnij po nią, gdy zapytanie jest wolne lub pamięciożerne, wykonujesz
   wiele zapytań do jednego grafu, używasz N-Triples w potokach albo łączysz wynik z `jq` i `duckdb`.
 - `assets/g.ttl`: użyj go jako przykładowego grafu (22 trójki) do prób i przepisów.
 

@@ -161,7 +161,7 @@ bez `VTIMEZONE`), które wybredny klient może potem odrzucić.
 5. Jako właściciel załóż `MKCOL /zespol/` i `MKCALENDAR /zespol/projekt/`.
 6. Wykonaj macierz uprawnień (przepis 7) i porównaj kody z oczekiwanymi.
 7. Zaimportuj istniejące zdarzenia (`PUT` pojedynczo), a potem uruchom `--verify-storage`.
-8. Zapisz instrukcję dla zespołu z sekcji 5.4.
+8. Zapisz instrukcję dla zespołu z sekcji „Instrukcja dla zespołu (szablon)”.
 9. Po pracy zatrzymaj serwer i zabezpiecz katalog `dane/` oraz plik `users` (prawa 0600).
 10. Trwałe wdrożenie z HTTPS to osobna decyzja właściciela (`references/dane-kopie-wdrozenie.md`).
 
@@ -259,7 +259,7 @@ echo anna-na-jan=$(curl -sS -u "anna:$RADICALE_HASLO" -o /dev/null -w "%{http_co
 # opcja-spoza-pomocy: --data-binary — opcja curl z dotychczasowego skilla radicale
 ```
 
-To macierz uprawnień z sekcji 5.2: edytują Jan i Anna, Ola tylko czyta, a cudze przestrzenie są zamknięte.
+To macierz uprawnień z sekcji „Wspólny kalendarz zespołu”: edytują Jan i Anna, Ola tylko czyta, a cudze przestrzenie są zamknięte.
 
 **Przepis 8. Zapytanie o zdarzenia z zakresu czasu**
 
@@ -366,7 +366,7 @@ vdirsyncer sync
 
 | Zlecenie | Działanie |
 |---|---|
-| „wspólny kalendarz dla zespołu” | reguły z `assets/prawa-zespol.ini`, `MKCOL` i `MKCALENDAR` (sekcja 7) |
+| „wspólny kalendarz dla zespołu” | reguły z `assets/prawa-zespol.ini`, `MKCOL` i `MKCALENDAR` (sekcja „Procedura: kalendarz zespołu dla projektu klienta”) |
 | „książka adresowa zespołu” | `scripts/ksiazka-adresowa.sh` |
 | „przetestuj integrację CalDAV mojej aplikacji” | serwer testowy z `scripts/radicale-testowy.sh` i konta `jan`, `anna`, `ola` |
 | „zaimportuj zdarzenia” | `PUT` pojedynczo z `--data-binary`, potem `--verify-storage` |
@@ -419,7 +419,7 @@ Ten sam UID jest już w innym pliku tej kolekcji.
 ## 10. Weryfikacja przed oddaniem
 
 1. Odpowiedź 401 bez hasła i z błędnym hasłem (przepis 3).
-2. Macierz uprawnień z sekcji 5: kody 200, 201 albo 403 zgodne z tabelą (przepis 7).
+2. Macierz uprawnień z sekcji „Uprawnienia: wiedza, której brakuje przy pierwszym wdrożeniu”: kody 200, 201 albo 403 zgodne z tabelą (przepis 7).
 3. `REPORT` zwraca oczekiwaną liczbę pozycji (przepis 8).
 4. `--verify-storage` kończy się kodem 0 (przepis 11).
 5. Synchronizacja klientem w obie strony (`vdirsyncer`).

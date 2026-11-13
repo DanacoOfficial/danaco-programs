@@ -217,8 +217,8 @@ kończy się błędem `File or directory "file:///…" does not exist`. `pyright
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `assets/przyklad.py` | plik z typowymi błędami i ostrzeżeniami do prób trybów i raportów (przepisy 1, 2, 5, 8) |
-| `references/konfiguracja-i-reguly.md` | pełna lista opcji wiersza poleceń, klucze konfiguracji, najważniejsze reguły i ich kody, przejście z mypy |
-| `references/ci-i-wdrazanie.md` | wdrożenie w starym projekcie etapami, hak lefthook, GitHub Actions i GitLab CI, sprawdzanie tylko zmienionych plików |
+| `references/configuration-and-rules.md` | pełna lista opcji wiersza poleceń, klucze konfiguracji, najważniejsze reguły i ich kody, przejście z mypy |
+| `references/ci-and-deployment.md` | wdrożenie w starym projekcie etapami, hak lefthook, GitHub Actions i GitLab CI, sprawdzanie tylko zmienionych plików |
 
 ---
 

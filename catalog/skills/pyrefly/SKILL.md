@@ -56,7 +56,7 @@ i nie zgłasza błędów argumentów ani przypisań** — zielony wynik nic wted
 
 ## 4. Przepisy
 
-### Przepis 1: preset `basic` przepuszcza błąd, `default` go łapie
+### Preset `basic` przepuszcza błąd, `default` go łapie
 
 ```bash przepis
 printf 'def dodaj(a: int, b: int) -> int:\n    return a + b\n\n\nwynik: int = dodaj(2, "trzy")\n' > glowny.py
@@ -68,7 +68,7 @@ pyrefly check --preset default glowny.py || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 
-### Przepis 2: konfiguracja bez pytań i sprawdzenie projektu
+### Konfiguracja bez pytań i sprawdzenie projektu
 
 ```bash przepis
 printf 'def dodaj(a: int, b: int) -> int:\n    return a + b\n\n\nwynik: int = dodaj(2, "trzy")\n' > glowny.py
@@ -81,7 +81,7 @@ pyrefly check 2>&1 | grep -E 'bad-argument-type|INFO [0-9]' || true
 
 Po `init` sam `pyrefly check` sprawdza pełnym zestawem reguł, bez `--preset`.
 
-### Przepis 3: linia bazowa i wyciszanie hurtem
+### Linia bazowa i wyciszanie hurtem
 
 ```bash przepis
 printf 'def dodaj(a: int, b: int) -> int:\n    return a + b\n\n\nwynik: int = dodaj(2, "trzy")\n' > glowny.py
@@ -99,7 +99,7 @@ pyrefly suppress > /dev/null 2>&1 && grep -c 'pyrefly: ignore' glowny.py
 `suppress` dopisuje `# pyrefly: ignore [kod]` nad każdym błędem — przydatne przy migracji, ale każde
 takie wyciszenie to dług; linia bazowa zostawia kod czysty.
 
-### Przepis 4: pakiety projektu z jego środowiska
+### Pakiety projektu z jego środowiska
 
 ```bash przepis
 python3 -m venv --without-pip srodowisko
@@ -117,7 +117,7 @@ pyrefly check --preset default --python-interpreter-path srodowisko/bin/python a
 polecenia dają już błąd typu. Środowisko w innym miejscu albo o innej nazwie trzeba wskazać
 `--python-interpreter-path`.
 
-### Przepis 5: fragment kodu i raport JSON
+### Fragment kodu i raport JSON
 
 ```bash przepis
 pyrefly snippet --preset default 'x: int = "napis"' 2>&1 | grep -E 'bad-assignment' || true
@@ -144,7 +144,7 @@ pyrefly check --preset default m.py --output-format json 2> /dev/null | python3 
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/porownanie-i-wdrazanie.md` | pomiar wykrywalności i szybkości wobec mypy i basedpyright, podkomendy (`infer`, `stubgen`, `dump-config`, `lsp`), opcje `check` |
+| `references/comparison-and-deployment.md` | pomiar wykrywalności i szybkości wobec mypy i basedpyright, podkomendy (`infer`, `stubgen`, `dump-config`, `lsp`), opcje `check` |
 
 ---
 

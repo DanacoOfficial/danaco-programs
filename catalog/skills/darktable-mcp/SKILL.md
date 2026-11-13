@@ -31,7 +31,7 @@ którego tu nie ma (audyt R3:15).
 |---|---|
 | podglądy, oceny w XMP, eksport serii przez agenta MCP | `darktable-mcp` |
 | eksport wsadowy bez MCP, 16 bit, style | `darktable-cli` |
-| tagi, notatki, arkusz, style w bibliotece | `darktable-mcp` z sesją (`references/sesja-i-biblioteka.md`) |
+| tagi, notatki, arkusz, style w bibliotece | `darktable-mcp` z sesją (`references/session-and-library.md`) |
 | obróbka RAW profilem `.pp3` | `rawtherapee-cli` |
 | odczyt i zapis metadanych XMP poza darktable | `exiftool` |
 
@@ -117,7 +117,7 @@ cat wynik.txt; echo "kod=$kod"
 ```
 
 Z zainstalowaną wtyczką, ale bez działającej sesji, odpowiedź przychodzi dopiero po 15–120 s
-(`darktable not running, or plugin not loaded`). Sesję opisuje `references/sesja-i-biblioteka.md`.
+(`darktable not running, or plugin not loaded`). Sesję opisuje `references/session-and-library.md`.
 
 ## Zlecenie „200 RAW-ów: selekcja i dostawa”
 
@@ -135,9 +135,9 @@ zaakceptowany styl w XMP.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `Plugin error: … requires patched darktable` | narzędzie ciemni (klasa C) | styl, XMP, `rawtherapee-cli` |
+| `Plugin error: … requires patched darktable` | narzędzie klasy ciemni | styl, XMP, `rawtherapee-cli` |
 | `plugin not installed` | brak wtyczki Lua | `darktable-mcp install-plugin` w izolowanym `HOME` |
-| odpowiedź po 15–120 s | brak sesji darktable | sesja `xvfb-run` albo narzędzia klasy A |
+| odpowiedź po 15–120 s | brak sesji darktable | sesja `xvfb-run` albo narzędzia klasy plików |
 | `isError: false` przy błędzie | właściwość serwera | szukaj `Error:`, `errors: [1-9]`, `failed: [1-9]` |
 | `LibRawNoThumbnailError` | RAW bez osadzonego JPEG | eksport zamiast podglądu |
 | `no raw file found for stem` | klucz oceny z rozszerzeniem | rdzeń nazwy pliku |
@@ -149,7 +149,7 @@ zaakceptowany styl w XMP.
 |---|---|
 | `scripts/mcp-wywolaj.py` | każde wywołanie narzędzia z powłoki lub skryptu z izolowanym `HOME` i wykrywaniem błędów |
 | `scripts/dng-z-obrazu.py` | próbny DNG z mozaiką Bayera z obrazu PPM do testu potoku bez prawdziwego RAW |
-| `references/sesja-i-biblioteka.md` | tagi, notatki, style, arkusz kontaktowy — sesja darktable z wtyczką Lua i podział narzędzi na klasy |
+| `references/session-and-library.md` | tagi, notatki, style, arkusz kontaktowy — sesja darktable z wtyczką Lua i podział narzędzi na klasy |
 
 ---
 

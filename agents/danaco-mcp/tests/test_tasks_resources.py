@@ -176,7 +176,7 @@ class NotificationTests(TasksResourceCase):
         self.assertEqual(server.updates(), [])
 
     def test_board_not_notified_without_board_sync(self):
-        server = self.start_tasks(DCC_TOOLS_TASKS_BOARD_SYNC="0")
+        server = self.start_tasks(DANACO_CODE_CLI_TOOLS_TASKS_BOARD_SYNC="0")
         self.create(server, "Pierwsze")
         self.subscribe(server, BOARD, ALL_TASKS)
         server.call("danaco_task_update", {"taskId": "1", "priority": "high"})
@@ -184,7 +184,7 @@ class NotificationTests(TasksResourceCase):
         self.assertEqual(server.updates(BOARD), [])
 
     def test_notifications_disabled_with_resources_off(self):
-        server = self.start_tasks(DCC_TOOLS_CORE_RESOURCES="0")
+        server = self.start_tasks(DANACO_CODE_CLI_TOOLS_CORE_RESOURCES="0")
         self.assertNotIn("resources", server.init["result"]["capabilities"])
         self.create(server, "Pierwsze")
         self.assertEqual(server.updates(), [])
@@ -193,14 +193,14 @@ class NotificationTests(TasksResourceCase):
 class ReportNotificationTests(TasksResourceCase):
     def test_report_add_notifies_report_resource(self):
         """Test 4: `danaco_report action=add` (REPORT_AUTOSAVE=1) wysyła `updated` dla `danaco://session/report.md`."""
-        server = self.start_tasks(DCC_TOOLS_CORE_REPORT_AUTOSAVE="1")
+        server = self.start_tasks(DANACO_CODE_CLI_TOOLS_CORE_REPORT_AUTOSAVE="1")
         self.subscribe(server, REPORT)
         result = server.call("danaco_report", {"action": "add", "items": [{"kind": "done", "text": "Testy przechodzą"}]})
         self.assertFalse(result["isError"], result)
         self.assertTrue(server.wait_update(REPORT, WINDOW_S))
 
     def test_report_render_autosave_notifies_and_resource_reads_autosaved_file(self):
-        server = self.start_tasks(DCC_TOOLS_CORE_REPORT_AUTOSAVE="1")
+        server = self.start_tasks(DANACO_CODE_CLI_TOOLS_CORE_REPORT_AUTOSAVE="1")
         server.call("danaco_report", {"action": "add", "items": [{"kind": "done", "text": "Wpis do raportu"}]})
         self.subscribe(server, REPORT)
         time.sleep(0.6)
@@ -210,7 +210,7 @@ class ReportNotificationTests(TasksResourceCase):
         self.assertIn("Wpis do raportu", self.read(server, REPORT)["result"]["contents"][0]["text"])
 
     def test_report_add_does_not_notify_without_autosave(self):
-        server = self.start_tasks(DCC_TOOLS_CORE_REPORT_AUTOSAVE="0")
+        server = self.start_tasks(DANACO_CODE_CLI_TOOLS_CORE_REPORT_AUTOSAVE="0")
         self.subscribe(server, REPORT)
         server.call("danaco_report", {"action": "add", "items": [{"kind": "done", "text": "Bez autozapisu"}]})
         time.sleep(0.4)

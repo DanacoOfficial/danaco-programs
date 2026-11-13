@@ -103,7 +103,7 @@ własnych zestawień (np. złożoność tylko zmienionych plików z `git diff --
 
 - `scripts/raport-jakosci.py [--ccn N] [--pewnosc N] ŚCIEŻKA…` — uruchom, gdy potrzebny jest jeden
   raport JSON z funkcjami powyżej progu złożoności i martwym kodem; kod 1 przy ustaleniach.
-- `references/kontrola-jakosci.md` — czytaj, gdy układasz kolejność narzędzi jakości Pythona w CI
+- `references/quality-control.md` — czytaj, gdy układasz kolejność narzędzi jakości Pythona w CI
   albo dobierasz progi dla istniejącego projektu.
 
 ---

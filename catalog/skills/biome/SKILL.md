@@ -167,7 +167,7 @@ biome lint --colors=off e.js && echo "wyciszone"
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/konfiguracja-i-opcje.md` | wzorzec `biome.json` (includes, overrides, VCS, preset), najważniejsze opcje `check`/`lint`/`format`/`ci`, hak i kontrola, `--staged`/`--changed` |
+| `references/configuration-and-options.md` | wzorzec `biome.json` (includes, overrides, VCS, preset), najważniejsze opcje `check`/`lint`/`format`/`ci`, hak i kontrola, `--staged`/`--changed` |
 
 ---
 

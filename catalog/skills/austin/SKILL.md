@@ -210,7 +210,7 @@ sieci i nie zależy od pamięci podręcznej konta.
 | `ModuleNotFoundError` w profilowanym programie | podany zły interpreter | `.venv/bin/python` projektu albo właściwe środowisko |
 | `MojoParseError: Invalid byte sequence` | plik z `austinp` | do ramek C użyj `scalene` albo `py-spy record -n` |
 | przy `-P` brak wyjścia `print` programu | w trybie potoku stdout programu nie jest przekazywany | zapisuj do pliku `-o` |
-| `mojo2austin: command not found` | narzędzia odczytu nie są w `PATH` | pełna ścieżka ze środowiska programu (tabela w rozdz. 1) |
+| `mojo2austin: command not found` | narzędzia odczytu nie są w `PATH` | pełna ścieżka ze środowiska programu (tabela w rozdziale „Instalacja na serwerze”) |
 
 ## 7. Pliki paczki
 

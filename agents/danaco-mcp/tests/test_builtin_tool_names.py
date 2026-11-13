@@ -43,8 +43,8 @@ def server_files() -> list[str]:
 
 class ToolListTests(unittest.TestCase):
     def answers(self, file: str, level: str) -> dict:
-        environment = {"PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1", "DCC_TOOLS_CORE_SCHEMA_LEVEL": level,
-                       "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1", "DANACO_PROGRAMS_MODE": "local", "TMPDIR": tempfile.gettempdir()}
+        environment = {"PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1", "DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": level,
+                       "DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT": "1", "DANACO_PROGRAMS_MODE": "local", "TMPDIR": tempfile.gettempdir()}
         done = subprocess.run([sys.executable, "-I", str(MCP / file)], input=REQUESTS, text=True, capture_output=True, env=environment,
                               timeout=60, check=False)
         return {message["id"]: message for message in map(json.loads, done.stdout.splitlines()) if "id" in message}
@@ -69,13 +69,13 @@ class ToolListTests(unittest.TestCase):
 class CoreMessageTests(unittest.TestCase):
     def test_default_read_tool_is_the_own_tool(self):
         with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("DCC_TOOLS_CORE_READ_TOOL", None)
+            os.environ.pop("DANACO_CODE_CLI_TOOLS_CORE_READ_TOOL", None)
             self.assertEqual(core.read_tool_hint(), "mcp__danaco-files-mcp__danaco_read")
             self.assertIsNone(BUILTIN.search(core.read_tool_hint()))
 
     def test_overflow_messages_name_the_own_tool(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"TMPDIR": tmp}):
-            os.environ.pop("DCC_TOOLS_CORE_READ_TOOL", None)
+            os.environ.pop("DANACO_CODE_CLI_TOOLS_CORE_READ_TOOL", None)
             message = core.deliver("\n".join(f"wiersz {i}" for i in range(3000)), "t")
             self.assertIn("odczytaj plik narzędziem mcp__danaco-files-mcp__danaco_read", message)
             self.assertIsNone(BUILTIN.search(message.replace("mcp__danaco-files-mcp__danaco_read", "")))

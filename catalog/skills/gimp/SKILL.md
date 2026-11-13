@@ -37,7 +37,7 @@ usuwanie tła — `rembg`; pliki PSD programowo — `python-druk`; pliki `.kra` 
 1. Zawsze `-i`, `--batch-interpreter=plug-in-script-fu-eval` i `--quit`; bez `--quit` proces zostaje w tle (kod 124 z `timeout`).
 2. `-f` (bez czcionek) skraca start, ale wyłącza tekst (`invalid resource ID (-1)`); `-d` wyłącza pędzle i gradienty.
 3. Nazwy z GIMP 3: `file-png-export` zamiast `file-png-save`, `gimp-text-font` zamiast `gimp-text-fontname`, filtry przez
-   `gimp-drawable-merge-new-filter "gegl:…"`. Tabela zamienników i kody wyjścia (0, 69, 70, 124) są w `references/pdb-i-diagnostyka.md`.
+   `gimp-drawable-merge-new-filter "gegl:…"`. Tabela zamienników i kody wyjścia (0, 69, 70, 124) są w `references/pdb-and-diagnostics.md`.
 4. Procedury wtyczek (`file-*-export`) przyjmują argumenty nazwane `#:run-mode … #:image … #:file …`; procedur wewnętrznych
    (`gimp-file-load`, `gimp-image-*`) nie wolno wołać z nazwanymi (`not authorized`, kod 70).
 5. `load` pliku `.scm` i wywołanie funkcji muszą być w jednym `-b` (`(begin (load "/pełna/ścieżka.scm") (funkcja …))`).
@@ -125,7 +125,7 @@ cat istnieje.txt
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | proces nie kończy się | brak `--quit` albo błąd przed `(gimp-quit 0)` | `--quit` i zewnętrzny `timeout` |
-| `unbound variable: file-png-save` i podobne | nazwy z GIMP 2 | tabela w `references/pdb-i-diagnostyka.md`, `defined?` |
+| `unbound variable: file-png-save` i podobne | nazwy z GIMP 2 | tabela w `references/pdb-and-diagnostics.md`, `defined?` |
 | `Calling Internal PDB procedures with named arguments is not authorized` | `#:` przy procedurze wewnętrznej | nazwane argumenty tylko dla wtyczek |
 | `invalid resource ID (-1)` przy tekście | `-f` albo zła nazwa czcionki | bez `-f` (`gimp-wsad.sh -t`), nazwa z `fc-list` |
 | `unbound variable: plansza` po `load` | `load` w osobnym `-b` albo ścieżka względna | jeden `-b` z `begin` i pełna ścieżka |
@@ -133,7 +133,7 @@ cat istnieje.txt
 | narożniki awatara kolorowe | warstwa bez alfa | `gimp-layer-add-alpha` |
 | `ma dokładność „u16-non-linear”, natomiast spodziewana … „u8-non-linear”` przy indeksowaniu | PNG 16-bitowy (np. z `magick`) | `(gimp-image-convert-precision img PRECISION-U8-NON-LINEAR)` przed `gimp-image-convert-indexed` |
 
-Pełna diagnoza jest w `references/diagnoza-bledow.md`.
+Pełna diagnoza jest w `references/error-diagnosis.md`.
 
 ## Pliki paczki
 
@@ -145,10 +145,10 @@ Pełna diagnoza jest w `references/diagnoza-bledow.md`.
 | `scripts/retusz.scm` | poziomy, wyostrzanie, rozmycie GEGL i JPEG z jakością |
 | `scripts/awatar.scm` | kadr kwadratowy, maska elipsy, przezroczystość, PNG i GIF 16 kolorów |
 | `scripts/partia.scm` | seria plików według wzorca w jednym procesie |
-| `references/pdb-i-diagnostyka.md` | opcje, kody wyjścia, nazwy PDB GIMP 3.2 i zamienniki z GIMP 2, `--quit`, `defined?`, ładowanie `.scm` |
-| `references/receptury-obrazu.md` | opisy wyników i pułapki receptur: skalowanie, plansza, XCF, warstwy, retusz, awatar, partia |
-| `references/profil-wydajnosc-integracja.md` | profil `GIMP3_DIRECTORY`, limit wątków, pomiary czasu, współpraca z magick, vips, oxipng, gmic |
-| `references/diagnoza-bledow.md` | tabela objaw, przyczyna, naprawa dla błędów wsadu |
+| `references/pdb-and-diagnostics.md` | opcje, kody wyjścia, nazwy PDB GIMP 3.2 i zamienniki z GIMP 2, `--quit`, `defined?`, ładowanie `.scm` |
+| `references/image-recipes-extended.md` | opisy wyników i pułapki receptur: skalowanie, plansza, XCF, warstwy, retusz, awatar, partia |
+| `references/profile-performance-integration.md` | profil `GIMP3_DIRECTORY`, limit wątków, pomiary czasu, współpraca z magick, vips, oxipng, gmic |
+| `references/error-diagnosis.md` | tabela objaw, przyczyna, naprawa dla błędów wsadu |
 
 ---
 

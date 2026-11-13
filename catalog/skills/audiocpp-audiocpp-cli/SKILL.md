@@ -125,7 +125,7 @@ Każde zadanie wymaga `--family <rodzina>` i `--model <katalog>`.
 | `--version` | wersja programu |
 | `--list-devices` | lista urządzeń |
 
-Opcji spoza tabeli nie dopisuj z pamięci: sprawdź `--help`. Szczegóły zadań, opcji sesji i żądań: `references/zadania-i-opcje.md`.
+Opcji spoza tabeli nie dopisuj z pamięci: sprawdź `--help`. Szczegóły zadań, opcji sesji i żądań: `references/tasks-and-options.md`.
 
 ## Przepisy
 
@@ -433,9 +433,9 @@ opis pakietu lub pomiar, wybierz to polecenie.
 
 ## Pliki paczki
 
-- `references/zadania-i-opcje.md`: sięgnij po nią, gdy dobierasz zadanie i rodzinę, opcje sesji i żądania albo diagnozujesz błędy specyfikacji i pakietu.
-- `references/muzyka-minimax-music3.md`: sięgnij po nią, gdy generujesz muzykę, układasz tekst z sekcjami, planujesz czas według RTF i obrabiasz wynik.
-- `references/pomiar-i-diagnostyka.md`: sięgnij po nią, gdy mierzysz wydajność narzędziem `audiocpp-model_perf`, planujesz zasoby serwera lub czytasz metryki.
+- `references/tasks-and-options.md`: sięgnij po nią, gdy dobierasz zadanie i rodzinę, opcje sesji i żądania albo diagnozujesz błędy specyfikacji i pakietu.
+- `references/minimax-music3-music.md`: sięgnij po nią, gdy generujesz muzykę, układasz tekst z sekcjami, planujesz czas według RTF i obrabiasz wynik.
+- `references/measurement-and-diagnostics.md`: sięgnij po nią, gdy mierzysz wydajność narzędziem `audiocpp-model_perf`, planujesz zasoby serwera lub czytasz metryki.
 - `scripts/generuj-muzyke-w-tle.sh`: uruchom go, żeby wystartować generowanie muzyki w tle z niskim priorytetem, limitem czasu i dziennikiem.
 
 ---

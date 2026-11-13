@@ -186,16 +186,16 @@ lldb -b -c "$C" -o 'bt 3' -o quit ./awaria
 | `watchpoint` zatrzymuje po zapisie | taka jest semantyka | ramka 0 jest za instrukcją, która zapisała |
 | nazwa typu Rusta nieczytelna | zwykły lldb nie ładuje wizualizatorów | `rust-lldb` |
 
-Dalsze: `references/odpowiedniki-gdb-i-wyrazenia.md` (składnia), `references/skrypty-python-lldb.md`
-(automatyzacja), `references/zdalne-core-i-dap.md` (lldb-server, core, lldb-dap, rust-lldb).
+Dalsze: `references/gdb-equivalents-and-expressions.md` (składnia), `references/python-lldb-scripts.md`
+(automatyzacja), `references/remote-core-and-dap.md` (lldb-server, core, lldb-dap, rust-lldb).
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/odpowiedniki-gdb-i-wyrazenia.md](references/odpowiedniki-gdb-i-wyrazenia.md) | gdy znasz polecenie gdb, a potrzebujesz zapisu lldb, albo budujesz wyrażenia i pułapki |
-| [references/skrypty-python-lldb.md](references/skrypty-python-lldb.md) | gdy wynik debugowania ma trafić do raportu jako dane |
-| [references/zdalne-core-i-dap.md](references/zdalne-core-i-dap.md) | gdy debugujesz zdalnie, czytasz plik core, używasz rust-lldb albo lldb-dap |
+| [references/gdb-equivalents-and-expressions.md](references/gdb-equivalents-and-expressions.md) | gdy znasz polecenie gdb, a potrzebujesz zapisu lldb, albo budujesz wyrażenia i pułapki |
+| [references/python-lldb-scripts.md](references/python-lldb-scripts.md) | gdy wynik debugowania ma trafić do raportu jako dane |
+| [references/remote-core-and-dap.md](references/remote-core-and-dap.md) | gdy debugujesz zdalnie, czytasz plik core, używasz rust-lldb albo lldb-dap |
 | [scripts/stos-awarii.sh](scripts/stos-awarii.sh) | gdy chcesz jednym poleceniem dostać raport awarii programu |
 | [assets/awaria.c](assets/awaria.c) | gdy ćwiczysz diagnozę na programie z awarią rekurencji i przepełnieniem tablicy |
 | [assets/zmiana-licznika.c](assets/zmiana-licznika.c) | gdy ćwiczysz punkt obserwacji |

@@ -68,7 +68,7 @@ Wymagana jest jedna opcja: `--front`. Reszta ma wartości domyślne. Najważniej
 | `--widok`, `--ekspozycja` | transformacja widoku i korekta EV | `Filmic`, 0 |
 | `--szer`, `--wys`, `--probki`, `--kat` | rozdzielczość, próbki, kąt kamery | 1600×1067, 96, 35 |
 
-Pełny opis każdej opcji i zależności: `references/opcje-sceny-wizytowka.md`.
+Pełny opis każdej opcji i zależności: `references/business-card-scene-options.md`.
 
 Wywołuj `mockup` z `env -u DISPLAY` (współdzielony ekran `:99` bywa zawieszony), a ciężki render z
 `nice -n 19`.
@@ -77,12 +77,12 @@ Wywołuj `mockup` z `env -u DISPLAY` (współdzielony ekran `:99` bywa zawieszon
 
 1. **Wejścia decydują o jakości.** Front w proporcji 85:55, bez spadów; maska folii z czystej bieli i czerni,
    spasowana z grafiką; mapa normalnych z maski, nie z kolorowej grafiki. Szczegóły:
-   `references/przygotowanie-wejsc.md`.
+   `references/input-preparation.md`.
 2. **Najpierw podgląd.** `mockup wizytowka --front front.png --probki 24 --szer 800 --wys 533` renderuje
    około 1 s; kadr i kolor ustalaj tam, pełny render uruchom raz.
 3. **Kolor marki wymaga jawnych opcji.** Domyślny `Filmic` różowi czerwień. Wierny kolor daje
    `--widok Standard --ekspozycja -2.5` w scenie wizytówki; papier ma wtedy około `#D0`–`#E0`.
-   Pomiary: `references/kolor-i-ekspozycja.md`.
+   Pomiary: `references/color-and-exposure.md`.
 4. **Literówka w `--blat` nie zgłasza błędu** — dostajesz płaski jasny blat. Nazwę sprawdź poleceniem
    `ls /danaco-nexus/danaco-programs/assets/3d/ambientcg`.
 5. **`--normal` bez `--folia` nie daje efektu.** Podawaj je razem.
@@ -136,8 +136,8 @@ env -u DISPLAY nice -n 19 mockup wizytowka --front $P/front.png --tyl $P/tyl.png
   --normal $P/normal.png --kolor-folii "#C9A227" --blat Wood049 -o pelny.png
 ```
 
-Przepisy z opcją `--kat` i generowaniem maski są w plikach `references/opcje-sceny-wizytowka.md` i
-`references/przygotowanie-wejsc.md`.
+Przepisy z opcją `--kat` i generowaniem maski są w plikach `references/business-card-scene-options.md` i
+`references/input-preparation.md`.
 
 ## 6. Najczęstsze pułapki
 
@@ -150,7 +150,7 @@ Przepisy z opcją `--kat` i generowaniem maski są w plikach `references/opcje-s
 | brak tłoczenia | `--normal` bez `--folia` | podaj obie opcje |
 | tekst nieostry | za mały front | front 1700×1100 przy 1600 px, 3400×2200 przy 3200 px |
 
-Pełna tablica objawów i pomiary czasu: `references/kontrola-wyniku-i-pulapki.md`. Wymiary grafiki muszą
+Pełna tablica objawów i pomiary czasu: `references/result-verification-and-pitfalls.md`. Wymiary grafiki muszą
 odpowiadać formatowi nośnika z marginesem spadu przy źródle: spady odcina się przed użyciem.
 
 ## 7. Weryfikacja wyniku
@@ -221,9 +221,9 @@ Wnioski praktyczne:
 4. Wygeneruj mapę normalnych z maski: `deepbump maska.png normal.png color_to_normals`.
 5. Wykonaj podgląd: `--probki 24 --szer 800 --wys 533`.
 6. Ustaw kadr (`--kat`, `--tyl`), kolor folii (`--kolor-folii`) i blat (`--blat`).
-7. Ustal kolor marki (`--widok Standard` i `--ekspozycja`) pomiarem bieli z `references/kolor-i-ekspozycja.md`.
+7. Ustal kolor marki (`--widok Standard` i `--ekspozycja`) pomiarem bieli z `references/color-and-exposure.md`.
 8. Uruchom render finałowy raz, z `nice -n 19`.
-9. Wykonaj kontrolę z rozdziału 7.
+9. Wykonaj kontrolę z rozdziału „Weryfikacja wyniku”.
 
 ### Scenariusz B: sama grafika, bez folii i tłoczenia
 
@@ -301,7 +301,7 @@ Gdy wynik odbiega od zamierzonego, szukaj przyczyny w tej kolejności, od najta�
    Złe proporcje frontu dają zdeformowaną kartę.
 2. **Czystość maski.** Sprawdź liczbę kolorów: `magick folia.png -format '%k\n' info:`. Wynik inny niż 2
    oznacza szarości, czyli „półfolię”.
-3. **Opcje.** Porównaj wywołanie z tabelą z rozdziału 8: czy `--normal` ma towarzyszące `--folia`, czy `--blat`
+3. **Opcje.** Porównaj wywołanie z tabelą z rozdziału „Mapa efektów: czego chcesz i której opcji użyć”: czy `--normal` ma towarzyszące `--folia`, czy `--blat`
    ma poprawną nazwę.
 4. **Kolor.** Zmierz piksel bieli i koloru marki. Różowa czerwień wskazuje na `Filmic`, a przepalona biel na
    `Standard` bez ujemnej ekspozycji.
@@ -370,10 +370,10 @@ Duży render do druku powiększonego:
 env -u DISPLAY nice -n 19 mockup wizytowka --front front-3400.png --szer 3200 --wys 2134 -o duzy.png
 ```
 
-W ostatnim wzorcu `front-3400.png` ma 3400 x 2200 px (zapas zgodny z rozdziałem 9). Wysokość 2134 px jest
+W ostatnim wzorcu `front-3400.png` ma 3400 x 2200 px (zapas zgodny z rozdziałem „Przeliczenia wymiarów”). Wysokość 2134 px jest
 wartością proporcjonalną do domyślnych 1600 x 1067; jeśli potrzebujesz innej wysokości, podaj własną.
 
-Pełny render z zasobami serwera podano w rozdziale 5 jako przepis bez uruchomienia.
+Pełny render z zasobami serwera podano w rozdziale „Przepisy” jako przepis bez uruchomienia.
 
 ## 15. Pytania do zleceniodawcy przed pierwszym renderem
 
@@ -432,10 +432,10 @@ podgląd wykonaj od razu z wartościami domyślnymi:
 
 ## 18. Pliki paczki
 
-- `references/opcje-sceny-wizytowka.md` — sięgnij po niego, gdy trzeba ustawić konkretną opcję sceny wizytówki lub ustalić, która opcja odpowiada za efekt.
-- `references/przygotowanie-wejsc.md` — sięgnij po niego przed pierwszym renderem z grafiką klienta: front, maska folii, mapa normalnych, wejścia testowe.
-- `references/kolor-i-ekspozycja.md` — sięgnij po niego, gdy kolor marki ma być wierny: pomiary dla `--widok` i `--ekspozycja` oraz procedura dopasowania.
-- `references/kontrola-wyniku-i-pulapki.md` — sięgnij po niego po renderze albo gdy wynik odbiega od zamierzonego: kontrola, czasy, tablica napraw, współpraca z innymi programami.
+- `references/business-card-scene-options.md` — sięgnij po niego, gdy trzeba ustawić konkretną opcję sceny wizytówki lub ustalić, która opcja odpowiada za efekt.
+- `references/input-preparation.md` — sięgnij po niego przed pierwszym renderem z grafiką klienta: front, maska folii, mapa normalnych, wejścia testowe.
+- `references/color-and-exposure.md` — sięgnij po niego, gdy kolor marki ma być wierny: pomiary dla `--widok` i `--ekspozycja` oraz procedura dopasowania.
+- `references/result-verification-and-pitfalls.md` — sięgnij po niego po renderze albo gdy wynik odbiega od zamierzonego: kontrola, czasy, tablica napraw, współpraca z innymi programami.
 - `scripts/wejscia-wizytowki.sh` — wywołaj go, gdy trzeba szybko przygotować front, tył i maskę folii do próby sceny wizytówki.
 
 ---

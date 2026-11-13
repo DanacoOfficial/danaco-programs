@@ -139,7 +139,7 @@ warunku; w teście z 02.10.2026 `remove -f id:` opróżnił całą bazę. Pliki 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | `scripts/material-testowy.sh` | próbna kolekcja z błędami i konfiguracja zadania do przećwiczenia poleceń |
-| `references/porzadkowanie-biblioteki.md` | pełne porządkowanie kolekcji klienta: kryteria odbioru, grupowanie albumów, audyt, naprawa, usunięcie duplikatu, odtworzenie bazy, szablony ścieżek, MusicBrainz |
+| `references/library-organization.md` | pełne porządkowanie kolekcji klienta: kryteria odbioru, grupowanie albumów, audyt, naprawa, usunięcie duplikatu, odtworzenie bazy, szablony ścieżek, MusicBrainz |
 
 ---
 

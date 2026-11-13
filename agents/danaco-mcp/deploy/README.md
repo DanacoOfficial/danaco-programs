@@ -261,7 +261,7 @@ Kryteria odbioru po wdrożeniu (po `danaco-code-cli-admin render` na obu serwera
   `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-programs/agents/danaco-mcp`
   · wynik oczekiwany: `spoza wykazu 0`, `wpisy bez pliku 0`, `niezgodne 0`
 
-Stan przed wdrożeniem: `--check` zgłasza `Różnic: 8.` i kończy się kodem 1 (rozdział 10).
+Stan przed wdrożeniem: `--check` zgłasza `Różnic: 8.` i kończy się kodem 1 (rozdział „Diagnostyka i usuwanie awarii”).
 
 ---
 
@@ -286,7 +286,7 @@ próbnym.
 
 ## Wykaz
 
-Pełny wykaz stoi w rozdziale 4:
+Pełny wykaz stoi w rozdziale „Struktura zawartości”:
 
 - `danaco-mcp-deploy` — skrypt porównania i usunięcia rejestracji zakresu user · tworzy: danaco-official · trwały: tak
 - `README.md` — ten opis · tworzy: danaco-official · trwały: tak
@@ -294,7 +294,7 @@ Pełny wykaz stoi w rozdziale 4:
 ## Sprzątanie
 
 Skrypt nie tworzy plików w tym katalogu. Wyniki prób (`--account-config`) trafiają do katalogu próbnego w
-`$TMPDIR`, który wywołujący usuwa po próbie. Nowy plik dopisuje się do wykazu w rozdziale 4.
+`$TMPDIR`, który wywołujący usuwa po próbie. Nowy plik dopisuje się do wykazu w rozdziale „Struktura zawartości”.
 
 ---
 

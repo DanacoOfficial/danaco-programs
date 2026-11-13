@@ -42,8 +42,8 @@ Banały: dekodowanie całego filmu dla trzech miniatur, zapis bez opróżnienia 
 ## 3. Przebieg pracy
 
 1. Rozpoznanie pliku: `python-animacja $SKILL_DIR/scripts/info-pliku.py plik`.
-2. Odczyt: klatki do numpy, seek i miniatury, dźwięk do 16 kHz (`references/odczyt-klatek-i-dzwieku.md`).
-3. Zapis: kodowanie z tablic, remux, filtry (`references/kodowanie-remux-filtry.md`).
+2. Odczyt: klatki do numpy, seek i miniatury, dźwięk do 16 kHz (`references/reading-frames-and-sound.md`).
+3. Zapis: kodowanie z tablic, remux, filtry (`references/encoding-remux-filters.md`).
 4. Kontrola wyniku: `ffprobe` albo `scripts/info-pliku.py` (kodek, wymiary, czas, liczba ścieżek).
 
 ## 4. Pułapki
@@ -61,8 +61,8 @@ Banały: dekodowanie całego filmu dla trzech miniatur, zapis bez opróżnienia 
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/odczyt-klatek-i-dzwieku.md` | dekodowanie klatek, seek, miniatury, dźwięk 16 kHz, błędy otwarcia |
-| `references/kodowanie-remux-filtry.md` | kodowanie z tablic, remux, graf filtrów, polecenie `pyav`, wybór PyAV albo ffmpeg |
+| `references/reading-frames-and-sound.md` | dekodowanie klatek, seek, miniatury, dźwięk 16 kHz, błędy otwarcia |
+| `references/encoding-remux-filters.md` | kodowanie z tablic, remux, graf filtrów, polecenie `pyav`, wybór PyAV albo ffmpeg |
 | `scripts/info-pliku.py` | kontener, czas, ścieżki i liczba klatek pliku |
 | `scripts/miniatury.py` | miniatury co N sekund przez seek |
 | `scripts/audio-16k.py` | dźwięk z pliku do WAV 16 kHz mono |
@@ -71,7 +71,7 @@ Banały: dekodowanie całego filmu dla trzech miniatur, zapis bez opróżnienia 
 
 ## 6. Przepisy
 
-### Przepis 1: polecenie diagnostyczne
+### Polecenie diagnostyczne
 
 ```bash przepis
 pyav --version > wersja.txt
@@ -82,7 +82,7 @@ grep -q 'libsvtav1' kodeki.txt && echo koder-av1-jest
 # oczekiwane: koder-av1-jest
 ```
 
-### Przepis 2: zapis wideo z dźwiękiem i odczyt parametrów
+### Zapis wideo z dźwiękiem i odczyt parametrów
 
 ```bash przepis
 python-animacja $SKILL_DIR/scripts/koduj-wideo-dzwiek.py wynik.mp4 2
@@ -91,7 +91,7 @@ python-animacja $SKILL_DIR/scripts/info-pliku.py wynik.mp4
 # oczekiwane: dźwięk aac 48000 Hz
 ```
 
-### Przepis 3: miniatury przez seek
+### Miniatury przez seek
 
 ```bash przepis
 python-animacja $SKILL_DIR/scripts/koduj-wideo-dzwiek.py film.mp4 6 > /dev/null
@@ -101,7 +101,7 @@ ls mini
 # oczekiwane: m-0002.png
 ```
 
-### Przepis 4: remux do MKV bez kodowania
+### Remux do MKV bez kodowania
 
 ```bash przepis
 python-animacja $SKILL_DIR/scripts/koduj-wideo-dzwiek.py film.mp4 4 > /dev/null
@@ -111,7 +111,7 @@ python-animacja $SKILL_DIR/scripts/info-pliku.py film.mkv
 # oczekiwane: wideo h264
 ```
 
-### Przepis 5: dźwięk 16 kHz mono dla modeli mowy
+### Dźwięk 16 kHz mono dla modeli mowy
 
 ```bash przepis
 python-animacja $SKILL_DIR/scripts/koduj-wideo-dzwiek.py film.mp4 3 > /dev/null
@@ -121,7 +121,7 @@ python-animacja $SKILL_DIR/scripts/info-pliku.py mowa16.wav
 # oczekiwane: 16000 Hz
 ```
 
-### Przepis 6: plik nieczytelny jest zgłaszany
+### Plik nieczytelny jest zgłaszany
 
 ```bash przepis
 echo 'to nie jest film' > zly.mp4

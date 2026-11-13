@@ -111,13 +111,13 @@ MP3, WAV, FLAC, Ogg Vorbis i Opus czyta bez konwersji. Inne źródła (AAC, ści
 | `Invalid amplitude scale: must be a number` | `--amplitude-scale log` | liczba, np. `2.0` |
 | różna gęstość wycinków | automatyczne dopasowanie przy `-s`/`-e` | `--zoom` jawnie |
 | kolory nie pasują do marki | gotowe schematy `-c audacity/audition` | kolory `rrggbbaa` jawnie |
-| katalog nagrań | program bierze jeden plik | pętla w powłoce (`references/format-i-wsad.md`) |
+| katalog nagrań | program bierze jeden plik | pętla w powłoce (`references/format-and-batch.md`) |
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/format-i-wsad.md` | gdy potrzebny jest pełny opis pól JSON i `.dat`, konwersja między formatami danych, przetwarzanie całego katalogu albo paleta kolorów marki |
+| `references/format-and-batch.md` | gdy potrzebny jest pełny opis pól JSON i `.dat`, konwersja między formatami danych, przetwarzanie całego katalogu albo paleta kolorów marki |
 
 ---
 

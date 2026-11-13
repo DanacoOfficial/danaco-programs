@@ -59,7 +59,7 @@ w `PATH` (np. w usłudze systemd) `write_image` zawodzi — wtedy ustaw `PATH` a
 5. Wynik dla człowieka: polskie formaty liczb i dat, jednostka i okres w tytule, źródło danych.
 
 Pułapki pandas 3 (copy-on-write, typ `str`, `groupby`, `merge`, zaokrąglenia) z dowodami:
-`references/pandas3-i-polskie-pliki.md`.
+`references/pandas3-and-polish-files.md`.
 
 ## 4. Przepisy
 
@@ -215,7 +215,7 @@ duckdb widzi ramki ze zmiennych bieżącego zasięgu; w funkcji przekaż ramkę 
 | `scripts/raport-excel.py` | gdy trzeba oddać arkusz Excel z formatowaniem liczb, filtrem i formatowaniem warunkowym |
 | `scripts/wykres.py` | gdy potrzebny jest wykres PNG/SVG do dokumentu; wzór polskich formatów osi w plotly |
 | `scripts/tabela-html.py` | gdy wynik ma być tabelą HTML do maila, strony albo raportu |
-| `references/pandas3-i-polskie-pliki.md` | gdy kod z internetu „nie działa” w pandas 3, przy polskich CSV i przy kwotach |
+| `references/pandas3-and-polish-files.md` | gdy kod z internetu „nie działa” w pandas 3, przy polskich CSV i przy kwotach |
 
 ---
 

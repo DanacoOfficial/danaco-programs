@@ -1,6 +1,6 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Maskowanie wyników narzędzi jest niezależne od głowy `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`: wyłącza je wyłącznie
-`DCC_TOOLS_CORE_MASK_RESULTS=0` (`danaco_read`, `danaco_grep`, `danaco_shell`). Głowa CORE nadal wyłącza dziennik aktywności."""
+`DANACO_CODE_CLI_TOOLS_CORE_MASK_RESULTS=0` (`danaco_read`, `danaco_grep`, `danaco_shell`). Głowa CORE nadal wyłącza dziennik aktywności."""
 from __future__ import annotations
 
 import os
@@ -23,7 +23,7 @@ VALUE = "abcdefghijklmnopqrstuvwxyz123456"
 LINE = f"TOKEN={VALUE}\n"
 MARKER = "[ZAMASKOWANO"
 HEAD = "DANACO_CODE_CLI_TOOLS_CORE_ENABLED"
-SWITCH = "DCC_TOOLS_CORE_MASK_RESULTS"
+SWITCH = "DANACO_CODE_CLI_TOOLS_CORE_MASK_RESULTS"
 
 
 @contextmanager
@@ -38,7 +38,7 @@ def variables(**values: str | None) -> Iterator[None]:
         yield
 
 
-#: Trzy ustawienia z opisu M1: (opis, zmienne, czy wartość ma pozostać widoczna).
+#: Trzy ustawienia z opisu niezależności filtra maskowania wyników: (opis, zmienne, czy wartość ma pozostać widoczna).
 SCENARIOS = (
     ("głowa CORE=0 nie wyłącza filtra", {HEAD: "0", SWITCH: None}, False),
     ("MASK_RESULTS=0 wyłącza filtr", {HEAD: "0", SWITCH: "0"}, True),
@@ -83,10 +83,10 @@ class ShellMaskIndependentTests(shell_base.ShellCase):
 class HeadStillSwitchesActivityTests(unittest.TestCase):
     def test_core_head_zero_still_disables_the_activity_view(self):
         import activity
-        with variables(**{HEAD: "0", "DCC_TOOLS_CORE_ACTIVITY_LEVEL": None, "DCC_TOOLS_CORE_ACTIVITY_VIEW": None}):
+        with variables(**{HEAD: "0", "DANACO_CODE_CLI_TOOLS_CORE_ACTIVITY_LEVEL": None, "DANACO_CODE_CLI_TOOLS_CORE_ACTIVITY_VIEW": None}):
             self.assertFalse(activity.view_enabled())
             self.assertTrue(core.mask_results_enabled())
-        with variables(**{HEAD: None, "DCC_TOOLS_CORE_ACTIVITY_LEVEL": None, "DCC_TOOLS_CORE_ACTIVITY_VIEW": None, SWITCH: "0"}):
+        with variables(**{HEAD: None, "DANACO_CODE_CLI_TOOLS_CORE_ACTIVITY_LEVEL": None, "DANACO_CODE_CLI_TOOLS_CORE_ACTIVITY_VIEW": None, SWITCH: "0"}):
             self.assertTrue(activity.view_enabled())
             self.assertFalse(core.mask_results_enabled())
 

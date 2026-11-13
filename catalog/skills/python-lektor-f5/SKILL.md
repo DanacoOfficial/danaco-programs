@@ -66,7 +66,7 @@ zawierają niedokładności, więc podawaj tekst, który faktycznie brzmi w nagr
 
 Rodzaj nagrania wyznacza ustawienia: narracja (`--pauza` 0,6–0,8 s), zapowiedź (0,3–0,4 s), e-learning (`--speed` 0,8). Próbka stylu
 przenosi nastrój. Test na jednym zdaniu z `--nfe 8` poprzedza całość. Banały do ominięcia: te same tempo i pauza dla zapowiedzi
-i narracji, liczby cyframi, wysyłka całości bez próby. Szczegóły: `references/przygotowanie-tekstu-i-ocena.md`.
+i narracji, liczby cyframi, wysyłka całości bez próby. Szczegóły: `references/text-preparation-and-evaluation.md`.
 
 ## Przepisy
 
@@ -110,7 +110,7 @@ python-lektor-f5 $SKILL_DIR/scripts/lektor_f5.py --ref obca.wav --tekst "Dzień 
 Poprawne wywołanie: `--ref gosia.wav --ref-text "Dokładna transkrypcja próbki." --tekst "…"`. Model przenosi tempo, intonację
 i nastrój próbki, więc patetyczna próbka (`sample_pan_tadeusz.wav` z transkrypcją „Litwo! Ojczyzno moja! ty jesteś jak zdrowie…”)
 daje patetyczną narrację. Klon cudzego głosu wyłącznie za zgodą jego właściciela; barwa obcych głosów przesuwa się
-w stronę „Marka”, o czym decyduje pomiar F0 z `references/kontrola-i-porownanie.md`.
+w stronę „Marka”, o czym decyduje pomiar F0 z `references/verification-and-comparison.md`.
 
 ### Rozwinięcie liczb, kwot, dat i skrótów przed syntezą
 
@@ -152,7 +152,7 @@ python3 -I $SKILL_DIR/scripts/kontrola-asr.py tekst.txt zle.txt || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 
-`asr.txt` pochodzi z `whisperx` (polecenie w `references/kontrola-i-porownanie.md`); skrypt nie ładuje modeli,
+`asr.txt` pochodzi z `whisperx` (polecenie w `references/verification-and-comparison.md`); skrypt nie ładuje modeli,
 więc kontrola trwa ułamek sekundy.
 
 ## Typowe błędy
@@ -177,11 +177,11 @@ zamiast wag „Marek”, gdy potrzebny jest klon głosu w innym języku (RTF oko
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/przygotuj-tekst.py` | przed każdą syntezą: liczby, kwoty, daty, telefony i skróty słownie, podział na akapity do `--plik` |
-| `references/przygotowanie-tekstu-i-ocena.md` | rodzaje nagrań (tempo, pauza), zakres skryptu przygotowania tekstu, ocena nagrania miarami |
+| `references/text-preparation-and-evaluation.md` | rodzaje nagrań (tempo, pauza), zakres skryptu przygotowania tekstu, ocena nagrania miarami |
 | `scripts/ocena-dzwieku.sh` | po syntezie: poziom, przesterowanie, cisza na początku i końcu (rodzaj `mowa`) |
 | `scripts/lektor_f5.py` | każda synteza: zdanie, wsad akapitów, własna próbka; opcje `--tekst`, `--plik`, `-o`, `--ref`, `--ref-text`, `--speed`, `--nfe`, `--seed`, `--pauza` |
 | `scripts/kontrola-asr.py` | po kontroli ASR: słowa brakujące i nadmiarowe oraz WER tekstu wobec transkrypcji (kod 1 po przekroczeniu progu) |
-| `references/kontrola-i-porownanie.md` | kontrola ASR i pomiar F0 wyniku, wybór liczby kroków, porównanie silników na jednym tekście |
+| `references/verification-and-comparison.md` | kontrola ASR i pomiar F0 wyniku, wybór liczby kroków, porównanie silników na jednym tekście |
 
 ---
 

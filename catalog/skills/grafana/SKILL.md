@@ -105,7 +105,7 @@ grafana server --homepath /danaco-nexus/danaco-programs/servers/grafana/program/
 Pomiar z 02.10.2026 jako `agent`: `grafana.db` o rozmiarze 1,6 MB w `./grafana-dane` i zero błędów zapisu. Instancja
 jest zdrowa po około 2 s (`GET /api/health`). Pełny cykl próby (provisioning z `assets/`, start, API, eksport,
 zatrzymanie) wykonuje `scripts/start-i-test.sh PORT`. Opis zmiennych `GF_*`, składni provisioning i podkomend
-`grafana cli`: `references/konfiguracja-i-api.md`.
+`grafana cli`: `references/configuration-and-api.md`.
 
 ## Pliki provisioning
 
@@ -123,7 +123,7 @@ zatrzymanie) wykonuje `scripts/start-i-test.sh PORT`. Opis zmiennych `GF_*`, sk�
 - Jednostka na każdym panelu liczbowym, progi zgodne z umową z klientem, opis każdego panelu.
 - Odświeżanie co najmniej 30 s. Liczniki przez `rate()` z `$__rate_interval`.
 
-Pełny opis, tabela doboru wizualizacji i zapytania: `references/projekt-pulpitu.md`.
+Pełny opis, tabela doboru wizualizacji i zapytania: `references/dashboard-design.md`.
 
 ## Kontrola jakości pulpitu
 
@@ -424,11 +424,11 @@ zgłoś zamawiającemu, że instancja jest tymczasowa i wskaż klienta jako miej
 
 ## Pliki paczki
 
-- `references/konfiguracja-i-api.md`: sięgnij po nią, gdy ustawiasz konfigurację instancji, piszesz pliki
+- `references/configuration-and-api.md`: sięgnij po nią, gdy ustawiasz konfigurację instancji, piszesz pliki
   provisioning, resetujesz hasło `grafana cli` albo diagnozujesz pobieranie wtyczek.
-- `references/projekt-pulpitu.md`: sięgnij po nią przed zbudowaniem pulpitu, gdy dobierasz metryki i panele albo
+- `references/dashboard-design.md`: sięgnij po nią przed zbudowaniem pulpitu, gdy dobierasz metryki i panele albo
   pulpit jest nieczytelny.
-- `references/alerty-i-api.md`: sięgnij po nią, gdy definiujesz reguły alertów, testujesz doręczenie albo
+- `references/alerts-and-api.md`: sięgnij po nią, gdy definiujesz reguły alertów, testujesz doręczenie albo
   potrzebujesz punktu końcowego API.
 - `scripts/sprawdz-pulpit.py`: uruchom go na pliku JSON pulpitu, żeby sprawdzić `uid`, jednostki, progi, opisy i
   układ paneli.

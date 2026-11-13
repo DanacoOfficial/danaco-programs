@@ -37,7 +37,7 @@ literową. Wynik jest dokumentem JSON na standardowym wyjściu.
 
 Punkty zaczynają się od 100 i zmieniają o modyfikatory testów (kary, a dla części testów premie do 5 punktów).
 Ocena literowa wynika z sumy: od 100 wzwyż A+, od 90 A, 85 A−, 80 B+, 70 B, 65 B−, 60 C+, 50 C, 45 C−, 40 D+,
-30 D, 25 D−, niżej F. Opis dwunastu testów, ich kar i typowych poprawek: `references/testy-i-poprawki.md`.
+30 D, 25 D−, niżej F. Opis dwunastu testów, ich kar i typowych poprawek: `references/tests-and-fixes.md`.
 
 ## Przepisy
 
@@ -108,7 +108,7 @@ się kodem 1. Przy `set -e` w skrypcie obsłuż ten kod (`|| …`), zamiast pozw
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/testy-i-poprawki.md](references/testy-i-poprawki.md) | gdy wynik wskazuje test niezaliczony i trzeba dobrać konkretny nagłówek oraz jego wartość |
+| [references/tests-and-fixes.md](references/tests-and-fixes.md) | gdy wynik wskazuje test niezaliczony i trzeba dobrać konkretny nagłówek oraz jego wartość |
 
 ---
 

@@ -133,7 +133,7 @@ python3 -c "import json; print(sorted({v['rule']['name'] for v in json.load(open
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/linia-bazowa-i-ci.md` | budowa pliku linii bazowej, tryby `full`, `shrink-only`, `format`, wdrożenie w starym projekcie, monorepo, kontrola w CI i hak przed commitem |
+| `references/baseline-and-ci.md` | budowa pliku linii bazowej, tryby `full`, `shrink-only`, `format`, wdrożenie w starym projekcie, monorepo, kontrola w CI i hak przed commitem |
 | `assets/projekt-probny/.dependency-cruiser.cjs` | reguły projektu próbnego (warstwy, cykle, sieroty) |
 | `assets/projekt-probny/src/ui/widok.js` | moduł UI importujący warstwę danych na skróty |
 | `assets/projekt-probny/src/domena/faktura.js` | moduł domeny, część cyklu z warstwą danych |

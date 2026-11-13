@@ -20,7 +20,7 @@ Wysyłka z aplikacji kończy się „nie dotarło”, a przyczyn jest kilkanaśc
 1. **Cel.** Do prób podaj zawsze `--server HOST:PORT`. Bez niego swaks szuka MX adresata w DNS, a w piaskownicy zwykłe zapytania DNS nie przechodzą.
 2. **Środowisko próbne** (gdy nie masz serwera do testów): `sh "$SKILL_DIR/scripts/srodowisko-probne.sh" start "$TMPDIR/poczta-probna" 19100 19101` stawia serwer SMTP (STARTTLS na 19100, TLS od połączenia na 20100), serwer IMAP Dovecot na 19101 i certyfikat próbny. Zatrzymanie: `... stop "$TMPDIR/poczta-probna"`.
 3. **Wysyłka.** `swaks --server 127.0.0.1:19100 --to u1@example.test --from jan@example.test`. Wypis pokazuje rozmowę; kod wyjścia 0 oznacza przyjęcie.
-4. **Odczyt błędu.** `sh "$SKILL_DIR/scripts/diagnoza-smtp.sh" ...` z tymi samymi opcjami podaje etap, odpowiedź serwera i rodzaj błędu (4xx tymczasowy, 5xx trwały). Tabele kodów: `references/rozmowa-smtp.md`.
+4. **Odczyt błędu.** `sh "$SKILL_DIR/scripts/diagnoza-smtp.sh" ...` z tymi samymi opcjami podaje etap, odpowiedź serwera i rodzaj błędu (4xx tymczasowy, 5xx trwały). Tabele kodów: `references/smtp-conversation.md`.
 5. **Dowód dostarczenia.** `python3 "$SKILL_DIR/scripts/odbierz-imap.py" 127.0.0.1 19101 u1 tajne --oczekuj 1` czyta skrzynkę przez IMAP i sprawdza temat, załączniki, nagłówki.
 
 ## Na tym serwerze
@@ -29,7 +29,7 @@ Wysyłka z aplikacji kończy się „nie dotarło”, a przyczyn jest kilkanaśc
 |---|---|
 | polecenie | `swaks` → nakładka `bin/swaks`, program w `testy/swaks/program`, moduł Net::DNS dołączony |
 | wersja | 20240103.0; `swaks --support`: TLS, AUTH (CRAM-MD5, DIGEST-MD5, NTLM, podstawowe), MX, IPv6 |
-| `swaks --help` | wypisuje „Brak podręcznika dla swaks”; podręcznik: `pod2text .../testy/swaks/program/usr/bin/swaks` (`references/opcje.md`) |
+| `swaks --help` | wypisuje „Brak podręcznika dla swaks”; podręcznik: `pod2text .../testy/swaks/program/usr/bin/swaks` (`references/options.md`) |
 | serwer próbny | `scripts/serwer-smtp-probny.py` (Python, bez zależności), IMAP: Dovecot z `testy/dovecot` |
 | domyślny nadawca | `użytkownik@danaco-nexus`; w próbach zawsze podawaj `--from` |
 
@@ -167,7 +167,7 @@ curl -s --noproxy '*' 'http://127.0.0.1:38961/api/v1/messages' | python3 -c 'imp
 
 | Pułapka | Co robić |
 |---|---|
-| `swaks --help` nic nie pokazuje | czytaj podręcznik przez `pod2text` na pliku programu (`references/opcje.md`) |
+| `swaks --help` nic nie pokazuje | czytaj podręcznik przez `pod2text` na pliku programu (`references/options.md`) |
 | bez `--server` swaks szuka MX w DNS | w piaskownicy DNS nie przechodzi; podawaj `--server`, a do prób MX użyj resolvera klienta |
 | domyślny nadawca `użytkownik@danaco-nexus` | serwery odrzucają go (553, 550, relay); podaj `--from` |
 | `--attach-type` i `--attach-name` nie działają | stoją PRZED `--attach`, którego dotyczą |
@@ -182,12 +182,12 @@ curl -s --noproxy '*' 'http://127.0.0.1:38961/api/v1/messages' | python3 -c 'imp
 
 ## Pliki paczki
 
-- `references/opcje.md`: sięgnij po nią, gdy dobierasz opcje albo potrzebujesz podręcznika programu.
-- `references/rozmowa-smtp.md`: sięgnij po nią, gdy czytasz wypis rozmowy, kody SMTP i kody wyjścia swaksa.
-- `references/tls-i-auth.md`: sięgnij po nią przy STARTTLS, TLS od połączenia, weryfikacji certyfikatu i mechanizmach AUTH.
-- `references/diagnoza-odpadania.md`: sięgnij po nią, gdy poczta „nie dochodzi” i trzeba wskazać etap.
-- `references/potok-z-odbiorem.md`: sięgnij po nią przy testach od wysyłki do odbioru IMAP, obciążeniu i polskich znakach.
-- `references/integracje.md`: sięgnij po nią, gdy potrzebny jest audyt TLS, DNS domeny lub inne narzędzie obok swaksa.
+- `references/options.md`: sięgnij po nią, gdy dobierasz opcje albo potrzebujesz podręcznika programu.
+- `references/smtp-conversation.md`: sięgnij po nią, gdy czytasz wypis rozmowy, kody SMTP i kody wyjścia swaksa.
+- `references/tls-and-auth.md`: sięgnij po nią przy STARTTLS, TLS od połączenia, weryfikacji certyfikatu i mechanizmach AUTH.
+- `references/dropout-diagnosis.md`: sięgnij po nią, gdy poczta „nie dochodzi” i trzeba wskazać etap.
+- `references/pipeline-with-acceptance.md`: sięgnij po nią przy testach od wysyłki do odbioru IMAP, obciążeniu i polskich znakach.
+- `references/integrations.md`: sięgnij po nią, gdy potrzebny jest audyt TLS, DNS domeny lub inne narzędzie obok swaksa.
 - `scripts/serwer-smtp-probny.py`: serwer SMTP do prób z odrzuceniami wywoływanymi nazwą adresata.
 - `scripts/serwer-imap-probny.sh`: Dovecot nad skrzynkami serwera próbnego.
 - `scripts/srodowisko-probne.sh`: jednym poleceniem stawia i zatrzymuje całe środowisko prób.

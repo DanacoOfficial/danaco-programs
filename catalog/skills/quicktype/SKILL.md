@@ -301,7 +301,7 @@ bash "$SKILL_DIR/scripts/mnoznik-generatorow.sh" mnoznik | grep -E '^(sqlc|oapi-
 ```
 
 Tabela: ile wierszy kodu powstaje z ilu wierszy wejścia dla `sqlc`, `oapi-codegen`, `openapi-generator`,
-`kiota`, `buf` i `quicktype` (`references/pomiary.md`, rozdział 7).
+`kiota`, `buf` i `quicktype` (`references/pomiary.md`, rozdział „Siostrzane generatory: mnożnik wejścia na wyjście”).
 
 ## Najważniejsze opcje
 

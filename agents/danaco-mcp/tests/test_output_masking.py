@@ -28,7 +28,7 @@ SAMPLE = "\n".join([
     "przed", PEM, f"token: {GITHUB}", f"API_SECRET={LONG_VALUE}", f'DB_PASSWORD="{LONG_VALUE}"', "Authorization: Bearer abc.def.ghi1234567890",
     f"url=https://admin:{LONG_VALUE}@host.example/path", "mysql -uroot -pTajneHaslo123 baza", "curl --password hunter2hunter2 x",
     "curl -H 'X-Api-Key: abcdef1234567890' https://x", "po"])
-NOT_SECRETS = ("DCC_TOOLS_CORE_BUDGET_TOKENS=0", "MAX_TOKENS=4000", "SECRET_FILE=/etc/danaco/secret-file-with-long-path", "API_KEY=1234",
+NOT_SECRETS = ("DANACO_CODE_CLI_TOOLS_CORE_BUDGET_TOKENS=0", "MAX_TOKENS=4000", "SECRET_FILE=/etc/danaco/secret-file-with-long-path", "API_KEY=1234",
                "password = get_password_hash(user.password_value)", "api_key = settings.SERVICE_API_KEY_VALUE_HERE", "token = os.environ.get('NAME')",
                "Zwykły tekst o tokenach i hasłach, dostatecznie długi dla progu.", "SECRET_KEY_BASE: ${SECRET_KEY_BASE_FROM_VAULT}")
 
@@ -148,7 +148,7 @@ class CoreSwitchTests(files_base.FilesCase):
         self.assertIn("[ZAMASKOWANO: ", self.body("danaco_read", {"file_path": path}))
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_ENABLED": "0"}):
             self.assertIn("[ZAMASKOWANO: ", self.body("danaco_read", {"file_path": path}))
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_MASK_RESULTS": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_MASK_RESULTS": "0"}):
             self.assertIn(LONG_VALUE, self.body("danaco_read", {"file_path": path}))
 
 
@@ -159,7 +159,7 @@ class MaskDeclarationTests(unittest.TestCase):
         declared |= {name for name, spec in web_base.SERVER_MODULE.tool_definitions().items() if spec.mask_output}
         self.assertEqual(declared, {"danaco_read", "danaco_grep", "danaco_shell", "danaco_shell_job", "danaco_web_fetch"})
         self.assertNotIn("MASK_OUTPUT", repr(core.COMMON_MATRIX))
-        self.assertFalse([name for name in os.environ if name.startswith("DCC_TOOLS_CORE_MASK")])
+        self.assertFalse([name for name in os.environ if name.startswith("DANACO_CODE_CLI_TOOLS_CORE_MASK")])
 
 
 if __name__ == "__main__":

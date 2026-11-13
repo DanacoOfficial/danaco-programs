@@ -27,12 +27,12 @@ import result_snapshot  # noqa: E402
 SERVERS = {"files": MCP / "danaco-files-mcp.py", "shell": MCP / "danaco-shell-mcp.py"}
 CLOCK = re.compile(r"^\d\d:\d\d:\d\dZ ")
 TOKEN = "abcdefghijklmnopqrstuvwxyz123456"
-LOG_VARIABLE = "DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL"
+LOG_VARIABLE = "DANACO_CODE_CLI_TOOLS_CORE_LOG_NOTIFY_LEVEL"
 DENIED = ".ssh/id_ed25519"  # plik klucza w katalogu .ssh konta próbnego: odmowa polityki ścieżek chronionych
 
 
 class StdioServer:
-    """Serwer MCP w osobnym procesie (jak w README rozdz. 8); komunikaty wyjścia trafiają do listy `messages` w kolejności zapisu."""
+    """Serwer MCP w osobnym procesie (jak w README, rozdział „Eksploatacja i utrzymanie”); komunikaty wyjścia trafiają do listy `messages` w kolejności zapisu."""
 
     def __init__(self, kind: str, tmp: str, extra_env: dict[str, str] | None = None, initialize: bool = True) -> None:
         shutil.copytree(result_snapshot.FIXTURES, Path(tmp) / "fx")
@@ -127,12 +127,12 @@ class StdioTests(unittest.TestCase):
             golden_text = (result_snapshot.FIXTURES.parent / "initialize" / f"{kind}.json").read_text(encoding="utf-8")
             golden = json.loads(golden_text)
             with self.subTest(server=kind, level="domyślny"):
-                reply = self.start(kind, DCC_TOOLS_CORE_RESOURCES="0").initialize_reply  # zdolność `resources` (PW-04) jest osobnym zagadnieniem
+                reply = self.start(kind, DANACO_CODE_CLI_TOOLS_CORE_RESOURCES="0").initialize_reply  # zdolność `resources` jest osobnym zagadnieniem
                 self.assertEqual(reply["result"]["capabilities"]["logging"], {})
                 del reply["result"]["capabilities"]["logging"]
                 self.assertEqual(reply, golden, "Różnica w initialize wyłącznie o klucz logging.")
             with self.subTest(server=kind, level="off"):
-                server = self.start(kind, DCC_TOOLS_CORE_RESOURCES="0", **{LOG_VARIABLE: "off"})
+                server = self.start(kind, DANACO_CODE_CLI_TOOLS_CORE_RESOURCES="0", **{LOG_VARIABLE: "off"})
                 self.assertNotIn("logging", server.initialize_reply["result"]["capabilities"])
                 self.assertEqual(server.raw[0], golden_text, "Przy off odpowiedź initialize jest bajt w bajt jak dotychczas.")
 
@@ -214,7 +214,7 @@ class StdioTests(unittest.TestCase):
         self.assertEqual(logs, [])
 
     def test_activity_off_and_core_head_off_create_no_events_and_no_notifications(self) -> None:
-        for env in ({"DCC_TOOLS_CORE_ACTIVITY_LEVEL": "off"}, {"DANACO_CODE_CLI_TOOLS_CORE_ENABLED": "0"}):
+        for env in ({"DANACO_CODE_CLI_TOOLS_CORE_ACTIVITY_LEVEL": "off"}, {"DANACO_CODE_CLI_TOOLS_CORE_ENABLED": "0"}):
             with self.subTest(env=env):
                 server = self.start(**env)
                 self.assertEqual(self.read(server, DENIED)[1], [])
@@ -261,7 +261,7 @@ class StdioTests(unittest.TestCase):
         self.assertEqual([log["params"]["data"][:5] for log in server.logs() if log["params"]["logger"] == "danaco.shell"], ["job-2"])
 
     def test_digest_off_means_no_job_notification(self) -> None:
-        server = self.start("shell", DCC_TOOLS_SHELL_JOBS_DIGEST="0")
+        server = self.start("shell", DANACO_CODE_CLI_TOOLS_SHELL_JOBS_DIGEST="0")
         server.call("danaco_shell", command="exit 2", background=True)
         server.call("danaco_shell_job", action="status", job_id="job-1", wait_s=10)
         time.sleep(0.5)
@@ -270,7 +270,7 @@ class StdioTests(unittest.TestCase):
     def test_job_notify_setting_filters_by_exit_code(self) -> None:
         for mode, expected in (("none", []), ("error", ["job-2"]), ("exit", ["job-1", "job-2"])):
             with self.subTest(mode=mode):
-                server = self.start("shell", DCC_TOOLS_SHELL_JOBS_NOTIFY=mode)
+                server = self.start("shell", DANACO_CODE_CLI_TOOLS_SHELL_JOBS_NOTIFY=mode)
                 server.request("logging/setLevel", {"level": "info"})
                 server.call("danaco_shell", command="true", background=True)
                 server.call("danaco_shell", command="exit 5", background=True)
@@ -331,7 +331,7 @@ class ModuleTests(unittest.TestCase):
     def test_log_appends_detail_rows_up_to_the_view_limit(self) -> None:
         mcp_notify.log("error", "danaco.test", "wiersz", detail=["a", "b", "c", "d", "TAJNE"])
         self.assertEqual(self.sent[-1]["params"]["data"], "wiersz\na\nb\nc")
-        os.environ["DCC_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES"] = "5"
+        os.environ["DANACO_CODE_CLI_TOOLS_CORE_ACTIVITY_VIEW_DETAIL_LINES"] = "5"
         mcp_notify.log("error", "danaco.test", "wiersz", detail=["a", "b", "c", "d", "TAJNE"])
         self.assertEqual(self.sent[-1]["params"]["data"], "wiersz\na\nb\nc\nd\n***")
 

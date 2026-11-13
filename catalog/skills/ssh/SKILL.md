@@ -29,7 +29,7 @@ i `ansible`, więc opcje i diagnoza z tego pliku dotyczą ich wszystkich.
 
 Łącz się aliasem, nie adresem: użytkownik, klucz i skok są w jednym miejscu, a `ssh -G alias`
 pokazuje, co SSH naprawdę zrobi. W piaskownicy klientów Nexusa sieć wychodzi tylko przez proxy
-na portach 80 i 443 — `references/piaskownica-nexusa.md`.
+na portach 80 i 443 — `references/nexus-sandbox.md`.
 
 Kiedy co innego: synchronizacja katalogów — `rsync -e ssh`; tunel, który ma sam wracać po
 zerwaniu — `autossh`; wiele serwerów i powtarzalna konfiguracja — `ansible`; sieć prywatna
@@ -44,7 +44,7 @@ na serwerze; pliki przez HTTP — `curl`.
 - `-T` przy poleceniach wsadowych (bez pseudoterminala, bez komunikatu „Pseudo-terminal will not
   be allocated”).
 - Nowego hosta przyjmuj `accept-new`, nigdy `StrictHostKeyChecking=no`; zmieniony klucz hosta
-  weryfikuj odciskiem (`references/serwery-danaco.md`).
+  weryfikuj odciskiem (`references/danaco-servers.md`).
 - `scp` i `sftp` mają port `-P` (wielka litera), `ssh` — `-p`.
 
 ## Przepisy
@@ -158,9 +158,9 @@ sekwencyjnie, z przerwaniem na pierwszym błędzie.
 
 - `scripts/sshd-proba.sh` — sięgaj po niego, gdy trzeba sprawdzić polecenie `ssh`, `scp`, `sftp`,
   tunel albo `rsync -e ssh` bez dotykania prawdziwego serwera.
-- `references/serwery-danaco.md` — sięgaj przy pracy na serwerach Danaco: aliasy, komputer
+- `references/danaco-servers.md` — sięgaj przy pracy na serwerach Danaco: aliasy, komputer
   właściciela, weryfikacja odcisku klucza hosta, klucze ed25519, podpis pliku `ssh-keygen -Y`.
-- `references/piaskownica-nexusa.md` — sięgaj, gdy SSH ma działać z piaskownicy klienta Nexusa
+- `references/nexus-sandbox.md` — sięgaj, gdy SSH ma działać z piaskownicy klienta Nexusa
   (proxy tylko 80 i 443, SSH przez port 443).
 
 ---

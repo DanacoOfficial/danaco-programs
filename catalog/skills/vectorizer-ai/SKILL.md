@@ -44,7 +44,7 @@ niż koszt wywołania.
 | poprawki kształtu po wektoryzacji | `inkscape` |
 
 Zasada nadrzędna: `vectorizer-ai` jest ostatnim, a nie pierwszym krokiem. Najpierw zawsze lokalny kandydat z
-`autotrace`, dopiero potem decyzja o płatnym API. Łańcuch pracy opisuje sekcja 6.
+`autotrace`, dopiero potem decyzja o płatnym API. Łańcuch pracy opisuje sekcja „Procedura pracy z kontrolą kosztów”.
 
 ## 3. Instalacja i ścieżki
 
@@ -193,9 +193,9 @@ typowym zastosowaniem i dają wektor o dużej liczbie kształtów.
 5. Uzyskaj zgodę klienta na koszt i na przekazanie pliku dostawcy.
 6. Sprawdź konfigurację kluczy, wykonując wywołanie testowe: `vectorizer-ai logo.png -t test -o logo-test.svg`.
 7. Oceń wynik testowy (znak wodny nie przeszkadza w ocenie konturu). Jeśli jest gorszy od oczekiwań, zmień
-   przygotowanie wejścia (sekcja 5) i powtórz krok 6.
+   przygotowanie wejścia (sekcja „Przygotowanie wejścia”) i powtórz krok 6.
 8. Po akceptacji uruchom `vectorizer-ai logo.png -t production -o logo.svg`.
-9. Zweryfikuj wynik (sekcja 11) i zapisz polecenie razem z wynikiem.
+9. Zweryfikuj wynik (sekcja „Weryfikacja wyniku”) i zapisz polecenie razem z wynikiem.
 
 Wywołania w krokach 6 i 8 wysyłają plik do zewnętrznego dostawcy i dlatego są przepisami bez uruchomienia.
 
@@ -302,7 +302,7 @@ test -s kandydat.svg && echo kandydat-gotowy
 # oczekiwane: kandydat-gotowy
 ```
 
-To krok 2 procedury z sekcji 6: punkt odniesienia jakości, który nic nie kosztuje.
+To krok 2 procedury z sekcji „Procedura pracy z kontrolą kosztów”: punkt odniesienia jakości, który nic nie kosztuje.
 
 **Przepis 4. Złożoność kandydata: liczba ścieżek**
 

@@ -80,7 +80,7 @@ Wynik zawiera lematy `dom` i `Kraków`. Dłuższą analizę zapisz w pliku skryp
 | `SentenceTransformer(MMLW_MODEL)` | podobieństwo semantyczne | ok. 0,3–1 s |
 | `BERTopic(...)` | tematy z wielu tekstów | kilka do kilkunastu s |
 
-Szczegóły i wybór biblioteki: `references/moduly.md`.
+Szczegóły i wybór biblioteki: `references/modules.md`.
 
 ## 6. Wywołanie
 
@@ -96,7 +96,7 @@ uruchamiaj tak samo: `python-nlp-pl $SKILL_DIR/scripts/NAZWA.py ARGUMENTY`.
 3. **Wyłączony `parser` w spaCy.** Podział na zdania kończy się błędem `E030`.
 4. **BERTopic z `language="polish"`.** Przy pierwszym uruchomieniu bywa bardzo wolny; podaj własny `CountVectorizer`.
 
-Szczegóły: `references/piaskownica-i-pulapki.md`.
+Szczegóły: `references/sandbox-and-pitfalls.md`.
 
 ## 8. Zmierzone wyniki
 
@@ -110,7 +110,7 @@ Szczegóły: `references/piaskownica-i-pulapki.md`.
 | podobieństwo MMLW: zapytanie a zdanie o tym samym temacie | 0,775, a o niezwiązanym 0,492 |
 | `textstat` dla tekstu próbnego po `set_lang("pl")` | Flesch −39,1, 67 słów, 5 zdań, 184 sylaby |
 
-Pełne pomiary: `references/jakosc-zmierzona.md`.
+Pełne pomiary: `references/measured-quality.md`.
 
 ## 9. Skrypty paczki
 
@@ -448,7 +448,7 @@ Nie. Zdania niezwiązane mają 0,6–0,7. Użyj rankingu albo progu skalibrowane
 | polecenie | `/danaco-nexus/danaco-programs/bin/python-nlp-pl` | tylko do odczytu |
 | modele | `/danaco-nexus/danaco-programs/models/tekst` | tylko do odczytu |
 
-Środowisko nie zapisuje nic w katalogu domowym przy zachowaniu zasad z sekcji 7.
+Środowisko nie zapisuje nic w katalogu domowym przy zachowaniu zasad z sekcji „Cztery pułapki”.
 
 ## 21. Raport z użycia
 
@@ -463,9 +463,9 @@ Polecenie `spacy` (trening i obsługa potoków) ma własny skill w katalogu skil
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/piaskownica-i-pulapki.md](references/piaskownica-i-pulapki.md) | gdy skrypt kończy się błędem uprawnień, `LookupError`, `E030` albo wisi w BERTopic |
-| [references/jakosc-zmierzona.md](references/jakosc-zmierzona.md) | gdy wybierasz silnik do lematów, oceniasz encje albo progi podobieństwa |
-| [references/moduly.md](references/moduly.md) | gdy wybierasz bibliotekę, albo planujesz łańcuch narzędzi |
+| [references/sandbox-and-pitfalls.md](references/sandbox-and-pitfalls.md) | gdy skrypt kończy się błędem uprawnień, `LookupError`, `E030` albo wisi w BERTopic |
+| [references/measured-quality.md](references/measured-quality.md) | gdy wybierasz silnik do lematów, oceniasz encje albo progi podobieństwa |
+| [references/modules.md](references/modules.md) | gdy wybierasz bibliotekę, albo planujesz łańcuch narzędzi |
 | [scripts/analiza-spacy.py](scripts/analiza-spacy.py) | gdy chcesz lematy, POS, zależności i encje spaCy |
 | [scripts/drzewo-stanza.py](scripts/drzewo-stanza.py) | gdy chcesz drzewo UD ze Stanzy |
 | [scripts/czytelnosc-zdan.py](scripts/czytelnosc-zdan.py) | gdy szukasz najtrudniejszego zdania |

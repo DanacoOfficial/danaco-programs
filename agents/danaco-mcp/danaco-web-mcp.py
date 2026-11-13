@@ -5,7 +5,7 @@
 Transport HTTP i ochrona SSRF są w `web_http.py`, zamiana odpowiedzi na tekst w `web_render.py`; ten plik zawiera schemat
 narzędzia i obsługę wywołań na rdzeniu `mcp_core` (wymaga modułów `mcp_core`, `mcp_guard` i `cache`).
 
-Zmienne `DCC_TOOLS_WEB_*`: FETCH_MAX_BYTES, FETCH_TIMEOUT_S, FETCH_CACHE_TTL_S, FETCH_MAIN_ONLY, FETCH_LINKS, FETCH_IMAGES,
+Zmienne `DANACO_CODE_CLI_TOOLS_WEB_*`: FETCH_MAX_BYTES, FETCH_TIMEOUT_S, FETCH_CACHE_TTL_S, FETCH_MAIN_ONLY, FETCH_LINKS, FETCH_IMAGES,
 FETCH_OUTLINE_THRESHOLD, FETCH_REVALIDATE, FETCH_BATCH, FETCH_BATCH_MAX, FETCH_RETRIES, FETCH_COMPRESSION, FETCH_USER_AGENT,
 FETCH_PAGE_BYTES, LOCAL_ALLOWED, HOSTS_DENIED, PROGRESS_MIN_BYTES. Głowa grupy `DANACO_CODE_CLI_TOOLS_WEB_ENABLED` jest obsługiwana przez rdzeń.
 """
@@ -210,7 +210,7 @@ def fetch_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
     extra = arg.get("urls")
     if extra is not None:
         if not batch_enabled():
-            raise core.ToolError("disabled", "Pobieranie wsadowe jest wyłączone (DCC_TOOLS_WEB_FETCH_BATCH=0).")
+            raise core.ToolError("disabled", "Pobieranie wsadowe jest wyłączone (DANACO_CODE_CLI_TOOLS_WEB_FETCH_BATCH=0).")
         return _batch(url, extra, request, cfg, max_bytes)
     resp, rendered = _fetch_one(url, request, cfg)
     text = full_text = rendered.text
@@ -225,7 +225,7 @@ def fetch_handler(arg: dict, ctx: core.Context) -> core.ToolResult:
             overflow_path = core.store_overflow("web", full_text) if offset == 0 else ""
             control.append(f"…[+{omitted}L, offset={next_offset}" + (f", file={overflow_path}" if overflow_path else "") + "]")
     if resp.truncated:
-        control.append(f"warn: pobrano tylko pierwsze {len(resp.body)} B treści (limit DCC_TOOLS_WEB_FETCH_MAX_BYTES)")
+        control.append(f"warn: pobrano tylko pierwsze {len(resp.body)} B treści (limit DANACO_CODE_CLI_TOOLS_WEB_FETCH_MAX_BYTES)")
     data = {"http_status": resp.status, "content_type": resp.headers.get("content-type", "").split(";")[0].strip(),
             "charset": rendered.charset, "title": rendered.title, "bytes": len(resp.body), "size": size, "offset": offset,
             "next_offset": next_offset, "redirects": len(resp.redirects), "cache": resp.cache,

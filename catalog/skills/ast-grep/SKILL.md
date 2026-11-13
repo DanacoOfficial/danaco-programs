@@ -21,7 +21,7 @@ Ta paczka uczy zastępować taką pracę regułą z liczbami przed i po oraz kon
 
 Zmierzone na prawdziwym kodzie (10.10.2026): zmiana sygnatury w **478 miejscach 26 plików w 0,10 s**
 (kompilator potwierdził, że zostały dokładnie 4 do ręki), 15 zmian API Go w 0,02 s z tymi samymi testami po
-zmianie, skan **164 689 plików** drzewa serwera w 46 s (19 s przy powtórzeniu). Szczegóły: `references/przepisy-migracje.md`.
+zmianie, skan **164 689 plików** drzewa serwera w 46 s (19 s przy powtórzeniu). Szczegóły: `references/migration-recipes.md`.
 
 ## Kiedy ast-grep, a kiedy co innego
 
@@ -36,7 +36,7 @@ zmianie, skan **164 689 plików** drzewa serwera w 46 s (19 s przy powtórzeniu)
 | reguła już istnieje w linterze (`ruff`, `eslint`, `golangci-lint`) | linter z `--fix` |
 | gotowe reguły bezpieczeństwa z przepływem danych | `semgrep` |
 
-Porównanie z pomiarem na tym samym zadaniu: `references/porownanie-narzedzi.md`.
+Porównanie z pomiarem na tym samym zadaniu: `references/tool-comparison.md`.
 
 ## Jak myśleć o zadaniu
 
@@ -45,7 +45,7 @@ Porównanie z pomiarem na tym samym zadaniu: `references/porownanie-narzedzi.md`
    wzorzec, nie brak kodu.
 2. **Wzorzec sprawdź na drzewie.** `--debug-query=pattern`. W Go wywołanie z jednym argumentem parsuje się jako
    konwersja typu, w Pythonie adnotacja to `generic_type`, TypeScript i Tsx to różne języki
-   (`references/skladnia-wzorcow.md`).
+   (`references/pattern-syntax.md`).
 3. **Reguła z testem, nie jednorazowe `-r`.** `scripts/nowa-regula.py` dopisuje regułę i test (zły i dobry
    przypadek) i odrzuca regułę, której test nie przechodzi.
 4. **Poprawka idempotentna.** Wynik `fix` nie może pasować do tej samej reguły; ogranicz metazmienne
@@ -60,15 +60,15 @@ Porównanie z pomiarem na tym samym zadaniu: `references/porownanie-narzedzi.md`
 
 | Krok | Plik |
 |---|---|
-| decyzja narzędzie czy ręka, kolejność kroków | `references/przeplyw-pracy.md` |
-| wzorzec nie trafia lub trafia za dużo | `references/skladnia-wzorcow.md` |
-| budowa reguły, relacje, constraints, transform, fix | `references/reguly-yaml.md` |
-| czy reguła już jest w bibliotece | `references/biblioteka-regul.md` |
-| migracja w istniejącym repozytorium | `references/przepisy-migracje.md` |
-| reguła wykrywająca klasę błędów, strojenie | `references/przepisy-reguly-bledow.md` |
-| przed oddaniem | `references/kryteria-jakosci.md`, `references/bledy-typowe-agenta.md` |
-| kontrola, haki, CI, formatery, wydajność | `references/integracje.md` |
-| coś nie działa | `references/diagnoza.md` |
+| decyzja narzędzie czy ręka, kolejność kroków | `references/workflow.md` |
+| wzorzec nie trafia lub trafia za dużo | `references/pattern-syntax.md` |
+| budowa reguły, relacje, constraints, transform, fix | `references/yaml-rules.md` |
+| czy reguła już jest w bibliotece | `references/rule-library.md` |
+| migracja w istniejącym repozytorium | `references/migration-recipes.md` |
+| reguła wykrywająca klasę błędów, strojenie | `references/error-rule-recipes.md` |
+| przed oddaniem | `references/quality-criteria.md`, `references/common-agent-mistakes.md` |
+| kontrola, haki, CI, formatery, wydajność | `references/integrations.md` |
+| coś nie działa | `references/diagnosis.md` |
 
 ## Przepisy
 
@@ -207,7 +207,7 @@ python3 -I "$SKILL_DIR/scripts/kontrola-zestawu.py" .ast-grep
 | `-j N` | wątki; na współdzielonym serwerze `-j 4` |
 | `outline PLIK` | symbole pliku (klasy, funkcje, sygnatury): mapa dużego pliku przed czytaniem |
 
-Pełna lista opcji, języków i kodów wyjścia: `references/opcje-i-srodowisko.md`.
+Pełna lista opcji, języków i kodów wyjścia: `references/options-and-environment.md`.
 
 ## Pułapki
 
@@ -225,18 +225,18 @@ Pełna lista opcji, języków i kodów wyjścia: `references/opcje-i-srodowisko.
 
 ### references/
 
-- `references/przeplyw-pracy.md`: sięgnij na początku zlecenia; decyzja narzędzie czy ręka, kroki, rozmiar zmiany.
-- `references/skladnia-wzorcow.md`: sięgnij, gdy wzorzec nie trafia; pułapki Go, Tsx, Pythona i Rusta.
-- `references/reguly-yaml.md`: sięgnij przed pisaniem reguły; relacje, constraints, transform, fix, idempotencja.
-- `references/biblioteka-regul.md`: sięgnij przed pisaniem reguły; spis 65 gotowych reguł z wagą i poprawką.
-- `references/przepisy-migracje.md`: sięgnij przy planowaniu masowej zmiany; trzy zmierzone migracje z błędami.
-- `references/przepisy-reguly-bledow.md`: sięgnij, gdy z błędu ma powstać reguła; strojenie i skala skanu.
-- `references/bledy-typowe-agenta.md`: sięgnij przed oddaniem zmiany masowej; błędy i poprawki.
-- `references/kryteria-jakosci.md`: sięgnij przed oddaniem; progi liczbowe i lista kontrolna.
-- `references/porownanie-narzedzi.md`: sięgnij, gdy wybierasz między ast-grep, comby, jscodeshift, openrewrite, serena.
-- `references/integracje.md`: sięgnij przy kontroli, lefthook, pre-commit, CI, formaterach i wolnym skanie.
-- `references/diagnoza.md`: sięgnij, gdy coś nie działa; objaw, przyczyna, naprawa.
-- `references/opcje-i-srodowisko.md`: sięgnij po pełną listę opcji, języków, pól reguły i kodów wyjścia.
+- `references/workflow.md`: sięgnij na początku zlecenia; decyzja narzędzie czy ręka, kroki, rozmiar zmiany.
+- `references/pattern-syntax.md`: sięgnij, gdy wzorzec nie trafia; pułapki Go, Tsx, Pythona i Rusta.
+- `references/yaml-rules.md`: sięgnij przed pisaniem reguły; relacje, constraints, transform, fix, idempotencja.
+- `references/rule-library.md`: sięgnij przed pisaniem reguły; spis 65 gotowych reguł z wagą i poprawką.
+- `references/migration-recipes.md`: sięgnij przy planowaniu masowej zmiany; trzy zmierzone migracje z błędami.
+- `references/error-rule-recipes.md`: sięgnij, gdy z błędu ma powstać reguła; strojenie i skala skanu.
+- `references/common-agent-mistakes.md`: sięgnij przed oddaniem zmiany masowej; błędy i poprawki.
+- `references/quality-criteria.md`: sięgnij przed oddaniem; progi liczbowe i lista kontrolna.
+- `references/tool-comparison.md`: sięgnij, gdy wybierasz między ast-grep, comby, jscodeshift, openrewrite, serena.
+- `references/integrations.md`: sięgnij przy kontroli, lefthook, pre-commit, CI, formaterach i wolnym skanie.
+- `references/diagnosis.md`: sięgnij, gdy coś nie działa; objaw, przyczyna, naprawa.
+- `references/options-and-environment.md`: sięgnij po pełną listę opcji, języków, pól reguły i kodów wyjścia.
 
 ### scripts/
 

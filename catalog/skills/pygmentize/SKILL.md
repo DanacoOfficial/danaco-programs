@@ -124,11 +124,11 @@ echo 'x = 1' | pygmentize -l python -f png -o przyklad.png
 
 ## Pliki paczki
 
-- `references/formaty-i-style.md` — czytaj, gdy wybierasz format wyjścia, styl albo opcje formatera
+- `references/formats-and-styles.md` — czytaj, gdy wybierasz format wyjścia, styl albo opcje formatera
   (`full`, `style`, `cssclass`, `linenos`) i rozmiary wyników.
-- `references/rozpoznawanie-jezyka.md` — czytaj, gdy kod nie ma kolorów, pochodzi ze stdin albo trzeba
+- `references/language-detection.md` — czytaj, gdy kod nie ma kolorów, pochodzi ze stdin albo trzeba
   ustalić język pliku.
-- `references/strony-i-osadzanie.md` — czytaj, gdy budujesz stronę albo dokument z wieloma
+- `references/pages-and-embedding.md` — czytaj, gdy budujesz stronę albo dokument z wieloma
   fragmentami kodu.
 - `scripts/kod-do-strony.sh PLIK WYJŚCIE.html [STYL]` — pełna strona HTML jednym poleceniem; język
   z rozszerzenia albo ze zmiennej `JEZYK`.

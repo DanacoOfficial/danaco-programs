@@ -117,7 +117,7 @@ gh pr view --json url,mergeable,statusCheckRollup
 
 Bez terminala gh nie zada pytań — `pr create` wymaga `--title` i `--body` (albo `--fill` z opisu
 commitów). Klon prywatnego repozytorium, poświadczenia dla zwykłego `git push` i wydania z plikami:
-`references/repozytoria-i-wydania.md`.
+`references/repositories-and-releases.md`.
 
 ## Pułapki
 
@@ -131,7 +131,7 @@ commitów). Klon prywatnego repozytorium, poświadczenia dla zwykłego `git push
 
 ## Pliki paczki
 
-- `references/repozytoria-i-wydania.md` — czytaj, gdy klonujesz prywatne repozytorium, potrzebujesz
+- `references/repositories-and-releases.md` — czytaj, gdy klonujesz prywatne repozytorium, potrzebujesz
   poświadczeń dla `git fetch`/`push` przez HTTPS, tworzysz wydanie z plikami albo diagnozujesz błąd gh
   według tabeli objaw → przyczyna → naprawa.
 

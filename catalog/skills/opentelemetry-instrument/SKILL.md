@@ -47,7 +47,7 @@ Może więc zniknąć przy przebudowie tego środowiska.
 
 - chcesz zobaczyć ślady (tracing) aplikacji Pythona bez zmian w kodzie;
 - wysyłasz ślady aplikacji do Jaegera przez OTLP;
-- mierzysz, ile kosztuje instrumentacja (rozdział 7 i `references/narzut-i-pomiary.md`);
+- mierzysz, ile kosztuje instrumentacja (rozdział „Narzut instrumentacji i pułapki” i `references/narzut-i-pomiary.md`);
 - diagnozujesz, dlaczego ślady są pod nazwą `unknown_service` albo nie ma ich wcale.
 
 ## 2. Kiedy inny program
@@ -368,7 +368,7 @@ Polecenia i lista kontrolna: `references/pulapki-i-weryfikacja.md`.
 1. W katalogu projektu: `uv add opentelemetry-distro opentelemetry-exporter-otlp`.
 2. Z venv projektu: `opentelemetry-bootstrap -a install`.
 3. Z venv projektu: `OTEL_SERVICE_NAME=nazwa opentelemetry-instrument python aplikacja.py`.
-4. Zweryfikuj ślady jak w rozdziale 8.
+4. Zweryfikuj ślady jak w rozdziale „Weryfikacja wyniku”.
 
 ### 9.5. Ocena kosztu śledzenia
 

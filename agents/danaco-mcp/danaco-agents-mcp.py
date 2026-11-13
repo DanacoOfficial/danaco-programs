@@ -72,7 +72,7 @@ def agent_number(arg: dict) -> int:
 
 
 def start_notify_default() -> str:
-    """Domyślny tryb powiadomień: zmienna konta `DCC_BACKGROUND_AGENTS_NOTIFY`, potem `default_notification` z `agents.json`, potem `finish`."""
+    """Domyślny tryb powiadomień: zmienna konta `DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY`, potem `default_notification` z `agents.json`, potem `finish`."""
     value = str(os.environ.get(W.NOTIFY_VARIABLE, "") or "").strip().lower()
     if value in W.NOTIFY_VALUES:
         return value
@@ -82,7 +82,7 @@ def start_notify_default() -> str:
 
 def start_add_links(number: int) -> None:
     """Odnośniki wyniku uruchomienia: stan agenta (zasób) i katalog agenta z plikiem `wynik.txt` po zakończeniu."""
-    core.add_call_link(f"danaco://agent/{number}/status", "stan agenta", "text/plain", f"agent #{number}")
+    core.add_call_link(f"danaco://agent/{number}/status", "stan agenta", "text/markdown", f"agent #{number}")
     core.add_call_link(A.agent_dir(session_id(), number), "katalog agenta: wynik.txt po zakończeniu", "inode/directory", f"katalog agenta #{number}")
 
 
@@ -121,6 +121,7 @@ def result_data(dane: dict, text: str) -> dict:
 
 RESULT_STEP_MAX = 60       # najwyżej tyle znaków ostatniego kroku w powiadomieniu postępu
 RESULT_REFRESH_S = 2.0     # najrzadszy odstęp odczytu wpisu rejestru przez opis postępu
+WAIT_MAX_S = 3             # reguła 3 s: AgentResult i AgentList nie trzymają wywołania dłużej
 
 
 def result_clock(text: str) -> str:
@@ -167,14 +168,14 @@ def result_add_links(dane: dict) -> None:
     directory = A.agent_dir(dane["sesja"], number)
     if os.path.isfile(os.path.join(directory, W.RESULT_FILE)):
         core.add_call_link(W.RESULT_URI.format(number=number), "pełny wynik.txt", "text/plain", f"agent-{number}-result")
-    core.add_call_link(W.STATUS_URI.format(number=number), f"stan agenta {number}", "application/json", f"agent-{number}-status")
+    core.add_call_link(W.STATUS_URI.format(number=number), f"stan agenta {number}", "text/markdown", f"agent-{number}-status")
     if STATE_NAMES.get(str(dane.get("stan"))) == "error":
         core.add_call_link(pathlib.Path(directory).as_uri(), "katalog agenta: dzienniki", "inode/directory", f"agent-{number}-dir")
 
 
 def tool_result(arg: dict) -> tuple[str, dict]:
     number = agent_number(arg)
-    wait_s = number_argument(arg, "wait_s", 0, 0, 1800)
+    wait_s = min(number_argument(arg, "wait_s", 0, 0, 1800), WAIT_MAX_S)
     full = boolean_argument(arg, "full", False)
     if wait_s > 0:
         A.load(session_id(), number)  # nieznany agent: błąd przed startem tickera, więc bez powiadomień postępu
@@ -251,7 +252,7 @@ def list_selected(state: str) -> list[dict]:
 
 def tool_list(arg: dict) -> str:
     state = choice_argument(arg, "state", tuple(LIST_FILTERS), "all")
-    wait_s = number_argument(arg, "wait_s", 0, 0, 600)
+    wait_s = min(number_argument(arg, "wait_s", 0, 0, 600), WAIT_MAX_S)
     list_wait(session_id(), wait_s)
     agents = list_selected(state)
     list_links(agents)
@@ -290,12 +291,12 @@ RESULT_TEXT = """Zwraca stan i wynik agenta w tle tej sesji; wynik jest skrócon
 
 # Instrukcje
 - Należy użyć po zdarzeniu „[danaco-agent] #N” albo przed decyzją zależną od wyniku agenta.
-- `wait_s` czeka do końca bieżącej tury agenta, najwyżej podaną liczbę sekund.
+- `wait_s` czeka do końca bieżącej tury agenta, najwyżej 3 s (większa wartość jest skracana do 3 s).
 - `full` równe true zwraca wynik do granicy wyniku narzędzia; całość leży w pliku z pola `resultPath`.
 
 NIE należy odpytywać cyklicznie; zdarzenie o końcu tury przychodzi samo. NIE należy używać do wykazu agentów; służy do tego {list}.
 
-Przykłady: number 3; number 3, wait_s 600."""
+Przykłady: number 3; number 3, wait_s 3."""
 
 SEND_TEXT = """Przesyła wiadomość agentowi w tle tej sesji: działający dostaje ją przy najbliższym kroku, zakończony zostaje wznowiony.
 
@@ -364,7 +365,7 @@ def tool_definitions() -> dict:
                      "description": "Typ agenta i jego uprawnienia. Domyślnie typ z roli, bez roli typ domyślny konta."},
             "notify": {"type": "string", "enum": list(W.NOTIFY_VALUES),
                        "description": "Powiadomienie dziennika do klienta po zmianie stanu agenta: finish (zakończenie, błąd, zatrzymanie), "
-                                      "error (tylko błąd) albo none. Domyślnie wartość DCC_BACKGROUND_AGENTS_NOTIFY (finish)."},
+                                      "error (tylko błąd) albo none. Domyślnie wartość DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY (finish)."},
             "role": {"type": "string", "enum": ["researcher", "executor", "controller", "debugger"],
                      "description": "Rola ustawiająca wartości domyślne pozostałych pól. Domyślnie brak roli."},
             "model": {"type": "string", "maxLength": 200,
@@ -389,8 +390,8 @@ def tool_definitions() -> dict:
             {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True}, None),
         TOOL_NAMES["result"]: (tool_result, "Wynik agenta w tle", RESULT_TEXT.format(**refs), schema({
             "number": NUMBER,
-            "wait_s": {"type": "integer", "minimum": 0, "maximum": 1800, "default": 0,
-                       "description": "Najdłuższy czas oczekiwania na koniec bieżącej tury agenta (s). Domyślnie 0."},
+            "wait_s": {"type": "integer", "minimum": 0, "maximum": 3, "default": 0,
+                       "description": "Najdłuższy czas oczekiwania na koniec bieżącej tury agenta (s), najwyżej 3. Domyślnie 0."},
             "full": {"type": "boolean", "default": False,
                      "description": "Zwraca wynik do granicy wyniku narzędzia zamiast skróconego. Domyślnie false."}},
             ["number"]), READ_ONLY, RESULT_OUTPUT_SCHEMA),
@@ -406,9 +407,9 @@ def tool_definitions() -> dict:
         TOOL_NAMES["list"]: (tool_list, "Wykaz agentów w tle", LIST_TEXT.format(**refs), schema({
             "state": {"type": "string", "enum": list(LIST_FILTERS), "default": "all",
                       "description": "Filtr stanu agentów: all, working, finished, failed (obejmuje stan error) albo stopped. Domyślnie all."},
-            "wait_s": {"type": "integer", "minimum": 0, "maximum": 600, "default": 0,
-                       "description": "Najdłuższy czas oczekiwania na zmianę stanu dowolnego agenta tej sesji (s); wykaz wraca po zmianie "
-                                      "albo po upływie czasu, a 0 zwraca go od razu. Domyślnie 0."}}), READ_ONLY, None),
+            "wait_s": {"type": "integer", "minimum": 0, "maximum": 3, "default": 0,
+                       "description": "Najdłuższy czas oczekiwania na zmianę stanu dowolnego agenta tej sesji (s), najwyżej 3; wykaz "
+                                      "wraca po zmianie albo po upływie czasu, a 0 zwraca go od razu. Domyślnie 0."}}), READ_ONLY, None),
     }
 
 
@@ -418,7 +419,7 @@ def gate(name: str) -> str | None:
     allowed = A.main_agent_tools()
     if allowed is not None and name not in allowed:
         return (f"Błąd: narzędzie {name} jest wyłączone dla agenta głównego w pliku konta Danaco Official "
-                f"(DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED: {', '.join(allowed)}). Nie należy szukać obejścia.")
+                f"(DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED: {', '.join(allowed)}). Nie należy szukać obejścia.")
     return None
 
 

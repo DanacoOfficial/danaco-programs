@@ -112,7 +112,7 @@ cut -f1 porownanie.tsv | paste -sd' '
 | `scripts/porownaj-z-wzorcem.py` | gdy oceniasz SVG względem obrazu wzorcowego: SSIM, różne piksele, liczba elementów i rozmiar |
 | `assets/ikona-kwadrat.png` | obraz wejściowy przepisu 3 (pełny niebieski kwadrat) |
 | `assets/ikona-luk.png` | obraz wejściowy przepisu 4 (łuk z kropką) |
-| `references/pomiary-i-granice.md` | gdy chcesz zobaczyć wyniki na każdym obrazie, porównanie trybu domyślnego i losowania oraz vtracer i potrace |
+| `references/measurements-and-limits.md` | gdy chcesz zobaczyć wyniki na każdym obrazie, porównanie trybu domyślnego i losowania oraz vtracer i potrace |
 
 ---
 

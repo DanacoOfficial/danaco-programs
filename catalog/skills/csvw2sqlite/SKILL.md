@@ -89,7 +89,7 @@ python3 -I "$SKILL_DIR/scripts/podsumowanie-bazy.py" sklep.sqlite
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
-| `references/typy-i-wiezy.md` | gdy typy w bazie nie zgadzają się z oczekiwaniem, ładowanie kończy się błędem albo planujesz zapytania: mapowanie typów, więzy, komunikaty, praca na tabelach z kropką |
+| `references/types-and-constraints.md` | gdy typy w bazie nie zgadzają się z oczekiwaniem, ładowanie kończy się błędem albo planujesz zapytania: mapowanie typów, więzy, komunikaty, praca na tabelach z kropką |
 | `scripts/podsumowanie-bazy.py` | po konwersji: tabele, kolumny z typami, klucze, liczby wierszy; kod 1 przy pustej bazie |
 
 ---

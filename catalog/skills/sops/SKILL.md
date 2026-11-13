@@ -146,7 +146,7 @@ sops decrypt x.enc.env 2>&1 | grep -o 'message authentication failed' || true
 
 ## Pliki paczki
 
-- `references/wzorce-produkcyjne.md` — czytaj przy regułach dla kilku środowisk, wdrożeniu w kontenerze,
+- `references/production-patterns.md` — czytaj przy regułach dla kilku środowisk, wdrożeniu w kontenerze,
   dodawaniu i odbieraniu dostępu oraz gdy odszyfrowanie nie działa.
 
 ## Powiązane programy

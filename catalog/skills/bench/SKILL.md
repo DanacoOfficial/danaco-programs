@@ -47,7 +47,7 @@ Kiedy co innego: ERP z polską księgowością i KSeF — `odoo`; lekki backend 
 3. W `frappe-bench/`: `$SKILL_DIR/scripts/ustaw-porty.sh <pierwszy port>` — domyślne
    `gunicorn_workers: 65`, Redis 13000 i 11000, web 8000, socketio 9000 kolidują z innymi zadaniami.
 4. Valkey dla bencha: `valkey-server --port <p> --bind 127.0.0.1 --save '' --appendonly no --daemonize yes`.
-5. Aplikacja, witryna, polskie ustawienia, `bench build`, API — `references/witryna-crm-i-utrzymanie.md`.
+5. Aplikacja, witryna, polskie ustawienia, `bench build`, API — `references/crm-site-and-maintenance.md`.
 
 ## Przepisy
 
@@ -128,7 +128,7 @@ Ostrzeżenie yarn `Cannot find a suitable global folder … ~/.yarn` jest nieszk
 
 - `scripts/przygotuj-bin.sh` — katalog `bin` projektu z `redis-server` (Valkey) i `yarn`; uruchom przed `bench init`.
 - `scripts/ustaw-porty.sh` — porty i liczba procesów dla serwera współdzielonego; uruchom w `frappe-bench/` zaraz po `init`.
-- `references/witryna-crm-i-utrzymanie.md` — czytaj przy stawianiu Frappe CRM, witryny, ustawień polskich,
+- `references/crm-site-and-maintenance.md` — czytaj przy stawianiu Frappe CRM, witryny, ustawień polskich,
   API, kopii, systemd i wyborze bazy danych.
 
 ---

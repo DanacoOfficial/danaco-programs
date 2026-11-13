@@ -122,8 +122,8 @@ grep -o '100.00%' log.txt | head -1
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/locustfile-wzorce.md` | logowanie, sekwencje, dane z plików, kształt obciążenia, własne zdarzenia i progi w kodzie |
-| `references/wyniki-i-progi.md` | kolumny CSV, percentyle, punkt przełamania, raport dla klienta |
+| `references/locustfile-patterns.md` | logowanie, sekwencje, dane z plików, kształt obciążenia, własne zdarzenia i progi w kodzie |
+| `references/results-and-thresholds.md` | kolumny CSV, percentyle, punkt przełamania, raport dla klienta |
 | `scripts/obciaz-locust.sh` | test headless z raportami CSV i HTML, opcjonalnie z lokalnym serwerem próbnym |
 | `scripts/progi.py` | progi p95, odsetka błędów i RPS na plikach CSV, kod wyjścia 1 przy naruszeniu |
 | `assets/locustfile-wzor.py` | wzorcowy scenariusz: wagi zadań, czas namysłu, kryterium sukcesu |

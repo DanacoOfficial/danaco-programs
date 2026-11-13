@@ -28,7 +28,7 @@ i jest poza zasięgiem prób na serwerze.
 | kultura | `pl-PL`: `(1234.5).ToString()` daje `1234,5`, `N2` daje `1 234,50` ze spacją niełamliwą U+00A0 |
 | moduły konta | `Install-PSResource -Scope CurrentUser` → `/danaco-nexus/danaco-cache/konta/<konto>/local/share/powershell/Modules` (admin ma Pester 5.7.1) |
 | kolory | komunikaty błędów z kodami ANSI; w dziennikach ustaw `NO_COLOR=1` |
-| Windows | maszyna testowa przez `danaco-vm windows ssh` (PowerShell 5.1) — `references/windows-i-pester.md` |
+| Windows | maszyna testowa przez `danaco-vm windows ssh` (PowerShell 5.1) — `references/windows-and-pester.md` |
 
 Kiedy co innego: zwykłe skrypty powłoki na serwerze — `bash`; JSON w potoku — `jq`; logika
 aplikacyjna — `python3`; Windows z interfejsem graficznym — strefa `windows` przez `danaco-vm`.
@@ -129,15 +129,15 @@ współdzielonym serwerze `-ThrottleLimit` najwyżej 4.
 | przecinek zamiast kropki w CSV | kultura `pl-PL` | `InvariantCulture` |
 | kody `[31;1m` w dzienniku | kolorowanie błędów | `NO_COLOR=1` |
 | `ActiveDirectory`, WMI, rejestr nie istnieją | PowerShell Core na Linuksie | test na maszynie Windows |
-| `New-PSSession -HostName` do Windows zrywa się | Windows ma tylko PowerShell 5.1 bez podsystemu SSH | `-EncodedCommand` przez SSH, `references/windows-i-pester.md` |
+| `New-PSSession -HostName` do Windows zrywa się | Windows ma tylko PowerShell 5.1 bez podsystemu SSH | `-EncodedCommand` przez SSH, `references/windows-and-pester.md` |
 
 ## Pliki paczki
 
-- `references/rownowazniki-i-bledy.md` — sięgaj przy tłumaczeniu skryptu między bash i PowerShell,
+- `references/equivalents-and-errors.md` — sięgaj przy tłumaczeniu skryptu między bash i PowerShell,
   przy przeglądzie obsługi błędów, walidacji JSON schematem i pracy z XML.
 - `scripts/szkielet-skryptu.ps1` — sięgaj po niego jako punkt wyjścia każdego nowego skryptu
   `.ps1` (parametr obowiązkowy, `$ErrorActionPreference = 'Stop'`, kod wyjścia z `catch`).
-- `references/windows-i-pester.md` — sięgaj, gdy skrypt trzeba uruchomić na prawdziwym Windows
+- `references/windows-and-pester.md` — sięgaj, gdy skrypt trzeba uruchomić na prawdziwym Windows
   albo napisać i uruchomić testy Pester.
 
 ---

@@ -120,7 +120,7 @@ lychee --dump-inputs 'docs/**/*.md' | wc -l
 | `--dump`, `--dump-inputs` | lista linków albo wejść bez sprawdzania |
 | `-c lychee.toml`, `--cache` | konfiguracja projektu, pamięć wyników |
 
-Pełna lista, plik `lychee.toml`, raporty dla CI i podmiana adresów: `references/opcje-i-ci.md`.
+Pełna lista, plik `lychee.toml`, raporty dla CI i podmiana adresów: `references/options-and-ci.md`.
 
 ## Pułapki
 
@@ -143,7 +143,7 @@ i `--include-fragments`; liczba wejść z `--dump-inputs` zgodna z liczbą plik�
 
 - `scripts/serwer-testowy.py` — serwer na 127.0.0.1 (200, 301, 403 dla botów, 404, wolna odpowiedź);
   użyj do prób opcji sieciowych bez ruchu do cudzych domen.
-- `references/opcje-i-ci.md` — czytaj, gdy piszesz `lychee.toml`, wpinasz lychee w CI albo haki,
+- `references/options-and-ci.md` — czytaj, gdy piszesz `lychee.toml`, wpinasz lychee w CI albo haki,
   ograniczasz tempo wobec domen, podmieniasz adresy (`--remap`) albo potrzebujesz pełnej listy opcji.
 
 ---

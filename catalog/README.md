@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # /danaco-nexus/danaco-programs/catalog — rejestr programów i skille
 
 ## Cel
@@ -25,7 +26,8 @@ usługa `danaco-write-check` (czyta `write-probes.tsv`, pisze `write-check.md`),
 | `registry-schema.json` | schemat walidacji wpisów rejestru | admin | tak |
 | `skill-standard.md` | wiążący wzór skilli i opisów | admin | tak |
 | `entry.py` | zapis do rejestru pod blokadą (polecenie `danaco-registry`) | admin | tak |
-| `build_index.py` | walidacja rejestru i generowanie plików pochodnych | admin | tak |
+| `build_index.py` | walidacja rejestru i generowanie plików pochodnych (`--sprawdz`: sama walidacja, bez zapisu) | admin | tak |
+| `test_skill_required.py` | testy pola `skill_required`: schemat, wykluczenie z `skill_optional`, 99 wpisów rejestru | admin | tak |
 | `INDEX.md` | pełny indeks programów z opisami, dowiązany jako `../INDEX.md`. Plik generowany, poza gitem. | `build_index.py` | tak |
 | `paths.sh` | PATH programów dla sesji. Plik generowany, poza gitem. | `build_index.py` | tak |
 | `vms.json` | maszyny stref środowisk dla serwera MCP. Plik generowany, poza gitem. | `build_index.py` | tak |
@@ -90,6 +92,19 @@ Pola według `registry-schema.json`. Najważniejsze:
   10.10.2026): wpis bez tego pola ma stare długości (`krotki_opis` 15–500, `opis_szczegolowy` 300–8000) i nie jest
   sprawdzany pod kątem układu; `build_index.py` podaje liczbę wpisów przepisanych;
 - `aliasy` — nazwy z `aliases.json` wskazujące tę pozycję (`alias_of`).
+- `skill_optional` (boolean, opcjonalne) — `true` = proste narzędzie o oczywistym działaniu (`ls`, `cat`, `wc`): odczyt skilla
+  przed pierwszym użyciem nie jest obowiązkowy; lista i opis oznaczają je „[skill opcjonalny]”.
+- `skill_required` (boolean, opcjonalne; standard DANACO NOTICE, decyzja Danaco Official z 2026-11-08) — `true` = program
+  złożony (koszt, skutki nieodwracalne albo rozbudowana składnia; lista 50–100 pozycji, obecnie 99): hook `dcc_programs_hook`
+  **odrzuca** uruchomienie, dopóki w sesji nie odczytano skilla narzędziem `danaco_programs_describe` z `include_skill=true`;
+  odmowa jest cicha (bez banera), powtarza się przy każdej próbie i nie przerywa tury. Programy bez żadnego z dwóch pól to
+  klasa podstawowa: hook przy pierwszym użyciu w sesji dodaje ciche zalecenie odczytu skilla, bez blokady.
+  Pola `skill_optional` i `skill_required` **wykluczają się** (`build_index.py` zgłasza „niedozwolone połączenie pól”;
+  schemat ma warunek `not`). Przy `danaco-registry zastap` oba pola są przenoszone ze starego wpisu, gdy nowy ich nie podaje
+  (`POLA_PRZENOSZONE` w `entry.py`). Ustawienie: `danaco-registry ustaw <polecenie> skill_required true --json`.
+
+Trzy klasy programów dla hooka obowiązku opisu: podstawowe (brak pól albo `skill_optional`), złożone (`skill_required: true`)
+i maszyny wirtualne (`vms.json`, odmowa z banerem do czasu odczytu skilla maszyny).
 
 Pola `opis_wykaz` i `opis_pelny` wycofano 10.10.2026 (dublowały `krotki_opis` i `opis_szczegolowy`).
 Pola `krotki_opis` i `opis_szczegolowy` czytają ludzie i narzędzia `lista` i `opis` serwera MCP; indeks Nexusa ich

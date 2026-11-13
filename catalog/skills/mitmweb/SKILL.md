@@ -107,8 +107,8 @@ Klient łączący się z portem panelu zamiast z portem proxy nie przejdzie prze
 | `--modify-headers "/filtr/Nagłówek/wartość"` | dopisanie lub zmiana nagłówka |
 | `-s addon.py` | addon Pythona |
 
-Dostęp do panelu, token, tunel SSH i porządek procesów: `references/panel-i-dostep.md`. Filtry, tryby i
-certyfikaty: `references/filtry-tryby-i-certyfikaty.md`.
+Dostęp do panelu, token, tunel SSH i porządek procesów: `references/panel-and-access.md`. Filtry, tryby i
+certyfikaty: `references/filters-modes-and-certificates.md`.
 
 ## 5. Zasady bezpiecznej pracy
 
@@ -278,8 +278,8 @@ Sprawdzone 02.10.2026 dla wspólnego silnika rodziny:
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/panel-i-dostep.md` | gdy uruchamiasz panel dla człowieka, panel zwraca 403 albo trzeba udostępnić go przez tunel SSH |
-| `references/filtry-tryby-i-certyfikaty.md` | gdy trzeba złożyć filtr, wybrać tryb, ustawić zaufanie CA albo zdiagnozować brak ruchu |
+| `references/panel-and-access.md` | gdy uruchamiasz panel dla człowieka, panel zwraca 403 albo trzeba udostępnić go przez tunel SSH |
+| `references/filters-modes-and-certificates.md` | gdy trzeba złożyć filtr, wybrać tryb, ustawić zaufanie CA albo zdiagnozować brak ruchu |
 | `scripts/uruchom-panel.sh` | gdy potrzebujesz `mitmweb` w tle na 127.0.0.1 z zapisanym PID (przepisy 3 do 6) |
 | `scripts/przygotuj-cel.sh` | gdy potrzebujesz lokalnego celu HTTPS z certyfikatem samopodpisanym |
 | `scripts/cel-https.py` | gdy `przygotuj-cel.sh` ma uruchomić serwer celu (wywołuje go automatycznie) |

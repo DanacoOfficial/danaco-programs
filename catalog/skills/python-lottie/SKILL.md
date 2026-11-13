@@ -60,7 +60,7 @@ jq -c '[.fr, .op, .layers[0].shapes[0].it[0].ty]' kolo.json
 ```
 
 Barwy podaje się w zakresie 0–1, nie 0–255; interpolacja klatki kluczowej dotyczy odcinka od niej do następnej.
-API, easing i pułapki (anchor w układzie rodzica, Trim tylko w grupie ze ścieżkami): `references/api-python-lottie.md`.
+API, easing i pułapki (anchor w układzie rodzica, Trim tylko w grupie ze ścieżkami): `references/python-lottie-api.md`.
 
 ### Animowane logo z SVG: wejście ze staggerem
 
@@ -124,7 +124,7 @@ i sprawdza limit 64 KB, rastry i wyrażenia. Na naklejkę (oglądaną w 100–16
 2. `animuj-logo.py` ze stylem dobranym do marki: poważna — bez przestrzelenia, krótszy `--czas 1.2`.
 3. Podgląd: `lottie-convert logo.json podglad.gif` albo klatka `--frame N` do PNG; pętle sprawdź `petla.py`.
 4. Audyt wagi i zgodności (zaokrąglenie liczb do 2 miejsc daje ok. −45% bez zmiany renderu) — `lottie-convert`.
-5. Odbiór w odtwarzaczu webowym (`anim-klatki`) i kod osadzenia z `prefers-reduced-motion`: `references/ruch-i-jakosc.md`.
+5. Odbiór w odtwarzaczu webowym (`anim-klatki`) i kod osadzenia z `prefers-reduced-motion`: `references/motion-and-quality.md`.
 
 ## Pułapki
 
@@ -136,8 +136,8 @@ i sprawdza limit 64 KB, rastry i wyrażenia. Na naklejkę (oglądaną w 100–16
 
 ## Pliki paczki
 
-- `references/api-python-lottie.md` — sięgnij przy pisaniu własnego skryptu: szkielet, klatki kluczowe, easing, pułapki anchor i Trim, render klatek.
-- `references/ruch-i-jakosc.md` — sięgnij przy projektowaniu ruchu logo, ocenie wagi i zgodności odtwarzaczy i przy kodzie osadzenia na stronie.
+- `references/python-lottie-api.md` — sięgnij przy pisaniu własnego skryptu: szkielet, klatki kluczowe, easing, pułapki anchor i Trim, render klatek.
+- `references/motion-and-quality.md` — sięgnij przy projektowaniu ruchu logo, ocenie wagi i zgodności odtwarzaczy i przy kodzie osadzenia na stronie.
 - `scripts/animuj-logo.py` — animacja logo SVG w czterech stylach (`--styl`, `--grupy`, `--czas`, `--fps`, `--opoznienie`, `--kreska`).
 - `scripts/petla.py` — różnica pierwszej i ostatniej klatki (test pętli bez szwu).
 - `scripts/lottie-do-wideo.py` — MP4 H.264, WebM VP9 z alfą i MOV ProRes 4444 z animacji (`--szerokosc`, `--tlo`, `--margines`, `--powtorz`).

@@ -38,7 +38,7 @@ Mocne strony, które uzasadniają wybór `python-bpy`:
 - Cycles to fotorealistyczny path tracer z pełną kontrolą przez `scene.cycles.*`: liczba próbek,
   urządzenie, odszumianie.
 - `import MaterialX as mx` działa w tym samym procesie co `import bpy`.
-- Seria renderów w jednym procesie płaci koszt startu Blendera raz (sekcja 7).
+- Seria renderów w jednym procesie płaci koszt startu Blendera raz (sekcja „Wydajność w skrócie”).
 
 ## 2. Kiedy inny program zamiast `python-bpy`
 
@@ -56,7 +56,7 @@ Mocne strony, które uzasadniają wybór `python-bpy`:
 Wybieraj `python-bpy`, gdy `bpy` ma być biblioteką wewnątrz własnego programu Pythona, na przykład
 razem z `trimesh` albo `Open3D`, albo gdy w jednym skrypcie potrzebny jest zarówno import,
 jak i render Cycles. Rozbudowane zestawienie granic między programami:
-`references/rozgraniczenie-z-innymi-programami.md`.
+`references/delineation-from-other-programs.md`.
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -104,7 +104,7 @@ python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/render.png
 ```
 
 Pierwsze polecenie podaje wersję Pythona, drugie wersję Blendera, trzecie buduje i renderuje
-scenę produktową opisaną w sekcji 6. Pełna lista opcji skryptów jest w sekcji 6.
+scenę produktową opisaną w sekcji „Ustawienia i skrypty paczki”. Pełna lista opcji skryptów jest w tej samej sekcji.
 
 ## 5. Model pracy: skrypt zamiast klikania
 
@@ -145,7 +145,7 @@ i zmieniaj tylko to, co się różni (kolor materiału, kamerę, ścieżkę wyj�
 | `bsdf.inputs["Base Color"].default_value` | `(r, g, b, 1.0)` | kolor materiału |
 | `bsdf.inputs["Roughness"].default_value` | `0.25` | chropowatość |
 
-Komplet właściwości i operatorów wraz z tabelami: `references/opcje-api-bpy.md`.
+Komplet właściwości i operatorów wraz z tabelami: `references/bpy-api-options.md`.
 
 ### 6.2. `scripts/scena-produktowa.py`
 
@@ -181,7 +181,7 @@ Cztery podpolecenia do pracy z modelami:
 | `render` | `--model`, `--wyjscie`, `--probki` | import glTF, światło, kamera, render Cycles 240×180 |
 
 Podpolecenie `render` wypisuje `PO IMPORCIE: [(nazwa, typ), ...]` zaraz po imporcie, więc od razu
-widać, co faktycznie wczytano z pliku. Szczegóły i pomiary: `references/formaty-i-konwersje.md`.
+widać, co faktycznie wczytano z pliku. Szczegóły i pomiary: `references/formats-and-conversions.md`.
 
 ## 7. Wydajność w skrócie
 
@@ -194,7 +194,7 @@ widać, co faktycznie wczytano z pliku. Szczegóły i pomiary: `references/forma
 - Najpierw niskie `samples` i mała rozdzielczość, dopiero po sprawdzeniu kadru skalowanie do
   jakości finalnej.
 
-Pomiary, wyjątki od zasady i sposób oceny wyniku: `references/jakosc-renderu.md`.
+Pomiary, wyjątki od zasady i sposób oceny wyniku: `references/render-quality.md`.
 
 ## 8. Przepisy
 
@@ -226,7 +226,7 @@ test -s out/render1.png && echo plik-utworzony
 ```
 
 W logu pojawi się `DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0`.
-To ostrzeżenie o przyszłej zmianie API, nie błąd (sekcja 9).
+To ostrzeżenie o przyszłej zmianie API, nie błąd (sekcja „Najczęstsze pułapki”).
 
 ### Przepis 3: eksport kuli do GLB i STL
 
@@ -289,7 +289,7 @@ test -s out/render128.png && echo plik-utworzony
 ### Przepis 7: seria wariantów produktu w jednym procesie
 
 Scena zbudowana raz, trzy kolory kuli renderowane w pętli. Zmierzone: trzy pliki PNG po około 48
-KB, całość w mniej niż sekundę (24 próbki, 240×180). To pokazuje zasadę wydajności z sekcji 7.
+KB, całość w mniej niż sekundę (24 próbki, 240×180). To pokazuje zasadę wydajności z sekcji „Wydajność w skrócie”.
 
 ```bash przepis
 mkdir -p home
@@ -448,7 +448,7 @@ Po każdym zleceniu sprawdź, że wynik istnieje i ma sens, zanim go oddasz:
 4. Import modelu klienta: wiersz `PO IMPORCIE:` pokazuje listę obiektów, a podpolecenie
    `kontrola` liczbę wierzchołków. Pusta lista albo zero wierzchołków oznacza błąd pliku.
 5. Obraz obejrzyj w skali 100%. Jeśli widać ziarno, podnieś `--probki` albo włącz
-   `--odszumianie`. Miara liczbowa i próg: `references/jakosc-renderu.md`.
+   `--odszumianie`. Miara liczbowa i próg: `references/render-quality.md`.
 6. Seria wariantów: policz pliki. Trzy warianty to trzy pliki o różnych kolorach, a nie trzy
    kopie tego samego obrazu.
 
@@ -470,10 +470,10 @@ Po każdym zleceniu sprawdź, że wynik istnieje i ma sens, zanim go oddasz:
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/opcje-api-bpy.md](references/opcje-api-bpy.md) | gdy piszesz własny skrypt i potrzebujesz nazw właściwości, operatorów i wartości dopuszczalnych formatów |
-| [references/jakosc-renderu.md](references/jakosc-renderu.md) | gdy dobierasz próbki i odszumianie albo oceniasz, czy obraz jest dość czysty |
-| [references/formaty-i-konwersje.md](references/formaty-i-konwersje.md) | gdy zamieniasz formaty 3D, importujesz model klienta albo widzisz ostrzeżenia o Draco |
-| [references/rozgraniczenie-z-innymi-programami.md](references/rozgraniczenie-z-innymi-programami.md) | gdy wahasz się między `python-bpy`, `blender`, `blenderproc`, `trimesh`, `f3d`, `pbrt` |
+| [references/bpy-api-options.md](references/bpy-api-options.md) | gdy piszesz własny skrypt i potrzebujesz nazw właściwości, operatorów i wartości dopuszczalnych formatów |
+| [references/render-quality.md](references/render-quality.md) | gdy dobierasz próbki i odszumianie albo oceniasz, czy obraz jest dość czysty |
+| [references/formats-and-conversions.md](references/formats-and-conversions.md) | gdy zamieniasz formaty 3D, importujesz model klienta albo widzisz ostrzeżenia o Draco |
+| [references/delineation-from-other-programs.md](references/delineation-from-other-programs.md) | gdy wahasz się między `python-bpy`, `blender`, `blenderproc`, `trimesh`, `f3d`, `pbrt` |
 | [scripts/scena-produktowa.py](scripts/scena-produktowa.py) | gdy chcesz wyrenderować scenę produktową albo serię wariantów bez pisania własnego skryptu |
 | [scripts/konwersje-3d.py](scripts/konwersje-3d.py) | gdy chcesz wyeksportować, skonwertować, skontrolować albo wyrenderować model 3D z linii poleceń |
 

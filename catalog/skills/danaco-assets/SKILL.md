@@ -26,7 +26,7 @@ krój „bo popularny”, zdjęcie o przypadkowym nastroju.
 3. **Oczy, nie opisy.** Wybór rozstrzyga arkusz PNG obejrzany narzędziem Read. Opis w katalogu mówi, czym
    zasób jest, nie jak wygląda: `pottery` w indeksie zdjęć daje sukulenta i miskę z kokosem.
 4. **Zestaw, nie zbiór.** Jeden zestaw ikon, jedna para krojów, zdjęcia z jednego światła. Test: zamiana
-   nazwy marki, zdanie idei, jeden głos (`references/dobor-do-koncepcji.md`).
+   nazwy marki, zdanie idei, jeden głos (`references/selection-for-concept.md`).
 5. **Zapis decyzji** w projekcie: potrzeba, wybór, powód, polecenie.
 
 ## Przepływ w skrócie
@@ -34,20 +34,20 @@ krój „bo popularny”, zdjęcie o przypadkowym nastroju.
 | Krok | Działanie | Plik |
 |---|---|---|
 | 1 | przegląd wzorców (`wzorce-przegladaj`, hook wymaga 3 arkuszy) | skill `wzorce-przegladaj` |
-| 2 | koncepcja i karta zestawu | `references/dobor-do-koncepcji.md` |
+| 2 | koncepcja i karta zestawu | `references/selection-for-concept.md` |
 | 3 | `danaco-assets statystyki`, po jednym wyszukiwaniu na potrzebę | ten plik, niżej |
-| 4 | krój: `kroje-szukaj`, pokrycie glifów, arkusz pary | `references/kroje-pary-i-glify.md` |
-| 5 | ikony: `danaco-icon`, arkusz w 16/24/48 px | `references/ikony-jeden-styl.md` |
-| 6 | zdjęcia, ilustracje, tekstury, 3D, ruch | `references/zdjecia-ilustracje-tekstury.md` |
-| 7 | ocena arkuszy wzrokiem | `references/ocena-arkusza.md` |
+| 4 | krój: `kroje-szukaj`, pokrycie glifów, arkusz pary | `references/typefaces-pairs-and-glyphs.md` |
+| 5 | ikony: `danaco-icon`, arkusz w 16/24/48 px | `references/icons-single-style.md` |
+| 6 | zdjęcia, ilustracje, tekstury, 3D, ruch | `references/photos-illustrations-textures.md` |
+| 7 | ocena arkuszy wzrokiem | `references/contact-sheet-evaluation.md` |
 | 8 | kontrola zestawu przed oddaniem | `scripts/sprawdz-zestaw.py` |
 
 Przed wyszukiwaniem obejrzyj drzewo kategorii (`danaco-assets kategorie [rodzaj] [kategoria]`), potem wybierz kategorię i podkategorię i dopiero wtedy szukaj z `--kategoria` i `--podkategoria`: wynik zawężony do tematu jest trafniejszy niż szeroka fraza.
 
-**Najpierw arkusz, potem kod.** Gotowiec, którego wygląd decyduje o wyborze (ikony, emoji 3D, kroje, ilustracje, tła, wzory, tekstury, szablony e-maili), wybierasz z arkusza z numerami: `danaco-assets arkusz <rodzaj> <kategoria> [podkategoria]`, obejrzanego narzędziem Read. Dopiero numer z arkusza zamieniasz na identyfikator i ścieżkę z pliku `.json` obok i dopiero wtedy bierzesz kod albo plik (`references/arkusz-z-numerami.md`).
+**Najpierw arkusz, potem kod.** Gotowiec, którego wygląd decyduje o wyborze (ikony, emoji 3D, kroje, ilustracje, tła, wzory, tekstury, szablony e-maili), wybierasz z arkusza z numerami: `danaco-assets arkusz <rodzaj> <kategoria> [podkategoria]`, obejrzanego narzędziem Read. Dopiero numer z arkusza zamieniasz na identyfikator i ścieżkę z pliku `.json` obok i dopiero wtedy bierzesz kod albo plik (`references/numbered-contact-sheet.md`).
 
-Całość krok po kroku z decyzjami na krawędziach: `references/przeplyw-pracy.md`; rozpracowany przykład:
-`references/przyklad-pracownia-ceramiki.md`; lista błędów: `references/bledy-typowe-agenta.md`.
+Całość krok po kroku z decyzjami na krawędziach: `references/workflow.md`; rozpracowany przykład:
+`references/example-ceramics-studio.md`; lista błędów: `references/common-agent-mistakes.md`.
 
 ## Kiedy ten program, a kiedy sąsiad
 
@@ -255,8 +255,8 @@ python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['pozycj
 ## Biblioteki, szablony i multimedia
 
 Ocena biblioteki npm (peerDependencies, ciężar, typy, spójność, instalacja bez sieci):
-`references/ocena-biblioteki-npm.md`. Ocena szablonu i kopiowanie 3D, Lottie, dźwięku:
-`references/szablony-i-multimedia.md`. Zasady: jedna biblioteka na zadanie, `--prefer-offline` (nie
+`references/npm-library-evaluation.md`. Ocena szablonu i kopiowanie 3D, Lottie, dźwięku:
+`references/templates-and-multimedia.md`. Zasady: jedna biblioteka na zadanie, `--prefer-offline` (nie
 `--offline`), wersje z manifestu, po szablonie usuń treści demo.
 
 ## Typowe błędy narzędzia
@@ -281,23 +281,23 @@ Ocena biblioteki npm (peerDependencies, ciężar, typy, spójność, instalacja 
 
 ## Pliki paczki
 
-- `references/przeplyw-pracy.md`: sięgnij na początku zadania z obrazami, ikonami lub pismem; kolejność
+- `references/workflow.md`: sięgnij na początku zadania z obrazami, ikonami lub pismem; kolejność
   siedmiu kroków i decyzje na krawędziach.
-- `references/dobor-do-koncepcji.md`: sięgnij po sformułowaniu idei; karta zestawu, tabela charakteru marki
+- `references/selection-for-concept.md`: sięgnij po sformułowaniu idei; karta zestawu, tabela charakteru marki
   i filtrów, test koncepcji zestawu.
-- `references/kroje-pary-i-glify.md`: sięgnij przy wyborze pisma; para krojów, pokrycie glifów, skala,
+- `references/typefaces-pairs-and-glyphs.md`: sięgnij przy wyborze pisma; para krojów, pokrycie glifów, skala,
   pomiary podzbiorów WOFF2.
-- `references/ikony-jeden-styl.md`: sięgnij przy wyborze ikon; pomiar zestawów (grubość, siatka), dobór do
+- `references/icons-single-style.md`: sięgnij przy wyborze ikon; pomiar zestawów (grubość, siatka), dobór do
   idei, test jednego głosu.
-- `references/zdjecia-ilustracje-tekstury.md`: sięgnij przy zdjęciach, ilustracjach, tłach, 3D i Lottie;
+- `references/photos-illustrations-textures.md`: sięgnij przy zdjęciach, ilustracjach, tłach, 3D i Lottie;
   kryteria wyboru, pomiary AVIF/WebP, podmiana koloru w SVG.
-- `references/arkusz-z-numerami.md`: sięgnij przed wyborem ikony, emoji 3D, kroju, ilustracji, tła, wzoru, tekstury
+- `references/numbered-contact-sheet.md`: sięgnij przed wyborem ikony, emoji 3D, kroju, ilustracji, tła, wzoru, tekstury
   albo szablonu e-maila z kategorii; jak czytać arkusz i plik `.json`, co znaczy „brak podglądu”.
-- `references/ocena-arkusza.md`: sięgnij po zbudowaniu arkusza; pytania i progi odrzucenia.
-- `references/bledy-typowe-agenta.md`: sięgnij przed oddaniem lub gdy wynik jest „jakiś zwykły”.
-- `references/przyklad-pracownia-ceramiki.md`: sięgnij, gdy chcesz zobaczyć cały przepływ z liczbami.
-- `references/ocena-biblioteki-npm.md`: sięgnij przy wyborze biblioteki npm z półki.
-- `references/szablony-i-multimedia.md`: sięgnij przy szablonie strony, modelu 3D, animacji lub dźwięku.
+- `references/contact-sheet-evaluation.md`: sięgnij po zbudowaniu arkusza; pytania i progi odrzucenia.
+- `references/common-agent-mistakes.md`: sięgnij przed oddaniem lub gdy wynik jest „jakiś zwykły”.
+- `references/example-ceramics-studio.md`: sięgnij, gdy chcesz zobaczyć cały przepływ z liczbami.
+- `references/npm-library-evaluation.md`: sięgnij przy wyborze biblioteki npm z półki.
+- `references/templates-and-multimedia.md`: sięgnij przy szablonie strony, modelu 3D, animacji lub dźwięku.
 - `scripts/pokrycie-glifow.py`, `scripts/arkusz-pary.sh`, `scripts/arkusz-zdjec.sh`,
   `scripts/sprawdz-zestaw.py`: narzędzia z tabeli „Narzędzia paczki”.
 - `scripts/ocen-pakiet.sh`, `scripts/zasoby-szukaj.sh`: karta biblioteki i obejście przez manifesty.

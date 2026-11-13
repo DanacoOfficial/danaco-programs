@@ -33,7 +33,7 @@ i serwerze prościej uruchomić program wprost pod `gdb` (skill `gdb`).
 1. **Nasłuchuj na `127.0.0.1:PORT`, nigdy na `:PORT`.** Samo `:PORT` otwiera port debugowania na
    wszystkich interfejsach, a przez niego da się czytać i zapisywać pamięć procesu oraz wykonywać
    dowolne polecenia. Do innej maszyny przekaż port tunelem SSH (`ssh -L`).
-2. **Wolny port wybierz programowo** (przepis 2) i trzymaj się zakresu powyżej 20000 przydzielonego zadaniu.
+2. **Wolny port wybierz programowo** (przepis „serwer TCP na wolnym porcie i zdalny stos”) i trzymaj się zakresu powyżej 20000 przydzielonego zadaniu.
 3. **`--once`, gdy sesja ma się skończyć sama.** Bez niego serwer po rozłączeniu zamyka tylko program
    i dalej nasłuchuje; zatrzymaj go po numerze procesu, który sam uruchomiłeś (`kill $!`).
 4. **`set sysroot /` w gdb**, gdy kod biblioteczny jest na tej samej maszynie. Bez tego gdb pobiera
@@ -52,8 +52,8 @@ i serwerze prościej uruchomić program wprost pod `gdb` (skill `gdb`).
 | proces już działa | `gdbserver --attach 127.0.0.1:PORT PID` (własny potomek albo sudo) |
 | wyłączenie losowania adresów dla powtarzalności | `--disable-randomization` (jest domyślne) |
 
-Szczegóły trybów, kontenerów i tuneli: `references/tryby-i-polaczenia.md`; diagnoza złych połączeń:
-`references/diagnoza-polaczenia.md`.
+Szczegóły trybów, kontenerów i tuneli: `references/modes-and-connections.md`; diagnoza złych połączeń:
+`references/connection-diagnosis.md`.
 
 ## Przepisy
 
@@ -172,8 +172,8 @@ gdb -batch -ex 'target remote 127.0.0.1:23456' -ex continue -ex bt ./program
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/tryby-i-polaczenia.md](references/tryby-i-polaczenia.md) | gdy wybierasz tryb (TCP, stdio, multi, attach), tunel SSH albo kontener |
-| [references/diagnoza-polaczenia.md](references/diagnoza-polaczenia.md) | gdy gdb nie może się połączyć, wisi albo pokazuje stos bez symboli |
+| [references/modes-and-connections.md](references/modes-and-connections.md) | gdy wybierasz tryb (TCP, stdio, multi, attach), tunel SSH albo kontener |
+| [references/connection-diagnosis.md](references/connection-diagnosis.md) | gdy gdb nie może się połączyć, wisi albo pokazuje stos bez symboli |
 | [scripts/zdalny-stos.sh](scripts/zdalny-stos.sh) | gdy chcesz jednym poleceniem uruchomić program pod gdbserver i dostać stos z sesji zdalnej |
 | [assets/awaria.c](assets/awaria.c) | gdy ćwiczysz połączenie na programie, który kończy się SIGSEGV |
 

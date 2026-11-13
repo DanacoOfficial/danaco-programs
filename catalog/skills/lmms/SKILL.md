@@ -124,7 +124,7 @@ Pasek postępu idzie na stderr setkami linii, dlatego przekierowuj `2>render.err
 
 ## 7. Katalog danych w skrócie
 
-Pełny opis katalogów, presetów i sampli: `references/format-projektu-xml.md`. Tu tylko zakres:
+Pełny opis katalogów, presetów i sampli: `references/xml-project-format.md`. Tu tylko zakres:
 
 | Zasób | Ilość |
 |---|---|
@@ -292,7 +292,7 @@ ffmpeg -hide_banner -i publikacja.wav -af ebur128=framelog=quiet -f null - 2>&1 
 # oczekiwane: LUFS
 ```
 
-Wynik zmierzony po normalizacji powinien być bliski -14 LUFS. Inne głośności docelowe: `references/publikacja-midi-i-integracje.md`.
+Wynik zmierzony po normalizacji powinien być bliski -14 LUFS. Inne głośności docelowe: `references/midi-publishing-and-integrations.md`.
 
 ### Przepis 13: import MIDI do projektu (nie uruchamiać)
 
@@ -301,7 +301,7 @@ Wynik zmierzony po normalizacji powinien być bliski -14 LUFS. Inne głośności
 xvfb-run -a timeout 60 lmms -c ./lmmsrc --import plik.mid -e
 ```
 
-Zamiast tego plik `.mid` renderuje `fluidsynth` (patrz sekcja 11).
+Zamiast tego plik `.mid` renderuje `fluidsynth` (patrz sekcja „Plik MIDI: co zamiast importu”).
 
 ### Przepis 14: zrzut XML skompresowanego projektu przez ekran (nie uruchamiać)
 
@@ -351,7 +351,7 @@ Gdy zlecenie zawiera plik `.mid`, wykonaj kolejno:
 
 1. Sprawdź, czy chodzi o samo odtworzenie pliku z bankiem General MIDI. Jeśli tak, użyj `fluidsynth`.
 2. Jeśli melodia ma zagrać brzmieniami LMMS, odczytaj nuty w Pythonie i wpisz je jako elementy `note` w
-   generatorze; przeliczenia pozycji i klawisza opisuje `references/format-projektu-xml.md`.
+   generatorze; przeliczenia pozycji i klawisza opisuje `references/xml-project-format.md`.
 3. Jeśli użytkownik chce pracować w oknie, przekaż plik człowiekowi.
 4. Wynik zmierz i znormalizuj, bo render `fluidsynth` bywa cichy.
 
@@ -472,8 +472,8 @@ Render jest szybszy niż czas rzeczywisty. Limit czasu zadań dobieraj z zapasem
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/format-projektu-xml.md` | gdy projekt trzeba obejrzeć, zmienić kodem albo wygenerować, gdy chodzi o klawisze, ticki, presety i sample |
-| `references/publikacja-midi-i-integracje.md` | gdy wynik idzie do odbiorcy, trzeba dobrać głośność, zbudować pętlę, obsłużyć MIDI albo ocenić wydajność |
+| `references/xml-project-format.md` | gdy projekt trzeba obejrzeć, zmienić kodem albo wygenerować, gdy chodzi o klawisze, ticki, presety i sample |
+| `references/midi-publishing-and-integrations.md` | gdy wynik idzie do odbiorcy, trzeba dobrać głośność, zbudować pętlę, obsłużyć MIDI albo ocenić wydajność |
 | `scripts/generuj-podklad.py` | gdy trzeba zbudować projekt z melodii i perkusji kodem (przepisy 2 do 8, 11 i 12) |
 | `scripts/pomiar-wyniku.sh` | gdy trzeba sprawdzić długość, ciszę i przester w wyniku renderu (przepis 4) |
 

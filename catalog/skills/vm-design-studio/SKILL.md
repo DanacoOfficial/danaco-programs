@@ -26,7 +26,7 @@ polecenie `danaco-vm`, te same gniazda, kolejka, role i limity, ten sam obowiąz
 wejściem (narzędzie `maszyna` albo `opis vm-design-studio`), jednorazowe sesje i pobieranie wyników przed `stop`.
 Różni się techniką: zamiast maszyny wirtualnej ze wzorcem to piaskownica `bwrap` na hoście z natywną szybkością, bez roota i
 bez sieci poza proxy HTTP(S). Ten skill opisuje polecenia, środowisko i pułapki; metoda pracy projektowej (koncepcja,
-jakość, profile, arkusz, kilka piaskownic naraz) jest w plikach paczki (rozdz. 10). Zasady wspólne maszyn: skill
+jakość, profile, arkusz, kilka piaskownic naraz) jest w plikach paczki (rozdział „Pliki paczki”). Zasady wspólne maszyn: skill
 `maszyny-wirtualne`.
 
 | Strefa brokera | Rodzaj piaskownicy | Profile (narzędzie główne na ekranie) |
@@ -53,14 +53,14 @@ rozwija zmiennych powłoki, więc `pobierz` z `--zadanie "$ZMIENNA"` jest odrzuc
 | Operacja | Działanie |
 |---|---|
 | `start --profil P --projekt KATALOG [--czekaj S]` | piaskownica dla jednego projektu z `/danaco-nexus/danaco-projects` (konto admin, agent); start trwa poniżej sekundy, narzędzie główne rysuje się dłużej (Blender ok. 30 s) i wczytuje pliki projektu (`.penpot`, `.blend`, kompozycja HyperFrames, `.kdenlive`); przy zajętych gniazdach polecenie czeka w kolejce do `--czekaj` sekund (domyślnie 21600) |
-| `przeslij KATALOG [--zastap]` | zawartość katalogu hosta do `/praca` (bez dowiązań; limit w rozdz. 7); `--zastap` robi kopię lustrzaną |
+| `przeslij KATALOG [--zastap]` | zawartość katalogu hosta do `/praca` (bez dowiązań; limit w rozdziale „Limity”); `--zastap` robi kopię lustrzaną |
 | `shell 'polecenie bash' [--profil P] [--czas S]` | bash w `/praca`; kod wyjścia polecenia wraca jako kod klienta; stan powłoki (`cd`, zmienne) nie przechodzi między wywołaniami |
 | `ekran PLIK.png [--profil P]` | zrzut ekranu piaskownicy (1920×1080); obejrzyj go narzędziem Read |
 | `vnc move X Y click 1 type TEKST key enter pause 1 … [--profil P]` | mysz i klawiatura na ekranie; polecenia `move`, `click` (1 lewy, 3 prawy), `type`, `paste`, `key`, `pause` |
 | `arkusz --do KATALOG\|PLIK.png [--plik ŚCIEŻKA] [--czekaj S] [--profil P]` | bieżący arkusz podglądu profilu jako `studio-arkusz-<arkusz_id>.png` i JSON z polami `arkusz_id`, `czas`, `profil`, `zrodlo`, `ocena`, `plik`; `arkusz --stan` wypisuje sam JSON (kod 1, gdy arkusza nie ma); `--plik` (ścieżka względna wobec `/praca`) wymusza arkusz wskazanego pliku i czeka na niego (domyślnie 90 s; plik, którego jeszcze nie ma, jest oczekiwany); `--czekaj S` czeka na budowę arkusza zamiast `sleep` na hoście |
-| `renderuj PLIK\|KATALOG [opcje] [--profil P]` | render finalny poza gniazdem (rozdz. 3a); `renderuj --lista [--wszystkie] [--pelne] [--czekaj S]` pokazuje rendery konta z postępem, `renderuj --anuluj ID` przerywa, `renderuj --pobierz ID --do KATALOG` odbiera wynik czekający w strefie (rozdz. 3a) |
+| `renderuj PLIK\|KATALOG [opcje] [--profil P]` | render finalny poza gniazdem (rozdział „Render finalny i konwencje z prób”); `renderuj --lista [--wszystkie] [--pelne] [--czekaj S]` pokazuje rendery konta z postępem, `renderuj --anuluj ID` przerywa, `renderuj --pobierz ID --do KATALOG` odbiera wynik czekający w strefie (rozdział „Render finalny i konwencje z prób”) |
 | `zmien-profil P [--profil BIEZACY]` | inne narzędzie główne i arkusz w obrębie rodzaju piaskownicy; pliki w `/praca` zostają |
-| `podglad [--profil P]` | tunel SSH i adres noVNC dla właściciela (rozdz. 5) |
+| `podglad [--profil P]` | tunel SSH i adres noVNC dla właściciela (rozdział „Podgląd dla właściciela”) |
 | `pobierz ŚCIEŻKA… --do KATALOG [--profil P]` | pliki i katalogi z `/praca` (ścieżki względne wobec `/praca`) do katalogu projektu; `--do` jest zakładany; brak wskazanych plików to błąd; `__pycache__` i `*.pyc` są pomijane |
 | `programy --profil P [--dzial D] [--wszystkie]` | wykaz programów z rejestru katalogu, bez sesji (każda rola): programy wspólne, domyślne profilu, dziedziny właściwe profilowi z krótkim opisem; `--wszystkie` dodaje pozostałe dziedziny katalogu (do 60 pozycji na dziedzinę), `--dzial D` jedną dziedzinę w całości; odpowiedź podaje też domyślne, których nie ma już w rejestrze. Lista nie jest zamknięta: cały katalog jest w sesji |
 | `stan [--profil P]` | strefy, gniazda, sesje i rendery (`rendery`, `rendery_obciazenie`); role inne niż `admin` widzą tylko własne sesje, kolejkę i rendery |
@@ -86,7 +86,7 @@ danaco-vm --zadanie <sesja>-znak design-studio stop
 ```
 
 1. Skill przeczytany, `stan` sprawdzony (wolne gniazdo rodzaju albo świadome czekanie).
-2. `start`; przy pierwszym oknie programu zamknij kreator (rozdz. 6).
+2. `start`; przy pierwszym oknie programu zamknij kreator (rozdział „Pierwsze okna narzędzi”).
 3. Praca w `/praca` (poleceniem `shell` albo na ekranie przez `vnc`); po każdym zapisie arkusz się odświeża.
 4. Arkusz obejrzyj przed każdą kolejną zmianą, przed pokazaniem wyniku i przed `pobierz`; tylko przed `pobierz` wymusza to hook (z zadaniem podanym dosłownie), dwa pierwsze momenty to obowiązek metody.
 5. `pobierz` zabiera wynik i edytowalne pliki robocze (`.penpot`, `.blend`, kompozycja, `.kdenlive`) do katalogu projektu.
@@ -188,7 +188,7 @@ Hasło sesji podaj wyłącznie właścicielowi w odpowiedzi; nie zapisuj go w pl
 |---|---|---|
 | Blender (`3d`) | przez ok. 30 s czarny ekran, potem okno Quick Setup | `vnc move 958 758 click 1` (przycisk Continue); do czasu rysowania ekran jest czarny — pobierz zrzut ponownie |
 | Kdenlive (`wideo`) | kreator „Witaj w pomocniku szybkiego ustawiania Kdenlive”, okno 1280×720 | `vnc move 985 806 click 1` („Rozpocznij edytowanie”); potem komunikat „Nie można włączyć okna podglądu” — zatwierdź OK, monitor Kdenlive w piaskownicy nie działa, podgląd klatek daje arkusz i render `melt`/`ffmpeg` |
-| Penpot w `chrome` (`grafika`, `strony`) | do ok. 30 s strona „Penpot uruchamia się”, potem otwarty plik projektu z wtyczką `penpot-mcp` | rozdz. 6a; zrzut `ekran` pokazuje to samo, co widzi właściciel |
+| Penpot w `chrome` (`grafika`, `strony`) | do ok. 30 s strona „Penpot uruchamia się”, potem otwarty plik projektu z wtyczką `penpot-mcp` | rozdział „Penpot (profile `grafika` i `strony`)”; zrzut `ekran` pokazuje to samo, co widzi właściciel |
 | Inkscape (`grafika`) | nie startuje sam (narzędziem głównym jest Penpot); uruchomiony przez `shell 'inkscape plik.svg &'` pokazuje okno z interfejsem po polsku | pracuj w `/praca`; zapis `.svg` odświeża arkusz |
 | HyperFrames Studio w `chrome` (`animacja`) | strona oczekiwania, potem `hyperframes preview` z kompozycją HyperFrames znalezioną w `/praca` (głębokość do 3; przy zmianie kompozycji podgląd się restartuje) | zapisz kompozycję (`index.html` z `data-composition-id`) w `/praca`; bez niej karta czeka |
 
@@ -215,7 +215,7 @@ Polecenie w piaskownicy: `$DANACO_PENPOT` (`/run/studio-kod/penpot-sesja`); adre
 | wczytanie kolejnego `.penpot` (np. po `przeslij`) | `$DANACO_PENPOT importuj plik.penpot` |
 | ponowne podłączenie wtyczki po jej zamknięciu | `$DANACO_PENPOT wtyczka` |
 
-Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-plugin-api.md`); sygnatury sprawdzaj
+Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-plugin-api.md` tego skilla); sygnatury sprawdzaj
 `mcp wywolaj penpot_api_info '{"type":"Board"}'` przed napisaniem kodu. Okna wtyczek w Penpocie mają angielskie napisy.
 `zmien-profil` między `grafika` i `strony` nie restartuje Penpota ani połączenia MCP.
 
@@ -261,10 +261,10 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 | program nie może zapisać pliku | zapis w katalogu programu (tylko do odczytu) | zmienna katalogu na `/praca` albo `/tmp` |
 | arkusz dotyczy innego pliku niż ten, o który chodzi | arkusz powstaje z ostatnio zapisanej pracy profilu (obok leżą inne kompozycje, generator zapisuje inny plik) | `arkusz --plik <ścieżka względna wobec /praca>`; samo `touch` też odświeża arkusz |
 | `arkusz` zwraca stary arkusz, w odpowiedzi `w_budowie: true` | nowa praca jest zapisywana albo rysowana (arkusz powstaje od 1 do 30 s po zapisie) | `arkusz --czekaj S`, obejrzyj nowy arkusz przed `pobierz` |
-| `renderuj` odrzuca opcję | opcja spoza zestawu wejścia (rozdz. 3a) | dopasuj opcje do wejścia (`.blend`, HyperFrames, `.mlt`) |
-| render `gotowe`, ale w `<projekt>/renders` brak `render-<id>`; w opisie `do_pobrania: true` | w sesji Code CLI usługa nie ma ACL zapisu w projekcie (rozdz. 3a), wynik czeka w strefie | `renderuj --pobierz <id> --do <katalog>` przed `wygasa` (72 h) |
+| `renderuj` odrzuca opcję | opcja spoza zestawu wejścia (rozdział „Render finalny i konwencje z prób”) | dopasuj opcje do wejścia (`.blend`, HyperFrames, `.mlt`) |
+| render `gotowe`, ale w `<projekt>/renders` brak `render-<id>`; w opisie `do_pobrania: true` | w sesji Code CLI usługa nie ma ACL zapisu w projekcie (rozdział „Render finalny i konwencje z prób”), wynik czeka w strefie | `renderuj --pobierz <id> --do <katalog>` przed `wygasa` (72 h) |
 | render stoi w kolejce | w całym studiu liczy się 1 render naraz (`render_rownolegle_razem`), także z innych stref i od innych właścicieli | `renderuj --lista` (pozycja, `pozostalo_s`), `--czekaj S`, `--anuluj ID` |
-| `Executable doesn't exist` w Playwright | w piaskownicach sprzed poprawki brak zmiennych Playwrighta | nowa sesja (`stop`, `start`); ręcznie `PLAYWRIGHT_BROWSERS_PATH` i `NODE_PATH` z rozdz. 4 |
+| `Executable doesn't exist` w Playwright | w piaskownicach sprzed poprawki brak zmiennych Playwrighta | nowa sesja (`stop`, `start`); ręcznie `PLAYWRIGHT_BROWSERS_PATH` i `NODE_PATH` z rozdziału „Środowisko piaskownicy” |
 | czarny ekran po starcie | narzędzie główne jeszcze się rysuje | zrzut `ekran` po 30 s; log w `/tmp/dzienniki/narzedzie-<profil>.log` |
 | `No Penpot plugin instances are currently connected` | wtyczka rozłączona albo jeszcze się łączy (`stan`: etap inny niż gotowy) | `$DANACO_PENPOT stan`, po błędzie `$DANACO_PENPOT wtyczka`; dzienniki `/tmp/dzienniki/penpot*.log` |
 | `piaskownica.etap` = `blad` | przyczyna w polu `przyczyna`, zrzut `/tmp/dzienniki/penpot-blad.png` | `$DANACO_PENPOT wtyczka` (krok interfejsu) albo `stop` i `start` |
@@ -282,12 +282,12 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 
 | Plik | Kiedy czytać |
 |---|---|
-| `references/metoda-pracy.md` | przed pierwszą pracą wizualną w sesji: kiedy wchodzić, wyjątki hooka, wybór profilu, przebieg pracy, jakość, arkusz, kilka piaskownic, checklista |
-| `references/profile-i-programy.md` | wybierasz profil albo narzędzia: narzędzie główne, programy domyślne, skille i pętla podglądu każdego z pięciu profili |
-| `references/podglad-i-arkusz.md` | oglądasz arkusz: co oceniać w każdym profilu, jak czytać ocenę maszynową, jak działa hook obejrzenia |
-| `references/konwencje-budowy.md` | budujesz w piaskownicy: zadanie sesji, Penpot, stany widoku stron i serwer Vite, `referencja.*`, `renderuj`, `arkusz --stan` i `--plik` |
-| `references/kilka-piaskownic.md` | zadanie łączy rodzaje pracy albo deleguje do podagentów: równoległe piaskownice, przekazywanie przez projekt |
-| `references/jakosc-wizualna.md` | zaczynasz projekt albo prezentujesz kierunki: powiązania ze skillami metody, rytm koncepcji i wykonania, błędy typowe |
+| `references/work-method.md` | przed pierwszą pracą wizualną w sesji: kiedy wchodzić, wyjątki hooka, wybór profilu, przebieg pracy, jakość, arkusz, kilka piaskownic, checklista |
+| `references/profiles-and-programs.md` | wybierasz profil albo narzędzia: narzędzie główne, programy domyślne, skille i pętla podglądu każdego z pięciu profili |
+| `references/preview-and-contact-sheet.md` | oglądasz arkusz: co oceniać w każdym profilu, jak czytać ocenę maszynową, jak działa hook obejrzenia |
+| `references/build-conventions.md` | budujesz w piaskownicy: zadanie sesji, Penpot, stany widoku stron i serwer Vite, `referencja.*`, `renderuj`, `arkusz --stan` i `--plik` |
+| `references/multiple-sandboxes.md` | zadanie łączy rodzaje pracy albo deleguje do podagentów: równoległe piaskownice, przekazywanie przez projekt |
+| `references/visual-quality.md` | zaczynasz projekt albo prezentujesz kierunki: powiązania ze skillami metody, rytm koncepcji i wykonania, błędy typowe |
 
 ---
 

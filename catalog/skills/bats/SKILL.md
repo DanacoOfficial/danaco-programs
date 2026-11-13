@@ -68,7 +68,7 @@ setup()      { load pomocnicze; }                                   # przed każ
 | `--report-formatter junit -o KATALOG` | dodatkowy raport `report.xml` obok zwykłego wyniku |
 | `-c, --count` | liczba testów bez uruchamiania |
 | `-j, --jobs N` | równolegle; `--no-parallelize-within-files` |
-| `--print-output-on-failure`, `-x, --trace`, `-T, --timing`, `--abort` | diagnoza (`references/techniki-zaawansowane.md`) |
+| `--print-output-on-failure`, `-x, --trace`, `-T, --timing`, `--abort` | diagnoza (`references/advanced-techniques.md`) |
 
 ## Przepisy
 
@@ -189,7 +189,7 @@ Testy równoległe muszą być niezależne: każdy we własnym `$BATS_TEST_TMPDI
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [scripts/projekt-probny.sh](scripts/projekt-probny.sh) | gdy zaczynasz testy dla nowego skryptu (wzór testów, asercji i zaślepki) albo chcesz sprawdzić działanie programu |
-| [references/techniki-zaawansowane.md](references/techniki-zaawansowane.md) | gdy potrzebujesz potoków w `run`, `setup_suite`, testów nakładek serwera, diagnozy przebiegu albo listy trudnych danych testowych |
+| [references/advanced-techniques.md](references/advanced-techniques.md) | gdy potrzebujesz potoków w `run`, `setup_suite`, testów nakładek serwera, diagnozy przebiegu albo listy trudnych danych testowych |
 
 ---
 

@@ -171,7 +171,7 @@ Samo „firma istnieje, NIP się zgadza” nie chroni przed żadnym z realnych r
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/krs-odpis-i-ocena-kontrahenta.md](references/krs-odpis-i-ocena-kontrahenta.md) | gdy czytasz działy odpisu, odpis pełny, sumy kontrolne, decyzje po karcie albo weryfikujesz wiele numerów |
+| [references/krs-extract-and-counterparty-evaluation.md](references/krs-extract-and-counterparty-evaluation.md) | gdy czytasz działy odpisu, odpis pełny, sumy kontrolne, decyzje po karcie albo weryfikujesz wiele numerów |
 | [references/inpost-furgonetka-ceidg.md](references/inpost-furgonetka-ceidg.md) | gdy szukasz punktów InPost, najbliższych punktów, pracujesz z przesyłkami, Furgonetką albo CEIDG |
 | [scripts/karta-kontrahenta.py](scripts/karta-kontrahenta.py) | gdy oceniasz kontrahenta z odpisu `api-pl --json krs` (kod 2 = ostrzeżenia) |
 

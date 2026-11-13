@@ -47,17 +47,17 @@ minuty procesora, więc koncepcja jest tańsza niż poprawianie losowania.
 | wzruszenie, finał | miękki, zwalniający, ostatnie zdanie wolniej | płacz w głosie: ryzyko karykatury (hipoteza do sprawdzenia odsłuchem) |
 
 To punkty wyjścia. Opis w nawiasie ma być konkretny i krótki: płeć, wiek, barwa, tempo, emocja, jedno porównanie
-(„jak w filmie dokumentalnym”). Wyniki opisów na tym samym zdaniu: `references/opis-glosu.md`.
+(„jak w filmie dokumentalnym”). Wyniki opisów na tym samym zdaniu: `references/voice-description.md`.
 
 ## Tempo i emocja jako parametry zlecenia
 
 - Tempo ustal liczbą, nie przymiotnikiem: miara `znaki_na_s` (znaki wzorca bez spacji i interpunkcji na sekundę mowy)
-  pozwala porównać wariant z celem karty głosu. Zmierzone wartości dla opisów „wolne” i „żywe”: `references/pomiary.md`.
+  pozwala porównać wariant z celem karty głosu. Zmierzone wartości dla opisów „wolne” i „żywe”: `references/measurements.md`.
 - Emocja ma jedną dominantę i najwyżej jedną zmianę w przebiegu tekstu. Zmianę realizujesz osobnym opisem głosu dla
   zdania (skrypt `lektor_voxcpm.py` stosuje jeden opis do całości, więc zmianę robisz osobnym przebiegiem i sklejasz
   według mapy segmentów).
 - Pod muzyką to muzyka ma mieć mało energii w paśmie mowy (250 Hz–4 kHz), a nie głos: to zadanie dla miksu i podkładu
-  instrumentalnego (`integracje.md`, odesłanie do paczki `acestep-ace-synth`), nie dla opisu głosu.
+  instrumentalnego (`integrations.md`, odesłanie do paczki `acestep-ace-synth`), nie dla opisu głosu.
 
 ## Banały lektorskie do ominięcia
 

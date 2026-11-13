@@ -45,7 +45,7 @@ powtarzanego linkowania. Nie przyspiesza kompilacji (to ccache) i nie linkuje pl
 ## Procedura
 
 1. Zmierz bieżące linkowanie (czas ostatniego kroku budowy).
-2. Dodaj `-fuse-ld=mold` oraz `-Wl,--thread-count=4` w jednym miejscu konfiguracji budowy (`references/integracja.md`).
+2. Dodaj `-fuse-ld=mold` oraz `-Wl,--thread-count=4` w jednym miejscu konfiguracji budowy (`references/integration.md`).
 3. Zbuduj od zera i porównaj czas linkowania; potwierdź `readelf -p .comment`.
 4. Uruchom testy; zapisz w raporcie czasy przed i po.
 
@@ -149,7 +149,7 @@ cat blad.txt
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/integracja.md](references/integracja.md) | gdy włączasz mold w CMake, Make, Meson albo cargo i diagnozujesz, który linker zadziałał |
+| [references/integration.md](references/integration.md) | gdy włączasz mold w CMake, Make, Meson albo cargo i diagnozujesz, który linker zadziałał |
 | [scripts/porownaj-linkery.sh](scripts/porownaj-linkery.sh) | gdy chcesz zmierzyć linkowanie ld, mold i lld na syntetycznym projekcie |
 
 ---

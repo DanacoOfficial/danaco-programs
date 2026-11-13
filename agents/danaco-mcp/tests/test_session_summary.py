@@ -33,10 +33,10 @@ TASKS = load_module("danaco_tasks_mcp_summary", MCP / "danaco-tasks-mcp.py")
 SHELL = load_module("danaco_shell_mcp_summary", MCP / "danaco-shell-mcp.py", register=True)
 
 SESSION = "sess-summary"
-CONTROL_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_", "DANACO_CODE_CLI_MAIN_AGENT_")
-KEEP = ("DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR", "DCC_TOOLS_TASKS_DIR",
-        "DCC_TOOLS_SHELL_JOBS_DIR", "DCC_TOOLS_CORE_STRUCTURED_OUTPUT", "DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_FILES_STATE_DIR",
-        "DCC_TOOLS_FILES_PATHS_PROTECTED")
+CONTROL_PREFIXES = ("DANACO_CODE_CLI_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DANACO_CODE_CLI_MAIN_AGENT_", "DANACO_CODE_CLI_MAIN_AGENT_")
+KEEP = ("DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR", "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE", "DANACO_CODE_CLI_TOOLS_CORE_CACHE_DIR", "DANACO_CODE_CLI_TOOLS_TASKS_DIR",
+        "DANACO_CODE_CLI_TOOLS_SHELL_JOBS_DIR", "DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT", "DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL", "DANACO_CODE_CLI_TOOLS_FILES_STATE_DIR",
+        "DANACO_CODE_CLI_TOOLS_FILES_PATHS_PROTECTED")
 
 
 class SummaryCase(unittest.TestCase):
@@ -49,11 +49,11 @@ class SummaryCase(unittest.TestCase):
         (self.root / "work").mkdir()
         self.env = mock.patch.dict(os.environ, {
             "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": SESSION, "CLAUDE_CONFIG_DIR": str(self.root / "config"),
-            "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"),
-            "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"),
-            "DCC_TOOLS_TASKS_DIR": str(self.root / "tasks"), "DCC_TOOLS_SHELL_JOBS_DIR": str(self.root / "jobs"),
-            "DCC_TOOLS_FILES_STATE_DIR": str(self.root / "state"), "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full",
-            "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1", "DCC_TOOLS_FILES_PATHS_PROTECTED": str(self.root / "protected")})
+            "DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"),
+            "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DANACO_CODE_CLI_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"),
+            "DANACO_CODE_CLI_TOOLS_TASKS_DIR": str(self.root / "tasks"), "DANACO_CODE_CLI_TOOLS_SHELL_JOBS_DIR": str(self.root / "jobs"),
+            "DANACO_CODE_CLI_TOOLS_FILES_STATE_DIR": str(self.root / "state"), "DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": "full",
+            "DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT": "1", "DANACO_CODE_CLI_TOOLS_FILES_PATHS_PROTECTED": str(self.root / "protected")})
         self.env.start()
         for name in [n for n in os.environ if n.startswith(CONTROL_PREFIXES) and n not in KEEP]:
             os.environ.pop(name)
@@ -140,7 +140,7 @@ class CountersTests(SummaryCase):
         secret = self.root / "protected" / "secret.txt"
         secret.write_text("x\n", encoding="utf-8")
         big = self.put("big.txt","".join(f"wiersz {i} xxxxxxxxxxxxxxxxxxxxxxxxxxxx\n" for i in range(400)))
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESULT_MAX_CHARS": "500"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_MAX_CHARS": "500"}):
             self.read(secret)
             self.read(big)
         data = self.await_summary(lambda d: d["counters"]["calls"] == 2)
@@ -280,7 +280,7 @@ class MaskingAndSwitchTests(SummaryCase):
         self.assertIn("ZAMASKOWANO", self.summary()["last_events"][0])
 
     def test_switch_off_creates_no_file(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SESSION_SUMMARY": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SESSION_SUMMARY": "0"}):
             self.read(self.put("a.txt", "a\n"))
             self.create_task("zadanie")
             session_summary.flush()

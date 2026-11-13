@@ -1,6 +1,6 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zasoby MCP (PW-04): moduł `mcp_resources` w procesie testu oraz serwery z `servers.tsv` po stdio (zdolność `resources`, `resources/*`,
-zasób nadwyżki, zasoby sesji, subskrypcje, obserwator mtime, zmienne `DCC_TOOLS_CORE_RESOURCES` i `DCC_TOOLS_CORE_RESOURCES_MAX_BYTES`)."""
+zasób nadwyżki, zasoby sesji, subskrypcje, obserwator mtime, zmienne `DANACO_CODE_CLI_TOOLS_CORE_RESOURCES` i `DANACO_CODE_CLI_TOOLS_CORE_RESOURCES_MAX_BYTES`)."""
 from __future__ import annotations
 
 import json
@@ -40,7 +40,7 @@ def server_files() -> list[str]:
 
 
 class Stdio:
-    """Serwer MCP w osobnym procesie (jak w README rozdz. 8); odpowiedzi wg `id`, powiadomienia na liście `notes` z czasem odbioru."""
+    """Serwer MCP w osobnym procesie (jak w README, rozdział „Eksploatacja i utrzymanie”); odpowiedzi wg `id`, powiadomienia na liście `notes` z czasem odbioru."""
 
     environments: dict[str, dict[str, str]] = {}   # `server_environment` tworzy katalog wzorcowy bez `exist_ok`: raz na katalog tymczasowy
 
@@ -164,7 +164,7 @@ class CapabilityTests(StdioCase):
 class OverflowResourceTests(StdioCase):
     def test_forced_overflow_is_listed_and_read_back_in_full(self):
         """Test 2: nadwyżka wymuszona sufitem 500 znaków jest w `resources/list` i wraca bez zmian z `resources/read`."""
-        server = self.start(DCC_TOOLS_CORE_RESULT_MAX_CHARS="500")
+        server = self.start(DANACO_CODE_CLI_TOOLS_CORE_RESULT_MAX_CHARS="500")
         result, path = self.forced_overflow(server)
         self.assertTrue(path.is_file(), result["content"])
         uri = "danaco://overflow/" + path.name
@@ -191,7 +191,7 @@ class OverflowResourceTests(StdioCase):
 
     def test_large_file_is_cut_to_whole_lines_with_remainder_line(self):
         """Test 4: plik 2 MiB przy MAX_BYTES=4096 → tekst do 4096 B (pełne wiersze) + wiersz `…[+N bajtów, plik=…]`."""
-        server = self.start(DCC_TOOLS_CORE_RESOURCES_MAX_BYTES="4096")
+        server = self.start(DANACO_CODE_CLI_TOOLS_CORE_RESOURCES_MAX_BYTES="4096")
         path = self.put_overflow("large-20261105-000000-abc.txt", "".join(f"wiersz {i:07d} " + "y" * 20 + "\n" for i in range(1, 70000)))
         self.assertGreater(path.stat().st_size, 2 * 1024 * 1024 - 200000)
         text = server.request("resources/read", {"uri": "danaco://overflow/" + path.name})["result"]["contents"][0]["text"]
@@ -212,7 +212,7 @@ class OverflowResourceTests(StdioCase):
         self.assertNotIn("abcdefghijklmnopqrstuvwxyz123456", text)
 
     def test_protected_path_is_refused_with_code_32002(self):
-        server = self.start(DCC_TOOLS_FILES_PATHS_PROTECTED=str(self.overflow_dir))
+        server = self.start(DANACO_CODE_CLI_TOOLS_FILES_PATHS_PROTECTED=str(self.overflow_dir))
         path = self.put_overflow("chroniony-20261105-000000-abc.txt", "treść")
         error = server.request("resources/read", {"uri": "danaco://overflow/" + path.name})["error"]
         self.assertEqual(error["code"], -32002)
@@ -232,8 +232,8 @@ class OverflowResourceTests(StdioCase):
 
 class DisabledTests(StdioCase):
     def test_resources_off_removes_capability_methods_and_danaco_links(self):
-        """Test 6: `DCC_TOOLS_CORE_RESOURCES=0` → `initialize` bez `resources`, metody nieznane, odnośniki `file://`."""
-        server = self.start(DCC_TOOLS_CORE_RESOURCES="0", DCC_TOOLS_CORE_RESULT_MAX_CHARS="500", DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL="off")
+        """Test 6: `DANACO_CODE_CLI_TOOLS_CORE_RESOURCES=0` → `initialize` bez `resources`, metody nieznane, odnośniki `file://`."""
+        server = self.start(DANACO_CODE_CLI_TOOLS_CORE_RESOURCES="0", DANACO_CODE_CLI_TOOLS_CORE_RESULT_MAX_CHARS="500", DANACO_CODE_CLI_TOOLS_CORE_LOG_NOTIFY_LEVEL="off")
         self.assertEqual(server.init["result"]["capabilities"], {"tools": {"listChanged": False}})
         for method in ("resources/list", "resources/templates/list", "resources/read", "resources/subscribe", "resources/unsubscribe"):
             reply = server.request(method, {"uri": "danaco://session/status"})
@@ -244,7 +244,7 @@ class DisabledTests(StdioCase):
         self.assertTrue(all(block["uri"].startswith("file:///") for block in links), links)
 
     def test_default_capabilities_and_links_with_resources_on(self):
-        server = self.start(DCC_TOOLS_CORE_RESULT_MAX_CHARS="500")
+        server = self.start(DANACO_CODE_CLI_TOOLS_CORE_RESULT_MAX_CHARS="500")
         self.assertEqual(server.init["result"]["capabilities"]["resources"], CAPABILITY)
         result, _ = self.forced_overflow(server)
         self.assertTrue(result["content"][-1]["uri"].startswith("danaco://overflow/"))
@@ -304,7 +304,7 @@ class SessionResourceTests(StdioCase):
         self.assertEqual([e["status"] for e in denied if e.get("tool") == "resource"], ["ok", "error"])
 
     def test_mutations_level_skips_the_read_event(self):
-        server = self.start(DCC_TOOLS_CORE_ACTIVITY_LEVEL="mutations")
+        server = self.start(DANACO_CODE_CLI_TOOLS_CORE_ACTIVITY_LEVEL="mutations")
         path = self.put_overflow("pominiety-20261105-000000-abc.txt", "treść\n")
         server.request("resources/read", {"uri": "danaco://overflow/" + path.name})
         log = self.session_dir / "activity.jsonl"
@@ -356,12 +356,12 @@ class ModuleCase(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(os.path.realpath(self.tmp.name))
         patch = mock.patch.dict(os.environ, {
-            "TMPDIR": str(self.root), "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "out"), "CLAUDE_CODE_SESSION_ID": SESSION,
-            "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache")})
+            "TMPDIR": str(self.root), "DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR": str(self.root / "out"), "CLAUDE_CODE_SESSION_ID": SESSION,
+            "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"), "DANACO_CODE_CLI_TOOLS_CORE_CACHE_DIR": str(self.root / "cache")})
         patch.start()
         self.addCleanup(patch.stop)
-        os.environ.pop("DCC_TOOLS_CORE_RESOURCES", None)
-        os.environ.pop("DCC_TOOLS_CORE_RESOURCES_MAX_BYTES", None)
+        os.environ.pop("DANACO_CODE_CLI_TOOLS_CORE_RESOURCES", None)
+        os.environ.pop("DANACO_CODE_CLI_TOOLS_CORE_RESOURCES_MAX_BYTES", None)
         mcp_resources.reset()
         self.addCleanup(mcp_resources.reset)
         self.out: list[dict] = []
@@ -397,7 +397,7 @@ class ProviderTests(ModuleCase):
         self.assertEqual(two.match("test://1/x/2"), {"a": "1", "b": "2"})
 
     def test_is_registered_follows_registry_and_switch(self):
-        """Wymóg PW-03: `is_registered(uri)` — fałsz bez rejestracji i przy `DCC_TOOLS_CORE_RESOURCES=0`, prawda dla stałych i szablonów."""
+        """Wymóg PW-03: `is_registered(uri)` — fałsz bez rejestracji i przy `DANACO_CODE_CLI_TOOLS_CORE_RESOURCES=0`, prawda dla stałych i szablonów."""
         self.assertFalse(mcp_resources.is_registered("test://stały"))
         mcp_resources.register(self.provider("test://stały"))
         mcp_resources.register(self.provider("test://szablon/{nazwa}"))
@@ -405,10 +405,10 @@ class ProviderTests(ModuleCase):
         self.assertTrue(mcp_resources.is_registered("test://szablon/cokolwiek"))
         self.assertFalse(mcp_resources.is_registered("test://inny"))
         self.assertFalse(mcp_resources.is_registered(""))
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESOURCES": "0"}):
             self.assertFalse(mcp_resources.is_registered("test://stały"))
             self.assertTrue(mcp_resources.enabled() is False)
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES": "?"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESOURCES": "?"}):
             self.assertTrue(mcp_resources.is_registered("test://stały"))
 
     def test_core_link_uses_registry_only_after_core_registration(self):
@@ -474,23 +474,23 @@ class ReadTests(ModuleCase):
         big.write_text("".join(f"{i:05d}\n" for i in range(2000)), encoding="utf-8")
         mcp_resources.register(self.provider("test://plik", read_fn=lambda u, p: (big, "text/plain")))
         mcp_resources.register(self.provider("test://sama-sciezka", read_fn=lambda u, p: big))
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES_MAX_BYTES": "2048"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESOURCES_MAX_BYTES": "2048"}):
             for uri in ("test://plik", "test://sama-sciezka"):
                 text = mcp_resources.read(uri)["contents"][0]["text"]
                 body, _, marker = text.rpartition("\n")
                 self.assertLessEqual(len(body) + 1, 2048)
                 self.assertTrue(body.endswith("\n".join([]) + "00" + body[-3:]) or body[-5:].isdigit())
                 self.assertRegex(marker, r"^…\[\+\d+ bajtów, plik=.+large\.txt\]$")
-            with mock.patch.dict(os.environ, {"DCC_TOOLS_FILES_PATHS_PROTECTED": str(self.root)}):
+            with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_FILES_PATHS_PROTECTED": str(self.root)}):
                 with self.assertRaises(mcp_resources.ResourceError) as caught:
                     mcp_resources.read("test://plik")
                 self.assertEqual(caught.exception.code, -32002)
 
     def test_max_bytes_has_floor_and_default(self):
         self.assertEqual(mcp_resources.max_bytes(), 1048576)
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES_MAX_BYTES": "10"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESOURCES_MAX_BYTES": "10"}):
             self.assertEqual(mcp_resources.max_bytes(), 1024)
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES_MAX_BYTES": "x"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESOURCES_MAX_BYTES": "x"}):
             self.assertEqual(mcp_resources.max_bytes(), 1048576)
 
     def test_read_requires_uri(self):
@@ -503,12 +503,12 @@ class ReadTests(ModuleCase):
         self.assertIn("resources", self.rpc("resources/list")["result"])
         self.assertEqual(self.rpc("resources/subscribe", {"uri": "danaco://session/status"})["result"], {})
         self.assertEqual(self.rpc("resources/unsubscribe", {"uri": "danaco://session/status"})["result"], {})
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESOURCES": "0"}):
             self.assertEqual(self.rpc("resources/list")["error"]["code"], -32601)
             self.assertNotIn("resources", self.rpc("initialize", {})["result"]["capabilities"])
 
     def test_initialize_without_resources_is_identical_to_previous_shape(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES": "0", "DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL": "off"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESOURCES": "0", "DANACO_CODE_CLI_TOOLS_CORE_LOG_NOTIFY_LEVEL": "off"}):
             result = self.rpc("initialize", {"protocolVersion": "2025-06-18"})["result"]
         self.assertEqual(list(result), ["protocolVersion", "capabilities", "serverInfo", "instructions", "_meta"] if "_meta" in result
                          else ["protocolVersion", "capabilities", "serverInfo", "instructions"])
@@ -572,7 +572,7 @@ class NotificationTests(ModuleCase):
     def test_list_changed_and_switch(self):
         mcp_resources.notify_list_changed()
         self.assertEqual([m["method"] for m in self.notes()], ["notifications/resources/list_changed"])
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_RESOURCES": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESOURCES": "0"}):
             mcp_resources.subscribe("test://stały")
             mcp_resources.notify_updated("test://stały")
         self.assertEqual(self.updates(), [])

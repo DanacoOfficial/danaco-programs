@@ -128,8 +128,8 @@ llvm-cov gcov kalkc-kalk.gcda | grep -o 'Lines executed:[0-9.]*% of [0-9]*'
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/raporty-i-opcje.md` | opcje `report`, `show`, `export`; gałęzie, regiony, filtry, HTML, lcov i JSON |
-| `references/ci-i-proby.md` | próg w CI, wiele testów, testy w kontenerze, pokrycie fuzzingu i sanitizery |
+| `references/reports-and-options.md` | opcje `report`, `show`, `export`; gałęzie, regiony, filtry, HTML, lcov i JSON |
+| `references/ci-and-trials.md` | próg w CI, wiele testów, testy w kontenerze, pokrycie fuzzingu i sanitizery |
 | `scripts/zbuduj-z-pokryciem.sh` | budowa clangiem z instrumentacją i kontrolą, że mapowanie powstało |
 | `scripts/raport-pokrycia.sh` | scalenie plików `.profraw`, raport, próg dla CI, HTML i lcov |
 | `assets/kalk.c` | program pokazowy z funkcjami o różnym pokryciu |

@@ -27,41 +27,41 @@ Kit i kolekcja są tylko do odczytu: zawsze kopiuj wybrane pliki do projektu.
 ## Jak myśleć o zadaniu
 
 1. **Koncepcja przed katalogiem.** Rdzeń marki, trzy kierunki różne ideą, wybór, dowód, zdanie na pierwszy ekran
-   (`references/koncepcja-strony.md`, wzór karty: `assets/karta-koncepcji-strony.md`). Katalog ogranicza wybór do swoich pozycji;
+   (`references/page-concept.md`, wzór karty: `assets/karta-koncepcji-strony.md`). Katalog ogranicza wybór do swoich pozycji;
    bez idei strona staje się średnią presetu.
 2. **Przegląd poziomu wykonania.** `wzorce-przegladaj`, 3 arkusze kategorii `web`: trzy cechy najlepszych i trzy banały do ominięcia.
 3. **Obejrzyj, zanim wybierzesz.** `szukaj --json`, arkusz kandydatów (`scripts/arkusz-kandydatow.py`), rubryka 0–2, próg 7 z 10
-   (`references/dobor-do-koncepcji.md`). Motyw wybierz z trzech na zrzutach, w tym jednego spoza listy presetu.
+   (`references/selection-for-concept.md`). Motyw wybierz z trzech na zrzutach, w tym jednego spoza listy presetu.
 4. **Przeróbka to sześć dźwigni, nie jedna**: kolor marki z kontrolą kontrastu, krój, treść i podmiana marki, własna strona główna,
-   obrazy, ruch i gęstość (`references/przerabianie-na-marke.md`).
+   obrazy, ruch i gęstość (`references/brand-conversion.md`).
 5. **Pętla wzroku z liczbami.** `scripts/kontrola-witryny.cjs` w trybie jasnym i ciemnym, zrzuty w 375, 768 i 1280 px obejrzane
-   (Read na PNG), poprawki, ponowny pomiar (`references/kryteria-jakosci.md`).
+   (Read na PNG), poprawki, ponowny pomiar (`references/quality-criteria.md`).
 6. **Ślad źródła.** Przy oddaniu: karta koncepcji, identyfikatory sekcji, motyw, preset, wynik pomiaru, lista zmian względem presetu.
 
 ## Cztery ścieżki
 
 | Ścieżka | Kiedy | Start |
 |---|---|---|
-| A. preset z Kitu | witryna wielostronicowa dla jednej z 12 branż | `scripts/zloz-witryne.sh KATALOG MOTYW PRESET` |
-| B. sekcje Kitu na własnej mapie | branża spoza presetów, nietypowa struktura | najbliższy preset jako szkielet, `site.yaml` od nowa |
-| C. szablon z kolekcji | klient wskazał wygląd albo potrzebny panel | `szukaj --kolekcja --rodzaj szablon`, `references/szablony-z-kolekcji.md` |
-| D. bloki z kodem | sekcja do istniejącego projektu | paczka `bloki-ui` (HTML, React), komponenty: paczka `shadcn` |
+| preset z Kitu | witryna wielostronicowa dla jednej z 12 branż | `scripts/zloz-witryne.sh KATALOG MOTYW PRESET` |
+| sekcje Kitu na własnej mapie | branża spoza presetów, nietypowa struktura | najbliższy preset jako szkielet, `site.yaml` od nowa |
+| szablon z kolekcji | klient wskazał wygląd albo potrzebny panel | `szukaj --kolekcja --rodzaj szablon`, `references/collection-templates.md` |
+| bloki z kodem | sekcja do istniejącego projektu | paczka `bloki-ui` (HTML, React), komponenty: paczka `shadcn` |
 
 Odsyłanie zamiast powielania: klasy Tailwind, skala pisma i kolor to paczka `tailwindcss`; komponenty shadcn i panele to paczka
 `shadcn`; archetypy hero, cennika i stopki z kodu HTML to paczka `bloki-ui`; koncepcja to skill `myslenie-koncepcyjne`
-(`references/integracje.md`).
+(`references/integrations.md`).
 
 ## Przepływ w skrócie
 
 | # | Krok | Plik |
 |---|---|---|
-| 1 | wybór ścieżki, kolejność, kontrole | `references/przeplyw-pracy.md` |
-| 2 | karta koncepcji, banały katalogu | `references/koncepcja-strony.md` |
-| 3 | preset, motyw, sekcje, rubryka | `references/dobor-do-koncepcji.md` |
-| 4 | skład strony głównej, źródło sekcji | `references/sklad-strony-i-motywy.md` |
-| 5 | kolor, krój, treść, marka | `references/przerabianie-na-marke.md` |
-| 6 | pomiar i oglądanie | `references/kryteria-jakosci.md` |
-| 7 | kontrola końcowa witryny | `references/kontrola-witryny.md` |
+| 1 | wybór ścieżki, kolejność, kontrole | `references/workflow.md` |
+| 2 | karta koncepcji, banały katalogu | `references/page-concept.md` |
+| 3 | preset, motyw, sekcje, rubryka | `references/selection-for-concept.md` |
+| 4 | skład strony głównej, źródło sekcji | `references/page-layout-and-themes.md` |
+| 5 | kolor, krój, treść, marka | `references/brand-conversion.md` |
+| 6 | pomiar i oglądanie | `references/quality-criteria.md` |
+| 7 | kontrola końcowa witryny | `references/site-verification.md` |
 
 Szablony wybieraj od drzewa kategorii (`danaco-web-catalog kategorie --rodzaj szablon`: rodzaj strony lub aplikacji i branża albo technologia), potem zawęź `szukaj` przez `--kategoria` i `--podkategoria`.
 
@@ -98,7 +98,7 @@ Opcje `szukaj`: `--kolekcja` dołącza kolekcję zewnętrzną; `--rodzaj` zawę�
 3. `odswiez` przebudowuje dane w katalogu programu; nie uruchamiaj go przy zwykłym wyszukiwaniu.
 4. Pole `uzycie` ma gotowy fragment `{use: ..., props: {...}}` do `site.yaml`; pełne `props` w `pokaz ID --json`, pole `przyklad_props`.
 5. Decyzja o źródle: Kit pierwszy (jeden system tokenów), kolekcja gdy Kit nie ma odpowiednika (blok przepisany na tokeny), od zera
-   dopiero gdy nic nie pasuje, według `kit/KONTRAKT.md` (`references/sklad-strony-i-motywy.md`).
+   dopiero gdy nic nie pasuje, według `kit/KONTRAKT.md` (`references/page-layout-and-themes.md`).
 
 ## Przepisy
 
@@ -279,7 +279,7 @@ kończy się błędem „package mirror”; działa `--prefer-offline`.
 Po złożeniu: `site.yaml` (nazwa, adres, kontakt), `package.json` (`name`), treść w `content/`, strona główna z własnych sekcji
 (`replace: true`), podgląd `pnpm dev --host 127.0.0.1 --port PORT` (proces zakończ po teście).
 
-## Najważniejsze progi (pełne w `references/kryteria-jakosci.md`)
+## Najważniejsze progi (pełne w `references/quality-criteria.md`)
 
 | Cecha | Próg |
 |---|---|
@@ -308,32 +308,32 @@ Po złożeniu: `site.yaml` (nazwa, adres, kontakt), `package.json` (`name`), tre
 | zrzut szablonu Next z pustymi wykresami | serwer deweloperski | `scripts/podglad-szablonu.sh` (wersja produkcyjna) |
 | setki błędów CSS w `vnu` | nowoczesne właściwości CSS | filtr `CSS:` |
 
-Pełna diagnoza: `references/diagnoza.md`.
+Pełna diagnoza: `references/diagnosis.md`.
 
 ## Weryfikacja wyniku
 
 1. `pnpm build` kod 0, liczba stron zgodna z `site.yaml`.
 2. `kontrola-witryny.cjs` kod 0 w trybach jasnym i ciemnym, z `--zakazane` (stara marka presetu, „lorem”).
-3. Zrzuty 375, 768 i 1280 px obejrzane (Read), osiem pytań z `references/kryteria-jakosci.md` odpowiedzianych.
-4. `vnu`, `lychee`, `pa11y`, `lighthouse` według `references/kontrola-witryny.md`.
+3. Zrzuty 375, 768 i 1280 px obejrzane (Read), osiem pytań z `references/quality-criteria.md` odpowiedzianych.
+4. `vnu`, `lychee`, `pa11y`, `lighthouse` według `references/site-verification.md`.
 5. Karta koncepcji, identyfikatory sekcji i motyw w raporcie.
 
 ## Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/przeplyw-pracy.md` | na początku zlecenia: cztery ścieżki, kolejność kroków, kontrole, kryterium zatrzymania |
-| `references/koncepcja-strony.md` | przed wyborem gotowca: karta, kierunki różne ideą, banały katalogu, test koncepcji |
-| `references/dobor-do-koncepcji.md` | gdy wybierasz preset, motyw i sekcje: macierz branża–preset–motyw, archetypy strony głównej, rubryka |
-| `references/sklad-strony-i-motywy.md` | gdy decydujesz o źródle sekcji (Kit, kolekcja, od zera), układasz kolejność sekcji, podmieniasz treść presetu |
-| `references/przerabianie-na-marke.md` | po złożeniu witryny: sześć dźwigni, kolor marki, krój, treść, strona główna, obrazy |
-| `references/szablony-z-kolekcji.md` | gdy klient wskazuje wygląd albo potrzebny panel: wybór po zrzutach, uruchomienie Next i Vite, pułapki |
-| `references/kryteria-jakosci.md` | przed oddaniem i po zrzucie: progi pomiaru i wzroku, osiem pytań, lista kontrolna |
-| `references/bledy-typowe-agenta.md` | przed wyborem i po pierwszym zrzucie: piętnaście błędów z poprawkami |
-| `references/przyklad-piekarnia.md` | gdy chcesz zobaczyć cały przebieg z liczbami: piekarnia z presetu restauracji |
-| `references/kontrola-witryny.md` | po złożeniu witryny: budowa, HTML, linki, dostępność, wydajność, wygląd |
-| `references/integracje.md` | gdy zadanie dotyka kilku programów: podział z `bloki-ui`, `tailwindcss`, `shadcn`, potok witryny |
-| `references/diagnoza.md` | gdy coś nie działa: objaw, przyczyna, naprawa |
+| `references/workflow.md` | na początku zlecenia: cztery ścieżki, kolejność kroków, kontrole, kryterium zatrzymania |
+| `references/page-concept.md` | przed wyborem gotowca: karta, kierunki różne ideą, banały katalogu, test koncepcji |
+| `references/selection-for-concept.md` | gdy wybierasz preset, motyw i sekcje: macierz branża–preset–motyw, archetypy strony głównej, rubryka |
+| `references/page-layout-and-themes.md` | gdy decydujesz o źródle sekcji (Kit, kolekcja, od zera), układasz kolejność sekcji, podmieniasz treść presetu |
+| `references/brand-conversion.md` | po złożeniu witryny: sześć dźwigni, kolor marki, krój, treść, strona główna, obrazy |
+| `references/collection-templates.md` | gdy klient wskazuje wygląd albo potrzebny panel: wybór po zrzutach, uruchomienie Next i Vite, pułapki |
+| `references/quality-criteria.md` | przed oddaniem i po zrzucie: progi pomiaru i wzroku, osiem pytań, lista kontrolna |
+| `references/common-agent-mistakes.md` | przed wyborem i po pierwszym zrzucie: piętnaście błędów z poprawkami |
+| `references/example-bakery.md` | gdy chcesz zobaczyć cały przebieg z liczbami: piekarnia z presetu restauracji |
+| `references/site-verification.md` | po złożeniu witryny: budowa, HTML, linki, dostępność, wydajność, wygląd |
+| `references/integrations.md` | gdy zadanie dotyka kilku programów: podział z `bloki-ui`, `tailwindcss`, `shadcn`, potok witryny |
+| `references/diagnosis.md` | gdy coś nie działa: objaw, przyczyna, naprawa |
 | `scripts/zloz-witryne.sh` | składa witrynę z Kitu: rdzeń, sekcje, motyw, preset, budowa |
 | `scripts/kontrola-witryny.cjs` | zrzuty w trzech szerokościach i pomiar witryny (przepełnienie, h1, `alt`, kontrast, zakazane napisy), tryb jasny i ciemny |
 | `scripts/blok-marki.py` | kolor marki na skalę `--brand-*` z kontrolą kontrastu na tłach motywu |

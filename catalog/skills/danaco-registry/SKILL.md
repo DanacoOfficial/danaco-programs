@@ -10,6 +10,8 @@ metadata:
   plik: SKILL.md
   wersja-programu: "catalog/entry.py 2026-10"
 ---
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 
 # danaco-registry — zapis do rejestru katalogu programów
 
@@ -43,7 +45,7 @@ Pole `"standard": 2` włącza kontrolę: `krotki_opis` 450–500 znaków w jedny
 1200–3000 w stałym układzie sekcji (`Do czego:`, `Kiedy używać:`, `Kiedy nie używać:`,
 `Wywołanie (przykład):`, `Test działania:`, `Pułapki:`, `Powiązane programy:`, opcjonalnie `Aliasy:`,
 na końcu `Pełna instrukcja: skill <nazwa> — …/SKILL.md`), `skill` = własna paczka, opis bez nazwy
-programu na początku. Pełny opis: `/danaco-nexus/danaco-programs/catalog/skill-standard.md`, rozdz. 7–8.
+programu na początku. Pełny opis: `/danaco-nexus/danaco-programs/catalog/skill-standard.md`, rozdziały „Opisy w rejestrze” i „Zapis do rejestru”.
 
 ## 3. Szybki start
 

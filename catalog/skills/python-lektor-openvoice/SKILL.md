@@ -54,7 +54,7 @@ błędem `TypeError`, a wavmark pobierałby model z sieci. Używaj skryptu z pac
 
 Konwerter zmienia barwę, nie wymowę ani rytm: wynik jest tak dobry jak źródło i wzorzec. Wybierz wzorzec czysty, 5–30 s jednej osoby,
 sprawdź go skryptem oceny, zrób test na jednym nagraniu 8 s i dopiero potem serię z zapisanym wektorem barwy. Banały do
-ominięcia: wzorzec z muzyką w tle, próbka krótsza niż 5 s, `--tau` ustawione bez porównania. Szczegóły: `references/wzorzec-i-ocena.md`.
+ominięcia: wzorzec z muzyką w tle, próbka krótsza niż 5 s, `--tau` ustawione bez porównania. Szczegóły: `references/pattern-and-evaluation.md`.
 
 ## Przepisy
 
@@ -132,7 +132,7 @@ OMP_NUM_THREADS=4 nice -n 19 python-dzwiek $SKILL_DIR/scripts/porownaj-barwe.py 
 ```
 
 Kobiecy głos z próbek Kokoro (F0 około 197 Hz) po konwersji na wzorzec męski ma F0 około 132–135 Hz (kolejne konwersje różnią się o kilka herców). Tabela pomiarów:
-`references/wzorzec-i-ocena.md`.
+`references/pattern-and-evaluation.md`.
 
 ## Pułapki
 
@@ -152,7 +152,7 @@ nagranie wejściowe (kontrola ASR `whisperx`), potem zmieniaj barwę.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/wzorzec-i-ocena.md` | dobór próbki wzorca, kontrola wyniku miarami i długością, dobór `--tau` |
+| `references/pattern-and-evaluation.md` | dobór próbki wzorca, kontrola wyniku miarami i długością, dobór `--tau` |
 | `scripts/ocena-dzwieku.sh` | kontrola próbki wzorca, źródła i wyniku: poziom, przesterowanie, cisza (rodzaj `mowa`) |
 | `scripts/porownaj-barwe.py` | po konwersji: różnica długości źródła i wyniku oraz mediana F0 źródła, wzorca i wyniku (uruchamiany przez `python-dzwiek`) |
 | `scripts/openvoice_barwa.py` | każda zmiana barwy: jedno nagranie, seria, zapisany wektor barwy |

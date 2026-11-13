@@ -49,7 +49,7 @@ Co potrafi `gltfpack`:
 | Pełny raport zgodności ze specyfikacją glTF, tabela zawartości modelu | `gltf-transform validate`, `gltf-transform inspect` |
 | Tworzenie i edycja geometrii, materiałów, szkieletu, animacji, eksport do GLB | `blender` |
 | Konwersja STEP, STL lub FBX do glTF | najpierw `blender` albo `freecadcmd`, dopiero potem `gltfpack` |
-| Miniatura i podgląd modelu do PNG | `f3d` (patrz pułapka z podglądem w rozdziale 6) |
+| Miniatura i podgląd modelu do PNG | `f3d` (patrz pułapka z podglądem w rozdziale „Najczęstsze pułapki”) |
 | Model do druku 3D | nie `gltfpack`: kwantyzacja i kompresja szkodzą precyzji geometrii |
 
 Reguła wyboru: jeżeli plik ma trafić do przeglądarki i ma być jak najmniejszy, zaczynasz od `gltfpack`. Jeżeli
@@ -90,7 +90,7 @@ Uwaga: `gltfpack -h` kończy się kodem 1, choć wypisuje poprawną pomoc. W skr
 ## 3. Najważniejsze opcje
 
 Składnia: `gltfpack [opcje] -i wejście -o wyjście`. Poniżej tylko opcje, po które sięga się w praktyce. Pełny
-wykaz z zachowaniem sprawdzonym na serwerze jest w `references/opcje-i-parametry.md`.
+wykaz z zachowaniem sprawdzonym na serwerze jest w `references/options-and-parameters.md`.
 
 | Opcja | Znaczenie | Uwaga sprawdzona na serwerze |
 |---|---|---|
@@ -126,7 +126,7 @@ Każdy blok oznaczony `przepis` jest uruchamiany przez `danaco-skill-test` w pus
 tworzy skrypt z paczki, wskazany zmienną `SKILL_DIR`. Skrypt `generuj-kule.py` zapisuje `kula.obj`, `kula.mtl`
 i `tekstura.png` (kula z 4096 trójkątami, 2145 wierzchołkami i teksturą 512 na 512), a `generuj-scene.py` zapisuje
 `scena.gltf` (trzy nazwane węzły, jedna siatka, jedna animacja z 31 klatkami). Przepisy 12 do 16 (bufor zapasowy,
-ponowne przetwarzanie, podgląd, kody błędów, pętla po plikach) leżą w `references/przepisy-dodatkowe.md`.
+ponowne przetwarzanie, podgląd, kody błędów, pętla po plikach) leżą w `references/additional-recipes.md`.
 
 ### Przepis 1: OBJ do GLB z pełną kompresją pod stronę
 
@@ -305,7 +305,7 @@ niewłaściwym plikiem.
 
 Kolumna „Kiedy” opisuje typowy przypadek. Wartości `-si`, `-se`, `-tl` i `-tq` są punktem wyjścia do
 iteracji na własnym modelu, nie wartościami gwarantowanymi. Zależności opcji i komunikaty błędów leżą w
-`references/opcje-i-parametry.md`.
+`references/options-and-parameters.md`.
 
 ## 6. Najczęstsze pułapki
 
@@ -316,10 +316,10 @@ iteracji na własnym modelu, nie wartościami gwarantowanymi. Zależności opcji
 - **`-vp`, `-vt`, `-vn`, `-vc` bez `-c`/`-cc`/`-cz` nie zmieniają bufora**, bo zapis nieskompresowany używa
   pełnych szesnastu bitów (przepis 9).
 - **`f3d` nie wczytuje wyjścia z kompresją meshopt ani z kwantyzacją** (`failed to load scene`). Podgląd rób z
-  oryginału albo z wariantu `-noq` (przepis 14 w `references/przepisy-dodatkowe.md`). To ograniczenie czytnika
+  oryginału albo z wariantu `-noq` (przepis 14 w `references/additional-recipes.md`). To ograniczenie czytnika
   `f3d`, nie błąd pliku: `gltf-transform validate` nie zgłasza błędów.
 - **Ponowne przetwarzanie własnego wyniku** nakłada kwantyzację drugi raz i podnosi błąd (przepis 13 w
-  `references/przepisy-dodatkowe.md`). Kompresję robisz raz, z oryginału.
+  `references/additional-recipes.md`). Kompresję robisz raz, z oryginału.
 - **Za mocne `-si` psuje sylwetkę.** Sprawdź wynik wizualnie na wariancie bez kompresji, a przy twardej
   powierzchni dopisz `-sp`.
 - **Niski `-se` blokuje redukcję**: cel `-si` bywa nieosiągalny (przepis 4).
@@ -372,8 +372,8 @@ rozszerzeń. Liczy się pusta sekcja błędów.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/opcje-i-parametry.md](references/opcje-i-parametry.md) | gdy trzeba pełnego wykazu opcji, ich zależności, wartości domyślnych i komunikatów błędów |
-| [references/przepisy-dodatkowe.md](references/przepisy-dodatkowe.md) | gdy potrzebujesz przepisów 12 do 16: bufor zapasowy, ponowne przetwarzanie, podgląd `f3d`, kody wyjścia, pętla po plikach |
+| [references/options-and-parameters.md](references/options-and-parameters.md) | gdy trzeba pełnego wykazu opcji, ich zależności, wartości domyślnych i komunikatów błędów |
+| [references/additional-recipes.md](references/additional-recipes.md) | gdy potrzebujesz przepisów 12 do 16: bufor zapasowy, ponowne przetwarzanie, podgląd `f3d`, kody wyjścia, pętla po plikach |
 | [scripts/generuj-kule.py](scripts/generuj-kule.py) | gdy przepis albo próba wymaga modelu OBJ z teksturą (kula, 4096 trójkątów) tworzonego w pustym katalogu |
 | [scripts/generuj-scene.py](scripts/generuj-scene.py) | gdy przepis albo próba wymaga sceny glTF z nazwanymi węzłami i animacją |
 

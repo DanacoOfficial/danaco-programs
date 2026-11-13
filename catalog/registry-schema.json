@@ -287,7 +287,17 @@
           "skill_optional": {
             "type": "boolean",
             "description": "true = proste narzędzie o oczywistym działaniu (ls, cat, wc i podobne): przeczytanie opisu i skilla narzędziem describe przed pierwszym użyciem w sesji nie jest obowiązkowe (hook obowiązku opisu je pomija, lista i opis oznaczają je „[skill opcjonalny]”). Nie ustawiaj dla programów z pułapkami specyficznymi dla serwera: nakładek Danaco (rm z koszem), git, ssh, find, grep, sed i programów zależnych od sudo. Brak pola = obowiązek opisu. Przy zastap pole przenosi się ze starego wpisu."
+          },
+          "skill_required": {
+            "type": "boolean",
+            "description": "true = program złożony (kosztowny, o nieodwracalnych skutkach albo o rozbudowanej składni; lista 50–100 pozycji ustalona przez Danaco Official 2026-11-08): hook obowiązku opisu odrzuca uruchomienie, dopóki w sesji nie odczytano skilla narzędziem describe z include_skill=true; odmowa powtarza się przy każdej próbie, bez banera i bez przerwania tury. Wyklucza się z skill_optional (nie ustawiaj obu pól). Brak pola = program zwykły (obowiązek opisu bez odmowy). Przy zastap pole przenosi się ze starego wpisu."
           }
+        },
+        "not": {
+          "required": [
+            "skill_optional",
+            "skill_required"
+          ]
         },
         "if": {
           "required": [

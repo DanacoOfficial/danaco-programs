@@ -144,7 +144,7 @@ statycznym HTML z lokalnymi ścieżkami.
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [scripts/kontrola-druku.py](scripts/kontrola-druku.py) | przed wysłaniem PDF do drukarni: spady, fonty, ppi i przestrzeń barw obrazów, OutputIntent |
-| [references/biblioteki.md](references/biblioteki.md) | gdy potrzebujesz psd-tools, PyMuPDF, picosvg, CairoSVG, skia, drawbot, vpype, fontmake albo szablonu Jinja2 |
+| [references/libraries.md](references/libraries.md) | gdy potrzebujesz psd-tools, PyMuPDF, picosvg, CairoSVG, skia, drawbot, vpype, fontmake albo szablonu Jinja2 |
 
 ---
 

@@ -38,7 +38,7 @@ wideo kodowane z tablic numpy, render OpenGL bez ekranu, geometria ścieżek, na
 1. **Jedna myśl na scenę i jeden bohater ruchu** (liczba rosnąca, ścieżka rysowana, wzór pojawiający się po ustaleniu
    wartości). Opisz scenę zdaniem i policz czasy, zanim napiszesz kod.
 2. **Dane są parametrami, nie literałami.** Gdy scen ma być wiele, klasa przyjmuje dane przez konstruktor, a pętla w jednym
-   procesie renderuje warianty (`references/manim-ze-skryptu.md`).
+   procesie renderuje warianty (`references/manim-from-script.md`).
 3. **Szkic w `low_quality`**, obejrzenie klatki końcowej i jednej pośredniej, dopiero potem jakość docelowa.
 
 Banały: wszystko wjeżdża naraz, każdy element z tym samym `FadeIn`, brak pauzy po kulminacji, drobny tekst.
@@ -65,8 +65,8 @@ Banały: wszystko wjeżdża naraz, każdy element z tym samym `FadeIn`, brak pau
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/manim-ze-skryptu.md` | `tempconfig`, jakości, MathTex, warianty, GIF, przezroczysty kadr, ponowny render, koncepcja |
-| `references/klatki-grafika-dzwiek.md` | PyAV z numpy, OpenGL bez ekranu, ścieżki, `.srt` z danych, pydub |
+| `references/manim-from-script.md` | `tempconfig`, jakości, MathTex, warianty, GIF, przezroczysty kadr, ponowny render, koncepcja |
+| `references/frames-graphics-sound.md` | PyAV z numpy, OpenGL bez ekranu, ścieżki, `.srt` z danych, pydub |
 | `scripts/scena-tytul.py` | scena z polskim tekstem i wzorem LaTeX na szablonie `article` |
 | `scripts/warianty-sceny.py` | warianty sceny w pętli, GIF i kadr przezroczysty |
 | `scripts/klatki-numpy.py` | wideo z klatek numpy przez PyAV i odczyt z powrotem |

@@ -124,9 +124,9 @@ echo '{"id": "zamowienie.id", "tel": "zamowienie.klient.telefon", "nazwa": "zamo
 
 ## Pliki paczki
 
-- `references/skladnia-specyfikacji.md` — pełna składnia: `T`, `Coalesce`, `SKIP`, `Iter`, `Flatten`, `Merge`, `Match`, `Check`, `Assign`; sięgnij, gdy ścieżki i `[…]` nie wystarczają.
-- `references/mapowanie-api-i-diagnoza.md` — mapowanie API jako plik specyfikacji, odczyt komunikatów błędów, granice glom; sięgnij przy długim mapowaniu albo błędzie ścieżki.
-- `references/diagnostyka-i-formaty.md` — `--debug`, `--inspect` (debugger), `--target-format python`, indeksy w specyfikacji, lista na wejściu, błędy wejścia; sięgnij, gdy ścieżka z indeksem lub wejście nie działa.
+- `references/specification-syntax.md` — pełna składnia: `T`, `Coalesce`, `SKIP`, `Iter`, `Flatten`, `Merge`, `Match`, `Check`, `Assign`; sięgnij, gdy ścieżki i `[…]` nie wystarczają.
+- `references/api-mapping-and-diagnosis.md` — mapowanie API jako plik specyfikacji, odczyt komunikatów błędów, granice glom; sięgnij przy długim mapowaniu albo błędzie ścieżki.
+- `references/diagnostics-and-formats.md` — `--debug`, `--inspect` (debugger), `--target-format python`, indeksy w specyfikacji, lista na wejściu, błędy wejścia; sięgnij, gdy ścieżka z indeksem lub wejście nie działa.
 - `scripts/pola-bledow.py` — sprawdza każde pole specyfikacji osobno i wypisuje wszystkie błędne naraz (glom zatrzymuje się na pierwszym).
 
 - `scripts/ndjson-glom.py` — to samo mapowanie dla każdego wiersza pliku JSON Lines, z numerem błędnego wiersza i kodem wyjścia.

@@ -183,7 +183,7 @@ danaco-vm --zadanie znak-1 design-studio stop
 | `usługa danaco-vm-broker nie działa` | usługa zatrzymana albo startuje | `systemctl status danaco-vm-broker --no-pager` |
 | `brak Twojej sesji w strefie …` | brak `start`, sesja wygasła albo inna praca konta zrobiła `stop` | `start` od nowa (czysty system); na przyszłość `--zadanie` |
 | `nie masz otwartej piaskownicy studia` albo `masz kilka piaskownic studia` | brak `start` w studiu albo kilka piaskownic z tym samym `--zadanie` | `start --profil … --projekt …`; przy kilku `--profil` w każdym poleceniu |
-| odmowa hooka „Praca wizualna … odbywa się w studiu projektowym” albo „Przed `pobierz` obejrzyj bieżący arkusz” | zapis pliku wizualnego poza piaskownicą; arkusz nieobejrzany | skill `vm-design-studio` (rozdz. 8 i `references/podglad-i-arkusz.md`) |
+| odmowa hooka „Praca wizualna … odbywa się w studiu projektowym” albo „Przed `pobierz` obejrzyj bieżący arkusz” | zapis pliku wizualnego poza piaskownicą; arkusz nieobejrzany | skill `vm-design-studio` (rozdział „Pułapki” i `references/preview-and-contact-sheet.md` tego skilla) |
 | `strefa … jest zajęta` | gniazda zajęte albo limit roli | `start --czekaj S` albo później |
 | wyniki zniknęły | `stop` albo wygaśnięcie przed `pobierz` | pobieraj po każdym ważnym kroku |
 

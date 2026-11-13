@@ -43,7 +43,7 @@ sprawdzisz to bez konta.
 4. **`listen` w 1.52 wymaga listy zdarzeń** (`--events`, `--all-snapshot` albo `--all-thin`),
    inaczej kod 1. Sekret `whsec_…` z `listen` jest ważny dla tej sesji CLI.
 5. **Zamówienie realizuje webhook, nie strona powrotu**, a odbiornik weryfikuje podpis na surowych
-   bajtach i jest idempotentny — zasady i lista kontrolna w `references/integracja-platnosci.md`.
+   bajtach i jest idempotentny — zasady i lista kontrolna w `references/payment-integration.md`.
 6. **Kwoty w groszach** (`amount=12900` = 129,00 zł, `currency=pln`), nigdy liczby zmiennoprzecinkowe.
 
 ## Przepisy
@@ -145,7 +145,7 @@ stripe trigger checkout.session.completed --override checkout_session:client_ref
 
 Odbiornik przechodzi `scripts/stripe-test-odbiornika.sh` (200, duplikat, cztery odmowy 400) →
 z kluczem testowym: `listen` z listą zdarzeń i przejście listy kontrolnej z
-`references/integracja-platnosci.md` → `gitleaks` na repozytorium (brak `sk_` i `whsec_`).
+`references/payment-integration.md` → `gitleaks` na repozytorium (brak `sk_` i `whsec_`).
 
 ## Pliki paczki
 
@@ -153,7 +153,7 @@ z kluczem testowym: `listen` z listą zdarzeń i przejście listy kontrolnej z
   w SQLite) i tryb `podpisz` do testów; punkt odniesienia przy przeglądzie odbiornika klienta.
 - `scripts/stripe-test-odbiornika.sh` — pięć prób dowolnego odbiornika pod wskazanym adresem bez
   konta Stripe; uruchamiaj po każdej zmianie kodu webhooka.
-- `references/integracja-platnosci.md` — czytaj przy projektowaniu lub przeglądzie integracji,
+- `references/payment-integration.md` — czytaj przy projektowaniu lub przeglądzie integracji,
   dostępie do konta, `listen` i `trigger`, kartach testowych i diagnozie niedochodzących webhooków.
 
 ---

@@ -58,7 +58,7 @@ lynis show groups
 ```
 
 Pierwsze polecenie to pełny audyt (z rootem), drugie jedna grupa bez roota, trzecie wypisuje nazwy grup testów.
-Opis grup, pól raportu i sposobu czytania ustaleń: `references/grupy-i-raport.md`.
+Opis grup, pól raportu i sposobu czytania ustaleń: `references/groups-and-report.md`.
 
 ## Przepisy
 
@@ -111,7 +111,7 @@ więc nie traktuj go jako oceny hosta.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/grupy-i-raport.md](references/grupy-i-raport.md) | gdy wybierasz grupę testów, czytasz `lynis-report.dat` albo zamieniasz sugestie na plan poprawek |
+| [references/groups-and-report.md](references/groups-and-report.md) | gdy wybierasz grupę testów, czytasz `lynis-report.dat` albo zamieniasz sugestie na plan poprawek |
 
 ---
 

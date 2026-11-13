@@ -77,7 +77,7 @@ scalene run -o profil.json prog.py >/dev/null 2>&1
 # oczekiwane: s += i * i
 ```
 
-Wiersz z listą napisów ma największe MB, pętla — największy Python%. Kolumny opisuje sekcja 3.
+Wiersz z listą napisów ma największe MB, pętla — największy Python%. Kolumny opisuje sekcja „Zasady pracy”.
 
 ### Przepis 2: czekanie widoczne jako czas systemowy
 

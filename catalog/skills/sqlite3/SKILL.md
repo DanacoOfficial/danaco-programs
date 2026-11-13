@@ -62,7 +62,7 @@ Kod wyjścia 1 przy błędzie SQL; bez `-bail` skrypt mimo to wykonuje kolejne p
 - `PRAGMA foreign_keys` jest domyślnie wyłączone w każdym połączeniu — klucze obce nie są pilnowane, dopóki
   nie włączysz ich w tej samej sesji.
 - Sortowanie tekstu jest binarne: `Łódź` trafia za `Warszawa`. Polska kolejność — PostgreSQL z ICU albo
-  aplikacja (`references/zaawansowane.md`).
+  aplikacja (`references/advanced.md`).
 - Bazy używanej przez aplikację nie kopiuj `cp` w trakcie zapisu: `.backup` albo `.dump`.
 - Pliki baz i eksportów zapisuj w katalogu projektu albo `$TMPDIR`, nie w `~`.
 
@@ -119,7 +119,7 @@ sqlite3 :memory: "CREATE VIRTUAL TABLE dok USING fts5(t, tokenize = 'unicode61 r
 ```
 
 Ostatni wynik to pułapka FTS5: usuwanie znaków diakrytycznych nie zmienia litery ł — szczegóły
-i obejście w `references/zaawansowane.md`.
+i obejście w `references/advanced.md`.
 
 Raport z bazy projektu bez ryzyka zmian (ilustracja, wartości ze zlecenia):
 
@@ -132,7 +132,7 @@ sqlite3 -readonly -csv -header /danaco-nexus/danaco-projects/sklep/dane/sklep.db
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/zaawansowane.md` | gdy zapytanie jest wolne (plan, indeksy), przy UPSERT, funkcjach okienkowych i CTE, kopiach bazy w trybie WAL, `database is locked`, `ATTACH` oraz wyszukiwaniu i sortowaniu polskich tekstów |
+| `references/advanced.md` | gdy zapytanie jest wolne (plan, indeksy), przy UPSERT, funkcjach okienkowych i CTE, kopiach bazy w trybie WAL, `database is locked`, `ATTACH` oraz wyszukiwaniu i sortowaniu polskich tekstów |
 
 ---
 

@@ -19,12 +19,12 @@ Mitosis czyta komponent z pliku `*.lite.tsx` (JSX z kilkoma funkcjami pakietu `@
 
 ## Zanim zaczniesz: decyzja, nie narzędzie
 
-Kompilowanie wszystkiego do wszystkiego daje biblioteki, których nikt nie umie rozwijać. Przeczytaj `references/koncepcja-biblioteki.md`: jakie komponenty w ogóle mają sens w `.lite.tsx`, trzy kierunki pracy (kontrakt marki, pilot jednego komponentu, wspólny rdzeń z dwóch istniejących implementacji) i test przenośności.
+Kompilowanie wszystkiego do wszystkiego daje biblioteki, których nikt nie umie rozwijać. Przeczytaj `references/library-concept.md`: jakie komponenty w ogóle mają sens w `.lite.tsx`, trzy kierunki pracy (kontrakt marki, pilot jednego komponentu, wspólny rdzeń z dwóch istniejących implementacji) i test przenośności.
 
 ## Przepływ pracy
 
 1. `bash "$SKILL_DIR/scripts/przygotuj-projekt.sh" projekt` tworzy `package.json`, `src/` i dowiązanie `node_modules`.
-2. Komponenty piszesz w `src/*.lite.tsx` (wzory: `assets/Karta.lite.tsx`, `assets/Cena.lite.tsx`, `assets/Panel.lite.tsx`), składnia i zakazy w `references/skladnia-lite.md`.
+2. Komponenty piszesz w `src/*.lite.tsx` (wzory: `assets/Karta.lite.tsx`, `assets/Cena.lite.tsx`, `assets/Panel.lite.tsx`), składnia i zakazy w `references/lite-syntax.md`.
 3. Konfiguracja `mitosis.config.cjs` (wzór: `assets/mitosis.config.cjs`): `targets`, opcje na cel (`react.stateType`, `react.stylesType`, `vue.api`, `svelte.typescript`), `files`, `dest`.
 4. `mitosis build --config mitosis.config.cjs` zapisuje `output/<cel>/src/<Nazwa>.<rozszerzenie>` (pomiar: ok. 1,3 s dla trzech komponentów i trzech celów).
 5. `node "$SKILL_DIR/scripts/sprawdz-cele.cjs" output` kompiluje wynik każdego celu: Vue przez `@vue/compiler-sfc`, Svelte przez kompilator Svelte, React przez TypeScript, i szuka odwołań do nieistniejących nazw. Kod wyjścia 1 oznacza błąd w którymś celu.
@@ -126,9 +126,9 @@ Komponent wygenerowany dla React ładuje się jako zwykły komponent z historiam
 
 ## Pliki paczki
 
-- `references/koncepcja-biblioteki.md`: decyzja przed biblioteką, trzy kierunki, test przenośności, banały dziedziny, przykład; czytaj przed wyborem komponentów.
-- `references/skladnia-lite.md`: co wolno w `.lite.tsx` (stan, gettery, `Show`, `For`, `Slot`, `onMount`, `useRef`, `css`) i jak to wychodzi w celach; czytaj przy pisaniu komponentu.
-- `references/cele-i-opcje.md`: opcje celów, konfiguracja, `compile` kontra `build`, nazwy plików, kontrola wyniku; czytaj przy konfiguracji i diagnozie błędów.
+- `references/library-concept.md`: decyzja przed biblioteką, trzy kierunki, test przenośności, banały dziedziny, przykład; czytaj przed wyborem komponentów.
+- `references/lite-syntax.md`: co wolno w `.lite.tsx` (stan, gettery, `Show`, `For`, `Slot`, `onMount`, `useRef`, `css`) i jak to wychodzi w celach; czytaj przy pisaniu komponentu.
+- `references/targets-and-options.md`: opcje celów, konfiguracja, `compile` kontra `build`, nazwy plików, kontrola wyniku; czytaj przy konfiguracji i diagnozie błędów.
 - `scripts/przygotuj-projekt.sh`: `package.json`, `src/` i dowiązanie `node_modules`.
 - `scripts/sprawdz-cele.cjs`: kompilacja wyniku React, Vue i Svelte oraz wykrywanie nieistniejących nazw.
 - `assets/Karta.lite.tsx`, `assets/Cena.lite.tsx`, `assets/Panel.lite.tsx`: komponenty ze stanem, getterem, `Show`, `For`, `Slot`, `useRef`, `onMount` i `css`.

@@ -19,7 +19,7 @@ i z powrotem (RTT) oraz jak bardzo się waha. Z opcją `-M do` i rozmiarem `-s` 
 największy pakiet przechodzi bez fragmentacji, czyli MTU ścieżki.
 
 `tracepath` z tego samego pakietu iputils pokazuje kolejne przeskoki do celu i wykrywa MTU ścieżki
-(PMTU), bez roota i bez dodatkowych uprawnień. W tej paczce jest opisany jako alias: sekcja 12 i plik
+(PMTU), bez roota i bez dodatkowych uprawnień. W tej paczce jest opisany jako alias: sekcja „Alias `tracepath`: ścieżka i PMTU bez roota” i plik
 `references/tracepath.md`.
 
 Najważniejsze: `ping` działa na kontach `admin` i `agent` bez `sudo` (plik `/usr/bin/ping` ma
@@ -43,7 +43,7 @@ strat: przy częściowej stracie `ping` kończy się kodem 0.
 | Pytanie | Pierwszy wybór | Uwagi |
 |---|---|---|
 | na którym przeskoku giną pakiety | `mtr -r -c 50 -n HOST` | `mtr` łączy `ping` i trasę; jest w katalogu (skill `narzedzia-archiwa-siec`) |
-| którędy idą pakiety, jakie MTU ścieżki | `tracepath -n HOST` | bez roota, UDP; sekcja 12 |
+| którędy idą pakiety, jakie MTU ścieżki | `tracepath -n HOST` | bez roota, UDP; sekcja „Alias `tracepath`: ścieżka i PMTU bez roota” |
 | czy port TCP odpowiada | `nc -zv HOST PORT`, `curl -v` | ICMP nie mówi nic o usłudze |
 | przepustowość | `iperf3` | `ping` mierzy opóźnienie, nie pasmo |
 | czy pakiety dochodzą do interfejsu | `sudo tcpdump -i IFACE icmp` | gdy `ping` milczy, a host na pewno działa |
@@ -394,7 +394,7 @@ awk -F'time=' '/time=/{split($2,a," "); if (a[1] > 20) print}' "$TMPDIR/ping-vra
 ## 17. Raport z diagnozy
 
 Raport zawiera: cel i drogę (interfejs z `ip route get`), polecenie z opcjami, czas i wielkość próby,
-wiersze podsumowania (strata, `rtt min/avg/max/mdev`), ocenę według progów z sekcji 8, wynik pomiaru z
+wiersze podsumowania (strata, `rtt min/avg/max/mdev`), ocenę według progów z sekcji „Ocena wyniku”, wynik pomiaru z
 drugiej strony lub drugiej drogi oraz następny krok (`mtr`, `tracepath`, `iperf3`, zgłoszenie do dostawcy).
 
 ## 18. Słownik pojęć

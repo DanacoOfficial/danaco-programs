@@ -116,10 +116,10 @@ Jedno zadanie na zapytanie, liczba elementów podana wprost, kontekst przed pyta
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/sprawdz-odpowiedz.sh` | po każdym wywołaniu: `odpowiedz-pelna` albo `odpowiedz-uciete` (kod 1); `--czysty` usuwa znacznik |
-| `references/wydajnosc-i-czasy.md` | gdy planujesz limit czasu, liczbę wątków i pamięć |
-| `references/jakosc-wyniku.md` | przy ekstrakcji JSON (`--json-schema`), korekcie, odpowiedziach z kontekstu, doborze temperatury |
-| `references/pulapki-i-ograniczenia.md` | gdy odpowiedź jest ucięta, wyniki się powtarzają albo zadanie przekracza możliwości modelu |
-| `references/lancuchy-i-weryfikacja.md` | gdy wynik idzie dalej w łańcuchu narzędzi albo trzeba go sprawdzić bez człowieka |
+| `references/performance-and-timings.md` | gdy planujesz limit czasu, liczbę wątków i pamięć |
+| `references/result-quality.md` | przy ekstrakcji JSON (`--json-schema`), korekcie, odpowiedziach z kontekstu, doborze temperatury |
+| `references/pitfalls-and-limitations.md` | gdy odpowiedź jest ucięta, wyniki się powtarzają albo zadanie przekracza możliwości modelu |
+| `references/chains-and-verification.md` | gdy wynik idzie dalej w łańcuchu narzędzi albo trzeba go sprawdzić bez człowieka |
 
 ---
 

@@ -1,3 +1,4 @@
+<!-- Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official -->
 # Standard skilli i opisów katalogu programów Danaco
 
 Wiążący wzór paczek skilli w `catalog/skills/` i opisów w rejestrze (standard 2, decyzja właściciela
@@ -12,10 +13,10 @@ przechodzi kontroli, nie trafia do gałęzi `main` repozytorium `DanacoGroup/dan
 |---|---|---|---|---|
 | dziedzina | `catalog/categories.json` | definicja narzędzia, `dzialy` | 450–500 znaków | co obejmuje dziedzina, kiedy obowiązkowo użyć jej programów (z przykładami programów), polecenie pobrania wykazu narzędziem `lista` |
 | program w wykazie | `krotki_opis` wpisu | `lista` | 450–500 znaków | co program robi, czym się wyróżnia, kiedy go wybrać, a kiedy sąsiedni program |
-| program w pełni | `opis_szczegolowy` wpisu + paczka skilla | `opis` | 1200–3000 znaków + paczka | stały układ sekcji (rozdz. 7) i cała paczka `skills/<nazwa>/` |
+| program w pełni | `opis_szczegolowy` wpisu + paczka skilla | `opis` | 1200–3000 znaków + paczka | stały układ sekcji (rozdział „Opisy w rejestrze”) i cała paczka `skills/<nazwa>/` |
 
 Każdy z tych tekstów: po polsku z polskimi znakami, bez emoji, bez nazwy programu jako pierwszego
-słowa, bez reklamy i bez zapisów licencyjnych (rozdz. 10). `krotki_opis` i opis dziedziny w jednym wierszu.
+słowa, bez reklamy i bez zapisów licencyjnych (rozdział „Zapisy licencyjne”). `krotki_opis` i opis dziedziny w jednym wierszu.
 
 ## 2. Jedna paczka na program
 
@@ -42,7 +43,9 @@ słowa, bez reklamy i bez zapisów licencyjnych (rozdz. 10). `krotki_opis` i opi
 ```
 
 - Objętość paczki wynika z programu według metody skill-creatora (decyzja właściciela z 10.10.2026).
-  Są dwie klasy programów:
+  Są dwie klasy programów w paczce, a w rejestrze trzy klasy dla hooka obowiązku opisu (podstawowe, złożone
+  z `"skill_required": true` — hook odrzuca uruchomienie do czasu odczytu skilla, pole wyklucza się z
+  `skill_optional` — oraz maszyny wirtualne; opis pól: `README.md`, sekcja „Wpis”):
   1. **Proste polecenia** o oczywistym działaniu (`ls`, `cat`, `wc`, `sort` i podobne), dla których
      obowiązkowe czytanie skilla tylko zużywa tokeny: wpis ma `"skill_opcjonalny": true`, a każda pułapka
      tej konfiguracji serwera (nakładka, zmienna, zamknięty `~`, kosz, ścieżki) jest w `opis_szczegolowy`
@@ -176,7 +179,7 @@ api-pl ceidg --nip 5250001009
 
 Wpis przepisany według tego standardu ma pole `"standard": 2`. Wtedy:
 
-- `krotki_opis` — 450–500 znaków, jeden wiersz (rozdz. 1);
+- `krotki_opis` — 450–500 znaków, jeden wiersz (rozdział „Trzy poziomy informacji dla modelu”);
 - `opis_szczegolowy` — 1200–3000 znaków, wiersze w stałym układzie sekcji, każda od początku wiersza,
   w tej kolejności:
 
@@ -194,7 +197,7 @@ Aliasy: …                               (opcjonalnie, gdy aliases.json wskazuj
 Pełna instrukcja: skill <nazwa> — /danaco-nexus/danaco-programs/catalog/skills/<nazwa>/SKILL.md
 ```
 
-- `skill` = własna paczka programu (rozdz. 2).
+- `skill` = własna paczka programu (rozdział „Jedna paczka na program”).
 - Pola `opis_wykaz` i `opis_pelny` są wycofane (10.10.2026); narzędzie `lista` pokazuje `krotki_opis`.
 
 Okres przejściowy: wpis bez pola `standard` zachowuje stare długości (`krotki_opis` 15–500,
@@ -229,8 +232,8 @@ Po zmianach: `flock /danaco-nexus/danaco-programs/catalog/.registry-lock python3
 ## 10. Zapisy licencyjne
 
 Decyzja właściciela z 10.10.2026. Jedynym zapisem licencyjnym w katalogu (paczki skilli, wpisy rejestru,
-opisy dziedzin) jest licencja Danaco na treść: pole `license` w `SKILL.md` (rozdz. 4) i stopka plików
-(rozdz. 5).
+opisy dziedzin) jest licencja Danaco na treść: pole `license` w `SKILL.md` (rozdział „Frontmatter `SKILL.md`”) i stopka plików
+(rozdział „Nagłówki i stopki pozostałych plików”).
 
 - Nie piszesz o licencji programu, modelu, wag, biblioteki, zależności, danych ani zasobu — także
   neutralnie (`MIT`, `Apache-2.0`, `GPL`, „wolne komercyjnie”), w tabelach, nawiasach i opisach.

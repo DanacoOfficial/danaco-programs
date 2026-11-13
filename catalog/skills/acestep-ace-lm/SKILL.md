@@ -13,10 +13,10 @@ metadata:
 
 # acestep-ace-lm — opis i tekst na kody audio
 
-`acestep-ace-lm` (`/danaco-nexus/danaco-programs/bin/acestep-ace-lm`, acestep.cpp na ggml) to etap 1
-dwuetapowego potoku ACE-Step 1.5: czyta żądanie JSON, uruchamia model językowy 5Hz i zapisuje obok
+`acestep-ace-lm` (`/danaco-nexus/danaco-programs/bin/acestep-ace-lm`, acestep.cpp na ggml) to krok kodów audio
+dwukrokowego potoku ACE-Step 1.5: czyta żądanie JSON, uruchamia model językowy 5Hz i zapisuje obok
 **wzbogacone żądanie** z dopisanym `0` przed rozszerzeniem (`podklad.json` → `podklad0.json`) —
-z tekstem piosenki, tempem, tonacją i kodami audio. Plik wejściowy zostaje bez zmian. Etap 2 to
+z tekstem piosenki, tempem, tonacją i kodami audio. Plik wejściowy zostaje bez zmian. Krok syntezy dźwięku to
 `acestep-ace-synth` (`podklad0.json` → `podklad00.wav`).
 
 Modele: `/danaco-nexus/danaco-programs/models/muzyka/ace-step-1.5-gguf` (`--models`):
@@ -28,9 +28,9 @@ CPU, bez sieci; szczyt pamięci ok. 4 GB. Czas: 6–14 s przy wolnym serwerze, 5
 
 | Zadanie | Program |
 |---|---|
-| piosenka albo podkład z opisu (etap 1) | `acestep-ace-lm`, potem `acestep-ace-synth` |
+| piosenka albo podkład z opisu (krok kodów audio) | `acestep-ace-lm`, potem `acestep-ace-synth` |
 | wiele zamówień pod rząd bez ponownego ładowania modeli | `acestep-ace-server` |
-| cover i repaint gotowego nagrania (bez etapu 1) | `acestep-ace-synth --src-audio` |
+| cover i repaint gotowego nagrania (bez kroku kodów audio) | `acestep-ace-synth --src-audio` |
 | instrumentalne tło, efekty | `python-stable-audio` |
 | dokładna melodia i akordy | `musescore`, `lilypond` + `sfizz_render` |
 | lektor | `python-lektor-voxcpm`, `piper` |
@@ -47,7 +47,7 @@ CPU, bez sieci; szczyt pamięci ok. 4 GB. Czas: 6–14 s przy wolnym serwerze, 5
 | `bpm`, `keyscale` | wiążące tempo i tonacja; tempo z `caption` nie jest wiążące |
 | `seed`, `lm_seed` | ziarna syntezy i etapu LM — do powtarzalności oba |
 | `lm_model`, `synth_model` | nazwy plików GGUF w `--models` |
-| `inference_steps`, `shift`, `output_format` | parametry etapu 2 (`wav16`, `wav24`, `wav32`, `mp3`) |
+| `inference_steps`, `shift`, `output_format` | parametry kroku syntezy dźwięku (`wav16`, `wav24`, `wav32`, `mp3`) |
 
 Z `use_cot_caption: true` opis „spokojny instrumentalny podkład fortepianowy, wolne tempo” został
 przepisany na „energetic… Balkan… 125 bpm”; bez pól `bpm`/`keyscale` model wybrał 136 bpm i A-moll
@@ -73,7 +73,7 @@ grep -o 'Wrote [^ ]*' lm.log
 ```
 
 Przed syntezą zawsze przeczytaj `podklad0.json`: `caption`, `lyrics`, `bpm`, `keyscale` to dokładnie
-to, co zagra etap 2. Nazwę wyniku czytaj z wiersza `Wrote …` dziennika.
+to, co zagra krok syntezy dźwięku. Nazwę wyniku czytaj z wiersza `Wrote …` dziennika.
 
 ### Przepis 2. Pomoc i obowiązkowe argumenty
 

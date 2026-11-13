@@ -70,7 +70,7 @@ dlatego pliki konfiguracyjne i pamięć podręczną Blendera przenosi na pamię�
 | `-- --cycles-device CPU` | wskazanie CPU dla Cycles; bez tego render szuka GPU |
 
 Pełna tabela opcji, sprawdzone fakty o silnikach i operatorach API 5.x:
-`references/podstawy-cli-i-api.md`.
+`references/cli-and-api-basics.md`.
 
 ## Model mentalny
 
@@ -91,12 +91,12 @@ Render poprawny technicznie, ale bez idei, jest typowym błędem agenta: domyśl
 na środku. Kolejność jest stała i każdy krok ma plik z wiedzą:
 
 1. **Koncepcja ujęcia** (10 minut, bez renderu): rdzeń w zdaniu, cztery idee różne co do światła, tła albo
-   kompozycji, test banału, karta ujęcia (`assets/karta-ujecia.yaml`) → `references/koncepcja-ujecia.md`.
+   kompozycji, test banału, karta ujęcia (`assets/karta-ujecia.yaml`) → `references/shot-concept.md`.
 2. **Szkice**: jeden wiersz `kierunki.tsv` na ideę, seria w 480 x 600 przy 32 próbkach, 3-5 s na wariant →
-   `scripts/warianty-ujec.sh` (wzór wiersza: `assets/kierunki-wzor.tsv`), budżet: `references/budzet-probek.md`.
+   `scripts/warianty-ujec.sh` (wzór wiersza: `assets/kierunki-wzor.tsv`), budżet: `references/sample-budget.md`.
 3. **Oglądanie każdego renderu** narzędziem Read na PNG i pomiar techniczny (`scripts/pomiar-ujecia.py` przez
    `python-ocena`): przepalenia, zaczernienia, rozstęp jasności, szum tła, dotyk brzegu →
-   `references/ocena-i-wybor.md`. Pomiar mówi, czego oko nie policzy; ideę ocenia oko.
+   `references/evaluation-and-selection.md`. Pomiar mówi, czego oko nie policzy; ideę ocenia oko.
 4. **Wybór i poprawa jednej wady**, ponowny szkic; trzecia iteracja bez poprawy to powrót do koncepcji.
 5. **Finał** w docelowej rozdzielczości po policzeniu czasu, ponowne oglądanie w 100% i w detalu.
 
@@ -134,7 +134,7 @@ test -s kula.png && echo plik-utworzony
 
 Skrypt `scena-kula.py` buduje kulę z materiałem Principled, światło Area i kamerę, a potem
 renderuje 480×360 przy 16 próbkach z odszumianiem. Wzorzec parametryczny sceny opisuje
-`references/podstawy-cli-i-api.md`.
+`references/cli-and-api-basics.md`.
 
 ### Eksport siatki do STL
 
@@ -218,7 +218,7 @@ python-ocena $S/scripts/pomiar-ujecia.py puszka.png | awk -F'\t' 'NR == 2 { prin
 ```
 
 Nadruk ma proporcję obwodu do wysokości, ok. 1,7:1, a nazwa leży w środkowych 30% szerokości, bo kamera widzi
-jedną trzecią obwodu (`references/materialy-pbr.md`).
+jedną trzecią obwodu (`references/pbr-materials.md`).
 
 ### Pudełko z nadrukiem frontu
 
@@ -261,7 +261,7 @@ test -s seria/plansza.jpg && echo plansza-gotowa
 # oczekiwane: plansza-gotowa
 ```
 
-Potem `Read` na `seria/plansza.jpg` i na każdy PNG osobno, wybór wariantu według `references/ocena-i-wybor.md`.
+Potem `Read` na `seria/plansza.jpg` i na każdy PNG osobno, wybór wariantu według `references/evaluation-and-selection.md`.
 
 ### Logo z SVG jako złota bryła
 
@@ -287,7 +287,7 @@ python-ocena $S/scripts/porownaj-probki.py probki | awk -F'\t' 'NR > 1 && $2 == 
 # oczekiwane: 3
 ```
 
-Zmierzone liczby (czas i błąd względem wzorca 128 próbek) są w `references/budzet-probek.md`; odszumianie
+Zmierzone liczby (czas i błąd względem wzorca 128 próbek) są w `references/sample-budget.md`; odszumianie
 OIDN przy 8 próbkach daje mniejszy błąd niż obraz surowy przy 32.
 
 ### Packshot produktu z modelu glb
@@ -303,7 +303,7 @@ bash $S/b8.sh -P $S/studio-produkt.py -- --model $M --wysokosc 0.26 --rozdzielcz
 
 Kolejność jest stała: podgląd, szacunek czasu, finał. Decyzje o tle, HDRI, kadrze i ekspozycji,
 wymagania sklepów oraz pomiary: `references/packshot.md`. Obrót 360° i wideo:
-`references/animacja-i-wideo.md`. Mockupy: `references/mockupy.md`.
+`references/animation-and-video.md`. Mockupy: `references/mockups.md`.
 
 ## Najczęstsze pułapki
 
@@ -316,7 +316,7 @@ wymagania sklepów oraz pomiary: `references/packshot.md`. Obrót 360° i wideo:
 - Komunikat `EGL Error 0x3009` przy EEVEE przez llvmpipe jest nieszkodliwy.
 - Szacunek czasu z małych renderów zaniża finał; dolicz 25%.
 
-Pełny katalog objaw, przyczyna, naprawa: `references/bledy.md`.
+Pełny katalog objaw, przyczyna, naprawa: `references/errors.md`.
 
 ## Weryfikacja wyniku
 
@@ -334,17 +334,17 @@ Brak błędu nie dowodzi, że wynik jest dobry. Po każdym renderze:
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/podstawy-cli-i-api.md` | pełna tabela opcji, fakty o silnikach i operatorach 5.x, szkielet sceny od zera, import i eksport modeli |
+| `references/cli-and-api-basics.md` | pełna tabela opcji, fakty o silnikach i operatorach 5.x, szkielet sceny od zera, import i eksport modeli |
 | `references/packshot.md` | zdjęcie produktu: światło, tło, HDRI, kadry, wymagania sklepów, pomiary ekspozycji |
-| `references/animacja-i-wideo.md` | obrót 360°, klucze i interpolacja w API 5.x, render sekwencji, wideo z klatek |
-| `references/mockupy.md` | mockup identyfikacji: skala, światło, kamera, materiały, grafika na UV, gotowa scena wizytówki |
-| `references/koncepcja-ujecia.md` | przed pierwszym renderem: rdzeń, cztery idee, test banału, karta ujęcia, banały branży |
-| `references/swiatlo-i-kamera.md` | dobór światła (trzypunktowe, twarde, okno), HDRI, ogniskowa, kadr, głębia ostrości z liczbami |
-| `references/materialy-pbr.md` | tekstury ambientCG, skala w metrach, nadruk na walcu, metal, szkło, fazowanie |
-| `references/budzet-probek.md` | ile próbek i jaka rozdzielczość na etapie, czas i błąd OIDN, szacunek finału |
-| `references/ocena-i-wybor.md` | po serii szkiców: oglądanie, pomiar, python-ocena, wybór, finał |
-| `references/bledy.md` | coś nie działa: objaw, przyczyna, naprawa |
-| `references/przyklady-pomiarow.md` | liczby z przebiegów: packshot butelki, tło przezroczyste, turntable, mockup wizytówki |
+| `references/animation-and-video.md` | obrót 360°, klucze i interpolacja w API 5.x, render sekwencji, wideo z klatek |
+| `references/mockups.md` | mockup identyfikacji: skala, światło, kamera, materiały, grafika na UV, gotowa scena wizytówki |
+| `references/shot-concept.md` | przed pierwszym renderem: rdzeń, cztery idee, test banału, karta ujęcia, banały branży |
+| `references/lighting-and-camera.md` | dobór światła (trzypunktowe, twarde, okno), HDRI, ogniskowa, kadr, głębia ostrości z liczbami |
+| `references/pbr-materials.md` | tekstury ambientCG, skala w metrach, nadruk na walcu, metal, szkło, fazowanie |
+| `references/sample-budget.md` | ile próbek i jaka rozdzielczość na etapie, czas i błąd OIDN, szacunek finału |
+| `references/evaluation-and-selection.md` | po serii szkiców: oglądanie, pomiar, python-ocena, wybór, finał |
+| `references/errors.md` | coś nie działa: objaw, przyczyna, naprawa |
+| `references/examples-measurements.md` | liczby z przebiegów: packshot butelki, tło przezroczyste, turntable, mockup wizytówki |
 | `scripts/ujecie.py` | parametryczne ujęcie: puszka, butelka, pudełko, model, logo z SVG; światło, tło, kamera, obrót |
 | `scripts/warianty-ujec.sh` | seria wariantów z `kierunki.tsv`: PNG, czasy, plansza, pomiary |
 | `scripts/pomiar-ujecia.py` | miary techniczne renderu (przez `python-ocena`) z werdyktem |

@@ -33,7 +33,7 @@ import results_output  # noqa: E402
 import session_summary  # noqa: E402
 from module_loader import load_module  # noqa: E402
 
-os.environ.pop("DCC_BACKGROUND_AGENTS_ALLOWED_MODELS", None)  # lista modeli w opisie `model` ma pochodzić z agents.json, jak w zrzutach, nie ze środowiska sesji
+os.environ.pop("DANACO_CODE_CLI_BACKGROUND_AGENTS_ALLOWED_MODELS", None)  # lista modeli w opisie `model` ma pochodzić z agents.json, jak w zrzutach, nie ze środowiska sesji
 AGENTS = load_module("danaco_agents_mcp_watch", MCP / "danaco-agents-mcp.py")
 SESSION = "s1"
 ACCOUNT = "danaco-official"
@@ -63,10 +63,10 @@ class WatchCase(unittest.TestCase):
         W.INTERVAL_S = 0.05
         (root / "project").mkdir()
         self.env = mock.patch.dict(os.environ, {**LAUNCH_ENABLED, "TMPDIR": str(root), "CLAUDE_CODE_SESSION_ID": SESSION,
-                                                "DCC_TOOLS_CORE_RESULTS_DIR": str(root / "results"),
-                                                "DCC_TOOLS_CORE_AUDIT_FILE": str(root / "audit.jsonl")})
+                                                "DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR": str(root / "results"),
+                                                "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE": str(root / "audit.jsonl")})
         self.env.start()
-        for name in [k for k in os.environ if (k.startswith("DCC_") and k not in ("DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE"))
+        for name in [k for k in os.environ if (k.startswith("DANACO_CODE_CLI_") and k not in ("DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR", "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE") and k not in LAUNCH_ENABLED)
                      or k == "DANACO_SUBAGENT" or (k.startswith("DANACO_CODE_CLI_") and k not in LAUNCH_ENABLED)]:
             os.environ.pop(name)
         mcp_resources.reset()

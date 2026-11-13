@@ -154,7 +154,7 @@ depcruise src --config reguly.cjs 2> /dev/null || echo "kod=$?"
 ```
 
 `$1` w `to.pathNot` to grupa z `from.path`: import wewnątrz własnej funkcji (`koszyk/pomoc.js`) przechodzi.
-Więcej wzorców: `references/wzorce-regul-architektury.md`.
+Więcej wzorców: `references/architecture-rule-patterns.md`.
 
 ## 5. Pułapki
 
@@ -175,8 +175,8 @@ Więcej wzorców: `references/wzorce-regul-architektury.md`.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/wzorce-regul-architektury.md` | piszesz reguły: warstwy, granice funkcji, monorepo, zakazane pakiety, `devDependencies`, sieroty, opcje `options` |
-| `references/grafy-baseline-i-ci.md` | formaty wyjścia i filtry grafu, linia bazowa i jej tryby, kontrola w CI i hak przed commitem, porównanie z madge i knip |
+| `references/architecture-rule-patterns.md` | piszesz reguły: warstwy, granice funkcji, monorepo, zakazane pakiety, `devDependencies`, sieroty, opcje `options` |
+| `references/graphs-baseline-and-ci.md` | formaty wyjścia i filtry grafu, linia bazowa i jej tryby, kontrola w CI i hak przed commitem, porównanie z madge i knip |
 | `assets/projekt-probny/.dependency-cruiser.cjs` | reguły projektu próbnego (warstwy, cykle, sieroty) — wzór pierwszej konfiguracji |
 | `assets/projekt-probny/src/ui/widok.js` | moduł UI importujący warstwę danych na skróty |
 | `assets/projekt-probny/src/domena/faktura.js` | moduł domeny, część cyklu z warstwą danych |

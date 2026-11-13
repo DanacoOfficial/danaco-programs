@@ -27,7 +27,7 @@ ASSIGNEE = ts.ASSIGNEE
 SERVER_MODULE = load_module("danaco_tasks_mcp", MCP / "danaco-tasks-mcp.py")
 
 SESSION = "sess-tasks"
-CONTROL_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DCC_MAIN_AGENT_")
+CONTROL_PREFIXES = ("DANACO_CODE_CLI_TOOLS_", "DANACO_CODE_CLI_TOOLS_", "DANACO_CODE_CLI_MAIN_AGENT_")
 
 
 class ServerCase(unittest.TestCase):
@@ -38,13 +38,13 @@ class ServerCase(unittest.TestCase):
         self.root = Path(os.path.realpath(self.tmp.name))
         self.env = mock.patch.dict(os.environ, {
             "TMPDIR": str(self.root), "CLAUDE_CODE_SESSION_ID": SESSION, "CLAUDE_CONFIG_DIR": str(self.root / "config"),
-            "DCC_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"), "DCC_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"),
-            "DCC_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"), "DCC_TOOLS_TASKS_DIR": str(self.root / "tasks"),
-            "DCC_TOOLS_CORE_SCHEMA_LEVEL": "full", "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1"})
+            "DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR": str(self.root / "results"), "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE": str(self.root / "audit.jsonl"),
+            "DANACO_CODE_CLI_TOOLS_CORE_CACHE_DIR": str(self.root / "cache"), "DANACO_CODE_CLI_TOOLS_TASKS_DIR": str(self.root / "tasks"),
+            "DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": "full", "DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT": "1"})
         self.env.start()
         for name in [n for n in os.environ if n.startswith(CONTROL_PREFIXES) and n not in (
-                "DCC_TOOLS_CORE_RESULTS_DIR", "DCC_TOOLS_CORE_AUDIT_FILE", "DCC_TOOLS_CORE_CACHE_DIR", "DCC_TOOLS_TASKS_DIR",
-                "DCC_TOOLS_CORE_SCHEMA_LEVEL", "DCC_TOOLS_CORE_STRUCTURED_OUTPUT")]:
+                "DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR", "DANACO_CODE_CLI_TOOLS_CORE_AUDIT_FILE", "DANACO_CODE_CLI_TOOLS_CORE_CACHE_DIR", "DANACO_CODE_CLI_TOOLS_TASKS_DIR",
+                "DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL", "DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT")]:
             os.environ.pop(name)
         os.environ.pop("DANACO_SESSION", None)
         self.out: list = []
@@ -88,13 +88,13 @@ class ContractTests(ServerCase):
     def test_tool_set_and_report_switch(self):
         self.assertEqual(sorted(self.tools()), ["danaco_report", "danaco_status", "danaco_task_create", "danaco_task_get",
                                                 "danaco_task_list", "danaco_task_update"])
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_REPORT_ENABLED": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_REPORT_ENABLED": "0"}):
             self.assertNotIn("danaco_report", self.tools())
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_ENABLED": "0"}):
             self.assertNotIn("danaco_report", self.tools())
 
     def test_input_names_match_builtin_task_tools(self):
-        """D-11: pola wejścia wbudowanych TaskCreate/TaskGet/TaskUpdate zachowane w schematach."""
+        """Zachowanie pól wejścia wbudowanych TaskCreate/TaskGet/TaskUpdate w schematach."""
         tools = self.tools()
         create = set(tools["danaco_task_create"]["inputSchema"]["properties"])
         update = set(tools["danaco_task_update"]["inputSchema"]["properties"])
@@ -116,11 +116,11 @@ class ContractTests(ServerCase):
         self.assertEqual(result["structuredContent"]["error"]["code"], "invalid_argument")
 
     def test_schema_levels_hide_extended_fields(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "basic"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": "basic"}):
             props = self.tools()["danaco_task_list"]["inputSchema"]["properties"]
         self.assertNotIn("view", props)
         self.assertIn("status", props)
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "standard"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": "standard"}):
             self.assertIn("view", self.tools()["danaco_task_list"]["inputSchema"]["properties"])
             self.assertIn("search", self.tools()["danaco_task_list"]["inputSchema"]["properties"])
             self.assertNotIn("description_max_chars", self.tools()["danaco_task_get"]["inputSchema"]["properties"])
@@ -166,11 +166,11 @@ class CreateTests(ServerCase):
         self.create("Ten sam temat")
         text = self.text("danaco_task_create", {"subject": "ten sam  temat", "dedupe": True})
         self.assertEqual(text, "OK 1 dup=1")
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_TASKS_DEDUPE": "1"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_DEDUPE": "1"}):
             self.assertEqual(self.text("danaco_task_create", {"subject": "TEN SAM TEMAT"}), "OK 1 dup=1")
 
     def test_task_limit_variable(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_TASKS_MAX": "2"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_MAX": "2"}):
             self.create("a")
             self.create("b")
             result = self.call("danaco_task_create", {"subject": "c"})
@@ -297,14 +297,14 @@ class ListTests(ServerCase):
     def test_markdown_and_json_formats(self):
         markdown = self.text("danaco_task_list", {"format": "markdown"})
         self.assertTrue(markdown.startswith("| id | status"))
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_TASKS_LIST_FORMAT": "markdown"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_LIST_FORMAT": "markdown"}):
             self.assertTrue(self.text("danaco_task_list").startswith("| id | status"))
         payload = json.loads(self.text("danaco_task_list", {"format": "json"}))
         self.assertEqual([t["id"] for t in payload["tasks"]], ["1", "2", "3"])
         self.assertNotIn("meta", payload)
 
     def test_old_completed_hidden_with_hint(self):
-        path = Path(os.environ["DCC_TOOLS_TASKS_DIR"]) / f"{SESSION}.json"
+        path = Path(os.environ["DANACO_CODE_CLI_TOOLS_TASKS_DIR"]) / f"{SESSION}.json"
         state = json.loads(path.read_text(encoding="utf-8"))
         state["tasks"]["1"]["closed_at"] = "2020-01-01T00:00:00Z"
         path.write_text(json.dumps(state), encoding="utf-8")
@@ -362,7 +362,7 @@ class UpdateTests(ServerCase):
         self.assertEqual(text, "OK 1 r2\nunblocked: 2")
         self.create("c")
         self.create("d", blockedBy=["3"])
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_TASKS_AUTO_UNBLOCK": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_AUTO_UNBLOCK": "0"}):
             self.assertEqual(self.text("danaco_task_update", {"taskId": "3", "status": "completed"}), "OK 3 r2")
 
     def test_bulk_delete_and_deleted_confirmation(self):
@@ -445,7 +445,7 @@ class BoardFileTests(ServerCase):
         self.assertIn("- [x] **1** Pierwsze — priorytet high · zrobione", board)
 
     def test_board_sync_can_be_disabled(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_TASKS_BOARD_SYNC": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_BOARD_SYNC": "0"}):
             self.create("a")
         self.assertFalse(self.session_file("tasks.md").exists())
 
@@ -472,10 +472,10 @@ class MirrorTests(ServerCase):
         self.assertEqual(self.mirror_file(".highwatermark").read_text(encoding="utf-8"), "2")
 
     def test_mirror_can_be_disabled_or_redirected(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_TASKS_NATIVE_SYNC": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_NATIVE_SYNC": "0"}):
             self.create("a")
         self.assertFalse(self.mirror_file("1.json").exists())
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_TASKS_NATIVE_DIR": str(self.root / "elsewhere")}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_NATIVE_DIR": str(self.root / "elsewhere")}):
             self.create("b")
         self.assertTrue((self.root / "elsewhere" / SESSION / "2.json").exists())
 
@@ -507,7 +507,7 @@ class DefaultOutputTests(ServerCase):
 
     def setUp(self) -> None:
         super().setUp()
-        os.environ.pop("DCC_TOOLS_CORE_STRUCTURED_OUTPUT")
+        os.environ.pop("DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT")
 
     def records(self) -> list[dict]:
         path = self.session_file("structured.jsonl")
@@ -544,7 +544,7 @@ class StateTests(ServerCase):
         self.assertEqual(len(self.text("danaco_task_list").split("\n")), 1)
 
     def test_default_state_directory_uses_session_directory_then_tmpdir(self):
-        os.environ.pop("DCC_TOOLS_TASKS_DIR")
+        os.environ.pop("DANACO_CODE_CLI_TOOLS_TASKS_DIR")
         with mock.patch.dict(os.environ, {"DANACO_SESSION": str(self.root / "session-dir")}):
             self.assertEqual(SERVER_MODULE.tasks_dir(), str(self.root / "session-dir" / "tasks"))
         self.assertEqual(SERVER_MODULE.tasks_dir(), str(self.root / "danaco-tools" / "tasks"))
@@ -562,7 +562,7 @@ class StateTests(ServerCase):
         self.assertFalse(any(r["isError"] for r in responses))
         ids = sorted(int(r["structuredContent"]["created"][0]) for r in responses)
         self.assertEqual(ids, list(range(1, 49)))
-        state = json.loads((Path(os.environ["DCC_TOOLS_TASKS_DIR"]) / f"{SESSION}.json").read_text(encoding="utf-8"))
+        state = json.loads((Path(os.environ["DANACO_CODE_CLI_TOOLS_TASKS_DIR"]) / f"{SESSION}.json").read_text(encoding="utf-8"))
         self.assertEqual(len(state["tasks"]), 48)
         board = self.session_file("tasks.md").read_text(encoding="utf-8")
         self.assertIn("otwarte 48", board)
@@ -574,7 +574,7 @@ class GuardTests(ServerCase):
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_TASKS_ENABLED": "0"}):
             self.assertTrue(self.text("danaco_task_list").startswith("ERR disabled: "))
         with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_MAIN_AGENT_TASKS_TOOLS_FILTER_ENABLED": "1",
-                                          "DCC_MAIN_AGENT_TASKS_TOOLS_ALLOWED": "danaco_task_get,danaco_task_list"}):
+                                          "DANACO_CODE_CLI_MAIN_AGENT_TASKS_TOOLS_ALLOWED": "danaco_task_get,danaco_task_list"}):
             self.assertEqual(self.text("danaco_task_list"), "0")
             self.assertTrue(self.text("danaco_task_create", {"subject": "a"}).startswith("ERR disabled: "))
 
@@ -588,8 +588,8 @@ class ProcessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = os.path.realpath(tmp)
             env = {k: v for k, v in os.environ.items() if not k.startswith(CONTROL_PREFIXES)}
-            env.update(TMPDIR=root, CLAUDE_CODE_SESSION_ID="proc-sess", DCC_TOOLS_CORE_RESULTS_DIR=f"{root}/results",
-                       DCC_TOOLS_TASKS_DIR=f"{root}/tasks", DCC_TOOLS_CORE_CACHE_DIR=f"{root}/cache", HOME=root)
+            env.update(TMPDIR=root, CLAUDE_CODE_SESSION_ID="proc-sess", DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR=f"{root}/results",
+                       DANACO_CODE_CLI_TOOLS_TASKS_DIR=f"{root}/tasks", DANACO_CODE_CLI_TOOLS_CORE_CACHE_DIR=f"{root}/cache", HOME=root)
             env.pop("CLAUDE_CONFIG_DIR", None)
             def run(*calls) -> dict:
                 output = subprocess.run([sys.executable, str(MCP / "danaco-tasks-mcp.py")], input="\n".join(map(json.dumps, calls)) + "\n",

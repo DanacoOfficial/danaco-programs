@@ -26,23 +26,23 @@ koncepcji — skill `myslenie-koncepcyjne`. Nie powtarzam ich tutaj.
 ## Jak myśleć o zadaniu
 
 1. **Najpierw koncepcja, potem `add`.** Rdzeń produktu w jednym zdaniu → złoża → 3 kierunki różniące się
-   ideą → test → karta w pięciu wierszach (`references/koncepcja-ekranu.md`). Domyślny wygląd shadcn
+   ideą → test → karta w pięciu wierszach (`references/screen-concept.md`). Domyślny wygląd shadcn
    jest decyzją biblioteki, nie Twoją.
 2. **Tokeny przed komponentami.** Wygląd to `src/index.css` (`:root`, `.dark`, `@theme inline`), nie edycje
    w `ui/*`. Kontrast tokenów mierz skryptem, zanim zbudujesz ekran
-   (`references/motywy-i-tokeny.md`).
+   (`references/themes-and-tokens.md`).
 3. **Mało komponentów, jeden akcent.** 20 komponentów wystarcza na panel; jeden przycisk główny na ekran;
    karty tylko dla obiektów wybieranych i przesuwanych; akcent w 1–3 miejscach
-   (`references/dobor-komponentow.md`).
+   (`references/component-selection.md`).
 4. **Hierarchia z kroju i odstępu, nie z ramek.** Tytuł strony, linia podsumowania, akcja główna, tabela
    na tle strony; punkty łamania od szerokości treści (`@container`), nie okna
-   (`references/kompozycja-ekranow.md`).
+   (`references/screen-composition.md`).
 5. **Stany są połową ekranu.** Dane, pusty, brak wyników, ładowanie, błąd — każdy ze zrzutem
-   (`references/stany-puste-ladowanie-bledy.md`).
+   (`references/empty-loading-and-error-states.md`).
 6. **Radix daje klawiaturę, jeśli złożysz poprawnie.** Tytuł okna, etykiety pól, nazwy ikon, powrót fokusu
-   przy oknach z kodu (`references/dostepnosc-komponentow.md`).
+   przy oknach z kodu (`references/component-accessibility.md`).
 7. **Pętla zamiast pierwszego strzału.** 2–3 warianty → kontrola kodu, tokenów i przeglądarki → obejrzenie
-   zrzutów (Read na PNG) → poprawa → wybór (`references/petla-wariantow.md`).
+   zrzutów (Read na PNG) → poprawa → wybór (`references/variant-loop.md`).
 
 ## Kiedy shadcn, a kiedy inny program
 
@@ -60,17 +60,17 @@ koncepcji — skill `myslenie-koncepcyjne`. Nie powtarzam ich tutaj.
 
 | # | Krok | Plik |
 |---|---|---|
-| 0 | `shadcn info` albo `scripts/szkielet-aplikacji.sh` | `references/polecenia-cli.md` |
-| 1 | zlecenie na jedno zdanie, karta koncepcji | `references/koncepcja-ekranu.md` |
-| 2 | przegląd wzorców (`wzorce-przegladaj`), 3 cechy i 3 banały | `references/integracje.md` |
-| 3 | motyw: `src/index.css`, `scripts/kontrast-tokenow.py` | `references/motywy-i-tokeny.md` |
-| 4 | dobór i `add` komponentów | `references/dobor-komponentow.md` |
-| 5 | układ: powłoka, lista, tabela, ustawienia | `references/kompozycja-ekranow.md` |
-| 6 | stany i okna | `references/stany-puste-ladowanie-bledy.md`, `references/okna-i-nakladki.md` |
-| 7 | kontrola kodu: `scripts/kontrola-kodu-ui.py` | `references/kryteria-jakosci.md` |
-| 8 | zrzuty, pomiar, oglądanie: `scripts/zrzuty-projektu.sh` | `references/petla-wariantow.md` |
-| 9 | klawiatura: `scripts/dostepnosc-klawiatury.mjs` | `references/dostepnosc-komponentow.md` |
-| 10 | oddanie: karta, liczby z uruchomień, zrzuty obejrzane | `references/kryteria-jakosci.md` |
+| 0 | `shadcn info` albo `scripts/szkielet-aplikacji.sh` | `references/cli-commands.md` |
+| 1 | zlecenie na jedno zdanie, karta koncepcji | `references/screen-concept.md` |
+| 2 | przegląd wzorców (`wzorce-przegladaj`), 3 cechy i 3 banały | `references/integrations.md` |
+| 3 | motyw: `src/index.css`, `scripts/kontrast-tokenow.py` | `references/themes-and-tokens.md` |
+| 4 | dobór i `add` komponentów | `references/component-selection.md` |
+| 5 | układ: powłoka, lista, tabela, ustawienia | `references/screen-composition.md` |
+| 6 | stany i okna | `references/empty-loading-and-error-states.md`, `references/windows-and-overlays.md` |
+| 7 | kontrola kodu: `scripts/kontrola-kodu-ui.py` | `references/quality-criteria.md` |
+| 8 | zrzuty, pomiar, oglądanie: `scripts/zrzuty-projektu.sh` | `references/variant-loop.md` |
+| 9 | klawiatura: `scripts/dostepnosc-klawiatury.mjs` | `references/component-accessibility.md` |
+| 10 | oddanie: karta, liczby z uruchomień, zrzuty obejrzane | `references/quality-criteria.md` |
 
 ## Szybki start
 
@@ -152,7 +152,7 @@ $SKILL_DIR/scripts/zrzuty-projektu.sh proby/dobry wyniki-klawiatura --tylko-klaw
 |---|---|
 | `init -t vite -b radix -p nova -n NAZWA --no-monorepo -y </dev/null` | nowy projekt bez pytań |
 | `add KOMPONENT… -y [--overwrite] [--dry-run --diff] </dev/null` | kod komponentów; podgląd różnic |
-| `info`, `view`, `search`, `docs`, `apply`, `migrate`, `eject`, `build`, `registry validate` | `references/polecenia-cli.md` |
+| `info`, `view`, `search`, `docs`, `apply`, `migrate`, `eject`, `build`, `registry validate` | `references/cli-commands.md` |
 
 ## Pułapki serwera
 
@@ -168,23 +168,23 @@ $SKILL_DIR/scripts/zrzuty-projektu.sh proby/dobry wyniki-klawiatura --tylko-klaw
 
 ### references/
 
-- `references/przeplyw-pracy.md` — sięgnij na początku zlecenia: kolejność kroków i kontrole z progami.
-- `references/koncepcja-ekranu.md` — sięgnij przed pierwszym `add`: rdzeń, złoża, kierunki, karta.
-- `references/dobor-komponentow.md` — sięgnij, gdy wybierasz komponent albo wariant przycisku; pułapki komponentów.
-- `references/kompozycja-ekranow.md` — sięgnij przy układaniu powłoki, listy, tabeli, ustawień i gęstości.
-- `references/motywy-i-tokeny.md` — sięgnij przy `index.css`, trybie ciemnym, tokenach stanu i `motyw-shadcn`.
-- `references/okna-i-nakladki.md` — sięgnij przy Dialog, AlertDialog, Sheet, menu i toastach.
-- `references/stany-puste-ladowanie-bledy.md` — sięgnij przy każdym ekranie z danymi z zewnątrz.
-- `references/dostepnosc-komponentow.md` — sięgnij przy fokusie, klawiaturze, ARIA i kontroli klawiatury.
-- `references/rejestry-blokow.md` — sięgnij przy budowie rejestru marki albo ocenie cudzego bloku.
-- `references/kryteria-jakosci.md` — sięgnij przed oddaniem: progi i lista kontrolna.
-- `references/bledy-typowe-agenta.md` — sięgnij, gdy wynik jest poprawny, ale płaski; złe i dobre przykłady.
-- `references/petla-wariantow.md` — sięgnij przy porównaniu wariantów i czytaniu zrzutów.
-- `references/przyklad-panel-faktur.md` — sięgnij po rozpracowany przykład od zlecenia do oceny.
-- `references/diagnoza.md` — sięgnij, gdy coś nie działa: objaw, przyczyna, naprawa.
-- `references/polecenia-cli.md` — sięgnij przy automatyzacji CLI i aktualizacji komponentów.
-- `references/radix-czy-base.md` — sięgnij przy wyborze bazy i przenoszeniu kodu między bazami.
-- `references/integracje.md` — sięgnij, gdy potok obejmuje inne programy serwera.
+- `references/workflow.md` — sięgnij na początku zlecenia: kolejność kroków i kontrole z progami.
+- `references/screen-concept.md` — sięgnij przed pierwszym `add`: rdzeń, złoża, kierunki, karta.
+- `references/component-selection.md` — sięgnij, gdy wybierasz komponent albo wariant przycisku; pułapki komponentów.
+- `references/screen-composition.md` — sięgnij przy układaniu powłoki, listy, tabeli, ustawień i gęstości.
+- `references/themes-and-tokens.md` — sięgnij przy `index.css`, trybie ciemnym, tokenach stanu i `motyw-shadcn`.
+- `references/windows-and-overlays.md` — sięgnij przy Dialog, AlertDialog, Sheet, menu i toastach.
+- `references/empty-loading-and-error-states.md` — sięgnij przy każdym ekranie z danymi z zewnątrz.
+- `references/component-accessibility.md` — sięgnij przy fokusie, klawiaturze, ARIA i kontroli klawiatury.
+- `references/block-registries.md` — sięgnij przy budowie rejestru marki albo ocenie cudzego bloku.
+- `references/quality-criteria.md` — sięgnij przed oddaniem: progi i lista kontrolna.
+- `references/common-agent-mistakes.md` — sięgnij, gdy wynik jest poprawny, ale płaski; złe i dobre przykłady.
+- `references/variant-loop.md` — sięgnij przy porównaniu wariantów i czytaniu zrzutów.
+- `references/example-invoice-panel.md` — sięgnij po rozpracowany przykład od zlecenia do oceny.
+- `references/diagnosis.md` — sięgnij, gdy coś nie działa: objaw, przyczyna, naprawa.
+- `references/cli-commands.md` — sięgnij przy automatyzacji CLI i aktualizacji komponentów.
+- `references/radix-or-base.md` — sięgnij przy wyborze bazy i przenoszeniu kodu między bazami.
+- `references/integrations.md` — sięgnij, gdy potok obejmuje inne programy serwera.
 
 ### scripts/
 

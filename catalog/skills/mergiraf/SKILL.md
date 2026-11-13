@@ -122,7 +122,7 @@ mergiraf languages | grep -c .
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | sterownik skonfigurowany, a konflikty jak zwykle | brak wpisu w `.gitattributes` dla rozszerzenia, albo wpis bez `merge=mergiraf` | `mergiraf languages --gitattributes`, `git check-attr merge plik` |
-| `1 conflict remaining`, kod 2 | dwa nowe elementy w tym samym miejscu albo prawdziwy konflikt | rozstrzygnij ręcznie (sekcja 3) |
+| `1 conflict remaining`, kod 2 | dwa nowe elementy w tym samym miejscu albo prawdziwy konflikt | rozstrzygnij ręcznie (sekcja „Procedura rozwiązywania konfliktów (z mergirafem i bez)”) |
 | `?? plik.orig` po rozwiązaniu | kopia zapasowa `solve` | `rm plik.orig` przed commitem |
 | scalony plik się nie kompiluje | semantyczna kolizja (np. dwie definicje tej samej nazwy) | kompilator/testy, ręczna poprawka |
 | `fatal: … adresu e-mail` przy `git merge` | brak tożsamości (na serwerze `~` zamknięty) | zmienne `GIT_AUTHOR_*`/`GIT_COMMITTER_*` albo `git -c` |
@@ -141,7 +141,7 @@ mergiraf languages | grep -c .
 
 - `scripts/repo-z-konfliktem.sh` — uruchom, gdy potrzebujesz repozytorium z typowymi konfliktami
   (importy, klucze JSON, nowe funkcje) do prób obu trybów.
-- `references/konfiguracja-i-diagnostyka.md` — czytaj przy konfiguracji sterownika (znaczenie
+- `references/configuration-and-diagnostics.md` — czytaj przy konfiguracji sterownika (znaczenie
   `%O %A %B …`), wyłączaniu mergirafa, złym rozpoznaniu języka i wolnym scalaniu dużych plików.
 
 ---

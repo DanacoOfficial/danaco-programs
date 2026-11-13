@@ -105,7 +105,7 @@ slugify --stdin <<< $'Pierwszy wiersz\nDrugi wiersz'
 | `--allow-unicode` | zachowanie liter spoza ASCII (`zażółć-gęślą-jaźń`) |
 | `--no-entities` | encje HTML bez zamiany (`&amp;` → `amp`) |
 
-Pełny opis opcji, transliteracji i zachowania z symbolami: `references/opcje-i-transliteracja.md`.
+Pełny opis opcji, transliteracji i zachowania z symbolami: `references/options-and-transliteration.md`.
 
 ## Pułapki
 
@@ -126,7 +126,7 @@ w limicie, `cut -f1 slugi.tsv | sort | uniq -d` jest puste, a pusty slug został
 - `scripts/slugi-z-listy.py` — mapa slug → tytuł z listy tytułów (`python-web`), kolizje
   rozstrzygane przyrostkiem `-2`, opcja `--zajete` z już opublikowanymi slugami; użyj przy każdej
   liście dłuższej niż kilka tytułów.
-- `references/opcje-i-transliteracja.md` — czytaj, gdy dobierasz opcje spoza tabeli, tytuły mają
+- `references/options-and-transliteration.md` — czytaj, gdy dobierasz opcje spoza tabeli, tytuły mają
   symbole, waluty albo alfabety inne niż łaciński, albo wołasz funkcję z kodu Pythona.
 
 ---

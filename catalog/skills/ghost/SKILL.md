@@ -31,11 +31,11 @@ metadata:
 1. **Instancja**: `bash $SKILL_DIR/scripts/instancja.sh start KATALOG PORT [URL_PUBLICZNY]` instaluje z archiwum, ustawia adres i port, uruchamia i czeka na odpowiedź. Port powyżej 20000, katalog w projekcie lub `$TMPDIR`.
 2. **Adres publiczny od razu**: po instalacji `url` to `http://localhost:2368` niezależnie od portu. Ten adres trafia do `canonical`, mapy strony, RSS i linków w e-mailach, więc ustaw docelowy przed pierwszą treścią (skrypt robi to trzecim argumentem).
 3. **Właściciel i treść**: `python3 $SKILL_DIR/scripts/ghost-api.py BAZA wlasciciel plik-hasla` zakłada konto (hasło losowe do pliku 600), potem `wpisy`, `eksport`, `klucz` (tabela w nagłówku skryptu).
-4. **Motyw**: `node24 KATALOG/current/node_modules/gscan/bin/cli.js KATALOG/content/themes/motyw` przed aktywacją (`references/motywy.md`).
-5. **Praca z treścią**: Content API z kluczem (`GET /ghost/api/content/posts/?key=…`) do front-endu, Admin API do redakcji (`references/tresc-i-api.md`).
+4. **Motyw**: `node24 KATALOG/current/node_modules/gscan/bin/cli.js KATALOG/content/themes/motyw` przed aktywacją (`references/themes.md`).
+5. **Praca z treścią**: Content API z kluczem (`GET /ghost/api/content/posts/?key=…`) do front-endu, Admin API do redakcji (`references/content-and-api.md`).
 6. **Zakończenie**: `instancja.sh stop KATALOG` albo `usun`, który odinstalowuje instancję i czyści wpis w rejestrze CLI. Port zwolniony, procesu Node nie zostaje.
 
-Konfiguracja adresów, poczty i logów: `references/konfiguracja.md`. Kopie, produkcja i aktualizacje: `references/produkcja-i-kopie.md`.
+Konfiguracja adresów, poczty i logów: `references/configuration.md`. Kopie, produkcja i aktualizacje: `references/production-and-backups.md`.
 
 ## Przepisy
 
@@ -121,15 +121,15 @@ Polski tytuł dostaje slug z transliteracją, `custom_excerpt` trafia do `descri
 | `ghost ls` pokazuje instancje, których katalog usunięto `rm` | wpis w rejestrze CLI nie znika z katalogiem | `instancja.sh usun` albo `ghost uninstall` w katalogu |
 | `ghost doctor` poza katalogiem instancji | polecenie działa w instancji | uruchom w katalogu instancji |
 | `Error: write EPIPE` przy `ghost … \| head` | CLI nie toleruje zamkniętego potoku | czytaj całe wyjście (`\| tail -1`, `\| grep`) albo zapisz do pliku |
-| e-maile (logowanie członków, zaproszenia) nie dochodzą | domyślny transport `Direct` | SMTP w sekcji `mail` konfiguracji; newsletter masowy wymaga osobnej usługi w panelu (`references/konfiguracja.md`) |
+| e-maile (logowanie członków, zaproszenia) nie dochodzą | domyślny transport `Direct` | SMTP w sekcji `mail` konfiguracji; newsletter masowy wymaga osobnej usługi w panelu (`references/configuration.md`) |
 | instalacja zajmuje 1,2 GB | zależności i silnik w katalogu instancji | katalog w projekcie, po pracy `usun` |
 
 ## Pliki paczki
 
-- `references/konfiguracja.md` — adresy, porty, https za proxy, poczta SMTP, logi, `ghost config`; sięgnij przy ustawianiu instancji.
-- `references/tresc-i-api.md` — Admin API i Content API, format wpisów, polskie sluggi, eksport i import, klucze; sięgnij przy automatyzacji redakcji.
-- `references/motywy.md` — struktura motywu, kontrola gscanem z błędami zmierzonymi na motywie szkicowym, pomiar Lighthouse Caspera; sięgnij przy motywie klienta.
-- `references/produkcja-i-kopie.md` — kopie, aktualizacje, wiele instancji, bezpieczeństwo, MySQL i proxy; sięgnij przed oddaniem bloga klientowi.
+- `references/configuration.md` — adresy, porty, https za proxy, poczta SMTP, logi, `ghost config`; sięgnij przy ustawianiu instancji.
+- `references/content-and-api.md` — Admin API i Content API, format wpisów, polskie sluggi, eksport i import, klucze; sięgnij przy automatyzacji redakcji.
+- `references/themes.md` — struktura motywu, kontrola gscanem z błędami zmierzonymi na motywie szkicowym, pomiar Lighthouse Caspera; sięgnij przy motywie klienta.
+- `references/production-and-backups.md` — kopie, aktualizacje, wiele instancji, bezpieczeństwo, MySQL i proxy; sięgnij przed oddaniem bloga klientowi.
 - `scripts/instancja.sh` — instalacja, start, stop i usunięcie instancji z archiwum wzorcowego.
 - `scripts/ghost-api.py` — właściciel, wpisy, eksport i klucz Content API przez Admin API.
 - `assets/wpisy-przyklad.json.szablon` — wzór wpisów (jeden opublikowany, jeden szkic); wiersze z `#` usuń przy kopiowaniu.

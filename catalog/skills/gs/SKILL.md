@@ -213,7 +213,7 @@ Kolejność: najpierw `qpdf` (bezstratna odbudowa xref), dopiero potem gs. Poró
 
 ## 8. Pliki paczki
 
-- `references/urzadzenia-i-opcje.md` — sięgnij, gdy potrzebujesz innego urządzenia wyjściowego (TIFF, JPEG,
+- `references/devices-and-options.md` — sięgnij, gdy potrzebujesz innego urządzenia wyjściowego (TIFF, JPEG,
   `pdfimage24`), ujednolicenia rozmiaru stron, `ps2write`/`eps2write` albo zmiennych środowiskowych Ghostscriptu.
 
 ---

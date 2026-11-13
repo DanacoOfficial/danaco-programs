@@ -86,7 +86,7 @@ $G $SKILL_DIR/scripts/klient-gradio.py --port 14120
 
 Pierwszy wiersz sprawdza, że polecenie działa. Pozostałe uruchamiają demo kalkulatora VAT na
 porcie 14120, czekają na gotowość i wywołują je klientem programowym. Na końcu zatrzymaj proces
-(sekcja 8).
+(sekcja „Test programowy i zatrzymanie”).
 
 ## 5. Dwa sposoby startu
 
@@ -106,7 +106,7 @@ demo.launch(server_name="127.0.0.1", server_port=14120, share=False, inbrowser=F
 ```
 
 Pełne omówienie startu, zmiennych środowiskowych i zatrzymania:
-`references/uruchamianie-i-bezpieczenstwo.md`.
+`references/startup-and-security.md`.
 
 ## 6. Minimalna aplikacja
 
@@ -139,7 +139,7 @@ Kolejność komponentów w `inputs` odpowiada kolejności argumentów funkcji. O
 | `--port` | `14120` | port nasłuchu na `127.0.0.1` |
 | `--nazwa-api` | brak | stała nazwa endpointu zamiast nazwy funkcji |
 
-Komponenty, układ w `gr.Blocks`, przykłady i komunikaty: `references/interfejs-i-komponenty.md`.
+Komponenty, układ w `gr.Blocks`, przykłady i komunikaty: `references/interface-and-components.md`.
 
 ## 7. Dobre demo dla klienta
 
@@ -179,7 +179,7 @@ Drugi wiersz powinien wypisać `0`. Zatrzymuj po PID zapisanym przy starcie (`P=
 `pkill -f` ani `pgrep -f` ze wzorcem z wiersza poleceń: trafiają także we własną powłokę i
 przerywają bieżące polecenie (sprawdzone: kod 144).
 
-Szczegóły klienta, nazw endpointów i protokołu 6.x: `references/klient-i-endpointy.md`.
+Szczegóły klienta, nazw endpointów i protokołu 6.x: `references/client-and-endpoints.md`.
 
 ## 9. Przepisy
 
@@ -369,7 +369,7 @@ Różnice względem `Interface`:
   parametrem `api_name` w `click`;
 - test klientem programowym działa tak samo: `view_api()`, potem `predict`.
 
-Więcej o komponentach i kolejce: `references/interfejs-i-komponenty.md`.
+Więcej o komponentach i kolejce: `references/interface-and-components.md`.
 
 ## 14. Demo usuwania tła obrazu
 
@@ -412,7 +412,7 @@ aplikacja = gr.mount_gradio_app(aplikacja, demo, path="/demo")
 ```
 
 Taką aplikację uruchamia serwer ASGI (`uvicorn plik:aplikacja`) na `127.0.0.1` z jawnym portem.
-Zasady bezpieczeństwa z `references/uruchamianie-i-bezpieczenstwo.md` obowiązują bez zmian.
+Zasady bezpieczeństwa z `references/startup-and-security.md` obowiązują bez zmian.
 
 ## 16. Scenariusze zleceń
 
@@ -442,9 +442,9 @@ Zasady bezpieczeństwa z `references/uruchamianie-i-bezpieczenstwo.md` obowiązu
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/interfejs-i-komponenty.md](references/interfejs-i-komponenty.md) | gdy piszesz własną aplikację: Interface czy Blocks, komponenty, przykłady, komunikaty błędów |
-| [references/klient-i-endpointy.md](references/klient-i-endpointy.md) | gdy testujesz aplikację z kodu albo widzisz błąd `api_name` |
-| [references/uruchamianie-i-bezpieczenstwo.md](references/uruchamianie-i-bezpieczenstwo.md) | gdy ustalasz adres, port, telemetrię, tryb przeładowania i zatrzymanie |
+| [references/interface-and-components.md](references/interface-and-components.md) | gdy piszesz własną aplikację: Interface czy Blocks, komponenty, przykłady, komunikaty błędów |
+| [references/client-and-endpoints.md](references/client-and-endpoints.md) | gdy testujesz aplikację z kodu albo widzisz błąd `api_name` |
+| [references/startup-and-security.md](references/startup-and-security.md) | gdy ustalasz adres, port, telemetrię, tryb przeładowania i zatrzymanie |
 | [scripts/demo-gradio.py](scripts/demo-gradio.py) | gdy potrzebujesz gotowej aplikacji Gradio do próby albo wzorca dla własnej |
 | [scripts/klient-gradio.py](scripts/klient-gradio.py) | gdy chcesz wywołać aplikację Gradio z linii poleceń i zobaczyć endpointy |
 | [scripts/czekaj-na-port.sh](scripts/czekaj-na-port.sh) | gdy po starcie aplikacji w tle trzeba poczekać na jej gotowość |

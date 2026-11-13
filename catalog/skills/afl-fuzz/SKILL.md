@@ -51,10 +51,10 @@ afl-fuzz -i ziarna -o wyniki -t 2000 -V 60 -- ./cel @@       # wejście z pliku 
 ## Kolejność pracy
 
 1. Zbuduj cel `afl-cc -g -O1 -o cel cel.c` (dodaj `AFL_USE_ASAN=1` dla błędów pamięci).
-2. Przygotuj 1–5 małych, poprawnych ziaren w katalogu `ziarna/` (`references/korpus-i-slowniki.md`).
+2. Przygotuj 1–5 małych, poprawnych ziaren w katalogu `ziarna/` (`references/corpus-and-dictionaries.md`).
 3. Sprawdź cel na ziarnie: `afl-showmap -o mapa.txt -- ./cel < ziarna/ziarno` — niepusta mapa oznacza, że instrumentacja działa.
 4. Uruchom `scripts/fuzzuj.sh` na 60 s i obejrzyj podsumowanie.
-5. Zminimalizuj znaleziska `afl-tmin -t 2000`, odtwórz przypadek bez AFL (`references/wyniki-i-triaz.md`).
+5. Zminimalizuj znaleziska `afl-tmin -t 2000`, odtwórz przypadek bez AFL (`references/results-and-triage.md`).
 
 ## Przepisy
 
@@ -134,9 +134,9 @@ afl-cmin -i korpus -o mniejszy -- ./cel 2>&1 | grep -o 'narrowed down to [0-9]* 
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/harness-i-budowa.md` | budowa celu: stdin i plik, harness `LLVMFuzzerTestOneInput`, tryb persistent, ASan, CmpLog |
-| `references/korpus-i-slowniki.md` | ziarna, słownik, `afl-cmin`, `afl-tmin`, `afl-addseeds`, wiele rdzeni |
-| `references/wyniki-i-triaz.md` | odczyt `crashes/`, `hangs/`, `fuzzer_stats`, odtworzenie, raport dla klienta |
+| `references/harness-and-build.md` | budowa celu: stdin i plik, harness `LLVMFuzzerTestOneInput`, tryb persistent, ASan, CmpLog |
+| `references/corpus-and-dictionaries.md` | ziarna, słownik, `afl-cmin`, `afl-tmin`, `afl-addseeds`, wiele rdzeni |
+| `references/results-and-triage.md` | odczyt `crashes/`, `hangs/`, `fuzzer_stats`, odtworzenie, raport dla klienta |
 | `scripts/fuzzuj.sh` | budowa celu, fuzzing z bezpiecznymi ustawieniami, podsumowanie i kod wyjścia |
 | `assets/cel-przyklad.c` | cel pokazowy z awarią po trzech bajtach `FUZ` do prób |
 

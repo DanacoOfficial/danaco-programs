@@ -141,7 +141,7 @@ Otwiera okno graficzne. Na serwerze bezużyteczne, nie używaj.
 2. Dalej `bproc.init()`, dopiero potem budowa sceny.
 3. Przetwarzanie argumentów (`argparse`) wykonuj przed `bproc.init()`: błędny argument kończy skrypt
    po około 1,4 s zamiast po pełnym starcie silnika.
-4. Wszystkie warianty serii buduj w jednym skrypcie i jednym wywołaniu (rozdział 9).
+4. Wszystkie warianty serii buduj w jednym skrypcie i jednym wywołaniu (rozdział „Serie wariantów: jeden skrypt, wiele póz”).
 5. Wywołuj z `env -u DISPLAY`, bo współdzielony ekran `:99` bywa zawieszony.
 6. Ciężki render uruchamiaj z niskim priorytetem i limitem czasu, po jednym naraz:
 
@@ -156,7 +156,7 @@ bpy.context.scene.render.threads_mode = "FIXED"
 bpy.context.scene.render.threads = 8
 ```
 
-8. Kolor marki wymaga `view_transform = "Standard"` i dobranej ekspozycji (rozdział 10).
+8. Kolor marki wymaga `view_transform = "Standard"` i dobranej ekspozycji (rozdział „Kolor marki”).
 
 ## 6. Procedura budowy własnej sceny
 
@@ -170,9 +170,9 @@ Kolejność kroków, która pozwala nie marnować czasu na powtórne starty Blen
 3. Skopiuj skrypt do katalogu roboczego i zmień tylko parametry sceny (obiekty, światła, liczba
    ujęć, rozdzielczość). Nie przepisuj szkieletu od zera.
 4. Uruchom podgląd: mała rozdzielczość, mało próbek.
-5. Zmierz kolor, jeśli liczy się zgodność z marką (rozdział 10).
+5. Zmierz kolor, jeśli liczy się zgodność z marką (rozdział „Kolor marki”).
 6. Uruchom render docelowy z `nice`, `ionice` i `timeout`.
-7. Sprawdź wynik według rozdziału 13.
+7. Sprawdź wynik według rozdziału „Weryfikacja wyniku”.
 
 Opis elementów szkieletu sceny:
 
@@ -423,10 +423,10 @@ Zasady wyboru między `mockup` a własnym skryptem `blenderproc run`:
 
 1. Nośnikiem jest wizytówka, a masz gotową grafikę: użyj `mockup wizytowka`. Nie piszesz kodu.
 2. Nośnik jest inny niż wizytówka: biblioteka nie ma jeszcze takiej sceny, więc napisz własną scenę
-   w `blenderproc run` według rozdziałów 6 i 8.
+   w `blenderproc run` według rozdziałów „Procedura budowy własnej sceny” i „Przepisy”.
 3. Chcesz seryjnie podstawiać różne grafiki w tej samej scenie: napisz skrypt `blenderproc run`
-   z pętlą po grafikach (rozdział 9).
-4. Potrzebujesz zbioru danych z mapami: `mockup` ich nie daje; użyj rozdziału 11.
+   z pętlą po grafikach (rozdział „Serie wariantów: jeden skrypt, wiele póz”).
+4. Potrzebujesz zbioru danych z mapami: `mockup` ich nie daje; użyj rozdziału „Dane syntetyczne”.
 
 Zależności programu `mockup`: `blenderproc` i `deepbump`. Pułapki specyficzne dla wizytówki (wymiary
 grafiki z marginesem spadu, cicha literówka w `--blat`) opisuje `references/mockup-wizytowka.md`.

@@ -2,8 +2,8 @@
 """Prompty MCP (`prompts/list`, `prompts/get`) i zasoby `danaco://programs/…` serwera danaco-programs-mcp.
 
 Skille z przydziału profilu (skille programów i skille wspólne bez programu) są poleceniami ukośnikowymi klienta. Moduł nie importuje
-serwera: widok katalogu (`Source`) przekazuje serwer przez `bind`. Zmienne: `DCC_TOOLS_PROGRAMS_PROMPTS` (1) i
-`DCC_TOOLS_PROGRAMS_PROMPTS_MAX` (100). Tylko biblioteka standardowa.
+serwera: widok katalogu (`Source`) przekazuje serwer przez `bind`. Zmienne: `DANACO_CODE_CLI_TOOLS_PROGRAMS_PROMPTS` (1) i
+`DANACO_CODE_CLI_TOOLS_PROGRAMS_PROMPTS_MAX` (100). Tylko biblioteka standardowa.
 """
 from __future__ import annotations
 

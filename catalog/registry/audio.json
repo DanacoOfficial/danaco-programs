@@ -6,7 +6,7 @@
       "id": "danaco-id-0475",
       "path": "/danaco-nexus/danaco-programs/bin/acestep-ace-lm",
       "category": "audio",
-      "purpose": "Etap 1 silnika C++ ACE-Step 1.5 (GGUF, CPU, bez sieci, ok. 15 s): z opisu w żądaniu JSON tworzy tekst piosenki, BPM, tonację i kody audio (podklad.json → podklad0.json dla acestep-ace-synth). Ustaw use_cot_caption: false; bez pola lyrics sam dopisze tekst – na podkład lyrics: [Instrumental].",
+      "purpose": "Krok LM silnika C++ ACE-Step 1.5 (GGUF, CPU, bez sieci, ok. 15 s): z opisu w żądaniu JSON tworzy tekst piosenki, BPM, tonację i kody audio (podklad.json → podklad0.json dla acestep-ace-synth). Ustaw use_cot_caption: false; bez pola lyrics sam dopisze tekst – na podkład lyrics: [Instrumental].",
       "when_to_use": [
         "muzyka z opisu: tekst piosenki i kody audio przed renderem",
         "piosenka z wokalem po polsku z silnika C++ (vocal_language pl)",
@@ -18,7 +18,7 @@
       "verified": "2026-10-10",
       "skill": "acestep-ace-lm",
       "short_description": "Pierwszy etap generowania muzyki ACE-Step 1.5 w silniku C++ na CPU, bez sieci: z żądania JSON z opisem stylu, tekstem piosenki, tempem i tonacją model językowy tworzy wzbogacone żądanie z kodami audio. Wybierz go przed acestep-ace-synth, gdy trzeba zrobić piosenkę z polskim tekstem albo podkład z opisu i sprawdzić, co model zrozumiał. Serię zamówień obsłuży acestep-ace-server, instrumentalne tła i efekty python-stable-audio, dokładną melodię z nut musescore i sfizz_render.",
-      "detailed_description": "Do czego: acestep-ace-lm (acestep.cpp na ggml, modele GGUF w /danaco-nexus/danaco-programs/models/muzyka/ace-step-1.5-gguf) czyta żądanie JSON i zapisuje obok wzbogacone żądanie z dopisanym 0 przed rozszerzeniem (podklad.json → podklad0.json): tekst, tempo, tonacja i kody audio dla etapu 2. Modele LM 1.7B (2 GB, domyślny wybór) i 4B (4,5 GB); szczyt pamięci ok. 4 GB.\nKiedy używać: piosenka albo podkład z opisu; polski śpiew (vocal_language pl); ustalenie tempa, tonacji i ziarna; podgląd tekstu i kodów przed kosztowną syntezą.\nKiedy nie używać: render dźwięku z kodów — acestep-ace-synth; wiele zamówień bez ponownego ładowania modeli — acestep-ace-server; instrumentalne tło, efekt — python-stable-audio; dokładna melodia i akordy — musescore, lilypond z sfizz_render.\nWejście i wyjście: żądanie JSON (caption, lyrics, duration, bpm, keyscale, seed, lm_seed, use_cot_caption) → plik …0.json.\nWywołanie (przykład): acestep-ace-lm --models /danaco-nexus/danaco-programs/models/muzyka/ace-step-1.5-gguf --request podklad.json\nTest działania: `acestep-ace-lm --help 2>&1 | grep -q -- --request` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (podkład 8 s: caption bez zmian, 80 bpm, C major, kody audio zapisane w podklad0.json).\nPułapki:\n- Domyślne use_cot_caption: true przepisuje opis na inny gatunek i język — zawsze false.\n- Tempo podane tylko w caption nie wiąże — ustaw pola bpm i keyscale.\n- Bez lyrics model dopisze własny tekst; podkład: [Instrumental].\n- 15 s mieści tylko refren; zwrotka z refrenem to 30–60 s.\n- Ciężki model: jeden proces naraz, nice -n 10, timeout.\nPowiązane programy: acestep-ace-synth, acestep-ace-server, acestep-ace-understand, python-stable-audio, parakeet, whisperx.\nPełna instrukcja: skill acestep-ace-lm — /danaco-nexus/danaco-programs/catalog/skills/acestep-ace-lm/SKILL.md",
+      "detailed_description": "Do czego: acestep-ace-lm (acestep.cpp na ggml, modele GGUF w /danaco-nexus/danaco-programs/models/muzyka/ace-step-1.5-gguf) czyta żądanie JSON i zapisuje obok wzbogacone żądanie z dopisanym 0 przed rozszerzeniem (podklad.json → podklad0.json): tekst, tempo, tonacja i kody audio dla kroku syntezy dźwięku. Modele LM 1.7B (2 GB, domyślny wybór) i 4B (4,5 GB); szczyt pamięci ok. 4 GB.\nKiedy używać: piosenka albo podkład z opisu; polski śpiew (vocal_language pl); ustalenie tempa, tonacji i ziarna; podgląd tekstu i kodów przed kosztowną syntezą.\nKiedy nie używać: render dźwięku z kodów — acestep-ace-synth; wiele zamówień bez ponownego ładowania modeli — acestep-ace-server; instrumentalne tło, efekt — python-stable-audio; dokładna melodia i akordy — musescore, lilypond z sfizz_render.\nWejście i wyjście: żądanie JSON (caption, lyrics, duration, bpm, keyscale, seed, lm_seed, use_cot_caption) → plik …0.json.\nWywołanie (przykład): acestep-ace-lm --models /danaco-nexus/danaco-programs/models/muzyka/ace-step-1.5-gguf --request podklad.json\nTest działania: `acestep-ace-lm --help 2>&1 | grep -q -- --request` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (podkład 8 s: caption bez zmian, 80 bpm, C major, kody audio zapisane w podklad0.json).\nPułapki:\n- Domyślne use_cot_caption: true przepisuje opis na inny gatunek i język — zawsze false.\n- Tempo podane tylko w caption nie wiąże — ustaw pola bpm i keyscale.\n- Bez lyrics model dopisze własny tekst; podkład: [Instrumental].\n- 15 s mieści tylko refren; zwrotka z refrenem to 30–60 s.\n- Ciężki model: jeden proces naraz, nice -n 10, timeout.\nPowiązane programy: acestep-ace-synth, acestep-ace-server, acestep-ace-understand, python-stable-audio, parakeet, whisperx.\nPełna instrukcja: skill acestep-ace-lm — /danaco-nexus/danaco-programs/catalog/skills/acestep-ace-lm/SKILL.md",
       "standard": 2
     },
     {
@@ -46,9 +46,9 @@
       "id": "danaco-id-0477",
       "path": "/danaco-nexus/danaco-programs/bin/acestep-ace-synth",
       "category": "audio",
-      "purpose": "Etap 2 ACE-Step 1.5 w acestep.cpp (GGUF, CPU, bez sieci): z żądania z kodami audio po acestep-ace-lm generuje DiT i dekoduje VAE do WAV lub MP3 48 kHz stereo; z --src-audio repaint odcinka i cover.",
+      "purpose": "Krok syntezy dźwięku ACE-Step 1.5 w acestep.cpp (GGUF, CPU, bez sieci): z żądania z kodami audio po acestep-ace-lm generuje DiT i dekoduje VAE do WAV lub MP3 48 kHz stereo; z --src-audio repaint odcinka i cover.",
       "when_to_use": [
-        "piosenka lub dżingiel z polskim tekstem do filmu albo marki (etap 2 po acestep-ace-lm)",
+        "piosenka lub dżingiel z polskim tekstem do filmu albo marki (krok syntezy dźwięku po acestep-ace-lm)",
         "muzyka do filmu z koncepcji: kierunki, krótkie warianty, ocena miarami, wybór, pełny utwór",
         "poprawka jednego taktu, wersu lub zakończenia gotowego utworu (repaint)",
         "mastering utworu do −14 LUFS (sieć) lub −23 LUFS (film) z kontrolą true peak"
@@ -412,6 +412,7 @@
     },
     {
       "command": "demucs",
+      "skill_required": true,
       "id": "danaco-id-0493",
       "path": "/danaco-nexus/danaco-programs/bin/demucs",
       "category": "audio",
@@ -1358,6 +1359,7 @@
     },
     {
       "command": "sox",
+      "skill_required": true,
       "id": "danaco-id-0533",
       "path": "/danaco-nexus/danaco-programs/bin/sox",
       "category": "audio",
@@ -1400,6 +1402,7 @@
     },
     {
       "command": "whisperx",
+      "skill_required": true,
       "id": "danaco-id-0535",
       "path": "/danaco-nexus/danaco-programs/bin/whisperx",
       "category": "audio",

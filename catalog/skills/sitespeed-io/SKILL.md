@@ -79,7 +79,7 @@ Plik `data/budget.result.json` powstaje tylko z `analysisstorer`. Plik budżetu 
 pomijany bez ostrzeżenia. Po każdej zmianie budżetu policz metryki w `data/budget.result.json`.
 Klucz spoza listy (np. `ttfb` zamiast `timeToFirstByte`) wywraca wtyczkę wyjątkiem i daje kod 1
 bez pliku wyniku — rozpoznasz to po `TypeError` w logu. Lista kluczy:
-`references/metryki-i-budzet.md`. `--budget.output junit|tap|json` — format dla CI,
+`references/metrics-and-budget.md`. `--budget.output junit|tap|json` — format dla CI,
 `--budget.suppressExitCode true` wyłącza kontrolę.
 
 ### Dane JSON i porady Coach
@@ -142,11 +142,11 @@ liczbie). Porównanie nie zmienia kodu wyjścia — kontrolą jest budżet.
 Każda liczba z progiem i oceną („LCP 0,70 s — dobry, próg 2,5 s; CLS 0,26 — słaby, próg 0,1”),
 mediana z n przebiegów i zmienność, przyczyna z porad Coach i zrzutu `layoutShift.png`,
 przed i po jako przesunięcie z przedziałem i p, zastrzeżenia: pomiar laboratoryjny, łącze bez
-dławienia, lokalizacja serwera. Progi: `references/metryki-i-budzet.md`.
+dławienia, lokalizacja serwera. Progi: `references/metrics-and-budget.md`.
 
 ## Pliki paczki
 
-- `references/metryki-i-budzet.md` — czytaj przy pisaniu budżetu (wszystkie dozwolone klucze),
+- `references/metrics-and-budget.md` — czytaj przy pisaniu budżetu (wszystkie dozwolone klucze),
   raporcie względem progów, profilach łącza i trybie crawlera.
 - `scripts/serwuj-katalog.sh` — serwer statyczny na 127.0.0.1 i losowym porcie do prób; zwraca port i PID.
 - `scripts/python` — nakładka `python` z SciPy dla `--compare`; dołóż katalog `scripts/` na początek `PATH`.
@@ -158,7 +158,7 @@ dławienia, lokalizacja serwera. Progi: `references/metryki-i-budzet.md`.
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `"budget.json" is not valid JSON` | `--budget.config` zamiast `--budget.configPath` | `--budget.configPath` |
-| kod 1, `TypeError … reading 'path'`, brak `budget.result.json` | nieznany klucz budżetu | klucze z `references/metryki-i-budzet.md` |
+| kod 1, `TypeError … reading 'path'`, brak `budget.result.json` | nieznany klucz budżetu | klucze z `references/metrics-and-budget.md` |
 | metryka z budżetu nie sprawdzana | `firstContentfulPaint` pomijany po cichu | limit LCP albo `jq` na podsumowaniu |
 | brak plików JSON | domyślnie tylko HTML i HAR | `--plugins.add analysisstorer` |
 | TBT 0 ms mimo ciężkiego JS | JS wykonuje się przed FCP | patrz FCP i LCP; `defer`, skrypt na koniec |

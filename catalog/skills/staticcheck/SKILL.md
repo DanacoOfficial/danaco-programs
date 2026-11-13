@@ -140,7 +140,7 @@ Jeden obiekt na wiersz: `code`, `severity`, `location{file,line,column}`, `end`,
 ## Pliki paczki
 
 - `assets/usterki.go` — pakiet z sześcioma celowymi usterkami do prób.
-- `references/reguly-i-ci.md` — reguły warte zapamiętania, klasyczne błędy Go wykrywane przez SA, `Deprecated:`, scalanie przebiegów `-merge`, hak lefthook i kolejność wdrażania; czytaj przy wdrażaniu w projekcie albo interpretacji zgłoszeń.
+- `references/rules-and-ci.md` — reguły warte zapamiętania, klasyczne błędy Go wykrywane przez SA, `Deprecated:`, scalanie przebiegów `-merge`, hak lefthook i kolejność wdrażania; czytaj przy wdrażaniu w projekcie albo interpretacji zgłoszeń.
 
 ---
 

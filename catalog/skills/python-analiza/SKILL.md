@@ -146,7 +146,7 @@ print('dtype', df['b'].dtype)" 2>&1
 | linie `0%|…` w logu mimo `progress_bar=False` | tqdm w częściach renderowania | stderr do pliku albo `2>/dev/null` |
 | profil bardzo wolny, HTML ogromny | dużo kolumn, korelacje | `minimal=True`, próbka |
 | `No module named 'plotly'` / `'sklearn'` / `'duckdb'` | to środowisko ma tylko profilowanie | `python-dane` |
-| kod działa tu, a w python-dane nie (lub odwrotnie) | pandas 2.3 kontra 3 | tabela w rozdziale 3 |
+| kod działa tu, a w python-dane nie (lub odwrotnie) | pandas 2.3 kontra 3 | tabela w rozdziale „Różnice pandas 2.3 wobec python-dane” |
 | `pd.read_excel` zgłasza brak openpyxl | brak silnika Excela | konwersja do CSV w `python-dane` |
 
 ## 7. Pliki paczki

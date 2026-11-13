@@ -29,7 +29,7 @@ Zasady sprawdzone w próbach:
   daje klatki prawie identyczne ze zdjęciem.
 - Jedno ujęcie — jeden ruch. Opis „kamera okrąża postać, która macha, a w tle zapala się światło” kończy
   się rozmyciem.
-- Nie żądaj tekstu, logo ani szczegółu dłoni; napisy dodaj później `ffmpeg` (`drawtext` z krojem z `zasoby/kroje`).
+- Nie żądaj tekstu, logo ani szczegółu dłoni; napisy dodaj później `ffmpeg` (`drawtext` z krojem z `assets/kroje`).
 - Przy zdjęciu startowym opisz **zmianę**, nie to, co już widać; opis tego, co na zdjęciu, nie wnosi ruchu.
 
 ## Zdjęcie startowe (`-i`)

@@ -20,12 +20,12 @@ użytkownik 10001 i ma kontrolę zdrowia. Różnicę robi metoda: zbuduj, zmierz
 a nie z przekonania, że „jest dobrze”.
 
 Paczka ma dwie części. **Część A (poniżej)** uczy budować obrazy i stosy: Dockerfile wieloetapowy, compose z zależnościami,
-sekrety, wolumeny, sieci, pamięć budowy, pomiar, skan i kontrola. **Część B (od rozdziału 1)** uczy diagnozować kontenery,
+sekrety, wolumeny, sieci, pamięć budowy, pomiar, skan i kontrola. **Część B (od rozdziału „Do czego służy `docker` w diagnostyce”)** uczy diagnozować kontenery,
 które już działają: stan, restarty, OOM, dzienniki, dysk. Ta część jest wyłącznie odczytem.
 
 # Część A: budowa i wdrożenie
 
-## A1. Zasady pracy na tym serwerze
+## Zasady pracy na tym serwerze
 
 - Demon `docker` obsługuje usługi i produkty. Wszystko próbne nazywaj z prefiksem (`k4-`, `proba-`) i sprzątaj:
   `docker compose -p NAZWA down -v`, `docker rm -f`, `docker rmi` własnych obrazów. Cudzych obiektów nie ruszasz.
@@ -35,7 +35,7 @@ które już działają: stan, restarty, OOM, dzienniki, dysk. Ta część jest w
 - Maszyny innych systemów to `danaco-vm`, nie Docker. Jednorazowy kontener bez demona: `podman run --rm`.
 - Sekrety (hasła, klucze) nie trafiają do obrazu, historii warstw ani odpowiedzi; sprawdzasz obecność, nie wartość.
 
-## A2. Pętla pracy
+## Pętla pracy
 
 1. Rozpoznaj: język, port, ścieżka zdrowia, miejsca zapisu, zależności, nazwy sekretów (`references/przeplyw-pracy.md`).
 2. Zmierz punkt „przed”: `scripts/pomiar-obrazu.sh KONTEKST DOCKERFILE k4-przed --bez-pamieci`.
@@ -45,7 +45,7 @@ które już działają: stan, restarty, OOM, dzienniki, dysk. Ta część jest w
 6. Stos: `assets/compose-wzorzec.yaml`, `docker compose -p k4-proba up -d --wait`, dowód zdrowia i odpowiedzi usługi, `down -v`.
 7. Raport: tabela przed/po, wynik kontroli, co niesprawdzone, lista usuniętych obiektów próby.
 
-## A3. Pięć decyzji, które zmieniają wynik
+## Pięć decyzji, które zmieniają wynik
 
 | Decyzja | Dobry wybór | Zmierzony efekt |
 |---|---|---|
@@ -55,7 +55,7 @@ które już działają: stan, restarty, OOM, dzienniki, dysk. Ta część jest w
 | pamięć kompilatora | `buildah build --layers` z `--mount=type=cache` | zmiana kodu: 8–14 s → 2 s |
 | sekrety | `secrets:` z pliku i zmienna `NAZWA_PLIK` | zero trafień w `docker history` i `trivy --scanners secret` |
 
-## A5. Przepisy części A
+## Przepisy części A
 
 Pierwsze trzy przepisy tylko czytają pliki paczki i nie zmieniają demona. Dwa ostatnie budują i uruchamiają obiekty próby, więc
 są opisane bez uruchamiania w teście paczki; wykonywane na żądanie zlecenia.
@@ -101,7 +101,7 @@ curl -s 127.0.0.1:18081/
 OBRAZ_USLUGI=k4-po docker compose -p k4-proba -f $SKILL_DIR/assets/compose-wzorzec.yaml down -v
 ```
 
-## A6. Pliki części A
+## Pliki części A
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

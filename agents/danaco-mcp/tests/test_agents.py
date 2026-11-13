@@ -1,5 +1,5 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Testy agentów w tle (F2.1): serwer MCP `danaco-agents-mcp`, stan i widoki w `background_agents.py`, polecenia i zakazy w hooku trybów pracy.
+"""Testy agentów w tle: serwer MCP `danaco-agents-mcp`, stan i widoki w `background_agents.py`, polecenia i zakazy w hooku trybów pracy.
 
 Uruchomienie: pytest z plikiem test_agents.py. Stan agentów leży w katalogu tymczasowym (podmiana `baza`), proces w tle i Code CLI nie są
 uruchamiane (prawdziwą drogę sprawdza dowód na żywym systemie: osobny proces, konto modelu, wynik, wznowienie).
@@ -60,7 +60,7 @@ class McpServerTests(unittest.TestCase):
         lines += [{"jsonrpc": "2.0", "id": 10 + i, "method": "tools/call", "params": {"name": n, "arguments": a}}
                   for i, (n, a) in enumerate(calls)]
         wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input="\n".join(json.dumps(m) for m in lines) + "\n",
-                               capture_output=True, text=True, env=env or {"PATH": os.environ["PATH"], "DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "1"}, check=True, timeout=60)
+                               capture_output=True, text=True, env=env or {"PATH": os.environ["PATH"], "DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT": "1"}, check=True, timeout=60)
         return sorted((json.loads(w) for w in wynik.stdout.splitlines()), key=lambda r: r["id"])
 
     def test_tools_follow_code_cli_tool_pattern(self) -> None:
@@ -410,8 +410,8 @@ class AgentStateTests(unittest.TestCase):
     def test_agents_command_view_in_hook(self) -> None:
         self.agent("s7", 1, stan="gotowy", koniec=A.teraz(), wynik="odpowiedź podagenta")
         self.assertIn("#1", H.background_agents_view("s7", "lista", ""))
-        self.assertIn("Składnia polecenia: /team-agents-preview", H.background_agents_view("s7", "podglad", ""))
-        self.assertIn("Składnia polecenia: /team-agents-write", H.background_agents_view("s7", "napisz", "1"))
+        self.assertIn("Składnia polecenia: /ses-agent-logs", H.background_agents_view("s7", "podglad", ""))
+        self.assertIn("Składnia polecenia: /ses-agent-send", H.background_agents_view("s7", "napisz", "1"))
         self.assertIn("nie istnieje", H.background_agents_view("s7", "podglad", "5"))
         stare = H.SUBAGENT_WAIT_S
         H.SUBAGENT_WAIT_S = 0

@@ -105,18 +105,18 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests`
 - `test_files_grep_view.py` — widok wyniku `danaco_grep`: odnośniki `file://` przy `files_with_matches` i powiadomienia postępu `przeszukuję` · tworzy: danaco-official · trwały: tak
 - `test_files_notebook_edit_view.py` — odnośniki `resource_link` w wynikach `danaco_notebook_edit`: tekst wyniku bez zmian, bloki po bloku tekstowym · tworzy: danaco-official · trwały: tak
 - `test_files_read_symbols.py` — testy `danaco_read`: `syntax=symbols`, powiadomienia postępu (PDF jako obrazy, odczyt wielu plików, ticker) i odnośnik do pliku źródłowego · tworzy: danaco-official · trwały: tak
-- `test_files_stat_view.py` — testy odnośników `resource_link` i postępu narzędzia `danaco_stat`: bloki dla istniejących plików zwykłych spoza listy chronionej, `DCC_TOOLS_CORE_RESULT_LINKS=0`, odpowiedź „bez zmian” oraz powiadomienie postępu haszowania · tworzy: danaco-official · trwały: tak
+- `test_files_stat_view.py` — testy odnośników `resource_link` i postępu narzędzia `danaco_stat`: bloki dla istniejących plików zwykłych spoza listy chronionej, `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS=0`, odpowiedź „bez zmian” oraz powiadomienie postępu haszowania · tworzy: danaco-official · trwały: tak
 - `test_files_write_view.py` — testy odnośników `resource_link` w wyniku `danaco_write`: zapis, brak zmian, dry_run, kopia, odrzucenia · tworzy: danaco-official · trwały: tak
-- `test_programs_catalog_links.py` — bloki `resource_link` w wyniku `danaco_programs_catalog`: odnośnik do zasobu katalogu, odnośniki do skilli programów kategorii, odnośniki `file://` przy wyłączonych zasobach, kategoria spoza przydziału, `DCC_TOOLS_CORE_RESULT_LINKS=0` i `tools/list` bez różnic · tworzy: danaco-official · trwały: tak
+- `test_programs_catalog_links.py` — bloki `resource_link` w wyniku `danaco_programs_catalog`: odnośnik do zasobu katalogu, odnośniki do skilli programów kategorii, odnośniki `file://` przy wyłączonych zasobach, kategoria spoza przydziału, `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS=0` i `tools/list` bez różnic · tworzy: danaco-official · trwały: tak
 - `test_programs_describe_links.py` — bloki `resource_link` wyniku `danaco_programs_describe`: skill (zasób `danaco://programs/skill/…`), plik programu (`file://`, tylko gdy istnieje lokalnie) i wpis rejestru (`file://…/registry/<kategoria>.json`); tekst wyniku bez zmian, brak bloków przy… · tworzy: danaco-official · trwały: tak
 - `test_programs_run_view.py` — widok wyniku `danaco_programs_run`: postęp trzech faz, odnośniki `resource_link` z rodzajem pliku, podgląd obrazu i pole `preview` · tworzy: danaco-official · trwały: tak
-- `test_programs_vm_catalog_links.py` — bloki `resource_link` wyniku `danaco_vm_catalog`: wykaz maszyn (`danaco://programs/vms`), skill puli, skill wspólny i `vms.json`, tekst wyniku bez zmian oraz wyłączenie odnośników zmienną `DCC_TOOLS_CORE_RESULT_LINKS` · tworzy: danaco-official · trwały: tak
+- `test_programs_vm_catalog_links.py` — bloki `resource_link` wyniku `danaco_vm_catalog`: wykaz maszyn (`danaco://programs/vms`), skill puli, skill wspólny i `vms.json`, tekst wyniku bez zmian oraz wyłączenie odnośników zmienną `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS` · tworzy: danaco-official · trwały: tak
 - `test_server.py` — `tools/list` bez nazw polskich, etapy ujawniania katalogu i ich limity, granica wyniku z plikiem, przydział, maszyny, `run` oraz środowisko serwera i poleceń bez tokenów · tworzy: danaco-official · trwały: tak
 - `test_server_entry_points.py` — punkty wejścia serwera plików i filtr środowiska procesu: rejestracja narzędzi z dwóch modułów, `main`, `tools_list` oraz ponowne uruchomienie z samymi zmiennymi dozwolonymi · tworzy: danaco-official · trwały: tak
 - `test_server_shutdown.py` — zamykanie serwera po końcu wejścia i odporność pętli JSON-RPC na komunikaty niebędące obiektami · tworzy: danaco-official · trwały: tak
 - `test_agent_registry.py` — pułap łączny 1000 (odrzucenie 1001. agenta, wznowienie, równoległa rezerwacja), guard głębokości, dane podglądu, skracanie raportu, środowisko serwera `danaco-agents-mcp` bez tokenów · tworzy: danaco-official · trwały: tak
 - `test_agents.py` — agenci w tle: lista narzędzi serwera `danaco-agents-mcp`, stan, lista, podgląd, powiadomienie, wiadomość i wznowienie, polecenia `/team-agents-list`, `/team-agents-preview`, `/team-agents-write` i zakaz kolejnych agentów w hooku · tworzy: danaco-official · trwały: tak
-- `test_agent_start_notify.py` — pole `notify` i odnośniki wyniku `danaco_agent_start`: schemat bez `required` i reszta `tools/list` jak przed zmianą, zapis trybu we wpisie rejestru (pole, zmienna `DCC_BACKGROUND_AGENTS_NOTIFY`, domyślne `finish`), błąd argumentu, bloki `resource_link` oraz brak bloków w wyniku z błędem · tworzy: danaco-official · trwały: tak
+- `test_agent_start_notify.py` — pole `notify` i odnośniki wyniku `danaco_agent_start`: schemat bez `required` i reszta `tools/list` jak przed zmianą, zapis trybu we wpisie rejestru (pole, zmienna `DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY`, domyślne `finish`), błąd argumentu, bloki `resource_link` oraz brak bloków w wyniku z błędem · tworzy: danaco-official · trwały: tak
 - `test_account_variables_agents.py` — zmienne pliku konta w serwerze agentów: rodzaje, role, effort, tury, budżet, limity sesji, treść zlecenia, zakres zapisu, worktree, katalog roboczy, zgoda, czas pracy, konta modelu, wiadomości i wznowienia, powiadomienia, wynik, podgląd, zgłoszenia, orkiestrator i narzędzia agenta głównego, nagłówek pochodzenia wiadomości agenta głównego i opis kanału w zadaniu startowym · tworzy: danaco-official · trwały: tak
 - `test_tasks_get_progress.py` — karta zadania `danaco_task_get`: wiersz postępu (`progress`), sufiks postępu zadania blokującego i odnośniki `resource_link` do kart zadań · tworzy: danaco-official · trwały: tak
 - `test_tasks_resources.py` — zasoby sesji serwera danaco-tasks-mcp: `danaco://task/{id}` i `danaco://tasks` (wykaz, odczyt, błędy adresu), powiadomienia `updated` z haków magazynu zadań i raportu (bez obserwatora mtime) oraz zasób `danaco://session/status` w renderze Markdown · tworzy: danaco-official · trwały: tak
@@ -128,7 +128,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests`
 - `test_mcp_guard.py` — `mcp_guard.py`: `check_path` (`..`, dowiązania, ścieżki względne, lista awaryjna), `filter_paths`, dziennik decyzji, `mask` na wielu wzorcach, odrzucanie ścieżek z reguł `permissions` profili (wejście: `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests/fixtures/removed-permission-rules.json`) · tworzy: danaco-official · trwały: tak
 - `test_mcp_guard_policy.py` — polityka ścieżek `mcp_guard` pod kątem mutacji: odmowa przy błędzie (fail-closed), katalog roboczy przekazywany do `secrets_guard`, ścieżki względne w zmiennej chronionej, ładowanie guardu, dziennik decyzji i reguły wykluczeń · tworzy: danaco-official · trwały: tak
 - `test_output_masking.py` — wspólny filtr rdzenia maskujący poświadczenia w wynikach `danaco_read`, `danaco_grep`, `danaco_shell`, `danaco_shell_job` i `danaco_web_fetch` (zapis `[ZAMASKOWANO: <rodzaj>]`, wpis w dzienniku bezpieczeństwa i w szczegółach zdarzenia) · tworzy: danaco-official · trwały: tak
-- `test_guard_mask_independent.py` — maskowanie wyników `danaco_read`, `danaco_grep` i `danaco_shell` niezależne od głowy `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`: wyłącza je wyłącznie `DCC_TOOLS_CORE_MASK_RESULTS=0` · tworzy: danaco-official · trwały: tak
+- `test_guard_mask_independent.py` — maskowanie wyników `danaco_read`, `danaco_grep` i `danaco_shell` niezależne od głowy `DANACO_CODE_CLI_TOOLS_CORE_ENABLED`: wyłącza je wyłącznie `DANACO_CODE_CLI_TOOLS_CORE_MASK_RESULTS=0` · tworzy: danaco-official · trwały: tak
 - `test_cache.py` — `cache.py`: `etag`, „bez zmian”, LRU w pamięci i na dysku, migawki kursora z TTL · tworzy: danaco-official · trwały: tak
 - `test_activity.py` — `activity.py`: digest po polsku, wiersz czytelny, `activity.jsonl` i `activity.md`, `seq`, poziomy, retencja · tworzy: danaco-official · trwały: tak
 - `test_results_output.py` — `results_output.py`: `save_to` (ścieżki względne i bezwzględne, kolizje, dowiązania, ścieżki chronione) · tworzy: danaco-official · trwały: tak
@@ -138,7 +138,7 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests`
 - `test_builtin_tool_names.py` — teksty dla modelu (opisy narzędzi, opisy pól, instrukcje serwerów, komunikaty rdzenia) bez nazw narzędzi wbudowanych Code CLI (Read, Write, Edit, Bash, Glob, Grep, WebFetch, Task*) · tworzy: danaco-official · trwały: tak
 - `test_clean_output.py` — czysty wynik: reguły lintu ramy, wybór pól `fields` z danymi nieskalarnymi, nagłówek verbose przy `save_to` i korelacja zdarzeń zakończenia zadań w tle · tworzy: danaco-official · trwały: tak
 - `test_import_contract.py` — kontrakt importów z pliku `.importlinter` sprawdzany analizą AST: moduły narzędzi nie importują się wzajemnie poza rdzeniem, a rdzeń nie importuje narzędzi · tworzy: danaco-official · trwały: tak
-- `test_markings.py` — oznaczenia D-23: znacznik krótki w pierwszym wierszu każdego wyniku narzędzia, literał pełny `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official` w wyniku `verbose`, w dzienniku aktywności, w zapisanym wyniku, w plikach zapisywanych na polecenie (nagłówek, pole `_danaco`, sidecar, metadane notatnika), w nagłówkach kodu i w każdym dokumencie `.md` katalogu MCP (wyjątek: `CHANGELOG.md` — generowany co godzinę przez `danaco-changelog --write` z timera, wykluczony w `.git/info/exclude`, nie podlega znakowi); obiekt `_danaco` w metadanych wyniku · tworzy: danaco-official · trwały: tak
+- `test_markings.py` — znakowanie wyników i dokumentów: znacznik krótki w pierwszym wierszu każdego wyniku narzędzia, literał pełny `Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official` w wyniku `verbose`, w dzienniku aktywności, w zapisanym wyniku, w plikach zapisywanych na polecenie (nagłówek, pole `_danaco`, sidecar, metadane notatnika), w nagłówkach kodu i w każdym dokumencie `.md` katalogu MCP (wyjątek: `CHANGELOG.md` — generowany co godzinę przez `danaco-changelog --write` z timera, wykluczony w `.git/info/exclude`, nie podlega znakowi); obiekt `_danaco` w metadanych wyniku · tworzy: danaco-official · trwały: tak
 - `test_minor_findings.py` — drobne ustalenia przeglądu kodu: typy pól wyszukiwania, limit rozwinięć klamer, `stat` dowiązań, wynik wsadu bez sukcesu, kontrola pliku po otwarciu, lista zapasowa bez `secrets_guard`, numery przypisów i wybór bloków w renderze strony · tworzy: danaco-official · trwały: tak
 - `test_readme_contract.py` — zgodność `README.md` katalogu z `tools/list` (nazwy 26 narzędzi stałych, regiony parametrów na poziomach `basic`, `standard`, `full`, regiony narzędzi czterech serwerów maszyn wirtualnych i rodzina narzędzi kategorii `danaco_programs_<kategoria>`), z kodem (155 zmiennych), z `mcp_core.ERROR_CODES` i `activity.STATUS_LABELS`, macierz pól wspólnych z `mcp_core.COMMON_MATRIX`, brak nierozwiniętego szablonu nazw zmiennych i kryterium „Wszystkie testy” bez niezaliczonych; generator regionów README (`--write`) · tworzy: danaco-official · trwały: tak
 - `test_files_mcp.py` — serwer `danaco-files-mcp`: loader i kontrakt narzędzi, `danaco_read`, `danaco_glob`, `danaco_grep`, `danaco_stat`, rejestr odczytów, obrona ścieżek chronionych (w tym `..` i dowiązania), obrazy i PDF, czysty wynik, proces stdio · tworzy: danaco-official · trwały: tak
@@ -158,13 +158,13 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests`
 - `test_shell_progress.py` — `danaco_shell` (PW-40): pola `progress_regex` i `notify`, procent w powiadomieniach postępu pierwszego planu, filtr powiadomienia o końcu zadania w tle, pola stanu zadania `progress_regex` i `notify`, odnośniki zadania w tle i pełnego wyjścia · tworzy: danaco-official · trwały: tak
 - `test_shell_job_view.py` — `danaco_shell_job`: akcja `wait_any`, pole `progress_regex` i sufiks procentu w wierszu stanu, postęp oczekiwania, zasoby `danaco://job/{id}/…` i `danaco://jobs`, subskrypcja stanu zadania (start, koniec, STALL), odnośniki wyniku · tworzy: danaco-official · trwały: tak
 - `test_tasks_mcp.py` — serwer `danaco-tasks-mcp`: kontrakt narzędzi, zgodność pól z `Task*`, tablica `tasks.md`, mirror w układzie Code CLI, filtry, widoki, stronicowanie, równoległość, proces stdio · tworzy: danaco-official · trwały: tak
-- `test_tasks_progress.py` — pole `progress` w `danaco_task_create`: walidacja, wsad, kopia natywna (`metadata.progress`), pasek postępu w widokach list, board, tree, summary i w `tasks.md` (`DCC_TOOLS_TASKS_PROGRESS_BAR`), odnośniki `danaco://task/<numer>` w wyniku · tworzy: danaco-official · trwały: tak
+- `test_tasks_progress.py` — pole `progress` w `danaco_task_create`: walidacja, wsad, kopia natywna (`metadata.progress`), pasek postępu w widokach list, board, tree, summary i w `tasks.md` (`DANACO_CODE_CLI_TOOLS_TASKS_PROGRESS_BAR`), odnośniki `danaco://task/<numer>` w wyniku · tworzy: danaco-official · trwały: tak
 - `test_tasks_store.py` — magazyn zadań `tasks_store.py` i widoki `tasks_views.py` (bez rdzenia) · tworzy: danaco-official · trwały: tak
 - `test_tasks_store_gaps.py` — luki testów `tasks_store` wskazane przez testy mutacyjne: zależności, wczytywanie stanu, tworzenie wsadu, walidacja pól, zmiana z kontrolą rewizji i odczyt z historią · tworzy: danaco-official · trwały: tak
 - `test_web_http.py` — `web_http.py`: ochrona SSRF, przekierowania, pamięć podręczna, dekompresja, TLS (bez sieci) · tworzy: danaco-official · trwały: tak
 - `test_web_mcp.py` — serwer `danaco-web-mcp`: schemat, wywołania na lokalnym serwerze HTTP, mapowanie błędów, `save_to`, stronicowanie, proces stdio · tworzy: danaco-official · trwały: tak
 - `test_web_render.py` — `web_render.py`: dekodowanie, konwersja HTML na markdown i tekst, treść główna, sekcje, JSON, stronicowanie · tworzy: danaco-official · trwały: tak
-- `test_web_tables.py` — `danaco_web_fetch`: `result_format=tables` i pole `table` (numer, nagłówek sekcji, `colspan`, ucięcie komórki, `main_only`, stronicowanie, `unchanged_since`), powiadomienia postępu pobrania i ponowień (`DCC_TOOLS_WEB_PROGRESS_MIN_BYTES`) · tworzy: danaco-official · trwały: tak
+- `test_web_tables.py` — `danaco_web_fetch`: `result_format=tables` i pole `table` (numer, nagłówek sekcji, `colspan`, ucięcie komórki, `main_only`, stronicowanie, `unchanged_since`), powiadomienia postępu pobrania i ponowień (`DANACO_CODE_CLI_TOOLS_WEB_PROGRESS_MIN_BYTES`) · tworzy: danaco-official · trwały: tak
 - `fixtures/web/` — strony HTML próbne testu tabel (`tables.html`, `no-tables.html`) · tworzy: danaco-official · trwały: tak
 - `fixtures/programs_tools_list.jsonl` — wzorzec `initialize` i `tools/list` serwera `danaco-programs-mcp` (wersja 4.1.0, narzędzia kategorii przykładowego katalogu) dla testu odnośników wyszukiwania · tworzy: danaco-official · trwały: tak
 - `fixtures/symbols_module.py` — moduł próbny do widoku `syntax=symbols` narzędzia `danaco_read` (klasy, metody, funkcje) · tworzy: danaco-official · trwały: tak
@@ -180,10 +180,10 @@ Wszystkie pliki leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/tests`
 - `snapshots/` — dane testowe (`fixtures/`), zrzuty wyników narzędzi (`results/`) dla `result_snapshot.py` i zrzuty odpowiedzi `initialize` (`initialize/`) · tworzy: danaco-official · trwały: tak
 - `test_deploy.sh` — skrypt powłoki: kontrola `/danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy` na koncie próbnym (`--account-config`); uruchamia się bezpośrednio, nie przez pytest · tworzy: danaco-official · trwały: tak
 - `result_snapshot.py` — zrzut tekstu wyników narzędzi wszystkich serwerów z `servers.tsv` (pierwszy blok `text`, `isError`, typy bloków `content`) do porównania bajt w bajt; `--write` zapisuje zrzuty, bez opcji porównuje · tworzy: danaco-official · trwały: tak
-- `test_result_links.py` — bloki `resource_link` w wyniku: odnośniki rdzenia (nadwyżka, `save_to`), `ToolResult.links`, serwery krotkowe, zmienne `DCC_TOOLS_CORE_RESULT_LINKS` i `DCC_TOOLS_CORE_RESULT_LINKS_MAX`, kolejność bloków i zasada adresów `danaco://` · tworzy: danaco-official · trwały: tak
-- `test_resources.py` — zasoby MCP (PW-04): zdolność `resources` i metody `resources/*` w każdym serwerze po stdio, zasób nadwyżki (odczyt, ucięcie do `DCC_TOOLS_CORE_RESOURCES_MAX_BYTES`, maskowanie, ochrona ścieżek, `-32602` i `-32002`), zasoby `danaco://session/*` (odczyt z tego samego serwera, `files/`, `status`), dziennik odczytu, przełącznik `DCC_TOOLS_CORE_RESOURCES=0`, subskrypcje i powiadomienia (odstęp 500 ms, zamknięcie), obserwator mtime (zmiana w innym procesie w ≤3 s, brak wątku bez subskrypcji, brak pętli po odczycie) oraz `mcp_resources.is_registered` · tworzy: danaco-official · trwały: tak
-- `test_prompts.py` — prompty i zasoby serwera `danaco-programs-mcp` (PW-10): `prompts/list` (skille przydziału i skille wspólne, nazwy `[a-zA-Z0-9_-]`, opisy do 250 znaków, kolejność, `DCC_TOOLS_PROGRAMS_PROMPTS_MAX`), `prompts/get` (treść `SKILL.md`, argument `zadanie`, `-32602`, maskowanie, ucięcie), przełącznik `DCC_TOOLS_PROGRAMS_PROMPTS=0`, zasoby `danaco://programs/*`, przeładowanie przydziału (`DCC_TOOLS_PROGRAMS_ASSIGNMENT_RELOAD`, powiadomienia `list_changed`) i zgodność `tools/list` oraz `initialize` ze zrzutem `tools_list_snapshot.py` · tworzy: danaco-official · trwały: tak
-- `test_programs_links.py` — odnośniki `resource_link` do skilli w wyniku `danaco_programs_search` (PW-11): adres `danaco://programs/skill/<nazwa>`, `name` i `description` odnośnika, kolejność wyniku, program bez skilla, pozycja spoza przydziału, `DCC_TOOLS_CORE_RESULT_LINKS=0`, `DCC_TOOLS_CORE_RESULT_LINKS_MAX`, `DCC_TOOLS_CORE_RESOURCES=0` (adres `file://`), `DCC_TOOLS_PROGRAMS_PROMPTS=0`, błąd argumentów i stały `tools/list` względem `fixtures/programs_tools_list.jsonl` · tworzy: danaco-official · trwały: tak
+- `test_result_links.py` — bloki `resource_link` w wyniku: odnośniki rdzenia (nadwyżka, `save_to`), `ToolResult.links`, serwery krotkowe, zmienne `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS` i `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX`, kolejność bloków i zasada adresów `danaco://` · tworzy: danaco-official · trwały: tak
+- `test_resources.py` — zasoby MCP (PW-04): zdolność `resources` i metody `resources/*` w każdym serwerze po stdio, zasób nadwyżki (odczyt, ucięcie do `DANACO_CODE_CLI_TOOLS_CORE_RESOURCES_MAX_BYTES`, maskowanie, ochrona ścieżek, `-32602` i `-32002`), zasoby `danaco://session/*` (odczyt z tego samego serwera, `files/`, `status`), dziennik odczytu, przełącznik `DANACO_CODE_CLI_TOOLS_CORE_RESOURCES=0`, subskrypcje i powiadomienia (odstęp 500 ms, zamknięcie), obserwator mtime (zmiana w innym procesie w ≤3 s, brak wątku bez subskrypcji, brak pętli po odczycie) oraz `mcp_resources.is_registered` · tworzy: danaco-official · trwały: tak
+- `test_prompts.py` — prompty i zasoby serwera `danaco-programs-mcp` (PW-10): `prompts/list` (skille przydziału i skille wspólne, nazwy `[a-zA-Z0-9_-]`, opisy do 250 znaków, kolejność, `DANACO_CODE_CLI_TOOLS_PROGRAMS_PROMPTS_MAX`), `prompts/get` (treść `SKILL.md`, argument `zadanie`, `-32602`, maskowanie, ucięcie), przełącznik `DANACO_CODE_CLI_TOOLS_PROGRAMS_PROMPTS=0`, zasoby `danaco://programs/*`, przeładowanie przydziału (`DANACO_CODE_CLI_TOOLS_PROGRAMS_ASSIGNMENT_RELOAD`, powiadomienia `list_changed`) i zgodność `tools/list` oraz `initialize` ze zrzutem `tools_list_snapshot.py` · tworzy: danaco-official · trwały: tak
+- `test_programs_links.py` — odnośniki `resource_link` do skilli w wyniku `danaco_programs_search` (PW-11): adres `danaco://programs/skill/<nazwa>`, `name` i `description` odnośnika, kolejność wyniku, program bez skilla, pozycja spoza przydziału, `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS=0`, `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS_MAX`, `DANACO_CODE_CLI_TOOLS_CORE_RESOURCES=0` (adres `file://`), `DANACO_CODE_CLI_TOOLS_PROGRAMS_PROMPTS=0`, błąd argumentów i stały `tools/list` względem `fixtures/programs_tools_list.jsonl` · tworzy: danaco-official · trwały: tak
 - `test_byte_identity.py` — test tożsamości bajtowej: wynik każdego przypadku `CASES` z `result_snapshot.py` jest identyczny ze zrzutem (jeden podtest na przypadek; pomijany tylko bez katalogu zrzutów) · tworzy: danaco-official · trwały: tak
 - `snapshots/` — dane testu tożsamości bajtowej: zrzuty wyników (`results/<serwer>/<narzędzie>-<nr>.txt` i `.json`) oraz dane próbne (`fixtures/`: pliki tekstowe, JSON, notatnik, obraz, plik z wartością do maskowania, strona HTML i drzewo `drzewo/`). Zawartość zarządzana przez `result_snapshot.py`. · tworzy: danaco-official · trwały: tak
 - `fixtures/` — dane wejściowe testów · tworzy: danaco-official · trwały: tak
@@ -208,7 +208,7 @@ code-cli-variables.json ──┘              ▼
 ```
 
 - **Wejście:** odpowiedź `tools/list` każdego serwera z `servers.tsv` na poziomach schematu `basic`,
-  `standard`, `full`; zmienne `DCC_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie;
+  `standard`, `full`; zmienne `DANACO_CODE_CLI_TOOLS_*` i `DANACO_CODE_CLI_TOOLS_*` czytane w kodzie;
   `mcp_core.ERROR_CODES`; `activity.STATUS_LABELS`; plik `readme_variables.tsv`
 - **Wyjście testu:** zaliczenie albo niezgodność regionu, zmiennej, kodu błędu lub stanu z
   komunikatem o poleceniu odtworzenia
@@ -280,7 +280,7 @@ Wypisanie regionów README na standardowe wyjście bez zapisu:
 ```bash
 R=/danaco-nexus/danaco-programs/agents/danaco-mcp
 cd "$R"
-export PYTHONDONTWRITEBYTECODE=1 DCC_README_DUMP=1
+export PYTHONDONTWRITEBYTECODE=1 DANACO_CODE_CLI_README_DUMP=1
 pytest -q -s -p no:cacheprovider -k dump \
   "$R/tests/test_readme_contract.py"
 ```
@@ -333,25 +333,25 @@ Brak znanych niepowodzeń w testach tego katalogu.
 ### Objawy
 
 - **Niezgodność regionu parametrów** — diagnoza: komunikat testu
-  `test_parameter_lists_match_tools_list` wskazuje narzędzie; naprawa: generator README (rozdział 8)
+  `test_parameter_lists_match_tools_list` wskazuje narzędzie; naprawa: generator README (rozdział „Eksploatacja i utrzymanie”)
 - **Niezgodność zmiennych** — diagnoza: `test_variables_match_code` porównuje nazwy z kodu, z wykazu
   `code-cli-variables.json` i z README; naprawa: wpis w wykazie, potem generator README
 - **Brak odpowiedzi `tools/list`** — diagnoza: komunikat testu zawiera końcówkę standardowego
-  wyjścia błędów procesu serwera; naprawa: uruchomienie serwera ręcznie według rozdziału 8 README
+  wyjścia błędów procesu serwera; naprawa: uruchomienie serwera ręcznie według rozdziału „Eksploatacja i utrzymanie” README
   katalogu
 
 ---
 
 ## 11. Weryfikacja i kryteria odbioru
 
-- **Wszystkie testy:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` przy braku
+- **Wszystkie testy:** polecenie z rozdziału „Eksploatacja i utrzymanie” · wynik oczekiwany: kod wyjścia `0` przy braku
   niepowodzeń i podsumowanie `N passed, M skipped`; stan bieżący: 1930 zaliczonych, 17 pominiętych,
-  0 niezaliczonych (brak znanych niepowodzeń — rozdział 10)
-- **Test zgodności README:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
+  0 niezaliczonych (brak znanych niepowodzeń — rozdział „Diagnostyka i usuwanie awarii”)
+- **Test zgodności README:** polecenie z rozdziału „Eksploatacja i utrzymanie” · wynik oczekiwany: kod wyjścia `0` i
   `11 passed, 1 skipped` (pominięty test wypisujący regiony)
-- **Wypisanie regionów:** polecenie z rozdziału 8 z `DCC_README_DUMP=1` · wynik oczekiwany: kod
+- **Wypisanie regionów:** polecenie z rozdziału „Eksploatacja i utrzymanie” z `DANACO_CODE_CLI_README_DUMP=1` · wynik oczekiwany: kod
   wyjścia `0`, regiony 26 narzędzi stałych, regiony narzędzi serwerów maszyn wirtualnych i wykaz 155 zmiennych
-- **Pojedynczy plik testów:** polecenie z rozdziału 8 · wynik oczekiwany: kod wyjścia `0` i
+- **Pojedynczy plik testów:** polecenie z rozdziału „Eksploatacja i utrzymanie” · wynik oczekiwany: kod wyjścia `0` i
   podsumowanie `N passed`
 - **Wykaz plików:**
   `/usr/local/sbin/danaco-directory-check --no-report --scope /danaco-nexus/danaco-programs/agents/danaco-mcp`
@@ -384,7 +384,7 @@ uruchamiają test zgodności README i generator regionów README.
 
 ## Wykaz
 
-Pełny wykaz stoi w rozdziale 4; skrót według grup:
+Pełny wykaz stoi w rozdziale „Struktura zawartości”; skrót według grup:
 
 - `test_*.py` — testy pytest serwerów, rdzenia, ochrony ścieżek, agentów w tle i zgodności README · tworzy: danaco-official · trwały: tak
 - `test_deploy.sh` — test skryptu wdrożenia na koncie próbnym, uruchamiany bezpośrednio · tworzy: danaco-official · trwały: tak
@@ -397,7 +397,7 @@ Pełny wykaz stoi w rozdziale 4; skrót według grup:
 
 Testy działają w katalogu tymczasowym i same go usuwają; wyniki pytest zapisuje się w `$TMPDIR`. Przy
 `PYTHONDONTWRITEBYTECODE=1` i `-p no:cacheprovider` nie powstają `__pycache__` ani `.pytest_cache`;
-powstałe usuwa się przez `rm -rf` z pełną ścieżką. Nowy plik dopisuje się do wykazu w rozdziale 4.
+powstałe usuwa się przez `rm -rf` z pełną ścieżką. Nowy plik dopisuje się do wykazu w rozdziale „Struktura zawartości”.
 
 ---
 

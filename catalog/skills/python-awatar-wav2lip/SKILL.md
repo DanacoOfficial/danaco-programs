@@ -82,7 +82,7 @@ twarzy; film 10 s w 720p to rząd minut. Detekcja twarzy na każdej klatce jest 
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/usta-i-kadr.md` | opcje kadru i wygładzania, wybór wag, naprawa typowych usterek, porównanie z MuseTalkiem |
+| `references/mouth-and-framing.md` | opcje kadru i wygładzania, wybór wag, naprawa typowych usterek, porównanie z MuseTalkiem |
 | `scripts/wav2lip.sh` | uruchomienie z katalogiem roboczym i sprzątaniem |
 | `scripts/kontrola-wyniku.sh` | sprawdzenie długości i ścieżek wyniku względem nagrania |
 

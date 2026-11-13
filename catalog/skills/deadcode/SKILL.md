@@ -133,7 +133,7 @@ w nowym projekcie kontrolą jest pusty wynik: `w=$(deadcode -test ./...) || exit
 ## Pliki paczki
 
 - `scripts/modul-probny.sh` — zakłada moduł próbny z martwym kodem różnego rodzaju; uruchom w pustym katalogu.
-- `references/usuwanie-i-rta.md` — jak RTA ocenia typowe wzorce Go (interfejsy, mapy funkcji, `init`, metody znacznikowe, przykłady) i bezpieczna procedura usuwania; czytaj przed usunięciem zgłoszonego kodu.
+- `references/removal-and-rta.md` — jak RTA ocenia typowe wzorce Go (interfejsy, mapy funkcji, `init`, metody znacznikowe, przykłady) i bezpieczna procedura usuwania; czytaj przed usunięciem zgłoszonego kodu.
 
 ---
 

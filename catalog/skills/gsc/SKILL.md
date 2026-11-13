@@ -108,7 +108,7 @@ gsc [...] raport WŁAŚCIWOŚĆ [--dni 90] [--wymiary query,page] [--limit 1000]
 Kolumny CSV: wymiary w kolejności z `--wymiary`, potem `clicks, impressions, ctr, position`. Bez `-o`
 wiersze idą na stdout rozdzielane tabulatorem, bez nagłówka. `--dni N` to „ostatnie N dni do dziś”;
 okresy o dowolnych datach, filtry i inne typy wyszukiwania robi biblioteka
-(`references/interpretacja-i-diagnoza.md`). Skrypt analizy wymaga wymiarów `query,page`.
+(`references/interpretation-and-diagnosis.md`). Skrypt analizy wymaga wymiarów `query,page`.
 
 ## Pułapki
 
@@ -129,7 +129,7 @@ niepełne ostatnie dni, sezon) są w raporcie.
 - `scripts/analiza-gsc.py RAPORT.csv [--poprzedni CSV] [--marka REGEX] [--min-wysw N]` — analiza
   eksportu; uruchamiaj Pythonem środowiska `web/seo`.
 - `scripts/dane-proba.py [plik] [--poprzedni]` — próbny eksport (12 wierszy) do ćwiczeń i testów.
-- `references/interpretacja-i-diagnoza.md` — czytaj przed wnioskami dla klienta: jak czytać metryki,
+- `references/interpretation-and-diagnosis.md` — czytaj przed wnioskami dla klienta: jak czytać metryki,
   tabela diagnozy spadku ruchu, działania dla każdej listy z analizy, okresy i filtry przez bibliotekę.
 
 ---

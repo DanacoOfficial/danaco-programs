@@ -79,7 +79,7 @@ Pierwsze polecenie tworzy plik, drugie zamienia go na HTML, trzecie robi to samo
 | `... \| markdown-it --stdin` | czyta Markdown ze standardowego wejścia |
 | `markdown-it` bez plików i bez `--stdin` | tryb interaktywny; przy zamkniętym wejściu pętla `>>>` bez końca |
 
-W potokach i skryptach zawsze `--stdin` i `timeout`. Szczegóły zakresu CommonMark: `references/commonmark-i-ograniczenia.md`.
+W potokach i skryptach zawsze `--stdin` i `timeout`. Szczegóły zakresu CommonMark: `references/commonmark-and-limitations.md`.
 
 ## 6. Cztery pułapki
 
@@ -87,7 +87,7 @@ W potokach i skryptach zawsze `--stdin` i `timeout`. Szczegóły zakresu CommonM
 2. **Tryb interaktywny.** Brak `--stdin` i plików powoduje pętlę `>>>`.
 3. **Sam fragment.** Brak `<html>`, `<head>` i kodowania; do strony dodaj szablon z `<meta charset="utf-8">`.
 4. **Surowy HTML bez sanityzacji.** `<script>alert(1)</script>` przechodzi bez zmian; treści niezaufane renderuj z
-   `html: False` (`references/bezpieczenstwo-html.md`).
+   `html: False` (`references/html-security.md`).
 
 ## 7. Zmierzone wyniki
 
@@ -364,7 +364,7 @@ tylko do odczytu.
 | 4 | Czy plik wejściowy jest w UTF-8? | jeśli nie, najpierw konwersja kodowania |
 | 5 | Czy w potoku użyto `--stdin`? | bez tego grozi pętla |
 | 6 | Czy wynik zapisano w katalogu projektu lub `$TMPDIR`? | bez zapisu w `~` |
-| 7 | Czy nagłówki, listy i linki wyglądają poprawnie? | porównaj z tabelą z sekcji 7 |
+| 7 | Czy nagłówki, listy i linki wyglądają poprawnie? | porównaj z tabelą z sekcji „Zmierzone wyniki” |
 | 8 | Czy raport wymienia użyty tryb? | zaufany albo bezpieczny |
 
 ## 19. Rozwiązywanie problemów krok po kroku
@@ -459,9 +459,9 @@ wymaga takiej opcji, sprawdź pomoc programu w katalogu programów, zamiast ją 
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/commonmark-i-ograniczenia.md](references/commonmark-i-ograniczenia.md) | gdy tabela nie działa, narzędzie wisi na `>>>` albo wybierasz między `markdown-it` i `pandoc` |
-| [references/bezpieczenstwo-html.md](references/bezpieczenstwo-html.md) | gdy renderujesz treści niezaufane albo pytasz o `<script>` w wyniku |
-| [references/strony-i-potoki.md](references/strony-i-potoki.md) | gdy budujesz stronę, łączysz pliki lub potoki albo przechodzisz do PDF |
+| [references/commonmark-and-limitations.md](references/commonmark-and-limitations.md) | gdy tabela nie działa, narzędzie wisi na `>>>` albo wybierasz między `markdown-it` i `pandoc` |
+| [references/html-security.md](references/html-security.md) | gdy renderujesz treści niezaufane albo pytasz o `<script>` w wyniku |
+| [references/pages-and-pipelines.md](references/pages-and-pipelines.md) | gdy budujesz stronę, łączysz pliki lub potoki albo przechodzisz do PDF |
 | [scripts/strona-z-markdown.sh](scripts/strona-z-markdown.sh) | gdy potrzebujesz kompletnej strony HTML z Markdowna |
 | [scripts/render-bezpieczny.py](scripts/render-bezpieczny.py) | gdy renderujesz Markdown od użytkowników bez surowego HTML |
 

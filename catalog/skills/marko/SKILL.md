@@ -129,7 +129,7 @@ w wierszu poleceń wypisuje słownik Pythona (pojedyncze cudzysłowy), nie JSON 
 | spis treści nie pojawia się | `-e toc` dodaje tylko identyfikatory | `render_toc()` z API |
 | `ModuleNotFoundError: marko` | inny interpreter | `PY` środowiska `dzwiek/glos` |
 
-Więcej o API, rozszerzeniach i własnych elementach: `references/api-i-rozszerzenia.md`.
+Więcej o API, rozszerzeniach i własnych elementach: `references/api-and-extensions.md`.
 
 ## Pliki paczki
 
@@ -137,7 +137,7 @@ Więcej o API, rozszerzeniach i własnych elementach: `references/api-i-rozszerz
 |---|---|
 | `scripts/strona-z-md.py` | pełna strona HTML5 z Markdownu: tytuł, `<meta charset>`, spis, styl, ucieczka HTML |
 | `assets/styl.css` | prosty styl dokumentu (szerokość, tabele, kod, spis) dla `--css` |
-| `references/api-i-rozszerzenia.md` | gdy piszesz kod Pythona: klasa Markdown, rozszerzenia, własny element składni, renderer LaTeX |
+| `references/api-and-extensions.md` | gdy piszesz kod Pythona: klasa Markdown, rozszerzenia, własny element składni, renderer LaTeX |
 
 ---
 

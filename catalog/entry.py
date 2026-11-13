@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Zapis do rejestru katalogu programów bezpieczny przy pracy wielu agentów naraz.
 
 Każda zmiana: blokada catalog/.registry-lock (flock), kontrola zmienianego wpisu według schematu
@@ -13,7 +14,7 @@ Użycie:
   danaco-rejestr ustaw <polecenie> <pole> <wartość> [--json] pole wpisu; --json: wartość jako JSON (lista, liczba)
   danaco-rejestr usun-pole <polecenie> <pole>               usunięcie pola wpisu
   danaco-rejestr zastap <plik.json>                         cały wpis z pliku (polecenie, id i dzial bez zmian;
-                                                            skill_opcjonalny przeniesiony, gdy plik go nie podaje)
+                                                            skill_optional i skill_required przeniesione, gdy plik ich nie podaje)
   danaco-rejestr dodaj <plik.json>                          nowy wpis (pole id = zarezerwowany danaco-id z indexes.json)
   danaco-rejestr usun <polecenie>                           usunięcie wpisu; indeks dostaje stan "retired"
   danaco-rejestr przenies <polecenie> <dział>               przeniesienie wpisu do registry/<dział>.json (+ indexes.json)
@@ -42,8 +43,8 @@ import indexes  # noqa: E402
 
 POLA_STALE = ("command", "id", "category")
 # Pola ustawiane poza przepisywaniem wpisu (decyzje właściciela): `zastap` przenosi je ze starego wpisu,
-# gdy nowy ich nie podaje.
-POLA_PRZENOSZONE = ("skill_optional",)
+# gdy nowy ich nie podaje. Pola skill_optional i skill_required wykluczają się (kontrola w build_index.waliduj).
+POLA_PRZENOSZONE = ("skill_optional", "skill_required")
 
 
 def wczytaj_json(sciezka):

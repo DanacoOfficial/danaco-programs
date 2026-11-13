@@ -78,7 +78,7 @@ bo przeglądarka podstawia brakujące glify z kroju zastępczego.
 
 ## 4. Fontconfig i programy biurowe
 
-Fontconfig widzi `zasoby/kroje` rekurencyjnie, więc kroje desktopowe są od razu dostępne w LibreOffice,
+Fontconfig widzi `assets/kroje` rekurencyjnie, więc kroje desktopowe są od razu dostępne w LibreOffice,
 Inkscape, Blenderze, Typst i Chromium (PDF). Zamienniki znanych krojów: TeX Gyre Heros
 zamiast Helvetiki i TeX Gyre Termes zamiast Timesa. Zamiennik konkretnego kroju wskazuje program
 `kroj-zastepczy`, a rozpoznanie kroju ze zrzutu program `rozpoznaj-kroj`.

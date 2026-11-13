@@ -49,7 +49,7 @@ class SchemaTests(ListCase):
         properties = self.tool()["inputSchema"]["properties"]
         self.assertEqual(properties["state"]["enum"], STATE_VALUES)
         self.assertEqual({k: properties["wait_s"][k] for k in ("type", "minimum", "maximum", "default")},
-                         {"type": "integer", "minimum": 0, "maximum": 600, "default": 0})
+                         {"type": "integer", "minimum": 0, "maximum": 3, "default": 0})
         self.assertTrue(properties["wait_s"]["description"].endswith("Domyślnie 0."))
         self.assertFalse(self.tool()["inputSchema"]["additionalProperties"])
 
@@ -84,7 +84,7 @@ class WaitTests(ListCase):
         self.start_agent()
         self.set_state(1, "pracuje")
         timer = threading.Timer(1.0, self.set_state, args=(1, "zakonczony"))
-        with mock.patch.dict(base.os.environ, {"DCC_TOOLS_CORE_PROGRESS_AFTER_MS": "0", "DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS": "100"}):
+        with mock.patch.dict(base.os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS": "0", "DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS": "100"}):
             timer.start()
             begin = time.monotonic()
             result = self.call({"wait_s": 5}, token="wait-1")
@@ -97,7 +97,7 @@ class WaitTests(ListCase):
         self.assertGreaterEqual(len(notes), 1)
         self.assertEqual({n["progressToken"] for n in notes}, {"wait-1"})
         self.assertTrue(all(n["message"].startswith("czekam na zmianę stanu · 1 pracuje · 0:00:") for n in notes))
-        self.assertEqual({n["total"] for n in notes if "total" in n}, {5})
+        self.assertEqual({n["total"] for n in notes if "total" in n}, {3})  # wait_s 5 skracane do 3 (reguła 3 s)
 
     def test_change_text_has_no_extra_line(self) -> None:
         self.start_agent()
@@ -167,7 +167,7 @@ class LinkTests(ListCase):
 
     def test_result_links_disabled_gives_no_blocks(self) -> None:
         self.start_agent()
-        with mock.patch.dict(base.os.environ, {"DCC_TOOLS_CORE_RESULT_LINKS": "0"}):
+        with mock.patch.dict(base.os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS": "0"}):
             result = self.call()
         self.assertEqual([b["type"] for b in result["content"]], ["text"])
 

@@ -155,28 +155,28 @@ timeout 8 jalv -i http://calf.sourceforge.net/plugins/Reverb
 
 ## Scenariusze zleceń
 
-### A. Sprawdzenie, czy wtyczka LV2 ładuje się w pełnym hoście
+### Sprawdzenie, czy wtyczka LV2 ładuje się w pełnym hoście
 
 1. Znajdź URI (`lv2ls -n`, `lv2ls`) i obejrzyj porty (`lv2info URI`).
 2. Uruchom `scripts/host-na-serwerze-probnym.sh URI 8`.
 3. Kod 124 oznacza, że wtyczka załadowała się i działała do końca czasu; inny kod opisz w raporcie.
 4. Porównaj z wynikiem `lv2apply` na krótkim pliku, jeśli zlecenie dotyczy też przetwarzania plików.
 
-### B. Sterowanie wtyczką z konsoli
+### Sterowanie wtyczką z konsoli
 
 1. Uruchom nazwany serwer JACK (`jackd -n nazwa -d dummy`).
 2. Uruchom `jalv -i URI` z kontrolowanym standardowym wejściem i limitem czasu.
 3. Poznaj dostępne polecenia z pomocy hosta przed ich użyciem.
 4. Po pracy zatrzymaj host i serwer.
 
-### C. Przygotowanie środowiska JACK do prób
+### Przygotowanie środowiska JACK do prób
 
 1. Wybierz nazwę serwera próbnego.
 2. Uruchom `jackd` ze sterownikiem dummy i sprawdź, że proces działa.
 3. Ustaw `JACK_DEFAULT_SERVER` dla kolejnych poleceń.
 4. Po zakończeniu prób zatrzymaj serwer i usuń dziennik.
 
-### D. Wybór między hostami
+### Wybór między hostami
 
 1. Ustal, czy zadanie dotyczy pliku (wtedy `lv2apply`) czy strumienia na żywo.
 2. Ustal format wtyczki: LV2 (wtedy `jalv`), inny (wtedy `carla-single`).
@@ -323,7 +323,7 @@ Zmiana częstotliwości lub bufora zmienia opóźnienie i obciążenie procesora
 
 | Zlecenie | Sposób | Uwaga |
 |---|---|---|
-| "sprawdź, czy wtyczka X ładuje się w pełnym hoście" | scenariusz A | kod 124 oznacza powodzenie |
+| "sprawdź, czy wtyczka X ładuje się w pełnym hoście" | scenariusz „Sprawdzenie, czy wtyczka LV2 ładuje się w pełnym hoście” | kod 124 oznacza powodzenie |
 | "uruchom Calf Reverb na żywo" | serwer próbny, `jalv -i URI` z limitem czasu | brak wyjścia do głośników |
 | "przetwórz plik wtyczką LV2" | wskaż `lv2apply` | `jalv` nie pracuje na plikach |
 | "zapisz wynik wtyczki do pliku" | wskaż `lv2apply` albo ustal nagranie z portów JACK | `jack_capture` nie jest zainstalowany |

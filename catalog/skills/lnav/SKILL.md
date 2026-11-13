@@ -50,7 +50,7 @@ lnav -n [-c POLECENIE]… [-f PLIK_POLECEŃ] [-I KATALOG_KONFIGURACJI] [-S OD] [
 | `-q` | cisza — wycisza też wyniki zapytań |
 | `-N` | nie otwieraj domyślnego `/var/log/syslog` |
 
-Tabele, kolumny, polecenia eksportu i własne formaty: `references/zapytania-polecenia-i-formaty.md`.
+Tabele, kolumny, polecenia eksportu i własne formaty: `references/queries-commands-and-formats.md`.
 
 ## Przepisy
 
@@ -190,7 +190,7 @@ zapytania, które dały wynik, wynik w tabeli (albo ścieżkę CSV) i wniosek z 
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/zapytania-polecenia-i-formaty.md](references/zapytania-polecenia-i-formaty.md) | gdy potrzebujesz kolumn konkretnej tabeli, poleceń eksportu, pliku poleceń `-f`, własnego formatu JSON, dziennika systemd albo dużych plików |
+| [references/queries-commands-and-formats.md](references/queries-commands-and-formats.md) | gdy potrzebujesz kolumn konkretnej tabeli, poleceń eksportu, pliku poleceń `-f`, własnego formatu JSON, dziennika systemd albo dużych plików |
 | [scripts/generuj-dzienniki.sh](scripts/generuj-dzienniki.sh) | gdy chcesz sprawdzić zapytanie na powtarzalnych dziennikach próbnych przed użyciem na prawdziwych albo potrzebujesz wzoru własnego formatu JSON (`cfg/formats/installed/format-danaco-app.json`) |
 
 ---

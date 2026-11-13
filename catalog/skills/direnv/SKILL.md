@@ -127,9 +127,6 @@ pomijany po cichu). `direnv prune` usuwa zgody plików, których już nie ma.
 
 ## Pliki paczki
 
-- `references/biblioteka-i-konfiguracja.md` — czytaj, gdy potrzebujesz funkcji biblioteki
-  (`source_up`, `find_up`, `expand_path`, `layout`, `on_git_branch`, własne `use_…`), konfiguracji
-  `direnv.toml` (zaufane katalogi, sam `.env` bez `.envrc`) albo eksportu do CI i systemd.
 - `assets/envrc` — wzorcowy `.envrc` projektu (skopiuj jako `.envrc`).
 
 ---

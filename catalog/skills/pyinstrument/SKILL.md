@@ -40,7 +40,7 @@ ukryte ramki bibliotek. Duża różnica `Duration` i `CPU time` w nagłówku ozn
 
 Profilowany skrypt działa w interpreterze środowiska `python-analiza-kodu`. Pakiety innego
 środowiska albo projektu (ten sam Python 3.13) dołącz przez `PYTHONPATH=…/site-packages`
-(przepis 4); bez tego `ModuleNotFoundError`.
+(przepis „pakiety z innego środowiska serwera”); bez tego `ModuleNotFoundError`.
 
 ## 3. Zasady pracy
 
@@ -56,7 +56,7 @@ Profilowany skrypt działa w interpreterze środowiska `python-analiza-kodu`. Pa
 
 ## 4. Przepisy
 
-### Przepis 1: profil skryptu w terminalu
+### Profil skryptu w terminalu
 
 ```bash przepis
 cp "$SKILL_DIR/assets/raport.py" .
@@ -72,7 +72,7 @@ grep -E 'czekaj_na_api|sleep|podpis|dumps|frames hidden' profil.txt | sed 's/^[^
 `json.dumps`, symulowane czekanie na API 0,3 s. W próbie z 10.10.2026: 0,30 s czekania, 0,27 s
 `podpis` (z tego 0,19 s `json.dumps`), 0,11 s `normalizuj`.
 
-### Przepis 2: zapis sesji i inne widoki bez ponownego uruchamiania
+### Zapis sesji i inne widoki bez ponownego uruchamiania
 
 ```bash przepis
 cp "$SKILL_DIR/assets/raport.py" .
@@ -86,7 +86,7 @@ pyinstrument --load sesja.pyisession -p flat=true > plaski.txt; grep -E 'sleep' 
 Widok płaski (`flat=true`) sumuje czas funkcji niezależnie od miejsca wywołania — lista najdroższych
 funkcji w ogóle.
 
-### Przepis 3: raport HTML i JSON
+### Raport HTML i JSON
 
 ```bash przepis
 cp "$SKILL_DIR/assets/raport.py" .
@@ -100,7 +100,7 @@ python3 -c "import json; d = json.load(open('profil.json')); print(sorted(d)); p
 
 Inne formaty: `-r speedscope` (wykres płomieniowy w speedscope.app), `-r pstats` (snakeviz).
 
-### Przepis 4: pakiety z innego środowiska serwera
+### Pakiety z innego środowiska serwera
 
 ```bash przepis
 printf 'import peewee\nprint("peewee", peewee.__version__)\n' > pw.py
@@ -111,7 +111,7 @@ PYTHONPATH=/danaco-nexus/danaco-programs/code/python/srodowiska/narzedzia/lib/py
 # oczekiwane: peewee 4.5.1
 ```
 
-### Przepis 5: profil fragmentu programu przez API
+### Profil fragmentu programu przez API
 
 ```bash przepis
 cat > fragment.py <<'EOF'
@@ -132,7 +132,7 @@ EOF
 
 API profiluje tylko wybrany fragment (jedno żądanie, jedną operację), a nie start programu. Dla
 asyncio `Profiler(async_mode="enabled")` przypisuje czekanie korutynie, która czekała; wzorce dla
-Flask, asyncio i pytest: `references/obrazy-i-integracje.md`.
+Flask, asyncio i pytest: `references/images-and-integrations.md`.
 
 ## 5. Pułapki
 
@@ -143,15 +143,15 @@ Flask, asyncio i pytest: `references/obrazy-i-integracje.md`.
 | duże `[self]` przy wywołaniu numpy | praca w kodzie C | `scalene`, zmiana algorytmu |
 | wszystko w ukrytych ramkach (pytest, frameworki) | domyślne ukrywanie bibliotek | `--show '*/moj_pakiet/*'`, `--show-all` |
 | funkcje niewidoczne, mało próbek | program krótszy niż kilka ms | `-i 0.0001` albo powtórz operację |
-| `ImportError: from pyinstrument import Profiler` | inny interpreter niż środowisko pyinstrument | interpreter z sekcji 2 |
+| `ImportError: from pyinstrument import Profiler` | inny interpreter niż środowisko pyinstrument | interpreter z sekcji „Instalacja na serwerze” |
 | proces produkcyjny nie może być zrestartowany | pyinstrument sam uruchamia program | `py-spy dump --pid`, `austin -p PID` |
 
 ## 6. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `assets/raport.py` | skrypt próbny z czekaniem, `json.dumps` i wyrażeniem regularnym (przepisy 1–3) |
-| `references/obrazy-i-integracje.md` | typowe obrazy w profilu i kierunki poprawki, wszystkie opcje, asyncio, Flask, pytest, wzorzec N+1, porównanie przed i po z `hyperfine` |
+| `assets/raport.py` | skrypt próbny z czekaniem, `json.dumps` i wyrażeniem regularnym (przepisy od „profil skryptu w terminalu” do „raport HTML i JSON”) |
+| `references/images-and-integrations.md` | typowe obrazy w profilu i kierunki poprawki, wszystkie opcje, asyncio, Flask, pytest, wzorzec N+1, porównanie przed i po z `hyperfine` |
 
 ---
 

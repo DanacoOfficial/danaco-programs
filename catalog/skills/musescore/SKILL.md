@@ -59,7 +59,7 @@ Flet i Fortepian, 3 takty.
 | Wersja | `xvfb-run -a musescore -v`: `MuseScore4 4.7.5`; `--long-version`: `Version 4.7.5; Build 3654226`; PDF: `Producer: Qt 6.10.2` |
 | Bank dźwięku | `…/app/share/mscore4portable-4.7/sound/MS Basic.sf3` (51 MB) |
 | Wirtualny ekran | `/usr/bin/xvfb-run`, `/usr/bin/Xvfb` |
-| Rejestr | `/danaco-nexus/danaco-programs/catalog/registry/dzwiek.json`, status „dziala”, próba `xvfb-run -a musescore --version` |
+| Rejestr | `/danaco-nexus/danaco-programs/catalog/registry/audio.json`, status „dziala”, próba `xvfb-run -a musescore --version` |
 
 Podpoleceń nakładki AppImage `install`, `update` i `remove` nie używaj: program jest zainstalowany
 centralnie, a jego katalog należy do roota. `musescore man` wyświetla podręcznik i działa bez

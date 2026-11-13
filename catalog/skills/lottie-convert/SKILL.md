@@ -52,7 +52,7 @@ animacja 1080p z wieloma warstwami potrafi trwać minuty.
 | `--dotlottie-author`, `--dotlottie-theme-color`, `--dotlottie-no-loop` | pola manifestu dotLottie |
 | `-if FORMAT`, `-of FORMAT` | jawny format, gdy rozszerzenie nie wystarcza |
 
-Pełna tabela formatów, pułapki i wierność renderu: `references/konwersje-i-formaty.md`.
+Pełna tabela formatów, pułapki i wierność renderu: `references/conversions-and-formats.md`.
 
 ## Przepisy
 
@@ -158,7 +158,7 @@ grep -o "name 'glaxnimate' is not defined" e2.txt
 
 ## Pliki paczki
 
-- `references/konwersje-i-formaty.md` — sięgnij przy doborze formatu i opcji, przy złym wyniku konwersji i przy porównaniu renderu z przeglądarką.
+- `references/conversions-and-formats.md` — sięgnij przy doborze formatu i opcji, przy złym wyniku konwersji i przy porównaniu renderu z przeglądarką.
 - `scripts/kontrola-lottie.py` — audyt zgodności i wagi pliku Lottie, z `--zaokraglij N -o PLIK` zapis lżejszej kopii z kontrolą renderu.
 - `scripts/podglad-lottie.sh` — pasek klatek, test pętli, GIF, dotLottie i waga gzip; z `--web` porównanie z odtwarzaczem webowym.
 - `assets/logo-wejscie.json` — wzorcowa animacja logo (96 klatek, 60 fps) do prób konwersji.

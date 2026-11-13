@@ -118,7 +118,7 @@ PDF powstaje w kroju zastępczym. Ustaw krój dostępny na serwerze (parametr sz
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `downloading @preview/…`, potem `Permission denied` | wersja spoza kopii | wersja z `references/pakiety.md` |
-| `unknown font family` w szablonie | krój spoza serwera | krój z `zasoby/kroje`, kontrola `pdffonts` |
+| `unknown font family` w szablonie | krój spoza serwera | krój z `assets/kroje`, kontrola `pdffonts` |
 | pakiety z innego katalogu | `TYPST_PACKAGE_CACHE_PATH` ustawiony w otoczeniu | `env -u TYPST_PACKAGE_CACHE_PATH typst-offline …` |
 | zadanie nie kończy się | `typst-offline watch` | `compile` |
 

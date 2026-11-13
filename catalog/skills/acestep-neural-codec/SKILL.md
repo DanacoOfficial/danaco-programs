@@ -80,7 +80,7 @@ grep -o -E -- '--encode|--decode|--q8|--q4' pomoc.txt | sort -u
 | 48 kHz zamiast 44,1 kHz | dekoder VAE pracuje w 48 kHz | `sox wy.wav -r 44100 wy44.wav` |
 | długie kodowanie | VAE na CPU | `OMP_NUM_THREADS`, `nice`, krótkie fragmenty do prób |
 
-Więcej: `references/jakosc-i-zastosowania.md` (porównanie jakości do przepływności, zastosowania
+Więcej: `references/quality-and-applications.md` (porównanie jakości do przepływności, zastosowania
 latentów, kontrola wyniku).
 
 ## Pliki paczki
@@ -88,7 +88,7 @@ latentów, kontrola wyniku).
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/kodek-obieg.sh` | kodowanie i dekodowanie bez ryzyka nadpisania źródła, z przepływnością i parametrami wyniku |
-| `references/jakosc-i-zastosowania.md` | wybór jakości latentu, porównanie z Opus i MP3, zastosowania i kontrola wyniku |
+| `references/quality-and-applications.md` | wybór jakości latentu, porównanie z Opus i MP3, zastosowania i kontrola wyniku |
 
 ---
 

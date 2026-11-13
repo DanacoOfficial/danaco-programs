@@ -60,7 +60,7 @@ skryptem z paczki i jakie są pułapki. Pliki tematyczne są wymienione w sekcji
 
 Urządzenie `/dev/nvme0` ma prawa `crw------- root root`, a `/dev/nvme0n1` należy do grupy `disk`,
 której konto `admin` nie ma. Nie dopisuj kont do grupy `disk` (to pełny dostęp do surowych danych
-dysku) — używaj `sudo`. Szczegóły: `references/uprawnienia-i-serwery.md`.
+dysku) — używaj `sudo`. Szczegóły: `references/permissions-and-servers.md`.
 
 ## 4. Instalacja i ścieżki na serwerze
 
@@ -128,7 +128,7 @@ go skryptem paczki (werdykt OK, UWAGA, ALARM albo BRAK DANYCH z powodami).
 | `-t short`, `-t long` | uruchom test własny (zmiana stanu, tylko świadomie) |
 | `-X`, `--abort` | przerwij trwający test własny |
 
-Pełne opcje i budowa JSON: `references/opcje-i-format-json.md`.
+Pełne opcje i budowa JSON: `references/options-and-json-format.md`.
 
 ## 8. Jak czytać wynik NVMe
 
@@ -148,7 +148,7 @@ Pełne opcje i budowa JSON: `references/opcje-i-format-json.md`.
 
 Bity `Critical Warning`: 0 — zapas poniżej progu, 1 — temperatura, 2 — obniżona niezawodność,
 3 — tryb tylko do odczytu, 4 — awaria podtrzymania pamięci ulotnej, 5 — pamięć trwała tylko do
-odczytu. Interpretacja z przykładami i atrybuty ATA: `references/interpretacja-nvme-i-ata.md`.
+odczytu. Interpretacja z przykładami i atrybuty ATA: `references/nvme-and-ata-interpretation.md`.
 
 ## 9. Kod wyjścia to maska bitów
 
@@ -364,7 +364,7 @@ polecenie właściciela.
 | `smartctl -t` rozpoczął test | to zmiana stanu dysku | tylko na polecenie właściciela |
 | JSON bez `smart_status` | urządzenie nie otwarte | sprawdź `smartctl.messages` i `exit_status` |
 
-Pełna lista komunikatów i rozwiązań: `references/uprawnienia-i-serwery.md`.
+Pełna lista komunikatów i rozwiązań: `references/permissions-and-servers.md`.
 
 ## 15. Weryfikacja wyniku
 
@@ -385,7 +385,7 @@ Pełna lista komunikatów i rozwiązań: `references/uprawnienia-i-serwery.md`.
 | „Czy dysk się zużywa?” | `percentage_used`, `available_spare`, przyrost `data_units_written` między przeglądami |
 | „W dzienniku są błędy I/O” | `journalctl -k`, potem `sudo smartctl -a` i `-l error` dla wskazanego dysku |
 | „Dyski się grzeją” | temperatura, `warning_temp_time`, porównanie z `sensors` |
-| „Raport do przeglądu serwera” | tabela z sekcji 5 z aktualnymi wartościami i werdyktem skryptu |
+| „Raport do przeglądu serwera” | tabela z sekcji „Dyski na danaco-nexus (09.10.2026)” z aktualnymi wartościami i werdyktem skryptu |
 | „Czy wymienić dysk w macierzy?” | `media_errors`, `critical_warning`, `/proc/mdstat`; decyzja właściciela |
 | „Sprawdź dyski na danaco-server” | brak `smartctl`; sysfs przez `ssh`, rekomendacja pakietu `smartmontools` |
 
@@ -413,12 +413,12 @@ zamknięcia (twarde restarty). Warto ją zestawić z historią restartów serwer
 
 **Dlaczego liczby w wyniku mają spacje?** Lokalizacja `pl_PL.UTF-8`. JSON (`-j`) zawsze ma surowe liczby.
 
-**Czy mogę uruchomić test własny?** Tylko na wyraźne polecenie właściciela (sekcja 11).
+**Czy mogę uruchomić test własny?** Tylko na wyraźne polecenie właściciela (sekcja „Testy własne: zmiana stanu dysku”).
 
 **Czy `smartctl` widzi dyski za kontrolerem sprzętowym?** Tak, z odpowiednim `-d` (`megaraid,N`,
 `cciss,N`, `areca,N`). Na danaco-nexus i danaco-server kontrolera sprzętowego nie ma, dyski są NVMe.
 
-**Gdzie jest monitoring ciągły?** Demon `smartd` (sekcja 13); `smartctl` to odczyt na żądanie.
+**Gdzie jest monitoring ciągły?** Demon `smartd` (sekcja „Demon `smartd`”); `smartctl` to odczyt na żądanie.
 
 ## 19. Słownik pojęć
 
@@ -437,9 +437,9 @@ zamknięcia (twarde restarty). Warto ją zestawić z historią restartów serwer
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/interpretacja-nvme-i-ata.md](references/interpretacja-nvme-i-ata.md) | gdy oceniasz wartości z raportu: progi, bity ostrzeżeń, atrybuty ATA, przykłady werdyktów |
-| [references/uprawnienia-i-serwery.md](references/uprawnienia-i-serwery.md) | gdy widzisz `Permission denied`, pracujesz na danaco-server albo czytasz dziennik `smartd` |
-| [references/opcje-i-format-json.md](references/opcje-i-format-json.md) | gdy potrzebujesz opcji spoza tabeli, typu urządzenia `-d` albo kluczy JSON do skryptu |
+| [references/nvme-and-ata-interpretation.md](references/nvme-and-ata-interpretation.md) | gdy oceniasz wartości z raportu: progi, bity ostrzeżeń, atrybuty ATA, przykłady werdyktów |
+| [references/permissions-and-servers.md](references/permissions-and-servers.md) | gdy widzisz `Permission denied`, pracujesz na danaco-server albo czytasz dziennik `smartd` |
+| [references/options-and-json-format.md](references/options-and-json-format.md) | gdy potrzebujesz opcji spoza tabeli, typu urządzenia `-d` albo kluczy JSON do skryptu |
 | [scripts/ocen-smart.py](scripts/ocen-smart.py) | gdy chcesz ocenić wynik `smartctl -j` automatycznie albo rozkodować kod wyjścia |
 
 ---

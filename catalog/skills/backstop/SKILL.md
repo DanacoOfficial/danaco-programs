@@ -33,7 +33,7 @@ przed pierwszym wzorcem.
 | ramka zmiany i klasa różnicy dla pary zrzutów | `python-ocena` (`regresja-wizualna.py`) |
 
 Pełne drzewo decyzji i zazębienie z `danaco-quality-check` (kod przed scaleniem, wygląd po kodzie, obie kontrole kodem 0):
-`references/wybor-narzedzia.md`.
+`references/tool-choice.md`.
 
 ## Pętla pracy
 
@@ -50,7 +50,7 @@ Pełne drzewo decyzji i zazębienie z `danaco-quality-check` (kod przed scalenie
 
 Komponent zrzucony selektorem: 0. Cała strona ze stałą treścią: 0,05–0,1; z treścią zmienną: do 1. Powyżej 5 tylko z pisemną decyzją.
 Dowód: zmiana promienia przycisku 6 na 10 px dała w sekcji `.karty` 0,07–0,11% (błąd przy progu 0), a w całej stronie
-test z progiem 0,1 przeszedł. Klasy różnic i lista kontrolna: `references/kryteria-jakosci.md`.
+test z progiem 0,1 przeszedł. Klasy różnic i lista kontrolna: `references/quality-criteria.md`.
 
 ## Na tym serwerze
 
@@ -204,7 +204,7 @@ sekcja z progiem 0 wykryła zmianę. Obrazy `wyniki/trojpanele/*.png` obejrzyj (
 
 | Objaw | Przyczyna | Co zrobić |
 |---|---|---|
-| test czerwony bez zmian w kodzie | data, licznik, animacja, fonty | `hideSelectors`, `onReady.js`, 3 zielone przebiegi przed uznaniem konfiguracji (`references/stabilizacja-i-progi.md`) |
+| test czerwony bez zmian w kodzie | data, licznik, animacja, fonty | `hideSelectors`, `onReady.js`, 3 zielone przebiegi przed uznaniem konfiguracji (`references/stabilization-and-thresholds.md`) |
 | różnice w całym tekście | wzorzec z innego komputera lub obrazu CI | twórz wzorce tam, gdzie działa test |
 | `reference` skasował wzorce innych scenariuszy | `reference` czyści katalog wzorców | `--filter` z `-i` albo `approve` po teście |
 | `init` zamazał config | `init` nadpisuje pliki w katalogu bieżącym | uruchamiaj w pustym katalogu |
@@ -218,14 +218,14 @@ sekcja z progiem 0 wykryła zmianę. Obrazy `wyniki/trojpanele/*.png` obejrzyj (
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/wybor-narzedzia.md](references/wybor-narzedzia.md) | zanim założysz kontrolę: backstop czy playwright z odiff, zazębienie z kontrolą i python-ocena |
-| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | od zlecenia do raportu: kolejność kroków, redesign, decyzje, które agent podejmuje źle |
-| [references/kryteria-jakosci.md](references/kryteria-jakosci.md) | dobór progów, klasy różnic, pokrycie zestawu, lista kontrolna przed oddaniem |
-| [references/konfiguracja-scenariuszy.md](references/konfiguracja-scenariuszy.md) | edycja `backstop.json` ręcznie: stany, `referenceUrl`, `expect`, mock API, tryb ciemny, pułapka haka onReady |
-| [references/stabilizacja-i-progi.md](references/stabilizacja-i-progi.md) | test bywa niestabilny, haki logowania i blokady reklam, zasady wzorców |
-| [references/ci-i-zatwierdzanie.md](references/ci-i-zatwierdzanie.md) | potok CI, co w repozytorium, zatwierdzanie i reset wzorców |
-| [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | przed oddaniem wyniku i gdy kusi, żeby uciszyć czerwony test |
-| [references/diagnoza.md](references/diagnoza.md) | objaw, przyczyna, naprawa: zawieszenia, brak wzorców, zielone przy zmianie |
+| [references/tool-choice.md](references/tool-choice.md) | zanim założysz kontrolę: backstop czy playwright z odiff, zazębienie z kontrolą i python-ocena |
+| [references/workflow.md](references/workflow.md) | od zlecenia do raportu: kolejność kroków, redesign, decyzje, które agent podejmuje źle |
+| [references/quality-criteria.md](references/quality-criteria.md) | dobór progów, klasy różnic, pokrycie zestawu, lista kontrolna przed oddaniem |
+| [references/scenario-configuration.md](references/scenario-configuration.md) | edycja `backstop.json` ręcznie: stany, `referenceUrl`, `expect`, mock API, tryb ciemny, pułapka haka onReady |
+| [references/stabilization-and-thresholds.md](references/stabilization-and-thresholds.md) | test bywa niestabilny, haki logowania i blokady reklam, zasady wzorców |
+| [references/ci-and-approval.md](references/ci-and-approval.md) | potok CI, co w repozytorium, zatwierdzanie i reset wzorców |
+| [references/common-agent-mistakes.md](references/common-agent-mistakes.md) | przed oddaniem wyniku i gdy kusi, żeby uciszyć czerwony test |
+| [references/diagnosis.md](references/diagnosis.md) | objaw, przyczyna, naprawa: zawieszenia, brak wzorców, zielone przy zmianie |
 | [scripts/projekt-probny.sh](scripts/projekt-probny.sh) | strona próbna z datą, licznikiem i animacją oraz wzorcowy config do nauki i prób działania |
 | [scripts/generuj-konfiguracje.py](scripts/generuj-konfiguracje.py) | start konfiguracji dla prawdziwej witryny: adresy, sekcje, stany, adres referencyjny |
 | [scripts/stabilnosc.sh](scripts/stabilnosc.sh) | po konfiguracji i przed pierwszym zatwierdzeniem wzorców: N testów bez zmian |

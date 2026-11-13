@@ -10,7 +10,7 @@ Publiczne funkcje renderujące (czyste, bez odczytu plików): `render_text`, `re
 
 Etag to skrót odcisku pulpitu bez `generated_at`, bez wierszy własnych wywołań `status` w dzienniku i bez liczników `calls`, `ok` oraz
 `unchanged` (każde wywołanie, także to narzędzie, je zwiększa), więc kolejne odpytania bez zmian stanu dają `= <etag>`.
-Zmienna: DCC_TOOLS_CORE_STATUS_ENABLED (1; 0 = narzędzia nie ma w `tools/list`), głowa DANACO_CODE_CLI_TOOLS_CORE_ENABLED.
+Zmienna: DANACO_CODE_CLI_TOOLS_CORE_STATUS_ENABLED (1; 0 = narzędzia nie ma w `tools/list`), głowa DANACO_CODE_CLI_TOOLS_CORE_ENABLED.
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ DESCRIPTION = (
 
 
 def enabled() -> bool:
-    """Czy serwer udostępnia narzędzie: głowa DANACO_CODE_CLI_TOOLS_CORE_ENABLED i przełącznik DCC_TOOLS_CORE_STATUS_ENABLED (jak danaco_report)."""
+    """Czy serwer udostępnia narzędzie: głowa DANACO_CODE_CLI_TOOLS_CORE_ENABLED i przełącznik DANACO_CODE_CLI_TOOLS_CORE_STATUS_ENABLED (jak danaco_report)."""
     return core.area_enabled("CORE") and bool(core.setting("CORE", "STATUS_ENABLED", default=True, kind="bool"))
 
 
@@ -371,7 +371,7 @@ def _add_links(result: core.ToolResult, session: str) -> None:
 
 def status(arg: dict[str, Any], ctx: core.Context) -> core.ToolResult:
     if not enabled():
-        raise core.ToolError("disabled", "Pulpit sesji jest wyłączony (DCC_TOOLS_CORE_STATUS_ENABLED=0 albo DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0).")
+        raise core.ToolError("disabled", "Pulpit sesji jest wyłączony (DANACO_CODE_CLI_TOOLS_CORE_STATUS_ENABLED=0 albo DANACO_CODE_CLI_TOOLS_CORE_ENABLED=0).")
     sections = parse_sections(arg.get("sections"))
     lines = parse_activity_lines(arg)
     _alias_fields(ctx)

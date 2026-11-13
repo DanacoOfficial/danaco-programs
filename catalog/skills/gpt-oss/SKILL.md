@@ -129,8 +129,8 @@ env GPTOSS_MODEL=120b GPTOSS_WATKI=16 GPTOSS_TOKENY=600 nice -n 10 gpt-oss "Napi
 |---|---|
 | `scripts/porownaj-zadania.py` | gdy porównujesz model z innym na siedmiu zadaniach po polsku przez `llama-server` |
 | `assets/zadania-polskie.json` | zadania do porównania modeli (wejście dla `porownaj-zadania.py`) |
-| `references/wyniki-na-zadaniach.md` | gdy chcesz zobaczyć odpowiedzi, tempo na każdym zadaniu i porównanie z Bielikiem, PLLuM i Qwen3 |
-| `references/rozumowanie-i-limity.md` | gdy dobierasz poziom rozumowania, limit tokenów, kontekst i pamięć |
+| `references/task-results.md` | gdy chcesz zobaczyć odpowiedzi, tempo na każdym zadaniu i porównanie z Bielikiem, PLLuM i Qwen3 |
+| `references/reasoning-and-limits.md` | gdy dobierasz poziom rozumowania, limit tokenów, kontekst i pamięć |
 
 ---
 

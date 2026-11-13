@@ -105,7 +105,7 @@ gifski -q -Q 90 --motion-quality 50 --fps 15 -o ruch50.gif film.y4m
 
 Kolejność oszczędności: niższy fps (12–15 zamiast 25), mniejsza szerokość, `--motion-quality`
 (przy ruchu całego kadru −47% przy zachowanym `-Q 90`), dopiero potem `-Q`. Tabela pomiarów
-i porównanie z innymi formatami: `references/jakosc-i-formaty.md`.
+i porównanie z innymi formatami: `references/quality-and-formats.md`.
 
 ### Przezroczystość na znanym tle
 
@@ -136,7 +136,7 @@ ffffff` jest mieszany z białym tłem strony, na której GIF będzie wyświetlan
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/jakosc-i-formaty.md` | dobór `-Q` do progu SSIM, tabela rozmiarów i czasów, porównanie GIF z WebP, AVIF i MP4, animacje interfejsu, `--fixed-color` |
+| `references/quality-and-formats.md` | dobór `-Q` do progu SSIM, tabela rozmiarów i czasów, porównanie GIF z WebP, AVIF i MP4, animacje interfejsu, `--fixed-color` |
 
 ---
 

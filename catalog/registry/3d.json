@@ -6,7 +6,7 @@
       "id": "danaco-id-0001",
       "path": "/danaco-nexus/danaco-programs/bin/DensifyPointCloud",
       "category": "3d",
-      "purpose": "OpenMVS 2.4 na CPU, etap 2 potoku fotogrametrii: z projektu .mvs (import z COLMAP) liczy gęstą chmurę punktów. Cały potok: colmap image_undistorter → InterfaceCOLMAP → DensifyPointCloud → ReconstructMesh → RefineMesh → TextureMesh (model OBJ/GLB z teksturą).",
+      "purpose": "OpenMVS 2.4 na CPU, krok gęstej chmury punktów w potoku fotogrametrii: z projektu .mvs (import z COLMAP) liczy gęstą chmurę punktów. Cały potok: colmap image_undistorter → InterfaceCOLMAP → DensifyPointCloud → ReconstructMesh → RefineMesh → TextureMesh (model OBJ/GLB z teksturą).",
       "when_to_use": [
         "model 3d ze zdjęć z teksturą (fotogrametria)",
         "gęsta chmura punktów z wyniku COLMAP",
@@ -26,7 +26,7 @@
       "id": "danaco-id-0002",
       "path": "/danaco-nexus/danaco-programs/bin/InterfaceCOLMAP",
       "category": "3d",
-      "purpose": "OpenMVS 2.4, etap 1 fotogrametrii: importuje wynik COLMAP po image_undistorter (katalog z sparse/, images/, stereo/; tylko kamery PINHOLE) do projektu OpenMVS .mvs; umie też eksport .mvs z powrotem do formatu COLMAP.",
+      "purpose": "OpenMVS 2.4, krok importu z COLMAP w fotogrametrii: importuje wynik COLMAP po image_undistorter (katalog z sparse/, images/, stereo/; tylko kamery PINHOLE) do projektu OpenMVS .mvs; umie też eksport .mvs z powrotem do formatu COLMAP.",
       "when_to_use": [
         "wynik COLMAP do OpenMVS (plik .mvs)",
         "model 3d ze zdjęć — przejście z COLMAP do OpenMVS"
@@ -46,7 +46,7 @@
       "id": "danaco-id-0003",
       "path": "/danaco-nexus/danaco-programs/bin/ReconstructMesh",
       "category": "3d",
-      "purpose": "OpenMVS 2.4, etap 3 fotogrametrii: buduje siatkę trójkątów z gęstej chmury punktów (scena_dense.mvs → scena_dense_mesh.ply) i ją czyści — decymacja, usuwanie odstających ścian, domykanie dziur, wygładzanie; na CPU.",
+      "purpose": "OpenMVS 2.4, krok budowy siatki w fotogrametrii: buduje siatkę trójkątów z gęstej chmury punktów (scena_dense.mvs → scena_dense_mesh.ply) i ją czyści — decymacja, usuwanie odstających ścian, domykanie dziur, wygładzanie; na CPU.",
       "when_to_use": [
         "siatka 3d z chmury punktów",
         "model 3d ze zdjęć — siatka po DensifyPointCloud"
@@ -65,7 +65,7 @@
       "id": "danaco-id-0004",
       "path": "/danaco-nexus/danaco-programs/bin/RefineMesh",
       "category": "3d",
-      "purpose": "OpenMVS 2.4, etap 4 fotogrametrii (opcjonalny): dopasowuje siatkę z ReconstructMesh do zdjęć źródłowych (optymalizacja fotometryczna w kilku skalach) — więcej detalu i czystsze krawędzie; na CPU, czasochłonne.",
+      "purpose": "OpenMVS 2.4, krok dopasowania siatki do zdjęć w fotogrametrii (opcjonalny): dopasowuje siatkę z ReconstructMesh do zdjęć źródłowych (optymalizacja fotometryczna w kilku skalach) — więcej detalu i czystsze krawędzie; na CPU, czasochłonne.",
       "when_to_use": [
         "dokładniejsza siatka ze zdjęć przed teksturowaniem",
         "model 3d ze zdjęć — poprawa detali siatki"
@@ -84,7 +84,7 @@
       "id": "danaco-id-0005",
       "path": "/danaco-nexus/danaco-programs/bin/TextureMesh",
       "category": "3d",
-      "purpose": "OpenMVS 2.4, etap 5 fotogrametrii: nakłada na siatkę teksturę z oryginalnych zdjęć (atlas do 8192 px, --max-texture-size) i zapisuje model OBJ z MTL i JPG, PLY z PNG albo GLB/glTF; na CPU.",
+      "purpose": "OpenMVS 2.4, krok teksturowania w fotogrametrii: nakłada na siatkę teksturę z oryginalnych zdjęć (atlas do 8192 px, --max-texture-size) i zapisuje model OBJ z MTL i JPG, PLY z PNG albo GLB/glTF; na CPU.",
       "when_to_use": [
         "model 3d ze zdjęć z teksturą do OBJ albo GLB",
         "teksturowanie siatki z fotogrametrii"
@@ -100,6 +100,7 @@
     },
     {
       "command": "blender",
+      "skill_required": true,
       "id": "danaco-id-0006",
       "path": "/danaco-nexus/danaco-programs/bin/blender",
       "category": "3d",
@@ -205,6 +206,7 @@
     },
     {
       "command": "blenderproc",
+      "skill_required": true,
       "id": "danaco-id-0011",
       "path": "/danaco-nexus/danaco-programs/bin/blenderproc",
       "category": "3d",
@@ -225,6 +227,7 @@
     },
     {
       "command": "colmap",
+      "skill_required": true,
       "id": "danaco-id-0012",
       "path": "/danaco-nexus/danaco-programs/bin/colmap",
       "category": "3d",
@@ -416,6 +419,7 @@
     },
     {
       "command": "hunyuan3d",
+      "skill_required": true,
       "id": "danaco-id-1272",
       "path": "/danaco-nexus/danaco-programs/bin/hunyuan3d",
       "category": "3d",
@@ -536,6 +540,7 @@
     },
     {
       "command": "pbrt",
+      "skill_required": true,
       "id": "danaco-id-0025",
       "path": "/danaco-nexus/danaco-programs/bin/pbrt",
       "category": "3d",
@@ -600,6 +605,7 @@
     },
     {
       "command": "python-bpy",
+      "skill_required": true,
       "id": "danaco-id-0028",
       "path": "/danaco-nexus/danaco-programs/bin/python-bpy",
       "category": "3d",

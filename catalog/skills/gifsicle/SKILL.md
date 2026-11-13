@@ -24,7 +24,7 @@ operacje (skalowanie, tempo, kadr, wybór klatek) wykonuje bez rozpakowywania an
 |---|---|
 | istniejący GIF jest za duży | `gifsicle -O3`, potem ewentualnie `--lossy=30…40` |
 | zmiana tempa, pętli, wymiarów, wycięcie klatek z GIF-a | `gifsicle` |
-| nowy GIF z wideo albo sekwencji zdjęć | `ffmpeg9` z `palettegen`/`paletteuse` (przepis w `references/gif-czy-wideo.md`), potem `gifsicle -O3` |
+| nowy GIF z wideo albo sekwencji zdjęć | `ffmpeg9` z `palettegen`/`paletteuse` (przepis w `references/gif-or-video.md`), potem `gifsicle -O3` |
 | animacja na stronę WWW | MP4/WebM w `<video autoplay muted loop playsinline>` (`ffmpeg9`) albo animowany WebP |
 | pojedynczy obraz statyczny | PNG (`oxipng`, `pngquant`) albo WebP — nie GIF |
 | obróbka treści klatek (napisy, filtry) | `magick`, `ffmpeg9` |
@@ -80,7 +80,7 @@ Bez `-o` wynik idzie na stdout; z `-b` program nadpisuje pliki wejściowe.
 6. **Edycja pojedynczych klatek zoptymalizowanego GIF-a** wymaga `-U`, inaczej klatka zawiera tylko
    prostokąt zmian.
 7. **GIF czy wideo:** dla animacji ze zdjęć MP4 H.264 był 76 razy mniejszy od GIF-a przy wyższej
-   jakości (`references/gif-czy-wideo.md`). GIF zostaw tam, gdzie wideo nie działa: e-mail, część
+   jakości (`references/gif-or-video.md`). GIF zostaw tam, gdzie wideo nie działa: e-mail, część
    komunikatorów, systemy wymagające GIF.
 
 ## Przepisy
@@ -169,7 +169,7 @@ gifsicle -I wynik.gif | head -2
 
 - `scripts/ocena-gif.sh` — uruchom przed wyborem `--lossy`, `--colors` albo innego wariantu: liczy
   średnie i najniższe ssimulacra2 klatek względem wzorca (te same wymiary i liczba klatek).
-- `references/gif-czy-wideo.md` — czytaj, gdy decydujesz o formacie animacji na stronę albo budujesz
+- `references/gif-or-video.md` — czytaj, gdy decydujesz o formacie animacji na stronę albo budujesz
   GIF z wideo (pomiar GIF, WebP i MP4 na tym samym materiale, przepis z paletą `ffmpeg9`).
 
 ## Powiązane programy

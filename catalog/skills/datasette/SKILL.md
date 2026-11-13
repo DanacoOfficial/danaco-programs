@@ -160,7 +160,7 @@ for _ in range(40):
 |---|---|
 | `scripts/dane-zamowienia.sh` | gdy potrzebujesz bazy próbnej z polskimi znakami i indeksem FTS (wszystkie przepisy) |
 | `assets/metadata.yml` | gdy publikujesz bazę: wzór metadanych z wyłączonym SQL i zapisanym zapytaniem |
-| `references/publikacja.md` | gdy baza ma oglądać ktoś inny: serwer, ustawienia bezpieczeństwa, wiele baz i `--crossdb`, kształty odpowiedzi |
+| `references/publishing.md` | gdy baza ma oglądać ktoś inny: serwer, ustawienia bezpieczeństwa, wiele baz i `--crossdb`, kształty odpowiedzi |
 
 ---
 

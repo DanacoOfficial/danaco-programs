@@ -68,7 +68,7 @@ Ten skill opisuje nowszy. Wyjątek to cięcie plików: robi je wyłącznie `aubi
 | `aubiocut -c -i PLIK -o KATALOG` | wycinki zapisane do plików |
 
 Plik można podać po `-i` albo jako argument pozycyjny, oba sposoby działają tak samo. Pełne opcje, metody i format wyjścia:
-`references/opcje-podkomend.md`.
+`references/subcommand-options.md`.
 
 ## 5. Najważniejsze opcje
 
@@ -438,8 +438,8 @@ Liczby w przykładzie zastąp wartościami z analizy.
 
 ## 17. Pliki paczki
 
-- `references/opcje-podkomend.md` — sięgnij, gdy trzeba dostroić analizę (próg, metoda onsetu lub wysokości, jednostki), zrozumieć format wyjścia podkomend albo uniknąć pomyłki flag między `aubio` a `aubiocut`.
-- `references/muzyka-i-montaz-na-rytm.md` — sięgnij przy analizie prawdziwej muzyki, ocenie wiarygodności tempa i przy montażu wideo w rytm; zawiera porównanie z innymi metodami i kontrolę odsłuchową.
+- `references/subcommand-options.md` — sięgnij, gdy trzeba dostroić analizę (próg, metoda onsetu lub wysokości, jednostki), zrozumieć format wyjścia podkomend albo uniknąć pomyłki flag między `aubio` a `aubiocut`.
+- `references/music-and-beat-synced-editing.md` — sięgnij przy analizie prawdziwej muzyki, ocenie wiarygodności tempa i przy montażu wideo w rytm; zawiera porównanie z innymi metodami i kontrolę odsłuchową.
 - `scripts/material-testowy.sh` — generuje pliki testowe `sox` (kliknięcia, ton 440 Hz, melodia, cisza i hałas) dla przepisów.
 - `scripts/tempo-z-uderzen.py` — liczy tempo z mediany odstępów między uderzeniami i podaje alternatywy o czynnik 2.
 - `scripts/odcinki-z-znacznikow.py` — zamienia znaczniki czasu na odcinki początek i koniec do cięć montażowych.

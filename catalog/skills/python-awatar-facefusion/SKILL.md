@@ -56,7 +56,7 @@ i na głosie syntezatora `espeak-ng`, więc nie dotykają wizerunku żyjącej os
 |---|---|
 | Polecenie | `/danaco-nexus/danaco-programs/bin/python-awatar-facefusion` (skrypt `sh`, `exec …/facefusion/srodowisko/bin/python "$@"`) |
 | Program | `/danaco-nexus/danaco-programs/video/awatary/facefusion/program/facefusion.py`, wersja w `facefusion/metadata.py` |
-| Modele | `/danaco-nexus/danaco-programs/models/wideo/facefusion` (tylko do odczytu, lista: `references/modele-i-pobieranie.md`) |
+| Modele | `/danaco-nexus/danaco-programs/models/wideo/facefusion` (tylko do odczytu, lista: `references/models-and-download.md`) |
 
 Trzy zasady, bez których przebieg się nie uda:
 
@@ -81,7 +81,7 @@ z `timeout`, bo przy obciążeniu jedna klatka kosztuje sekundy.
 | `face_swapper` | `hyperswap_1a_256` | domyślny w FaceFusion `inswapper_128` nie jest na dysku — podawaj model jawnie |
 
 Model spoza tej tabeli kończy przebieg po kilku sekundach komunikatem `validating hash for <model> failed`
-i kodem 1 (przepis 7). Jak dołożyć model offline — `references/modele-i-pobieranie.md`.
+i kodem 1 (przepis 7). Jak dołożyć model offline — `references/models-and-download.md`.
 
 ## 5. Przepisy
 
@@ -207,7 +207,7 @@ tail -1 "$W/wynik.txt"
 ```
 
 Wynik: koniec po 3,2 s. Kod 1 i ten komunikat znaczą „brak modelu na dysku”, nie błąd danych — wybierz
-model z sekcji 4 albo dołóż brakujący (`references/modele-i-pobieranie.md`).
+model z sekcji „Modele dostępne od ręki” albo dołóż brakujący (`references/models-and-download.md`).
 
 ### Przepis 8. Oznaczenie wyniku jako zmodyfikowanego przez AI
 
@@ -262,7 +262,7 @@ nie istnieje. Zadania przerwane `timeout`em zostają w `queued/` — po pracy us
 |---|---|
 | `scripts/przygotuj-wejscie.sh` | gdy potrzebujesz materiału próbnego (portret, głos, 1 s filmu) bez wizerunku żyjącej osoby |
 | `assets/portret.jpg` | portret wejściowy skryptu: „Mona Lisa”, domena publiczna, 288×384 |
-| `references/modele-i-pobieranie.md` | gdy potrzebny jest model spoza sekcji 4, przebieg kończy się `validating hash … failed` albo trzeba dołożyć model offline |
+| `references/models-and-download.md` | gdy potrzebny jest model spoza sekcji „Modele dostępne od ręki”, przebieg kończy się `validating hash … failed` albo trzeba dołożyć model offline |
 
 ---
 

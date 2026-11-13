@@ -16,15 +16,15 @@ metadata:
 Model dostaje zdjęcie (`-r`) i polecenie po angielsku (`-p`) i zwraca to samo zdjęcie ze zmianą. To daje to, czego agent nie zrobi z głowy: zmianę światła, tła i stylu z zachowaniem
 tożsamości. Ale model wykona każde polecenie, także banalne, i nie powie, że zmienił za dużo. Wynik jest tak dobry, jak koncepcja zmiany i jak oglądanie po generowaniu.
 Pomiar na tej paczce: polecenie „zmień porę dnia na wieczór” w wersji ogólnej przefarbowało **cały kadr na granat i zgasiło blask obiektu** we wszystkich trzech ziarnach
-(`references/przyklad-zmiana-pory-dnia.md`). To najczęstszy błąd: edycja „zadziałała”, a wynik jest bezużyteczny.
+(`references/example-time-of-day-change.md`). To najczęstszy błąd: edycja „zadziałała”, a wynik jest bezużyteczny.
 
 ## Jak myśleć o zadaniu
 
 1. **Co zostaje, zanim co się zmienia.** Tożsamość (twarz, produkt, kadr, światło główne) wypisz konkretnie; trafia do drugiego zdania polecenia.
-2. **Jedna zmiana z ideą.** „Ładniej” nie jest zmianą. Zmiana ma znaczenie (słoik zostaje jedynym ciepłym światłem, gdy dzień gaśnie), a nie tylko kolor (`references/koncepcja-zmiany.md`).
+2. **Jedna zmiana z ideą.** „Ładniej” nie jest zmianą. Zmiana ma znaczenie (słoik zostaje jedynym ciepłym światłem, gdy dzień gaśnie), a nie tylko kolor (`references/change-concept.md`).
 3. **Najpierw szkice.** Dwa lub trzy ziarna w 256 px i 4 krokach; wybór oglądasz, nie zgadujesz. Finał dopiero z wybranego ziarna.
 4. **Oko przed miarą.** Read na planszy i na każdym wariancie; miara pokazuje, czy wariant ruszył resztę kadru, i rozstrzyga remis.
-5. **Właściwy program.** Gdy reszta ma zostać co do piksela, potrzebna jest maska, nie opis (`references/wybor-programu.md`).
+5. **Właściwy program.** Gdy reszta ma zostać co do piksela, potrzebna jest maska, nie opis (`references/program-selection.md`).
 
 ## Na tym serwerze
 
@@ -42,18 +42,18 @@ Pomiar na tej paczce: polecenie „zmień porę dnia na wieczór” w wersji og�
 |---|---|
 | zmiana koloru, ubioru, tła, pory dnia, stylu, napisu, dodanie obiektu, reszta ma zostać rozpoznawalna | `flux-kontext` |
 | obraz od zera z opisu, banery, ilustracje, serie z koncepcją kierunków | `sd-cpp` |
-| edycja z długim dokładnym tekstem na obrazie (Qwen-Image-Edit 2511) | `sd-cpp` (przepis w `references/edycja-i-wideo.md` tej paczki) |
+| edycja z długim dokładnym tekstem na obrazie (Qwen-Image-Edit 2511) | `sd-cpp` (przepis w `references/edycja-i-wideo.md` skilla `sd-cpp`) |
 | maski, ControlNet, IP-Adapter, kilka modeli w łańcuchu, partie zdjęć | `comfyui`, `comfyui-mcp` |
 | usunięcie obiektu, reszta co do piksela | `iopaint` |
 | wycięcie tła, maska przedmiotu | `rembg`, `sam3` |
 | kadr, krzywe, retusz, napis typograficzny (sekundy) | `magick`, `gimp` |
 
-Szczegółowe drzewo decyzji i tabela zmian, w których opis jest złym wyborem: `references/wybor-programu.md`.
+Szczegółowe drzewo decyzji i tabela zmian, w których opis jest złym wyborem: `references/program-selection.md`.
 
 ## Przepływ
 
 Koncepcja zmiany (`karta-zmiany.yaml`) → polecenie z trzech zdań → `scripts/warianty.sh` (2–3 ziarna, plansza) → oglądanie → `scripts/ocena-edycji.sh` → jedna poprawka polecenia
-→ finał 384–512 px, 8 kroków → `scripts/porownanie.sh` i karta zmiany. Szczegóły, czasy i budżet: `references/przeplyw-pracy.md`.
+→ finał 384–512 px, 8 kroków → `scripts/porownanie.sh` i karta zmiany. Szczegóły, czasy i budżet: `references/workflow.md`.
 
 ## Przepisy
 
@@ -123,22 +123,22 @@ bash "$SKILL_DIR/scripts/porownanie.sh" zdjecie.png wynik.png zestawienie.png
 | edycja trwa bardzo długo | 16 wątków na zajętym serwerze, 512 px przy szkicu | `KONTEXT_WATKI=8`, szkic 256 px i 4 kroki |
 | więcej kroków nie poprawia | model zbiega w 8 krokach | 8 kroków w finale |
 
-Więcej objawów: `references/diagnoza.md`; błędy agenta z przykładami: `references/bledy-typowe-agenta.md`.
+Więcej objawów: `references/diagnosis.md`; błędy agenta z przykładami: `references/common-agent-mistakes.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/wybor-programu.md` | zlecenie niejasne: flux-kontext, sd-cpp, comfyui, maska, magick |
-| `references/koncepcja-zmiany.md` | przed pierwszym generowaniem: listy zostaje/zmienia się, kierunki, test, banały |
-| `references/przeplyw-pracy.md` | kolejność kroków, czasy, budżet, seria edycji |
-| `references/polecenia-edycji.md` | formułowanie i poprawianie polecenia, słownik, guidance |
-| `references/kryteria-jakosci.md` | oglądanie wyniku, miary i progi, lista przed oddaniem |
-| `references/przyklad-zmiana-pory-dnia.md` | rozpracowany przypadek z planszami i pomiarami |
-| `references/bledy-typowe-agenta.md` | przed oddaniem; 15 błędów złe → dobre |
-| `references/diagnoza.md` | wynik zły lub proces nie kończy się poprawnie |
-| `references/integracje.md` | potok z maską, powiększeniem, napisem, kontrolą koloru |
-| `references/parametry-i-czasy.md` | parametry nakładki, czasy i pamięć, ComfyUI |
+| `references/program-selection.md` | zlecenie niejasne: flux-kontext, sd-cpp, comfyui, maska, magick |
+| `references/change-concept.md` | przed pierwszym generowaniem: listy zostaje/zmienia się, kierunki, test, banały |
+| `references/workflow.md` | kolejność kroków, czasy, budżet, seria edycji |
+| `references/editing-commands.md` | formułowanie i poprawianie polecenia, słownik, guidance |
+| `references/quality-criteria.md` | oglądanie wyniku, miary i progi, lista przed oddaniem |
+| `references/example-time-of-day-change.md` | rozpracowany przypadek z planszami i pomiarami |
+| `references/common-agent-mistakes.md` | przed oddaniem; 15 błędów złe → dobre |
+| `references/diagnosis.md` | wynik zły lub proces nie kończy się poprawnie |
+| `references/integrations.md` | potok z maską, powiększeniem, napisem, kontrolą koloru |
+| `references/parameters-and-timings.md` | parametry nakładki, czasy i pamięć, ComfyUI |
 | `scripts/warianty.sh` | seria ziaren jednej edycji z planszą |
 | `scripts/ocena-edycji.sh` | udział zmian, stałość obszaru, ImageReward i CLIP wariantów |
 | `scripts/porownanie.sh` | zestawienie oryginału z wynikiem |

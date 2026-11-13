@@ -28,3 +28,4 @@ __pycache__/
 
 # Blokada równoległych commitów agentów orkiestracji
 /catalog/.git-lock
+/catalog/write-check/

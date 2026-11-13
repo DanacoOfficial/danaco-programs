@@ -24,7 +24,7 @@ nie myśli o tym, jak część będzie wytworzona, nie mierzy wyniku i nie oglą
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/python-3d` → `3d/python-3d/srodowisko/bin/python` (Python 3.12.14) |
-| CAD | cadquery 2.8.0, cadquery-ocp 7.9.3.1.1, build123d 0.12.0 (obie w jednym procesie), bd_warehouse 0.4.0 (prawdziwe gwinty ISO: `references/gwinty-iso.md`; gwint jako otwór w obudowie FDM: `references/obudowy-i-pasowania.md`) |
+| CAD | cadquery 2.8.0, cadquery-ocp 7.9.3.1.1, build123d 0.12.0 (obie w jednym procesie), bd_warehouse 0.4.0 (prawdziwe gwinty ISO: `references/iso-threads.md`; gwint jako otwór w obudowie FDM: `references/enclosures-and-fits.md`) |
 | siatki | trimesh 5.1.0 (bez rtree i embree: promienie liczy Open3D), open3d 0.20.0, pymeshlab 2025.7, xatlas 0.0.11, scikit-image 0.26.0, pygltflib 1.16.5 |
 | 2D i podgląd | ezdxf 1.4.4, vtk 9.6.2 (bez `DISPLAY` renderuje przez EGL), Pillow 12.2 |
 | TripoSR | kod `3d/triposr/program/run.py`, wagi `modele/3d/triposr`, torch 2.14 CPU |
@@ -32,7 +32,7 @@ nie myśli o tym, jak część będzie wytworzona, nie mierzy wyniku i nie oglą
 
 ## Pętla pracy (każde zlecenie na część)
 
-1. **Koncepcja** (`references/przeplyw-pracy.md`): do czego służy część, jak będzie wytworzona (druk FDM, żywica, CNC),
+1. **Koncepcja** (`references/workflow.md`): do czego służy część, jak będzie wytworzona (druk FDM, żywica, CNC),
    które wymiary są sztywne, jaki ma być wynik (STEP, STL, DXF). Napisz to w kilku zdaniach, zanim powstanie kod.
 2. **Model**: parametry w słowniku na górze skryptu, geometria z parametrów, zaokrąglenia przed wnęką, bryły łączone z nakładką.
 3. **Pomiar**: `scripts/pomiar-bryly.py` (objętość, wymiary, masa), `scripts/kontrola-druku.py` (szczelność, ścianki, nawisy).
@@ -40,7 +40,7 @@ nie myśli o tym, jak część będzie wytworzona, nie mierzy wyniku i nie oglą
 5. **Poprawka**: nazwij, co zobaczyłeś źle (wnęka od złej strony, otwór w złym miejscu), popraw parametr, powtórz od pomiaru.
 6. **Oddanie**: STEP dla CAD, STL dla druku, rzut DXF dla rysunku, plus jedno zdanie o pasowaniu i kierunku druku.
 
-Progi, po których wynik jest dobry, i lista kontrolna: `references/kryteria-jakosci.md`.
+Progi, po których wynik jest dobry, i lista kontrolna: `references/quality-criteria.md`.
 
 ## Kiedy python-3d, a kiedy inny program
 
@@ -59,7 +59,7 @@ Progi, po których wynik jest dobry, i lista kontrolna: `references/kryteria-jak
 | szybki podgląd modelu w oknie lub PNG z oświetleniem studyjnym | `f3d` |
 | rekonstrukcja z serii zdjęć | `colmap`, OpenMVS |
 
-Odesłania i potoki: `references/integracje.md`.
+Odesłania i potoki: `references/integrations.md`.
 
 ## Przepisy
 
@@ -186,7 +186,7 @@ test -s m3-srubka.step && test -s m3-nakretka.step && echo step-zapisany
 
 Gwint w tym środowisku daje `bd_warehouse.thread.IsoThread`, nie `build123d`. Rdzeń śruby i otwór nakrętki muszą
 nachodzić na gwint o 0,05 mm (przy równych promieniach boolean zwraca bryłę pustą), a pasowanie sprawdza się
-przesuwając nakrętkę o ułamki skoku. Reguły, M4–M6, kompensacja pod FDM i czasy: `references/gwinty-iso.md`.
+przesuwając nakrętkę o ułamki skoku. Reguły, M4–M6, kompensacja pod FDM i czasy: `references/iso-threads.md`.
 
 ### Dekymacja z pomiarem odległości Hausdorffa
 
@@ -267,7 +267,7 @@ env -u DISPLAY python-3d "$SKILL_DIR/scripts/podglad-vtk.py" tsr/0/mesh.glb -o t
 
 Zdjęcie własne przygotuj: produkt na jednolitym szarym tle, wycięty (`rembg`), wyśrodkowany; z `--no-remove-bg`
 katalog `<wyjście>/0` musi istnieć przed uruchomieniem. Wyniki trzech modeli na tym samym zdjęciu i wybór:
-`references/model-ze-zdjecia.md`.
+`references/model-from-photo.md`.
 
 ## Pułapki
 
@@ -280,29 +280,29 @@ katalog `<wyjście>/0` musi istnieć przed uruchomieniem. Wyniki trzech modeli n
 | dekymacja zatrzymuje się na połowie | siatka z glTF pocięta na szwach UV | scalenie wierzchołków (niszczy UV) albo `gltfpack -si` |
 | `pymeshlab.__version__` daje `AttributeError` | atrybutu nie ma | `importlib.metadata.version("pymeshlab")` |
 | STL nieszczelny, choć CAD pokazuje bryłę poprawną | bryły styczne bez nakładania | zakładka kilku dziesiątych milimetra przy `union` |
-| śruba z gwintem ma objętość 0 i zero brył, bez błędu | rdzeń o promieniu równym dnu bruzdy gwintu: styczne ściany | rdzeń mniejszy o 0,05 mm (`references/gwinty-iso.md`) |
+| śruba z gwintem ma objętość 0 i zero brył, bez błędu | rdzeń o promieniu równym dnu bruzdy gwintu: styczne ściany | rdzeń mniejszy o 0,05 mm (`references/iso-threads.md`) |
 | boolean daje nieszczelny wynik | wejście nieszczelne | `kontrola-siatki.py --napraw`, kontrola `is_watertight` |
 | `trimesh` ray: `No module named rtree` | brak rtree i embree | pomiar grubości przez Open3D (`scripts/kontrola-druku.py`) |
 
-Pełna tabela objawów: `references/diagnoza.md`.
+Pełna tabela objawów: `references/diagnosis.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/przeplyw-pracy.md` | zaczynasz zlecenie na część: koncepcja, kolejność kroków, decyzje na każdym etapie |
-| `references/kryteria-jakosci.md` | oceniasz wynik: progi liczbowe, lista kontrolna przed oddaniem |
-| `references/bledy-typowe-agenta.md` | piszesz kod CAD: błędy, które model robi najczęściej, złe i dobre zapisy |
-| `references/cad-z-kodu.md` | modelujesz: CadQuery i build123d, kolejność operacji, selektory, parametryzacja |
-| `references/gwinty-iso.md` | potrzebna śruba, nakrętka albo gwint M3–M6 jako bryła: przepis, kompensacja druku, pomiar szczelności, objętości i pasowania, czasy |
-| `references/obudowy-i-pasowania.md` | część ma się złożyć: luzy druku, otwory pod wkręty i wkładki, gniazda nakrętek, gwinty jako otwory, zatrzaski |
-| `references/druk-3d-kontrola.md` | przed wydrukiem: ścianki, nawisy, orientacja, mostki, kolejność kontroli |
-| `references/siatki-naprawa-i-kontrola.md` | masz cudzą siatkę: naprawa, boolean, uproszczenie z miarą, UV, chmury punktów, glTF |
-| `references/eksport-i-formaty.md` | wybierasz format i tolerancję eksportu: STEP, STL, DXF, GLB, jednostki, osie |
-| `references/model-ze-zdjecia.md` | model ze zdjęcia: przygotowanie, TripoSR wobec hunyuan3d i sf3d (pomiar), ocena, wady |
-| `references/przyklady-czesci.md` | potrzebujesz rozpracowanych zleceń: obudowa płytki, wspornik, pasowanie, nieszczelna siatka |
-| `references/diagnoza.md` | coś nie działa: objaw, przyczyna, naprawa |
-| `references/integracje.md` | potok z innymi programami: freecadcmd, openscad, blender, f3d, gltfpack, gltf-transform, hunyuan3d, sf3d |
+| `references/workflow.md` | zaczynasz zlecenie na część: koncepcja, kolejność kroków, decyzje na każdym etapie |
+| `references/quality-criteria.md` | oceniasz wynik: progi liczbowe, lista kontrolna przed oddaniem |
+| `references/common-agent-mistakes.md` | piszesz kod CAD: błędy, które model robi najczęściej, złe i dobre zapisy |
+| `references/code-driven-cad.md` | modelujesz: CadQuery i build123d, kolejność operacji, selektory, parametryzacja |
+| `references/iso-threads.md` | potrzebna śruba, nakrętka albo gwint M3–M6 jako bryła: przepis, kompensacja druku, pomiar szczelności, objętości i pasowania, czasy |
+| `references/enclosures-and-fits.md` | część ma się złożyć: luzy druku, otwory pod wkręty i wkładki, gniazda nakrętek, gwinty jako otwory, zatrzaski |
+| `references/3d-print-verification.md` | przed wydrukiem: ścianki, nawisy, orientacja, mostki, kolejność kontroli |
+| `references/mesh-repair-and-verification.md` | masz cudzą siatkę: naprawa, boolean, uproszczenie z miarą, UV, chmury punktów, glTF |
+| `references/export-and-formats.md` | wybierasz format i tolerancję eksportu: STEP, STL, DXF, GLB, jednostki, osie |
+| `references/model-from-photo.md` | model ze zdjęcia: przygotowanie, TripoSR wobec hunyuan3d i sf3d (pomiar), ocena, wady |
+| `references/examples-parts.md` | potrzebujesz rozpracowanych zleceń: obudowa płytki, wspornik, pasowanie, nieszczelna siatka |
+| `references/diagnosis.md` | coś nie działa: objaw, przyczyna, naprawa |
+| `references/integrations.md` | potok z innymi programami: freecadcmd, openscad, blender, f3d, gltfpack, gltf-transform, hunyuan3d, sf3d |
 | `scripts/kontrola-siatki.py` | szczelność, części, objętość, opcjonalna naprawa (kod 1 przy usterce) |
 | `scripts/kontrola-druku.py` | grubość ścianek, nawisy w sześciu orientacjach, pole robocze, werdykt |
 | `scripts/pomiar-bryly.py` | objętość, wymiary, środek i masa ze STEP albo siatki |

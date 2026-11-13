@@ -61,7 +61,7 @@ cwebp -size 20000 -pass 6 z.jpg -o maly.webp 2>&1 | grep -o 'Output: *[0-9]* byt
 ```
 
 `-size 20000` trafił w 19 636 B. Do serii o równej jakości niezależnie od treści użyj `-psnr 42`.
-Tabele rozmiarów i czasów: `references/pomiary-i-animacje.md`.
+Tabele rozmiarów i czasów: `references/measurements-and-animations.md`.
 
 ### Bezstratna grafika z przezroczystością
 
@@ -131,7 +131,7 @@ find . -name '*.webp' | wc -l
 
 ## Pliki paczki
 
-- `references/pomiary-i-animacje.md` — czytaj przy doborze `-q` i `-m` dla serii, kodowaniu dużych
+- `references/measurements-and-animations.md` — czytaj przy doborze `-q` i `-m` dla serii, kodowaniu dużych
   obrazów, animacjach z GIF-a lub klatek PNG oraz przygotowaniu wariantów do `srcset`.
 
 ## Powiązane programy

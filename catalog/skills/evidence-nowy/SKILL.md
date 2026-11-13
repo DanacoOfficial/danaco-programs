@@ -107,7 +107,7 @@ Po `evidence-nowy raport` powstaje katalog z następującymi elementami (nazwy p
 3. Załóż projekt w katalogu projektu klienta: `evidence-nowy raport`.
 4. Skopiuj dane do `sources/faktury/` albo dodaj nowe źródło z własnym `connection.yaml`.
 5. Uruchom `npm run sources` i sprawdź liczbę wczytanych wierszy.
-6. Napisz strony w `pages/` (sekcja 5): zapytania, filtr, wykresy, tabela.
+6. Napisz strony w `pages/` (sekcja „Strony raportu”): zapytania, filtr, wykresy, tabela.
 7. Zbuduj: `npm run build 2>&1 | tee build.log`, potem `scripts/sprawdz-log-budowy.sh build.log`.
 8. Obejrzyj każdą stronę w przeglądarce i popraw błędy.
 9. Przekaż klientowi katalog `build/` razem z instrukcją hostowania i datą danych.
@@ -432,7 +432,7 @@ cd raport-ev && npm run sources
 
 **Dlaczego wszystkie strony pokazują „Table … does not exist”?**
 Źródła nie zapisały danych. W projekcie sprzed 2 października 2026 przyczyną jest zamknięty katalog domowy dla
-DuckDB (sekcja 4). Uruchom `npm run sources` z poprawionym HOME i sprawdź komunikaty.
+DuckDB (sekcja „Naprawa katalogu HOME dla DuckDB (2 października 2026)”). Uruchom `npm run sources` z poprawionym HOME i sprawdź komunikaty.
 
 **Czy raport może mieć dane na żywo z bazy?**
 Nie w wersji statycznej. Źródło PostgreSQL jest odczytywane przy `npm run sources`, a wynik trafia do paczki.

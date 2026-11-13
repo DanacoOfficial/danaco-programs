@@ -197,7 +197,7 @@ curl -s "http://127.0.0.1:15120/api?q=Krakowska%2015&lat=50.47&lon=17.33&lang=pl
 ```
 
 Pierwsze zapytanie to wsad z kolumnami, drugie szuka sklepów w prostokącie, trzecie preferuje wyniki blisko
-punktu (to nie filtr). Tabela porównań jakości zapytań jest w sekcji 3.6.
+punktu (to nie filtr). Tabela porównań jakości zapytań jest w sekcji „Porównanie jakości zapytań”.
 
 ### 6.3. Geokodowanie odwrotne
 

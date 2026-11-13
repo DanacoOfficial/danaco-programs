@@ -71,7 +71,7 @@ integracji z zewnętrznym systemem, wyścigów. To zostaje w raporcie jako „ni
 1. `BAZA=$(git rev-parse HEAD)`; wymagania rozpisane na przypadki z wartościami i ich źródłem.
 2. Mały krok zmiany, `danaco-quality-check`; czerwone testy napraw od razu.
 3. Testy zmiany, `danaco-quality-check --quality`; `scripts/task-report.py` zamienia wynik na listę „dopisz / napraw / sprawdź”.
-4. Powtarzaj punkt 3 do `WYNIK: OK` i pustej listy zadań.
+4. Powtarzaj testy zmiany i pomiar z poprzedniego punktu do `WYNIK: OK` i pustej listy zadań.
 5. `scripts/presubmit.sh --base "$BAZA"`: obejścia, kontrola, liczby do raportu, stan drzewa.
 6. Raport według `assets/report-template.md`.
 

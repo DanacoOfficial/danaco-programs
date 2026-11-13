@@ -53,7 +53,7 @@ llama-tts -p "Guten Tag." --tts-lang de --tts-speaker-file probka.wav -t 4 -o ta
 - `-s LICZBA` ustala ziarno losowania, `--temp` temperaturę (domyślnie 0,8): niższa daje spokojniejszą mowę,
   wyższa bardziej zmienną. Bez `-s` każde wywołanie daje nieco inną realizację.
 
-Szczegóły o językach, klonowaniu głosu i jakości mowy: `references/jezyki-i-klon-glosu.md`.
+Szczegóły o językach, klonowaniu głosu i jakości mowy: `references/languages-and-voice-cloning.md`.
 
 ## Przepisy
 
@@ -116,7 +116,7 @@ tekstu polskimi literami daje zniekształconą wymowę.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/jezyki-i-klon-glosu.md](references/jezyki-i-klon-glosu.md) | gdy dobierasz język, próbkę głosu, parametry losowania albo składasz z syntezy dłuższy materiał |
+| [references/languages-and-voice-cloning.md](references/languages-and-voice-cloning.md) | gdy dobierasz język, próbkę głosu, parametry losowania albo składasz z syntezy dłuższy materiał |
 
 ---
 

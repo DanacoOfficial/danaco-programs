@@ -146,8 +146,8 @@ Bez `warp_pitch=1` ton 440 Hz przechodzi w 880 Hz.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/zasoby-projektu.sh` | przed renderem projektu z innego komputera albo z `auto-editor` — lista plików OK/BRAK |
-| `references/opcje-i-uslugi.md` | pełna lista opcji wiersza poleceń, producenci, właściwości konsumenta `avformat`, presety, zmienne, wydajność |
-| `references/przepisy-dodatkowe.md` | logo i kod czasowy naraz, SRT, lektor na drugiej ścieżce, klatki PNG i WAV, obrazy i Lottie jako klipy, XML i `.melt`, pokaz slajdów z Pythona |
+| `references/options-and-services.md` | pełna lista opcji wiersza poleceń, producenci, właściwości konsumenta `avformat`, presety, zmienne, wydajność |
+| `references/additional-recipes.md` | logo i kod czasowy naraz, SRT, lektor na drugiej ścieżce, klatki PNG i WAV, obrazy i Lottie jako klipy, XML i `.melt`, pokaz slajdów z Pythona |
 
 ---
 

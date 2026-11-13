@@ -120,7 +120,7 @@ Te same opcje działają w `mitmproxy`, `mitmdump` i `mitmweb`.
 | `--set confdir=KATALOG` | katalog CA |
 | `--set hardump=plik.har` | zapis HAR przy zamknięciu |
 
-Język filtrów, tryby i certyfikaty: `references/filtry-tryby-i-certyfikaty.md`.
+Język filtrów, tryby i certyfikaty: `references/filters-modes-and-certificates.md`.
 
 ## 7. Dwa zaufania przy HTTPS (skrót)
 
@@ -457,7 +457,7 @@ Zasady:
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/filtry-tryby-i-certyfikaty.md` | gdy trzeba złożyć filtr, wybrać tryb, ustawić zaufanie CA albo zdiagnozować brak ruchu |
+| `references/filters-modes-and-certificates.md` | gdy trzeba złożyć filtr, wybrać tryb, ustawić zaufanie CA albo zdiagnozować brak ruchu |
 | `scripts/nagraj-przeplyw.sh` | gdy potrzebujesz jednego zapisanego przepływu HTTPS do przeglądu (przepisy 3 do 5) |
 | `scripts/przygotuj-cel.sh` | gdy potrzebujesz lokalnego celu HTTPS z certyfikatem samopodpisanym |
 | `scripts/cel-https.py` | gdy `przygotuj-cel.sh` ma uruchomić serwer celu (wywołuje go automatycznie) |

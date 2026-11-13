@@ -27,7 +27,7 @@ niepewnie. Ta paczka uczy całej pętli, a samo uruchomienie modelu jest jej naj
    przełożone na cechy głosu, trzy kierunki o różnych ideach, test (`references/koncepcja-glosu.md`, karta
    `assets/karta-glosu.yaml`). Błąd typowy: „profesjonalny męski lektor”, który pasuje do każdej marki i do żadnej.
 2. **Tekst przygotowany pod mowę.** Liczby, daty, kwoty, skróty i nazwy obce zapisane tak, jak mają zabrzmieć
-   (`scripts/przygotuj_tekst.py`, `references/przygotowanie-tekstu.md`). Interpunkcja steruje oddechem i pauzą.
+   (`scripts/przygotuj_tekst.py`, `references/text-preparation.md`). Interpunkcja steruje oddechem i pauzą.
 3. **Krótko, potem długo.** Warianty na jednym zdaniu 15–25 s mowy (jeden na kierunek, po trzy ziarna), wybór, dopiero potem
    cały tekst. Czas rośnie z długością, więc cały tekst z niewybranego kierunku to najdroższy błąd.
 4. **Miara uzupełnia słuch, którego nie masz.** Transkrypcja WhisperX porównana z tekstem daje WER i CER, kontrola polskich
@@ -52,7 +52,7 @@ niepewnie. Ta paczka uczy całej pętli, a samo uruchomienie modelu jest jej naj
 | odszumienie próbki przed klonem | `deep-filter` |
 | muzyka pod lektora | `acestep-ace-synth` |
 
-Czasy i wybór z danych paczek: `references/integracje.md`; zmierzone liczby VoxCPM2: `references/pomiary.md`.
+Czasy i wybór z danych paczek: `references/integrations.md`; zmierzone liczby VoxCPM2: `references/measurements.md`.
 
 ## Na tym serwerze
 
@@ -62,7 +62,7 @@ Czasy i wybór z danych paczek: `references/integracje.md`; zmierzone liczby Vox
 | model | `/danaco-nexus/danaco-programs/models/lektor/voxcpm2` (`model.safetensors`, `audiovae.pth`, `config.json`, `tokenizer.json`) |
 | wynik | WAV 48 000 Hz mono |
 | zasoby | ok. 11 GB RSS na proces; CPU, `bfloat16` |
-| czas | zdanie 4–5 s mowy w 16–25 s (RTF 3,7–6,2), model 27 s, pierwsze zdanie serii nawet RTF 10; `references/pomiary.md` |
+| czas | zdanie 4–5 s mowy w 16–25 s (RTF 3,7–6,2), model 27 s, pierwsze zdanie serii nawet RTF 10; `references/measurements.md` |
 | próby | jeden proces naraz, `nice -n 10`, `timeout`, najwyżej 8 wątków; zadania ciężkie przez kolejkę miejsc |
 
 ## Przepływ pracy (skrót)
@@ -74,11 +74,11 @@ Czasy i wybór z danych paczek: `references/integracje.md`; zmierzone liczby Vox
    `python-lektor-voxcpm "$SKILL_DIR/scripts/seria_glosow.py" warianty.tsv w --ziarna 7,11,23` w tle.
 4. **Miary:** `bash "$SKILL_DIR/scripts/ocena_wariantow.sh" warianty.tsv w` — `miary.tsv` z WER, CER, znakami polskimi, tempem,
    pauzami, głośnością, CE, PQ, CU.
-5. **Wybór:** progi z `references/kryteria-jakosci.md`; wpis w karcie: wariant, ziarno, powód z liczbami.
+5. **Wybór:** progi z `references/quality-criteria.md`; wpis w karcie: wariant, ziarno, powód z liczbami.
 6. **Cały tekst:** `lektor_voxcpm.py tekst-gotowy.txt lektor.wav --opis "(…)" --seed N`; poprawki `--napraw 3,5:11`.
 7. **Dostawa:** `bash "$SKILL_DIR/scripts/dostawa_mowy.sh" lektor.wav siec wynik wav,mp3` (lub `nadawanie`); wynik ZGODNY albo kod 1.
 
-Szczegóły kroków, decyzje na rozwidleniach i budżet czasu: `references/przeplyw-pracy.md`.
+Szczegóły kroków, decyzje na rozwidleniach i budżet czasu: `references/workflow.md`.
 
 ## API
 
@@ -213,23 +213,23 @@ działają w `python-dzwiek` (`pedalboard`, `pyloudnorm`); raport techniczny nag
 | `Killed` | kilka procesów po 11 GB | jeden proces |
 | WER 0%, a słowo złe | ASR poprawia kontekstem | odsłuch słów z karty „polskie_znaki_krytyczne” |
 
-Dalsze objawy i naprawy: `references/diagnoza.md`.
+Dalsze objawy i naprawy: `references/diagnosis.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | `references/koncepcja-glosu.md` | zanim napiszesz pierwszy opis głosu: rdzeń, słuchacz, złoża, kierunki, tempo i emocja |
-| `references/przygotowanie-tekstu.md` | przed każdą syntezą: liczby, daty, skróty, nazwy obce, akcenty, interpunkcja i pauzy |
-| `references/opis-glosu.md` | pisanie opisu w nawiasie i wyniki zmierzone na tym samym zdaniu |
-| `references/klon-glosu.md` | gdy głos ma być z próbki: wymagania próbki, transkrypcja, tryby |
-| `references/przeplyw-pracy.md` | kolejność kroków, decyzje na rozwidleniach, budżet czasu, lista kontrolna |
-| `references/kryteria-jakosci.md` | progi liczbowe wyboru wariantu i dostawy, lista kontrolna przed oddaniem |
-| `references/pomiary.md` | czasy, pamięć, wyniki serii (ziarna, opisy, klon, nazwy obce, pauzy) z 10–11.10.2026 |
-| `references/bledy-typowe-agenta.md` | czego agent zwykle nie robi, złe i dobre przykłady |
-| `references/przyklady-lektor.md` | rozpracowane zlecenie od karty głosu do dostawy |
-| `references/diagnoza.md` | objaw, przyczyna, naprawa |
-| `references/integracje.md` | który lektor, ocena, odszumianie, głośność, film i muzyka |
+| `references/text-preparation.md` | przed każdą syntezą: liczby, daty, skróty, nazwy obce, akcenty, interpunkcja i pauzy |
+| `references/voice-description.md` | pisanie opisu w nawiasie i wyniki zmierzone na tym samym zdaniu |
+| `references/voice-cloning.md` | gdy głos ma być z próbki: wymagania próbki, transkrypcja, tryby |
+| `references/workflow.md` | kolejność kroków, decyzje na rozwidleniach, budżet czasu, lista kontrolna |
+| `references/quality-criteria.md` | progi liczbowe wyboru wariantu i dostawy, lista kontrolna przed oddaniem |
+| `references/measurements.md` | czasy, pamięć, wyniki serii (ziarna, opisy, klon, nazwy obce, pauzy) z 10–11.10.2026 |
+| `references/common-agent-mistakes.md` | czego agent zwykle nie robi, złe i dobre przykłady |
+| `references/examples-narration.md` | rozpracowane zlecenie od karty głosu do dostawy |
+| `references/diagnosis.md` | objaw, przyczyna, naprawa |
+| `references/integrations.md` | który lektor, ocena, odszumianie, głośność, film i muzyka |
 | `scripts/przygotuj_tekst.py` | tekst pod mowę: liczby, daty, godziny, kwoty, jednostki, skróty, nazwy obce |
 | `scripts/seria_glosow.py` | seria wariantów (opis albo próbka, wiele ziaren) z jednego wczytania modelu |
 | `scripts/ocena_wariantow.sh`, `scripts/ocena_mowy.py` | miary wariantów: WER, CER, znaki polskie, tempo, pauzy, LUFS, Audiobox |

@@ -136,7 +136,7 @@ magick identify -format "%w %h\n" media/images/sceny/WzorPL_ManimCE_v0.21.0.png
 Domyślny szablon ma kodowanie OT1, więc `Tex("parabolą")` kończy się
 `LaTeX Error: Command \k unavailable in encoding OT1`. Szablon z `\usepackage[T1]{fontenc}` i
 `\usepackage{lmodern}` (w `assets/sceny.py` jako `POLSKI`) renderuje ą, ę, ł, ż, ź, ć, ń, ó, ś
-poprawnie (sprawdzone wzrokowo). Szczegóły: `references/wzory-latex.md`.
+poprawnie (sprawdzone wzrokowo). Szczegóły: `references/latex-formulas.md`.
 
 **Przepis 5. Przezroczyste tło do montażu**
 
@@ -207,8 +207,8 @@ brak w systemie i w `texmf` programu.
 ## 9. Pliki paczki
 
 - `assets/sceny.py` — sceny wzorcowe używane w przepisach (tekst z kształtem, wykres, wzór, polski `Tex`); skopiuj i zmień, zamiast pisać scenę od zera.
-- `references/wzory-latex.md` — czytaj przy wzorach `MathTex`/`Tex`: szablony, polskie znaki, pakiety z `texmf`, diagnoza błędów LaTeX-a, kolorowanie części wzoru.
-- `references/sceny-i-animacje.md` — czytaj przy budowie sceny: pozycjonowanie, wykresy z `Axes`, `ValueTracker` i aktualizatory, `Transform`, sceny 3D, plik `manim.cfg`, wydajność.
+- `references/latex-formulas.md` — czytaj przy wzorach `MathTex`/`Tex`: szablony, polskie znaki, pakiety z `texmf`, diagnoza błędów LaTeX-a, kolorowanie części wzoru.
+- `references/scenes-and-animations.md` — czytaj przy budowie sceny: pozycjonowanie, wykresy z `Axes`, `ValueTracker` i aktualizatory, `Transform`, sceny 3D, plik `manim.cfg`, wydajność.
 
 ---
 

@@ -98,7 +98,7 @@ spectral lint -q -f text api.yaml | grep -o 'error [a-z-]* .*' || true
 ```
 
 Funkcje własne leżą w `functions/` obok rulesetu; reguła z funkcją potrzebuje `message: "{{error}}"`.
-Składnia reguł, JSONPath i wyjątki dla jednej ścieżki — `references/wlasne-reguly.md`.
+Składnia reguł, JSONPath i wyjątki dla jednej ścieżki — `references/custom-rules.md`.
 
 ### Raport JSON i JUnit
 
@@ -136,7 +136,7 @@ W JSON pole `severity` to liczba: 0 error, 1 warn, 2 info, 3 hint. Kilka raport�
 - `assets/spectral-danaco.yaml` — ruleset firmowy (zalecane reguły OAS, camelCase `operationId`, opis
   operacji, ścieżki ASCII); kopiuj jako `.spectral.yaml` projektu.
 - `assets/functions/bezPolskichZnakowWSciezkach.js` — funkcja własna do rulesetu; kopiuj do `functions/`.
-- `references/wlasne-reguly.md` — budowa reguł, funkcje wbudowane, JSONPath, poziomy, `overrides`,
+- `references/custom-rules.md` — budowa reguł, funkcje wbudowane, JSONPath, poziomy, `overrides`,
   łączenie rulesetów; czytaj przy pisaniu reguł firmowych.
 
 ---

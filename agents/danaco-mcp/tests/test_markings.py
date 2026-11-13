@@ -218,7 +218,7 @@ class CodeFileMarkTests(unittest.TestCase):
 
 
 class DocMarkTests(unittest.TestCase):
-    """Każdy dokument `.md` narzędzi MCP niesie oznaczenie PEŁNE w polu identyfikacji `Zapisał` (kontrola W-18 zakresu kandydata)."""
+    """Każdy dokument `.md` narzędzi MCP niesie oznaczenie PEŁNE w polu identyfikacji `Zapisał` (kontrola zakresu kandydata)."""
 
     def doc_files(self) -> list[Path]:
         # CHANGELOG.md jest generowany co godzinę przez `danaco-changelog --write` (poza git) i nie podlega znakowi.

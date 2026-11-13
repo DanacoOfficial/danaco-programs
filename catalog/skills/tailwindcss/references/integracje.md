@@ -135,7 +135,7 @@ Kit `danaco-web-catalog` korzysta z Astro + Tailwind 4 i tokenów motywu. Szczeg
 
 ## Kroje
 
-Kroje serwera (`zasoby/kroje`) przytnij do polskiego WOFF2 przed publikacją:
+Kroje serwera (`assets/kroje`) przytnij do polskiego WOFF2 przed publikacją:
 `scripts/fonty-na-strone.sh RODZINA KROJ.ttf "ZAKRES_GRUBOSCI" KATALOG` (używa `pyftsubset`, opcja
 `--no-ignore-missing-unicodes` zatrzymuje budowę przy braku znaku, cechy `tnum`, `lnum`, `case` zachowane).
 Wynik: plik `.woff2` i blok `@font-face` w `fonty.css` do dołączenia przed `@import "tailwindcss"` lub

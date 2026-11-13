@@ -38,7 +38,7 @@ Kompozycja ma coś zrobić z obrazem, a nie tylko go przepuścić. Zanim zbuduje
    ekranu”). Efekt określa kolejność węzłów, nie odwrotnie.
 2. Zbuduj najpierw graf minimalny (wejście, klucz, zapis) i wyrenderuj jedną klatkę; dopiero po obejrzeniu
    dodawaj węzły. Każdy węzeł ma mieć powód widoczny w obrazie.
-3. Oceń klatkę na trzech tłach i w miniaturze (`references/keying-zielonego-tla.md`, rozdz. 4 i 6).
+3. Oceń klatkę na trzech tłach i w miniaturze (`references/keying-zielonego-tla.md`, rozdziały „Kontrola maski bez maski wzorcowej” i „Wtopienie postaci w nowe tło”).
 
 Banały: zielona obwódka na krawędzi, postać bez ziarna i bez kontrastu tła („naklejka”), rozmycie całego kadru
 zamiast krawędzi, jeden kolor klucza na nierównym ekranie.
@@ -47,11 +47,11 @@ zamiast krawędzi, jeden kolor klucza na nierównym ekranie.
 
 1. Skopiuj wzorzec z `assets/graf_obraz.py` (sekwencja PNG) albo `assets/graf_wideo.py` (MP4) i rozbuduj graf.
    Nazwa skryptu to nazwa modułu Pythona: podkreślenia, nie myślniki.
-2. Nowy typ węzła zbadaj introspekcją (`references/skrypt-i-wezly.md`, rozdz. 5), zamiast zgadywać parametry.
+2. Nowy typ węzła zbadaj introspekcją (`references/skrypt-i-wezly.md`, rozdział „Parametry węzłów i introspekcja”), zamiast zgadywać parametry.
 3. Renderuj przez `bash $SKILL_DIR/scripts/render-skryptu.sh skrypt.py Write1 ZAKRES`; parametry skrypt dostaje
    zmiennymi środowiska (`WY`, `KOLOR` itd.).
 4. Wynik sprawdź: `ffprobe` (wideo) albo odczyt obrazu i porównanie z oczekiwaniem; sam fakt istnienia pliku
-   nic nie znaczy (rozdz. 4).
+   nic nie znaczy (rozdział „Pułapki”).
 5. Keying: `scripts/klucz_pik.py` i miara `scripts/ocen-maske.py` (`references/keying-zielonego-tla.md`).
 
 ## 4. Pułapki

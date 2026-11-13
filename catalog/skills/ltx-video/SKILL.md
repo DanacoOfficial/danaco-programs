@@ -41,11 +41,11 @@ Paczka uczy pracy od idei, nie od promptu: klip trwa 2–4 sekundy, jego koszt t
 
 ## Droga pracy
 
-1. **Rdzeń ujęcia i kierunki** o różnych ideach, test koncepcji, banały do ominięcia (`references/koncepcja-ujecia.md`, karta `assets/karta-ujecia.yaml`).
-2. **Opis**: pierwsze zdanie to zdarzenie, potem kamera, światło, szczegół (`references/prompty-wideo.md`).
+1. **Rdzeń ujęcia i kierunki** o różnych ideach, test koncepcji, banały do ominięcia (`references/shot-concept.md`, karta `assets/karta-ujecia.yaml`).
+2. **Opis**: pierwsze zdanie to zdarzenie, potem kamera, światło, szczegół (`references/video-prompts.md`).
 3. **Szkic**: 512 × 320 i 25 klatek, kilka ziaren, plansza klatek `scripts/plansza-klatek.sh`.
 4. **Wybór** kierunku i ziarna, zapis karty ujęcia.
-5. **Finał**: 49 klatek w 512 × 320 albo 97 klatek w 768 × 512 (`references/parametry-i-czasy.md`).
+5. **Finał**: 49 klatek w 512 × 320 albo 97 klatek w 768 × 512 (`references/parameters-and-timings.md`).
 6. **Kontrola**: `scripts/kontrola-klipu.sh` (ruch, migotanie, czarny obraz) i oglądanie planszy klatek; obraz oceniasz okiem, bo werdykt maszynowy nie widzi sensu sceny.
 7. **Obróbka**: skala, pętla, tekst nad klipem w `ffmpeg`.
 
@@ -120,9 +120,9 @@ bash "$SKILL_DIR/scripts/kontrola-klipu.sh" lis.mp4
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/koncepcja-ujecia.md` | przed każdym klipem, który ma coś znaczyć: rdzeń, kierunki, test, banały, ograniczenia modelu |
-| `references/prompty-wideo.md` | budowa opisu ujęcia, słownik ruchu kamery, błędy opisu |
-| `references/parametry-i-czasy.md` | czasy, pamięć, rozmiary, długość klipu, tryb obraz na wideo, porównanie z fastwan |
+| `references/shot-concept.md` | przed każdym klipem, który ma coś znaczyć: rdzeń, kierunki, test, banały, ograniczenia modelu |
+| `references/video-prompts.md` | budowa opisu ujęcia, słownik ruchu kamery, błędy opisu |
+| `references/parameters-and-timings.md` | czasy, pamięć, rozmiary, długość klipu, tryb obraz na wideo, porównanie z fastwan |
 | `scripts/kontrola-klipu.sh` | ruch, migotanie i czarny obraz klipu; po każdym wygenerowanym klipie |
 | `scripts/plansza-klatek.sh` | plansza klatek do oglądania wyniku |
 | `assets/karta-ujecia.yaml` | wzór karty ujęcia do wypełnienia po wyborze kierunku |

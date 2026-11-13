@@ -108,7 +108,7 @@ Import kończy się kodem 255 i komunikatem o nazwie glifu; skrypt paczki odrzuc
 | ostrzeżenia Vala i GTK | zachowanie programu | pomiń; kod 0 i pliki w katalogu rozstrzygają |
 | font nie nadaje się do akapitu | brak kerningu i metryk projektowych | `fontc`, `fontforge` |
 
-Nazwy, rysunek glifu, opcje i granice zastosowania: `references/przygotowanie-glifow-svg.md`.
+Nazwy, rysunek glifu, opcje i granice zastosowania: `references/svg-glyph-preparation.md`.
 
 ## Pliki paczki
 
@@ -118,7 +118,7 @@ Nazwy, rysunek glifu, opcje i granice zastosowania: `references/przygotowanie-gl
 | `assets/A.svg` | wzorcowy glif: kwadrat w `viewBox 0 0 100 100` |
 | `assets/B.svg` | wzorcowy glif: koło |
 | `assets/U+0105.svg` | wzorcowy glif nazwany kodem Unicode (trójkąt dla „ą”) |
-| `references/przygotowanie-glifow-svg.md` | nazwy plików, rysunek glifu, polecenia i opcje, wynik i nazwa rodziny, granice zastosowania |
+| `references/svg-glyph-preparation.md` | nazwy plików, rysunek glifu, polecenia i opcje, wynik i nazwa rodziny, granice zastosowania |
 
 ---
 

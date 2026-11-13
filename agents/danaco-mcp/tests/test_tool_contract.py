@@ -49,11 +49,11 @@ def list_tools(path: Path, structured: bool = False) -> list[dict]:
         (root / "exchange").mkdir()
         env = dict(os.environ, HOME=str(root), TMPDIR=str(root), DANACO_PROGRAMS_MODE="local",
                    DANACO_CATALOG=str(snapshot.build_catalog(root)), DANACO_EXCHANGE_DIR=str(root / "exchange"))
-        for name in [n for n in env if n.startswith(("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_"))]:
+        for name in [n for n in env if n.startswith(("DANACO_CODE_CLI_TOOLS_", "DANACO_CODE_CLI_TOOLS_"))]:
             env.pop(name)
         env.pop("DANACO_ASSIGNMENT", None)
         if structured:
-            env["DCC_TOOLS_CORE_STRUCTURED_OUTPUT"] = "1"
+            env["DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT"] = "1"
         lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
                  {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
         out = subprocess.run([sys.executable, str(path)], input="\n".join(json.dumps(m) for m in lines) + "\n", text=True,
@@ -139,7 +139,7 @@ class RegisteredServersContract(ContractMixin, unittest.TestCase):
 class SpecContract(ContractMixin, fixtures.ServerCase):
     def test_new_style_tools_follow_contract_on_every_level(self):
         for level in ("basic", "standard", "full"):
-            with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": level}):
+            with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": level}):
                 for tool in self.server.tools_list():
                     if tool["name"] in ("danaco_echo", "danaco_boom", "danaco_arg"):
                         continue
@@ -166,7 +166,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
         ]
 
     def each(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             for label, tool, arguments in self.scenarios():
                 for fmt, verbosity in self.MODES:
                     args = dict(arguments, verbosity=verbosity)
@@ -177,7 +177,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
 
     def test_text_only_output_meets_clean_result_contract(self):
         """Bez structuredContent (domyślnie) tekst jest jedynym kanałem do modelu: czysty, bez echa wejścia i bez metadanych."""
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT": "0"}):
             for label, tool, args, fmt, result in self.each():
                 with self.subTest(scenario=label, tool=tool, mode=fmt, verbosity=args["verbosity"]):
                     self.assertEqual(set(result), {"content", "isError", "_meta"})
@@ -217,7 +217,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
                 self.assertEqual(core.check_against_schema(data, spec.output_schema()), [])
 
     def test_json_text_equals_structured_content_without_meta(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             for label, tool, arguments in self.scenarios():
                 if tool == "danaco_write":
                     continue
@@ -231,7 +231,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
                     self.assertEqual(json.loads(core.strip_mark(result["content"][0]["text"])), expected)
 
     def test_render_is_a_pure_function_of_data(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             first = core.strip_mark(self.result("danaco_read", {"file_path": "/a/b", "format": "compact"})["content"][0]["text"])
             second = core.strip_mark(self.result("danaco_read", {"file_path": "/a/b", "format": "compact"})["content"][0]["text"])
         self.assertEqual(first, second)
@@ -264,7 +264,7 @@ class CleanOutputAcceptance(fixtures.ServerCase):
             self.assertFalse(self.text("danaco_read", {"file_path": "/a", "verbosity": verbosity}).startswith("@ "))
 
     def test_fields_limit_text_and_structured_content(self):
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_SCHEMA_LEVEL": "full"}):
             result = self.result("danaco_read", {"file_path": "/a", "fields": ["size", "lines"]})
         data = {k: v for k, v in result["structuredContent"].items() if k not in ("meta", "activity", "danaco")}
         self.assertEqual(data, {"ok": True, "size": 28, "lines": 2})

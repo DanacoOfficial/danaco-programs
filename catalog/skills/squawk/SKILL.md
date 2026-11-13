@@ -100,7 +100,7 @@ ani `prefer-robust-stmts` (transakcja zakładana).
 
 ## Pliki paczki
 
-- `references/reguly.md` — czytaj, gdy trzeba zrozumieć regułę (jaka blokada, co blokuje)
+- `references/rules.md` — czytaj, gdy trzeba zrozumieć regułę (jaka blokada, co blokuje)
   i przepisać migrację bezpiecznie: kolumny, indeksy, ograniczenia, zmiany typu, usuwanie.
 - `assets/migracja-wzorcowa.sql` — migracja bez zgłoszeń, punkt odniesienia przy poprawianiu.
 - `assets/squawk.toml` — konfiguracja projektu (skopiuj jako `.squawk.toml`).

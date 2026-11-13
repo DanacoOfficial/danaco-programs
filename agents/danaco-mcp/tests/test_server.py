@@ -42,7 +42,7 @@ class ServerTests(unittest.TestCase):
         self.build_catalog()
         self.env = dict(os.environ, DANACO_CATALOG=str(self.catalog), DANACO_PROGRAMS_MODE="local",
                         DANACO_EXCHANGE_DIR=str(self.exchange), HOME=str(root), TMPDIR=str(root),
-                        DCC_TOOLS_CORE_STRUCTURED_OUTPUT="1", MAX_MCP_OUTPUT_TOKENS="25000")
+                        DANACO_CODE_CLI_TOOLS_CORE_STRUCTURED_OUTPUT="1", MAX_MCP_OUTPUT_TOKENS="25000")
         self.env.pop("DANACO_ASSIGNMENT", None)
 
     def tearDown(self) -> None:
@@ -267,7 +267,7 @@ class ServerTests(unittest.TestCase):
 
     def test_run_and_server_environment_without_tokens(self):
         results = Path(self.tmp.name) / "wyniki-srodowisko"
-        env = dict(self.env, **SECRETS, DCC_TEST_VALUE="1")
+        env = dict(self.env, **SECRETS, DANACO_CODE_CLI_TEST_VALUE="1")
         process = self.start(env)
         requests = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
                     {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": R, "arguments": {
@@ -284,8 +284,8 @@ class ServerTests(unittest.TestCase):
         for name in SECRETS:
             self.assertNotIn(name, names, name)
             self.assertNotIn(name, command_names, name)
-        self.assertIn("DCC_TEST_VALUE", names)
-        self.assertNotIn("DCC_TEST_VALUE", command_names)
+        self.assertIn("DANACO_CODE_CLI_TEST_VALUE", names)
+        self.assertNotIn("DANACO_CODE_CLI_TEST_VALUE", command_names)
         self.assertIn("kod wyjścia 0", call["result"]["content"][0]["text"])
 
     def test_vm_and_vms(self):

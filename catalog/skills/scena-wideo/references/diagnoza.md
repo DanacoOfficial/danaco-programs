@@ -36,7 +36,7 @@ nie większy niż potrzeba.
 
 ## Łączenie z innymi programami
 
-- Napis, logo, podkład: `ffmpeg` (`drawtext` z krojem z `zasoby/kroje` i `textfile=…:expansion=none`, `overlay`, `-shortest`).
+- Napis, logo, podkład: `ffmpeg` (`drawtext` z krojem z `assets/kroje` i `textfile=…:expansion=none`, `overlay`, `-shortest`).
 - Dostawa na stronę: `ffmpeg -i scena.mp4 -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart -an tlo.mp4`;
   w HTML `<video autoplay loop muted playsinline>`.
 - Zdjęcie jako tekstura sceny: `depthflow` i `glebia` dla ruchu zdjęcia, nie `scena-wideo`.

@@ -76,7 +76,7 @@ liter miesza kolor tekstu z tłem. Dlatego poniżej 3,0 strona odpada bez dyskus
 
 ## Czego ta ocena nie widzi
 
-Pętla wzroku (obejrzenie PNG) pozostaje obowiązkowa. W przykładzie pętli (`references/przyklad-petla-strona.md`) miary przepuściły wariant 2 na telefonie,
+Pętla wzroku (obejrzenie PNG) pozostaje obowiązkowa. W przykładzie pętli (`references/example-page-iteration.md`) miary przepuściły wariant 2 na telefonie,
 a oko zobaczyło, że nazwa firmy i podpis w nagłówku stykają się bez odstępu: do poprawki jednej linii CSS. Miary nie ocenią idei, doboru kroju, ani tego, że
 obraz jest wiarygodny. Idea jest warunkiem wstępnym: najpierw karta koncepcji (rdzeń, kilka idei w zdaniu, test koncepcji), potem wykonanie, dopiero potem pomiar.
 Strona z doskonałymi miarami i bez idei jest nadal płaska.

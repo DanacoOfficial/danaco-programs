@@ -24,7 +24,7 @@ pomiar jakości renderu i bezpieczne uruchamianie na współdzielonym serwerze.
 |---|---|
 | nakładka | `/danaco-nexus/danaco-programs/bin/logo3d` → Blender `-b --factory-startup` ze skryptem `/danaco-nexus/danaco-programs/graphics/logo3d/logo3d.py` |
 | wątki | domyślnie 8 (`LOGO3D_WATKI`, 0 = wszystkie 32) |
-| krój napisu | `--tekst` bez `--font` dostaje DINish Expanded Black z `zasoby/kroje` (zmienna `LOGO3D_FONT`); wbudowany krój Blendera wyglądał generycznie |
+| krój napisu | `--tekst` bez `--font` dostaje DINish Expanded Black z `assets/kroje` (zmienna `LOGO3D_FONT`); wbudowany krój Blendera wyglądał generycznie |
 | czasy | podgląd 480×270 przy 8 próbkach około 2 s; finał 1920×1080 przy 256 próbkach około 5,5 min |
 | kody wyjścia | 0 render zapisany; 2 błędne argumenty (np. brak `-o`, nieznany `--material`) |
 
@@ -42,7 +42,7 @@ pomiar jakości renderu i bezpieczne uruchamianie na współdzielonym serwerze.
 ## Model mentalny
 
 1. Metal pokazuje to, co odbija; dielektryk — światło, które na niego pada. Jakość metalu robią
-   blenda, softboxy paskowe i HDRI, nie moc lamp (`references/materialy-i-swiatlo.md`).
+   blenda, softboxy paskowe i HDRI, nie moc lamp (`references/materials-and-lighting.md`).
 2. Najpierw geometria, potem materiał, na końcu światło: złe SVG (tekst, obrysy, nakładające się
    kształty) psuje każdy render — zawsze `przygotuj-svg-3d.sh` z wynikiem „OK”.
 3. Tanie decyzje przed drogimi: podgląd w sekundach, plansza materiałów kilkanaście sekund,
@@ -65,7 +65,7 @@ pomiar jakości renderu i bezpieczne uruchamianie na współdzielonym serwerze.
 | `--hdri`, `--hdri-obrot` | oświetlenie otoczenia i jego obrót w stopniach |
 | `--blend`, `--glb` | zapis sceny do edycji i surowy GLB |
 
-Pełna tabela z wartościami domyślnymi: `references/parametry-i-skrypt.md`.
+Pełna tabela z wartościami domyślnymi: `references/parameters-and-script.md`.
 
 ## Przepisy
 
@@ -98,7 +98,7 @@ python3 -c 'd = open("alfa.png", "rb").read(26); print("typ koloru", d[25])'
 ```
 
 Typ koloru 6 to RGBA. Ostrzeżenie o nakładaniu się kształtów naprawiasz w Inkscape
-(`path-union`, `path-difference`) przed renderem (`references/przygotowanie-svg.md`).
+(`path-union`, `path-difference`) przed renderem (`references/svg-preparation.md`).
 
 ### Lekki GLB na stronę
 
@@ -113,7 +113,7 @@ test "$(wc -c < logo.glb)" -lt 250000 && echo "GLB ponizej 250 kB"
 
 Skrypt eksportuje samą bryłę z materiałem, upraszcza ją i kompresuje meshopt (z 2,7 MB do około
 128 kB) i porównuje podgląd z wersją pełną w `f3d`. Kod `<model-viewer>`:
-`references/postprodukcja-i-ci.md`.
+`references/postproduction-and-ci.md`.
 
 ### Błędne wywołania
 
@@ -137,7 +137,7 @@ ROZ=480x270 PROBKI=16 bash "$SKILL_DIR/scripts/animuj.sh" logo-3d.svg anim blysk
 Plansza (wzór: `assets/materialy-plansza.jpg`) pozwala klientowi wybrać kierunek przed finałem;
 `TRYB=hdri` porównuje obroty HDRI dla jednego materiału. Animacja: `blysk` (sting 2–3 s),
 `kolysanie` (pętla), `wjazd` (reveal), `obrot` (tylko symetryczne sygnety); wynik MP4 H.264
-i WebM, przy `GIF=1` także GIF (`references/animacja.md`).
+i WebM, przy `GIF=1` także GIF (`references/animation.md`).
 
 ## Kryteria jakości
 
@@ -162,7 +162,7 @@ i WebM, przy `GIF=1` także GIF (`references/animacja.md`).
 | `f3d`: „No files loaded” dla GLB | f3d nie czyta meshopt i kwantyzacji | podgląd z wersji bez kompresji (robi to `glb-web.sh`) |
 | render trwa bez końca | brak `--probki` w podglądzie, wszystkie wątki | `l3d.sh` i podgląd 8–48 próbek |
 
-Pełny katalog: `references/bledy.md`.
+Pełny katalog: `references/errors.md`.
 
 ## Lista kontrolna przed oddaniem
 
@@ -177,12 +177,12 @@ Pełny katalog: `references/bledy.md`.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/parametry-i-skrypt.md` | pełna tabela opcji, nazwy obiektów sceny, edycja `.blend` |
-| `references/materialy-i-swiatlo.md` | wybór materiału, światła, HDRI i ujęcia; render „tani” albo płaski |
-| `references/przygotowanie-svg.md` | SVG klienta: tekst, obrysy, nakładanie, otwory liter, wybór kroju |
-| `references/animacja.md` | typy ruchu, czasy renderu, kodowanie i kontrola płynności animacji |
-| `references/postprodukcja-i-ci.md` | cień, blask, tło, WebP i AVIF, GLB w `<model-viewer>`, księga znaku |
-| `references/bledy.md` | objaw, przyczyna, naprawa |
+| `references/parameters-and-script.md` | pełna tabela opcji, nazwy obiektów sceny, edycja `.blend` |
+| `references/materials-and-lighting.md` | wybór materiału, światła, HDRI i ujęcia; render „tani” albo płaski |
+| `references/svg-preparation.md` | SVG klienta: tekst, obrysy, nakładanie, otwory liter, wybór kroju |
+| `references/animation.md` | typy ruchu, czasy renderu, kodowanie i kontrola płynności animacji |
+| `references/postproduction-and-ci.md` | cień, blask, tło, WebP i AVIF, GLB w `<model-viewer>`, księga znaku |
+| `references/errors.md` | objaw, przyczyna, naprawa |
 | `scripts/l3d.sh` | każdy render na serwerze: limit wątków, `nice`, `ionice`, `timeout` |
 | `scripts/przygotuj-svg-3d.sh` | zawsze przed renderem SVG: tekst na krzywe, obrysy na wypełnienia, raport nakładania |
 | `scripts/kontrola-renderu.sh` | ocena gotowego renderu: prześwietlenia, czerń, szum, kadr |

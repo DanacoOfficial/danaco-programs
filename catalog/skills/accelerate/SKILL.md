@@ -73,7 +73,7 @@ grep procesy dwa.log
 ```
 
 `accelerate launch --num_processes 2` na tym serwerze startuje jeden proces (wiele procesów CPU
-uruchamia tylko przez `mpirun`, którego nie ma) — szczegóły w `references/uruchamianie-i-rozproszenie.md`.
+uruchamia tylko przez `mpirun`, którego nie ma) — szczegóły w `references/startup-and-distribution.md`.
 
 ### Własna konfiguracja zamiast wspólnej
 
@@ -92,7 +92,7 @@ grep -o 'float32.*417.65 MB' pamiec.txt
 # oczekiwane: 417.65 MB
 ```
 
-Bez `HF_HUB_OFFLINE=0` polecenie kończy się mylącym „Repo … is gated” (`references/pamiec-i-wagi.md`).
+Bez `HF_HUB_OFFLINE=0` polecenie kończy się mylącym „Repo … is gated” (`references/memory-and-weights.md`).
 
 ## Pułapki
 
@@ -115,8 +115,8 @@ to osobne punkty wejścia tych samych podpoleceń (np. `accelerate-launch --cpu 
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/uruchamianie-i-rozproszenie.md` | uruchamianie, wiele procesów CPU, wątki, mieszana precyzja, zapis stanu, przenoszenie skryptu z GPU |
-| `references/pamiec-i-wagi.md` | szacunek pamięci modelu przed pobraniem, scalanie wag FSDP |
+| `references/startup-and-distribution.md` | uruchamianie, wiele procesów CPU, wątki, mieszana precyzja, zapis stanu, przenoszenie skryptu z GPU |
+| `references/memory-and-weights.md` | szacunek pamięci modelu przed pobraniem, scalanie wag FSDP |
 | `scripts/trening-cpu.py` | wzorzec skryptu Accelerate do skopiowania i próba, czy środowisko działa |
 | `assets/konfiguracja-cpu.yaml` | gotowa konfiguracja jednego procesu na CPU do `--config_file` |
 

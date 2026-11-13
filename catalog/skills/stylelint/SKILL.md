@@ -142,7 +142,7 @@ strony (`shot-scraper`) dla arkuszy, w których usunięto duplikaty.
 
 - `assets/stylelintrc-poprawnosc.yml` — zestaw reguł poprawności bez zależności od pakietów npm;
   kopiuj jako `.stylelintrc.yml` do projektu bez własnej konfiguracji.
-- `references/reguly-i-konfiguracja.md` — czytaj, gdy dobierasz reguły ponad zestaw podstawowy,
+- `references/rules-and-configuration.md` — czytaj, gdy dobierasz reguły ponad zestaw podstawowy,
   konfigurujesz SCSS i Less przez `overrides`, wymuszasz zmienne CSS zamiast stałych kolorów,
   wpinasz Stylelint w pre-commit albo CI lub migrujesz konfigurację ze starszej wersji.
 

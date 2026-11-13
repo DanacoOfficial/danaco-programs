@@ -46,7 +46,7 @@ sam koder); najszersza zgodność — `cwebp`, `cjpegli`; archiwum bezstratne zd
 | `-g MxN` | siatka kafli |
 | `--ignore-exif`, `--ignore-xmp`, `--ignore-icc` | pomiń osadzone metadane |
 | `--irot`, `--imir`, `--crop` | właściwości kontenera (nie zmieniają pikseli) |
-| `-a klucz=wartość` | opcje aom (`tune=ssim`, `sharpness`) — `references/dodatki.md` |
+| `-a klucz=wartość` | opcje aom (`tune=ssim`, `sharpness`) — `references/additions.md` |
 
 `avifdec we.avif wy.png`: `-i`/`--info` (budowa bez zapisu), `-d 8|16`, `-q` dla JPEG, `--index N`
 (klatka animacji).
@@ -66,7 +66,7 @@ avifdec --info z.avif | grep -E 'Resolution|Format|ICC'
 ```
 
 Log `avifenc` pokazuje użyte ustawienia (koder, szybkość, jakość, liczba wątków) — czytaj go przy
-wątpliwościach. Jakość dobieraj na próbce serii; `references/pomiary.md` ma krzywe jakości i rozmiaru.
+wątpliwościach. Jakość dobieraj na próbce serii; `references/measurements.md` ma krzywe jakości i rozmiaru.
 
 ### Prywatność: EXIF z położeniem GPS
 
@@ -149,9 +149,9 @@ Przeglądarka wybiera pierwszy obsługiwany format; wymiary w `<img>` zapobiegaj
 
 ## Pliki paczki
 
-- `references/pomiary.md` — czytaj przy doborze `-q` i `-s` dla serii albo planowaniu wsadu: krzywe
+- `references/measurements.md` — czytaj przy doborze `-q` i `-s` dla serii albo planowaniu wsadu: krzywe
   jakości, porównanie z WebP i PNG, czasy przy różnej liczbie wątków.
-- `references/dodatki.md` — czytaj przy strojeniu aom (`-a tune=ssim`, `sharpness`, ziarno filmowe),
+- `references/additions.md` — czytaj przy strojeniu aom (`-a tune=ssim`, `sharpness`, ziarno filmowe),
   kodowaniu klatki z wideo przez Y4M i podmianie profilu ICC.
 
 ## Powiązane programy

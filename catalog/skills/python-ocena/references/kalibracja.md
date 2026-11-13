@@ -47,7 +47,7 @@ python-ocena $SKILL_DIR/scripts/metryki.py pogorszone/*__rozmycie2.png pogorszon
 python-ocena $SKILL_DIR/scripts/kalibruj-progi.py dobre.tsv slabe.tsv --przepusc 0.95
 ```
 
-Wynik to tabela: miara, kierunek, AUC, próg przepuszczający 95% dobrych, udział odrzuconych słabych. Własne progi zapisz w kontrakcie akceptacji zadania (`references/przeplyw-oceny.md`).
+Wynik to tabela: miara, kierunek, AUC, próg przepuszczający 95% dobrych, udział odrzuconych słabych. Własne progi zapisz w kontrakcie akceptacji zadania (`references/evaluation-workflow.md`).
 Dla stron: `ocena-ekranu.py` na zrzutach dobrych i słabych, to samo `kalibruj-progi.py`. Dla obrazów z generatora: zbiór dobrych wybierz oczami spośród własnych wyników, słabych spośród odrzuconych,
 po co najmniej 10 w każdym.
 

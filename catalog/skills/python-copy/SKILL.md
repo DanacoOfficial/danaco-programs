@@ -93,8 +93,8 @@ python-copy -c "from copylib.odmiana import odmien_fraze; print(odmien_fraze('no
 | `wspolne.baza("kolokacje.sqlite")` | połączenie z bazą kolokacji |
 | `fonetyka.liczba_sylab`, `akcent`, `klucz_rymu`, `podzial_na_sylaby` | fonetyka polska |
 
-Szczegóły odmiany, liczebników, nazw obcych i wołacza: `references/copylib-odmiana-i-szablony.md`. Dane,
-tabele bazy kolokacji i skala Zipfa: `references/dane-warsztatu-i-kolokacje.md`.
+Szczegóły odmiany, liczebników, nazw obcych i wołacza: `references/copylib-inflection-and-templates.md`. Dane,
+tabele bazy kolokacji i skala Zipfa: `references/workshop-data-and-collocations.md`.
 
 ## 5. Zasady działania
 
@@ -448,8 +448,8 @@ Wzorzec: `scripts/opisy-z-odmiana.py`.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/copylib-odmiana-i-szablony.md` | gdy piszesz szablon z odmianą, liczebnikami, markami obcymi lub wołaczem |
-| `references/dane-warsztatu-i-kolokacje.md` | gdy zapytujesz bazę kolokacji, albo sprawdzasz częstość słów |
+| `references/copylib-inflection-and-templates.md` | gdy piszesz szablon z odmianą, liczebnikami, markami obcymi lub wołaczem |
+| `references/workshop-data-and-collocations.md` | gdy zapytujesz bazę kolokacji, albo sprawdzasz częstość słów |
 | `scripts/opisy-z-odmiana.py` | gdy potrzebujesz wzorca generatora opisów z odmianą i zgodnym orzeczeniem (przepisy 7 i 10) |
 | `scripts/zestawienie-kolokacji.py` | gdy potrzebujesz zestawienia kolokacji słowa z bazy (przepis 9) |
 

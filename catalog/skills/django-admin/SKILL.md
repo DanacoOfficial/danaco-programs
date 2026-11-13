@@ -169,7 +169,7 @@ DJANGO_SUPERUSER_PASSWORD="$(cat haslo.txt)" python-web manage.py createsuperuse
 - `scripts/ustawienia-produkcyjne.py` — fragment do dopisania na końcu `settings.py`: ustawienia
   ze zmiennych środowiskowych, WhiteNoise, SMTP w `MAILERS`, PostgreSQL, HSTS; użyj przed
   pierwszym wdrożeniem.
-- `references/ustawienia-i-wdrozenie.md` — czytaj, gdy przygotowujesz ustawienia produkcyjne
+- `references/settings-and-deployment.md` — czytaj, gdy przygotowujesz ustawienia produkcyjne
   (zmienne środowiskowe, PostgreSQL, WhiteNoise, `check --deploy` do zera błędów, zadania w tle,
   serwer gunicorn lub granian za Caddy).
 

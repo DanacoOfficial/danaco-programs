@@ -52,22 +52,22 @@ class RestartWithAllowedEnvironmentTests(unittest.TestCase):
         execve.assert_not_called()
 
     def test_foreign_variables_trigger_one_restart_with_the_clean_environment(self):
-        with mock.patch.dict(os.environ, {"PATH": "/usr/bin", "DCC_TOOLS_CORE_META": "min", "SOME_SECRET_TOKEN": "x", "OTHER": "y"}, clear=True), \
+        with mock.patch.dict(os.environ, {"PATH": "/usr/bin", "DANACO_CODE_CLI_TOOLS_CORE_META": "min", "SOME_SECRET_TOKEN": "x", "OTHER": "y"}, clear=True), \
                 mock.patch.object(mcp_environment.os, "execve") as execve:
             mcp_environment.restart_with_allowed_environment(["/usr/bin/python3", "server.py"])
         program, arguments, clean = execve.call_args.args
         self.assertEqual((program, arguments), ("/usr/bin/python3", ["/usr/bin/python3", "server.py"]))
-        self.assertEqual(clean, {"PATH": "/usr/bin", "DCC_TOOLS_CORE_META": "min", mcp_environment.MARKER: "1"})
+        self.assertEqual(clean, {"PATH": "/usr/bin", "DANACO_CODE_CLI_TOOLS_CORE_META": "min", mcp_environment.MARKER: "1"})
 
     def test_credential_names_are_recognised_by_whole_segments_inside_the_variable_family(self):
         self.assertTrue(mcp_environment.is_credential_name("GITHUB_TOKEN"))
-        self.assertTrue(mcp_environment.is_credential_name("DCC_TOOLS_CORE_API_KEY"))
-        self.assertFalse(mcp_environment.is_credential_name("DCC_TOOLS_CORE_BUDGET_TOKENS"))
+        self.assertTrue(mcp_environment.is_credential_name("DANACO_CODE_CLI_TOOLS_CORE_API_KEY"))
+        self.assertFalse(mcp_environment.is_credential_name("DANACO_CODE_CLI_TOOLS_CORE_BUDGET_TOKENS"))
         self.assertFalse(mcp_environment.is_credential_name("MAX_MCP_OUTPUT_TOKENS"))
         self.assertTrue(mcp_environment.is_credential_name("SSH_AUTH_SOCK"))
 
     def test_command_environment_passes_only_system_names_and_extras(self):
-        source = {"PATH": "/usr/bin", "HOME": "/h", "SSH_AUTH_SOCK": "/s", "DCC_TOOLS_CORE_META": "min", "LC_ALL": "C", "GITHUB_TOKEN": "x"}
+        source = {"PATH": "/usr/bin", "HOME": "/h", "SSH_AUTH_SOCK": "/s", "DANACO_CODE_CLI_TOOLS_CORE_META": "min", "LC_ALL": "C", "GITHUB_TOKEN": "x"}
         result = mcp_environment.command_environment(source, TMPDIR="/t")
         self.assertEqual(result, {"PATH": "/usr/bin", "HOME": "/h", "LC_ALL": "C", "TMPDIR": "/t"})
 

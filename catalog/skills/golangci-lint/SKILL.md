@@ -151,7 +151,7 @@ Bez `--diff` `fmt` zapisuje pliki na miejscu.
 
 - `assets/main.go` — plik z dwiema celowymi usterkami do prób.
 - `assets/golangci.yml` — wzorcowa konfiguracja v2 (lintery poprawności i bezpieczeństwa, wykluczenia, formatery); skopiuj jako `.golangci.yml` i dostosuj.
-- `references/konfiguracja-i-ci.md` — sekcje pliku v2, wykluczenia, ustawienia linterów, wyjścia dla CI i miejsce w kontroli; czytaj przy tworzeniu lub migracji konfiguracji.
+- `references/configuration-and-ci.md` — sekcje pliku v2, wykluczenia, ustawienia linterów, wyjścia dla CI i miejsce w kontroli; czytaj przy tworzeniu lub migracji konfiguracji.
 
 ---
 

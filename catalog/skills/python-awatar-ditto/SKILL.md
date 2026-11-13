@@ -100,8 +100,8 @@ długość wideo z długością dźwięku i sprawdza obecność obu ścieżek.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/zdjecie-i-dzwiek.md` | dobór i przygotowanie zdjęcia oraz nagrania przed animacją |
-| `references/potok-lektor-do-filmu.md` | od scenariusza przez lektora i animację do gotowego filmu z napisami |
+| `references/photo-and-sound.md` | dobór i przygotowanie zdjęcia oraz nagrania przed animacją |
+| `references/narration-to-film-pipeline.md` | od scenariusza przez lektora i animację do gotowego filmu z napisami |
 | `scripts/ditto.sh` | uruchomienie animacji z poprawnymi ścieżkami i sprzątaniem |
 | `scripts/kontrola-wyniku.sh` | sprawdzenie długości, rozdzielczości i ścieżek wyniku |
 

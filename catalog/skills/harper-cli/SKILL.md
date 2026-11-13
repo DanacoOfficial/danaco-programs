@@ -109,7 +109,7 @@ firmy, terminologia, zakazane słowa — `vale`; pisownia w kodzie — `cspell`.
 
 ## Pliki paczki
 
-- `references/korekta-tekstu-do-publikacji.md` — czytaj przed korektą tekstu dla klienta
+- `references/text-proofreading-for-publication.md` — czytaj przed korektą tekstu dla klienta
   (pokrycie błędów harper i LanguageTool, procedura, błędy, których nie łapie żaden automat)
   i przy wpinaniu harper w CI.
 

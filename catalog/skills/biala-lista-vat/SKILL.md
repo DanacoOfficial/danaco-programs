@@ -18,7 +18,7 @@ trwa ok. 1–1,5 s (10.10.2026).
 
 Najważniejsze zastosowanie: przed przelewem za fakturę powyżej 15 000 zł brutto sprawdź, czy rachunek jest
 na liście kontrahenta, i zachowaj `requestId`. Płatność na rachunek spoza listy odbiera koszt podatkowy
-i grozi solidarną odpowiedzialnością za VAT (szczegóły: `references/podstawa-prawna-i-odpowiedzi.md`).
+i grozi solidarną odpowiedzialnością za VAT (szczegóły: `references/legal-basis-and-responses.md`).
 
 ## Kiedy ten program, a kiedy inny
 
@@ -141,7 +141,7 @@ Podaj: NIP i nazwę, `statusVat`, wynik TAK albo NIE dla rachunku (rachunek skr�
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/podstawa-prawna-i-odpowiedzi.md](references/podstawa-prawna-i-odpowiedzi.md) | gdy decyzja o przelewie zależy od wyniku, parsujesz JSON, dostajesz błąd `WL-…` albo planujesz wiele zapytań |
+| [references/legal-basis-and-responses.md](references/legal-basis-and-responses.md) | gdy decyzja o przelewie zależy od wyniku, parsujesz JSON, dostajesz błąd `WL-…` albo planujesz wiele zapytań |
 | [scripts/przed-przelewem.sh](scripts/przed-przelewem.sh) | gdy przed przelewem potrzebna jest jedna decyzja (kod 0 albo 1) i wpis do dziennika dowodów |
 
 ---

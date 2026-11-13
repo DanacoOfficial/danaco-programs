@@ -55,7 +55,7 @@ Czego `spotbugs` nie robi:
 | automatyczna naprawa części zgłoszeń | `openrewrite` |
 
 Reguła: przegląd zaczynaj od `spotbugs`, potem `findsecbugs` na tych samych klasach, na końcu `pmd` na
-źródłach. Żadne z trzech narzędzi samo nie łapie wszystkiego (porównanie: `references/porownanie-narzedzi-jvm.md`).
+źródłach. Żadne z trzech narzędzi samo nie łapie wszystkiego (porównanie: `references/jvm-tool-comparison.md`).
 
 ## 3. Instalacja i ścieżki
 
@@ -135,7 +135,7 @@ H S SQL: Faktury.nazwa(String) passes a nonconstant String to an execute ...  At
   (`spotbugs -textui -low -html -output raport.html klasy`).
 - Na końcu: klasa, metoda i numer wiersza.
 
-Słownik typów, składnia filtrów i adnotacji: `references/kody-zgloszen-i-filtry.md`.
+Słownik typów, składnia filtrów i adnotacji: `references/report-codes-and-filters.md`.
 
 ## 6. Triage
 
@@ -169,7 +169,7 @@ Zasady dla CI:
 2. Raport SARIF zapisuj jako artefakt budowy; tego formatu używa skanowanie kodu w GitHub.
 3. Raport HTML służy do czytania opisów wzorców przez ludzi.
 4. Próg w CI ustal świadomie (`-medium` albo `-high`), a nie `-low`.
-5. Stary projekt: zapisz obecne zgłoszenia jako bazę i blokuj tylko nowe (rozdział 8).
+5. Stary projekt: zapisz obecne zgłoszenia jako bazę i blokuj tylko nowe (rozdział „Wyjątki i fałszywe alarmy”).
 
 ## 8. Wyjątki i fałszywe alarmy
 
@@ -357,7 +357,7 @@ spotbugs -textui -effort:max -low -html -output spotbugs.html target/classes
 
 1. Skompiluj źródła do katalogu klas.
 2. Uruchom `spotbugs -textui -effort:max -low klasy`.
-3. Posortuj zgłoszenia według rozdziału 6.
+3. Posortuj zgłoszenia według rozdziału „Triage”.
 4. Uruchom `findsecbugs` na tych samych klasach, a `pmd` na źródłach.
 5. Zgłoś ustalenia z klasą, metodą i numerem wiersza.
 
@@ -402,8 +402,8 @@ spotbugs -textui -effort:max -low -html -output spotbugs.html target/classes
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/kody-zgloszen-i-filtry.md` | gdy trzeba odczytać wiersz zgłoszenia, wyłączyć fałszywy alarm filtrem albo zawęzić wynik |
-| `references/porownanie-narzedzi-jvm.md` | gdy wybierasz narzędzie analizy JVM albo ustalasz, czy dany problem wykryje `spotbugs` |
+| `references/report-codes-and-filters.md` | gdy trzeba odczytać wiersz zgłoszenia, wyłączyć fałszywy alarm filtrem albo zawęzić wynik |
+| `references/jvm-tool-comparison.md` | gdy wybierasz narzędzie analizy JVM albo ustalasz, czy dany problem wykryje `spotbugs` |
 | `assets/Faktury.java` | gdy potrzebujesz klasy z wieloma wadami do próby analizy (przepisy 3, 5 i 6) |
 | `assets/Przyklad.java` | gdy potrzebujesz małej klasy z błędem `null` i SQL (przepisy 2, 4 i 7) |
 | `assets/Przyklad.kt` | gdy potrzebujesz próbki Kotlina (przepis 8) |

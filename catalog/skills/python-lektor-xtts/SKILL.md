@@ -105,7 +105,7 @@ tail -1 log.txt
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/lektor_xtts.py` | wywołanie lektora (tekst na zdania, głos z modelu albo klon, pauzy, ziarno) |
-| `references/porownanie-lektorow.md` | gdy wybierasz między XTTS, VoxCPM i Chatterbox: czas, pamięć, ocena Audiobox, błędy słów |
+| `references/narrator-comparison.md` | gdy wybierasz między XTTS, VoxCPM i Chatterbox: czas, pamięć, ocena Audiobox, błędy słów |
 
 ---
 

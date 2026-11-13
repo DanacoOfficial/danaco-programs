@@ -83,7 +83,7 @@ Pierwsze polecenie wypisuje wersję i potoki, drugie tworzy plik konfiguracji tr
 | `package`, `pretrain` | pakowanie, wstępny trening |
 | `init`, `debug`, `benchmark`, `project` | konfiguracja, diagnostyka, pomiary, projekty |
 
-Szczegóły: `references/podpolecenia-spacy.md`.
+Szczegóły: `references/spacy-subcommands.md`.
 
 ## 6. Cztery pułapki
 
@@ -287,7 +287,7 @@ To ostrzeżenie o przestarzałej funkcji przy starcie. Jest nieszkodliwe.
 2. Nie używaj `spacy` do analizy polskiego tekstu: `python-nlp-pl`.
 3. Nie używaj tego samego pliku jako zbioru treningowego i rozwojowego.
 4. Nie zapisuj wyników w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
-5. Nie wymyślaj opcji: potwierdzone są podpolecenia z sekcji 5 oraz opcje z przepisów.
+5. Nie wymyślaj opcji: potwierdzone są podpolecenia z sekcji „Podpolecenia” oraz opcje z przepisów.
 6. Nie uruchamiaj treningu bez planu czasu i miejsca na wyniki.
 7. Nie nadpisuj istniejącego katalogu modelu.
 8. Nie zakładaj, że polecenie przetrwa przebudowę środowiska głosu.
@@ -356,7 +356,7 @@ Czego paczka nie twierdzi: nie opisuje opcji podpoleceń poza użytymi w przepis
 
 ## 22. Procedura treningu własnego modelu NER
 
-1. Przygotuj przykłady w JSON: tekst i zakresy encji (`references/trening-wlasnego-ner.md`).
+1. Przygotuj przykłady w JSON: tekst i zakresy encji (`references/custom-ner-training.md`).
 2. Zamień przykłady na `train.spacy` i `dev.spacy` skryptem `utworz-docbin.py`.
 3. Utwórz konfigurację skryptem `przygotuj-konfiguracje.sh`.
 4. Uruchom trening skryptem `trenuj-model.sh` w katalogu projektu.
@@ -454,8 +454,8 @@ Analiza polskiego tekstu i polski model: `python-nlp-pl`.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/podpolecenia-spacy.md](references/podpolecenia-spacy.md) | gdy szukasz podpolecenia albo wybierasz między `spacy` a `python-nlp-pl` |
-| [references/trening-wlasnego-ner.md](references/trening-wlasnego-ner.md) | gdy trenujesz własny model NER z przykładów |
+| [references/spacy-subcommands.md](references/spacy-subcommands.md) | gdy szukasz podpolecenia albo wybierasz między `spacy` a `python-nlp-pl` |
+| [references/custom-ner-training.md](references/custom-ner-training.md) | gdy trenujesz własny model NER z przykładów |
 | [scripts/utworz-docbin.py](scripts/utworz-docbin.py) | gdy zamieniasz przykłady JSON na plik `.spacy` |
 | [scripts/przygotuj-konfiguracje.sh](scripts/przygotuj-konfiguracje.sh) | gdy tworzysz konfigurację treningu |
 | [scripts/trenuj-model.sh](scripts/trenuj-model.sh) | gdy uruchamiasz trening z kontrolą plików |

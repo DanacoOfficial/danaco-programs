@@ -49,7 +49,7 @@ model-viewer-kadr model.glb [-o kadr.png] [--szer 1200 --wys 900] [--tlo transpa
   [--efekty bloom,ssao,smaa,kolor]
 ```
 
-Opis każdej opcji, zalecane wartości i wpływ na czas renderu zawiera `references/opcje-kadru.md`. Dobór ustawień do rodzaju materiału (karta sklepowa, oferta, moodboard) opisuje `references/kadr-produktowy.md`. Modele skompresowane i wydajność wsadu: `references/modele-skompresowane-i-wydajnosc.md`.
+Opis każdej opcji, zalecane wartości i wpływ na czas renderu zawiera `references/framing-options.md`. Dobór ustawień do rodzaju materiału (karta sklepowa, oferta, moodboard) opisuje `references/product-framing.md`. Modele skompresowane i wydajność wsadu: `references/compressed-models-and-performance.md`.
 
 Najważniejsze zasady:
 
@@ -159,9 +159,9 @@ Po każdym kadrze sprawdź: plik istnieje i ma niezerowy rozmiar (`test -s`), wy
 
 ## Pliki paczki
 
-- `references/opcje-kadru.md` — sięgnij po niego, gdy musisz dobrać wartość opcji (tło, orbita, otoczenie, ekspozycja, cień, ton, efekty) i znać jej wpływ na wygląd i czas.
-- `references/kadr-produktowy.md` — sięgnij po niego, gdy projektujesz wygląd kadru: karta sklepu, oferta, moodboard, seria do galerii, dalsza kompozycja.
-- `references/modele-skompresowane-i-wydajnosc.md` — sięgnij po niego, gdy model ma kompresję Draco, Meshopt, WebP lub AVIF, gdy kadrujesz wiele modeli albo diagnozujesz niepowodzenie ładowania.
+- `references/framing-options.md` — sięgnij po niego, gdy musisz dobrać wartość opcji (tło, orbita, otoczenie, ekspozycja, cień, ton, efekty) i znać jej wpływ na wygląd i czas.
+- `references/product-framing.md` — sięgnij po niego, gdy projektujesz wygląd kadru: karta sklepu, oferta, moodboard, seria do galerii, dalsza kompozycja.
+- `references/compressed-models-and-performance.md` — sięgnij po niego, gdy model ma kompresję Draco, Meshopt, WebP lub AVIF, gdy kadrujesz wiele modeli albo diagnozujesz niepowodzenie ładowania.
 - `scripts/zbuduj-model.sh` — buduje model testowy `trojkat.glb`; używany przez przepisy do wytworzenia danych wejściowych.
 - `scripts/seria-azymutow.sh` — robi serię kadrów z obracaną kamerą (galeria produktu).
 

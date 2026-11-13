@@ -1,7 +1,7 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Bloki `resource_link` wyniku `danaco_programs_describe`: skill (zasób `danaco://programs/skill/…`), plik programu (`file://`, tylko gdy
 istnieje lokalnie) i wpis rejestru (`file://…/registry/<kategoria>.json`); tekst wyniku bez zmian, brak bloków przy błędzie
-i przy `DCC_TOOLS_CORE_RESULT_LINKS=0`. Serwer w osobnym procesie na tymczasowym katalogu programów (tryb local)."""
+i przy `DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS=0`. Serwer w osobnym procesie na tymczasowym katalogu programów (tryb local)."""
 from __future__ import annotations
 
 import json
@@ -45,7 +45,7 @@ class DescribeLinksTests(unittest.TestCase):
         (self.root / "exchange").mkdir()
         self.env = dict(os.environ, DANACO_CATALOG=str(self.catalog), DANACO_PROGRAMS_MODE="local",
                         DANACO_EXCHANGE_DIR=str(self.root / "exchange"), HOME=str(self.root), TMPDIR=str(self.root))
-        for variable in ("DANACO_ASSIGNMENT", "DCC_TOOLS_CORE_RESULT_LINKS", "DCC_TOOLS_PROGRAMS_PROMPTS"):
+        for variable in ("DANACO_ASSIGNMENT", "DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS", "DANACO_CODE_CLI_TOOLS_PROGRAMS_PROMPTS"):
             self.env.pop(variable, None)
         self.clients: list[Client] = []
 
@@ -101,11 +101,11 @@ class DescribeLinksTests(unittest.TestCase):
         self.assertEqual([b["uri"] for b in links], [(self.catalog / "registry" / "data.json").as_uri()])
 
     def test_prompts_disabled_description_without_prompt(self):
-        links = self.links(self.describe({"name": "jq"}, DCC_TOOLS_PROGRAMS_PROMPTS="0"))
+        links = self.links(self.describe({"name": "jq"}, DANACO_CODE_CLI_TOOLS_PROGRAMS_PROMPTS="0"))
         self.assertEqual(links[0]["description"], "SKILL.md w całości")
 
     def test_resources_disabled_skill_link_falls_back_to_file(self):
-        links = self.links(self.describe({"name": "jq"}, DCC_TOOLS_CORE_RESOURCES="0"))
+        links = self.links(self.describe({"name": "jq"}, DANACO_CODE_CLI_TOOLS_CORE_RESOURCES="0"))
         self.assertEqual(links[0]["uri"], (self.catalog / "skills" / "jq-skill" / "SKILL.md").as_uri())
 
     def test_outside_assignment_has_no_blocks(self):
@@ -119,13 +119,13 @@ class DescribeLinksTests(unittest.TestCase):
         self.assertEqual(self.links(result), [])
 
     def test_result_links_disabled_gives_zero_blocks(self):
-        result = self.describe({"name": "jq"}, DCC_TOOLS_CORE_RESULT_LINKS="0")
+        result = self.describe({"name": "jq"}, DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS="0")
         self.assertEqual(self.links(result), [])
         self.assertEqual(len(result["content"]), 1)
 
     def test_text_is_identical_with_and_without_links(self):
         on = self.describe({"name": "jq"})["content"][0]["text"]
-        off = self.describe({"name": "jq"}, DCC_TOOLS_CORE_RESULT_LINKS="0")["content"][0]["text"]
+        off = self.describe({"name": "jq"}, DANACO_CODE_CLI_TOOLS_CORE_RESULT_LINKS="0")["content"][0]["text"]
         self.assertEqual(on, off)
 
     def test_tools_list_schema_of_describe_is_unchanged(self):

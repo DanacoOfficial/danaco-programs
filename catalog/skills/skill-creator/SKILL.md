@@ -81,7 +81,7 @@ Pętla budowy w skrócie:
 Pracę zacznij od ustalenia, w którym miejscu pętli jest użytkownik. Ktoś, kto mówi „chcę skill do X”, potrzebuje
 doprecyzowania zamiaru, szkicu, przypadków testowych i sposobu oceny. Ktoś, kto ma już szkic, może przejść
 od razu do testów i iteracji. Zachowaj elastyczność: jeśli użytkownik nie chce serii ewaluacji, możesz
-pracować swobodniej. Na końcu można uruchomić osobny skrypt poprawiający opis (`references/optymalizacja-opisu.md`).
+pracować swobodniej. Na końcu można uruchomić osobny skrypt poprawiający opis (`references/description-optimization.md`).
 
 Na serwerze Danaco, w pracy maszynowej, pętli ewaluacji z podagentami, przeglądarki wyników i optymalizacji
 opisu przez `claude -p` zwykle się nie uruchamia; zlecenie określa, co wolno.
@@ -214,14 +214,13 @@ opresyjnych nakazów, przy upartym problemie spróbuj innych metafor albo zaleć
 
 Po napisaniu szkicu wymyśl 2–3 realistyczne zapytania testowe, takie, jakie naprawdę zadałby użytkownik.
 Przedstaw je użytkownikowi i zapytaj, czy są właściwe lub czy dodać kolejne, a potem je uruchom. Zapisz je w
-pliku `evals/evals.json`, na razie bez asercji, bo asercje powstają w trakcie przebiegów (sekcja 5). Pełny
-schemat pliku z asercjami opisuje plik `references/schemas.md` w katalogu programu.
+pliku `evals/evals.json`, na razie bez asercji, bo asercje powstają w trakcie przebiegów (sekcja „Przebieg testu skilla”).
 
 ## 5. Przebieg testu skilla
 
 Ta część to jedna ciągła sekwencja: nie przerywaj jej w połowie. Nie używaj polecenia `/skill-test` ani innego
 skilla testującego; metoda prowadzi test sama, według poniższych kroków. Dalsza część metody (przeglądarka
-wyników, uwagi, poprawianie, pętla iteracji) jest w `references/ewaluacja-i-przegladanie.md`.
+wyników, uwagi, poprawianie, pętla iteracji) jest w `references/evaluation-and-review.md`.
 
 ### 5.1. Układ katalogów
 
@@ -314,8 +313,7 @@ Gdy wszystkie przebiegi się skończą:
    ```
 
    Powstają `benchmark.json` i `benchmark.md` z odsetkiem zaliczonych asercji, czasem i liczbą tokenów dla
-   każdej konfiguracji, ze średnią, odchyleniem standardowym i różnicą. Przy ręcznym tworzeniu
-   `benchmark.json` dokładny schemat opisuje `references/schemas.md` w katalogu programu. Każdą wersję ze
+   każdej konfiguracji, ze średnią, odchyleniem standardowym i różnicą. Każdą wersję ze
    skillem umieszczaj przed jej odpowiednikiem bazowym.
 
 3. **Zrób przegląd analityczny.** Przeczytaj dane benchmarku i wyłap wzorce, które średnie ukrywają. Sposób
@@ -391,7 +389,7 @@ python3 -I -c 'import json,sys; d=json.load(open("moj-skill/evals/evals.json"));
 ```
 
 Na tym etapie pole z asercjami jeszcze nie występuje; dopisuje się je, gdy trwają przebiegi testowe
-(sekcja 5.3).
+(sekcja „Krok 2: asercje podczas przebiegów”).
 
 **Przepis 4. Metadane przypadku testowego i pomiar czasu**
 
@@ -478,9 +476,9 @@ zanim paczka trafi do repozytorium.
 
 ## 9. Pliki paczki
 
-- `references/ewaluacja-i-przegladanie.md` — sięgnij po zakończeniu przebiegów: zakładki przeglądarki, uwagi użytkownika, poprawianie skilla, pętla iteracji i porównanie ślepe.
-- `references/optymalizacja-opisu.md` — sięgnij, gdy poprawiasz trafność uruchamiania: zestaw 20 zapytań, pętla optymalizacji, jak działa wywoływanie skilla.
-- `references/pulapki-i-srodowiska.md` — sięgnij przy pracy w Claude.ai, w Cowork albo przy aktualizacji istniejącego skilla: co się zmienia i czego nie robić.
+- `references/evaluation-and-review.md` — sięgnij po zakończeniu przebiegów: zakładki przeglądarki, uwagi użytkownika, poprawianie skilla, pętla iteracji i porównanie ślepe.
+- `references/description-optimization.md` — sięgnij, gdy poprawiasz trafność uruchamiania: zestaw 20 zapytań, pętla optymalizacji, jak działa wywoływanie skilla.
+- `references/pitfalls-and-environments.md` — sięgnij przy pracy w Claude.ai, w Cowork albo przy aktualizacji istniejącego skilla: co się zmienia i czego nie robić.
 
 ---
 

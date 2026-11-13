@@ -139,7 +139,7 @@ git-filter-repo --invert-paths --path src/sekret.env >/dev/null 2>&1 || echo "ko
 nie usuwa `origin`, a na końcu wypisuje „First Changed Commit(s)” i listę dalszych kroków (wypchnięcie
 `--mirror`, kontakt z administratorem hostingu, ponowne klony u współpracowników) — używaj go przy
 wycieku sekretu z repozytorium zdalnego. Pełny przegląd opcji i scenariuszy:
-`references/opcje-i-scenariusze.md`.
+`references/options-and-scenarios.md`.
 
 ## Pułapki
 
@@ -154,7 +154,7 @@ wycieku sekretu z repozytorium zdalnego. Pełny przegląd opcji i scenariuszy:
 
 - `scripts/repo-z-sekretem.sh` — uruchom, gdy potrzebujesz repozytorium źródłowego do prób
   (sekret w `src/sekret.env`, duży plik w historii, trzy commity).
-- `references/opcje-i-scenariusze.md` — czytaj przy łączeniu kilku operacji w jednym przebiegu,
+- `references/options-and-scenarios.md` — czytaj przy łączeniu kilku operacji w jednym przebiegu,
   przy `--mailmap`, `--path-rename`, `--refs`, `--dry-run`, łańcuchu gitleaks → `--replace-text`
   i przy publikacji przepisanej historii.
 

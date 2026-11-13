@@ -87,7 +87,7 @@ przebieg na nowym zdjęciu rób na 1–2 s nagrania.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/styl-ruchu.md` | dobór `--pose_style`, `--expression_scale`, `--preprocess`, `--enhancer` i referencji ruchu |
+| `references/motion-style.md` | dobór `--pose_style`, `--expression_scale`, `--preprocess`, `--enhancer` i referencji ruchu |
 | `scripts/sadtalker.sh` | uruchomienie we własnym katalogu roboczym z dowiązaniami |
 | `scripts/kontrola-wyniku.sh` | sprawdzenie długości i ścieżek wyniku względem nagrania |
 

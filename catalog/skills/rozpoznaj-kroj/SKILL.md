@@ -23,7 +23,7 @@ to plik kroju, który da się od razu użyć (ścieżka pliku), a nie nazwa z pa
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `rozpoznaj-kroj` → `grafika/rozpoznaj-kroj/program/rozpoznaj-kroj.py` (wersja 2.0 z 10.10.2026) |
-| biblioteka | `zasoby/kroje/indeks.tsv` — 5928 plików, kategorie `sans`, `serif`, `display`, `handwriting`, `mono` |
+| biblioteka | `assets/kroje/indeks.tsv` — 5928 plików, kategorie `sans`, `serif`, `display`, `handwriting`, `mono` |
 | czas | lista kandydatów: 1–3 s; cała kategoria (np. 516 plików szeryfowych): ok. 16 s; `--model`: 5–8 min (Qwen3-VL 8B na CPU) |
 | kody wyjścia | 0 wynik; 1 brak tekstu, kandydatów albo napisu na obrazie |
 

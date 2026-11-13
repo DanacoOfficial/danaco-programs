@@ -104,7 +104,7 @@ Odpowiedź `rename` zawiera tylko miejsca (`locs`) — tekst zmienia klient, od 
 | diagnostyka nie przychodzi w odpowiedzi | użyto `geterr` (zdarzenia) | `semanticDiagnosticsSync` |
 | serwer pobiera `@types` | automatyczne pozyskiwanie typów | `--disableAutomaticTypingAcquisition` |
 | inne błędy niż w `tsc` | TS 6.0.3 wobec 7.0.2 albo lokalnego TS projektu | porównaj z `tsc` wersji projektu |
-| narzędzie LSP nie startuje | oczekuje `tsserver.js` | podaj ścieżkę z sekcji 2 |
+| narzędzie LSP nie startuje | oczekuje `tsserver.js` | podaj ścieżkę z sekcji „Instalacja na serwerze” |
 
 ## 6. Pliki paczki
 

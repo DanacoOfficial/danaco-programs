@@ -128,7 +128,7 @@ Próba 29.09.2026 z próbką syntetyczną: „Zamówienie numer sto dwadzieścia
 
 ## Procedura dla zlecenia
 
-1. Tekst: liczby i kwoty słownie, skróty rozwinięte (`references/przygotowanie-i-publikacja.md`).
+1. Tekst: liczby i kwoty słownie, skróty rozwinięte (`references/preparation-and-publishing.md`).
 2. Próbka (za zgodą): 5–15 s czystej mowy, jeden kanał, bez muzyki i pogłosu.
 3. Sprawdź `cat /proc/loadavg`; jeden proces naraz, `timeout`, krótkie zdania łącz w dłuższe fragmenty.
 4. Synteza `scripts/lektor.py` z dobranym `--ekspresja`; dla trudnego tekstu `--cfg 0.7 --temperatura 0.6`.
@@ -147,7 +147,7 @@ Próba 29.09.2026 z próbką syntetyczną: „Zamówienie numer sto dwadzieścia
 
 - `scripts/lektor.py` — synteza z `--tekst` albo `--plik`, opcjonalna `--probka`, `--jezyk`, `--ekspresja`, `--cfg`, `--temperatura`, `--pauza`; wypisuje czasy i RTF.
 - `scripts/znak-wodny.py` — wartość detektora znaku wodnego Perth dla podanych plików (1.0 — nagranie z Chatterbox).
-- `references/przygotowanie-i-publikacja.md` — sięgnij przy liczbach i skrótach w tekście, przygotowaniu próbki z nagrania, kontroli treści, głośności i formatach oraz przy planowaniu czasu.
+- `references/preparation-and-publishing.md` — sięgnij przy liczbach i skrótach w tekście, przygotowaniu próbki z nagrania, kontroli treści, głośności i formatach oraz przy planowaniu czasu.
 
 ---
 

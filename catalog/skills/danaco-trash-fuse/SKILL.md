@@ -61,10 +61,10 @@ własną rękę poza próbami opisanymi niżej.
 
 Kiedy sięgać:
 
-- „gdzie jest skasowany plik i jak go przywrócić” — `references/odzysk-i-uklad-kosza.md`;
-- „dlaczego kasowanie zwraca dziwny błąd” — sekcja 9 (tabela objawów);
-- planowanie wdrożenia nad katalogiem projektów — `references/wdrozenie-apparmor-systemd.md`;
-- zmiana kodu `main.go` — przepisy 1–6 jako zestaw testów regresji (sekcja 11).
+- „gdzie jest skasowany plik i jak go przywrócić” — `references/recovery-and-trash-layout.md`;
+- „dlaczego kasowanie zwraca dziwny błąd” — sekcja „Typowe objawy, przyczyna, naprawa” (tabela objawów);
+- planowanie wdrożenia nad katalogiem projektów — `references/apparmor-systemd-deployment.md`;
+- zmiana kodu `main.go` — przepisy od „Brak wymaganych argumentów” do „Układ kosza wymagany przed montażem” jako zestaw testów regresji (sekcja „Weryfikacja i jakość zmian w kodzie”).
 
 | Sytuacja | Program |
 |---|---|
@@ -165,7 +165,7 @@ jądra, nie błąd programu. Konto `admin` ma pełne `sudo`, więc próby robi s
 Drugim ograniczeniem jest profil AppArmor `fusermount3`: dopuszcza punkty tylko pod `@{HOME}/**`, `/mnt/**`,
 `/media/**`, `/run/user/<uid>/**` i `/tmp/**`. Montaż w innym miejscu kończy się
 `fusermount3: mount failed: Permission denied` nawet z `sudo`. Do prób używaj pustego punktu w `/tmp`.
-Szczegóły i plan wdrożenia: `references/wdrozenie-apparmor-systemd.md`. Zmiany w `/etc`, AppArmor i systemd
+Szczegóły i plan wdrożenia: `references/apparmor-systemd-deployment.md`. Zmiany w `/etc`, AppArmor i systemd
 wykonuje się wyłącznie na polecenie właściciela.
 
 ### 6.1. Plan wdrożenia nad katalogiem projektów
@@ -318,7 +318,7 @@ przenosi go do kosza; zapis i `mv` działają normalnie, bez wpisu w koszu. Do k
 **Przepis 10. Brak katalogu poza-projektami w koszu**
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga sudo i aktywnego montażu FUSE z przepisu 9, ale z koszem bez katalogu poza-projektami
+# powód: wymaga sudo i aktywnego montażu FUSE z przepisu „Montaż próbny pod /tmp i pełny cykl kasowania”, ale z koszem bez katalogu poza-projektami
 python3 -c "import os; os.remove('$P/luzny.txt')"
 ```
 
@@ -339,7 +339,7 @@ Zaobserwowano `OSError: [Errno 18] Invalid cross-device link`; plik zostaje w ź
 **Przepis 12. Zatrzymanie i sprzątanie po próbie**
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga sudo i uruchomionego procesu z przepisu 9
+# powód: wymaga sudo i uruchomionego procesu z przepisu „Montaż próbny pod /tmp i pełny cykl kasowania”
 sudo kill -TERM <PID danaco-trash-fuse>
 mount | grep -c kf-punkt
 sudo fusermount3 -u /tmp/kf-punkt
@@ -363,8 +363,8 @@ niezauważalny. Przy tysiącach małych plików każda operacja przechodzi przez
 |---|---|---|
 | `fusermount3: mount failed: Permission denied`, w `journalctl -k` `apparmor="DENIED"` | punkt montażu poza ścieżkami profilu AppArmor | punkt pod `/tmp` do prób; produkcja przez regułę w `local/fusermount3` |
 | `option allow_other only allowed if 'user_allow_other' is set` | montaż z konta bez roota | uruchom przez `sudo` albo (decyzja właściciela) `user_allow_other` |
-| kasowanie istniejącego pliku: `No such file or directory` | brak `<kosz>/<projekt>` i `<kosz>/poza-projektami` | załóż katalogi kosza (przepis 10) |
-| `Invalid cross-device link` (errno 18) | kosz na innym systemie plików niż źródło | kosz na tym samym dysku (przepis 11) |
+| kasowanie istniejącego pliku: `No such file or directory` | brak `<kosz>/<projekt>` i `<kosz>/poza-projektami` | załóż katalogi kosza (przepis „Brak katalogu poza-projektami w koszu”) |
+| `Invalid cross-device link` (errno 18) | kosz na innym systemie plików niż źródło | kosz na tym samym dysku (przepis „Kosz na innym systemie plików”) |
 | `Directory not empty` przy `rmdir` | zamierzone: niepusty katalog się nie kasuje | skasuj zawartość albo `rm -r` |
 | po zatrzymaniu punkt nadal zamontowany | dwa montaże na jednym punkcie | `mount \| grep danaco-kosz`, `sudo fusermount3 -u PUNKT` |
 | `Transport endpoint is not connected` | proces padł bez odmontowania (np. `kill -9`) | `sudo fusermount3 -u PUNKT`, uruchom ponownie |
@@ -418,11 +418,11 @@ Nie. Program odmawia montażu nad `/`, `/danaco`, `/danaco-nexus/danaco-user`, `
 
 Każda zmiana `main.go` przechodzi zestaw:
 
-1. ścieżki błędów (przepisy 1–4), uruchamiane bez montażu;
-2. unlink z Pythona, `rmdir` niepusty (ENOTEMPTY) i pusty (do kosza), zapis i rename bez zmian (przepis 9);
-3. brak katalogu kosza (przepis 10);
-4. kosz na innym dysku (przepis 11);
-5. czyste odmontowanie po `SIGTERM` (przepis 12).
+1. ścieżki błędów (przepisy od „Brak wymaganych argumentów” do „Niedostępny katalog źródłowy”), uruchamiane bez montażu;
+2. unlink z Pythona, `rmdir` niepusty (ENOTEMPTY) i pusty (do kosza), zapis i rename bez zmian (przepis „Montaż próbny pod /tmp i pełny cykl kasowania”);
+3. brak katalogu kosza (przepis „Brak katalogu poza-projektami w koszu”);
+4. kosz na innym dysku (przepis „Kosz na innym systemie plików”);
+5. czyste odmontowanie po `SIGTERM` (przepis „Zatrzymanie i sprzątanie po próbie”).
 
 Kryteria akceptacji: żaden plik nie znika bez wpisu w koszu, każdy błąd przeniesienia zostawia plik w źródle i
 trafia do logu, po `SIGTERM` polecenie `mount` nie pokazuje punktu.
@@ -447,8 +447,8 @@ trafia do logu, po `SIGTERM` polecenie `mount` nie pokazuje punktu.
 
 ## 14. Pliki paczki
 
-- `references/wdrozenie-apparmor-systemd.md` — sięgnij przy planowaniu stałego wdrożenia, przy `Permission denied` mimo `sudo`, przy komunikacie o `user_allow_other` i gdy trzeba znać cykl życia kosza po stronie usług.
-- `references/odzysk-i-uklad-kosza.md` — sięgnij, gdy trzeba znaleźć i przywrócić skasowany plik, odtworzyć drzewo skasowane rekurencyjnie albo wyjaśnić różnicę między koszem nakładki `rm` a koszem warstwy FUSE.
+- `references/apparmor-systemd-deployment.md` — sięgnij przy planowaniu stałego wdrożenia, przy `Permission denied` mimo `sudo`, przy komunikacie o `user_allow_other` i gdy trzeba znać cykl życia kosza po stronie usług.
+- `references/recovery-and-trash-layout.md` — sięgnij, gdy trzeba znaleźć i przywrócić skasowany plik, odtworzyć drzewo skasowane rekurencyjnie albo wyjaśnić różnicę między koszem nakładki `rm` a koszem warstwy FUSE.
 - `scripts/przygotuj-uklad-kosza.sh` — zakłada próbne źródło i kosz oraz sprawdza, czy leżą na tym samym urządzeniu; użyj go w przepisach i przed wdrożeniem.
 - `scripts/przywroc-z-kosza.sh` — przywraca najnowszy wpis z kosza bez nadpisywania istniejącego pliku; użyj go zamiast ręcznego `mv`.
 

@@ -121,7 +121,7 @@ deno compile --quiet --output kalkulator cli.ts
 
 Plik ma ok. 100 MB (pełne V8) i działa bez Deno. Uprawnienia podane przy kompilacji są wbudowane
 w program. Inne systemy: `--target x86_64-pc-windows-msvc`, `aarch64-unknown-linux-gnu`,
-`aarch64-apple-darwin` — szczegóły w `references/projekt-serwer-kompilacja.md`.
+`aarch64-apple-darwin` — szczegóły w `references/project-server-compilation.md`.
 
 ## Pułapki
 
@@ -138,9 +138,9 @@ w program. Inne systemy: `--target x86_64-pc-windows-msvc`, `aarch64-unknown-lin
 
 ## Pliki paczki
 
-- `references/uprawnienia-i-polecenia.md` — czytaj, gdy dobierasz flagi uprawnień albo potrzebujesz
+- `references/permissions-and-commands.md` — czytaj, gdy dobierasz flagi uprawnień albo potrzebujesz
   polecenia spoza przepisów (`bench`, `doc`, `info`, `outdated`, `audit`, `add`, `install`).
-- `references/projekt-serwer-kompilacja.md` — czytaj przy projekcie z `deno.json` (zadania, `fmt`,
+- `references/project-server-compilation.md` — czytaj przy projekcie z `deno.json` (zadania, `fmt`,
   `lint`, mapa importów), serwerze HTTP (`Deno.serve`, `deno serve --parallel`), kompilacji na Windows
   i macOS oraz kontroli jakości w CI.
 

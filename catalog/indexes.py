@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
 """Indeksy zasobów katalogu programów: danaco-id-NNNN dla każdego programu i maszyny wirtualnej.
 
 Plik catalog/indexes.json jest jedynym źródłem numerów. Numer nadaje się raz i nigdy nie używa

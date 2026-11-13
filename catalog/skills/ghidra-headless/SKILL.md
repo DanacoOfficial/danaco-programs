@@ -130,7 +130,7 @@ uruchamia skrypt na zapisanym programie bez ponownej analizy.
   pytaniu „co robi ta binarka”.
 - `scripts/EksportDekompilacji.java` — skrypt Ghidry: pseudo-C wszystkich funkcji do pliku (argument: ścieżka wyniku).
 - `scripts/ListaFunkcji.java` — skrypt Ghidry: lista funkcji do TSV (argument: ścieżka wyniku).
-- `references/skrypty-ghidra-api.md` — czytaj, gdy piszesz własny skrypt albo potrzebujesz rzadkiej
+- `references/ghidra-scripts-api.md` — czytaj, gdy piszesz własny skrypt albo potrzebujesz rzadkiej
   flagi: pełna składnia `analyzeHeadless`, API `GhidraScript`, dekompilacja programowa.
 
 ## Pułapki

@@ -81,7 +81,7 @@ Ten plik jest rdzeniem paczki. Szczegóły w plikach z sekcji „Pliki paczki”
 
 Lista aktualizacji jest tak świeża jak ostatnie `apt update`; na danaco-nexus odświeża ją automat
 (`/var/lib/apt/periodic/update-success-stamp`, 09.10.2026 06:19 UTC). Szczegóły:
-`references/uprawnienia-i-straz-pakietow.md`.
+`references/permissions-and-package-guard.md`.
 
 ## 5. Najważniejsze polecenia
 
@@ -99,7 +99,7 @@ Lista aktualizacji jest tak świeża jak ostatnie `apt update`; na danaco-nexus 
 | `apt why PAKIET`, `apt why-not PAKIET` | dlaczego pakiet jest albo nie jest wybrany |
 | `apt-cache rdepends --installed PAKIET` | które zainstalowane pakiety od niego zależą |
 
-Pełne opisy, formaty i przykłady wyników: `references/polecenia-odczytu.md`.
+Pełne opisy, formaty i przykłady wyników: `references/read-commands.md`.
 
 ## 6. Szybki start
 
@@ -368,7 +368,7 @@ tylko te, które `upgrade` naprawdę zainstaluje.
 | „Zainstaluj X” | nie instaluj; przekaż właścicielowi nazwę i uzasadnienie (`sudo danaco-zatwierdz-pakiet X`) |
 | „Zaktualizuj serwer” | przedstaw symulację i skutki; aktualizacja tylko na polecenie właściciela |
 
-Scenariusze krok po kroku: `references/scenariusze-diagnostyczne.md`.
+Scenariusze krok po kroku: `references/diagnostic-scenarios.md`.
 
 ## 16. Polecenia zmieniające system (tylko ilustracja)
 
@@ -438,9 +438,9 @@ nowe polecenia (`history-list`, `why`), `apt-get` i `apt-cache` mają stabilny f
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/polecenia-odczytu.md](references/polecenia-odczytu.md) | gdy potrzebujesz formatu wyniku i opcji poleceń `apt list`, `apt-get -s`, `apt-cache`, `apt-mark`, historii |
-| [references/uprawnienia-i-straz-pakietow.md](references/uprawnienia-i-straz-pakietow.md) | gdy polecenie kończy się kodem 100, zlecenie dotyczy instalacji albo sprawdzasz straż pakietów |
-| [references/scenariusze-diagnostyczne.md](references/scenariusze-diagnostyczne.md) | gdy prowadzisz przegląd aktualizacji, bezpieczeństwa albo historii krok po kroku na obu serwerach |
+| [references/read-commands.md](references/read-commands.md) | gdy potrzebujesz formatu wyniku i opcji poleceń `apt list`, `apt-get -s`, `apt-cache`, `apt-mark`, historii |
+| [references/permissions-and-package-guard.md](references/permissions-and-package-guard.md) | gdy polecenie kończy się kodem 100, zlecenie dotyczy instalacji albo sprawdzasz straż pakietów |
+| [references/diagnostic-scenarios.md](references/diagnostic-scenarios.md) | gdy prowadzisz przegląd aktualizacji, bezpieczeństwa albo historii krok po kroku na obu serwerach |
 | [scripts/podsumuj-symulacje.sh](scripts/podsumuj-symulacje.sh) | gdy chcesz liczby, poprawki bezpieczeństwa i odroczone pakiety z `apt-get -s upgrade` |
 | [scripts/historia-pakietu.sh](scripts/historia-pakietu.sh) | gdy pytanie brzmi, kiedy pakiet zainstalowano, zaktualizowano albo usunięto |
 

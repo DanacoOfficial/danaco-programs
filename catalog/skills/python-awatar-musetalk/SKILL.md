@@ -72,7 +72,7 @@ tylko do dziennika. Oba skrypty paczki sprawdzają dziennik i istnienie pliku wy
 
 Szacunek: film ok. 31 s pracy na 1 s materiału, zdjęcie ok. 19 s na 1 s nagrania, plus 15–40 s startu.
 Landmarki twarzy (ok. 0,5 s na klatkę filmu) pomija `--saved_coord` / `--use_saved_coord` przy kolejnych wersjach
-tego samego filmu. Szczegóły: `references/dlugie-materialy.md`.
+tego samego filmu. Szczegóły: `references/long-material.md`.
 
 ## Pułapki
 
@@ -101,8 +101,8 @@ tego samego filmu. Szczegóły: `references/dlugie-materialy.md`.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/zadania-i-opcje.md` | plik YAML zadania, opcje programu, wersja v1, ponowne użycie landmarków |
-| `references/dlugie-materialy.md` | dzielenie dłuższego filmu na ujęcia, szacowanie czasu, łączenie wyników, potok dubbingu |
+| `references/tasks-and-options.md` | plik YAML zadania, opcje programu, wersja v1, ponowne użycie landmarków |
+| `references/long-material.md` | dzielenie dłuższego filmu na ujęcia, szacowanie czasu, łączenie wyników, potok dubbingu |
 | `scripts/musetalk.sh` | jedno zadanie z kontrolą wyniku |
 | `scripts/wsad.sh` | wiele zadań w jednym przebiegu, własne nazwy wyników |
 | `scripts/kontrola-wyniku.sh` | porównanie długości i ścieżek wyniku z nagraniem |

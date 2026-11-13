@@ -50,7 +50,7 @@ prób własnych agentów, a nie do wykonywania zleceń.
 |---|---|
 | Polecenie | `tiny-agents`, plik `/danaco-nexus/danaco-programs/bin/tiny-agents` |
 | Środowisko | `kod/python/srodowiska/wiedza` |
-| Pakiet `mcp` w tym środowisku | brak (sekcja 6) |
+| Pakiet `mcp` w tym środowisku | brak (sekcja „Stan na danaco-nexus”) |
 | Dział | ai |
 | Wywołanie | `tiny-agents run ./agent.json` |
 | Sprawdzenie działania | `tiny-agents --help` |
@@ -71,7 +71,7 @@ python3 $SKILL_DIR/scripts/sprawdz-agent.py agent.json
 
 Pierwszy wiersz sprawdza polecenie. Drugi tworzy `agent.json` dla modelu z Inference Providers,
 trzeci sprawdza strukturę pliku. Uruchomienie agenta wymaga modelu: zdalnego z kluczem albo
-lokalnego `llama-server` (sekcje 5 i 6).
+lokalnego `llama-server` (sekcje „Plik agent.json” i „Stan na danaco-nexus”).
 
 ## 5. Plik agent.json
 
@@ -252,7 +252,7 @@ LIMIT=20 bash $SKILL_DIR/scripts/proba-z-serwerem.sh HuggingFaceTB/SmolLM2-135M-
 
 Skrypt stawia `transformers serve` z małym modelem z pamięci podręcznej, generuje `agent.json`
 z `endpointUrl`, podaje pytanie przez potok i przerywa agenta limitem czasu. Agent odpowiada
-w pierwszym wierszu, a potem — po końcu wejścia — powtarza odpowiedź w pętli (pułapka z sekcji 6),
+w pierwszym wierszu, a potem — po końcu wejścia — powtarza odpowiedź w pętli (pułapka z sekcji „Stan na danaco-nexus”),
 dlatego kod 124 jest tu oczekiwany. SmolLM2-135M nie wywołuje narzędzi; przebieg sprawdza samą
 pętlę agenta i połączenie z modelem.
 
@@ -290,7 +290,7 @@ timeout -k 5 120 tiny-agents run ./agent.json
 | Agent nie kończy pracy po końcu wejścia | pętla agenta przy wejściu z potoku | `timeout -k 5 LIMIT tiny-agents run ...` |
 | `401 Unauthorized` | brak `HF_TOKEN` przy Inference Providers | klucz zmienną środowiska, nie w pliku |
 | Odmowa połączenia z `127.0.0.1:PORT` | `llama-server` nie działa albo inny port | uruchom serwer modelu, zgodny port w `endpointUrl` |
-| `BŁĄD: brak pola ...` z walidatora | niepełny `agent.json` | uzupełnij pola z sekcji 5 |
+| `BŁĄD: brak pola ...` z walidatora | niepełny `agent.json` | uzupełnij pola z sekcji „Plik agent.json” |
 | Klucz w pliku `agent.json` albo w logu | zapisany sekret | usuń; klucze tylko jako zmienne środowiska |
 | Zapis do katalogu domowego odrzucony | `~` zamknięty do zapisu | pliki w projekcie albo w `$TMPDIR` |
 | Port zajęty po poprzedniej próbie | proces `llama-server` nie został zatrzymany | `kill $PID; wait $PID`, potem `ss -ltn` |
@@ -373,7 +373,7 @@ Skrypt `$SKILL_DIR/scripts/serwer-narzedzi.py` to serwer MCP `kalkulator-vat` z 
 7. Zatrzymaj procesy i sprawdź porty.
 
 Jeżeli w kroku 6 model odpowiada tekstem, a narzędzie nie zostaje wywołane, przyczyną jest
-model (sekcja 6, punkt 3), a nie konfiguracja.
+model (sekcja „Stan na danaco-nexus”, trzeci punkt), a nie konfiguracja.
 
 ## 15. Bezpieczeństwo
 
@@ -384,7 +384,7 @@ model (sekcja 6, punkt 3), a nie konfiguracja.
 - Narzędzia, które zapisują, usuwają albo wysyłają dane, powinny wymagać jawnego argumentu
   potwierdzającego opisanego w opisie narzędzia.
 - Endpoint modelu lokalnego nasłuchuje tylko na `127.0.0.1`.
-- Dane klienta nie opuszczają serwera bez decyzji właściciela (sekcja 13).
+- Dane klienta nie opuszczają serwera bez decyzji właściciela (sekcja „Wybór modelu”).
 
 ## 16. Porządek po próbie
 

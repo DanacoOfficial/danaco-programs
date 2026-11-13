@@ -100,7 +100,7 @@ bash "$SKILL_DIR/scripts/csv-do-turtle.sh" u.csv http://p.pl/o/ http://p.pl/w/ h
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/zachowanie-i-bledy.md` | gdy nagłówki, puste lub wielowierszowe komórki, ustawienia domyślne albo błędy wejścia wymagają wyjaśnienia |
+| `references/behavior-and-errors.md` | gdy nagłówki, puste lub wielowierszowe komórki, ustawienia domyślne albo błędy wejścia wymagają wyjaśnienia |
 | `scripts/csv-do-turtle.sh` | gdy dane mogą mieć znaki nowego wiersza w komórkach i potrzebny jest poprawny Turtle |
 
 ---

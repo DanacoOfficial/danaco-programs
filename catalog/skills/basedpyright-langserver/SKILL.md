@@ -147,7 +147,7 @@ skryptu pozwala podstawić inny serwer zgodny z pyright.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/lsp-sesja.py` | jedna sesja LSP ze skryptu: diagnostyka pliku, hover, definicja i odwołania symbolu (`python3 "$SKILL_DIR/scripts/lsp-sesja.py" PLIK [WIERSZ:KOLUMNA]`) |
-| `references/klienci-lsp.md` | podłączenie serwera w Neovim, Helix i kliencie własnym, kolejność komunikatów protokołu |
+| `references/lsp-clients.md` | podłączenie serwera w Neovim, Helix i kliencie własnym, kolejność komunikatów protokołu |
 
 ---
 

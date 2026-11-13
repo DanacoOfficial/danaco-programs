@@ -32,9 +32,9 @@ choćby pokrycie wynosiło 100%. Zmierzone na próbce z tej paczki: dwa testy da
 | 5 | Pomiar mocy testów | `danaco-quality-check --quality` | pokrycie zmian 100%, mutacje co najmniej 80%, zero wydmuszek |
 | 6 | Zamknięcie pętli zadań | `scripts/task-report.py` | lista zadań pusta |
 | 7 | Kontrola całości | `scripts/presubmit.sh --base "$BAZA"` | kod 0, brak ustaleń o obejściach |
-| 8 | Raport | `assets/report-template.md` | liczby z kroku 7, nic spoza pomiaru |
+| 8 | Raport | `assets/report-template.md` | liczby z kroku „Kontrola całości”, nic spoza pomiaru |
 
-Kroki 2–3 powtarzasz w pętli wiele razy, kroki 4–6 po każdym zakończonym kawałku, krok 7 raz przed oddaniem.
+Kroki „Mały krok zmiany” i „Szybka kontrola” powtarzasz w pętli wiele razy, kroki od „Testy zmiany” do „Zamknięcie pętli zadań” po każdym zakończonym kawałku, krok „Kontrola całości” raz przed oddaniem.
 Szybka kontrola trwa od ułamka sekundy do kilku sekund, więc nie ma powodu jej opuszczać.
 
 ## Który tryb teraz

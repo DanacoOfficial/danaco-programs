@@ -56,7 +56,7 @@ gltf-waliduj model.glb|model.gltf [--json raport.json] [--max-bledy 100]
 | 1 | w modelu są błędy |
 | 2 | złe wywołanie: plik nie istnieje albo użyto nieznanej opcji |
 
-Kod 1 oznacza błędy, a nie ostrzeżenia. Model z ostrzeżeniami kończy się kodem 0; jeśli kontrola ma odrzucać także ostrzeżenia, czytaj raport JSON (`issues.numWarnings`). Szczegóły budowy raportu leżą w `references/raport-i-format.md`, a wzorce potoków w `references/potoki-i-kontrole.md`.
+Kod 1 oznacza błędy, a nie ostrzeżenia. Model z ostrzeżeniami kończy się kodem 0; jeśli kontrola ma odrzucać także ostrzeżenia, czytaj raport JSON (`issues.numWarnings`). Szczegóły budowy raportu leżą w `references/report-and-format.md`, a wzorce potoków w `references/pipelines-and-verification.md`.
 
 ## Przepisy sprawdzalne
 
@@ -142,9 +142,9 @@ Typowy łańcuch kontroli modelu od klienta: model dostarczony, `gltf-waliduj` (
 
 ## Pliki paczki
 
-- `references/raport-i-format.md` — sięgnij po niego, gdy musisz zrozumieć budowę modelu glTF, wagi komunikatów albo pola raportu JSON i decydować na ich podstawie.
-- `references/potoki-i-kontrole.md` — sięgnij po niego, gdy budujesz kontrolę w skrypcie, przetwarzasz partię modeli albo łączysz `gltf-waliduj` z `gltf-transform`, `gltfpack` i `model-viewer-kadr`.
-- `references/diagnostyka-bledow.md` — sięgnij po niego, gdy walidator zgłasza błędy lub ostrzeżenia i trzeba ustalić, co je powoduje oraz czym naprawić.
+- `references/report-and-format.md` — sięgnij po niego, gdy musisz zrozumieć budowę modelu glTF, wagi komunikatów albo pola raportu JSON i decydować na ich podstawie.
+- `references/pipelines-and-verification.md` — sięgnij po niego, gdy budujesz kontrolę w skrypcie, przetwarzasz partię modeli albo łączysz `gltf-waliduj` z `gltf-transform`, `gltfpack` i `model-viewer-kadr`.
+- `references/error-diagnostics.md` — sięgnij po niego, gdy walidator zgłasza błędy lub ostrzeżenia i trzeba ustalić, co je powoduje oraz czym naprawić.
 - `scripts/zbuduj-model.sh` — buduje najmniejszy poprawny model (trójkąt) w `.gltf` i `.glb`; używany przez wszystkie przepisy do wytworzenia danych wejściowych.
 - `scripts/czytaj-raport.py` — czyta raport JSON, wypisuje komunikaty i liczby, zwraca kod 1 przy błędach.
 - `scripts/kontrola-modelu.sh` — gotowa kontrola: wywołuje `gltf-waliduj`, decyduje po kodzie wyjścia, wypisuje `model-przyjety` albo `model-odrzucony`.

@@ -44,7 +44,7 @@ Ta paczka uczy czterech rzeczy, których model sam nie robi:
 | zajętość miejsca i kto ją tworzy | `df`, `du` |
 | porządek katalogów, zapis programów | `danaco-directory-check`, `danaco-write-check` |
 
-Pełna mapa obszar alarmu do programu: `references/od-alarmu-do-programu.md`.
+Pełna mapa obszar alarmu do programu: `references/from-alarm-to-program.md`.
 
 ## 2. Pierwsze trzy minuty
 
@@ -70,18 +70,18 @@ python3 $SKILL_DIR/scripts/porownaj-serwery.py "$TMPDIR/stan.json"
 | `alarmy[]` | `id` (`obszar:klucz:poziom`), `poziom`, `obszar`, `tekst`, `od`, `cel`, `rada` |
 | `trend.punkty[]` | co 60 s przez godzinę: CPU, pamięć, swap, obciążenie, PSI |
 
-Każde pole z pułapkami i przykładami `jq`: `references/pola-stanu.md`.
+Każde pole z pułapkami i przykładami `jq`: `references/state-fields.md`.
 
 ## 4. Jak myśleć o alarmie
 
 - **Waga to skutek, nie poziom.** Czy skutek już jest (nieudana kopia), jak długo trwa (`od`), czy drugi
-  wskaźnik mówi to samo, czy da się to naprawić bez zmiany stanu (`references/progi-i-alarmy.md`).
+  wskaźnik mówi to samo, czy da się to naprawić bez zmiany stanu (`references/thresholds-and-alarms.md`).
 - **Trzy źródła alarmów:** wbudowane (świeże), `kontrola:` (zapisane osobno, bywają sprzed 40 minut) i `config:`
   (zgodność konfiguracji Claude, nie zasoby). Liczbę o dysku bierz z `dyski[]`, nie z alarmu kontroli.
 - **Alarmu może zabraknąć.** Swap 75% przy progu 60 nie dał alarmu swapu; był alarm wymiany stron. Podawaj liczby
   z pól.
 - **Kod albo `blad` to nie awaria.** Zadanie z `wynik_systemd: exec-condition` jest pominięte, a kod 1 programu
-  kontroli znaczy „znaleziono naruszenia” (`references/falszywe-alarmy.md`).
+  kontroli znaczy „znaleziono naruszenia” (`references/false-alarms.md`).
 
 ## 5. Czego ten program nie widzi
 
@@ -93,7 +93,7 @@ Każde pole z pułapkami i przykładami `jq`: `references/pola-stanu.md`.
 ## 6. Przepisy
 
 Przepisy używają odczytu API albo zapisanych dokumentów z `assets/`. Zmieniających stan podpoleceń nie ma wśród
-przepisów uruchamianych; opisane są niżej i w `references/podpolecenia-i-akcje.md`.
+przepisów uruchamianych; opisane są niżej i w `references/subcommands-and-actions.md`.
 
 ### Przepis 1: pomoc i podpolecenia
 
@@ -214,23 +214,23 @@ sudo danaco-diagnostic sprawdz | head -12
 3. Każdy alarm krytyczny i ostrzeżenie ma etykietę: przyczyna z dowodem, fałszywy z uzasadnieniem, niezwiązany.
 4. Dowód z drugiego programu, nie tylko z tego samego JSON.
 5. Żadnych zmian stanu w diagnozie; zalecenia z wykonawcą.
-6. Raport w układzie z `references/raport-diagnozy.md`.
+6. Raport w układzie z `references/diagnosis-report.md`.
 
 ## 10. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | gdy zaczynasz diagnozę i chcesz znać kolejność kroków i decyzje na każdym etapie |
-| [references/pola-stanu.md](references/pola-stanu.md) | gdy filtrujesz JSON i nie masz pewności, co znaczy pole albo skąd bierze się sprzeczność liczb |
-| [references/progi-i-alarmy.md](references/progi-i-alarmy.md) | gdy oceniasz wagę alarmu, wartości progów albo różnicę między alarmem wbudowanym a kontrolą |
-| [references/falszywe-alarmy.md](references/falszywe-alarmy.md) | zanim wpiszesz alarm do raportu jako awarię albo przyczynę |
-| [references/trend-i-swiezosc.md](references/trend-i-swiezosc.md) | gdy pytanie brzmi od kiedy, czy rośnie, czy odczyt jest aktualny |
-| [references/porownanie-serwerow.md](references/porownanie-serwerow.md) | gdy porównujesz serwery albo oceniasz, czy wartość jest normalna dla danej roli |
-| [references/od-alarmu-do-programu.md](references/od-alarmu-do-programu.md) | gdy masz alarm i szukasz programu, który da dowód |
-| [references/przyklady-rozpracowane.md](references/przyklady-rozpracowane.md) | gdy chcesz zobaczyć całą drogę od odczytu do raportu na prawdziwych danych |
-| [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | przed pierwszym poleceniem diagnozy i gdy wynik wygląda zbyt prosto |
-| [references/podpolecenia-i-akcje.md](references/podpolecenia-i-akcje.md) | gdy `stan` nie działa na koncie, albo w JSON widzisz akcje i pytasz, czy je wykonać |
-| [references/raport-diagnozy.md](references/raport-diagnozy.md) | przed napisaniem wyniku dla właściciela |
+| [references/workflow.md](references/workflow.md) | gdy zaczynasz diagnozę i chcesz znać kolejność kroków i decyzje na każdym etapie |
+| [references/state-fields.md](references/state-fields.md) | gdy filtrujesz JSON i nie masz pewności, co znaczy pole albo skąd bierze się sprzeczność liczb |
+| [references/thresholds-and-alarms.md](references/thresholds-and-alarms.md) | gdy oceniasz wagę alarmu, wartości progów albo różnicę między alarmem wbudowanym a kontrolą |
+| [references/false-alarms.md](references/false-alarms.md) | zanim wpiszesz alarm do raportu jako awarię albo przyczynę |
+| [references/trend-and-freshness.md](references/trend-and-freshness.md) | gdy pytanie brzmi od kiedy, czy rośnie, czy odczyt jest aktualny |
+| [references/server-comparison.md](references/server-comparison.md) | gdy porównujesz serwery albo oceniasz, czy wartość jest normalna dla danej roli |
+| [references/from-alarm-to-program.md](references/from-alarm-to-program.md) | gdy masz alarm i szukasz programu, który da dowód |
+| [references/worked-examples.md](references/worked-examples.md) | gdy chcesz zobaczyć całą drogę od odczytu do raportu na prawdziwych danych |
+| [references/common-agent-mistakes.md](references/common-agent-mistakes.md) | przed pierwszym poleceniem diagnozy i gdy wynik wygląda zbyt prosto |
+| [references/subcommands-and-actions.md](references/subcommands-and-actions.md) | gdy `stan` nie działa na koncie, albo w JSON widzisz akcje i pytasz, czy je wykonać |
+| [references/diagnosis-report.md](references/diagnosis-report.md) | przed napisaniem wyniku dla właściciela |
 | [scripts/podsumuj-stan.py](scripts/podsumuj-stan.py) | gdy chcesz z dokumentu stanu krótkie podsumowanie serwerów, PSI, pamięci, dysków i alarmów z wiekiem |
 | [scripts/rozpoznaj-falszywe.py](scripts/rozpoznaj-falszywe.py) | gdy chcesz posortować alarmy na wymagające dowodu i szum |
 | [scripts/trend-stanu.py](scripts/trend-stanu.py) | gdy chcesz opis trendu godzinnego z nachyleniem i werdyktem |

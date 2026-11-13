@@ -86,7 +86,7 @@ i oko.
 ## Czego nie mierzą te miary
 
 Anatomii i spójności sceny (dodatkowy palec, krzywe oparcie), poprawności napisów w obrazie, zgodności z marką, ani idei. Obraz z doskonałymi miarami może być płaski i bez przekazu; wtedy wracasz do koncepcji
-(`references/przeplyw-oceny.md`, krok 0), a nie do kolejnego ziarna.
+(`references/evaluation-workflow.md`, krok 0), a nie do kolejnego ziarna.
 
 ---
 

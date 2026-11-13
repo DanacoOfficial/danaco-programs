@@ -88,7 +88,7 @@ rozmiar zdjęcia ma mały wpływ na czas, a duży na rozmiar wyniku.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/wzorzec-ruchu.md` | dobór i przygotowanie nagrania wzorcowego, szablony `.pkl`, opcje jakości |
+| `references/motion-pattern.md` | dobór i przygotowanie nagrania wzorcowego, szablony `.pkl`, opcje jakości |
 | `scripts/liveportrait.sh` | uruchomienie animacji z opcjami CPU, nice i timeout |
 | `scripts/kontrola-wyniku.sh` | sprawdzenie długości i rozdzielczości wyniku względem wzorca |
 

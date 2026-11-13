@@ -52,7 +52,7 @@ Nie stawiasz maszyn obok stref (własny Docker z Windows, QEMU, AVD, obrazy `.qc
 
 ## 3. Wspólny przebieg
 
-1. Wykaz i skill maszyny (sekcja 1).
+1. Wykaz i skill maszyny (sekcja „Co to jest i skąd wiedza o maszynach”).
 2. `danaco-vm <strefa> stan` — wolne gniazdo albo świadome czekanie.
 3. `start [--czekaj S]` — sesja z czystego wzorca; czeka w kolejce, gdy gniazda zajęte.
 4. `przeslij <katalog>` — projekt do katalogu pracy maszyny; programy serwera — `przeslij-program`.

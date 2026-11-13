@@ -103,7 +103,7 @@ Zasady czytania:
 - Referencję trafienia wklejasz do `--svg`.
 - Kolor marki z wyniku podajesz opcją `--kolor`, gdy logo ma być kolorowe.
 
-Opis źródeł, kolejności trafień i trybu online: `references/indeks-i-zrodla-logotypow.md`.
+Opis źródeł, kolejności trafień i trybu online: `references/index-and-logo-sources.md`.
 
 ## 6. Zasady działania
 
@@ -239,7 +239,7 @@ logo-marki --pobierz "$ADRES_Z_COMMONS" -o orlen.svg
 3. Wstaw `<img>` ze stałymi wymiarami i nazwą marki w `alt`.
 4. Ujednolić wysokość logotypów, a nie szerokość pudełek.
 
-Pełna procedura, HTML i wyrównanie optyczne: `references/logo-na-stronie.md`.
+Pełna procedura, HTML i wyrównanie optyczne: `references/logo-on-page.md`.
 
 ## 11. Diagnoza: brak oczekiwanego logo
 
@@ -261,8 +261,8 @@ Pełna procedura, HTML i wyrównanie optyczne: `references/logo-na-stronie.md`.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/indeks-i-zrodla-logotypow.md` | gdy trzeba znać źródła, kolejność trafień, tryb online i zasady znaku towarowego |
-| `references/logo-na-stronie.md` | gdy logotypy mają trafić na stronę: wariant, kolor, HTML, wyrównanie i dostępność |
+| `references/index-and-logo-sources.md` | gdy trzeba znać źródła, kolejność trafień, tryb online i zasady znaku towarowego |
+| `references/logo-on-page.md` | gdy logotypy mają trafić na stronę: wariant, kolor, HTML, wyrównanie i dostępność |
 | `scripts/eksport-logotypow.sh` | gdy trzeba wyeksportować wiele logotypów naraz do jednego katalogu (przepis 8) |
 
 ---

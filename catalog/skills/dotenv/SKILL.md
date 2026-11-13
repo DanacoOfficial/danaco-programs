@@ -39,7 +39,7 @@ szczegółów. Pliki tematyczne i skrypty są wymienione w sekcji „Pliki paczk
 | Automatyczne ładowanie zmiennych po wejściu do katalogu | `direnv` | `dotenv` działa tylko na żądanie |
 | Sekrety zaszyfrowane w repozytorium | `sops` | `dotenv` niczego nie szyfruje |
 | Wersje narzędzi wraz ze zmiennymi projektu | `mise` | `dotenv` zarządza wyłącznie plikiem `.env` |
-| Ładowanie `.env` we własnym kodzie Pythona | biblioteka `dotenv` | patrz sekcja 11 |
+| Ładowanie `.env` we własnym kodzie Pythona | biblioteka `dotenv` | patrz sekcja „Biblioteka w Pythonie” |
 
 Wybierz `dotenv`, gdy potrzebujesz jednorazowego uruchomienia z plikiem albo zmiany wpisów pliku z poziomu skryptu.
 
@@ -364,7 +364,7 @@ W katalogu projektu z prawami 0600, poza repozytorium i poza katalogiem domowym.
 4. Nie zakładaj, że `run` zachowa zmienne środowiska: domyślnie je nadpisuje.
 5. Nie zapisuj plików roboczych w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 6. Nie używaj `dotenv` do szyfrowania ani do automatycznego ładowania przy wejściu do katalogu.
-7. Nie wymyślaj opcji polecenia: potwierdzone są podpolecenia z sekcji 5, `-f` i `--no-override`.
+7. Nie wymyślaj opcji polecenia: potwierdzone są podpolecenia z sekcji „Podpolecenia”, `-f` i `--no-override`.
 8. Nie uruchamiaj skryptu Pythona zwykłym `python3`, tylko interpreterem środowiska `narzedzia`.
 9. Nie commituj plików `.env` z sekretami do repozytorium.
 10. Nie twórz kopii pliku z sufiksami typu `_new` lub `_old`.

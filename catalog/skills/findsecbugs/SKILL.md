@@ -293,7 +293,7 @@ findsecbugs -low -quiet target/classes
 
 1. Zbuduj projekt (`mvn -q compile`).
 2. Uruchom `findsecbugs -low -quiet target/classes` z zależnościami w `-auxclasspath`.
-3. Przejrzyj zgłoszenia `SEC...` w kolejności z rozdziału 6.
+3. Przejrzyj zgłoszenia `SEC...` w kolejności z rozdziału „Triage zgłoszeń bezpieczeństwa”.
 4. Dla każdej podatności zapisz typ, klasę, metodę, wiersz, pewność i rekomendowaną naprawę.
 5. Dodaj `spotbugs` dla zgłoszeń ogólnych, jeśli raport ma być pełny.
 

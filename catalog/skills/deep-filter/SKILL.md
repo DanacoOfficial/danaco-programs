@@ -77,7 +77,7 @@ sh "$SKILL_DIR/scripts/rms-odcinka.sh" 0 0.4 mieszanka.wav a0/mieszanka.wav a20/
 ```
 
 Domyślne 100 dB to maksimum, nie zalecenie. Wybierz najniższe `-a`, przy którym szum znika, a mowa
-brzmi naturalnie — protokół odsłuchu w `references/strojenie-i-potoki.md`.
+brzmi naturalnie — protokół odsłuchu w `references/tuning-and-pipelines.md`.
 
 ### Przepis 3. Wejście 24 bit: panika i konwersja
 
@@ -137,7 +137,7 @@ deep-filter -D -a 80 -o czyste a.wav                  # potem ffmpeg-normalize, 
 |---|---|
 | `scripts/material-testowy.sh` | próbne nagranie z szumem i fragmentem samego szumu do przećwiczenia ustawień |
 | `scripts/rms-odcinka.sh` | RMS wybranego fragmentu (ciszy) przed i po odszumianiu jako miara skuteczności |
-| `references/strojenie-i-potoki.md` | dobór siły i post-filtra, progi ERB i DF, stereo, obieg z wideo, potok przed transkrypcją i klonowaniem, ocena wyniku, wydajność |
+| `references/tuning-and-pipelines.md` | dobór siły i post-filtra, progi ERB i DF, stereo, obieg z wideo, potok przed transkrypcją i klonowaniem, ocena wyniku, wydajność |
 
 ---
 

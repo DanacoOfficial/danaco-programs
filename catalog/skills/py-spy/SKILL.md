@@ -22,7 +22,7 @@ interpreterze Pythona serwera (3.10–3.14), niezależnie od środowiska, w któ
 | Zadanie | Wybór |
 |---|---|
 | „gdzie skrypt traci czas CPU”, wykres płomieniowy do raportu | `py-spy record` |
-| stos zawieszonego lub zapętlonego procesu Pythona w tej chwili | `py-spy dump --pid` (proces musi na to pozwolić, sekcja 3) |
+| stos zawieszonego lub zapętlonego procesu Pythona w tej chwili | `py-spy dump --pid` (proces musi na to pozwolić, sekcja „Uprawnienia: ptrace na tym serwerze”) |
 | programy wieloprocesowe (`multiprocessing`, pule) | `py-spy record -s` albo `austin -C` |
 | czytelne drzewo z czasem zegarowym, raport HTML, profil fragmentu kodu z API | `pyinstrument` |
 | czas i pamięć na wierszach z podziałem Python/kod natywny | `scalene` |
@@ -69,7 +69,7 @@ działają bez sudo.
 3. Domyślne 100 próbek/s wystarcza na programy od kilku sekund. Krótkie programy próbkuj gęściej
    (`-r 500`), długie usługi ograniczaj czasem (`-d 30`).
 4. Wnioski wyciągaj z liczby próbek: poniżej kilkudziesięciu próbek profil jest szumem.
-5. Kod wyjścia nie świadczy o profilu (pułapka 1 w sekcji 6). Sprawdzaj wiersz
+5. Kod wyjścia nie świadczy o profilu (pułapka 1 w sekcji „Pułapki”). Sprawdzaj wiersz
    `Wrote … Samples: N Errors: 0` i plik wynikowy.
 
 ## 5. Przepisy

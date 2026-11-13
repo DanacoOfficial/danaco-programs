@@ -1,5 +1,5 @@
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Agenci w tle Danaco Official (F2.1): podagenci jako osobne procesy Code CLI zamiast wbudowanego narzędzia `Agent`.
+"""Agenci w tle Danaco Official: podagenci jako osobne procesy Code CLI zamiast wbudowanego narzędzia `Agent`.
 
 Moduł jest wspólny dla trzech użytkowników:
 - serwera MCP `danaco-agents-mcp` (`danaco-agents-mcp.py`): narzędzia `danaco_agent_start`, `danaco_agent_result`, `danaco_agent_send`, `danaco_agent_stop`;
@@ -61,7 +61,7 @@ import agent_display as D  # noqa: E402  (układ komunikatów: cel, zadanie, wia
 import agent_registry as RG  # noqa: E402  (rejestr agentów wszystkich sesji: pułap łączny, dane podglądu dla aplikacji)
 import gateway_runner as KM  # noqa: E402  (proces w tle przez launcher Danaco Code CLI)
 
-#: Narzędzia serwera `danaco-agents-mcp` (wartości zmiennej DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED).
+#: Narzędzia serwera `danaco-agents-mcp` (wartości zmiennej DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED).
 SERVER_TOOLS = ("danaco_agent_start", "danaco_agent_result", "danaco_agent_send", "danaco_agent_stop", "danaco_agent_list")
 FINAL_STATES = ("gotowy", "zakonczony", "blad", "zatrzymany")
 WORKING_STATES = ("uruchamianie", "pracuje")
@@ -77,13 +77,13 @@ class AgentError(Exception):
 #: środowisko sesji dziedziczone przez ten serwer MCP), decyzja Danaco Official 19.10.2026. Każdy plik konta jest samodzielny: zmienna, której
 #: w nim nie ma, ma wartość bezpieczną (agenci i orkiestracja wyłączeni, limity i modele z `agents.json`). Opisy: `docs/session-variables.md`.
 VAR_LAUNCH_ENABLED = "DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED"
-VARS_LIMITS = {"limit_jednoczesnych": "DCC_BACKGROUND_AGENTS_RUNNING_LIMIT", "limit_naraz": "DCC_BACKGROUND_AGENTS_START_BURST_LIMIT"}
-VAR_START_BURST_WINDOW = "DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS"
-VAR_MODELS = "DCC_BACKGROUND_AGENTS_ALLOWED_MODELS"
-VAR_DEFAULT_MODEL = "DCC_BACKGROUND_AGENTS_DEFAULT_MODEL"
+VARS_LIMITS = {"limit_jednoczesnych": "DANACO_CODE_CLI_BACKGROUND_AGENTS_RUNNING_LIMIT", "limit_naraz": "DANACO_CODE_CLI_BACKGROUND_AGENTS_START_BURST_LIMIT"}
+VAR_START_BURST_WINDOW = "DANACO_CODE_CLI_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS"
+VAR_MODELS = "DANACO_CODE_CLI_BACKGROUND_AGENTS_ALLOWED_MODELS"
+VAR_DEFAULT_MODEL = "DANACO_CODE_CLI_BACKGROUND_AGENTS_DEFAULT_MODEL"
 VAR_ORCHESTRATION = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_MODE"
-VAR_ORCHESTRATOR_TOOLS = "DCC_WORKFLOW_ORCHESTRATOR_TOOLS"
-VAR_HELPERS_LIMIT = "DCC_WORKFLOW_ORCHESTRATOR_HELPERS_LIMIT"
+VAR_ORCHESTRATOR_TOOLS = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_TOOLS"
+VAR_HELPERS_LIMIT = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_HELPERS_LIMIT"
 DEFAULT_HELPERS_LIMIT = 20
 #: Zmienne Code CLI, którymi orkiestrator ogranicza liczbę podagentów i agentów przepływu pracy.
 CODE_CLI_HELPERS_LIMIT_VARS = ("CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS")
@@ -110,7 +110,7 @@ def load_config() -> dict:
         dane = json.load(plik)
     for klucz, zmienna in VARS_LIMITS.items():
         dane[klucz] = session_variable(zmienna, int(dane.get(klucz, 0) or 0))
-    # Okno startów naraz (agents.json okno_naraz_s) z pliku konta: DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS (1–3600).
+    # Okno startów naraz (agents.json okno_naraz_s) z pliku konta: DANACO_CODE_CLI_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS (1–3600).
     dane["okno_naraz_s"] = ZK.integer(VAR_START_BURST_WINDOW, int(dane.get("okno_naraz_s", 60) or 60), 1, 3600)
     dane["uruchamianie_wlaczone"] = session_variable(VAR_LAUNCH_ENABLED, False)
     dane["orkiestracja_wlaczona"] = session_variable(VAR_ORCHESTRATION, False)
@@ -136,52 +136,52 @@ def orchestrator_environment() -> dict[str, str]:
 
 
 # --- zmienne pliku konta: agent główny → agenci w tle (wykaz: danaco-code-cli-config/variables/code-cli-variables.json) ----------------
-# Głowa grupy (pełna nazwa) równa 1 włącza grupę; członkowie (DCC_…) działają tylko przy włączonej głowie. Brak zmiennej w pliku
+# Głowa grupy (pełna nazwa) równa 1 włącza grupę; członkowie (DANACO_CODE_CLI_…) działają tylko przy włączonej głowie. Brak zmiennej w pliku
 # konta = zachowanie sprzed indeksu. Czyta je ten serwer (środowisko sesji zlecającej); to, co działa w procesie w tle, trafia do
 # `agent.json` przy uruchomieniu (proces w tle startuje bez środowiska sesji).
-G_TYPES, Z_TYPES, Z_TYPE_DEFAULT = ("DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_FILTER_ENABLED", "DCC_BACKGROUND_AGENT_TYPES_ALLOWED",
-                                  "DCC_BACKGROUND_AGENT_DEFAULT_TYPE")
-G_ROLE, Z_ROLE, Z_ROLE_REQUIRED = ("DANACO_CODE_CLI_BACKGROUND_AGENT_ROLES_FILTER_ENABLED", "DCC_BACKGROUND_AGENT_ROLES_ALLOWED",
-                                   "DCC_BACKGROUND_AGENT_ROLE_REQUIRED")
-G_EFFORT, Z_EFFORT_MAX, Z_EFFORT_DEFAULT = ("DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_EFFORT_MAX",
-                                              "DCC_BACKGROUND_AGENT_EFFORT_DEFAULT")
-G_TURNS, Z_TURNS_MAX, Z_TURNS_DEFAULT = ("DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_TURNS_MAX",
-                                        "DCC_BACKGROUND_AGENT_TURNS_DEFAULT")
+G_TYPES, Z_TYPES, Z_TYPE_DEFAULT = ("DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_FILTER_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_ALLOWED",
+                                  "DANACO_CODE_CLI_BACKGROUND_AGENT_DEFAULT_TYPE")
+G_ROLE, Z_ROLE, Z_ROLE_REQUIRED = ("DANACO_CODE_CLI_BACKGROUND_AGENT_ROLES_FILTER_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_ROLES_ALLOWED",
+                                   "DANACO_CODE_CLI_BACKGROUND_AGENT_ROLE_REQUIRED")
+G_EFFORT, Z_EFFORT_MAX, Z_EFFORT_DEFAULT = ("DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_MAX",
+                                              "DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_DEFAULT")
+G_TURNS, Z_TURNS_MAX, Z_TURNS_DEFAULT = ("DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_MAX",
+                                        "DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_DEFAULT")
 G_BUDGET, Z_BUDGET_MAX, Z_BUDGET_DEFAULT, Z_BUDGET_REQUIRED = (
-    "DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_BUDGET_MAX_USD", "DCC_BACKGROUND_AGENT_BUDGET_DEFAULT_USD",
-    "DCC_BACKGROUND_AGENT_BUDGET_REQUIRED")
-G_SESSION_COST, Z_SESSION_COST = "DANACO_CODE_CLI_BACKGROUND_AGENTS_COST_LIMIT_ENABLED", "DCC_BACKGROUND_AGENTS_SESSION_COST_MAX_USD"
-G_LACZNIE, Z_LACZNIE = "DANACO_CODE_CLI_BACKGROUND_AGENTS_TOTAL_LIMIT_ENABLED", "DCC_BACKGROUND_AGENTS_SESSION_TOTAL_MAX"
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_MAX_USD", "DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_DEFAULT_USD",
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_REQUIRED")
+G_SESSION_COST, Z_SESSION_COST = "DANACO_CODE_CLI_BACKGROUND_AGENTS_COST_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENTS_SESSION_COST_MAX_USD"
+G_LACZNIE, Z_LACZNIE = "DANACO_CODE_CLI_BACKGROUND_AGENTS_TOTAL_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENTS_SESSION_TOTAL_MAX"
 G_TYPE_LIMITS = "DANACO_CODE_CLI_BACKGROUND_AGENT_TYPE_LIMITS_ENABLED"
-Z_TYPE_LIMITS = {"ogolny": "DCC_BACKGROUND_AGENT_GENERAL_RUNNING_MAX", "rozpoznanie": "DCC_BACKGROUND_AGENT_RESEARCH_RUNNING_MAX",
-                  "wykonawca": "DCC_BACKGROUND_AGENT_EXECUTOR_RUNNING_MAX", "planowanie": "DCC_BACKGROUND_AGENT_PLANNING_RUNNING_MAX",
-                  "weryfikator": "DCC_BACKGROUND_AGENT_VERIFIER_RUNNING_MAX", "orkiestrator": "DCC_BACKGROUND_AGENT_ORCHESTRATOR_RUNNING_MAX"}
+Z_TYPE_LIMITS = {"ogolny": "DANACO_CODE_CLI_BACKGROUND_AGENT_GENERAL_RUNNING_MAX", "rozpoznanie": "DANACO_CODE_CLI_BACKGROUND_AGENT_RESEARCH_RUNNING_MAX",
+                  "wykonawca": "DANACO_CODE_CLI_BACKGROUND_AGENT_EXECUTOR_RUNNING_MAX", "planowanie": "DANACO_CODE_CLI_BACKGROUND_AGENT_PLANNING_RUNNING_MAX",
+                  "weryfikator": "DANACO_CODE_CLI_BACKGROUND_AGENT_VERIFIER_RUNNING_MAX", "orkiestrator": "DANACO_CODE_CLI_BACKGROUND_AGENT_ORCHESTRATOR_RUNNING_MAX"}
 G_TASK, Z_TASK_MIN, Z_TASK_MAX, Z_DESCRIPTION_REQUIRED = (
-    "DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_SIZE_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_TASK_MIN_CHARS", "DCC_BACKGROUND_AGENT_TASK_MAX_CHARS",
-    "DCC_BACKGROUND_AGENT_DESCRIPTION_REQUIRED")
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_SIZE_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_MIN_CHARS", "DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_MAX_CHARS",
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_DESCRIPTION_REQUIRED")
 G_SCOPE, Z_SCOPE_EXEMPT, Z_SCOPE_MAX = ("DANACO_CODE_CLI_BACKGROUND_AGENT_WRITE_SCOPE_REQUIRED_ENABLED",
-                                               "DCC_BACKGROUND_AGENT_WRITE_SCOPE_EXEMPT_TYPES", "DCC_BACKGROUND_AGENT_WRITE_SCOPE_MAX_PATHS")
+                                               "DANACO_CODE_CLI_BACKGROUND_AGENT_WRITE_SCOPE_EXEMPT_TYPES", "DANACO_CODE_CLI_BACKGROUND_AGENT_WRITE_SCOPE_MAX_PATHS")
 G_WORKTREE, Z_WORKTREE_FORBIDDEN, Z_WORKTREE_TYPES = ("DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_POLICY_ENABLED",
-                                                 "DCC_BACKGROUND_AGENT_WORKTREE_FORBIDDEN", "DCC_BACKGROUND_AGENT_WORKTREE_FORCED_TYPES")
+                                                 "DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_FORBIDDEN", "DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_FORCED_TYPES")
 G_WORKDIR = "DANACO_CODE_CLI_BACKGROUND_AGENT_WORKDIR_CONFINE_ENABLED"
-G_RUNTIME, Z_RUNTIME, Z_BEZCZYNNOSC = ("DANACO_CODE_CLI_BACKGROUND_AGENT_RUNTIME_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_RUNTIME_SECONDS",
-                                 "DCC_BACKGROUND_AGENT_IDLE_CLOSE_SECONDS")
-G_RESUME, Z_RESUME, Z_MESSAGES = ("DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_RESUME_MAX",
-                                            "DCC_BACKGROUND_AGENT_MESSAGES_MAX")
-G_ACCOUNTS, Z_ACCOUNTS, Z_SESSION_ACCOUNT = ("DANACO_CODE_CLI_BACKGROUND_AGENT_MODEL_ACCOUNTS_FILTER_ENABLED", "DCC_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED",
-                                   "DCC_BACKGROUND_AGENT_SESSION_ACCOUNT_SHARED")
-G_CONSENT, Z_CONSENT_TYPES = "DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED", "DCC_BACKGROUND_AGENT_CONSENT_TYPES"
+G_RUNTIME, Z_RUNTIME, Z_BEZCZYNNOSC = ("DANACO_CODE_CLI_BACKGROUND_AGENT_RUNTIME_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_RUNTIME_SECONDS",
+                                 "DANACO_CODE_CLI_BACKGROUND_AGENT_IDLE_CLOSE_SECONDS")
+G_RESUME, Z_RESUME, Z_MESSAGES = ("DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_MAX",
+                                            "DANACO_CODE_CLI_BACKGROUND_AGENT_MESSAGES_MAX")
+G_ACCOUNTS, Z_ACCOUNTS, Z_SESSION_ACCOUNT = ("DANACO_CODE_CLI_BACKGROUND_AGENT_MODEL_ACCOUNTS_FILTER_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED",
+                                   "DANACO_CODE_CLI_BACKGROUND_AGENT_SESSION_ACCOUNT_SHARED")
+G_CONSENT, Z_CONSENT_TYPES = "DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_TYPES"
 G_NOTIFICATIONS, Z_NOTIFICATION_CHARS, Z_WAKEUP, Z_ODSTEP_WYBUDZEN = (
-    "DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED", "DCC_BACKGROUND_AGENT_NOTIFICATION_MAX_CHARS", "DCC_BACKGROUND_AGENT_WAKEUP_ENABLED",
-    "DCC_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS")
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATION_MAX_CHARS", "DANACO_CODE_CLI_BACKGROUND_AGENT_WAKEUP_ENABLED",
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS")
 G_RESULT, Z_RESULT_LINES, Z_RESULT_CHARS, Z_RESULT_FULL = (
-    "DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_SIZE_LIMIT_ENABLED", "DCC_BACKGROUND_AGENT_RESULT_MAX_LINES", "DCC_BACKGROUND_AGENT_RESULT_MAX_CHARS",
-    "DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED")
-G_PREVIEW, Z_PREVIEW_STEPS, Z_PREVIEW_CHARS = ("DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_DETAIL_ENABLED", "DCC_BACKGROUND_AGENT_PREVIEW_STEPS",
-                                               "DCC_BACKGROUND_AGENT_PREVIEW_STEP_CHARS")
-G_HELPERS_MODEL, Z_HELPERS_MODEL = "DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL_FORCE_ENABLED", "DCC_WORKFLOW_HELPERS_MODEL"
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_SIZE_LIMIT_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_MAX_LINES", "DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_MAX_CHARS",
+    "DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_FULL_ALLOWED")
+G_PREVIEW, Z_PREVIEW_STEPS, Z_PREVIEW_CHARS = ("DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_DETAIL_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_STEPS",
+                                               "DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_STEP_CHARS")
+G_HELPERS_MODEL, Z_HELPERS_MODEL = "DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL_FORCE_ENABLED", "DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL"
 G_PRZEPLYWY = "DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_WORKFLOWS_ENABLED"
-G_TEAM_BUDGET, Z_TEAM_BUDGET = "DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED", "DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD"
+G_TEAM_BUDGET, Z_TEAM_BUDGET = "DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED", "DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_USD"
 
 
 def account_refusal(powod: str, zmienna: str) -> AgentError:
@@ -459,8 +459,8 @@ def truncate(tekst, limit: int) -> str:
     return tekst if len(tekst) <= limit else tekst[: max(limit - 1, 1)] + "…"
 
 
-#: Podpis nadzorcy (D16) w treści z katalogu wymiany: pliki `agenci-w-tle` zapisuje konto sesji, więc nie są kanałem podpisu
-#: (W11 warunek 3, plan P6.3). Ten sam wzorzec co `WZOR_PODPISU` w `hooks/work-mode/scripts/supervisor.py`.
+#: Podpis nadzorcy w treści z katalogu wymiany: pliki `agenci-w-tle` zapisuje konto sesji, więc nie są kanałem podpisu
+#: (warunek podpisu w zabezpieczeniu sesji kont). Ten sam wzorzec co `WZOR_PODPISU` w `hooks/work-mode/scripts/supervisor.py`.
 SIGNATURE_PATTERN = re.compile(r"\[?\s*Danaco\s+(?:Official\s+Agent|Admin\s+Official)\s*[—–-]\s*w\s+imieniu[^\].\n]*\]?", re.IGNORECASE)
 
 
@@ -521,7 +521,7 @@ def duration(dane: dict) -> str:
 # --- konto modelu sesji --------------------------------------------------------------------------------------------------
 
 def session_model_account(konfig: dict) -> str | None:
-    """Konto modelu, na którym pracuje sesja zlecająca (wyklucza się je przy wyborze, D4): jawna zmienna launchera
+    """Konto modelu, na którym pracuje sesja zlecająca (wyklucza się je przy wyborze konta podagenta): jawna zmienna launchera
     `DANACO_MODEL_ACCOUNT`. Sesje idą przez bramę API, która sama wybiera konto, więc zwykle brak wykluczenia."""
     jawne = os.environ.get("DANACO_MODEL_ACCOUNT", "").strip()
     if jawne:
@@ -700,7 +700,7 @@ def create_worktree(katalog: str, sesja: str, nr: int, nazwa: str, przedrostek: 
 
 def team_budget(sesja: str) -> float:
     """Budżet łączny zespołu sesji: z `zespol.json` (polecenie `/zespol`), bez niego z pliku konta
-    (`DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED`, `DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD`), a bez obu domyślny z `limits.json`
+    (`DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED`, `DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_USD`), a bez obu domyślny z `limits.json`
     (`team.usd`, 30 USD)."""
     sesja_kat = main_session_dir(sesja)
     dane = read_json(os.path.join(sesja_kat, "zespol.json"), {}) if sesja_kat else {}
@@ -745,7 +745,7 @@ def profile_for(konfig: dict, typ: str) -> str:
     if typ not in konfig["miejsca"]:
         raise AgentError(f"Nieznany typ podagenta {typ!r}; dostępne: {', '.join(sorted(konfig['miejsca']))}.")
     # Nazwy profili mają przyrostek (admin, agent), który nie musi być nazwą konta systemowego (danaco-agent → agent).
-    # P7.3: przyrostek według profilu sesji zlecającej (znacznik roota /run/danaco-sessions, P6.1) ma pierwszeństwo przed kontem;
+    # Przyrostek według profilu sesji zlecającej (znacznik sesji roota /run/danaco-sessions) ma pierwszeństwo przed kontem;
     # asystent i terminal diagnostyczny na danaco-agent uruchamiają podagentów -diagnostic (zawsze odblokowane).
     przyrostek = konfig.get("przyrostki_wg_miejsca", {}).get(session_profile() or "")
     return konfig["miejsca"][typ].format(konto=przyrostek or konfig.get("przyrostki_miejsc", {}).get(konto, konto))
@@ -898,7 +898,7 @@ def check_start_burst(sesja: str, konfig: dict, typ_zgody: str = "") -> None:
 
 def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", katalog_roboczy: str = "",
             role: str = "", effort: str = "", max_turns: int | None = 0, budget_usd: float | None = 0,
-            write_scope=None, worktree: bool | None = None, czekaj_s: float = 20, worktree_base: str = "", notify: str = "") -> dict:
+            write_scope=None, worktree: bool | None = None, czekaj_s: float = 2, worktree_base: str = "", notify: str = "") -> dict:
     """Start agenta w tle. Parametry zespołu (PA §A4.13, wszystkie opcjonalne): `role` (wartości domyślne z `roles.json`),
     `effort`, `max_turns`, `budget_usd` (łącznie ze wznowieniami), `write_scope` (lista katalogów zapisu, egzekwowana hookiem
     w sesji agenta przez `DANACO_WRITE_SCOPE`; nakładanie na zakres pracującego agenta sesji = odmowa) i `worktree` (własne
@@ -1014,9 +1014,13 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
         except AgentError:
             os.rmdir(katalog)
             raise
-        write_json(os.path.join(katalog, "agent.json"), dane)
-        append_message(katalog, "agent główny", zadanie)
-        pid = launch_runner(katalog)
+        try:
+            write_json(os.path.join(katalog, "agent.json"), dane)
+            append_message(katalog, "agent główny", zadanie)
+            pid = launch_runner(katalog)
+        except OSError as blad:  # rezerwacja z pid serwera zajmowałaby pułap łączny do końca procesu serwera
+            RG.release(registry_key(dane))
+            raise AgentError(f"Uruchomienie procesu w tle nie powiodło się ({blad.__class__.__name__}: {blad}).") from None
         # Proces w tle zapisuje już własny stan (konto modelu): dopisujemy tylko pid, bez nadpisywania jego pól.
         aktualne = read_json(os.path.join(katalog, "agent.json")) or dane
         aktualne["pid_runnera"] = aktualne.get("pid_runnera") or pid
@@ -1028,7 +1032,7 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
 DIRECTORY_DESCRIPTION = """# agenci-w-tle — stan podagentów uruchamianych narzędziem danaco_agent_start
 
 ## Cel
-Stan agentów w tle konta (F2.1): katalog sesji zlecającej, w nim numer podagenta z plikami stanu, przebiegu i skrzynki wiadomości oraz dziennik uruchomień.
+Stan agentów w tle konta: katalog sesji zlecającej, w nim numer podagenta z plikami stanu, przebiegu i skrzynki wiadomości oraz dziennik uruchomień.
 Tworzy go serwer MCP `danaco-agents-mcp` (`/danaco-nexus/danaco-programs/agents/danaco-mcp/background_agents.py`); tokenów kont modelu tu nie ma.
 
 ## Kto korzysta
@@ -1146,16 +1150,28 @@ def zatrzymaj(sesja: str, nr: int) -> dict:
         return dane
     with open(os.path.join(katalog, "zatrzymaj"), "w", encoding="utf-8") as znacznik:
         znacznik.write(teraz())
-    koniec = time.time() + 15
+    koniec = time.time() + STOP_WAIT_S
     while process_alive(dane.get("pid_runnera")) and time.time() < koniec:
         time.sleep(0.3)
-    if process_alive(dane.get("pid_runnera")):
-        try:
-            os.killpg(int(dane["pid_runnera"]), signal.SIGTERM)
-        except OSError:
-            pass
-        time.sleep(1)
+    if process_alive(dane.get("pid_runnera")):  # reguła 3 s: SIGTERM po pozostałym czasie łaski wysyła licznik w tle
+        timer = threading.Timer(STOP_GRACE_S - STOP_WAIT_S, terminate_runner, args=(dane.get("pid_runnera"),))
+        timer.daemon = True
+        timer.start()
     return load(sesja, nr)
+
+
+STOP_WAIT_S = 2.5   # najdłuższe czekanie wywołania zatrzymania na koniec procesu w tle
+STOP_GRACE_S = 15   # czas łaski od znacznika `zatrzymaj` do SIGTERM grupy procesu w tle
+
+
+def terminate_runner(pid) -> None:
+    """SIGTERM grupy procesu w tle, który nie zakończył się po znaczniku `zatrzymaj` w czasie łaski."""
+    if not process_alive(pid):
+        return
+    try:
+        os.killpg(int(pid), signal.SIGTERM)
+    except (OSError, TypeError, ValueError):
+        pass
 
 
 # --- widoki dla Danaco Official (hook) -----------------------------------------------------------------------------------
@@ -1417,7 +1433,7 @@ def watch(sesja: str, zyje=lambda: True, limit_s: float = 86400.0, okres_s: floa
     """Czeka na zdarzenia agentów sesji i zwraca komunikat wybudzenia (pusty: nie ma czego czekać, czuwa już inny proces
     tej sesji, sesja się zakończyła albo minął limit). Jedno czuwanie na sesję (blokada `.czuwanie`); zdarzenia z okna
     `zbieranie_s` po pierwszym łączą się w jedno wybudzenie, a dwa wybudzenia dzieli co najmniej `odstep_s` (bez niego: plik konta,
-    `DCC_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS`, brak = ODSTEP_WYBUDZEN_S). Plik konta może wyłączyć wybudzenia."""
+    `DANACO_CODE_CLI_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS`, brak = ODSTEP_WYBUDZEN_S). Plik konta może wyłączyć wybudzenia."""
     odstep_s = odstep_wybudzen() if odstep_s is None else odstep_s
     katalog = session_dir(sesja)
     if not os.path.isdir(katalog) or not wakeups_enabled():
@@ -1547,7 +1563,7 @@ def agent_description(dane: dict, z_wynikiem: bool = True, pelny: bool = False, 
         wiersze.append(f"błąd: {without_signature(dane['blad'])}")
     if z_wynikiem and dane.get("wynik"):
         tresc = without_signature(dane["wynik"])
-        caly = full_result_allowed()  # plik konta: DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0 — tylko wynik skrócony
+        caly = full_result_allowed()  # plik konta: DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0 — tylko wynik skrócony
         if pelny and caly:
             pokazany = tresc[:FULL_RESULT_LIMIT]
             wiersze += ["", "wynik:", pokazany]
@@ -1561,7 +1577,7 @@ def agent_description(dane: dict, z_wynikiem: bool = True, pelny: bool = False, 
             maks_wierszy, maks_znakow = result_limits()
             wiersze += ["", "wynik" + (f" (skrócony do {maks_wierszy} wierszy / {maks_znakow} znaków)" if ucieto else "") + ":", skrocony]
             if not caly:
-                wiersze.append("Pełny wynik jest wyłączony dla agenta głównego w pliku konta (DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0).")
+                wiersze.append("Pełny wynik jest wyłączony dla agenta głównego w pliku konta (DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0).")
                 return "\n".join(wiersze)
             try:
                 wiersze.append(f"Pełny wynik w pliku: {result_file(dane, tresc)}" + (" (albo danaco_agent_result z full=true)." if ucieto else "."))

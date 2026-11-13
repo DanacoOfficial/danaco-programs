@@ -61,7 +61,7 @@ class Base(unittest.TestCase):
         os.makedirs(self.cwd)
         self.environment = mock.patch.dict(os.environ, LAUNCH_ENABLED, clear=False)
         self.environment.start()
-        for name in [k for k in os.environ if k.startswith("DCC_") or k in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID")
+        for name in [k for k in os.environ if (k.startswith("DANACO_CODE_CLI_") and k not in LAUNCH_ENABLED) or k in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID")
                      or (k.startswith("DANACO_CODE_CLI_") and k not in LAUNCH_ENABLED)]:
             os.environ.pop(name)
 
@@ -248,7 +248,7 @@ class ResultTests(Base):
 
 class ServerEnvironmentTests(unittest.TestCase):
     def test_agents_server_environment_has_no_tokens(self) -> None:
-        env = {**os.environ, **SECRETS, "DCC_TEST": "1"}
+        env = {**os.environ, **SECRETS, "DANACO_CODE_CLI_TEST": "1"}
         for name in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID"):
             env.pop(name, None)
         process = subprocess.Popen([sys.executable, str(MCP / "danaco-agents-mcp.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -263,7 +263,7 @@ class ServerEnvironmentTests(unittest.TestCase):
         self.assertEqual({t["name"] for t in tools}, {"danaco_agent_start", "danaco_agent_result", "danaco_agent_send", "danaco_agent_stop", "danaco_agent_list"})
         for name in SECRETS:
             self.assertNotIn(name, names)
-        self.assertIn("DCC_TEST", names)
+        self.assertIn("DANACO_CODE_CLI_TEST", names)
 
 
 if __name__ == "__main__":

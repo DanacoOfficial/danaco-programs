@@ -68,7 +68,7 @@ Znaczenie wierszy:
 
 - pierwszy wiersz to test środowiska;
 - drugi to scena z rejestru (około 0,9 s);
-- trzeci to próba materiału (rozdział 3).
+- trzeci to próba materiału (rozdział „Szybka próba materiału: scripts/produkt.py”).
 
 ### Wątki: render jest związany obliczeniowo
 
@@ -93,7 +93,7 @@ Czas jest w przybliżeniu liniowy w spp i w liczbie pikseli.
 Postępowanie:
 
 1. Wyrenderuj mały test: 16–64 spp, ewentualnie połowa rozdzielczości.
-2. Zmierz czas z wymuszeniem ewaluacji w mierzonym bloku, inaczej wynik jest bezwartościowy (patrz `references/pulapki-api.md`).
+2. Zmierz czas z wymuszeniem ewaluacji w mierzonym bloku, inaczej wynik jest bezwartościowy (patrz `references/api-pitfalls.md`).
 3. Przeskaluj: czas finału ≈ czas testu × (spp finału / spp testu) × (piksele finału / piksele testu).
 4. Uruchom finał pod `nice -n 19 ionice -c3 timeout …` z limitem większym od szacunku.
 
@@ -116,7 +116,7 @@ Jego czas zależy od obciążenia serwera i nie jest wzorcem do skalowania.
 - Wariant `llvm_ad_rgb` kompiluje kernel przy pierwszym uruchomieniu, więc pierwszy render trwa dłużej niż kolejne.
 - Ciężki proces na współdzielonym serwerze uruchamiaj jako `nice -n 19 ionice -c3 timeout 600`.
 - Ustaw `dr.set_thread_count(8)`; domyślnie program bierze 32 wątki, czyli cały serwer.
-- Czas skaluje się prawie liniowo z wątkami (tabela w `references/szum-i-wydajnosc.md`).
+- Czas skaluje się prawie liniowo z wątkami (tabela w `references/noise-and-performance.md`).
 - Czas jest w przybliżeniu liniowy w liczbie próbek na piksel (spp) i liczbie pikseli.
 - Zmierz czas przy 16–64 spp i przeskaluj na docelową liczbę próbek.
 - Sceny XML Mitsuby są inne niż sceny Blendera; nie zamieniaj jednych na drugie bez konwersji.
@@ -149,7 +149,7 @@ python-mitsuba $SKILL_DIR/scripts/produkt.py --kolor-liniowy '#E30613'
 
 - Skrypt kończy działanie po zapisie pliku.
 - Drukuje jeden wiersz z rozmiarem, spp i czasem.
-- Czas jest liczony z wymuszeniem obliczeń (patrz `references/pulapki-api.md`).
+- Czas jest liczony z wymuszeniem obliczeń (patrz `references/api-pitfalls.md`).
 - Wynik 400×300 przy 64 spp trwał 0,3 s.
 - Przy seriach wariantów użyj `mi.traverse` zamiast wielokrotnego ładowania sceny.
 
@@ -161,7 +161,7 @@ python-mitsuba $SKILL_DIR/scripts/produkt.py --kolor-liniowy '#E30613'
 | `mi.variants()` | lista wkompilowanych wariantów (13 pozycji, także `cuda_*` mimo braku GPU) |
 | `mi.load_dict({...})` | scena ze słownika Pythona, pełna kontrola programistyczna |
 | `mi.load_file('scena.xml')` | scena z pliku XML w formacie Mitsuby |
-| `mi.render(scene)` | render; zwraca leniwy tensor, patrz pułapka w rozdziale 6 |
+| `mi.render(scene)` | render; zwraca leniwy tensor, patrz pułapka w rozdziale „Najczęstsze pułapki” |
 | `mi.util.write_bitmap(sciezka, img)` | zapis do pliku (format wg rozszerzenia: `.png`, `.exr`); zapis jest asynchroniczny |
 | `mi.traverse(scene)` | obiekt podobny do słownika z parametrami sceny do odczytu i edycji bez przeładowania |
 | `drjit.set_thread_count(n)`, `drjit.thread_count()` | liczba wątków puli JIT, duży wpływ na czas |
@@ -275,19 +275,19 @@ test -s woda.png && echo plik-utworzony
 ```
 
 Skrypt `produkt.py` ustawia `max_depth` 12, więc pełna kula ze szkła jest policzona poprawnie.
-Uzasadnienie leży w `references/materialy-i-swiatlo.md`.
+Uzasadnienie leży w `references/materials-and-lighting.md`.
 
 ### 5.5. Pozostałe przepisy paczki
 
 Kolejne przepisy leżą przy tematach, których dotyczą:
 
-- materiały, kolor i oświetlenie: `references/materialy-i-swiatlo.md`;
-- szum, liczba próbek, wątki i czas: `references/szum-i-wydajnosc.md`;
-- czas mierzony poprawnie, zapis pliku, `mi.traverse`, błędy wejścia: `references/pulapki-api.md`.
+- materiały, kolor i oświetlenie: `references/materials-and-lighting.md`;
+- szum, liczba próbek, wątki i czas: `references/noise-and-performance.md`;
+- czas mierzony poprawnie, zapis pliku, `mi.traverse`, błędy wejścia: `references/api-pitfalls.md`.
 
 ## 6. Najczęstsze pułapki
 
-Pełne opisy z pomiarami są w `references/pulapki-api.md` i `references/szum-i-wydajnosc.md`.
+Pełne opisy z pomiarami są w `references/api-pitfalls.md` i `references/noise-and-performance.md`.
 Najważniejsze:
 
 - **`mi.render()` jest leniwy.** Pomiar czasu wokół samego `mi.render()` kłamie; ewaluację trzeba wymusić wewnątrz mierzonego bloku.
@@ -336,7 +336,7 @@ Najważniejsze:
 
 ### 8.1. Próba materiału
 
-1. Wybierz materiał z tabeli w rozdziale 3 (`szklo`, `metal`, `plastik`, `mat`).
+1. Wybierz materiał z tabeli w rozdziale „Szybka próba materiału: scripts/produkt.py” (`szklo`, `metal`, `plastik`, `mat`).
 2. Uruchom `python-mitsuba "$SKILL_DIR/scripts/produkt.py" MATERIAL wynik.png --spp 64 --szer 400 --wys 300`.
 3. Odczytaj wiersz z rozmiarem, spp i czasem.
 4. Sprawdź `test -s wynik.png` i `file wynik.png`.
@@ -430,9 +430,9 @@ Packshot z gotowymi rigami światła i animacja to `blender`; wierny materiał z
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/materialy-i-swiatlo.md](references/materialy-i-swiatlo.md) | gdy dobierasz materiał (szkło, metal, plastik, lakier), kolor marki, oświetlenie HDRI i format wyniku |
-| [references/szum-i-wydajnosc.md](references/szum-i-wydajnosc.md) | gdy planujesz liczbę próbek, walczysz z szumem w szkle albo z błędem przy bardzo wysokim spp |
-| [references/pulapki-api.md](references/pulapki-api.md) | gdy mierzysz czas, zapisujesz plik, edytujesz parametry sceny przez `mi.traverse` albo analizujesz błąd wejścia |
+| [references/materials-and-lighting.md](references/materials-and-lighting.md) | gdy dobierasz materiał (szkło, metal, plastik, lakier), kolor marki, oświetlenie HDRI i format wyniku |
+| [references/noise-and-performance.md](references/noise-and-performance.md) | gdy planujesz liczbę próbek, walczysz z szumem w szkle albo z błędem przy bardzo wysokim spp |
+| [references/api-pitfalls.md](references/api-pitfalls.md) | gdy mierzysz czas, zapisujesz plik, edytujesz parametry sceny przez `mi.traverse` albo analizujesz błąd wejścia |
 | [scripts/produkt.py](scripts/produkt.py) | gdy potrzebujesz szybkiej próby materiału albo przeliczenia koloru hex na liniowy |
 
 ---

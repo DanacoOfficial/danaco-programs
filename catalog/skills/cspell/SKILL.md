@@ -50,7 +50,7 @@ Użyj `cspell`, gdy:
 | test działania | `cspell --version >/dev/null 2>&1` |
 | praca | lokalnie, bez sieci, milisekundy do ułamka sekundy |
 
-Konfiguracja, słownik własny i pułapka importu: `references/konfiguracja-i-slowniki.md`.
+Konfiguracja, słownik własny i pułapka importu: `references/configuration-and-dictionaries.md`.
 
 ## 4. Podstawowe użycie
 
@@ -92,11 +92,11 @@ Plik zapisze `scripts/konfiguracja-projektu.sh`. Względna ścieżka importu ze 
 ## 6. Procedura: korekta tekstów strony przed publikacją
 
 1. Zapisz teksty w katalogu projektu (`src/`) w UTF-8 z polskimi znakami.
-2. Jeśli projekt ma własny `cspell.json`, upewnij się, że importuje polską konfigurację (sekcja 5).
+2. Jeśli projekt ma własny `cspell.json`, upewnij się, że importuje polską konfigurację (sekcja „Najważniejsza pułapka: własny cspell.json wyłącza polską konfigurację”).
 3. Uruchom `bash $SKILL_DIR/scripts/zlicz-bledy.sh "src/**/*.{md,mdx,astro,tsx,html}"`. Skrypt wypisze liczbę zgłoszeń i listę
    unikalnych nieznanych słów.
 4. Rozdziel zgłoszenia: literówki popraw w tekście, nazwy własne i terminy dopisz do `words`, zgubione ogonki napraw u źródła.
-5. Powtórz krok 3, aż wynik to `bledy=0`.
+5. Powtórz uruchomienie skryptu `zlicz-bledy.sh`, aż wynik to `bledy=0`.
 6. Kolejne kroki redakcji: gramatyka (`languagetool`), zrozumiałość (`fog-pl`), typografia (ostatnia, bo każda redakcja po niej
    wymaga powtórki).
 7. Zapisz w raporcie liczbę poprawionych literówek i listę dopisanych słów z uzasadnieniem.
@@ -311,7 +311,7 @@ Poprawny polski tekst z nazwą własną z `words` przechodzi kontrolę bez zgło
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| dziesiątki „Unknown word” w poprawnym polskim tekście | `cspell.json` w projekcie bez importu polskiej konfiguracji | import bezwzględny (sekcja 5) |
+| dziesiątki „Unknown word” w poprawnym polskim tekście | `cspell.json` w projekcie bez importu polskiej konfiguracji | import bezwzględny (sekcja „Najważniejsza pułapka: własny cspell.json wyłącza polską konfigurację”) |
 | `Failed to resolve configuration file` | względna ścieżka importu | ścieżka bezwzględna |
 | dziesiątki zgłoszeń słów bez ogonków | tekst wklejony z utratą kodowania | napraw kodowanie źródła |
 | nazwy własne zgłaszane jako błędy | brak wpisów w `words` | dopisz do `words` w `cspell.json` |
@@ -420,7 +420,7 @@ Nie. Słowniki są lokalne, a czas sprawdzenia to ułamek sekundy.
 ## 10. Pytania, które padają najczęściej
 
 **Dlaczego `cspell` zgłasza polskie słowa?**
-W katalogu jest własny `cspell.json` bez importu polskiej konfiguracji. Dodaj import (sekcja 5).
+W katalogu jest własny `cspell.json` bez importu polskiej konfiguracji. Dodaj import (sekcja „Najważniejsza pułapka: własny cspell.json wyłącza polską konfigurację”).
 
 **Jak dopisać nazwę firmy?**
 Do `words` w `cspell.json` projektu; skrypt `konfiguracja-projektu.sh` zrobi to za Ciebie.
@@ -445,7 +445,7 @@ CSpell bez nakładki, z samymi słownikami angielskimi. Do projektów z własną
 
 ## 12. Pliki paczki
 
-- `references/konfiguracja-i-slowniki.md` — sięgnij przy własnym `cspell.json`, słowach własnych, trace i suggestions, zgubionych ogonkach i aliasie `cspell-esm`.
+- `references/configuration-and-dictionaries.md` — sięgnij przy własnym `cspell.json`, słowach własnych, trace i suggestions, zgubionych ogonkach i aliasie `cspell-esm`.
 - `scripts/konfiguracja-projektu.sh` — zapisuje `cspell.json` z importem polskiej konfiguracji i słowami własnymi.
 - `scripts/zlicz-bledy.sh` — liczy zgłoszenia i wypisuje unikalne nieznane słowa; użyj jako kontroli w CI.
 

@@ -157,7 +157,7 @@ Ostatni wiersz pokazuje skutek instalacji bez `--local`: filtr trafia do konfigu
 
 - `scripts/repo-lfs.sh` — uruchom, gdy potrzebujesz repozytorium źródłowego z plikami w LFS do prób
   klonu, częściowego pobierania i magazynu wspólnego.
-- `references/magazyn-i-diagnostyka.md` — czytaj przy wspólnym magazynie wielu klonów
+- `references/storage-and-diagnostics.md` — czytaj przy wspólnym magazynie wielu klonów
   (`lfs.storage`), wycofaniu LFS (`migrate export`), czyszczeniu (`prune`), diagnostyce (`env`,
   `fsck`, `logs last`), współpracy z hakami `lefthook` i przy tabeli typowych błędów.
 

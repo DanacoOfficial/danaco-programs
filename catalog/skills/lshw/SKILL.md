@@ -120,7 +120,7 @@ znaczników czasu), `-disable TEST` / `-enable TEST` (np. `-disable usb`).
 | sieć: sterownik, MAC, łącze, prędkość | tak | tak |
 
 Ostrzeżenie trafia na stderr, więc `lshw -json 2>/dev/null` daje poprawny JSON także bez roota.
-Szczegóły i pola JSON: `references/lshw-klasy-i-json.md`.
+Szczegóły i pola JSON: `references/lshw-classes-and-json.md`.
 
 ## 8. Aliasy: `lspci`, `lsusb`, `dmidecode`
 
@@ -135,7 +135,7 @@ Szczegóły i pola JSON: `references/lshw-klasy-i-json.md`.
   Część pól jest bez roota w `/sys/class/dmi/id` (`board_name`, `bios_version`, `bios_date`,
   `sys_vendor`); numery seryjne (`product_serial`) — tylko root.
 
-Pełne opcje: `references/lspci-i-lsusb.md` i `references/dmidecode.md`.
+Pełne opcje: `references/lspci-and-lsusb.md` i `references/dmidecode.md`.
 
 ## 9. danaco-server przez SSH
 
@@ -434,8 +434,8 @@ różnice wobec drugiego serwera i uwagi (numery seryjne usunięte lub nie).
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/lshw-klasy-i-json.md](references/lshw-klasy-i-json.md) | gdy przetwarzasz wynik JSON, wybierasz klasy albo porównujesz dane z rootem i bez |
-| [references/lspci-i-lsusb.md](references/lspci-i-lsusb.md) | gdy sprawdzasz sterownik, identyfikatory i łącze PCIe albo urządzenia USB |
+| [references/lshw-classes-and-json.md](references/lshw-classes-and-json.md) | gdy przetwarzasz wynik JSON, wybierasz klasy albo porównujesz dane z rootem i bez |
+| [references/lspci-and-lsusb.md](references/lspci-and-lsusb.md) | gdy sprawdzasz sterownik, identyfikatory i łącze PCIe albo urządzenia USB |
 | [references/dmidecode.md](references/dmidecode.md) | gdy potrzebujesz modułów pamięci, płyty, BIOS-u lub numerów seryjnych z SMBIOS |
 | [scripts/inwentarz.sh](scripts/inwentarz.sh) | gdy potrzebujesz zwięzłego inwentarza serwera do raportu |
 

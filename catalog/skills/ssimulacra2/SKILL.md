@@ -62,7 +62,7 @@ Według autora metryki (tekst pomocy programu) i kalibracji na serwerze:
 Progi produkcyjne Danaco (sprawdzone na zdjęciach `podglad` 2026-10-10): **≥ 85** zdjęcia marki,
 produktowe i hero; **≥ 80** zdjęcia w treści strony; **≥ 70** miniatury i tła; **≥ 90** grafika UI
 i logo po kwantyzacji palety (tam łatwo osiągalne: pngquant dał 92,1). Pełna tabela pomiarów
-i zależność od butteraugli: `references/kalibracja-progow.md`.
+i zależność od butteraugli: `references/threshold-calibration.md`.
 
 ## Zasady
 
@@ -165,9 +165,9 @@ po setkach plików uruchamiaj kilka procesów naraz z `nice -n 10`.
   odrzuceniu, 2 przy błędzie pomiaru).
 - `scripts/porownaj.sh` — uruchom, gdy porównujesz kilka wariantów: tabela rozmiaru, ssimulacra2,
   butteraugli i 3-normy.
-- `references/kalibracja-progow.md` — czytaj przy ustalaniu progu dla nowego rodzaju materiału:
+- `references/threshold-calibration.md` — czytaj przy ustalaniu progu dla nowego rodzaju materiału:
   pomiary JPEG mozjpeg i magick na siedmiu zdjęciach, zależność ssimulacra2 od butteraugli.
-- `references/porownanie-koderow.md` — gdy wybierasz koder lub format zdjęć według rozmiaru przy tej samej jakości (tabela pomiaru i wnioski).
+- `references/encoder-comparison.md` — gdy wybierasz koder lub format zdjęć według rozmiaru przy tej samej jakości (tabela pomiaru i wnioski).
 - `scripts/rozmiar-przy-rownej-jakosci.py` — powtórzenie pomiaru z tabeli na własnych zdjęciach: `PROG obraz.png ...`, bisekcja jakości dla sześciu koderów.
 
 ## Powiązane programy

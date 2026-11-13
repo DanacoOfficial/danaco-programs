@@ -89,7 +89,7 @@ dają odczyt `journalctl -k` — na danaco-server konto `admin` czyta komunikaty
 | `-L never`, `-P` | bez kolorów, bez stronicowania |
 | `-C`, `-c` | czyszczenie bufora — zmienia system, tylko na polecenie właściciela |
 
-Pełny opis opcji, poziomów i formatów: `references/opcje-poziomy-i-formaty.md`.
+Pełny opis opcji, poziomów i formatów: `references/options-levels-and-formats.md`.
 
 ## 5. Szybki start
 
@@ -301,7 +301,7 @@ ssh -o BatchMode=yes danaco-server 'sudo -n dmesg --time-format iso --level=err+
 10. **Szum.** Na danaco-nexus 860 z około 1270 wierszy bufora to odmowy AppArmor dla profilu `who`
     (`/etc/passwd`, `/etc/nsswitch.conf`), a 270 to `[UFW BLOCK]`; odfiltruj je przed szukaniem błędów.
 
-Szczegóły wzorców błędów i ich znaczenia: `references/wzorce-bledow-jadra.md`.
+Szczegóły wzorców błędów i ich znaczenia: `references/kernel-error-patterns.md`.
 
 ## 9. Odczyt typowych komunikatów
 
@@ -341,7 +341,7 @@ Szczegóły wzorców błędów i ich znaczenia: `references/wzorce-bledow-jadra.
 | „Klient przysłał dmesg” | zapisz plik i `dmesg -F plik -x` bez roota, klasyfikacja skryptem |
 | „Sprawdź też danaco-server” | `ssh -o BatchMode=yes danaco-server 'sudo -n dmesg ...'` |
 
-Scenariusze krok po kroku: `references/scenariusze-diagnostyczne.md`.
+Scenariusze krok po kroku: `references/diagnostic-scenarios.md`.
 
 ## 12. Polecenia zmieniające stan (tylko ilustracja)
 
@@ -440,9 +440,9 @@ zawiera strefę.
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/opcje-poziomy-i-formaty.md](references/opcje-poziomy-i-formaty.md) | gdy dobierasz poziomy, źródła, format czasu, JSON albo czytasz bufor z pliku |
-| [references/wzorce-bledow-jadra.md](references/wzorce-bledow-jadra.md) | gdy musisz zinterpretować komunikat: pamięć, dysk, system plików, sprzęt, sieć, AppArmor |
-| [references/scenariusze-diagnostyczne.md](references/scenariusze-diagnostyczne.md) | gdy prowadzisz diagnozę krok po kroku na danaco-nexus albo danaco-server |
+| [references/options-levels-and-formats.md](references/options-levels-and-formats.md) | gdy dobierasz poziomy, źródła, format czasu, JSON albo czytasz bufor z pliku |
+| [references/kernel-error-patterns.md](references/kernel-error-patterns.md) | gdy musisz zinterpretować komunikat: pamięć, dysk, system plików, sprzęt, sieć, AppArmor |
+| [references/diagnostic-scenarios.md](references/diagnostic-scenarios.md) | gdy prowadzisz diagnozę krok po kroku na danaco-nexus albo danaco-server |
 | [scripts/klasyfikuj-komunikaty.sh](scripts/klasyfikuj-komunikaty.sh) | gdy chcesz podzielić bufor na grupy i policzyć poważne komunikaty |
 
 ---

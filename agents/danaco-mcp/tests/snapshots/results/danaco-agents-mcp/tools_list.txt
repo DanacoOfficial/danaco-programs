@@ -55,7 +55,7 @@
      "type": "string"
     },
     "notify": {
-     "description": "Powiadomienie dziennika do klienta po zmianie stanu agenta: finish (zakończenie, błąd, zatrzymanie), error (tylko błąd) albo none. Domyślnie wartość DCC_BACKGROUND_AGENTS_NOTIFY (finish).",
+     "description": "Powiadomienie dziennika do klienta po zmianie stanu agenta: finish (zakończenie, błąd, zatrzymanie), error (tylko błąd) albo none. Domyślnie wartość DANACO_CODE_CLI_BACKGROUND_AGENTS_NOTIFY (finish).",
      "enum": [
       "none",
       "finish",
@@ -121,7 +121,7 @@
    "readOnlyHint": true,
    "title": "Wynik agenta w tle"
   },
-  "description": "Zwraca stan i wynik agenta w tle tej sesji; wynik jest skrócony do 40 wierszy i 4000 znaków, pełny leży w pliku.\n\n# Instrukcje\n- Należy użyć po zdarzeniu „[danaco-agent] #N” albo przed decyzją zależną od wyniku agenta.\n- `wait_s` czeka do końca bieżącej tury agenta, najwyżej podaną liczbę sekund.\n- `full` równe true zwraca wynik do granicy wyniku narzędzia; całość leży w pliku z pola `resultPath`.\n\nNIE należy odpytywać cyklicznie; zdarzenie o końcu tury przychodzi samo. NIE należy używać do wykazu agentów; służy do tego `danaco_agent_list`.\n\nPrzykłady: number 3; number 3, wait_s 600.",
+  "description": "Zwraca stan i wynik agenta w tle tej sesji; wynik jest skrócony do 40 wierszy i 4000 znaków, pełny leży w pliku.\n\n# Instrukcje\n- Należy użyć po zdarzeniu „[danaco-agent] #N” albo przed decyzją zależną od wyniku agenta.\n- `wait_s` czeka do końca bieżącej tury agenta, najwyżej 3 s (większa wartość jest skracana do 3 s).\n- `full` równe true zwraca wynik do granicy wyniku narzędzia; całość leży w pliku z pola `resultPath`.\n\nNIE należy odpytywać cyklicznie; zdarzenie o końcu tury przychodzi samo. NIE należy używać do wykazu agentów; służy do tego `danaco_agent_list`.\n\nPrzykłady: number 3; number 3, wait_s 3.",
   "inputSchema": {
    "additionalProperties": false,
    "properties": {
@@ -140,8 +140,8 @@
     },
     "wait_s": {
      "default": 0,
-     "description": "Najdłuższy czas oczekiwania na koniec bieżącej tury agenta (s). Domyślnie 0.",
-     "maximum": 1800,
+     "description": "Najdłuższy czas oczekiwania na koniec bieżącej tury agenta (s), najwyżej 3. Domyślnie 0.",
+     "maximum": 3,
      "minimum": 0,
      "type": "integer"
     }
@@ -248,8 +248,8 @@
     },
     "wait_s": {
      "default": 0,
-     "description": "Najdłuższy czas oczekiwania na zmianę stanu dowolnego agenta tej sesji (s); wykaz wraca po zmianie albo po upływie czasu, a 0 zwraca go od razu. Domyślnie 0.",
-     "maximum": 600,
+     "description": "Najdłuższy czas oczekiwania na zmianę stanu dowolnego agenta tej sesji (s), najwyżej 3; wykaz wraca po zmianie albo po upływie czasu, a 0 zwraca go od razu. Domyślnie 0.",
+     "maximum": 3,
      "minimum": 0,
      "type": "integer"
     }

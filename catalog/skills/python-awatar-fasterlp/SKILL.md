@@ -86,7 +86,7 @@ Szablon `.pkl` oszczędza ok. 10% czasu (bez analizy filmu).
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/seria-i-potok.md` | seria zdjęć z jednym szablonem ruchu, potok z lektorem i MuseTalkiem, diagnoza błędów |
+| `references/series-and-pipeline.md` | seria zdjęć z jednym szablonem ruchu, potok z lektorem i MuseTalkiem, diagnoza błędów |
 | `scripts/fasterlp.sh` | uruchomienie animacji z dowiązaniami i sprzątaniem |
 | `scripts/uruchom-cpu.py` | nakładka CPU na `run.py` (wywoływana przez `fasterlp.sh`) |
 | `scripts/kontrola-wyniku.sh` | porównanie długości i rozdzielczości wyniku z wzorcem (`--tylko-obraz` dla wyniku bez dźwięku) |

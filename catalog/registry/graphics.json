@@ -614,6 +614,7 @@
     },
     {
       "command": "gimp",
+      "skill_required": true,
       "id": "danaco-id-0564",
       "path": "/danaco-nexus/danaco-programs/bin/gimp",
       "category": "graphics",
@@ -790,6 +791,7 @@
     },
     {
       "command": "inkscape",
+      "skill_required": true,
       "id": "danaco-id-0572",
       "path": "/danaco-nexus/danaco-programs/bin/inkscape",
       "category": "graphics",
@@ -1551,7 +1553,7 @@
       "skill": "resvg",
       "version": "0.48.1",
       "short_description": "Renderuje SVG do PNG najwierniej z rendererów na serwerze: gradienty, maski, filtry, tekst krojami z fontconfig, wymiar w px, skali lub DPI, tło przezroczyste albo kolor, wycięcie elementu po id i lista elementów z ramkami. Pierwszy wybór do renderu kontrolnego logo i eksportu ikon w wielu rozmiarach. PDF, EPS i wielostronicowe dokumenty robi rsvg-convert, masowy render geometrii bez tekstu tvg-svg2png. Nie edytuje ani nie zmniejsza SVG (svgo, inkscape).",
-      "detailed_description": "Do czego: resvg 0.48.1 (Rust, biblioteka usvg) zamienia SVG na PNG zgodnie ze specyfikacją: gradienty, maski, filtry, use i symbol, tekst krojami z fontconfig. Rozmiar -w, -h, -z albo --dpi, tło --background, jeden element --export-id, lista elementów z ramkami --query-all, kroje --use-font-file.\nKiedy używać: render kontrolny logo i ikon po każdej zmianie pliku; eksport znaku do PNG w wielu rozmiarach (favicony, PWA, social media); porównanie obrazu przed i po svgo; wycięcie ikon z arkusza SVG; podgląd SVG wygenerowanego skryptem.\nKiedy nie używać: PDF, PS, EPS albo kilka SVG w jeden PDF – rsvg-convert; tysiące ikon bez tekstu w jednym procesie – tvg-svg2png; animacja, JavaScript, fonty webowe – chrome; zmniejszenie pliku – svgo; edycja geometrii – inkscape.\nWejście i wyjście: plik SVG albo stdin (-); PNG RGBA do pliku albo na stdout (-c).\nWywołanie (przykład): resvg -w 1024 --sans-serif-family \"Noto Sans\" logo.svg logo-1024.png\nTest działania: `resvg --sans-serif-family 'Noto Sans' --query-all logo.svg` — wynik weryfikacji 2026-10-10: działa; logo 400×200 z napisem „Żółć” zwraca tlo, kropka i napis z ramkami, render 512 px w 0,06 s; bez mapowania kroju napis znika z listy i z PNG.\nPułapki:\n- Kroje ogólne mapuje na Arial i Times New Roman, których na serwerze nie ma: napis znika z PNG przy kodzie 0, zostaje tylko ostrzeżenie „No match for”. Podawaj prawdziwy krój albo --sans-serif-family \"Noto Sans\"; w logo zamieniaj tekst na krzywe.\n- Ustawione --serif-family zastępuje po cichu każdy nieznaleziony krój (także literówkę w kroju marki).\n- -w i -h naraz mieszczą rysunek w ramce bez dopełnienia; stały kadr składaj w magick.\n- Błędny kolor daje czarny kształt z samym ostrzeżeniem; --quiet ukrywa oba sygnały.\n- Ostrzeżenia fontdb o czterech plikach open-sauce-sans z zasoby/kroje są szumem.\nPowiązane programy: rsvg-convert, tvg-svg2png, svgo, inkscape, oxipng, magick.\nPełna instrukcja: skill resvg — /danaco-nexus/danaco-programs/catalog/skills/resvg/SKILL.md",
+      "detailed_description": "Do czego: resvg 0.48.1 (Rust, biblioteka usvg) zamienia SVG na PNG zgodnie ze specyfikacją: gradienty, maski, filtry, use i symbol, tekst krojami z fontconfig. Rozmiar -w, -h, -z albo --dpi, tło --background, jeden element --export-id, lista elementów z ramkami --query-all, kroje --use-font-file.\nKiedy używać: render kontrolny logo i ikon po każdej zmianie pliku; eksport znaku do PNG w wielu rozmiarach (favicony, PWA, social media); porównanie obrazu przed i po svgo; wycięcie ikon z arkusza SVG; podgląd SVG wygenerowanego skryptem.\nKiedy nie używać: PDF, PS, EPS albo kilka SVG w jeden PDF – rsvg-convert; tysiące ikon bez tekstu w jednym procesie – tvg-svg2png; animacja, JavaScript, fonty webowe – chrome; zmniejszenie pliku – svgo; edycja geometrii – inkscape.\nWejście i wyjście: plik SVG albo stdin (-); PNG RGBA do pliku albo na stdout (-c).\nWywołanie (przykład): resvg -w 1024 --sans-serif-family \"Noto Sans\" logo.svg logo-1024.png\nTest działania: `resvg --sans-serif-family 'Noto Sans' --query-all logo.svg` — wynik weryfikacji 2026-10-10: działa; logo 400×200 z napisem „Żółć” zwraca tlo, kropka i napis z ramkami, render 512 px w 0,06 s; bez mapowania kroju napis znika z listy i z PNG.\nPułapki:\n- Kroje ogólne mapuje na Arial i Times New Roman, których na serwerze nie ma: napis znika z PNG przy kodzie 0, zostaje tylko ostrzeżenie „No match for”. Podawaj prawdziwy krój albo --sans-serif-family \"Noto Sans\"; w logo zamieniaj tekst na krzywe.\n- Ustawione --serif-family zastępuje po cichu każdy nieznaleziony krój (także literówkę w kroju marki).\n- -w i -h naraz mieszczą rysunek w ramce bez dopełnienia; stały kadr składaj w magick.\n- Błędny kolor daje czarny kształt z samym ostrzeżeniem; --quiet ukrywa oba sygnały.\n- Ostrzeżenia fontdb o czterech plikach open-sauce-sans z assets/kroje są szumem.\nPowiązane programy: rsvg-convert, tvg-svg2png, svgo, inkscape, oxipng, magick.\nPełna instrukcja: skill resvg — /danaco-nexus/danaco-programs/catalog/skills/resvg/SKILL.md",
       "when_not_to_use": "PDF, EPS i wielostronicowe dokumenty – rsvg-convert; masowy render ikon bez tekstu – tvg-svg2png; zmniejszenie pliku – svgo.",
       "standard": 2
     },
@@ -1606,6 +1608,7 @@
     },
     {
       "command": "scribus",
+      "skill_required": true,
       "id": "danaco-id-0607",
       "path": "/danaco-nexus/danaco-programs/bin/scribus",
       "category": "graphics",

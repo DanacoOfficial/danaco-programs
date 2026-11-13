@@ -52,7 +52,7 @@ Kroki 3–6 powtarzasz w pętli (poniżej). Krok 8 jest ciężką próbą: puszc
 | Android i web, czy tylko Android | Android + web (web daje podgląd w przeglądarce bez emulatora) | aplikacja używa wtyczek tylko mobilnych: wtedy sam Android |
 | zarządzanie stanem | `ValueNotifier` / `ChangeNotifier` ze standardowej biblioteki | stan współdzielony przez wiele ekranów i testy asynchroniczne: dodaj pakiet z pamięci pub (sprawdź `--offline`) |
 | nawigacja | `Navigator` 1.0 z nazwanymi trasami | linki głębokie i web: `go_router` (wymaga sieci przy pierwszym pobraniu) |
-| kroje | jeden krój zmienny z `zasoby/kroje` w `assets/` | marka ma własny krój: jego plik, ten sam mechanizm |
+| kroje | jeden krój zmienny z `assets/kroje` w `assets/` | marka ma własny krój: jego plik, ten sam mechanizm |
 | ikony | `Icons` Material tylko do akcji systemowych; znak i ilustracje własne | zawsze własne ikony marki: `danaco-icon` |
 | wydanie | AAB do sklepu, APK `--split-per-abi` poza sklepem | — |
 

@@ -87,7 +87,7 @@ bash "$SKILL_DIR/scripts/rekordy-jsonl.sh" sklep-metadata.json | wc -l
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
-| `references/ksztalt-wyniku.md` | gdy wynik zasila inny program: struktura dokumentu, mapowanie typów i wartości pustych, zachowanie przy błędach, wzorce `jq` |
+| `references/result-shape.md` | gdy wynik zasila inny program: struktura dokumentu, mapowanie typów i wartości pustych, zachowanie przy błędach, wzorce `jq` |
 | `scripts/rekordy-jsonl.sh` | gdy potrzebne płaskie rekordy JSON Lines z nazwą tabeli zamiast struktury CSVW |
 
 ---

@@ -64,7 +64,7 @@ curl -s --noproxy '*' http://127.0.0.1:17090/health          # {"status":"availa
 - Filtr i sortowanie działają tylko po atrybutach zadeklarowanych w ustawieniach; inaczej
   `invalid_search_filter` z nazwą atrybutu.
 - Litera ł nie jest sprowadzana do l: „lodz” nie znajduje „Łódź”. Brak też odmiany („kubków” nie znajduje
-  „kubek”). Poprawki — pole ASCII i synonimy w obie strony (`references/trafnosc-i-klucze.md`).
+  „kubek”). Poprawki — pole ASCII i synonimy w obie strony (`references/accuracy-and-keys.md`).
 - Kody produktów są dzielone na słowa (`KUB-300` pasuje do wszystkich `KUB-…`): dokładne wyszukanie kodu
   filtrem `sku = "…"`.
 - Wyszukiwanie sięga najwyżej 1000 trafień (`maxTotalHits`); eksport całości przez API dokumentów.
@@ -155,7 +155,7 @@ MEILI_MASTER_KEY="$(cat /danaco-nexus/danaco-projects/sklep/meili/klucz)" meilis
 | `scripts/kontrola-trafnosci.sh` | po każdej zmianie ustawień: zestaw fraz z oczekiwanym pierwszym wynikiem, kod 1 przy błędzie |
 | `scripts/importuj.sh` | import pliku JSON z czekaniem na zadanie: `importuj.sh ADRES PLIK_KLUCZA INDEKS PLIK.json` |
 | `scripts/produkty-probne.sh` | katalog próbny do prób i testów trafności: 6 produktów z polskimi nazwami, kodami SKU, cenami, kategoriami |
-| `references/trafnosc-i-klucze.md` | gdy chodzi o trafność po polsku, reguły rankingu, stronicowanie za 1000, klucze API, duże importy i zrzuty |
+| `references/accuracy-and-keys.md` | gdy chodzi o trafność po polsku, reguły rankingu, stronicowanie za 1000, klucze API, duże importy i zrzuty |
 
 ---
 

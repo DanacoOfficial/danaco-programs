@@ -41,7 +41,7 @@ Odbiorca nie potrzebuje Pythona, ale binarka działa tylko na systemie tego same
 
 PyInstaller pakuje moduły z interpretera, w którym sam działa. Polecenie `pyinstaller` widzi tylko
 pakiety środowiska python-aplikacje, więc program z innymi zależnościami buduj PyInstallerem
-zainstalowanym w jego własnym venv (przepis 7).
+zainstalowanym w jego własnym venv (przepis „program z zależnościami spoza python-aplikacje”).
 
 ## 3. Zasady pracy
 
@@ -63,7 +63,7 @@ zainstalowanym w jego własnym venv (przepis 7).
 
 ## 4. Przepisy
 
-### Przepis 1: pierwsza binarka i uruchomienie z innego katalogu
+### Pierwsza binarka i uruchomienie z innego katalogu
 
 ```bash przepis
 printf 'import sys\nprint("ok", sys.argv[1:])\n' > witaj.py
@@ -76,7 +76,7 @@ ls witaj.spec
 
 `sys.argv`, kody wyjścia i strumienie działają jak w `python3 witaj.py`. Binarka waży ok. 12 MB.
 
-### Przepis 2: import dynamiczny i plik danych — objaw i naprawa
+### Import dynamiczny i plik danych — objaw i naprawa
 
 ```bash przepis
 "$SKILL_DIR/scripts/projekt-formaty.sh" .
@@ -94,7 +94,7 @@ Budowa kończy się sukcesem także wtedy, gdy paczka jest niepełna — błąd 
 uruchomieniu. Dla lokalnego pakietu obok skryptu `--collect-submodules formaty` (także z `--paths .`)
 nie dołączył podmodułów (sprawdzone 10.10.2026); jawne `--hidden-import` działa.
 
-### Przepis 3: co naprawdę jest w paczce
+### Co naprawdę jest w paczce
 
 ```bash przepis
 "$SKILL_DIR/scripts/projekt-formaty.sh" .
@@ -110,7 +110,7 @@ grep -c 'missing module' build/main/warn-main.txt
 jest dużo szumu (moduły innych systemów) — szukaj w nim nazw własnych pakietów. Przed wydaniem
 sprawdź, czy w paczce nie ma `.env`, kluczy ani danych testowych.
 
-### Przepis 4: tryb katalogu i wymóg glibc
+### Tryb katalogu i wymóg glibc
 
 ```bash przepis
 "$SKILL_DIR/scripts/projekt-formaty.sh" .
@@ -128,7 +128,7 @@ interpreter pochodzi z python-build-standalone. Biblioteki Qt z PySide6 6.11 pod
 `GLIBC_2.34` (Debian 12+, Ubuntu 22.04+, RHEL 9+). Systemowy Python 3.14 serwera (glibc 2.43) dałby
 paczkę działającą tylko na najnowszych systemach — nie buduj na nim.
 
-### Przepis 5: plik `.spec` jako źródło prawdy
+### Plik `.spec` jako źródło prawdy
 
 ```bash przepis
 "$SKILL_DIR/scripts/projekt-formaty.sh" .
@@ -142,9 +142,9 @@ pyinstaller --noconfirm --log-level WARN raport.spec 2>/dev/null
 ```
 
 Przy budowie z `.spec` nie podawaj opcji `--onefile`, `--hidden-import` itd. — konfiguracja jest
-w pliku (`Analysis(hiddenimports=…, datas=…, excludes=…)`). Wzorce: `references/wzorce-produkcyjne.md`.
+w pliku (`Analysis(hiddenimports=…, datas=…, excludes=…)`). Wzorce: `references/production-patterns.md`.
 
-### Przepis 6: aplikacja PySide6 bez ekranu, test logiki i paczka
+### Aplikacja PySide6 bez ekranu, test logiki i paczka
 
 ```bash przepis
 # limit: 300
@@ -160,7 +160,7 @@ Hak `pyi_rth_pyside6` i wtyczki platform Qt dołączane są same. Paczka zajmuje
 `--exclude-module PySide6.QtNetwork` i podobne zmniejszają ją o kilka do kilkudziesięciu MB. Dla GUI
 wybieraj `--onedir`: `--onefile` rozpakowywałby cały Qt przy każdym starcie.
 
-### Przepis 7: program z zależnościami spoza python-aplikacje
+### Program z zależnościami spoza python-aplikacje
 
 ```bash przepis
 # limit: 300
@@ -181,10 +181,10 @@ powtarzalną budowę, a interpreter 3.13 z uv utrzymuje niski wymóg glibc.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `ModuleNotFoundError` tylko w paczce | import dynamiczny, wtyczka, lokalny pakiet | `--hidden-import` (przepis 2) |
-| `ModuleNotFoundError: numpy` | budowa poleceniem `pyinstaller` z python-aplikacje | PyInstaller w venv projektu (przepis 7) |
+| `ModuleNotFoundError` tylko w paczce | import dynamiczny, wtyczka, lokalny pakiet | `--hidden-import` (przepis „import dynamiczny i plik danych”) |
+| `ModuleNotFoundError: numpy` | budowa poleceniem `pyinstaller` z python-aplikacje | PyInstaller w venv projektu (przepis „program z zależnościami spoza python-aplikacje”) |
 | `FileNotFoundError` dla szablonu | brak `--add-data` albo ścieżka od katalogu bieżącego | `--add-data` i `sys._MEIPASS` |
-| `GLIBC_2.xx not found` u klienta | budowa na zbyt nowym interpreterze lub bibliotece | Python z python-build-standalone, kontrola (przepis 4), test w kontenerze |
+| `GLIBC_2.xx not found` u klienta | budowa na zbyt nowym interpreterze lub bibliotece | Python z python-build-standalone, kontrola (przepis „tryb katalogu i wymóg glibc”), test w kontenerze |
 | `Could not find the Qt platform plugin "xcb"` | brak ekranu | `QT_QPA_PLATFORM=offscreen` na serwerze; u klienta wtyczki dołącza hak |
 | wolny start | `--onefile` z dużymi bibliotekami | `--onedir` |
 | skrypt CI czeka na odpowiedź | `dist/` istnieje, brak `--noconfirm` | `--noconfirm` |
@@ -195,9 +195,9 @@ powtarzalną budowę, a interpreter 3.13 z uv utrzymuje niski wymóg glibc.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `scripts/okno-qt.sh` | gdy potrzebna najmniejsza aplikacja PySide6 do sprawdzenia, czy pakowanie Qt działa (przepis 6) |
-| `scripts/projekt-formaty.sh` | gdy potrzebny mały program z importem dynamicznym i plikiem danych do prób pakowania (przepisy 2–5) |
-| `references/wzorce-produkcyjne.md` | fragmenty `.spec`, ikony, test w kontenerze, procedura diagnostyczna i lista kontrolna przed wydaniem |
+| `scripts/okno-qt.sh` | gdy potrzebna najmniejsza aplikacja PySide6 do sprawdzenia, czy pakowanie Qt działa (przepis „aplikacja PySide6 bez ekranu”) |
+| `scripts/projekt-formaty.sh` | gdy potrzebny mały program z importem dynamicznym i plikiem danych do prób pakowania (przepisy od „import dynamiczny i plik danych” do „plik `.spec` jako źródło prawdy”) |
+| `references/production-patterns.md` | fragmenty `.spec`, ikony, test w kontenerze, procedura diagnostyczna i lista kontrolna przed wydaniem |
 
 ---
 

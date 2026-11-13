@@ -181,7 +181,7 @@ def powiadom(produkt_id: int) -> str:
 Backend `ImmediateBackend` wykonuje zadanie od razu (testy, rozwój). W produkcji backend z kolejką
 w bazie z pakietu `django-tasks` (jest w środowisku; własny proces pracownika). Celery wybieraj przy
 zadaniach cyklicznych, wielu kolejkach i dużym ruchu — z brokerem Valkey wymaga pakietu `redis`
-w środowisku projektu (sekcja 5.3).
+w środowisku projektu (sekcja „Celery bez Redis: broker `filesystem://`”).
 
 ### 3.6 Tryb produkcyjny: `check --deploy`, statyczne, serwer
 

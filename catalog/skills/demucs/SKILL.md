@@ -138,7 +138,7 @@ sprawdź to przed wysłaniem stemów realizatorowi. `--mp3` albo `--flac` zmniej
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | `scripts/sdr.py` | gdy trzeba liczbowo ocenić separację względem znanego źródła (przepis 2) |
-| `references/zastosowania.md` | gdy zadanie to usunięcie muzyki spod mowy, nowy podkład pod wokal, karaoke, analiza rytmu z perkusji, wersja językowa filmu albo wsad przez API Pythona |
+| `references/uses.md` | gdy zadanie to usunięcie muzyki spod mowy, nowy podkład pod wokal, karaoke, analiza rytmu z perkusji, wersja językowa filmu albo wsad przez API Pythona |
 
 ---
 

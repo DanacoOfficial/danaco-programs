@@ -124,7 +124,7 @@ sox ton.wav -C 192 ton.mp3 && soxi ton.mp3 | grep -E 'Bit Rate|Sample Encoding'
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/efekty-i-diagnostyka.md` | przegląd efektów, redukcja szumu profilem z pomiarami, kompresja dynamiki, mono i kanały, przygotowanie mowy pod TTS i ASR, czytanie diagnostyki, wydajność |
+| `references/effects-and-diagnostics.md` | przegląd efektów, redukcja szumu profilem z pomiarami, kompresja dynamiki, mono i kanały, przygotowanie mowy pod TTS i ASR, czytanie diagnostyki, wydajność |
 
 ---
 

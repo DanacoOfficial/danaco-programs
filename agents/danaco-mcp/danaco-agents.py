@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Danaco Agent [danaco-agent-5-0] · Danaco Code CLI by Danaco Official
-"""Serwer MCP (stdio) `danaco-agents`: podagenci Danaco Official jako osobne procesy Code CLI (F2.1, decyzje D4, D5, D15).
+"""Serwer MCP (stdio) `danaco-agents`: podagenci Danaco Official jako osobne procesy Code CLI (funkcja agentów w tle, decyzje D4, D5, D15).
 
 Narzędzia: `agent_uruchom`, `agent_wynik`, `agent_wiadomosc`, `agent_zatrzymaj`. Cała logika jest w `background_agents.py`
 (ten sam moduł obsługuje proces w tle i polecenia `/agent-lista`, `/agent-podglad`, `/agent-napisz` w hooku). Sesję zlecającą
@@ -131,7 +131,7 @@ def call_tool(id_, name: str, arg: dict):
     if dozwolone is not None and name not in dozwolone:
         respond(id_, {"content": [{"type": "text", "text": (
             f"Błąd: narzędzie {name} jest wyłączone dla agenta głównego w pliku konta Danaco Official "
-            f"(DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED: {', '.join(dozwolone)}). Nie szukaj obejścia.")}], "isError": True})
+            f"(DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED: {', '.join(dozwolone)}). Nie szukaj obejścia.")}], "isError": True})
         return
     try:
         respond(id_, {"content": [{"type": "text", "text": TOOLS[name][0](arg)}], "isError": False})

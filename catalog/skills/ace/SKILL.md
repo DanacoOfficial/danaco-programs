@@ -50,7 +50,7 @@ formatów i metadane wydawnicze — `ebook-convert`, `ebook-meta`; dostępność
 3. `python3 $SKILL_DIR/scripts/bledy-raportu.py raport/report.json` — naruszenia według wagi
    (`critical` i `serious` naprawiasz zawsze), brakujące metadane i teksty alternatywne.
 4. Przegląd człowieka: sens opisów obrazów, tabele danych z `<th>`, `lang` przy obcych fragmentach.
-   Ace tych rzeczy nie ocenia (`references/metadane-i-format-raportu.md`).
+   Ace tych rzeczy nie ocenia (`references/metadata-and-report-format.md`).
 
 ## Przepisy
 
@@ -140,7 +140,7 @@ i powtórz `epubcheck` oraz `ace -E`. Inna kolejność pakowania daje błąd kon
 |---|---|
 | `scripts/bledy-raportu.py` | po każdym przebiegu `ace`, by dostać naruszenia według wagi i listę obrazów; kod 2 przy `fail` |
 | `assets/metadane-dostepnosci.yaml` | przy budowie EPUB pandoc: wzór metadanych dostępności do `--metadata-file` |
-| `references/metadane-i-format-raportu.md` | przy ręcznej naprawie OPF, zestawieniach wielu raportów i pytaniach o pola `report.json` |
+| `references/metadata-and-report-format.md` | przy ręcznej naprawie OPF, zestawieniach wielu raportów i pytaniach o pola `report.json` |
 
 ---
 

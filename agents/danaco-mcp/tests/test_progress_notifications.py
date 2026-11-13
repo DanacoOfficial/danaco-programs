@@ -117,7 +117,7 @@ class StdioTests(unittest.TestCase):
             self.assertNotIn("id", message)
 
     def test_message_shows_label_time_and_line_count(self) -> None:
-        server = self.start(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0")
+        server = self.start(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0")
         server.call(2, "echo wiersz; sleep 1.5", token="t", label="Budowa")
         server.wait_response(2)
         texts = [m["params"]["message"] for _s, m in server.progress_messages()]
@@ -130,13 +130,13 @@ class StdioTests(unittest.TestCase):
         self.assertEqual(server.progress_messages(), [])
 
     def test_progress_disabled_by_variable(self) -> None:
-        server = self.start(DCC_TOOLS_CORE_PROGRESS="0")
+        server = self.start(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS="0")
         server.call(2, SLEEP_COMMAND, token="p1")
         server.wait_response(2)
         self.assertEqual(server.progress_messages(), [])
 
     def test_interval_and_after_zero(self) -> None:
-        server = self.start(DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS="300", DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0")
+        server = self.start(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS="300", DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0")
         sent = server.call(2, SLEEP_COMMAND, token="p1")
         server.wait_response(2)
         stamps = [stamp for stamp, _m in server.progress_messages()]
@@ -208,34 +208,34 @@ class FakeCall:
 class ModuleTests(unittest.TestCase):
     def test_no_context_or_token_does_nothing(self) -> None:
         mcp_notify.progress(1, 2, "x")
-        with FakeCall(token=None, DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0") as ctx:
+        with FakeCall(token=None, DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0") as ctx:
             mcp_notify.progress(1, 2, "x")
             self.assertEqual(ctx.progress_count, 0)
 
     def test_after_interval_and_final_message(self) -> None:
-        with FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0", DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS="60000") as ctx:
+        with FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0", DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS="60000") as ctx:
             mcp_notify.progress(1, 10, "pierwsze")
             mcp_notify.progress(2, 10, "pominięte przez odstęp")
             mcp_notify.progress(10, 10, "końcowe")
             self.assertEqual(ctx.progress_count, 2)
 
     def test_after_ms_delays_first_notification(self) -> None:
-        with FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="60000") as ctx:
+        with FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="60000") as ctx:
             mcp_notify.progress(1, None, "za wcześnie")
             self.assertEqual(ctx.progress_count, 0)
 
     def test_message_is_masked_and_truncated(self) -> None:
-        sent = FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0")
+        sent = FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0")
         with sent:
             mcp_notify.progress(1, None, "x" * 500)
             self.assertEqual(len(sent.sent[0]["params"]["message"]), 120)
-        sent = FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0")
+        sent = FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0")
         with sent:
             mcp_notify.progress(1, None, "Authorization: Bearer abcdefghijklmnopqrstuvwxyz0123456789")
             self.assertNotIn("abcdefghijklmnopqrstuvwxyz0123456789", sent.sent[0]["params"]["message"])
 
     def test_notification_shape(self) -> None:
-        sent = FakeCall(token=3, DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0")
+        sent = FakeCall(token=3, DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0")
         with sent:
             mcp_notify.progress(1.5, 9, "opis")
             mcp_notify.progress(2.5)
@@ -243,7 +243,7 @@ class ModuleTests(unittest.TestCase):
                                         "params": {"progressToken": 3, "progress": 1.5, "total": 9, "message": "opis"}})
 
     def test_closed_call_sends_nothing(self) -> None:
-        sent = FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0")
+        sent = FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0")
         with sent as ctx:
             mcp_notify.response_started(5)
             mcp_notify.progress(1, None, "po odpowiedzi")
@@ -251,13 +251,13 @@ class ModuleTests(unittest.TestCase):
             self.assertEqual(sent.sent, [])
 
     def test_other_request_id_does_not_close_call(self) -> None:
-        sent = FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0")
+        sent = FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0")
         with sent as ctx:
             mcp_notify.response_started(99)
             self.assertFalse(ctx.closed)
 
     def test_ticker_sends_and_stops(self) -> None:
-        sent = FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0", DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS="100")
+        sent = FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0", DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS="100")
         with sent:
             with mcp_notify.ticker(lambda: "tik", total=100):
                 time.sleep(0.45)
@@ -271,7 +271,7 @@ class ModuleTests(unittest.TestCase):
         def broken() -> str:
             raise RuntimeError("błąd opisu")
 
-        sent = FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="0", DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS="100")
+        sent = FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="0", DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS="100")
         with sent:
             with mcp_notify.ticker(broken):
                 time.sleep(0.25)
@@ -285,13 +285,13 @@ class ModuleTests(unittest.TestCase):
 
     def test_interval_below_minimum_is_raised_and_audited(self) -> None:
         with mock.patch.object(mcp_notify.mcp_guard, "audit") as audit:
-            with FakeCall(DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS="5") as ctx:
+            with FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS="5") as ctx:
                 self.assertEqual(ctx.interval_s, 0.1)
         audit.assert_called_once()
         self.assertNotIn("value", audit.call_args.args[0])
 
     def test_unreadable_values_fall_back_to_defaults(self) -> None:
-        with FakeCall(DCC_TOOLS_CORE_PROGRESS_AFTER_MS="abc", DCC_TOOLS_CORE_PROGRESS_INTERVAL_MS="xyz", DCC_TOOLS_CORE_PROGRESS="maybe") as ctx:
+        with FakeCall(DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS="abc", DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_INTERVAL_MS="xyz", DANACO_CODE_CLI_TOOLS_CORE_PROGRESS="maybe") as ctx:
             self.assertEqual((ctx.enabled, ctx.after_s, ctx.interval_s), (True, 1.0, 1.0))
 
     def test_invalid_token_types_mean_no_token(self) -> None:
@@ -322,7 +322,7 @@ class ServerIntegrationTests(unittest.TestCase):
             return "gotowe"
 
         server, out = self.make_server(handler)
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_PROGRESS_AFTER_MS": "0"}):
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_PROGRESS_AFTER_MS": "0"}):
             self.call(server, "tok")
         self.assertEqual([m.get("method", "response") for m in out], ["notifications/progress", "response"])
         self.assertEqual(out[0]["params"]["progressToken"], "tok")
@@ -339,13 +339,13 @@ class ServerIntegrationTests(unittest.TestCase):
 
     def test_initialize_does_not_declare_progress(self) -> None:
         server, out = self.make_server(lambda _arg: "x")
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL": "off", "DCC_TOOLS_CORE_RESOURCES": "0"}):  # domyślnie dochodzą zdolności `logging` i `resources`
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_LOG_NOTIFY_LEVEL": "off", "DANACO_CODE_CLI_TOOLS_CORE_RESOURCES": "0"}):  # domyślnie dochodzą zdolności `logging` i `resources`
             server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, sync=True)
         self.assertEqual(out[0]["result"]["capabilities"], {"tools": {"listChanged": False}})
 
     def test_initialize_with_resources_adds_only_the_resources_capability(self) -> None:
         server, out = self.make_server(lambda _arg: "x")
-        with mock.patch.dict(os.environ, {"DCC_TOOLS_CORE_LOG_NOTIFY_LEVEL": "off"}):  # zdolność `logging` jest osobnym zagadnieniem
+        with mock.patch.dict(os.environ, {"DANACO_CODE_CLI_TOOLS_CORE_LOG_NOTIFY_LEVEL": "off"}):  # zdolność `logging` jest osobnym zagadnieniem
             server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, sync=True)
         self.assertEqual(out[0]["result"]["capabilities"], {"tools": {"listChanged": False},
                                                             "resources": {"subscribe": True, "listChanged": True}})

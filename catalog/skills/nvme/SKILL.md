@@ -324,7 +324,7 @@ ssh -o BatchMode=yes danaco-server 'for d in /sys/class/nvme/nvme*; do echo "$d 
 | `error-log` pełen zer | puste wpisy (`error_count 0`, `Successful Completion`) | liczy się `num_err_log_entries` z `smart-log` |
 | `--dry-run` bez roota nie pomaga | program i tak otwiera urządzenie | `sudo` albo sysfs |
 | kolory i kody `[1m` w pomocy | pomoc formatowana sekwencjami terminala | czytaj w terminalu albo usuń je `sed` |
-| polecenie zapisu w historii zlecenia | pomyłka urządzenia (`nvme0` a `nvme1`) | sekcja 10, lista kontrolna |
+| polecenie zapisu w historii zlecenia | pomyłka urządzenia (`nvme0` a `nvme1`) | sekcja „Polecenia zapisu: poza zakresem diagnostyki”, lista kontrolna |
 
 ## 13. Weryfikacja wyniku
 
@@ -367,7 +367,7 @@ także pustych (`error_count: 0`). Liczba prawdziwych błędów to `num_err_log_
 polecenie właściciela, zwykle wystarczy `smartctl -t short` z tym samym skutkiem.
 
 **Czy `--dry-run` jest bezpieczny?** Wypisuje komendę zamiast ją wysłać, ale nadal wymaga roota;
-nie zastępuje przeczytania sekcji 10 przed poleceniem zapisu.
+nie zastępuje przeczytania sekcji „Polecenia zapisu: poza zakresem diagnostyki” przed poleceniem zapisu.
 
 **Dlaczego `percent_used` to 0% po 14 TB zapisów?** Pole jest liczbą całkowitą; 0% oznacza zużycie
 poniżej 1% trwałości deklarowanej przez producenta.
@@ -411,7 +411,7 @@ Skrypt paczki czyta nazwy z `nvme`; dla wyniku `smartctl -j` użyj skilla `smart
 
 ## 19. Zasady bezpieczeństwa
 
-- W diagnozie używasz wyłącznie poleceń z sekcji 7; polecenia z sekcji 10 tylko na wyraźne
+- W diagnozie używasz wyłącznie poleceń z sekcji „Polecenia diagnostyczne (tylko odczyt)”; polecenia z sekcji „Polecenia zapisu: poza zakresem diagnostyki” tylko na wyraźne
   polecenie właściciela, po podaniu skutków.
 - Przed każdym poleceniem z urządzeniem sprawdź nazwę w `nvme list` — `nvme0` i `nvme1` mają ten
   sam model, różnią się adresem PCI i numerem seryjnym.

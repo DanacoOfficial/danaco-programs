@@ -111,8 +111,8 @@ Gdzie działa:
 | `-q` | cisza |
 | filtr jako ostatni argument pozycyjny | na przykład `"~u dane.json"`, `"~m POST & ~c 500"` |
 
-Pełny język filtrów i addony: `references/addony-i-jezyk-filtrow.md`. Tryby, certyfikaty i diagnoza braku
-ruchu: `references/tryby-i-certyfikaty.md`.
+Pełny język filtrów i addony: `references/addons-and-filter-language.md`. Tryby, certyfikaty i diagnoza braku
+ruchu: `references/modes-and-certificates.md`.
 
 ## 6. Dwa zaufania przy HTTPS (skrót)
 
@@ -461,8 +461,8 @@ Sprawdzone 02.10.2026:
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/nagraj-przeplyw.sh` | gdy potrzebujesz jednego nagranego przepływu HTTPS do próby (przepisy 2, 3, 5 i 8) |
-| `references/addony-i-jezyk-filtrow.md` | gdy trzeba napisać addon, złożyć filtr przepływów albo wyeksportować nagranie do tekstu |
-| `references/tryby-i-certyfikaty.md` | gdy klient nie przechodzi przez proxy, kończy się błędem certyfikatu albo trzeba wybrać tryb |
+| `references/addons-and-filter-language.md` | gdy trzeba napisać addon, złożyć filtr przepływów albo wyeksportować nagranie do tekstu |
+| `references/modes-and-certificates.md` | gdy klient nie przechodzi przez proxy, kończy się błędem certyfikatu albo trzeba wybrać tryb |
 | `scripts/przygotuj-cel.sh` | gdy potrzebujesz lokalnego celu HTTPS z certyfikatem samopodpisanym do próby |
 | `scripts/cel-https.py` | gdy `przygotuj-cel.sh` ma uruchomić serwer celu (wywołuje go automatycznie) |
 | `scripts/czekaj-na-port.sh` | gdy po starcie procesu w tle trzeba poczekać na otwarcie portu |

@@ -312,7 +312,7 @@ Polecenia: `ssh -o BatchMode=yes danaco-server 'sudo -n veeamconfig <polecenie>'
 | `veeamconfig ui` zawiesza sesję | interfejs pełnoekranowy | tylko polecenia tekstowe |
 | `config show` nie istnieje | grupa `config` ma tylko `import` i `export` | `job info`, `mode info` |
 | `[error]` przy wierszu `Backing up md5 ... (1%)` | błąd oznacza wolumin przetwarzany w chwili awarii | przyczyna w kolejnych wierszach |
-| `Snapshot overflow` | przepełnienie miejsca migawki przy intensywnych zapisach | sekcja 14 i `references/interpretacja-sesji.md` |
+| `Snapshot overflow` | przepełnienie miejsca migawki przy intensywnych zapisach | sekcja „Diagnoza nieudanej kopii krok po kroku” i `references/interpretacja-sesji.md` |
 | dziennik sesji po angielsku, daty UTC | program nie ma lokalizacji | podawaj czasy z dopiskiem UTC |
 
 ## 14. Diagnoza nieudanej kopii krok po kroku
@@ -343,10 +343,10 @@ Polecenia: `ssh -o BatchMode=yes danaco-server 'sudo -n veeamconfig <polecenie>'
 |---|---|
 | „Czy kopia serwera się udała?” | `session list --24`, skrypt `sesje` |
 | „Kiedy była ostatnia udana kopia?” | skrypt `sesje` (wiersz `ostatni sukces`) |
-| „Dlaczego kopia nocna padła?” | `session log --id`, skrypt `log`, sekcja 14 |
+| „Dlaczego kopia nocna padła?” | `session log --id`, skrypt `log`, sekcja „Diagnoza nieudanej kopii krok po kroku” |
 | „Jakie mamy punkty przywracania?” | `backup list`, `point list --backupId` |
-| „Raport kopii obu serwerów” | to samo lokalnie i przez `ssh danaco-server`, tabela jak w sekcji 6 |
-| „Uruchom kopię teraz” | poza diagnostyką; rekomendacja dla właściciela z kosztami (sekcja 11) |
+| „Raport kopii obu serwerów” | to samo lokalnie i przez `ssh danaco-server`, tabela jak w sekcji „Wynik ostatnich sesji (09.10.2026)” |
+| „Uruchom kopię teraz” | poza diagnostyką; rekomendacja dla właściciela z kosztami (sekcja „Polecenia zmieniające: poza diagnostyką”) |
 | „Zmień retencję lub godzinę” | konfiguracją zarządza portal kopii; przekaż właścicielowi |
 
 ## 17. Raport z diagnozy
@@ -400,7 +400,7 @@ Montowanie i przywracanie punktu (`point mount`, `point restore`) to operacje po
 
 - Każdy odczyt przez `sudo`; nie dopisujesz kont do grupy `veeam` i nie zmieniasz praw gniazda.
 - Nie uruchamiasz `veeamconfig ui` (interfejs pełnoekranowy) w sesji agenta.
-- Nie wykonujesz poleceń z sekcji 11; opisujesz je jako rekomendację dla właściciela.
+- Nie wykonujesz poleceń z sekcji „Polecenia zmieniające: poza diagnostyką”; opisujesz je jako rekomendację dla właściciela.
 - Identyfikatory zadań, repozytorium i dzierżawcy portalu to dane wewnętrzne — nie publikujesz ich
   poza zespołem.
 

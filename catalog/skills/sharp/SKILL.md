@@ -174,8 +174,8 @@ done
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `scripts/wsad.js` | wsad katalogu na stronę w jednym procesie Node: orientacja, bez metadanych, WebP, lista błędów (przepis 6) |
-| `references/node-i-strony.md` | gdy obrazy powstają w kodzie Node: `srcset` i `<picture>`, LQIP i kolor dominujący, Open Graph z tytułem, bezpieczne uploady |
+| `scripts/wsad.js` | wsad katalogu na stronę w jednym procesie Node: orientacja, bez metadanych, WebP, lista błędów (przepis „Wsad katalogu w Node z listą błędów”) |
+| `references/node-and-pages.md` | gdy obrazy powstają w kodzie Node: `srcset` i `<picture>`, LQIP i kolor dominujący, Open Graph z tytułem, bezpieczne uploady |
 
 ---
 

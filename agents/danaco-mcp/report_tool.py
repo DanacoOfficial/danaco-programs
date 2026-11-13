@@ -34,11 +34,11 @@ PROBLEM_STATUSES = ("error", "denied", "limit", "exited")
 #: Liczniki `stats`: pole wyniku → statusy zdarzeń, które zlicza (zatrzymanie na żądanie nie jest problemem raportu).
 STATS_GROUPS = {"errors": ("error", "limit"), "denied": ("denied",), "exited": ("exited",), "stopped": ("stopped",)}
 WORK_KINDS = ("write", "exec", "net")
-CONFIG_PREFIXES = ("DCC_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
+CONFIG_PREFIXES = ("DANACO_CODE_CLI_TOOLS_", "DANACO_CODE_CLI_TOOLS_")
 #: Wartości domyślne ustawień rdzenia używanych przez raport (obszar zadań: tasks_store.SETTING_DEFAULTS).
 CORE_SETTING_DEFAULTS = {"REPORT_ENABLED": True, "REPORT_MAX_LINES": DEFAULT_MAX_LINES, "REPORT_AUTOSAVE": True, "ACTIVITY_LEVEL": "all"}
-PATH_SETTINGS = (("DCC_TOOLS_CORE_RESULTS_DIR", "$TMPDIR/danaco-tools/activity"), ("DCC_TOOLS_TASKS_DIR", "$DANACO_SESSION/tasks"),
-                 ("DCC_TOOLS_TASKS_NATIVE_DIR", "$CLAUDE_CONFIG_DIR/tasks"))
+PATH_SETTINGS = (("DANACO_CODE_CLI_TOOLS_CORE_RESULTS_DIR", "$TMPDIR/danaco-tools/activity"), ("DANACO_CODE_CLI_TOOLS_TASKS_DIR", "$DANACO_SESSION/tasks"),
+                 ("DANACO_CODE_CLI_TOOLS_TASKS_NATIVE_DIR", "$CLAUDE_CONFIG_DIR/tasks"))
 HEAD_SETTINGS = ("DANACO_CODE_CLI_TOOLS_TASKS_ENABLED", "DANACO_CODE_CLI_TOOLS_CORE_ENABLED")
 
 
@@ -65,8 +65,8 @@ def config_defaults() -> list[tuple[str, str]]:
     def text(value) -> str:
         return str(int(value)) if isinstance(value, bool) else str(value)
     known = [(name, "1") for name in HEAD_SETTINGS]
-    known += [(f"DCC_TOOLS_CORE_{key}", text(value)) for key, value in CORE_SETTING_DEFAULTS.items()]
-    known += [(f"DCC_TOOLS_TASKS_{key}", text(value)) for key, value in ts.SETTING_DEFAULTS.items()]
+    known += [(f"DANACO_CODE_CLI_TOOLS_CORE_{key}", text(value)) for key, value in CORE_SETTING_DEFAULTS.items()]
+    known += [(f"DANACO_CODE_CLI_TOOLS_TASKS_{key}", text(value)) for key, value in ts.SETTING_DEFAULTS.items()]
     return known + list(PATH_SETTINGS)
 
 
@@ -327,7 +327,7 @@ def render_stats_text(stats: dict) -> str:
 
 
 def config_rows(environ: dict) -> list[dict]:
-    """Efektywne zmienne DCC_TOOLS_*: znane z domyślną wartością oraz dodatkowe ustawione w środowisku (wartości maskowane)."""
+    """Efektywne zmienne DANACO_CODE_CLI_TOOLS_*: znane z domyślną wartością oraz dodatkowe ustawione w środowisku (wartości maskowane)."""
     rows = []
     defaults = config_defaults()
     known = {name for name, _ in defaults}

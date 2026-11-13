@@ -129,7 +129,7 @@ ffprobe -v error -show_entries format=duration -of csv=p=0 tekst.mp4
 ```
 
 Treść z pliku (`textfile=…:expansion=none`) nie wymaga cytowania `:`, `%` i apostrofów. Rozmiar względem
-wysokości (`h*0.06`) działa w każdej rozdzielczości. Zawsze `fontfile=` z `zasoby/kroje`.
+wysokości (`h*0.06`) działa w każdej rozdzielczości. Zawsze `fontfile=` z `assets/kroje`.
 
 ### Przepis 6. Napisy wypalone w pionie 9:16, rozmiar w pikselach
 
@@ -235,7 +235,7 @@ for f in pion.mp4 kwadrat.mp4; do ffprobe -v error -show_entries stream=width,he
 | plik nie gra w przeglądarce lub telefonie | 4:2:2/4:4:4 albo RGB | `-pix_fmt yuv420p` |
 | odtwarzanie startuje dopiero po pobraniu całości | `moov` na końcu | `-movflags +faststart` |
 | `No option name near …` w drawtext | `:` `'` `%` w `text=` | `textfile=…:expansion=none` |
-| prostokąty zamiast polskich liter | krój bez glifów | `fontfile=` z `zasoby/kroje`, kontrola klatką |
+| prostokąty zamiast polskich liter | krój bez glifów | `fontfile=` z `assets/kroje`, kontrola klatką |
 | napisy kilka razy za duże w pionie | wysokość wirtualna 288 linii | `PlayResX/Y` = wymiary filmu (przepis 6) |
 | `libvmaf` bez wyniku | różne formaty lub rozdzielczości | `format=yuv420p`, `scale` (przepis 3) |
 | `error code: -22` przy `xfade`, `vstack` | różne wymiary, kl./s albo SAR strumieni | wyrównaj `scale`, `fps`, `setsar=1` (skrypt montażu) |

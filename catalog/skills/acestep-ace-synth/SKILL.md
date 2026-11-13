@@ -1,6 +1,6 @@
 ---
 name: acestep-ace-synth
-description: "Muzyka i piosenki z tekstem po polsku na CPU, od koncepcji do utworu w celu dostawy: ACE-Step 1.5 (acestep.cpp, GGUF) — etap 2 renderuje kody audio modelem DiT i VAE do WAV 48 kHz, z --src-audio robi repaint odcinka i cover. Paczka uczy pętli: koncepcja brzmienia (nastrój, tempo, instrumentarium, struktura, związek z marką lub filmem), caption i tekst z sekcjami, warianty krótkie 10–20 s, ocena miarami (Audiobox CE/PQ, LUFS, widmo, cisza na końcu), wybór, pełny utwór, mastering do −14 LUFS (sieć) lub −23 LUFS (film). Używaj zawsze, gdy pada: muzyka do filmu lub reklamy, piosenka z tekstem, dżingiel, podkład, motyw marki, zrób utwór, popraw jeden takt. Podkład instrumentalny, pętla i efekt to python-stable-audio, lektor python-lektor-voxcpm."
+description: "Muzyka i piosenki z tekstem po polsku na CPU, od koncepcji do utworu w celu dostawy: ACE-Step 1.5 (acestep.cpp, GGUF) — krok syntezy dźwięku renderuje kody audio modelem DiT i VAE do WAV 48 kHz, z --src-audio robi repaint odcinka i cover. Paczka uczy pętli: koncepcja brzmienia (nastrój, tempo, instrumentarium, struktura, związek z marką lub filmem), caption i tekst z sekcjami, warianty krótkie 10–20 s, ocena miarami (Audiobox CE/PQ, LUFS, widmo, cisza na końcu), wybór, pełny utwór, mastering do −14 LUFS (sieć) lub −23 LUFS (film). Używaj zawsze, gdy pada: muzyka do filmu lub reklamy, piosenka z tekstem, dżingiel, podkład, motyw marki, zrób utwór, popraw jeden takt. Podkład instrumentalny, pętla i efekt to python-stable-audio, lektor python-lektor-voxcpm."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -13,8 +13,8 @@ metadata:
 
 # acestep-ace-synth — muzyka od koncepcji do dostawy
 
-`acestep-ace-synth` to etap 2 potoku ACE-Step 1.5 (silnik C++ `acestep.cpp`, modele GGUF, CPU, bez sieci). Etap 1 (`acestep-ace-lm`)
-zamienia opis i tekst na kody audio, etap 2 koduje warunek tekstowy, generuje latenty modelem DiT i dekoduje VAE do 48 kHz stereo.
+`acestep-ace-synth` to krok syntezy dźwięku w potoku ACE-Step 1.5 (silnik C++ `acestep.cpp`, modele GGUF, CPU, bez sieci). Krok kodów audio (`acestep-ace-lm`)
+zamienia opis i tekst na kody audio, krok syntezy dźwięku koduje warunek tekstowy, generuje latenty modelem DiT i dekoduje VAE do 48 kHz stereo.
 Daje to, czego agent nie zrobi z głowy: piosenkę z wokalem, także po polsku, i utwór z formą (wstęp, zwrotka, refren, wybrzmienie).
 
 Model nie ma jednak pomysłu ani gustu. Wynik jest tak dobry, jak koncepcja, którą mu dasz, i jak ocena, którą zrobisz po generowaniu.
@@ -23,10 +23,10 @@ Pierwsze losowanie jest zwykle poprawne i anonimowe. Ta paczka uczy całej pętl
 ## Jak myśleć o zadaniu
 
 1. **Koncepcja przed tagami.** Rdzeń w jednym zdaniu, złoża znaczeń marki lub filmu przełożone na brzmienie, trzy kierunki
-   o różnych ideach, test (`references/koncepcja-brzmienia.md`, karta `assets/karta-brzmienia.yaml`). Błąd typowy: poprawna
+   o różnych ideach, test (`references/sound-concept.md`, karta `assets/karta-brzmienia.yaml`). Błąd typowy: poprawna
    technicznie muzyka „epic cinematic”, która pasuje do każdej marki i do żadnej.
 2. **Krótko, potem długo.** Warianty 10–20 s (jeden na kierunek), wybór, dopiero potem pełny utwór. Czas rośnie z długością
-   (`references/pomiary.md`), więc pełny utwór z niewybranego kierunku to najdroższy błąd.
+   (`references/measurements.md`), więc pełny utwór z niewybranego kierunku to najdroższy błąd.
 3. **Miara uzupełnia słuch, której nie masz.** Nie odsłuchasz pliku, ale zmierzysz: Audiobox (CE, PQ), głośność LUFS, true peak, udział
    pasm, krawędź widma, ciszę na końcu (`scripts/ocena-wariantow.sh`). Miary odsiewają wady; o idei decydujesz Ty.
 4. **Mastering na końcu i do celu.** Surowy wynik generatora jest blisko 0 dBFS. Do sieci −14 LUFS, do filmu −23 LUFS,
@@ -36,7 +36,7 @@ Pierwsze losowanie jest zwykle poprawne i anonimowe. Ta paczka uczy całej pętl
 
 | Zadanie | Program |
 |---|---|
-| piosenka z tekstem, wokal, utwór z formą | `acestep-ace-lm` (etap 1) i `acestep-ace-synth` (etap 2) |
+| piosenka z tekstem, wokal, utwór z formą | `acestep-ace-lm` (krok kodów audio) i `acestep-ace-synth` (krok syntezy dźwięku) |
 | poprawka jednego taktu lub wersu, wstęp, zakończenie, nowa aranżacja gotowego nagrania | `acestep-ace-synth --src-audio` |
 | wiele zamówień bez ponownego ładowania modeli | `acestep-ace-server` |
 | opis nagrania (tempo, tonacja, tekst) | `acestep-ace-understand` |
@@ -55,21 +55,21 @@ Pierwsze losowanie jest zwykle poprawne i anonimowe. Ta paczka uczy całej pętl
 | modele LM | `acestep-5Hz-lm-1.7B-Q8_0.gguf` (domyślny), `…-4B-Q8_0.gguf` |
 | wynik | WAV 48 kHz stereo (`wav16`, `wav24`, `wav32`) albo `mp3`; nazwa z dopisanym `0` (`p0.json` → `p00.wav`) |
 | pamięć | szczyt ok. 3,3 GB (synteza), ok. 4 GB (LM) |
-| czas | zależy od obciążenia serwera; zmierzone liczby w `references/pomiary.md` |
+| czas | zależy od obciążenia serwera; zmierzone liczby w `references/measurements.md` |
 | próby | `nice -n 10`, `timeout`, najwyżej 4–8 wątków (`OMP_NUM_THREADS`), jeden proces modelu naraz |
 
 ## Przepływ pracy (skrót)
 
 1. **Karta brzmienia** (`assets/karta-brzmienia.yaml`): rdzeń, złoża, trzy kierunki, struktura w sekundach, `bpm`, tonacja, cel dostawy.
-2. **Caption i tekst** (`references/tagi-i-tekst.md`): opis po angielsku w kolejności gatunek, instrumenty, wokal, nastrój, tempo,
+2. **Caption i tekst** (`references/tags-and-text.md`): opis po angielsku w kolejności gatunek, instrumenty, wokal, nastrój, tempo,
    produkcja; tekst z `[verse]`, `[chorus]` albo `[Instrumental]`. Zapisz `warianty.tsv` (wzór: `assets/warianty-wzor.tsv`).
-3. **Warianty:** `bash "$SKILL_DIR/scripts/seria-wariantow.sh" warianty.tsv w` — dla każdego wiersza etap 1, etap 2 i `w/NAZWA.wav`.
+3. **Warianty:** `bash "$SKILL_DIR/scripts/seria-wariantow.sh" warianty.tsv w` — dla każdego wiersza krok kodów audio, krok syntezy dźwięku i `w/NAZWA.wav`.
 4. **Miary:** `bash "$SKILL_DIR/scripts/ocena-wariantow.sh" w/` — `miary.tsv` z CE, PQ, LUFS, true peak, pasmami, ciszą na końcu.
-5. **Wybór:** progi z `references/kryteria-jakosci.md`; wpis w karcie: wariant, ziarno, powód z liczbami.
+5. **Wybór:** progi z `references/quality-criteria.md`; wpis w karcie: wariant, ziarno, powód z liczbami.
 6. **Pełny utwór:** ten sam opis i ziarna, `duration` docelowe, tekst rozszerzony do proporcji zwrotka-refren; poprawki odcinków repaintem.
 7. **Dostawa:** `bash "$SKILL_DIR/scripts/dostawa.sh" utwor.wav siec` (lub `film`, `podklad`); wynik ZGODNY albo kod 1.
 
-Szczegóły kroków, decyzje na rozwidleniach i budżet czasu: `references/przeplyw-pracy.md`.
+Szczegóły kroków, decyzje na rozwidleniach i budżet czasu: `references/workflow.md`.
 
 ## Pola żądania istotne dla syntezy
 
@@ -177,20 +177,20 @@ tak poprawia się jeden nieudany takt albo wers lub zakończenie, które urywa s
 | repaint zmienia całe nagranie | źródło MP3 (straty kodowania ok. −34 dB) | źródło WAV |
 | przeciążony serwer | kilka modeli naraz | jeden proces, `nice -n 10`, `timeout` |
 
-Dalsze objawy i naprawy: `references/diagnoza.md`.
+Dalsze objawy i naprawy: `references/diagnosis.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/koncepcja-brzmienia.md` | zanim napiszesz pierwszy tag: rdzeń, złoża, kierunki, nastrój na parametry, związek z filmem |
-| `references/tagi-i-tekst.md` | pisanie caption i tekstu z sekcjami, polski śpiew, długość tekstu do długości utworu |
-| `references/przeplyw-pracy.md` | kolejność kroków, budżet czasu, wybór modelu, integracje z innymi programami |
-| `references/kryteria-jakosci.md` | progi liczbowe wyboru wariantu i dostawy, lista kontrolna przed oddaniem |
-| `references/pomiary.md` | czasy generowania i oceny ACE-Step wobec Stable Audio i MusicGen na tych samych opisach |
-| `references/bledy-typowe-agenta.md` | czego agent zwykle nie robi i jak to naprawić |
-| `references/diagnoza.md` | objaw, przyczyna, naprawa |
-| `scripts/seria-wariantow.sh` | seria wariantów z `warianty.tsv`: etap 1, etap 2, czasy |
+| `references/sound-concept.md` | zanim napiszesz pierwszy tag: rdzeń, złoża, kierunki, nastrój na parametry, związek z filmem |
+| `references/tags-and-text.md` | pisanie caption i tekstu z sekcjami, polski śpiew, długość tekstu do długości utworu |
+| `references/workflow.md` | kolejność kroków, budżet czasu, wybór modelu, integracje z innymi programami |
+| `references/quality-criteria.md` | progi liczbowe wyboru wariantu i dostawy, lista kontrolna przed oddaniem |
+| `references/measurements.md` | czasy generowania i oceny ACE-Step wobec Stable Audio i MusicGen na tych samych opisach |
+| `references/common-agent-mistakes.md` | czego agent zwykle nie robi i jak to naprawić |
+| `references/diagnosis.md` | objaw, przyczyna, naprawa |
+| `scripts/seria-wariantow.sh` | seria wariantów z `warianty.tsv`: krok kodów audio, krok syntezy dźwięku, czasy |
 | `scripts/ocena-wariantow.sh` | tabela miar wariantów (Audiobox, LUFS, true peak, widmo, cisza na końcu) |
 | `scripts/widmo.py` | miary techniczne bez Audiobox: LUFS, true peak, próbki obcięte, pasma, krawędź widma, cisza na końcu |
 | `scripts/dostawa.sh`, `scripts/dostawa.py` | mastering do celu sieci, filmu lub podkładu pod lektora z kontrolą wyniku |

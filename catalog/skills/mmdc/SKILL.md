@@ -104,7 +104,7 @@ Wzorzec: `mmdc -i wejście -o wyjście [opcje]`.
 W piaskownicy agenta (`run_program`) Chromium bez dodatkowej flagi nie startuje: `mmdc` kończy się kodem 2 i nie
 tworzy pliku. Dlatego w każdym wywołaniu podawaj `-p pcfg.json`, gdzie plik zawiera `{"args":["--no-sandbox"]}`.
 Skrypt `scripts/przygotuj-konfiguracje.sh` tworzy ten plik, a `scripts/renderuj-diagram.sh` sam go używa. Uzasadnienie
-i szczegóły: `references/svg-poza-przegladarka-i-motyw-marki.md`.
+i szczegóły: `references/svg-outside-browser-and-brand-theme.md`.
 
 ## 6. Zasady działania
 
@@ -129,7 +129,7 @@ i szczegóły: `references/svg-poza-przegladarka-i-motyw-marki.md`.
 | PDF jednej strony | 0,70 s |
 
 Każde wywołanie startuje Chromium, co dodaje od 0,4 do 0,6 s; na serwerze współdzielonym nie uruchamiaj dziesiątek
-instancji naraz. Pełna tabela: `references/typy-diagramow-i-skladnia.md`.
+instancji naraz. Pełna tabela: `references/diagram-types-and-syntax.md`.
 
 ## 8. Przepisy
 
@@ -352,7 +352,7 @@ Na serwerze współdzielonym użyj pętli sekwencyjnej (przepis 12) albo opcji `
 
 ## 11. Składnia i typy
 
-Wzory składni, dobór typu, czasy i kryteria czytelności: `references/typy-diagramow-i-skladnia.md`.
+Wzory składni, dobór typu, czasy i kryteria czytelności: `references/diagram-types-and-syntax.md`.
 
 ## 12. Diagnoza: diagram nie powstaje albo wygląda źle
 
@@ -476,8 +476,8 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/typy-diagramow-i-skladnia.md` | gdy trzeba dobrać typ diagramu, napisać źródło, ocenić czytelność albo czasy renderu |
-| `references/svg-poza-przegladarka-i-motyw-marki.md` | gdy SVG ma wyjść poza przeglądarkę, trzeba zrobić motyw marki lub naprawić Chromium w piaskownicy |
+| `references/diagram-types-and-syntax.md` | gdy trzeba dobrać typ diagramu, napisać źródło, ocenić czytelność albo czasy renderu |
+| `references/svg-outside-browser-and-brand-theme.md` | gdy SVG ma wyjść poza przeglądarkę, trzeba zrobić motyw marki lub naprawić Chromium w piaskownicy |
 | `scripts/przygotuj-konfiguracje.sh` | gdy trzeba utworzyć pliki `pcfg.json` i `motyw-marki.json` (przepisy 2 i 10) |
 | `scripts/renderuj-diagram.sh` | gdy trzeba wyrenderować diagram z kontrolą kodu wyjścia i `foreignObject` (przepis 11) |
 

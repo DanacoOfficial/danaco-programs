@@ -168,6 +168,7 @@
     },
     {
       "command": "comfyui",
+      "skill_required": true,
       "id": "danaco-id-0954",
       "path": "/danaco-nexus/danaco-programs/bin/comfyui",
       "category": "images",
@@ -236,6 +237,7 @@
     },
     {
       "command": "darktable-cli",
+      "skill_required": true,
       "id": "danaco-id-0957",
       "path": "/danaco-nexus/danaco-programs/bin/darktable-cli",
       "category": "images",
@@ -403,6 +405,7 @@
     },
     {
       "command": "exiftool",
+      "skill_required": true,
       "id": "danaco-id-0964",
       "path": "/danaco-nexus/danaco-programs/bin/exiftool",
       "category": "images",
@@ -672,6 +675,7 @@
     },
     {
       "command": "magick",
+      "skill_required": true,
       "id": "danaco-id-0976",
       "path": "/danaco-nexus/danaco-programs/bin/magick",
       "category": "images",
@@ -1020,6 +1024,7 @@
     },
     {
       "command": "realesrgan",
+      "skill_required": true,
       "id": "danaco-id-0990",
       "path": "/danaco-nexus/danaco-programs/bin/realesrgan",
       "category": "images",
@@ -1174,6 +1179,7 @@
     },
     {
       "command": "vips",
+      "skill_required": true,
       "id": "danaco-id-0997",
       "path": "/danaco-nexus/danaco-programs/bin/vips",
       "category": "images",

@@ -93,7 +93,7 @@ Objaw: test pada po zmianie, agent dopisuje `@pytest.mark.skip`, `xfail`, `it.sk
 później”. To jest ukrycie wyniku pomiaru.
 
 Dobrze: test pada, bo kod albo test jest błędny. Ustal, które, i napraw to. Jeśli test jest błędny, popraw jego
-oczekiwanie z uzasadnieniem w raporcie (punkt 9). Kontrola zgłasza dodane pominięcia jako wydmuszkę, a
+oczekiwanie z uzasadnieniem w raporcie (zasada „Raport zawiera tylko liczby z ostatniego przebiegu” w SKILL.md). Kontrola zgłasza dodane pominięcia jako wydmuszkę, a
 `bypass-check.py` jako obejście.
 
 ## 8. Obniżenie progu lub zawężenie pomiaru zamiast dopisania testu

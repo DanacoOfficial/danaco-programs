@@ -67,7 +67,7 @@ usuwa swój katalog roboczy po sukcesie.
 | 02.10.2026 | 2 s, 50 klatek, 540×960 | 5, deepcache, 8 wątków | 565 s |
 
 Przybliżenie: czas ≈ klatki × kroki × ok. 3 s. Podwójna wartość `--guidance_scale` powyżej 1,0 mniej więcej
-dwukrotnie wydłuża pracę. Więcej w `references/koszt-i-jakosc.md`.
+dwukrotnie wydłuża pracę. Więcej w `references/cost-and-quality.md`.
 
 ## Pułapki
 
@@ -94,8 +94,8 @@ dwukrotnie wydłuża pracę. Więcej w `references/koszt-i-jakosc.md`.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/koszt-i-jakosc.md` | liczenie czasu, dobór kroków, kompromis jakość-czas, praca w tle |
-| `references/metryki-synchronizacji.md` | ocena wyniku liczbą (SyncNet) i wzrokiem, kryteria przyjęcia |
+| `references/cost-and-quality.md` | liczenie czasu, dobór kroków, kompromis jakość-czas, praca w tle |
+| `references/synchronization-metrics.md` | ocena wyniku liczbą (SyncNet) i wzrokiem, kryteria przyjęcia |
 | `scripts/latentsync.sh` | uruchomienie przebiegu we własnym katalogu roboczym |
 | `scripts/kontrola-wyniku.sh` | sprawdzenie długości i ścieżek wyniku względem nagrania |
 

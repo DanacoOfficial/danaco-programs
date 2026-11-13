@@ -140,7 +140,7 @@ python3 -c "import json; c=json.load(open('wynik.json'))['comments']; print([(k[
 
 ## Pliki paczki
 
-- `references/kody-i-integracje.md` — czytaj, gdy trzeba naprawić konkretny kod SC (tabela
+- `references/codes-and-integrations.md` — czytaj, gdy trzeba naprawić konkretny kod SC (tabela
   najczęstszych z poprawkami), włączyć reguły opcjonalne albo wpiąć shellcheck w lefthook,
   pre-commit lub raport dla całego repozytorium.
 - `assets/shellcheckrc` — wzorcowy `.shellcheckrc` projektu (skopiuj do korzenia repozytorium jako

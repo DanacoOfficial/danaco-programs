@@ -122,7 +122,7 @@ git reset -q --hard 'HEAD@{1}'
 
 Przed każdą operacją przepisującą historię załóż tani punkt powrotu: `git branch kopia-$(date +%H%M)`.
 Rebase bez terminala, `range-diff`, `cherry-pick` i zasady publikacji przepisanej historii:
-`references/historia-i-odzyskiwanie.md`.
+`references/history-and-recovery.md`.
 
 ## Duże repozytoria: klon częściowy, sparse, płytki, worktree
 
@@ -190,7 +190,7 @@ dla człowieka. `git grep -n wzorzec -- '*.py'` przeszukuje tylko pliki śledzon
 
 - `scripts/repo-probne.sh` — uruchom, gdy potrzebujesz powtarzalnego repozytorium do prób (bisect,
   follow, klony częściowe, worktree); tworzy `<katalog>/repo` i `<katalog>/zdalne.git`.
-- `references/historia-i-odzyskiwanie.md` — czytaj przed przepisywaniem historii (rebase bez
+- `references/history-and-recovery.md` — czytaj przed przepisywaniem historii (rebase bez
   terminala, squash, range-diff, cherry-pick, publikacja z `--force-with-lease`) i przy diagnozie
   typowych błędów gita na tym serwerze.
 

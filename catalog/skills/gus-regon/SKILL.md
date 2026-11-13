@@ -129,7 +129,7 @@ przeważające, daty zawieszenia lub zakończenia działalności (jeśli są) i 
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/raporty-i-pola.md](references/raporty-i-pola.md) | gdy wybierasz raport (P, F, LP, LF, PKD), czytasz pola wyniku, dostajesz `ErrorCode` albo konfigurujesz klucz produkcyjny |
+| [references/reports-and-fields.md](references/reports-and-fields.md) | gdy wybierasz raport (P, F, LP, LF, PKD), czytasz pola wyniku, dostajesz `ErrorCode` albo konfigurujesz klucz produkcyjny |
 
 ---
 

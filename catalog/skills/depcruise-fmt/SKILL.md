@@ -152,7 +152,7 @@ grep -c 'is not valid JSON' blad.txt
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/formaty-filtry-i-ci.md` | dobór formatu do odbiorcy, kombinacje filtrów, struktura wyniku JSON, wpięcie w CI z artefaktami |
+| `references/formats-filters-and-ci.md` | dobór formatu do odbiorcy, kombinacje filtrów, struktura wyniku JSON, wpięcie w CI z artefaktami |
 | `assets/projekt-probny/.dependency-cruiser.cjs` | reguły projektu próbnego (warstwy, cykle, sieroty) |
 | `assets/projekt-probny/src/ui/widok.js` | moduł UI importujący warstwę danych na skróty |
 | `assets/projekt-probny/src/domena/faktura.js` | moduł domeny, część cyklu z warstwą danych |

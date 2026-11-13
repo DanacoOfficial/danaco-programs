@@ -38,7 +38,7 @@ URUCHAMIANIE = {"DANACO_CODE_CLI_BACKGROUND_AGENTS_LAUNCH_ENABLED": "1", "DANACO
 
 def without_account_variables() -> dict:
     """Środowisko procesu bez zmiennych Danaco plików kont (test nie dziedziczy wartości z sesji, w której go uruchomiono)."""
-    return {k: v for k, v in os.environ.items() if not k.startswith(("DANACO_CODE_CLI_", "DCC_"))}
+    return {k: v for k, v in os.environ.items() if not k.startswith(("DANACO_CODE_CLI_", "DANACO_CODE_CLI_"))}
 
 
 class MockStore:
@@ -80,7 +80,7 @@ class BaseCase(unittest.TestCase):
         RG.registry_dir = lambda: os.path.join(self.tmp.name, "rejestr")
         self.srodowisko = mock.patch.dict(os.environ, URUCHAMIANIE, clear=False)
         self.srodowisko.start()
-        for nazwa in [k for k in os.environ if k.startswith("DCC_") or (k.startswith("DANACO_CODE_CLI_") and k not in URUCHAMIANIE)
+        for nazwa in [k for k in os.environ if (k.startswith("DANACO_CODE_CLI_") and k not in URUCHAMIANIE)
                       or k in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID")]:
             os.environ.pop(nazwa)
 
@@ -122,55 +122,55 @@ class UruchamianieTests(BaseCase):
         self.assertNotIn("czas_pracy_s", dane)
 
     def test_allowed_types_and_default(self) -> None:
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_FILTER_ENABLED="1", DCC_BACKGROUND_AGENT_TYPES_ALLOWED="rozpoznanie,planowanie",
-                   DCC_BACKGROUND_AGENT_DEFAULT_TYPE="rozpoznanie")
-        self.assert_refusal(r"rodzaj agenta 'wykonawca' niedozwolony.*DCC_BACKGROUND_AGENT_TYPES_ALLOWED", typ="wykonawca")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_FILTER_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_ALLOWED="rozpoznanie,planowanie",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_DEFAULT_TYPE="rozpoznanie")
+        self.assert_refusal(r"rodzaj agenta 'wykonawca' niedozwolony.*DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_ALLOWED", typ="wykonawca")
         self.assertEqual(A.launch("s1", "", "zadanie", katalog_roboczy=self.cwd, czekaj_s=0)["typ"], "rozpoznanie")
         os.environ["DANACO_CODE_CLI_BACKGROUND_AGENT_TYPES_FILTER_ENABLED"] = "0"  # głowa 0: członkowie nie działają
         self.assertEqual(self.start(typ="wykonawca")["typ"], "wykonawca")
 
     def test_allowed_and_required_roles(self) -> None:
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_ROLES_FILTER_ENABLED="1", DCC_BACKGROUND_AGENT_ROLES_ALLOWED="researcher",
-                   DCC_BACKGROUND_AGENT_ROLE_REQUIRED="1")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_ROLES_FILTER_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_ROLES_ALLOWED="researcher",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_ROLE_REQUIRED="1")
         self.assert_refusal(r"wymaga roli zespołu")
         self.assert_refusal(r"rola 'controller' niedozwolona", typ="", role="controller")
         self.assertEqual(self.start(typ="", role="researcher")["rola"], "researcher")
 
     def test_effort_highest_and_default(self) -> None:
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_EFFORT_MAX="medium",
-                   DCC_BACKGROUND_AGENT_EFFORT_DEFAULT="low")
-        self.assert_refusal(r"effort 'high' powyżej najwyższego dozwolonego 'medium'.*DCC_BACKGROUND_AGENT_EFFORT_MAX", effort="high")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_MAX="medium",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_DEFAULT="low")
+        self.assert_refusal(r"effort 'high' powyżej najwyższego dozwolonego 'medium'.*DANACO_CODE_CLI_BACKGROUND_AGENT_EFFORT_MAX", effort="high")
         self.assertEqual(self.start()["effort"], "low")
         self.assertEqual(self.start(effort="medium")["effort"], "medium")
 
     def test_turns_and_budget(self) -> None:
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_TURNS_MAX="50",
-                   DCC_BACKGROUND_AGENT_TURNS_DEFAULT="20", DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_LIMIT_ENABLED="1",
-                   DCC_BACKGROUND_AGENT_BUDGET_MAX_USD="5")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_MAX="50",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_TURNS_DEFAULT="20", DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_LIMIT_ENABLED="1",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_MAX_USD="5")
         self.assert_refusal(r"max_turns 60 powyżej limitu 50", max_turns=60)
         self.assert_refusal(r"budget_usd 9 USD powyżej limitu 5 USD", budget_usd=9)
         dane = self.start()
         self.assertEqual((dane["max_turns"], dane["budget_usd"]), (20, 5.0))  # bez budżetu w zleceniu: budżet najwyższy
-        os.environ.pop("DCC_BACKGROUND_AGENT_BUDGET_MAX_USD")
-        self.set_account(DCC_BACKGROUND_AGENT_BUDGET_REQUIRED="1")
-        self.assert_refusal(r"wymaga budżetu.*DCC_BACKGROUND_AGENT_BUDGET_REQUIRED")
+        os.environ.pop("DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_MAX_USD")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_REQUIRED="1")
+        self.assert_refusal(r"wymaga budżetu.*DANACO_CODE_CLI_BACKGROUND_AGENT_BUDGET_REQUIRED")
         self.assertEqual(self.start(budget_usd=2)["budget_usd"], 2.0)
 
     def test_session_limits_total_type_and_cost(self) -> None:
         self.agent("s9", 1, typ="weryfikator", koszt_laczny_usd=3.0)
         self.agent("s9", 2, typ="ogolny", stan="gotowy", koszt_laczny_usd=4.5)
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TYPE_LIMITS_ENABLED="1", DCC_BACKGROUND_AGENT_VERIFIER_RUNNING_MAX="1")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TYPE_LIMITS_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_VERIFIER_RUNNING_MAX="1")
         self.assert_refusal(r"pracuje już 1 agentów rodzaju weryfikator", sesja="s9", typ="weryfikator")
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_COST_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENTS_SESSION_COST_MAX_USD="7")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_COST_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENTS_SESSION_COST_MAX_USD="7")
         self.assert_refusal(r"wydali już 7.50 USD \(limit sesji 7 USD\)", sesja="s9")
-        os.environ["DCC_BACKGROUND_AGENTS_SESSION_COST_MAX_USD"] = "100"
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_TOTAL_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENTS_SESSION_TOTAL_MAX="2")
+        os.environ["DANACO_CODE_CLI_BACKGROUND_AGENTS_SESSION_COST_MAX_USD"] = "100"
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_TOTAL_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENTS_SESSION_TOTAL_MAX="2")
         self.assert_refusal(r"uruchomiła już 2 agentów w tle \(limit łączny 2\)", sesja="s9")
         self.assertEqual(self.start(sesja="inna")["nr"], 1)  # limity dotyczą jednej sesji
 
     def test_order_content(self) -> None:
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_SIZE_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_TASK_MIN_CHARS="30",
-                   DCC_BACKGROUND_AGENT_TASK_MAX_CHARS="60", DCC_BACKGROUND_AGENT_DESCRIPTION_REQUIRED="1")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_SIZE_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_MIN_CHARS="30",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_TASK_MAX_CHARS="60", DANACO_CODE_CLI_BACKGROUND_AGENT_DESCRIPTION_REQUIRED="1")
         self.assert_refusal(r"zadanie ma 15 znaków, najmniej 30", zadanie="zadanie krótkie", opis="cel")
         self.assert_refusal(r"najwyżej 60", zadanie="x" * 61, opis="cel")
         self.assert_refusal(r"wymaga krótkiego opisu", zadanie="z" * 40)
@@ -178,7 +178,7 @@ class UruchamianieTests(BaseCase):
 
     def test_write_scope_required(self) -> None:
         self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_WRITE_SCOPE_REQUIRED_ENABLED="1",
-                   DCC_BACKGROUND_AGENT_WRITE_SCOPE_EXEMPT_TYPES="rozpoznanie", DCC_BACKGROUND_AGENT_WRITE_SCOPE_MAX_PATHS="1")
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_WRITE_SCOPE_EXEMPT_TYPES="rozpoznanie", DANACO_CODE_CLI_BACKGROUND_AGENT_WRITE_SCOPE_MAX_PATHS="1")
         self.assert_refusal(r"agent rodzaju ogolny wymaga zakresu zapisu")
         self.assertEqual(self.start(typ="rozpoznanie")["typ"], "rozpoznanie")
         a, b = os.path.join(self.cwd, "a"), os.path.join(self.cwd, "b")
@@ -186,10 +186,10 @@ class UruchamianieTests(BaseCase):
         self.assertEqual(self.start(write_scope=[a])["write_scope"], [os.path.realpath(a)])
 
     def test_worktree_prohibition_and_obligation(self) -> None:
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_POLICY_ENABLED="1", DCC_BACKGROUND_AGENT_WORKTREE_FORBIDDEN="1")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_POLICY_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_FORBIDDEN="1")
         self.assert_refusal(r"worktree\) jest wyłączone", worktree=True)
-        os.environ["DCC_BACKGROUND_AGENT_WORKTREE_FORBIDDEN"] = "0"
-        self.set_account(DCC_BACKGROUND_AGENT_WORKTREE_FORCED_TYPES="wykonawca")
+        os.environ["DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_FORBIDDEN"] = "0"
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_WORKTREE_FORCED_TYPES="wykonawca")
         self.assert_refusal(r"worktree wymaga repozytorium git", typ="wykonawca")  # obowiązek: start z worktree (katalog bez gita)
         self.assertIsNone(self.start(typ="ogolny")["worktree"])
 
@@ -202,7 +202,7 @@ class UruchamianieTests(BaseCase):
             self.assertEqual(self.start(katalog_roboczy=wewnatrz)["katalog_roboczy"], wewnatrz)
 
     def test_consent_required_for_type(self) -> None:
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED="1", DCC_BACKGROUND_AGENT_CONSENT_TYPES="orkiestrator")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_REQUIRED_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_CONSENT_TYPES="orkiestrator")
         with mock.patch.object(S, "Store", MockStore), mock.patch.object(S, "consume_approval", return_value=None):
             self.assert_refusal(r"rodzaju orkiestrator wymaga zgody Danaco Official.*/zespol-zgoda-on", typ="orkiestrator")
             self.assertEqual(self.start(typ="ogolny")["typ"], "ogolny")  # rodzaj spoza listy: bez zgody
@@ -210,25 +210,25 @@ class UruchamianieTests(BaseCase):
             self.assertEqual(self.start(typ="orkiestrator")["typ"], "orkiestrator")
 
     def test_process_parameters_and_snapshot_for_agent(self) -> None:
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RUNTIME_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_RUNTIME_SECONDS="600",
-                   DCC_BACKGROUND_AGENT_IDLE_CLOSE_SECONDS="30", DANACO_CODE_CLI_BACKGROUND_AGENT_MODEL_ACCOUNTS_FILTER_ENABLED="1",
-                   DCC_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED="account-1,account-4", DCC_BACKGROUND_AGENT_SESSION_ACCOUNT_SHARED="1",
-                   DANACO_CODE_CLI_BACKGROUND_AGENT_TOOLS_DENY_ENABLED="1", DCC_BACKGROUND_AGENT_TOOLS_DENIED="WebFetch",
-                   DANACO_CODE_CLI_MAIN_AGENT_TOOLS_DENY_ENABLED="1", DCC_MAIN_AGENT_TOOLS_DENIED="Bash")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RUNTIME_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_RUNTIME_SECONDS="600",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_IDLE_CLOSE_SECONDS="30", DANACO_CODE_CLI_BACKGROUND_AGENT_MODEL_ACCOUNTS_FILTER_ENABLED="1",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_MODEL_ACCOUNTS_ALLOWED="account-1,account-4", DANACO_CODE_CLI_BACKGROUND_AGENT_SESSION_ACCOUNT_SHARED="1",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_TOOLS_DENY_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_TOOLS_DENIED="WebFetch",
+                   DANACO_CODE_CLI_MAIN_AGENT_TOOLS_DENY_ENABLED="1", DANACO_CODE_CLI_MAIN_AGENT_TOOLS_DENIED="Bash")
         dane = self.start()
         self.assertEqual((dane["czas_pracy_s"], dane["zamkniecie_po_bezczynnosci_s"]), (600, 30))
         self.assertEqual((dane["konta_modelu_dozwolone"], dane["konto_sesji_wspolne"]), (["account-1", "account-4"], True))
         # Do procesu agenta trafiają tylko zasady agentów w tle, nie zasady agenta głównego.
         self.assertEqual(dane["zmienne_konta"], {"DANACO_CODE_CLI_BACKGROUND_AGENT_TOOLS_DENY_ENABLED": "1",
-                                                 "DCC_BACKGROUND_AGENT_TOOLS_DENIED": "WebFetch"})
+                                                 "DANACO_CODE_CLI_BACKGROUND_AGENT_TOOLS_DENIED": "WebFetch"})
         self.assertEqual(A.agent_account_variables({**dane, "zmienne_konta": {**dane["zmienne_konta"], "PATH": "/zly"}}),
                          dane["zmienne_konta"])
         # Konto modelu wybiera pula bramy API (plan 4.2 G2–G4): proces w tle dostaje wyłącznie zmienne procesu w tle.
         tlo = A.background_environment({**dane, "nr": 7, "typ": "ogolny", "blokady": "sleep", "write_scope": ["/x"]})
         self.assertEqual((tlo["DANACO_SUBAGENT"], tlo["DANACO_SUBAGENT_NUMBER"], tlo["DANACO_WORK_DEFAULT_LOCKS"], tlo["DANACO_MODEL_ACCOUNT"]),
                          ("1", "7", "sleep", "gateway"))
-        self.assertEqual(tlo["DCC_BACKGROUND_AGENT_TOOLS_DENIED"], "WebFetch")
-        self.assertNotIn("DCC_MAIN_AGENT_TOOLS_DENIED", tlo)
+        self.assertEqual(tlo["DANACO_CODE_CLI_BACKGROUND_AGENT_TOOLS_DENIED"], "WebFetch")
+        self.assertNotIn("DANACO_CODE_CLI_MAIN_AGENT_TOOLS_DENIED", tlo)
         self.assertFalse(hasattr(A, "kolejnosc_kont_agenta"))
 
 
@@ -237,14 +237,14 @@ class RulesFromModeFilesTests(BaseCase):
 
     def test_start_burst_window(self) -> None:
         self.assertEqual(A.load_config()["okno_naraz_s"], 60)
-        self.set_account(DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="300")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="300")
         self.assertEqual(A.load_config()["okno_naraz_s"], 300)
-        self.set_account(DCC_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="0")  # spoza zakresu = agents.json
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_START_BURST_WINDOW_SECONDS="0")  # spoza zakresu = agents.json
         self.assertEqual(A.load_config()["okno_naraz_s"], 60)
 
     def test_team_budget(self) -> None:
         self.assertEqual(A.team_budget("t1"), 30.0)
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED="1", DCC_BACKGROUND_AGENTS_TEAM_BUDGET_USD="12")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENTS_TEAM_BUDGET_USD="12")
         self.assertEqual(A.team_budget("t1"), 12.0)
         sesja = os.path.join(self.tmp.name, "sesja")
         os.makedirs(sesja)
@@ -257,21 +257,21 @@ class RulesFromModeFilesTests(BaseCase):
 class MessagesAndViewsTests(BaseCase):
     def test_message_and_resume_limits_for_main_agent(self) -> None:
         self.agent("w1", 1, stan="gotowy", pid_runnera=None, wznowien=2)
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_RESUME_MAX="2")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_RESUME_MAX="2")
         with self.assertRaisesRegex(A.AgentError, r"wznawiany 2 razy \(limit 2\)"):
             A.message("w1", 1, "dalej", "agent główny")
         self.assertTrue(A.message("w1", 1, "od Danaco Official", "Danaco Official")["_wznowiony"])  # Danaco Official bez limitu
         self.assertEqual(A.read_json(os.path.join(A.agent_dir("w1", 1), "agent.json"))["wznowien"], 3)
         self.agent("w1", 2)  # pracujący: wiadomość bez wznowienia
         A.append_message(A.agent_dir("w1", 2), "agent główny", "zadanie")
-        self.set_account(DCC_BACKGROUND_AGENT_MESSAGES_MAX="1")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_MESSAGES_MAX="1")
         A.message("w1", 2, "pierwsza", "agent główny")
         with self.assertRaisesRegex(A.AgentError, r"dostał już 1 wiadomości \(limit 1\)"):
             A.message("w1", 2, "druga", "agent główny")
 
     def test_session_cost_blocks_resume(self) -> None:
         self.agent("w2", 1, stan="gotowy", pid_runnera=None, koszt_laczny_usd=12.0)
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_COST_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENTS_SESSION_COST_MAX_USD="10")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENTS_COST_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENTS_SESSION_COST_MAX_USD="10")
         with self.assertRaisesRegex(A.AgentError, r"limit sesji 10 USD"):
             A.message("w2", 1, "dalej", "agent główny")
 
@@ -282,11 +282,11 @@ class MessagesAndViewsTests(BaseCase):
         self.assertEqual(A.watch("p1", limit_s=0.2), "")
         self.assertFalse(A.wakeups_enabled())
         os.environ["DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATIONS_ENABLED"] = "1"
-        self.set_account(DCC_BACKGROUND_AGENT_NOTIFICATION_MAX_CHARS="40", DCC_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS="120")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_NOTIFICATION_MAX_CHARS="40", DANACO_CODE_CLI_BACKGROUND_AGENT_WAKEUP_INTERVAL_SECONDS="120")
         self.assertEqual((A.notification_limit(), A.odstep_wybudzen()), (40, 120.0))
         tekst = A.notifications("p1")
         self.assertIn("zakończył: Pierwsze zdanie wyniku jest dość długie…;", tekst)
-        self.set_account(DCC_BACKGROUND_AGENT_WAKEUP_ENABLED="0")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_WAKEUP_ENABLED="0")
         self.assertFalse(A.wakeups_enabled())
 
     def test_notifications_unchanged_without_variables(self) -> None:
@@ -299,21 +299,21 @@ class MessagesAndViewsTests(BaseCase):
     def test_truncated_result_without_full(self) -> None:
         wynik = "\n".join(f"wiersz {i}" for i in range(30))
         self.agent("r1", 1, stan="gotowy", koniec=A.teraz(), wynik=wynik)
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_SIZE_LIMIT_ENABLED="1", DCC_BACKGROUND_AGENT_RESULT_MAX_LINES="5",
-                   DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED="0")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_SIZE_LIMIT_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_MAX_LINES="5",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_FULL_ALLOWED="0")
         tekst = A.agent_description(A.load("r1", 1), True, pelny=True)
         self.assertIn("skrócony do 5 wierszy", tekst)
         self.assertNotIn("wiersz 5", tekst)
         self.assertNotIn("Pełny wynik w pliku", tekst)
-        self.assertIn("DCC_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0", tekst)
+        self.assertIn("DANACO_CODE_CLI_BACKGROUND_AGENT_RESULT_FULL_ALLOWED=0", tekst)
 
     def test_preview_steps_and_length(self) -> None:
         katalog = self.agent("v1", 1)
         with open(os.path.join(katalog, "przebieg.jsonl"), "w", encoding="utf-8") as plik:
             for i in range(6):
                 plik.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": f"krok {i} " + "x" * 200}]}}) + "\n")
-        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_DETAIL_ENABLED="1", DCC_BACKGROUND_AGENT_PREVIEW_STEPS="2",
-                   DCC_BACKGROUND_AGENT_PREVIEW_STEP_CHARS="50")
+        self.set_account(DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_DETAIL_ENABLED="1", DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_STEPS="2",
+                   DANACO_CODE_CLI_BACKGROUND_AGENT_PREVIEW_STEP_CHARS="50")
         tekst = A.preview_text("v1", 1)
         self.assertIn("Ostatnie kroki (2 z 6)", tekst)
         self.assertNotIn("krok 3", tekst)
@@ -325,7 +325,7 @@ class MessagesAndViewsTests(BaseCase):
         with mock.patch.dict(os.environ, {**podagent, "DANACO_CODE_CLI_BACKGROUND_AGENT_REQUESTS_ENABLED": "0"}):
             with self.assertRaisesRegex(A.AgentError, r"wyłączone w pliku konta"):
                 A.zglos("pytanie")
-        with mock.patch.dict(os.environ, {**podagent, "DCC_BACKGROUND_AGENT_REQUESTS_MAX": "1"}):
+        with mock.patch.dict(os.environ, {**podagent, "DANACO_CODE_CLI_BACKGROUND_AGENT_REQUESTS_MAX": "1"}):
             self.assertIn("Zgłoszenie #1", A.zglos("pierwsze"))
             with self.assertRaisesRegex(A.AgentError, r"Limit 1 zgłoszeń"):
                 A.zglos("drugie")
@@ -389,16 +389,16 @@ class SourceHeaderTests(BaseCase):
 class OrchestratorAndMainAgentTests(BaseCase):
     def test_orchestrator_environment(self) -> None:
         self.assertNotIn("CLAUDE_CODE_SUBAGENT_MODEL", A.orchestrator_environment())
-        self.set_account(DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL_FORCE_ENABLED="1", DCC_WORKFLOW_HELPERS_MODEL="claude-opus-4-8",
+        self.set_account(DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL_FORCE_ENABLED="1", DANACO_CODE_CLI_WORKFLOW_HELPERS_MODEL="claude-opus-4-8",
                    DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_WORKFLOWS_ENABLED="0", DANACO_CODE_CLI_WORKFLOW_HELPERS_TOOLS_DENY_ENABLED="1",
-                   DCC_WORKFLOW_HELPERS_TOOLS_DENIED="Bash", DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_MESSAGES_ENABLED="0")
+                   DANACO_CODE_CLI_WORKFLOW_HELPERS_TOOLS_DENIED="Bash", DANACO_CODE_CLI_WORKFLOW_ORCHESTRATOR_MESSAGES_ENABLED="0")
         srodowisko = A.orchestrator_environment()
         self.assertEqual((srodowisko["CLAUDE_CODE_SUBAGENT_MODEL"], srodowisko["CLAUDE_CODE_SUBAGENT_MODEL_FORCE"],
                           srodowisko["CLAUDE_CODE_DISABLE_WORKFLOWS"]), ("claude-opus-4-8", "1", "1"))
         for nazwa in [n for n in ZK.FOR_ORCHESTRATOR if n in os.environ]:
             self.assertEqual(srodowisko[nazwa], os.environ[nazwa])
         dane = self.start(typ="orkiestrator")
-        self.assertEqual(dane["srodowisko_orkiestratora"]["DCC_WORKFLOW_HELPERS_TOOLS_DENIED"], "Bash")
+        self.assertEqual(dane["srodowisko_orkiestratora"]["DANACO_CODE_CLI_WORKFLOW_HELPERS_TOOLS_DENIED"], "Bash")
 
     def test_server_tools_for_main_agent(self) -> None:
         wejscie = "\n".join(json.dumps(m) for m in (
@@ -406,7 +406,7 @@ class OrchestratorAndMainAgentTests(BaseCase):
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "danaco_agent_start", "arguments": {"task": "x"}}})) + "\n"
         env = {**without_account_variables(), "DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_FILTER_ENABLED": "1",
-               "DCC_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED": "danaco_agent_result,danaco_agent_send"}
+               "DANACO_CODE_CLI_MAIN_AGENT_BACKGROUND_TOOLS_ALLOWED": "danaco_agent_result,danaco_agent_send"}
         wynik = subprocess.run([sys.executable, str(MCP / "danaco-agents-mcp.py")], input=wejscie, capture_output=True, text=True,
                                env=env, check=True, timeout=60)
         odpowiedzi = {json.loads(w)["id"]: json.loads(w) for w in wynik.stdout.splitlines()}

@@ -35,7 +35,7 @@ podłączeniu urządzenia działają od pierwszego uruchomienia, i rozpoznawać 
 
 1. Ustal `appId` aplikacji (`aapt2 dump badging aplikacja.apk | grep package`).
 2. Przy urządzeniu odczytaj hierarchię (`timeout 30 maestro hierarchy`), żeby użyć identyfikatorów zamiast tekstu.
-3. Napisz przepływ według `references/skladnia-flow.md`; wspólne kroki (logowanie) wydziel do podprzepływu (`runFlow`).
+3. Napisz przepływ według `references/flow-syntax.md`; wspólne kroki (logowanie) wydziel do podprzepływu (`runFlow`).
 4. Sprawdź składnię: `scripts/sprawdz-przeplywy.sh KATALOG` (wszystkie pliki naraz, kod 1 przy błędzie).
 5. Uruchom na urządzeniu: `maestro test --format=JUNIT --output=raport.xml przeplywy/`, zbierz zrzuty (`--test-output-dir`).
 6. Po pracy `adb kill-server`, jeśli to maestro uruchomił demona i nikt inny z niego nie korzysta.
@@ -116,8 +116,8 @@ maestro list-devices 2>&1 | grep -c -E 'chromium|Android|iOS'
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/skladnia-flow.md` | pełny wykaz poleceń przepływu z przykładami, selektory, zmienne, warunki, podprzepływy |
-| `references/uruchamianie-i-ci.md` | opcje `maestro test`, raporty JUnit i HTML, tagi, fragmenty, urządzenie, nagranie, diagnoza |
+| `references/flow-syntax.md` | pełny wykaz poleceń przepływu z przykładami, selektory, zmienne, warunki, podprzepływy |
+| `references/startup-and-ci.md` | opcje `maestro test`, raporty JUnit i HTML, tagi, fragmenty, urządzenie, nagranie, diagnoza |
 | `scripts/sprawdz-przeplywy.sh` | `check-syntax` dla wszystkich plików YAML w katalogu z podsumowaniem i kodem wyjścia |
 | `assets/logowanie.yaml` | wzorzec przepływu logowania z zmiennymi i oczekiwaniem na ekran |
 | `assets/podprzeplyw-logowania.yaml` | podprzepływ wywoływany przez `runFlow` |

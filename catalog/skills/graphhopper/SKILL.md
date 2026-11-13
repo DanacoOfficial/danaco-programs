@@ -44,7 +44,7 @@ instancję uruchamia się per projekt i zatrzymuje po pracy.
 | odległość w linii prostej (promień dostaw „do 30 km”) | haversine w Pythonie albo `duckdb` |
 | wycinanie obszarów z `.osm.pbf`, filtrowanie tagów | `osmium` |
 | rysowanie mapy, kafelki, analiza warstw | `qgis_process`, `ogr2ogr`, `tippecanoe`, `pmtiles` |
-| macierz odległości `/matrix` | w otwartym GraphHopperze zwraca 404; seria `/route` (sekcja 8) |
+| macierz odległości `/matrix` | w otwartym GraphHopperze zwraca 404; seria `/route` (sekcja „Przepisy”) |
 | czas przejazdu w godzinach szczytu | brak: GraphHopper nie zna ruchu drogowego |
 
 Dystans drogowy jest zwykle 1,2–1,4 razy dłuższy niż linia prosta. Jeśli klient pyta o promień, a nie o trasę,
@@ -65,7 +65,7 @@ trasowanie jest zbędne.
    Zawsze sprawdzaj `snapped_waypoints`: odległość powyżej 100–200 m oznacza podejrzany punkt. Pomoże
    `scripts/kontrola-trasy.py snap` albo wcześniejsze zapytanie `/nearest`.
 4. **Profil to zbiór reguł dostępu i prędkości.** `foot` i `bike` jadą innymi drogami niż `car`. Profil bez
-   przygotowania CH lub LM wymaga jawnego wyłączenia przyspieszeń (`references/dane-i-konfiguracja.md`).
+   przygotowania CH lub LM wymaga jawnego wyłączenia przyspieszeń (`references/data-and-configuration.md`).
 5. **Jakość danych OSM wyznacza jakość tras.** Trasa samochodowa Brzeg do Kędzierzyna-Koźla zawierała odcinek
    `track` (droga gruntowa). Warto go pokazać klientowi albo wykluczyć modelem własnym (`--bez-gruntowych`).
 6. **Granica wycinka zniekształca trasy.** Trasy blisko krawędzi obszaru mogą być dłuższe niż w rzeczywistości,
@@ -102,8 +102,8 @@ Polecenia programu:
 3. Przygotuj `config.yml` skryptem `scripts/przygotuj-konfiguracje.sh` (porty powyżej 20000, tylko 127.0.0.1).
 4. Zbuduj graf: `graphhopper import config.yml`, z `nice`, `ionice` i `timeout`, log do pliku.
 5. Uruchom serwer w tle i poczekaj na `healthcheck` portu administracyjnego.
-6. Wykonaj zapytania (sekcja 6) i zapisuj odpowiedzi do plików.
-7. Zweryfikuj wyniki: współczynnik objazdu i odległość `snap` (sekcja 10).
+6. Wykonaj zapytania (sekcja „Parametry zapytań”) i zapisuj odpowiedzi do plików.
+7. Zweryfikuj wyniki: współczynnik objazdu i odległość `snap` (sekcja „Weryfikacja wyniku”).
 8. Zatrzymaj serwer po PID z `ss` i zapisz w raporcie parametry: obszar, profil, tryb, dane OSM, data pobrania.
 
 Przy zmianie profili lub `graph.encoded_values` w `config.yml` usuń (`rm`) katalog `graph.location`, inaczej
@@ -253,7 +253,7 @@ Punkt został przyciągnięty do najbliższej drogi dostępnej dla profilu. Spra
 współrzędne z geokodera.
 
 **Czy mogę policzyć macierz 100 na 100?**
-Tak, serią zapytań `/route` (sekcja 6.7). Przy CH to około minuty.
+Tak, serią zapytań `/route` (sekcja „Macierz odległości bez /matrix”). Przy CH to około minuty.
 
 **Jak wykluczyć autostrady albo płatne odcinki?**
 Modelem własnym (`scripts/model-wlasny.py`) z wyłączonym CH.
@@ -282,7 +282,7 @@ wymaga `GH_JAVA_OPTS=-Xmx8g`. Serię 100 na 100 par przy CH policzysz w około m
 ## 8. Przepisy
 
 Przepisy uruchamiane nie budują grafu ani nie uruchamiają serwera. Sprawdzają konfigurację, narzędzia kontrolne
-i generowanie treści zapytań. Zapytania do działającego serwera są w sekcji 6.
+i generowanie treści zapytań. Zapytania do działającego serwera są w sekcji „Parametry zapytań”.
 
 **Przepis 1. Test działania programu**
 
@@ -435,7 +435,7 @@ Czego nie robić:
 
 ## 12. Pliki paczki
 
-- `references/dane-i-konfiguracja.md` — sięgnij przy wyborze obszaru i źródła danych, szacowaniu kosztu importu, pisaniu `config.yml`, wyborze trybu CH lub LM oraz przy błędach startu serwera.
+- `references/data-and-configuration.md` — sięgnij przy wyborze obszaru i źródła danych, szacowaniu kosztu importu, pisaniu `config.yml`, wyborze trybu CH lub LM oraz przy błędach startu serwera.
 - `assets/config.yml` — szablon konfiguracji dla car, foot i bike; użyj go przez `przygotuj-konfiguracje.sh`.
 - `scripts/przygotuj-konfiguracje.sh` — zapisuje `config.yml` z szablonu i pilnuje portów powyżej 20000.
 - `scripts/kontrola-trasy.py` — liczy współczynnik objazdu i odległość przyciągnięcia punktu; użyj po każdym zestawie tras.

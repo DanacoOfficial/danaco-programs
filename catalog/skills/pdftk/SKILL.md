@@ -116,7 +116,7 @@ pdftotext dobry.pdf - | grep -E 'Żaneta|Gdańsk' | sed 's/^/skrypt: /'
 # oczekiwane: skrypt: Gdańsk
 ```
 
-Formularz zwykle używa kroju Helvetica (WinAnsi) bez polskich glifów: sam `fill_form` zapisywał wartości, ale rysował je jako „Gdask”, „aneta Łcka”, a `need_appearances` nie pomagało (poppler: „couldn't find a font for character”). Nakładka `bin/pdftk` dopisuje więc do `fill_form` opcję `replacement_font` z `zasoby/kroje/systemowe/truetype/dejavu/DejaVuSans.ttf` i `pdftotext` daje „Żółć gęślą jaźń” (naprawione 2026-10-12, działa z `flatten` i bez). Skrypt `wypelnij-formularz.py` zostaje dla formularzy wymagających kontroli nazw pól i dla innego kroju: ustawia wartości przez pypdf, a wygląd tworzy `pdftk … flatten`. Wartość pola wyboru
+Formularz zwykle używa kroju Helvetica (WinAnsi) bez polskich glifów: sam `fill_form` zapisywał wartości, ale rysował je jako „Gdask”, „aneta Łcka”, a `need_appearances` nie pomagało (poppler: „couldn't find a font for character”). Nakładka `bin/pdftk` dopisuje więc do `fill_form` opcję `replacement_font` z `assets/kroje/systemowe/truetype/dejavu/DejaVuSans.ttf` i `pdftotext` daje „Żółć gęślą jaźń” (naprawione 2026-10-12, działa z `flatten` i bez). Skrypt `wypelnij-formularz.py` zostaje dla formularzy wymagających kontroli nazw pól i dla innego kroju: ustawia wartości przez pypdf, a wygląd tworzy `pdftk … flatten`. Wartość pola wyboru
 odczytaj z `FieldStateOption` (`Yes`, `On`, `1`, `Tak` zależnie od formularza). `flatten` zamienia pola
 w treść — wersja do wysyłki i archiwum.
 

@@ -26,9 +26,9 @@ z tych dowodów; ta paczka uczy pętli, w której każdy z nich jest zmierzony l
 | jedno sprawdzenie na wielu hostach | `ansible` (ad hoc) |
 | kto jest w grupie, jakie zmienne dostanie host | `ansible-inventory` |
 | parametry modułu do zadania | `ansible-doc -s MODUŁ` |
-| sekrety w zmiennych | `ansible-vault` (`references/sekrety.md`) |
+| sekrety w zmiennych | `ansible-vault` (`references/secrets.md`) |
 | maszyny, sieć, DNS w chmurze | `tofu` |
-| aplikacja w kontenerze za Caddy | paczki `docker` i `caddy`; tu tylko wdrożenie plików i uruchomienie (`references/integracje.md`) |
+| aplikacja w kontenerze za Caddy | paczki `docker` i `caddy`; tu tylko wdrożenie plików i uruchomienie (`references/integrations.md`) |
 
 ## 2. Instalacja na serwerze
 
@@ -53,7 +53,7 @@ Błąd typowy modelu: playbook „wygląda dobrze”, bo przeszedł `--syntax-ch
 trzy zadania `shell`/`command` miały przebieg 2 `changed=3`, a lint zgłosił tylko `no-changed-when`.
 Lint ocenia kształt kodu, idempotencję ocenia wyłącznie drugi przebieg.
 
-## 4. Progi (szczegóły: `references/kryteria-jakosci.md`)
+## 4. Progi (szczegóły: `references/quality-criteria.md`)
 
 | Miara | Próg |
 |---|---|
@@ -90,7 +90,7 @@ Lint ocenia kształt kodu, idempotencję ocenia wyłącznie drugi przebieg.
 6. **Sekret:** `no_log: true` i `diff: false`; w `debug` tylko `| length`.
 7. **Stan efektywny, nie tekst pliku:** audytuj `sshd -T`, `systemctl show`, `sysctl -n`.
 8. **Kod wyjścia:** `0` sukces, `2` błąd zadania albo nieznana opcja, `4` host nieosiągalny albo błąd składni;
-   `hosts:` bez dopasowania kończy się kodem `0` (`references/bledy-typowe-agenta.md`, punkt 8). W potoku
+   `hosts:` bez dopasowania kończy się kodem `0` (`references/common-agent-mistakes.md`, punkt 8). W potoku
    `| cat` kod jest kodem `cat`.
 9. **Próby wyłącznie lokalne:** nie łącz się z serwerami Danaco; procesy próbne zatrzymuj po PID albo `trap`.
 
@@ -243,16 +243,16 @@ ansible-playbook -i inv.ini site.yml --limit danaco-server 2>&1 | tee wdrozenie.
 
 ## 8. Pliki paczki
 
-- `references/przeplyw-pracy.md` — od zlecenia do wdrożenia, decyzje na każdym etapie; czytaj na początku zadania.
-- `references/kryteria-jakosci.md` — progi liczbowe i lista kontrolna; czytaj przed oddaniem.
-- `references/bledy-typowe-agenta.md` — 12 błędów modelu, zapis zły i dobry z pomiarem; czytaj po napisaniu playbooka.
-- `references/idempotencja-i-check.md` — naprawy zadań, które zmieniają stan w każdym przebiegu; wzorce `command`.
-- `references/role-i-struktura.md` — układ projektu, priorytet zmiennych, Jinja, tagi, inwentarz, kontrakt roli.
-- `references/sekrety.md` — plik 0600, Vault, `no_log`/`diff: false`, zmierzone wycieki.
+- `references/workflow.md` — od zlecenia do wdrożenia, decyzje na każdym etapie; czytaj na początku zadania.
+- `references/quality-criteria.md` — progi liczbowe i lista kontrolna; czytaj przed oddaniem.
+- `references/common-agent-mistakes.md` — 12 błędów modelu, zapis zły i dobry z pomiarem; czytaj po napisaniu playbooka.
+- `references/idempotence-and-check.md` — naprawy zadań, które zmieniają stan w każdym przebiegu; wzorce `command`.
+- `references/roles-and-structure.md` — układ projektu, priorytet zmiennych, Jinja, tagi, inwentarz, kontrakt roli.
+- `references/secrets.md` — plik 0600, Vault, `no_log`/`diff: false`, zmierzone wycieki.
 - `references/ansible-lint.md` — uruchomienie bez instalacji w systemie, profile, reguły i naprawy.
-- `references/diagnoza.md` — objaw, przyczyna, naprawa dla komunikatów zmierzonych na serwerze.
-- `references/integracje.md` — podział z paczkami `docker`, `caddy`, `ssh`, `tofu`; schemat wdrożenia aplikacji.
-- `references/wzorce-produkcyjne.md` — wdrożenie falami (`serial`), `block`/`rescue`, handlery, `become`, `ansible.cfg`; czytaj, gdy playbook idzie na prawdziwe serwery.
+- `references/diagnosis.md` — objaw, przyczyna, naprawa dla komunikatów zmierzonych na serwerze.
+- `references/integrations.md` — podział z paczkami `docker`, `caddy`, `ssh`, `tofu`; schemat wdrożenia aplikacji.
+- `references/production-patterns.md` — wdrożenie falami (`serial`), `block`/`rescue`, handlery, `become`, `ansible.cfg`; czytaj, gdy playbook idzie na prawdziwe serwery.
 - `assets/projekt/` — kompletny projekt wzorcowy (kopiuj jako punkt wyjścia nowego); pliki:
   - `assets/projekt/ansible.cfg` — ustawienia projektu (inwentarz, `roles_path`, interpreter); czytaj przy zakładaniu projektu.
   - `assets/projekt/hosty.ini` — inwentarz dwóch hostów lokalnych; wzór podziału na grupy.

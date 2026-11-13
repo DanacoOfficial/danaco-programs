@@ -54,7 +54,7 @@ zmienne proxy sieci Danaco bez dodatkowych flag.
 | katalog roboczy | `$TMPDIR` (pobrania nie do `~`) |
 
 Build obsługuje HTTP/2, HTTP/3, `--compressed` (brotli, zstd) oraz FTP, SFTP, SMTP i `file://`. Pełne opcje i kody
-wyjścia: `references/opcje-i-kody-wyjscia.md`.
+wyjścia: `references/options-and-exit-codes.md`.
 
 ## 4. Sieć na serwerze Danaco (sedno tego skilla)
 
@@ -71,7 +71,7 @@ nie trzeba podawać `--proxy`.
 | bez proxy i bez sieci | `curl: (6) Could not resolve host` |
 
 Zawsze ustawiaj `--max-time` i `--connect-timeout` mniejsze niż limit czasu zadania. Szczegóły, testy i zasady
-zapisu plików, poświadczeń oraz TLS: `references/siec-i-bezpieczenstwo.md`.
+zapisu plików, poświadczeń oraz TLS: `references/network-and-security.md`.
 
 ## 5. Najważniejsze opcje
 
@@ -372,7 +372,7 @@ curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o "$TMPDIR/plik.bin" https:/
 
 ### 7.2. Procedura diagnozy błędu połączenia
 
-1. Odczytaj kod wyjścia `curl` i porównaj z tabelą w `references/opcje-i-kody-wyjscia.md`.
+1. Odczytaj kod wyjścia `curl` i porównaj z tabelą w `references/options-and-exit-codes.md`.
 2. Kod 6: brak rozwiązania nazwy. W `run_program` sprawdź, czy zmienne proxy są ustawione; poza nim nazwa jest
    błędna albo DNS nie działa.
 3. Kod 7: zamknięty port lub nieosiągalny host. W `run_program` dozwolone są tylko porty 80 i 443.
@@ -436,8 +436,8 @@ Tylko z plikiem ciasteczek: `-c` zapisuje, `-b` odczytuje.
 
 ## 10. Pliki paczki
 
-- `references/opcje-i-kody-wyjscia.md` — sięgnij przy doborze opcji do zadania, przygotowaniu raportu `-w` i rozpoznawaniu przyczyny po kodzie wyjścia.
-- `references/siec-i-bezpieczenstwo.md` — sięgnij, gdy `curl` w `run_program` nie łączy się z adresem, przy zapisie plików, poświadczeniach, TLS i ciasteczkach.
+- `references/options-and-exit-codes.md` — sięgnij przy doborze opcji do zadania, przygotowaniu raportu `-w` i rozpoznawaniu przyczyny po kodzie wyjścia.
+- `references/network-and-security.md` — sięgnij, gdy `curl` w `run_program` nie łączy się z adresem, przy zapisie plików, poświadczeniach, TLS i ciasteczkach.
 - `scripts/serwer-testowy.py` — lokalny serwer HTTP z odpowiedziami do ćwiczeń z `curl`; używany w przepisach.
 - `scripts/serwer-testowy.sh` — wczytywany jednym poleceniem; uruchamia serwer w tle, ustawia `URL` i zatrzymuje serwer przy wyjściu.
 

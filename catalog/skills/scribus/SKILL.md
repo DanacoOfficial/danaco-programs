@@ -25,7 +25,7 @@ silnikiem, a gotowe wzory w `scripts/` to start od profesjonalnego układu zamia
 | ulotka, plakat, wizytówka, katalog, papier firmowy o ścisłym układzie, PDF/X | `scribus` |
 | dokument z HTML i CSS, faktura, oferta z danych | `weasyprint` (spad `@page { bleed }`) |
 | długi płynący tekst, raport, książka | `typst`, `pandoc` |
-| logo, znak, ilustracja wektorowa do wstawienia | `inkscape` (paczka wiodąca; PDF CMYK ze spadem opisuje jej `references/druk.md`) |
+| logo, znak, ilustracja wektorowa do wstawienia | `inkscape` (paczka wiodąca; PDF CMYK ze spadem opisuje `references/druk.md` skilla `inkscape`) |
 | zdjęcia: kadr, ostrość, konwersja do CMYK | `magick`, `transicc`, `tificc` |
 | edycja i formularze gotowego PDF, impozycja | `pdfcpu`, `qpdf` |
 | edytowalne DOCX/ODT dla klienta | `libreoffice` |
@@ -34,9 +34,9 @@ silnikiem, a gotowe wzory w `scripts/` to start od profesjonalnego układu zamia
 ## Pętla pracy
 
 1. **Wzorce.** `wzorce-przegladaj arkusz -k druk --arkuszy 3` i obejrzyj (Read). Nazwij 3 cechy dobrych prac i 3 banały,
-   których unikniesz. Hook tego wymaga, ale chodzi o poziom: `references/kryteria-jakosci.md`.
+   których unikniesz. Hook tego wymaga, ale chodzi o poziom: `references/quality-criteria.md`.
 2. **Koncepcja.** Jedno zdanie: co ten materiał ma zrobić z odbiorcą i jaka jedna forma to niesie (skala tytułu,
-   kolor, ucięty znak). Dopiero potem układ: `references/koncepcja-i-siatka.md`.
+   kolor, ucięty znak). Dopiero potem układ: `references/concept-and-grid.md`.
 3. **Dane i wzór.** Weź wzór z `scripts/`, dane w JSON jak w `assets/`. Własny układ buduj na `scripts/skladlib.py`,
    nie od zera: styl, siatka, spad i eksport są tam rozwiązane.
 4. **Skład.** `bash $SKILL_DIR/scripts/sklad.sh wzor.py dane.json wynik.pdf x4`. Skrypt przerywa się, gdy tekst wychodzi
@@ -44,7 +44,7 @@ silnikiem, a gotowe wzory w `scripts/` to start od profesjonalnego układu zamia
 5. **Kontrola.** `bash $SKILL_DIR/scripts/kontrola-wyniku.sh wynik.pdf` (preflight, kroje, ramki stron, podgląd PNG).
    **Obejrzyj podgląd (Read)**, najlepiej w 60 dpi całość i w 150 dpi wycinek z najdrobniejszym tekstem.
 6. **Poprawka i oddanie.** Zmieniasz dane lub parametry, nie plik wynikowy. Do drukarni: profil, spad i wersja PDF/X
-   zgodnie z jej wymaganiem (`references/kolor-i-eksport.md`).
+   zgodnie z jej wymaganiem (`references/color-and-export.md`).
 
 ## Na tym serwerze
 
@@ -203,15 +203,15 @@ cat blad.txt
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | od zlecenia do pliku dla drukarni: pytania do klienta, kolejność, decyzje |
-| [references/koncepcja-i-siatka.md](references/koncepcja-i-siatka.md) | zanim ułożysz stronę: idea, skala, siatka, marginesy, spady, formaty |
-| [references/typografia-polska.md](references/typografia-polska.md) | styl akapitu, interlinia, dzielenie, wdowy i sieroty, twarde spacje, kroje |
-| [references/kolor-i-eksport.md](references/kolor-i-eksport.md) | CMYK, czerń, TAC, profil ICC, wybór PDF/X-4, X-3 albo X-1a, preflight, verapdf |
-| [references/kryteria-jakosci.md](references/kryteria-jakosci.md) | po czym poznać dobry druk; progi; lista kontrolna przed oddaniem |
-| [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | co model robi źle w składzie i jak to naprawić (złe → dobre) |
-| [references/wzory-dokumentow.md](references/wzory-dokumentow.md) | parametry i klucze danych każdego wzoru, jak go przerobić |
-| [references/integracje.md](references/integracje.md) | współpraca z inkscape, magick, transicc, libreoffice, pdfcpu, gs, verapdf |
-| [references/api-i-wzorce.md](references/api-i-wzorce.md) | własny skrypt: stałe, kolory, ramki, kolumny, przepływ tekstu, ustawienia PDF |
+| [references/workflow.md](references/workflow.md) | od zlecenia do pliku dla drukarni: pytania do klienta, kolejność, decyzje |
+| [references/concept-and-grid.md](references/concept-and-grid.md) | zanim ułożysz stronę: idea, skala, siatka, marginesy, spady, formaty |
+| [references/polish-typography.md](references/polish-typography.md) | styl akapitu, interlinia, dzielenie, wdowy i sieroty, twarde spacje, kroje |
+| [references/color-and-export.md](references/color-and-export.md) | CMYK, czerń, TAC, profil ICC, wybór PDF/X-4, X-3 albo X-1a, preflight, verapdf |
+| [references/quality-criteria.md](references/quality-criteria.md) | po czym poznać dobry druk; progi; lista kontrolna przed oddaniem |
+| [references/common-agent-mistakes.md](references/common-agent-mistakes.md) | co model robi źle w składzie i jak to naprawić (złe → dobre) |
+| [references/document-templates.md](references/document-templates.md) | parametry i klucze danych każdego wzoru, jak go przerobić |
+| [references/integrations.md](references/integrations.md) | współpraca z inkscape, magick, transicc, libreoffice, pdfcpu, gs, verapdf |
+| [references/api-and-patterns.md](references/api-and-patterns.md) | własny skrypt: stałe, kolory, ramki, kolumny, przepływ tekstu, ustawienia PDF |
 | [scripts/sklad.sh](scripts/sklad.sh) | zawsze do uruchomienia skryptu składu |
 | [scripts/skladlib.py](scripts/skladlib.py) | biblioteka składu: dokument w mm ze spadem, style, ramki, eksport z kontrolą przepełnienia |
 | [scripts/typografia.py](scripts/typografia.py) | polska typografia tekstu także poza Scribusem (HTML, Typst) |

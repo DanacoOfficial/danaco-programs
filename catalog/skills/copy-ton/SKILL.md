@@ -271,7 +271,7 @@ copy-ton tekst.txt --cel przyjazny-swobodny --zdania
 | Ton marki zawsze pierwszy | brak tonów kontrastowych | dołącz 3–4 tony z oryginału |
 | Brak słów nacechowanych | tekst angielski albo techniczny | warstwa tylko dla PL |
 | Niestabilne wyniki dla krótkich zdań | zbyt mało tekstu | dłuższe próbki, porównania względne |
-| `--cel` nie rozpoznaje tonu | zła nazwa | nazwy z listy w sekcji 6 |
+| `--cel` nie rozpoznaje tonu | zła nazwa | nazwy z listy w sekcji „Cztery warstwy wyniku” |
 | Brak pamięci przy wielu uruchomieniach naraz | modele w pamięci | kolejkowo (`flock`, `nice`) |
 | Zapis do `~` odrzucony | katalog domowy zamknięty | katalog projektu lub `$TMPDIR` |
 

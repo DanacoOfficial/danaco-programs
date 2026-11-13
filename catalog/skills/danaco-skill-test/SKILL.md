@@ -30,7 +30,7 @@ Wynik ZGODNY jest warunkiem wpisu `"standard": 2` w rejestrze i commitu paczki.
 | język | proza po polsku (co najmniej 2% polskich liter) |
 | przepisy | co najmniej 3 bloki `bash przepis`, każdy z `# oczekiwane:`; bez `sudo` w treści; wszystkie przechodzą |
 | opcje | każda `--opcja` z przepisów jest w pomocy programu albo ma komentarz `# opcja-spoza-pomocy:` |
-| zapisy o prawach | pole `license` dokładnie w postaci ze standardu (rozdz. 4); w treści żadnych zapisów z rozdz. 10 standardu (identyfikatory, słowa, sekcje); wyjątki i wzorce: `/danaco-nexus/danaco-programs/agents/narzedzia-danaco/licencje_kontrola.py` |
+| zapisy o prawach | pole `license` dokładnie w postaci ze standardu (rozdział „Frontmatter `SKILL.md`”); w treści żadnych zapisów z rozdziału „Zapisy licencyjne” standardu (identyfikatory, słowa, sekcje); wyjątki i wzorce: `/danaco-nexus/danaco-programs/agents/narzedzia-danaco/licencje_kontrola.py` |
 
 ## 2. Opcje
 

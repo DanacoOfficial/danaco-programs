@@ -64,7 +64,7 @@ stress-ng --cpu 2 --cpu-load 30 --timeout 30s --metrics-brief
 
 `--cpu-load 30` utrzymuje około 30% obciążenia zamiast 100%, co jest bezpieczniejszą próbą alarmów i
 chłodzenia. `--verify` sprawdza poprawność obliczeń (wykrywa błędy pamięci i procesora); nie każdy
-obciążnik to wspiera. Przegląd obciążników i metryk: `references/obciazniki-i-metryki.md`.
+obciążnik to wspiera. Przegląd obciążników i metryk: `references/load-generators-and-metrics.md`.
 
 ## Przepisy
 
@@ -148,7 +148,7 @@ Pełny wynik czytaj z końcowych wierszy `passed`, `failed`, `skipped`, `metrics
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/obciazniki-i-metryki.md](references/obciazniki-i-metryki.md) | gdy wybierasz obciążnik do pytania (CPU, pamięć, dysk, pamięć podręczna, planista, jądro) i czytasz metryki |
+| [references/load-generators-and-metrics.md](references/load-generators-and-metrics.md) | gdy wybierasz obciążnik do pytania (CPU, pamięć, dysk, pamięć podręczna, planista, jądro) i czytasz metryki |
 
 ---
 

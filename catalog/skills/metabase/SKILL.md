@@ -112,7 +112,7 @@ nice -n 10 metabase > metabase.log 2>&1 & echo $! > metabase.pid
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/cykl-proby.sh` | gotowy, sprawdzony cykl tymczasowej instancji (start, setup, baza, zapytanie, karta, CSV, zatrzymanie); wzór do własnej automatyzacji |
-| `references/api-i-cli.md` | zmienne `MB_*`, polecenia CLI, REST API, parametry kart, pulpit z filtrem, osadzanie z parametrami `locked` |
+| `references/api-and-cli.md` | zmienne `MB_*`, polecenia CLI, REST API, parametry kart, pulpit z filtrem, osadzanie z parametrami `locked` |
 
 ---
 

@@ -22,13 +22,13 @@ i bardziej pamięciożerny niż libvips.
 
 Obraz ocenia się oczami i miarą, a nie kodem wyjścia. Najczęstszy błąd agenta: polecenie przeszło, więc wynik „jest dobry”, choć zdjęcie leży na boku, kadr ucina twarz, napis ginie na chmurze, a plik ma trzy razy za dużo bajtów. Pętla pracy:
 
-1. **Cel** (strona, social, druk, archiwum): od niego zależą piksele, kolor, format i miara (`references/przeplyw-pracy.md`).
-2. **Kadr** wokół punktu zainteresowania, w pełnej rozdzielczości (`references/kadr-i-kompozycja.md`, `scripts/kadruj-trojpodzial.sh`).
-3. **Skalowanie** w świetle liniowym, filtrem Lanczos, z lekkim wyostrzeniem po zmniejszeniu (`references/skalowanie-i-ostrosc.md`).
-4. **Nakładki** na przeskalowanym obrazie: napis czytelny w najgorszym miejscu, znak wodny, ramka (`references/nakladki-i-tekst.md`, `scripts/nakladki.sh`).
-5. **Eksport**: najmniejszy plik, który przechodzi próg miary; format wybiera pomiar, nie przyzwyczajenie (`references/kodery-i-miary.md`, `scripts/dobierz-jakosc.sh`).
-6. **Oko**: arkusz porównawczy i `Read` na PNG, w tym wycinek 100% (`references/arkusze-i-ocena-wzrokiem.md`, `scripts/arkusz-porownawczy.sh`).
-7. **Kontrola pliku i raport z liczbami** (`scripts/kontrola-obrazu.sh`, `references/kryteria-jakosci.md`).
+1. **Cel** (strona, social, druk, archiwum): od niego zależą piksele, kolor, format i miara (`references/workflow.md`).
+2. **Kadr** wokół punktu zainteresowania, w pełnej rozdzielczości (`references/framing-and-composition.md`, `scripts/kadruj-trojpodzial.sh`).
+3. **Skalowanie** w świetle liniowym, filtrem Lanczos, z lekkim wyostrzeniem po zmniejszeniu (`references/scaling-and-sharpness.md`).
+4. **Nakładki** na przeskalowanym obrazie: napis czytelny w najgorszym miejscu, znak wodny, ramka (`references/overlays-and-text.md`, `scripts/nakladki.sh`).
+5. **Eksport**: najmniejszy plik, który przechodzi próg miary; format wybiera pomiar, nie przyzwyczajenie (`references/encoders-and-metrics.md`, `scripts/dobierz-jakosc.sh`).
+6. **Oko**: arkusz porównawczy i `Read` na PNG, w tym wycinek 100% (`references/contact-sheets-and-visual-review.md`, `scripts/arkusz-porownawczy.sh`).
+7. **Kontrola pliku i raport z liczbami** (`scripts/kontrola-obrazu.sh`, `references/quality-criteria.md`).
 
 Trzy fakty, które zmieniają wynik (zmierzone 10.10.2026):
 
@@ -87,7 +87,7 @@ Podpolecenia: `magick identify`, `magick mogrify`, `magick montage`, `magick com
 | `magick compare -metric RMSE\|PSNR\|AE a b roznica.png` | porównanie i mapa różnic |
 | `-format '%w %h %[colorspace] %Q' info:` | odczyt pól do skryptu |
 
-Pełne warianty geometrii, tryby `-compose`, `-fx` i generatory teł: `references/operatory-zaawansowane.md`.
+Pełne warianty geometrii, tryby `-compose`, `-fx` i generatory teł: `references/advanced-operators.md`.
 
 ## Zasady i pułapki
 
@@ -99,7 +99,7 @@ Pełne warianty geometrii, tryby `-compose`, `-fx` i generatory teł: `reference
    operacje pozycjonowania.
 4. **`mogrify` pisze w miejscu.** Zawsze `-path katalog` (i `-format`, gdy zmieniasz format).
 5. **Kolor do druku przez profile, nie `-colorspace CMYK`.** Sama matematyka nie zna farby ani
-   papieru, barwy na wydruku będą inne niż na ekranie (`references/kolor-i-druk.md`).
+   papieru, barwy na wydruku będą inne niż na ekranie (`references/color-and-print.md`).
 6. **Jakość mierz metryką, nie liczbą `-quality`.** „q80” znaczy co innego w każdym koderze;
    `scripts/obrazy-www.sh` szuka najmniejszej jakości spełniającej próg SSIMULACRA2.
 7. **PNG bywa 16-bitowy.** Po niektórych operacjach `magick` zapisuje 16 bitów na kanał i plik rośnie
@@ -308,7 +308,7 @@ Skrypt zwraca tabelę z jakością, miarą i rozmiarem dla każdego formatu i ws
 
 ## Wydajność
 
-Wsad równoległy procesów skraca czas kilkukrotnie (7× przy ośmiu procesach); na zdjęciach 2 Mpx `magick` z `OMP_NUM_THREADS=1` dorównuje `vipsthumbnail`, a przewaga `vips` pojawia się przy obrazach rzędu dziesiątek megapikseli. Zapis JPEG XL przez delegat: 2,1 s dla 1200×1800 (sam `cjxl` 2,6 s). Tabele pomiarów i zasady dla wspólnego serwera: `references/wsady-i-pomiar-czasu.md`; wyszukiwanie jakości trwa 5–12 s na format dla zdjęcia 1000 px przy czterech wątkach (`references/kodery-i-miary.md`).
+Wsad równoległy procesów skraca czas kilkukrotnie (7× przy ośmiu procesach); na zdjęciach 2 Mpx `magick` z `OMP_NUM_THREADS=1` dorównuje `vipsthumbnail`, a przewaga `vips` pojawia się przy obrazach rzędu dziesiątek megapikseli. Zapis JPEG XL przez delegat: 2,1 s dla 1200×1800 (sam `cjxl` 2,6 s). Tabele pomiarów i zasady dla wspólnego serwera: `references/batches-and-timing.md`; wyszukiwanie jakości trwa 5–12 s na format dla zdjęcia 1000 px przy czterech wątkach (`references/encoders-and-metrics.md`).
 
 ## Pliki paczki
 
@@ -327,23 +327,23 @@ Skrypty (uruchamiaj po zmiennej `$SKILL_DIR`):
 
 Wiedza (czytaj według potrzeby):
 
-- `references/przeplyw-pracy.md` — czytaj na początku zadania: cel, kolejność operacji, decyzje.
-- `references/kryteria-jakosci.md` — czytaj przed oddaniem: progi liczbowe i lista kontrolna.
-- `references/bledy-typowe-agenta.md` — czytaj przed oddaniem i przy wątpliwościach: dwadzieścia błędów z naprawą.
-- `references/skalowanie-i-ostrosc.md` — czytaj przy zmniejszaniu i powiększaniu: światło liniowe, filtr, wyostrzenie.
-- `references/kadr-i-kompozycja.md` — czytaj przy kadrowaniu: trójpodział, proporcje, strefy, pułapki `-gravity`.
-- `references/nakladki-i-tekst.md` — czytaj przy napisach, znakach wodnych i ramkach: czytelność, polskie znaki.
-- `references/kompozycja-i-social.md` — czytaj przy grafikach z tekstem i formatach mediów społecznościowych.
-- `references/kolor-i-druk.md` — czytaj przy CMYK, profilach ICC, zamiarze renderowania, TAC, spadzie i symulacji wydruku.
-- `references/kodery-i-miary.md` — czytaj przy wyborze formatu i jakości: tabele pomiarów, SSIMULACRA2 i butteraugli.
-- `references/obrazy-www.md` — czytaj przy `srcset`, `sizes` i obrazie nad zgięciem strony.
-- `references/arkusze-i-ocena-wzrokiem.md` — czytaj, gdy oceniasz wzrokiem: jak patrzeć na arkusz.
-- `references/wsady-i-pomiar-czasu.md` — czytaj przy wsadach: równoległość, czasy, kontrola po wsadzie.
-- `references/integracje.md` — czytaj, gdy zadanie sięga po `python-ocena`, `sd-cpp`, `ffmpeg`, `vips`, `oxipng`, `ect`.
-- `references/operatory-zaawansowane.md` — czytaj, gdy potrzebujesz geometrii `-resize`, trybów `-compose`, `-fx`, generatorów teł.
-- `references/przepisy-podstawowe.md` — czytaj przy codziennych operacjach: cień, winieta, przezroczystość, PDF, SVG.
+- `references/workflow.md` — czytaj na początku zadania: cel, kolejność operacji, decyzje.
+- `references/quality-criteria.md` — czytaj przed oddaniem: progi liczbowe i lista kontrolna.
+- `references/common-agent-mistakes.md` — czytaj przed oddaniem i przy wątpliwościach: dwadzieścia błędów z naprawą.
+- `references/scaling-and-sharpness.md` — czytaj przy zmniejszaniu i powiększaniu: światło liniowe, filtr, wyostrzenie.
+- `references/framing-and-composition.md` — czytaj przy kadrowaniu: trójpodział, proporcje, strefy, pułapki `-gravity`.
+- `references/overlays-and-text.md` — czytaj przy napisach, znakach wodnych i ramkach: czytelność, polskie znaki.
+- `references/composition-and-social.md` — czytaj przy grafikach z tekstem i formatach mediów społecznościowych.
+- `references/color-and-print.md` — czytaj przy CMYK, profilach ICC, zamiarze renderowania, TAC, spadzie i symulacji wydruku.
+- `references/encoders-and-metrics.md` — czytaj przy wyborze formatu i jakości: tabele pomiarów, SSIMULACRA2 i butteraugli.
+- `references/web-images.md` — czytaj przy `srcset`, `sizes` i obrazie nad zgięciem strony.
+- `references/contact-sheets-and-visual-review.md` — czytaj, gdy oceniasz wzrokiem: jak patrzeć na arkusz.
+- `references/batches-and-timing.md` — czytaj przy wsadach: równoległość, czasy, kontrola po wsadzie.
+- `references/integrations.md` — czytaj, gdy zadanie sięga po `python-ocena`, `sd-cpp`, `ffmpeg`, `vips`, `oxipng`, `ect`.
+- `references/advanced-operators.md` — czytaj, gdy potrzebujesz geometrii `-resize`, trybów `-compose`, `-fx`, generatorów teł.
+- `references/basic-recipes.md` — czytaj przy codziennych operacjach: cień, winieta, przezroczystość, PDF, SVG.
 - `references/jpeg-xl.md` — czytaj, gdy delegat JPEG XL zachowuje się inaczej niż oczekujesz.
-- `references/bledy.md` — czytaj, gdy wynik jest obrócony, wyblakły, za duży albo polecenie kończy się błędem.
+- `references/errors.md` — czytaj, gdy wynik jest obrócony, wyblakły, za duży albo polecenie kończy się błędem.
 
 ## Powiązane programy
 

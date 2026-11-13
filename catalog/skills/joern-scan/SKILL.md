@@ -34,7 +34,7 @@ paczki” na końcu.
 - Uruchomienie konkretnej reguły na wskazanym kodzie.
 
 Obsługiwane języki to C/C++, Java, JS, Python, Go, PHP i C#, ale pokrycie regułami jest nierówne
-(sekcja 8).
+(sekcja „Pokrycie języków”).
 
 ## 2. Kiedy inny program zamiast `joern-scan`
 
@@ -110,7 +110,7 @@ int main(int argc, char **argv) {
 
 Zawiera przepełnienie bufora (`strcpy` z niekontrolowanego `argv[1]` do `bufor[16]`, linia 5),
 `malloc` bez sprawdzenia wyniku (linia 11) i podwójne `free` (linie 12 i 13). Plik
-`assets/PodatnaBaza.java` zawiera wstrzyknięcie SQL w Javie (sekcja 8).
+`assets/PodatnaBaza.java` zawiera wstrzyknięcie SQL w Javie (sekcja „Pokrycie języków”).
 
 ## 7. Wyniki sprawdzone na serwerze
 
@@ -416,7 +416,7 @@ zapytanie w skillu `joern`.
 7. Sprawdź każde zgłoszenie w źródle; odrzuć fałszywe alarmy z uzasadnieniem.
 8. Dla wzorców bez reguły uruchom własne zapytanie (`joern`) albo inne narzędzie.
 9. Po poprawkach w kodzie powtórz skan z `--overwrite`.
-10. Opisz wynik w raporcie (sekcja 16).
+10. Opisz wynik w raporcie (sekcja „Raport ze skanu”).
 
 ## 20. Pytania i odpowiedzi
 
@@ -435,7 +435,7 @@ albo wersją kodu zapisaną w grafie (`--overwrite`).
 żadnym z uruchomień. Skan jest kontrolą, nie dowodem poprawności kodu.
 
 **Czy wynik dla Javy jest wiarygodny?** Brak zgłoszeń nie jest wiarygodny z powodu małego
-pokrycia reguł; użyj narzędzi dla Javy (sekcja 8).
+pokrycia reguł; użyj narzędzi dla Javy (sekcja „Pokrycie języków”).
 
 **Jak szybko zrobić skan wielu reguł?** Skrypt `skan-regul.sh` uruchamia je kolejno; kolejne
 uruchomienia korzystają z zapisanego grafu, ale każde płaci narzut startu JVM.

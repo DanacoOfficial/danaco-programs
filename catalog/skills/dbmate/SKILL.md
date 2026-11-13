@@ -57,7 +57,7 @@ projektu na gnieździe; bez `socket` łączy się przez TCP z localhost:5432);
    (przepis 3). Nieudany `CONCURRENTLY` zostawia indeks `INVALID` — usuń go przed ponowieniem.
 4. **Tabela z ruchem: zacznij od `SET lock_timeout = '2s';`.** `ALTER TABLE` czeka w kolejce za długą
    transakcją, a za nim stają wszystkie zapytania aplikacji; lepiej, żeby migracja padła i została
-   ponowiona. Szczegóły i pomiary: `references/bezpieczne-migracje.md`.
+   ponowiona. Szczegóły i pomiary: `references/safe-migrations.md`.
 5. **`down` musi naprawdę cofać `up`.** Przed wdrożeniem wykonaj na kopii `up`, `down`, `up`.
    Usunięcie kolumny z danymi cofa się bez danych — zrób kopię tabeli przed wdrożeniem.
 6. **`dump` po każdym `up`** woła `pg_dump` albo `mariadb-dump` z PATH; przy niezgodnej wersji
@@ -146,7 +146,7 @@ cd /danaco-nexus/danaco-projects/sklep && dbmate -u "postgres://sklep_app@/sklep
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/klaster-probny.sh` | gdy próba wymaga PostgreSQL: `start KATALOG PORT ["OPCJE_SERWERA"]`, `stop KATALOG` (gniazdo w `KATALOG/sock`) |
-| `references/bezpieczne-migracje.md` | gdy migracja dotyka tabeli z ruchem: kolejka blokad, zmiany tanie i przepisujące tabelę, expand/contract |
+| `references/safe-migrations.md` | gdy migracja dotyka tabeli z ruchem: kolejka blokad, zmiany tanie i przepisujące tabelę, expand/contract |
 
 ---
 

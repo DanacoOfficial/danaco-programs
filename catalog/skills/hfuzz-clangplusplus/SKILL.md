@@ -28,9 +28,9 @@ Kiedy co innego: kod C — hfuzz-clang; projekt wymagający GCC — hfuzz-g++.
 
 ## Przepływ pracy
 
-1. Napisz harness (`references/harness-i-flagi.md`) z jedną funkcją `extern "C" int LLVMFuzzerTestOneInput(const uint8_t *dane, size_t rozmiar)`, bez własnego `main`.
+1. Napisz harness (`references/harness-and-flags.md`) z jedną funkcją `extern "C" int LLVMFuzzerTestOneInput(const uint8_t *dane, size_t rozmiar)`, bez własnego `main`.
 2. Zbuduj: `hfuzz-clang++ -O1 -g -fsanitize=address,undefined pliki.cc -o cel`. Flagi sanitizerów podaj przy kompilacji i linkowaniu każdego pliku.
-3. Dla biblioteki albo projektu z systemem budowania ustaw `CC` i `CXX` na nakładki i zbuduj tylko bibliotekę z instrumentacją, a harness linkuj z nią (szczegóły w `references/harness-i-flagi.md`).
+3. Dla biblioteki albo projektu z systemem budowania ustaw `CC` i `CXX` na nakładki i zbuduj tylko bibliotekę z instrumentacją, a harness linkuj z nią (szczegóły w `references/harness-and-flags.md`).
 4. Uruchom `scripts/zbuduj-i-fuzzuj.sh` albo samego honggfuzza z `--run_time`, `--threads 2`, osobnym `-o` i `nice -n 10`.
 5. Awarię odtwórz poza fuzzerem: `./cel plik.fuzz`. Raport AddressSanitizera z celu zbudowanego clangiem ma numery linii dopiero z `ASAN_SYMBOLIZER_PATH=$(command -v llvm-symbolizer)`.
 
@@ -117,8 +117,8 @@ Nakładka szuka kompilatora w PATH: w środowisku bez PATH kończy się komunika
 
 ## Pliki paczki
 
-- `references/harness-i-flagi.md` — pisanie harnessu w C++, flagi i sanitizery, budowa biblioteki przez CC i CXX; sięgnij przed pierwszym celem albo gdy projekt ma system budowania.
-- `references/roznice-kompilatorow.md` — czym clang++ różni się od drugiego kompilatora w fuzzingu i kiedy wybrać hfuzz-g++; sięgnij, gdy wybierasz kompilator albo kod nie buduje się jednym z nich.
+- `references/harness-and-flags.md` — pisanie harnessu w C++, flagi i sanitizery, budowa biblioteki przez CC i CXX; sięgnij przed pierwszym celem albo gdy projekt ma system budowania.
+- `references/compiler-differences.md` — czym clang++ różni się od drugiego kompilatora w fuzzingu i kiedy wybrać hfuzz-g++; sięgnij, gdy wybierasz kompilator albo kod nie buduje się jednym z nich.
 - `scripts/zbuduj-i-fuzzuj.sh` — budowa celu i krótka sesja honggfuzza z limitami, kod 3 przy awarii.
 - `assets/cel-probny.cc` — cel próbny z błędem za warunkiem w czterech krokach.
 

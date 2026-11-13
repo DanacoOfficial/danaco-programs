@@ -30,7 +30,7 @@ Miary nie zastępują idei ani oka: najpierw koncepcja, potem wykonanie, potem p
 
 ## Jak myśleć o zadaniu
 
-1. **Kontrakt przed wykonaniem.** Zapisz, jakie miary i jakie progi uznajesz za gotowe, zanim zobaczysz pierwszy wariant (`references/przeplyw-oceny.md`).
+1. **Kontrakt przed wykonaniem.** Zapisz, jakie miary i jakie progi uznajesz za gotowe, zanim zobaczysz pierwszy wariant (`references/evaluation-workflow.md`).
 2. **Wady są różne, więc reguły są osobne.** Strona słaba jest słaba inaczej niż druga słaba: nie szukaj jednej liczby „ładne”, szukaj reguł na konkretne wady (kontrast, kolory, hierarchia, przepełnienie).
 3. **Miara ma populację.** Progi dla zdjęć nie działają dla obrazów z generatora, a modele estetyki nie znają stron ani znaków. Wybierz miarę do materiału (tabela niżej).
 4. **Tanio najpierw.** Odsiew całej serii tanimi miarami, drogie modele tylko dla ocalałych, oko dla finalistów.
@@ -39,7 +39,7 @@ Miary nie zastępują idei ani oka: najpierw koncepcja, potem wykonanie, potem p
 
 ## Droga pracy
 
-1. **Koncepcja i kontrakt** (karta koncepcji, tabela progów dla materiału) → `references/przeplyw-oceny.md`.
+1. **Koncepcja i kontrakt** (karta koncepcji, tabela progów dla materiału) → `references/evaluation-workflow.md`.
 2. **Warianty** o różnych ideach (`comfyui`, `sd-cpp`, własny HTML, `inkscape`).
 3. **Odsiew techniczny** serii jednym wywołaniem: obrazy `scripts/ocena-obrazu.py`, zrzuty `scripts/zrzut-ramki.mjs` i `scripts/ocena-ekranu.py`.
 4. **Zgodność z zamówieniem** (obrazy): `scripts/zgodnosc.py` z krótkim opisem po angielsku.
@@ -54,9 +54,9 @@ Miary nie zastępują idei ani oka: najpierw koncepcja, potem wykonanie, potem p
 | zdjęcie, obraz z generatora | `ocena-obrazu.py`, `zgodnosc.py`, `ocena-estetyki` | `references/ocena-obrazow.md` |
 | zrzut strony, sekcji, ekranu aplikacji | `zrzut-ramki.mjs`, `ocena-ekranu.py` | `references/ocena-ekranow.md` |
 | baner z napisem | `miejsce-na-tekst.py`, `kontrast-napisu.py` | `references/mapa-uwagi.md` |
-| znak, ikona | `test-znaku.py`, `kolor-marki.py` | `references/znak-i-ikona.md` |
+| znak, ikona | `test-znaku.py`, `kolor-marki.py` | `references/mark-and-icon.md` |
 | paleta, wykres, kolor marki | `paleta-cvd.py`, `kolor-marki.py`, `daltonizm.py` | `references/kolor-i-daltonizm.md` |
-| zmiana w istniejącej stronie | `regresja-wizualna.py` | `references/regresja-wizualna.md` |
+| zmiana w istniejącej stronie | `regresja-wizualna.py` | `references/visual-regression.md` |
 
 ## Progi w skrócie
 
@@ -173,21 +173,21 @@ python-ocena "$SKILL_DIR/scripts/kalibruj-progi.py" dobre.tsv slabe.tsv --przepu
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/przeplyw-oceny.md` | początek każdego zadania: kontrakt akceptacji, kroki, warunki stopu, wybór miar |
+| `references/evaluation-workflow.md` | początek każdego zadania: kontrakt akceptacji, kroki, warunki stopu, wybór miar |
 | `references/progi.md` | potrzebujesz liczby i jej źródła dla dowolnej miary |
 | `references/ocena-obrazow.md` | zdjęcia i obrazy z generatora: miary, zgodność z opisem, ranking serii, estetyka |
 | `references/ocena-ekranow.md` | zrzut strony lub ekranu aplikacji: reguły na wady, landing i aplikacja, pomiar kontrastu |
 | `references/mapa-uwagi.md` | czy wzrok trafia w nagłówek i przycisk; gdzie położyć napis na obrazie |
 | `references/kolor-i-daltonizm.md` | ΔE koloru marki, dryf po kompresji, paleta i daltonizm |
-| `references/znak-i-ikona.md` | znak i favicon w 16 i 32 px, minimalna kreska |
-| `references/regresja-wizualna.md` | porównanie zrzutów przed i po zmianie CSS |
-| `references/integracje.md` | pętle z `comfyui`, `sd-cpp`, `tailwindcss`, `inkscape` |
-| `references/przyklad-petla-strona.md` | rozpracowana pętla na stronie w trzech iteracjach |
-| `references/przyklad-petla-obraz.md` | rozpracowana seria obrazów z generatora: pomiar, ranking, wybór |
-| `references/bledy-typowe-agenta.md` | czego agent zwykle nie robi albo robi źle przy ocenie, z poprawkami |
+| `references/mark-and-icon.md` | znak i favicon w 16 i 32 px, minimalna kreska |
+| `references/visual-regression.md` | porównanie zrzutów przed i po zmianie CSS |
+| `references/integrations.md` | pętle z `comfyui`, `sd-cpp`, `tailwindcss`, `inkscape` |
+| `references/example-page-iteration.md` | rozpracowana pętla na stronie w trzech iteracjach |
+| `references/example-image-loop.md` | rozpracowana seria obrazów z generatora: pomiar, ranking, wybór |
+| `references/common-agent-mistakes.md` | czego agent zwykle nie robi albo robi źle przy ocenie, z poprawkami |
 | `references/kalibracja.md` | jak zmierzono progi, ograniczenia, powtórzenie na własnym materiale |
-| `references/metryki-i-modele.md` | własny kod w Pythonie, koszt i pamięć, co mierzy która miara |
-| `references/diagnoza.md` | objaw, przyczyna, naprawa dla błędów skryptów |
+| `references/metrics-and-models.md` | własny kod w Pythonie, koszt i pamięć, co mierzy która miara |
+| `references/diagnosis.md` | objaw, przyczyna, naprawa dla błędów skryptów |
 | `scripts/ocena-obrazu.py` | techniczna ocena zdjęć i obrazów, werdykt i ranking |
 | `scripts/rankinguj-warianty.py` | ranking serii obrazów z generatora względem siebie: miary techniczne i zgodność z opisem |
 | `scripts/zgodnosc.py` | ImageReward, HPSv2.1 i CLIP: zgodność obrazu z opisem |

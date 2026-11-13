@@ -43,7 +43,7 @@ Paralaksa jest krótkim, pojedynczym gestem kamery; o jakości decyduje pomysł 
 2. **Trzy kierunki różniące się ideą**, każdy w jednym zdaniu: ruch ujawnia głębię (przedmiot odsłania się przed
    tłem), ruch prowadzi wzrok (najazd na punkt ostrości), ruch tworzy pętlę-tło (`okrag` 0,25 pod hasłem).
 3. **Wybór zdjęcia:** wyraźne plany (przedmiot, postać, tło w odstępie), bez płaskiej grafiki, tekstu i zrzutów
-   ekranu. Mapę głębi obejrzyj obok zdjęcia, zanim ruszy render (`references/koncepcja-i-kadr.md`).
+   ekranu. Mapę głębi obejrzyj obok zdjęcia, zanim ruszy render (`references/concept-and-framing.md`).
 4. **Test koncepcji:** 2 s w 320 px z tą samą siłą i ruchem (kilka sekund pracy); obejrzyj siatkę klatek.
 
 Banały do ominięcia: każde zdjęcie z `okrag 0.6`, najazd na wszystko, ruch wolniejszy niż czas trwania cyklu,
@@ -74,7 +74,7 @@ przeskokiem). Wartość `ruch` zależy od zdjęcia: portret 320×320 przy `okrag
 Siła `0,2–0,4` dla zdjęć z wyraźnym pierwszym planem; do `0,6` tylko krajobrazy bez ostrych krawędzi blisko kamery.
 Paralaksa nie zna tego, co jest za obiektem, więc przy dużej sile krawędzie pierwszego planu się rozciągają.
 Dłuższy film z tą samą siłą to wolniejszy ruch: cykl trwa całe `-t`; 6–10 s wygląda naturalnie, 3 s przy dużej
-sile nerwowo. Szczegóły i dodatki obrazu (`state`): `references/ruchy-i-obraz.md`.
+sile nerwowo. Szczegóły i dodatki obrazu (`state`): `references/movements-and-image.md`.
 
 ## Pułapki
 
@@ -101,9 +101,9 @@ sile nerwowo. Szczegóły i dodatki obrazu (`state`): `references/ruchy-i-obraz.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/koncepcja-i-kadr.md` | wybór zdjęcia, ocena mapy głębi, kierunki ruchu, przygotowanie kadru i formatów |
-| `references/ruchy-i-obraz.md` | parametry ruchów, siła, pętle, dodatki `state` z zakresami, kodeki i jakość dostawy |
-| `references/diagnoza.md` | objaw → przyczyna → naprawa, lista kontrolna, łączenie z innymi programami |
+| `references/concept-and-framing.md` | wybór zdjęcia, ocena mapy głębi, kierunki ruchu, przygotowanie kadru i formatów |
+| `references/movements-and-image.md` | parametry ruchów, siła, pętle, dodatki `state` z zakresami, kodeki i jakość dostawy |
+| `references/diagnosis.md` | objaw → przyczyna → naprawa, lista kontrolna, łączenie z innymi programami |
 | `scripts/paralaksa.sh` | zdjęcie → mapa głębi → render z ruchem → kontrola |
 | `scripts/ruch-paralaksy.py` | scena z ruchami kamery dla `depthflow`, wywoływana przez `paralaksa.sh` lub bezpośrednio |
 | `scripts/kontrola-ruchu.py` | pomiar ruchu i szwu pętli w gotowym filmie |
