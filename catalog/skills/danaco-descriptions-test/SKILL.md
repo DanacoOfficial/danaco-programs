@@ -1,6 +1,6 @@
 ---
 name: danaco-descriptions-test
-description: "danaco-descriptions-test: kontrola opisów katalogu programów Danaco według standardu 2 (catalog/skill-standard.md, rozdziały „Trzy poziomy informacji dla modelu” i „Opisy w rejestrze”): opisy dziedzin w categories.json (450–500 znaków, kiedy obowiązkowo użyć programów, polecenie narzędzia lista), krotki_opis wpisów (450–500 znaków, jeden wiersz, polski, nie zaczyna się nazwą programu) i opis_szczegolowy (1200–3000 znaków, stały układ sekcji, wskazanie własnej paczki skilla). --dzial i --polecenie zawężają, --komplet wymaga przepisania wszystkich wybranych wpisów, --json daje raport maszynowy. Sięgaj po ten skill przy zleceniach: sprawdź opisy programów, czy dziedzina jest w całości przepisana, dlaczego wpis jest niezgodny, kontrola po danaco-registry zastap."
+description: "danaco-descriptions-test: kontrola opisów katalogu programów Danaco według standardu 2 (catalog/skill-standard.md, rozdziały „Trzy poziomy informacji dla modelu” i „Opisy w rejestrze”): opisy dziedzin w categories.json (450–500 znaków, kiedy obowiązkowo użyć programów, polecenie narzędzia lista), short_description wpisów (450–500 znaków, jeden wiersz, polski, nie zaczyna się nazwą programu) i detailed_description (1200–3000 znaków, stały układ sekcji, wskazanie własnej paczki skilla). --dzial i --polecenie zawężają, --komplet wymaga przepisania wszystkich wybranych wpisów, --json daje raport maszynowy. Sięgaj po ten skill przy zleceniach: sprawdź opisy programów, czy dziedzina jest w całości przepisana, dlaczego wpis jest niezgodny, kontrola po danaco-registry zastap."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie danaco-descriptions-test (tylko odczyt); pozostałe serwery: nie dotyczy"
 metadata:
@@ -14,7 +14,7 @@ metadata:
 # danaco-descriptions-test — kontrola opisów w rejestrze
 
 Model czyta katalog programów na trzech poziomach: opis dziedziny (`categories.json`, narzędzie `dzialy`),
-`krotki_opis` programu (narzędzie `lista`) i `opis_szczegolowy` z paczką skilla (narzędzie `opis`).
+`short_description` programu (narzędzie `lista`) i `detailed_description` z paczką skilla (narzędzie `opis`).
 `danaco-descriptions-test` sprawdza dwa pierwsze poziomy i opis szczegółowy wprost w plikach rejestru, bez
 budowania indeksu. Niczego nie zmienia.
 
@@ -23,8 +23,8 @@ budowania indeksu. Niczego nie zmienia.
 | Tekst | Wymaganie |
 |---|---|
 | opis dziedziny | 450–500 znaków, jeden wiersz, polski, mówi, kiedy obowiązkowo użyć programów dziedziny, poleca narzędzie `lista` |
-| `krotki_opis` | 450–500 znaków, jeden wiersz, bez spacji na brzegach, polskie litery, nie zaczyna się nazwą programu, bez emoji i tekstu zastępczego |
-| `opis_szczegolowy` | 1200–3000 znaków, sekcje od początku wiersza w kolejności: `Do czego:`, `Kiedy używać:`, `Kiedy nie używać:`, (`Wejście i wyjście:`), `Wywołanie (przykład):`, `Test działania:`, `Pułapki:`, `Powiązane programy:`, (`Aliasy:`), `Pełna instrukcja: skill <nazwa> — …/SKILL.md` |
+| `short_description` | 450–500 znaków, jeden wiersz, bez spacji na brzegach, polskie litery, nie zaczyna się nazwą programu, bez emoji i tekstu zastępczego |
+| `detailed_description` | 1200–3000 znaków, sekcje od początku wiersza w kolejności: `Do czego:`, `Kiedy używać:`, `Kiedy nie używać:`, (`Wejście i wyjście:`), `Wywołanie (przykład):`, `Test działania:`, `Pułapki:`, `Powiązane programy:`, (`Aliasy:`), `Pełna instrukcja: skill <nazwa> — …/SKILL.md` |
 | `skill` | własna paczka programu |
 | zapisy o prawach | w każdym wybranym wpisie (także bez standardu 2) i w opisie dziedziny: żadnych zapisów z rozdziału „Zapisy licencyjne” standardu; wyjątki i wzorce: `/danaco-nexus/danaco-programs/agents/narzedzia-danaco/licencje_kontrola.py` |
 
@@ -109,7 +109,7 @@ danaco-descriptions-test --katalog "$PWD/kat" --polecenie rm || echo "kod=$?"
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [scripts/psuj-opis.py](scripts/psuj-opis.py) | gdy chcesz bez ruszania rejestru zobaczyć, jak test reaguje na niezgodny `krotki_opis` albo zakazany zapis w `do_czego` (`--adnotacja`, kopia robocza) |
+| [scripts/psuj-opis.py](scripts/psuj-opis.py) | gdy chcesz bez ruszania rejestru zobaczyć, jak test reaguje na niezgodny `short_description` albo zakazany zapis w `do_czego` (`--adnotacja`, kopia robocza) |
 
 ---
 

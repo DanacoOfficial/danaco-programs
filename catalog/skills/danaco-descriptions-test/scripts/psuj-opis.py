@@ -3,8 +3,8 @@
 # danaco-id: danaco-id-1197
 # program: danaco-descriptions-test
 # plik: scripts/psuj-opis.py
-"""Kopiuje rejestr i categories.json do katalogu roboczego i psuje krotki_opis wskazanego programu (za długi,
-nazwa programu na początku, bez polskich liter) albo z --adnotacja dopisuje do do_czego zdanie o prawach
+"""Kopiuje rejestr i categories.json do katalogu roboczego i psuje short_description wskazanego programu (za długi,
+nazwa programu na początku, bez polskich liter) albo z --adnotacja dopisuje do purpose zdanie o prawach
 programu, żeby pokazać reakcję danaco-descriptions-test bez ruszania rejestru.
 
 Użycie: psuj-opis.py KATALOG_ROBOCZY POLECENIE [--adnotacja]   potem: danaco-descriptions-test --katalog KATALOG_ROBOCZY --polecenie POLECENIE
@@ -24,20 +24,20 @@ def main():
         sys.exit(2)
     cel, polecenie = sys.argv[1], sys.argv[2]
     adnotacja = len(sys.argv) == 4
-    shutil.copytree(os.path.join(ZRODLO, "rejestr"), os.path.join(cel, "rejestr"), dirs_exist_ok=True)
+    shutil.copytree(os.path.join(ZRODLO, "registry"), os.path.join(cel, "registry"), dirs_exist_ok=True)
     shutil.copy(os.path.join(ZRODLO, "categories.json"), cel)
-    for sciezka in glob.glob(os.path.join(cel, "rejestr", "*.json")):
+    for sciezka in glob.glob(os.path.join(cel, "registry", "*.json")):
         with open(sciezka, encoding="utf-8") as plik:
             dane = json.load(plik)
-        for wpis in dane.get("narzedzia", []):
-            if wpis.get("polecenie") == polecenie:
+        for wpis in dane.get("tools", []):
+            if wpis.get("command") == polecenie:
                 if adnotacja:
-                    wpis["do_czego"] = wpis.get("do_czego", "") + " Released under the MIT License."
+                    wpis["purpose"] = wpis.get("purpose", "") + " Released under the MIT License."
                 else:
-                    wpis["krotki_opis"] = (polecenie + " robi rzeczy. ") * 40
+                    wpis["short_description"] = (polecenie + " robi rzeczy. ") * 40
                 with open(sciezka, "w", encoding="utf-8") as plik:
                     json.dump(dane, plik, ensure_ascii=False, indent=2)
-                pole = "do_czego" if adnotacja else "krotki_opis"
+                pole = "purpose" if adnotacja else "short_description"
                 print(f"zepsute pole {pole}: {polecenie} w {os.path.basename(sciezka)}")
                 return
     print(f"brak programu {polecenie} w rejestrze", file=sys.stderr)
