@@ -2216,7 +2216,7 @@ uruchomienia profilu głównego konta `danaco-official` z `servers.tsv`:
 - **`sudo /danaco-nexus/danaco-programs/agents/danaco-mcp/deploy/danaco-mcp-deploy`:** usuwa
   rejestracje zakresu user na bieżącym serwerze · kod wyjścia: `0` po wykonaniu, `1` bez uprawnień
   roota
-- **`--server danaco-nexus` albo `--server danaco-server`:** wskazuje serwer (domyślnie nazwa hosta)
+- **`--server danaco-nexus` albo `--server danaco-kvm-gra2`:** wskazuje serwer (domyślnie nazwa hosta)
   · kod wyjścia: `64` dla innej nazwy
 - **`--accounts`:** lista kont profili głównych rozdzielona spacjami (domyślnie
   `danaco-official`)
@@ -2615,7 +2615,7 @@ porównuje nazwy zmiennych z kodem i z wykazem.
   skrzynką `danaco-cloud`) czyszczą tmpfiles po 7 dniach
 - **Rejestr agentów:** wpisy agentów zakończonych starsze niż 24 godziny usuwa rezerwacja kolejnego
   agenta; katalogi `<sesja>/` agentów starsze niż 14 dni usuwa się przez `rm` (kosz)
-- **Kopia katalogu programów na danaco-server:** leży w `.cache/danaco-programs` w katalogu domowym
+- **Kopia katalogu programów na danaco-kvm-gra2:** leży w `.cache/danaco-programs` w katalogu domowym
   konta; serwer odświeża ją sam
 - **Dzienniki aktywności:** starsze niż `DANACO_CODE_CLI_TOOLS_CORE_ACTIVITY_KEEP_DAYS` dni usuwa zapis nowego
   zdarzenia

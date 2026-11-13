@@ -76,7 +76,7 @@ Zakres: skrypt nie kopiuje plików serwerów, nie tworzy dowiązań i nie zapisu
   `--account-config`, pliki `launch.json` i `.claude.json` wskazanego katalogu próbnego
 - **Wzorzec wpisu:** `command` jest ścieżką
   `/<serwer>/danaco-services/danaco-code-cli/bin/<plik serwera>`, gdzie `<serwer>` to `danaco-nexus`
-  albo `danaco-server`
+  albo `danaco-kvm-gra2`
 - **Wyjście:** wiersze różnic na standardowym wyjściu, wiersz `Różnic: N.` w trybie `--check`, kod
   wyjścia
 
@@ -155,7 +155,7 @@ Wszystkie pozycje leżą w `/danaco-nexus/danaco-programs/agents/danaco-mcp/depl
   kodem 1
 - **Dane wrażliwe:** skrypt nie czyta ani nie wypisuje poświadczeń; wypisuje wpisy serwerów MCP z
   `launch.json`
-- **Serwer:** wartości `--server` inne niż `danaco-nexus` i `danaco-server` kończą skrypt kodem 64
+- **Serwer:** wartości `--server` inne niż `danaco-nexus` i `danaco-kvm-gra2` kończą skrypt kodem 64
 
 ---
 
@@ -182,7 +182,7 @@ Katalog roboczy poleceń: `/danaco-nexus/danaco-programs/agents/danaco-mcp`.
 Opcje:
 
 - **`--check`:** tylko porównanie; kod wyjścia 0 przy braku różnic, 1 przy różnicach
-- **`--server NAZWA`:** `danaco-nexus` albo `danaco-server` (domyślnie nazwa hosta); wyznacza korzeń
+- **`--server NAZWA`:** `danaco-nexus` albo `danaco-kvm-gra2` (domyślnie nazwa hosta); wyznacza korzeń
   ścieżek profili
 - **`--accounts`:** lista kont profili głównych rozdzielona spacjami (domyślnie
   `danaco-official`)
@@ -241,7 +241,7 @@ Objawy:
   `/danaco-nexus/danaco-programs/agents/danaco-mcp`; naprawa: przywrócenie pliku albo
   usunięcie wiersza z `servers.tsv`
 - **`Nieobsługiwany serwer: NAZWA`** — przyczyna: wartość `--server` poza `danaco-nexus` i
-  `danaco-server`
+  `danaco-kvm-gra2`
 
 ---
 

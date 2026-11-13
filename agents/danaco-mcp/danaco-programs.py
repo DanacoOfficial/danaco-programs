@@ -50,7 +50,7 @@ else:
     _home_cache = pathlib.Path.home() / ".cache"
     # Konta usługowe mają katalog domowy tylko do odczytu: pamięć podręczna idzie wtedy do danaco-cache konta.
     _default_cache = _home_cache if (_home_cache.is_dir() or os.access(pathlib.Path.home(), os.W_OK)) \
-        else pathlib.Path("/danaco-server/danaco-cache/accounts") / pathlib.Path.home().name / "cache"
+        else pathlib.Path("/danaco-kvm-gra2/danaco-cache/accounts") / pathlib.Path.home().name / "cache"
     CATALOG = pathlib.Path(_catalog_override or
                            pathlib.Path(os.environ.get("XDG_CACHE_HOME", _default_cache)) / "danaco-programs" / "katalog")
 # Nazwy w katalogu: pierwsza to obecna, druga to dawna (czytana, gdy obecnej jeszcze nie ma).

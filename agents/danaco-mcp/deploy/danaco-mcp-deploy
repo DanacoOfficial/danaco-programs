@@ -8,7 +8,7 @@
 #   sudo deploy/danaco-mcp-deploy                   usunięcie dawnych rejestracji zakresu user na bieżącym serwerze
 #   deploy/danaco-mcp-deploy --check                tylko porównanie (kod 1, gdy są różnice)
 # Opcje:
-#   --server NAZWA          danaco-nexus | danaco-server (domyślnie nazwa hosta); wyznacza magazyn Danaco Code CLI
+#   --server NAZWA          danaco-nexus | danaco-kvm-gra2 (domyślnie nazwa hosta); wyznacza magazyn Danaco Code CLI
 #   --accounts "<konto> ..." konta profili głównych (domyślnie: danaco-official; profil danaco-official/<konto>)
 #   --account-config D      zamiast kont: katalog próbny z plikiem launch.json i .claude.json (bez roota)
 set -euo pipefail
@@ -24,7 +24,7 @@ while [ $# -gt 0 ]; do
 	*) echo "Nieznana opcja: $1" >&2; exit 2 ;;
 	esac
 done
-case "$SERVER" in danaco-nexus|danaco-server) ROOT=/$SERVER ;; *) echo "Nieobsługiwany serwer: $SERVER" >&2; exit 64 ;; esac
+case "$SERVER" in danaco-nexus|danaco-kvm-gra2) ROOT=/$SERVER ;; *) echo "Nieobsługiwany serwer: $SERVER" >&2; exit 64 ;; esac
 if [ "$CHECK" = 0 ] && [ -z "$ACCOUNT_CONFIG" ] && [ "$(id -u)" != 0 ]; then
 	echo "Rejestracja na kontach wymaga roota (sudo) albo --account-config KATALOG." >&2; exit 1
 fi
