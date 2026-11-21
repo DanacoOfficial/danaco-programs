@@ -1,6 +1,6 @@
 ---
 name: parakeet
-description: "Szybko transkrybuje mowę na CPU modelem NVIDIA Parakeet-TDT-0.6B-v3 INT8 przez sherpa-onnx: 25 języków europejskich z polskim bez wskazywania języka, interpunkcja i wielkie litery, czasy słów, wynik TXT, SRT, VTT i JSON zgodny z układem whisperx, dowolny plik audio lub wideo. Kilkadziesiąt razy szybciej niż whisperx (3 s nagrania w 0,2 s po 2,3 s ładowania modelu; 127 s w 5,6 s). Używaj zawsze, gdy trzeba szybko spisać nagranie, zrobić napisy SRT do filmu, sprawdzić, co mówi lektor, przetranskrybować wiele plików albo długie nagranie po polsku. Podział na mówców i najwyższą dokładność trudnych nagrań daje whisperx, wycięcie ciszy auto-editor, odszumianie deep-filter."
+description: "Szybko transkrybuje mowę na CPU modelem NVIDIA Parakeet-TDT-0.6B-v3 INT8 przez sherpa-onnx: 25 języków europejskich z polskim bez wskazywania języka, interpunkcja i wielkie litery, czasy słów, wynik TXT, SRT, VTT i JSON zgodny z układem whisperx, dowolny plik audio lub wideo. Kilkadziesiąt razy szybciej niż whisperx (3 s nagrania w 0,2 s po 2,3 s ładowania modelu; 127 s w 5,6 s). Używaj zawsze, gdy trzeba szybko spisać nagranie, zrobić napisy SRT do filmu, sprawdzić, co mówi lektor, przetranskrybować wiele plików albo długie nagranie po polsku. Podział na mówców i najwyższą dokładność trudnych nagrań daje whisperx, wycięcie ciszy auto-editor, odszumianie deep-filter. Wydanie modelu przypięte przez Code CLI i biblioteki sherpa-onnx dla Node i Bun w pięciu celach są w katalogach programu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -119,6 +119,32 @@ OMP_NUM_THREADS=4 parakeet --watki 4 szum.wav 2>/dev/null
 ```
 
 Umiarkowany szum nie przeszkadza; przy silnym szumie odszum najpierw `deep-filter` i porównaj wynik.
+
+### Przepis 5. Wydanie modelu przypięte przez Code CLI i biblioteki natywne
+
+Danaco Code CLI wymaga dokładnie tych plików modelu, które wskazuje jego manifest zasobów (rewizja `ed5d7456`
+repozytorium Hugging Face; `encoder.int8.onnx` i `decoder.int8.onnx` różnią się od plików archiwum, z którego
+pochodzi model domyślny). Leżą w `/danaco-nexus/danaco-programs/models/mowa/parakeet-tdt-0.6b-v3-int8-hf-ed5d7456`
+i działają z poleceniem `parakeet` przez zmienną `PARAKEET_MODEL`. Biblioteki natywne sherpa-onnx 2.0.2 dla Node i Bun
+w pięciu celach (linux-x64, linux-arm64, darwin-x64, darwin-arm64, windows-x64) są w
+`/danaco-nexus/danaco-programs/audio/parakeet/native/<cel>/node_modules`; na tym serwerze działa cel linux-x64.
+
+```bash przepis
+echo 'Dzień dobry, zapraszamy do biura w Warszawie.' | piper -q --noise_scale 0 --noise_w 0 -m /danaco-nexus/danaco-programs/models/piper/pl_PL-gosia-medium.onnx -f mowa.wav
+M=/danaco-nexus/danaco-programs/models/mowa/parakeet-tdt-0.6b-v3-int8-hf-ed5d7456
+PARAKEET_MODEL=$M OMP_NUM_THREADS=4 parakeet --watki 4 mowa.wav 2>/dev/null
+printf 'const s = require("/danaco-nexus/danaco-programs/audio/parakeet/native/linux-x64/node_modules/sherpa-onnx-node");\nconsole.log("sherpa-onnx", s.version, typeof s.OfflineRecognizer);\n' > sherpa.cjs
+bun sherpa.cjs
+(cd $M && sha256sum -c SHA256SUMS | grep -c OK)
+# oczekiwane: Warszawie
+# oczekiwane: sherpa-onnx 2.0.2 function
+# oczekiwane: 4
+# limit: 300
+```
+
+Sumy czterech plików modelu zgadzają się z manifestem Code CLI (`SHA256SUMS` w katalogu modelu), a sumy SHA-512
+pakietów natywnych z jego plikiem `bun.lock` (`INTEGRITY` w katalogu `native`). Model domyślny w katalogu
+`parakeet-tdt-0.6b-v3-int8` zostaje bez zmian i nadal obsługuje polecenie `parakeet` bez zmiennej.
 
 ## Pułapki
 
