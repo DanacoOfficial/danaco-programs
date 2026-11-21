@@ -964,7 +964,7 @@
       "id": "danaco-id-1242",
       "path": "/danaco-nexus/danaco-programs/bin/parakeet",
       "category": "audio",
-      "purpose": "Transkrypcja mowy modelem NVIDIA Parakeet-TDT-0.6B-v3 INT8 (sherpa-onnx 1.13.8) na CPU: 25 języków europejskich z polskim, interpunkcja, czasy słów, wynik TXT, SRT, VTT i JSON w układzie whisperx; kilkadziesiąt razy szybciej niż whisperx.",
+      "purpose": "Transkrypcja mowy modelem NVIDIA Parakeet-TDT-0.6B-v3 INT8 (sherpa-onnx 1.13.8) na CPU: 25 języków europejskich z polskim, interpunkcja, czasy słów, TXT, SRT, VTT i JSON; wydanie modelu Code CLI i biblioteki sherpa-onnx dla Node i Bun w native.",
       "when_to_use": [
         "szybko spisz nagranie mowy",
         "napisy SRT albo VTT do filmu",

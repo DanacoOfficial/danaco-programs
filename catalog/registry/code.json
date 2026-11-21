@@ -451,7 +451,7 @@
       "id": "danaco-id-0646",
       "path": "/danaco-nexus/danaco-programs/bin/bun",
       "category": "code",
-      "purpose": "Bun 1.4.2 — środowisko JS/TS „wszystko w jednym”: uruchamia .ts/.tsx bez kompilacji, instaluje pakiety npm (bun install, zwykle szybciej niż npm), bundler (bun build), testy (bun test), bun:sqlite, Bun.serve; zgodny z większością pakietów npm.",
+      "purpose": "Bun 1.4.2 — środowisko JS/TS „wszystko w jednym”: uruchamia .ts/.tsx bez kompilacji, bun install, bun build, bun test, bun:sqlite, Bun.serve; binarki --compile także dla linux-arm64, macOS i Windowsa bez sieci (compile-targets).",
       "when_to_use": [
         "uruchom skrypt TypeScript bez tsc i konfiguracji",
         "szybka instalacja zależności projektu JS (bun install)",
@@ -5403,7 +5403,7 @@
       "id": "danaco-id-0849",
       "path": "/danaco-nexus/danaco-programs/bin/rg",
       "category": "code",
-      "purpose": "ripgrep 15.2.0 z PCRE2: szuka wyrażenia regularnego w treści plików całego drzewa, równolegle, z pominięciem wpisów .gitignore, plików ukrytych i binarnych; filtry typów (-t), globy, kontekst, tryb wieloliniowy, wyciąganie grup i wynik --json.",
+      "purpose": "ripgrep 15.2.0 z PCRE2: szuka wyrażenia regularnego w treści plików całego drzewa, równolegle, z pominięciem wpisów .gitignore, plików ukrytych i binarnych; filtry typów, globy, kontekst, tryb wieloliniowy, wynik --json. Pliki dla linux-arm64, macOS i Windowsa: rg-targets.",
       "when_to_use": [
         "znajdź tekst, znacznik albo nazwę funkcji w repozytorium",
         "zamiast grep -r w dużym drzewie kodu",

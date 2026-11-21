@@ -206,7 +206,7 @@
       "id": "danaco-id-1130",
       "path": "/danaco-nexus/danaco-programs/bin/ffmpeg",
       "category": "video",
-      "purpose": "FFmpeg 9.0.2 (build BtbN): montaż i wykończenie filmu — cięcie z rekompresją i bez, łączenie i przejścia xfade, napisy wypalone i miękkie, głośność EBU R128, kolor i LUT, kodowanie H.264/H.265/AV1 z doborem CRF przez VMAF i SSIM, formaty 9:16, 1:1, 4:5, arkusze klatek.",
+      "purpose": "FFmpeg 9.0.2 (build BtbN): montaż i wykończenie filmu — cięcie, przejścia xfade, napisy, głośność EBU R128, kolor i LUT, kodowanie H.264/H.265/AV1 z CRF przez VMAF i SSIM, formaty 9:16, 1:1, 4:5, arkusze klatek; biblioteki node-av dla Node i Bun.",
       "when_to_use": [
         "montaż filmu: cięcie, sklejanie klipów, przejścia xfade, napisy z polskimi znakami",
         "kompresja do sieci z doborem CRF pod próg VMAF (najmniejszy plik przy zadanej jakości)",

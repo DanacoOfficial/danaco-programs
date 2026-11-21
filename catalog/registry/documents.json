@@ -1431,7 +1431,7 @@
       "id": "danaco-id-0435",
       "path": "/danaco-nexus/danaco-programs/bin/pypdfium2",
       "category": "documents",
-      "purpose": "pypdfium2 5.13 (PDFium z Chrome): render stron PDF do PNG/JPG, tekst, obrazy, załączniki, spis treści, fonty, łączenie i n-up; polecenie testowe i biblioteka Pythona.",
+      "purpose": "pypdfium2 5.13 (PDFium z Chrome): render stron PDF do PNG/JPG, tekst, obrazy, załączniki, spis treści, fonty, łączenie i n-up; polecenie testowe i biblioteka Pythona; wariant PDFium w WebAssembly dla Node i Bun w pdfium-wasm.",
       "when_to_use": [
         "strony PDF do obrazów PNG",
         "miniatury i strony pod OCR",
@@ -1644,7 +1644,7 @@
       "id": "danaco-id-0446",
       "path": "/danaco-nexus/danaco-programs/bin/rapidocr",
       "category": "documents",
-      "purpose": "RapidOCR 3.9 (ONNX Runtime, CPU): szybki OCR obrazów modelami PP-OCRv6 small, tekst z ramkami i pewnością; domyślny OCR docling.",
+      "purpose": "RapidOCR 3.9 (ONNX Runtime, CPU): szybki OCR obrazów modelami PP-OCRv6 small, tekst z ramkami i pewnością; modele medium i cyrylicy w models/docling/RapidOcr, ONNX Runtime dla Bun w documents/rapidocr; domyślny OCR docling.",
       "when_to_use": [
         "szybki OCR obrazu na CPU",
         "OCR zrzutu ekranu albo zdjęcia dokumentu",
@@ -1902,7 +1902,7 @@
       "id": "danaco-id-0457",
       "path": "/danaco-nexus/danaco-programs/bin/tesseract",
       "category": "documents",
-      "purpose": "Tesseract 5.5.0 (LSTM, CPU): OCR obrazów do tekstu, TSV z pewnością słów, hOCR, ALTO i PDF z warstwą tekstu oraz wykrywanie orientacji strony; modele pol, eng, osd.",
+      "purpose": "Tesseract 5.5.0 (LSTM, CPU): OCR obrazów do tekstu, TSV z pewnością słów, hOCR, ALTO i PDF z warstwą tekstu oraz orientacja strony; modele pol, eng, osd oraz deu, fra, rus, ukr z katalogu tessdata programu.",
       "when_to_use": [
         "OCR skanu po polsku",
         "tekst ze zdjęcia dokumentu albo zrzutu ekranu",

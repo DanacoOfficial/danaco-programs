@@ -1028,7 +1028,7 @@
       "id": "danaco-id-0990",
       "path": "/danaco-nexus/danaco-programs/bin/realesrgan",
       "category": "images",
-      "purpose": "Real-ESRGAN ncnn (Vulkan programowy llvmpipe na CPU) przez nakładkę: powiększa zdjęcia, grafiki i klatki 2×, 3× lub 4× z dorysowaniem detalu; domyślnie realesrgan-x4plus do zdjęć, szybki realesr-animevideov3, realesrgan-x4plus-anime; pliki i katalogi, PNG, JPEG, WebP z przezroczystością.",
+      "purpose": "Real-ESRGAN ncnn (Vulkan programowy llvmpipe na CPU): powiększa zdjęcia, grafiki i klatki 2×, 3× lub 4× z dorysowaniem detalu; domyślnie realesrgan-x4plus do zdjęć; model ogólny ×4 w formacie ONNX w models/esrgan.",
       "when_to_use": [
         "powiększ zdjęcie w za małej rozdzielczości",
         "upscale grafiki albo klatki bez rozmycia",
