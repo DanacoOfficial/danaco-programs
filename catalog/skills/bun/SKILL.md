@@ -1,6 +1,6 @@
 ---
 name: bun
-description: "Uruchamia TypeScript i JavaScript w Bun 1.4.2 (JavaScriptCore, Zig) bez kompilacji i konfiguracji, także z enum i importami bez rozszerzeń; menedżer pakietów bun install z bun.lock i --frozen-lockfile, runner bun test z pokryciem i progami w bunfig.toml, bundler bun build z --compile do samodzielnej binarki, Bun.serve i bun:sqlite bez zależności. Używaj zawsze, gdy trzeba szybko uruchomić skrypt .ts, napisać szybkie testy TS, zrobić z narzędzia jeden plik wykonywalny, prowadzić projekt z bun.lock albo rozstrzygnąć „bun czy node”, także gdy użytkownik nie wymienia Bun. Jednorazowe narzędzia z npm uruchamia bunx."
+description: "Uruchamia TypeScript i JavaScript w Bun 1.4.2 (JavaScriptCore, Zig) bez kompilacji i konfiguracji, także z enum i importami bez rozszerzeń; menedżer pakietów bun install z bun.lock i --frozen-lockfile, runner bun test z pokryciem i progami w bunfig.toml, bundler bun build z --compile do samodzielnej binarki, Bun.serve i bun:sqlite bez zależności. Używaj zawsze, gdy trzeba szybko uruchomić skrypt .ts, napisać szybkie testy TS, zrobić z narzędzia jeden plik wykonywalny, prowadzić projekt z bun.lock albo rozstrzygnąć „bun czy node”, także gdy użytkownik nie wymienia Bun. Jednorazowe narzędzia z npm uruchamia bunx. Środowiska Bun dla linux-arm64, macOS i Windowsa są w katalogu compile-targets, więc kompilacja dla tych systemów działa bez sieci."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -25,6 +25,7 @@ Bun **nie sprawdza typów** — usuwa adnotacje i uruchamia; typy zawsze osobno 
 | pamięć pakietów | `BUN_INSTALL_CACHE_DIR=/danaco-nexus/danaco-cache/packages/bun/install/cache` (wspólna) |
 | pamięć transpilacji | `BUN_RUNTIME_TRANSPILER_CACHE_PATH=/danaco-nexus/danaco-cache/packages/bun/transpiler`, `BUN_INSTALL=/danaco-nexus/danaco-cache/packages/bun` |
 | zmienne | z `/etc/profile.d/51-danaco-cache.sh`; sesja bez nich pisze do `~/.bun` i dostaje `Permission denied` — wczytaj ten plik |
+| środowiska innych systemów | `/danaco-nexus/danaco-programs/code/bun/compile-targets`: `bun-linux-arm64`, `bun-darwin-x64`, `bun-darwin-arm64`, `bun-windows-x64.exe` (Bun 1.4.2, sumy w `SHA256SUMS`) oraz `bun-linux-x64` jako dowiązanie do programu |
 
 ## Kiedy bun, a kiedy inny program
 
@@ -94,6 +95,33 @@ test "$(stat -c %s cli)" -gt 50000000 && echo "plik ponad 50 MB"
 Binarka (ok. 81 MB, zawiera runtime) nie wymaga Buna ani Node u odbiorcy. Inne systemy:
 `--target=bun-linux-arm64`, `bun-windows-x64`, `bun-darwin-arm64`. Do dystrybucji kompresuj `zstd`.
 
+### Kompilacja dla innych systemów bez sieci
+
+Bez dodatkowej opcji `bun build --compile --target=…` pobiera środowisko docelowe z internetu. Katalog
+`compile-targets` ma środowiska Bun 1.4.2 pięciu celów Danaco Code CLI, a opcja `--compile-executable-path`
+wskazuje wybrany plik, więc kompilacja nie wymaga sieci. Cel zgodny z `--target` i wersją Bun jest warunkiem:
+plik Windowsa dla `bun-windows-x64`, plik macOS dla `bun-darwin-x64` albo `bun-darwin-arm64`.
+
+```bash przepis
+printf 'console.log("ok");\n' > cli.ts
+CELE=/danaco-nexus/danaco-programs/code/bun/compile-targets
+bun build cli.ts --compile --target=bun-linux-arm64 --compile-executable-path=$CELE/bun-linux-arm64 --outfile cli-arm64 > /dev/null
+bun build cli.ts --compile --target=bun-windows-x64 --compile-executable-path=$CELE/bun-windows-x64.exe --outfile cli-win > /dev/null
+bun build cli.ts --compile --target=bun-darwin-arm64 --compile-executable-path=$CELE/bun-darwin-arm64 --outfile cli-mac > /dev/null
+od -An -tx1 -j18 -N2 cli-arm64
+head -c 2 cli-win.exe; echo
+od -An -tx1 -N4 cli-mac
+(cd $CELE && sha256sum -c SHA256SUMS | grep -c OK)
+# oczekiwane: b7 00
+# oczekiwane: MZ
+# oczekiwane: cf fa ed fe
+# oczekiwane: 5
+```
+
+W pliku ELF dla ARM64 pole `e_machine` ma wartość `b7 00`, plik Windowsa zaczyna się od `MZ`, a plik macOS od
+nagłówka Mach-O `cf fa ed fe`. Wynik dla innego systemu nie uruchamia się na tym serwerze — kontroluj nagłówek,
+rozmiar i sumę, a uruchomienie sprawdź na maszynie docelowej.
+
 ### Lockfile zamrożony w CI
 
 ```bash przepis
@@ -140,6 +168,7 @@ bun -e 'import { Database } from "bun:sqlite"; const db = new Database(":memory:
 | `Permission denied` na `~/.bun` | sesja bez zmiennych `BUN_*` | `. /etc/profile.d/51-danaco-cache.sh` |
 | CI instaluje inne wersje | brak `--frozen-lockfile` albo dwa lockfile | `--frozen-lockfile`, jeden menedżer |
 | `EADDRINUSE` w testach | stały port | `port: 0` |
+| kompilacja dla innego systemu czeka na sieć | brak `--compile-executable-path` | plik środowiska z `compile-targets` |
 
 ---
 
