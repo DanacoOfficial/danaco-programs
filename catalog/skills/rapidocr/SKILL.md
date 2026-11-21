@@ -1,6 +1,6 @@
 ---
 name: rapidocr
-description: "Szybki OCR obrazów na procesorze (RapidOCR 3.9, ONNX Runtime) modelami PP-OCRv6 small z dysku: około 1,5 s na obraz z ładowaniem, tekst z pewnością i ramką linii, opcjonalnie ramki słów i obraz z zaznaczonymi wynikami; czyta polskie znaki. Ten sam silnik jest domyślnym OCR w docling. Używaj zawsze, gdy pada: szybko odczytaj tekst z obrazu, OCR zrzutu ekranu, OCR wielu zdjęć dokumentów, tekst z pozycjami do skryptu, lekki OCR bez ładowania ciężkiego potoku. Najwyższą dokładność po polsku, obrót strony i tabele daje paddleocr, przeszukiwalny PDF ocrmypdf, pismo odręczne ocr-vlm."
+description: "Szybki OCR obrazów na procesorze (RapidOCR 3.9, ONNX Runtime) modelami PP-OCRv6 small z dysku: około 1,5 s na obraz z ładowaniem, tekst z pewnością i ramką linii, opcjonalnie ramki słów i obraz z zaznaczonymi wynikami; czyta polskie znaki. Ten sam silnik jest domyślnym OCR w docling. Używaj zawsze, gdy pada: szybko odczytaj tekst z obrazu, OCR zrzutu ekranu, OCR wielu zdjęć dokumentów, tekst z pozycjami do skryptu, lekki OCR bez ładowania ciężkiego potoku. Modele medium i model cyrylicy są w katalogu models/docling/RapidOcr, a ONNX Runtime dla Bun w documents/rapidocr. Najwyższą dokładność po polsku, obrót strony i tabele daje paddleocr, przeszukiwalny PDF ocrmypdf, pismo odręczne ocr-vlm."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (CPU, modele z dysku, bez sieci); pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -24,6 +24,8 @@ tabel ani wykrywania obrotu strony; do tego jest `paddleocr`.
 | interpreter do skryptów | `/danaco-nexus/danaco-programs/documents/python-dokumenty/srodowisko/bin/python` |
 | czas | 1,6 s na obraz w API z 4 wątkami; CLI 4 s, ale zajmuje wszystkie rdzenie (27 s czasu CPU) |
 | modele | w pakiecie `rapidocr/models` środowiska — nic się nie pobiera |
+| dodatkowe modele | `/danaco-nexus/danaco-programs/models/docling/RapidOcr`: `PP-OCRv6_det_medium.onnx` i `PP-OCRv6_rec_medium.onnx` (pismo łacińskie, większe od small) oraz `cyrillic_PP-OCRv5_rec_mobile.onnx` (cyrylica); wskazanie: `Det.model_path` i `Rec.model_path` |
+| ONNX Runtime dla Bun | `/danaco-nexus/danaco-programs/documents/rapidocr/onnxruntime-node` (onnxruntime-node 1.23.2 dla linux-x64, linux-arm64, darwin-x64, darwin-arm64 i windows-x64) |
 
 ## Wiersz poleceń
 
@@ -99,10 +101,56 @@ Bez `--font_path` program próbuje pobrać krój do katalogu instalacji tylko do
 `PermissionError … FZYTK.TTF`. Katalog `--vis_save_dir` musi istnieć — inaczej program wypisuje
 „The vis result has saved in …”, ale pliku nie ma.
 
+### Cyrylica i modele medium
+
+```bash przepis
+printf '#set page(width: 16cm, height: auto, margin: 8mm)\n#set text(size: 14pt)\nПривіт, світе! Привет, мир.\n' > c.typ
+typst compile --ignore-system-fonts c.typ c.png --ppi 300
+cat > cyrylica.py <<'EOF'
+import sys
+from rapidocr import RapidOCR
+M = "/danaco-nexus/danaco-programs/models/docling/RapidOcr/"
+params = {"Det.model_path": M + "PP-OCRv6_det_medium.onnx", "Rec.model_path": M + "cyrillic_PP-OCRv5_rec_mobile.onnx", "EngineConfig.onnxruntime.intra_op_num_threads": 4}
+print(" | ".join(RapidOCR(params=params)(sys.argv[1]).txts))
+EOF
+PY=/danaco-nexus/danaco-programs/documents/python-dokumenty/srodowisko/bin/python
+nice -n 10 $PY cyrylica.py c.png 2>/dev/null
+# oczekiwane: Привіт, світе! Привет, мир.
+# limit: 300
+```
+
+Model domyślny rozpoznaje pismo łacińskie, więc cyrylica daje pojedyncze znaki interpunkcji; `Rec.model_path` z modelem
+cyrylicy czyta rosyjski i ukraiński (także z polskimi znakami w tym samym obrazie, np. „café”). Para
+`PP-OCRv6_det_medium.onnx` i `PP-OCRv6_rec_medium.onnx` to modele medium pisma łacińskiego (wolniejsze od small, np.
+1,7 s wobec 0,8 s na obrazie próbnym).
+
+### ONNX Runtime dla Bun
+
+```bash przepis
+cat > modele.cjs <<'EOF'
+const ort = require("/danaco-nexus/danaco-programs/documents/rapidocr/onnxruntime-node/node_modules/onnxruntime-node");
+const M = "/danaco-nexus/danaco-programs/models/docling/RapidOcr/";
+(async () => {
+  for (const plik of ["PP-OCRv6_det_medium.onnx", "cyrillic_PP-OCRv5_rec_mobile.onnx"]) {
+    const sesja = await ort.InferenceSession.create(M + plik);
+    console.log(plik, sesja.inputNames.join(","), "->", sesja.outputNames.join(","));
+  }
+})();
+EOF
+bun modele.cjs 2>&1 | grep -v device_discovery
+# oczekiwane: PP-OCRv6_det_medium.onnx x -> fetch_name_0
+# oczekiwane: cyrillic_PP-OCRv5_rec_mobile.onnx x -> fetch_name_0
+```
+
+Pakiet w `documents/rapidocr/onnxruntime-node` zawiera biblioteki ONNX Runtime wszystkich pięciu celów Danaco Code CLI
+(`bin/napi-v6/<system>/<architektura>`); na tym serwerze działa cel linux-x64. Ostrzeżenie `device_discovery` o braku
+karty graficznej jest nieszkodliwe — przepis je pomija.
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
+| cyrylica daje `, ! , .` | model domyślny czyta pismo łacińskie | `Rec.model_path` z `cyrillic_PP-OCRv5_rec_mobile.onnx` |
 | serwer zwalnia przy kilku procesach | CLI zajmuje wszystkie rdzenie | API z `intra_op_num_threads` albo jeden proces na raz |
 | wynik nie do sparsowania | CLI wypisuje obiekt Pythona | `scripts/ocr_jsonl.py` albo API |
 | `PermissionError … FZYTK.TTF` | `-vis` bez kroju | `--font_path /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf` |
