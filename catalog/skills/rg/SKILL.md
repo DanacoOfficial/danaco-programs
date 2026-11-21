@@ -1,6 +1,6 @@
 ---
 name: rg
-description: "Przeszukuje treść plików całego drzewa wyrażeniem regularnym (ripgrep 15.2.0 z PCRE2): równolegle, z pominięciem wpisów .gitignore, plików ukrytych i binarnych, z filtrami typów (-t py), globami, kontekstem, trybem wieloliniowym, wyciąganiem grup (-o -r) i wynikiem --json. Używaj zawsze, gdy trzeba znaleźć tekst, nazwę funkcji, znacznik HACK albo konfigurację w repozytorium lub katalogu, policzyć wystąpienia, wypisać pliki zawierające wzorzec albo przefiltrować log — zamiast grep -r, także gdy użytkownik mówi tylko „znajdź, gdzie to jest”."
+description: "Przeszukuje treść plików całego drzewa wyrażeniem regularnym (ripgrep 15.2.0 z PCRE2): równolegle, z pominięciem wpisów .gitignore, plików ukrytych i binarnych, z filtrami typów (-t py), globami, kontekstem, trybem wieloliniowym, wyciąganiem grup (-o -r) i wynikiem --json. Używaj zawsze, gdy trzeba znaleźć tekst, nazwę funkcji, znacznik HACK albo konfigurację w repozytorium lub katalogu, policzyć wystąpienia, wypisać pliki zawierające wzorzec albo przefiltrować log — zamiast grep -r, także gdy użytkownik mówi tylko „znajdź, gdzie to jest”. Pliki ripgrep dla linux-arm64, macOS i Windowsa są w katalogu rg-targets."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/rg), offline, bez okna; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -138,6 +138,30 @@ rg --files-without-match -F 'api/v1/' d
 - Wynik zapisuj do `$TMPDIR` albo katalogu projektu; `~` jest zamknięty do zapisu.
 - `RIPGREP_CONFIG_PATH` nie jest ustawiony — nie ustawiaj go globalnie, bo zmieni wyniki innych
   skryptów; opcje podawaj w wywołaniu.
+
+## Pliki dla innych systemów
+
+Katalog `/danaco-nexus/danaco-programs/code/narzedzia/rg-targets` zawiera ripgrep 15.2.0 dla pozostałych celów
+budowy Danaco Code CLI: `rg-linux-arm64`, `rg-darwin-x64`, `rg-darwin-arm64` i `rg-windows-x64.exe`; cel linux-x64
+to `rg-linux-x64`, dowiązanie do programu `/danaco-nexus/danaco-programs/code/narzedzia/rg`. Pliki innych systemów
+nie uruchamiają się na tym serwerze i nie mają dowiązań w `/danaco-nexus/danaco-programs/bin` — służą do budowy
+i dystrybucji, a polecenie `rg` działa jak dotąd. Suma SHA-256 każdego
+pliku zgadza się z manifestem komponentów Code CLI, a suma każdego archiwum z wydaniem producenta (tabela w
+`README.md` katalogu).
+
+```bash przepis
+cd /danaco-nexus/danaco-programs/code/narzedzia/rg-targets
+sha256sum -c SHA256SUMS
+head -c 2 rg-windows-x64.exe; echo
+od -An -tx1 -j18 -N2 rg-linux-arm64
+# oczekiwane: rg-linux-arm64: OK
+# oczekiwane: rg-windows-x64.exe: OK
+# oczekiwane: MZ
+# oczekiwane: b7 00
+```
+
+Plik Windowsa zaczyna się od znaków `MZ`, a w pliku Linuksa ARM64 pole `e_machine` nagłówka ELF zawiera `b7 00`.
+Po zmianie wersji ripgrep zaktualizuj `SHA256SUMS` razem z tym skillem.
 
 ## Współpraca z innymi programami
 
