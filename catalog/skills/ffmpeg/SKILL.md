@@ -1,6 +1,6 @@
 ---
 name: ffmpeg
-description: "Montaż i wykończenie filmu z wiersza poleceń (FFmpeg 9.0.2: H.264, H.265, AV1/SVT-AV1, VMAF, SSIM, xfade, libass, loudnorm, lut3d). Używaj zawsze, gdy zadanie dotyczy filmu, nagrania, MP4 lub webm: cięcie z rekompresją i bez, sklejanie klipów, przejścia, napisy wypalone i miękkie z polskimi znakami, głośność EBU R128, kolor i LUT, kodowanie do sieci z doborem CRF przez pomiar VMAF (najmniejszy plik przy zadanej jakości), wersje 9:16, 1:1 i 4:5 pod media społecznościowe, miniatury i arkusze klatek do oceny wzrokiem — także gdy użytkownik nie wymienia FFmpeg."
+description: "Montaż i wykończenie filmu z wiersza poleceń (FFmpeg 9.0.2: H.264, H.265, AV1/SVT-AV1, VMAF, SSIM, xfade, libass, loudnorm, lut3d). Używaj zawsze, gdy zadanie dotyczy filmu, nagrania, MP4 lub webm: cięcie z rekompresją i bez, sklejanie klipów, przejścia, napisy wypalone i miękkie z polskimi znakami, głośność EBU R128, kolor i LUT, kodowanie do sieci z doborem CRF przez pomiar VMAF (najmniejszy plik przy zadanej jakości), wersje 9:16, 1:1 i 4:5 pod media społecznościowe, miniatury i arkusze klatek do oceny wzrokiem — także gdy użytkownik nie wymienia FFmpeg. Biblioteki FFmpeg dla Node i Bun (node-av) w pięciu celach są w katalogu node-av programu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -226,6 +226,33 @@ for f in pion.mp4 kwadrat.mp4; do ffprobe -v error -show_entries stream=width,he
 # oczekiwane: 1080,1920
 # oczekiwane: 1080,1080
 ```
+
+### Przepis 13. Biblioteki FFmpeg dla Node i Bun (node-av)
+
+Danaco Code CLI dekoduje media biblioteką node-av-lgpl 7.1.0 (powiązania FFmpeg dla Node; biblioteki FFmpeg
+są wkompilowane w plik `node-av.node`). Pakiety dla pięciu celów (linux-x64, linux-arm64,
+darwin-x64, darwin-arm64, windows-x64) leżą w `/danaco-nexus/danaco-programs/video/ffmpeg-9/node-av/<cel>/node_modules`
+(`node-av-lgpl` i pakiet systemowy `@seydx/node-av-lgpl-<system>-<architektura>`; sumy SHA-512 w pliku `INTEGRITY`).
+Na tym serwerze działa cel linux-x64; polecenia `ffmpeg` i `ffprobe` nie zmieniają się.
+
+```bash przepis
+cat > ton.py <<'EOF'
+import math, struct, wave
+w = wave.open("ton.wav", "wb")
+w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(2 * math.pi * 440 * i / 16000))) for i in range(16000)))
+w.close()
+EOF
+python3 ton.py
+printf 'const av = await import("/danaco-nexus/danaco-programs/video/ffmpeg-9/node-av/linux-x64/node_modules/node-av-lgpl/dist/api/index.js");\nconst wejscie = await av.Demuxer.open("ton.wav");\nconsole.log("node-av", typeof av.Decoder, wejscie.audio().codecpar.sampleRate, "Hz");\nawait wejscie.close();\n' > av.mjs
+bun av.mjs
+wc -l < /danaco-nexus/danaco-programs/video/ffmpeg-9/node-av/INTEGRITY
+# oczekiwane: node-av function 16000 Hz
+# oczekiwane: 6
+```
+
+Powiązania obsługują demuksowanie, dekodowanie, filtry, kodowanie i muksowanie z poziomu JavaScriptu bez procesu
+potomnego. Do montażu i kodowania wsadowego na serwerze używaj programu `ffmpeg` z przepisów powyżej.
 
 ## 5. Pułapki
 
