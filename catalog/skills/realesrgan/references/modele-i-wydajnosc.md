@@ -20,7 +20,10 @@ albo duży obraz, ograniczasz zużycie procesora na współdzielonym serwerze.
 | `realesrgan-x4plus-anime` | ×4 | ilustracje, komiksy, ikony, zrzuty interfejsu | płaskie plamy koloru, mocne kontury |
 
 `realesrnet-x4plus` wymienia pomoc programu, ale plików nie ma. Wagi `.pth` z
-`/danaco-nexus/danaco-programs/models/esrgan` to PyTorch — nie działają z tym programem.
+`/danaco-nexus/danaco-programs/models/esrgan` to PyTorch — nie działają z tym programem. Plik
+`realesr-general-x4v3.onnx` z tego samego katalogu (4 866 420 B) to mały model ogólny ×4 w formacie ONNX, czytany
+przez ONNX Runtime w Pythonie i w Bun; nie jest modelem ncnn, więc polecenie `realesrgan` go nie używa. Na
+wejściu `[1, 3, 16, 16]` daje wyjście `[1, 3, 64, 64]` (sprawdzone w `onnxruntime` 1.30 i `onnxruntime-node` 1.23.2).
 
 Porównanie na krajobrazie 256×256 → ×4 (29.09.2026): `animevideov3` 1,74 s (miękko), `x4plus-anime`
 8,58 s („kreskówkowo”, nienaturalnie na zdjęciu), `x4plus` 29,51 s (naturalna faktura skał).

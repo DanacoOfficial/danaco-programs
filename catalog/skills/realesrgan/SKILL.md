@@ -1,6 +1,6 @@
 ---
 name: realesrgan
-description: "Powiększa zdjęcia, grafiki i klatki wideo 2×, 3× lub 4× siecią Real-ESRGAN (ncnn na CPU przez programowy Vulkan), odtwarzając ostre krawędzie zamiast rozmycia: domyślnie realesrgan-x4plus do zdjęć, szybki realesr-animevideov3 do klatek i grafik, realesrgan-x4plus-anime do ilustracji; pliki i całe katalogi, wyjście PNG, JPEG, WebP, zachowana przezroczystość. Używaj zawsze, gdy pada „powiększ zdjęcie w za małej rozdzielczości”, „upscale grafiki bez rozmycia”, „miniatura od klienta do druku”, „powiększ klatki filmu”, także gdy użytkownik nie wymienia Real-ESRGAN. Twarze na starych zdjęciach naprawia python-twarze (GFPGAN), zwykłe skalowanie robi vips, logo z wektora renderuje się w docelowym rozmiarze."
+description: "Powiększa zdjęcia, grafiki i klatki wideo 2×, 3× lub 4× siecią Real-ESRGAN (ncnn na CPU przez programowy Vulkan), odtwarzając ostre krawędzie zamiast rozmycia: domyślnie realesrgan-x4plus do zdjęć, szybki realesr-animevideov3 do klatek i grafik, realesrgan-x4plus-anime do ilustracji; model realesr-general-x4v3 w formacie ONNX leży w models/esrgan; pliki i całe katalogi, wyjście PNG, JPEG, WebP, zachowana przezroczystość. Używaj zawsze, gdy pada „powiększ zdjęcie w za małej rozdzielczości”, „upscale grafiki bez rozmycia”, „miniatura od klienta do druku”, „powiększ klatki filmu”, także gdy użytkownik nie wymienia Real-ESRGAN. Twarze na starych zdjęciach naprawia python-twarze (GFPGAN), zwykłe skalowanie robi vips, logo z wektora renderuje się w docelowym rozmiarze."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -27,6 +27,7 @@ i tablice zamienia w pewnie wyglądające, ale błędne znaki.
 | alias | `realesrgan-ncnn-vulkan` — surowy program bez podstawiania modelu i bez kontroli |
 | urządzenie | brak karty graficznej: Mesa llvmpipe na CPU; `-g` nie podawaj (`invalid gpu device`) |
 | czas | `x4plus` przy obciążonym serwerze około 200 s nawet na małym obrazie (przygotowanie sieci), `animevideov3 -s 2` około 6 s |
+| model ONNX | `/danaco-nexus/danaco-programs/models/esrgan/realesr-general-x4v3.onnx` — ten sam mały model ogólny ×4 co `realesr-general-x4v3.pth`, w formacie ONNX dla ONNX Runtime (nie dla ncnn i nie dla polecenia `realesrgan`); używa go Danaco Code CLI |
 
 Kiedy co innego: twarze na starych i rozmytych zdjęciach — `python-twarze` (GFPGAN); skalowanie do
 1,5× i miniatury — `vips`; logo dostępne jako wektor — render SVG w docelowym rozmiarze; dokumenty
@@ -46,6 +47,28 @@ i materiał dowodowy — bez AI.
 | `LP_NUM_THREADS=N` | wątki programowego Vulkana — ogranicza zużycie CPU |
 
 ## Przepisy
+
+### Model ONNX w ONNX Runtime
+
+```bash przepis
+cat > onnx.py <<'EOF'
+import numpy as np
+import onnxruntime as ort
+sesja = ort.InferenceSession("/danaco-nexus/danaco-programs/models/esrgan/realesr-general-x4v3.onnx", providers=["CPUExecutionProvider"])
+wejscie = sesja.get_inputs()[0]
+wynik = sesja.run(None, {wejscie.name: np.full((1, 3, 16, 24), 0.5, dtype=np.float32)})[0]
+print(wejscie.name, wynik.shape)
+EOF
+/danaco-nexus/danaco-programs/documents/python-dokumenty/srodowisko/bin/python onnx.py
+echo '9959a1405f244df4587e16d2bfab29a898c5fd49571defcc122667a2e5ee939e  /danaco-nexus/danaco-programs/models/esrgan/realesr-general-x4v3.onnx' | sha256sum -c
+# oczekiwane: input (1, 3, 64, 96)
+# oczekiwane: realesr-general-x4v3.onnx: OK
+```
+
+Wejście ma układ `[1, 3, wysokość, szerokość]` z wartościami 0–1 (RGB), wyjście jest cztery razy większe w obu
+wymiarach; wysokość i szerokość są dynamiczne. W Bun ten sam plik czyta `onnxruntime-node` z
+`/danaco-nexus/danaco-programs/documents/rapidocr/onnxruntime-node` (skill `rapidocr`). Wagi `.pth` obsługują inne
+programy (`powieksz-spandrel`, `python-twarze`), a polecenie `realesrgan` używa własnych modeli ncnn.
 
 ### Szybkie powiększenie grafiki i klatki
 
