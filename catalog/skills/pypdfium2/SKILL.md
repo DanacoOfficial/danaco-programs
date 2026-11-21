@@ -1,6 +1,6 @@
 ---
 name: pypdfium2
-description: "pypdfium2 5.13 (silnik PDFium z Chrome 153) renderuje strony PDF do PNG i JPG około dwadzieścia razy szybciej niż Poppler, wyciąga tekst, obrazy, załączniki, spis treści i listę fontów, łączy dokumenty (arrange), układa strony po kilka na arkuszu (tile) i zamienia obrazy na PDF; jako biblioteka Pythona daje render w zadanym DPI i tekst strony w kilka milisekund. Używaj, gdy pada: strony PDF do obrazów, miniatury lub podgląd PDF, PDF do PNG pod OCR, szybki tekst z PDF w Pythonie, zakładki i fonty PDF, połącz PDF albo dwie strony na jednej kartce. Tekst z układem kolumn daje pdftotext, struktura i tabele docling, operacje na strukturze qpdf."
+description: "pypdfium2 5.13 (silnik PDFium z Chrome 153) renderuje strony PDF do PNG i JPG około dwadzieścia razy szybciej niż Poppler, wyciąga tekst, obrazy, załączniki, spis treści i listę fontów, łączy dokumenty (arrange), układa strony po kilka na arkuszu (tile) i zamienia obrazy na PDF; jako biblioteka Pythona daje render w zadanym DPI i tekst strony w kilka milisekund. Używaj, gdy pada: strony PDF do obrazów, miniatury lub podgląd PDF, PDF do PNG pod OCR, szybki tekst z PDF w Pythonie, zakładki i fonty PDF, połącz PDF albo dwie strony na jednej kartce. Tekst z układem kolumn daje pdftotext, struktura i tabele docling, operacje na strukturze qpdf. PDFium w WebAssembly dla Bun i Node jest w katalogu pdfium-wasm programu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -111,6 +111,34 @@ pypdfium2 fonts d.pdf 2>/dev/null | grep -c '| yes '
 
 `tile` wymaga `--width` i `--height` arkusza. Do druku broszur i impozycji z marginesami użyj
 `pdfimpose`.
+
+### PDFium w WebAssembly dla Node i Bun
+
+Danaco Code CLI czyta PDF pakietem @hyzyla/pdfium 3.0.0, czyli PDFium skompilowanym do WebAssembly (plik
+`dist/pdfium.wasm`). Wariant nie zależy od systemu, więc jeden zestaw plików obsługuje pięć celów Code CLI:
+linux-x64, linux-arm64, darwin-x64, darwin-arm64 i windows-x64. Pakiet leży w
+`/danaco-nexus/danaco-programs/documents/pypdfium2/pdfium-wasm/node_modules/@hyzyla/pdfium` (suma SHA-512 w pliku
+`INTEGRITY` obok). Pakiet ma moduł ESM, więc w Bun używaj `import` z pełną ścieżką do `dist/index.esm.js`.
+
+```bash przepis
+printf '#set page(width: 8cm, height: auto, margin: 6mm)\nZażółć gęślą jaźń 2026\n' > a.typ
+typst compile --ignore-system-fonts a.typ a.pdf
+cat > pdf.mjs <<'EOF'
+import { readFileSync } from "node:fs";
+import { PDFiumLibrary } from "/danaco-nexus/danaco-programs/documents/pypdfium2/pdfium-wasm/node_modules/@hyzyla/pdfium/dist/index.esm.js";
+const biblioteka = await PDFiumLibrary.init();
+const dokument = await biblioteka.loadDocument(readFileSync("a.pdf"));
+console.log("stron", dokument.getPageCount(), dokument.getPage(0).getText().trim());
+dokument.destroy();
+biblioteka.destroy();
+EOF
+bun pdf.mjs
+# oczekiwane: stron 1 Zażółć gęślą jaźń 2026
+```
+
+Zawsze wywołuj `destroy()` dokumentu i biblioteki, bo pamięć WebAssembly nie jest zwalniana samoczynnie. Wariant
+Pythona (`pypdfium2`) renderuje i wyciąga tekst szybciej na tym serwerze; wariant WebAssembly służy do pracy w Bun
+i do zgodności z plikiem wykonywalnym Code CLI.
 
 ## Pułapki
 
