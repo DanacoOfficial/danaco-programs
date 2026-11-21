@@ -1,6 +1,6 @@
 ---
 name: tesseract
-description: "tesseract 5.5.0 (LSTM, CPU, modele pol, eng, osd) rozpoznaje tekst na obrazach PNG, JPG i TIFF: czysty tekst, TSV z położeniem i pewnością każdego słowa, hOCR, ALTO albo PDF z niewidoczną warstwą tekstu, a także orientację strony. Używaj zawsze, gdy pada: odczytaj tekst ze skanu, zdjęcia albo zrzutu ekranu, OCR faktury po polsku, odczytaj NIP lub kwotę z wycinka, pozycje słów do formularza, sprawdź orientację strony, zmierz jakość OCR (CER). Skan PDF do przeszukiwalnego PDF to ocrmypdf, trudne zdjęcia i układy paddleocr, pismo odręczne kraken lub ocr-vlm, PDF z tekstem cyfrowym pdftotext."
+description: "tesseract 5.5.0 (LSTM, CPU, modele pol, eng, osd oraz deu, fra, rus, ukr z katalogu tessdata programu) rozpoznaje tekst na obrazach PNG, JPG i TIFF: czysty tekst, TSV z położeniem i pewnością każdego słowa, hOCR, ALTO albo PDF z niewidoczną warstwą tekstu, a także orientację strony. Używaj zawsze, gdy pada: odczytaj tekst ze skanu, zdjęcia albo zrzutu ekranu, OCR faktury po polsku, odczytaj NIP lub kwotę z wycinka, pozycje słów do formularza, sprawdź orientację strony, zmierz jakość OCR (CER). Skan PDF do przeszukiwalnego PDF to ocrmypdf, trudne zdjęcia i układy paddleocr, pismo odręczne kraken lub ocr-vlm, PDF z tekstem cyfrowym pdftotext."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programs, narzędzie run"
 metadata:
@@ -23,6 +23,7 @@ jedna kolumna i język `pol`. Strona A4 w 300 dpi to ok. 0,2–0,4 s.
 | polecenie | `tesseract` (pakiet systemowy), Leptonica 1.86.0 |
 | wersja | tesseract 5.5.0 |
 | modele | `pol`, `eng`, `osd` w `/usr/share/tesseract-ocr/5/tessdata` (bez `TESSDATA_PREFIX`) |
+| dodatkowe języki | `deu`, `fra`, `rus`, `ukr` w `/danaco-nexus/danaco-programs/documents/tesseract/tessdata` (razem z `pol`, `eng`, `osd`); wskazanie: `TESSDATA_PREFIX` albo `--tessdata-dir` |
 | wejście | obrazy; PDF nie — strony najpierw `pdftoppm -r 300 -gray` albo od razu `ocrmypdf` |
 
 Kiedy co innego: PDF ze skanu do przeszukiwalnego PDF (prostowanie, PDF/A) — `ocrmypdf`; zdjęcia,
@@ -97,6 +98,31 @@ tesseract n.png - --psm 7 -l pol -c tessedit_char_whitelist=0123456789- 2>/dev/n
 Nawet dla samych cyfr model `eng` pomylił 5 z 9. Pola liczbowe czytaj z `-l pol`, `--psm 7`
 i listą dozwolonych znaków, a wynik sprawdzaj regułą (suma kontrolna NIP, format kwoty).
 
+### Dodatkowe języki: niemiecki, francuski, rosyjski i ukraiński
+
+```bash przepis
+printf '#set page(width: 16cm, height: auto, margin: 8mm)\n#set text(size: 14pt)\nПривіт, світе! Привет, мир.\n\nGrüße aus München, voilà: café.\n' > j.typ
+typst compile --ignore-system-fonts j.typ j.png --ppi 300
+export TESSDATA_PREFIX=/danaco-nexus/danaco-programs/documents/tesseract/tessdata
+tesseract --list-langs 2>&1 | tr '\n' ' '; echo
+tesseract j.png - -l ukr 2>/dev/null | head -1
+for j in rus fra deu; do tesseract j.png - -l $j 2>/dev/null; done | grep -o -E 'Привет, мир\.|voilà: café\.|Grüße aus München'
+tesseract j.png wynik -l pol+deu pdf 2>/dev/null; ls wynik.pdf
+(cd $TESSDATA_PREFIX && sha256sum -c SHA256SUMS | grep -c OK)
+# oczekiwane: deu eng fra osd pol rus ukr
+# oczekiwane: Привіт, світе! Привет, мир.
+# oczekiwane: Привет, мир.
+# oczekiwane: voilà: café.
+# oczekiwane: Grüße aus München
+# oczekiwane: wynik.pdf
+# oczekiwane: 7
+```
+
+Katalog `tessdata` zawiera siedem zestawów danych i dowiązania do `configs`, `tessconfigs` i `pdf.ttf`, więc formaty
+`pdf`, `tsv`, `hocr` i `alto` działają tak samo jak z katalogiem systemowym. Język `ukr` zna litery `і`, `ї`, `є`
+i `ґ`, a `rus` ich nie ma — wybieraj język według tekstu. Tabela plików, łączenie języków i pakiet tesseract.js:
+`references/languages.md`.
+
 ### Orientacja strony
 
 ```bash przepis
@@ -124,10 +150,12 @@ obrazu uruchom zwykły OCR. `--psm 0` działa tylko z `-l osd`.
 | `Invalid resolution 0 dpi` | obraz bez metadanych DPI | `--dpi 300` |
 | `OSD requires a model for the legacy engine` | `--psm 0` z `-l pol` | `-l osd` |
 | `0.0.` zamiast `o.o.` | podobne kształty | słownik lub reguła po OCR |
+| `Error opening data file … rus.traineddata` | brak ścieżki do katalogu z dodatkowymi językami | `TESSDATA_PREFIX=/danaco-nexus/danaco-programs/documents/tesseract/tessdata` |
 
 ## Pliki paczki
 
 - `scripts/cer.py` — CER, WER i zgubione polskie litery względem wzorca; użyj przed masowym OCR, żeby wybrać najlepsze przygotowanie obrazu.
+- `references/languages.md` — sięgnij przy tekście niemieckim, francuskim, rosyjskim albo ukraińskim, łączeniu języków (`pol+deu`) i pakiecie tesseract.js w Bun: tabela plików danych, wskazanie katalogu, przykład kodu.
 - `references/przygotowanie-obrazu.md` — sięgnij przy słabych skanach: zmierzony wpływ rozdzielczości, szumu, przekrzywienia, progowania i kolumn oraz przepis przygotowania obrazu.
 
 ---
