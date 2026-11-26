@@ -176,6 +176,18 @@ class DepthGuardTests(Base):
             with self.assertRaisesRegex(A.AgentError, "Limit 1 jednocześnie"):
                 self.start("agent-session")
 
+    def test_end_of_subagent_turn_reaches_the_parent_agent(self) -> None:
+        parent = self.start("main-session")
+        os.environ["DANACO_SUBAGENT"] = "1"
+        child = self.start(parent["id"])
+        self.assertEqual(A.parent_agent(parent["id"]), ("main-session", parent["nr"]))
+        self.assertIsNone(A.parent_agent("main-session"))
+        A.notify_parent(A.agent_dir(parent["id"], child["nr"]))
+        skrzynka = Path(A.agent_dir("main-session", parent["nr"])) / "skrzynka"
+        texts = " ".join(path.read_text(encoding="utf-8") for path in sorted(skrzynka.iterdir()))
+        self.assertIn(f"[danaco-agent] #{child['nr']}", texts)
+        self.assertIn(f"AgentResult {child['nr']}", texts)
+
     def test_default_limits(self) -> None:
         config = {"limit_jednoczesnych": 1000}
         self.assertEqual((A.running_limit(config, 0), A.running_limit(config, 1), A.max_depth(config)), (100, 10, 2))

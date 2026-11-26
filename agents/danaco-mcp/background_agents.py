@@ -25,6 +25,7 @@ Dziennik uruchomień (bez tokenów): `/<serwer>/danaco-cache/accounts/<konto>/ag
 from __future__ import annotations
 
 import fcntl
+import glob
 import json
 import os
 import pwd
@@ -1871,6 +1872,30 @@ def background_environment(dane: dict) -> dict[str, str]:
     return {k: str(v) for k, v in srodowisko.items()}
 
 
+def parent_agent(sesja: str) -> tuple[str, int] | None:
+    """(sesja zlecająca, numer) agenta w tle tego konta, którego sesją Code CLI jest `sesja`; None dla sesji agenta głównego."""
+    if not sesja:
+        return None
+    for sciezka in glob.glob(os.path.join(base_dir(), "*", "[0-9][0-9][0-9]", "agent.json")):
+        dane = read_json(sciezka) or {}
+        if sesja in (dane.get("sesja_cli"), dane.get("id")) and dane.get("sesja") and dane.get("nr"):
+            return str(dane["sesja"]), int(dane["nr"])
+    return None
+
+
+def notify_parent(katalog: str) -> None:
+    """Koniec tury podagenta agenta w tle: zdarzenie „[danaco-agent] #N …” trafia do skrzynki agenta nadrzędnego, co dostarcza je
+    w trakcie jego pracy albo wznawia go po zakończonej turze (jak wybudzenie sesji głównej). Błąd nie zmienia stanu podagenta."""
+    try:
+        dane = read_json(os.path.join(katalog, "agent.json")) or {}
+        rodzic = parent_agent(str(dane.get("sesja") or ""))
+        if rodzic:
+            tekst = wakeup_line({"dane": dane, "nr": dane["nr"], "rodzaj": "koniec"}).replace("danaco_agent_result", "AgentResult")
+            message(rodzic[0], rodzic[1], tekst, od=f"podagent #{dane['nr']}")
+    except Exception as blad:  # noqa: BLE001 - powiadomienie rodzica nie zmienia wyniku podagenta
+        print(f"powiadomienie agenta nadrzędnego nie powiodło się: {blad!r}", file=sys.stderr)
+
+
 def runner(katalog: str) -> int:
     konfig = load_config()
     dane = read_json(os.path.join(katalog, "agent.json"))
@@ -1912,10 +1937,12 @@ def runner(katalog: str) -> int:
                 przebieg.save(koniec=teraz())
                 time.sleep(0.7)  # wiadomość dopisana tuż przed końcem nie ginie: pętla sprawdza skrzynkę jeszcze raz
         # Tura zakończona; kolejna wiadomość wznawia sesję Code CLI (`danaco_agent_send` uruchamia nowy proces w tle).
+        notify_parent(katalog)
         return 0
     except Exception as blad:  # noqa: BLE001 - każdy błąd kończy agenta stanem „błąd” z przyczyną
         przebieg.save(stan="blad", blad=truncate(f"{blad.__class__.__name__}: {blad}", 500), koniec=teraz())
         write_log(przebieg.dane, zdarzenie="blad", blad=truncate(str(blad), 300))
+        notify_parent(katalog)
         return 1
 
 
