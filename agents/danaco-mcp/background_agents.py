@@ -1861,7 +1861,7 @@ def background_environment(dane: dict) -> dict[str, str]:
                   "DANACO_WORK_DEFAULT_LOCKS": dane.get("blokady", ""), "DANACO_MODEL_ACCOUNT": "gateway",
                   "DANACO_PARENT_STATE": dane.get("stan_zlecajacej") or "",
                   DEPTH_VARIABLE: str(int(dane.get("depth") or 1)),
-                  AGENTS_ALLOWED_VARIABLE: "1" if int(dane.get("depth") or 1) < int(dane.get("max_depth") or 1) else "0"}
+                  AGENTS_ALLOWED_VARIABLE: "1" if int(dane.get("depth") or 1) < int(dane.get("max_depth") or DEFAULT_MAX_DEPTH) else "0"}
     if dane.get("typ") == "orkiestrator":
         srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
     if dane.get("write_scope"):
