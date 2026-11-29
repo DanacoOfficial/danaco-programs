@@ -5,6 +5,8 @@
 </picture>
 </p>
 
+> **About.** Danaco Programs: catalog of programs of the Danaco servers — registry, skills and commands (without the programs themselves). Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # /danaco-nexus/danaco-programs — katalog programów Danaco
 
 ## Cel
