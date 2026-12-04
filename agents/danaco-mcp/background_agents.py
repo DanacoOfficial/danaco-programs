@@ -25,6 +25,7 @@ Dziennik uruchomień (bez tokenów): `/<serwer>/danaco-cache/accounts/<konto>/ag
 from __future__ import annotations
 
 import fcntl
+import glob
 import json
 import os
 import pwd
@@ -412,11 +413,46 @@ def registry_key(dane: dict) -> str:
     return f"{dane.get('konto_systemowe') or system_account()}.{safe_session(dane['sesja'])}.{int(dane['nr']):03d}"
 
 
-def check_depth() -> None:
-    """Głębokość 1: agent w tle nie uruchamia kolejnych agentów w tle (proces agenta albo sesja zapisana w rejestrze)."""
+#: Głębokość sesji wywołującej przekazywana procesowi podagenta: 0 to agent główny, 1 jego podagent, 2 podagent podagenta.
+DEPTH_VARIABLE = "DANACO_SUBAGENT_DEPTH"
+#: Zmienna procesu podagenta: `1`, gdy podagent może uruchamiać własnych podagentów (odczytuje ją hook trybu pracy).
+AGENTS_ALLOWED_VARIABLE = "DANACO_SUBAGENT_AGENTS_ALLOWED"
+DEFAULT_MAX_DEPTH = 2
+DEFAULT_MAIN_RUNNING_LIMIT = 100
+DEFAULT_SUBAGENT_RUNNING_LIMIT = 10
+
+
+def agent_depth() -> int:
+    """Głębokość bieżącej sesji: wartość `DANACO_SUBAGENT_DEPTH`, a bez niej 1 dla procesu agenta w tle albo sesji zapisanej
+    w rejestrze jako agent i 0 dla agenta głównego."""
+    tekst = os.environ.get(DEPTH_VARIABLE, "").strip()
+    if tekst.isdigit():
+        return int(tekst)
     if os.environ.get("DANACO_SUBAGENT") == "1" or RG.is_agent_session(os.environ.get("CLAUDE_CODE_SESSION_ID", "")):
-        raise AgentError("Odmowa: agent w tle nie uruchamia kolejnych agentów w tle (dopuszczalna głębokość: 1). "
-                         "Wykonaj zadanie samodzielnie albo opisz potrzebę w raporcie.")
+        return 1
+    return 0
+
+
+def max_depth(konfig: dict) -> int:
+    """Najgłębszy poziom podagenta (`max_depth` z agents.json, domyślnie 2)."""
+    return int(konfig.get("max_depth") or DEFAULT_MAX_DEPTH)
+
+
+def running_limit(konfig: dict, depth: int) -> int:
+    """Limit jednocześnie pracujących podagentów sesji: agent główny `main_running_limit` (domyślnie 100), podagent
+    `subagent_running_limit` (domyślnie 10); żaden nie przekracza `limit_jednoczesnych`."""
+    key, default = (("subagent_running_limit", DEFAULT_SUBAGENT_RUNNING_LIMIT) if depth
+                    else ("main_running_limit", DEFAULT_MAIN_RUNNING_LIMIT))
+    return min(int(konfig["limit_jednoczesnych"]), int(konfig.get(key) or default))
+
+
+def check_depth(konfig: dict) -> int:
+    """Odmowa, gdy sesja leży na najgłębszym dozwolonym poziomie; wynik to głębokość sesji wywołującej."""
+    depth, maximum = agent_depth(), max_depth(konfig)
+    if depth >= maximum:
+        raise AgentError(f"Odmowa: podagent poziomu {depth} nie uruchamia kolejnych agentów w tle (dopuszczalna głębokość: "
+                         f"{maximum}). Wykonaj zadanie samodzielnie albo opisz potrzebę w raporcie.")
+    return depth
 
 
 def total_limit_error(blad: "RG.TotalLimitReached") -> AgentError:
@@ -903,8 +939,8 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
     `effort`, `max_turns`, `budget_usd` (łącznie ze wznowieniami), `write_scope` (lista katalogów zapisu, egzekwowana hookiem
     w sesji agenta przez `DANACO_WRITE_SCOPE`; nakładanie na zakres pracującego agenta sesji = odmowa) i `worktree` (własne
     drzewo robocze git w $TMPDIR na osobnej gałęzi; scala koordynator)."""
-    check_depth()
     konfig = load_config()
+    depth = check_depth(konfig)
     zadanie = (zadanie or "").strip()
     if not zadanie:
         raise AgentError("Zadanie jest puste: podaj pełny zakres, zakazy i oczekiwany wynik (podagent nie widzi rozmowy).")
@@ -947,8 +983,9 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
     with open(os.path.join(session_dir(sesja), ".blokada"), "a", encoding="utf-8") as zamek:
         fcntl.flock(zamek, fcntl.LOCK_EX)
         pracujacych = [a for a in session_agents(sesja) if a["stan"] in WORKING_STATES]
-        if len(pracujacych) >= int(konfig["limit_jednoczesnych"]):
-            raise AgentError(f"Limit {konfig['limit_jednoczesnych']} jednocześnie pracujących podagentów w sesji; "
+        session_limit = running_limit(konfig, depth)
+        if len(pracujacych) >= session_limit:
+            raise AgentError(f"Limit {session_limit} jednocześnie pracujących podagentów w sesji; "
                              "poczekaj na wynik (danaco_agent_result) albo zatrzymaj jednego (danaco_agent_stop).")
         wszyscy = session_agents(sesja)
         check_account_session(typ, wszyscy)
@@ -1008,7 +1045,8 @@ def launch(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "", 
                 "tur": 0, "pid_runnera": None, "pid_procesu": None,
                 "rola": rola, "rola_nazwa": nazwa_roli if rola else "", "effort": effort, "max_turns": max_turns,
                 "budget_usd": budget_usd, "write_scope": zakres, "write_scope_logical": jawny_zakres, "worktree": drzewo,
-                "koszt_laczny_usd": 0.0, **account_process_parameters(), **({"notify": notify} if notify else {})}
+                "koszt_laczny_usd": 0.0, "depth": depth + 1, "max_depth": max_depth(konfig),
+                **account_process_parameters(), **({"notify": notify} if notify else {})}
         try:
             reserve_slot(dane)
         except AgentError:
@@ -1822,7 +1860,9 @@ def background_environment(dane: dict) -> dict[str, str]:
     i sesję nadrzędną wyznacza launcher z zakresu procesu wywołującego; konto modelu wybiera pula bramy API."""
     srodowisko = {**agent_account_variables(dane), "DANACO_SUBAGENT": "1", "DANACO_SUBAGENT_NUMBER": str(dane["nr"]),
                   "DANACO_WORK_DEFAULT_LOCKS": dane.get("blokady", ""), "DANACO_MODEL_ACCOUNT": "gateway",
-                  "DANACO_PARENT_STATE": dane.get("stan_zlecajacej") or ""}
+                  "DANACO_PARENT_STATE": dane.get("stan_zlecajacej") or "",
+                  DEPTH_VARIABLE: str(int(dane.get("depth") or 1)),
+                  AGENTS_ALLOWED_VARIABLE: "1" if int(dane.get("depth") or 1) < int(dane.get("max_depth") or DEFAULT_MAX_DEPTH) else "0"}
     if dane.get("typ") == "orkiestrator":
         srodowisko.update(dane.get("srodowisko_orkiestratora") or {})
     if dane.get("write_scope"):
@@ -1830,6 +1870,30 @@ def background_environment(dane: dict) -> dict[str, str]:
     if dane.get("channel_key"):  # hook podagenta poświadcza nadawcę wiadomości wyłącznie po zgodności tego klucza
         srodowisko["DANACO_SUBAGENT_CHANNEL_KEY"] = dane["channel_key"]
     return {k: str(v) for k, v in srodowisko.items()}
+
+
+def parent_agent(sesja: str) -> tuple[str, int] | None:
+    """(sesja zlecająca, numer) agenta w tle tego konta, którego sesją Code CLI jest `sesja`; None dla sesji agenta głównego."""
+    if not sesja:
+        return None
+    for sciezka in glob.glob(os.path.join(base_dir(), "*", "[0-9][0-9][0-9]", "agent.json")):
+        dane = read_json(sciezka) or {}
+        if sesja in (dane.get("sesja_cli"), dane.get("id")) and dane.get("sesja") and dane.get("nr"):
+            return str(dane["sesja"]), int(dane["nr"])
+    return None
+
+
+def notify_parent(katalog: str) -> None:
+    """Koniec tury podagenta agenta w tle: zdarzenie „[danaco-agent] #N …” trafia do skrzynki agenta nadrzędnego, co dostarcza je
+    w trakcie jego pracy albo wznawia go po zakończonej turze (jak wybudzenie sesji głównej). Błąd nie zmienia stanu podagenta."""
+    try:
+        dane = read_json(os.path.join(katalog, "agent.json")) or {}
+        rodzic = parent_agent(str(dane.get("sesja") or ""))
+        if rodzic:
+            tekst = wakeup_line({"dane": dane, "nr": dane["nr"], "rodzaj": "koniec"}).replace("danaco_agent_result", "AgentResult")
+            message(rodzic[0], rodzic[1], tekst, od=f"podagent #{dane['nr']}")
+    except Exception as blad:  # noqa: BLE001 - powiadomienie rodzica nie zmienia wyniku podagenta
+        print(f"powiadomienie agenta nadrzędnego nie powiodło się: {blad!r}", file=sys.stderr)
 
 
 def runner(katalog: str) -> int:
@@ -1873,10 +1937,12 @@ def runner(katalog: str) -> int:
                 przebieg.save(koniec=teraz())
                 time.sleep(0.7)  # wiadomość dopisana tuż przed końcem nie ginie: pętla sprawdza skrzynkę jeszcze raz
         # Tura zakończona; kolejna wiadomość wznawia sesję Code CLI (`danaco_agent_send` uruchamia nowy proces w tle).
+        notify_parent(katalog)
         return 0
     except Exception as blad:  # noqa: BLE001 - każdy błąd kończy agenta stanem „błąd” z przyczyną
         przebieg.save(stan="blad", blad=truncate(f"{blad.__class__.__name__}: {blad}", 500), koniec=teraz())
         write_log(przebieg.dane, zdarzenie="blad", blad=truncate(str(blad), 300))
+        notify_parent(katalog)
         return 1
 
 

@@ -61,7 +61,7 @@ class Base(unittest.TestCase):
         os.makedirs(self.cwd)
         self.environment = mock.patch.dict(os.environ, LAUNCH_ENABLED, clear=False)
         self.environment.start()
-        for name in [k for k in os.environ if (k.startswith("DANACO_CODE_CLI_") and k not in LAUNCH_ENABLED) or k in ("DANACO_SUBAGENT", "CLAUDE_CODE_SESSION_ID")
+        for name in [k for k in os.environ if (k.startswith("DANACO_CODE_CLI_") and k not in LAUNCH_ENABLED) or k in ("DANACO_SUBAGENT", "DANACO_SUBAGENT_DEPTH", "DANACO_SUBAGENT_AGENTS_ALLOWED", "CLAUDE_CODE_SESSION_ID")
                      or (k.startswith("DANACO_CODE_CLI_") and k not in LAUNCH_ENABLED)]:
             os.environ.pop(name)
 
@@ -138,19 +138,60 @@ class TotalLimitTests(Base):
 
 
 class DepthGuardTests(Base):
-    def test_agent_process_does_not_start_agents(self) -> None:
+    def test_agent_process_starts_its_own_agents(self) -> None:
         os.environ["DANACO_SUBAGENT"] = "1"
-        with self.assertRaisesRegex(A.AgentError, "głębokość: 1"):
+        agent = self.start("s1")
+        self.assertEqual((agent["depth"], agent["max_depth"]), (2, 2))
+        environment = A.background_environment(agent)
+        self.assertEqual((environment["DANACO_SUBAGENT_DEPTH"], environment["DANACO_SUBAGENT_AGENTS_ALLOWED"]), ("2", "0"))
+
+    def test_agent_of_an_agent_does_not_start_agents(self) -> None:
+        os.environ["DANACO_SUBAGENT"] = "1"
+        os.environ["DANACO_SUBAGENT_DEPTH"] = "2"
+        with self.assertRaisesRegex(A.AgentError, "głębokość: 2"):
             self.start("s1")
         self.assertEqual(RG.running_count(), 0)
 
-    def test_session_registered_as_agent_does_not_start_agents(self) -> None:
+    def test_main_agent_passes_depth_one(self) -> None:
+        agent = self.start("main-session")
+        self.assertEqual(agent["depth"], 1)
+        environment = A.background_environment(agent)
+        self.assertEqual((environment["DANACO_SUBAGENT_DEPTH"], environment["DANACO_SUBAGENT_AGENTS_ALLOWED"]), ("1", "1"))
+
+    def test_session_registered_as_agent_has_depth_one(self) -> None:
         self.register(make_agent("danaco-official", "s0", 1, id="agent-uuid", sesja_cli="agent-uuid"))
         os.environ["CLAUDE_CODE_SESSION_ID"] = "agent-uuid"
-        with self.assertRaisesRegex(A.AgentError, "głębokość: 1"):
-            self.start("agent-uuid")
-        os.environ["CLAUDE_CODE_SESSION_ID"] = "main-session"
-        self.assertEqual(self.start("main-session")["typ"], "ogolny")
+        self.assertEqual(A.agent_depth(), 1)
+        self.assertEqual(self.start("agent-uuid")["depth"], 2)
+
+    def test_running_limits_of_main_agent_and_subagent(self) -> None:
+        config = {**A.load_config(), "limit_jednoczesnych": 1000, "main_running_limit": 2, "subagent_running_limit": 1}
+        with mock.patch.object(A, "load_config", lambda: config):
+            self.start("main-session")
+            self.start("main-session")
+            with self.assertRaisesRegex(A.AgentError, "Limit 2 jednocześnie"):
+                self.start("main-session")
+            os.environ["DANACO_SUBAGENT"] = "1"
+            self.start("agent-session")
+            with self.assertRaisesRegex(A.AgentError, "Limit 1 jednocześnie"):
+                self.start("agent-session")
+
+    def test_end_of_subagent_turn_reaches_the_parent_agent(self) -> None:
+        parent = self.start("main-session")
+        os.environ["DANACO_SUBAGENT"] = "1"
+        child = self.start(parent["id"])
+        self.assertEqual(A.parent_agent(parent["id"]), ("main-session", parent["nr"]))
+        self.assertIsNone(A.parent_agent("main-session"))
+        A.notify_parent(A.agent_dir(parent["id"], child["nr"]))
+        skrzynka = Path(A.agent_dir("main-session", parent["nr"])) / "skrzynka"
+        texts = " ".join(path.read_text(encoding="utf-8") for path in sorted(skrzynka.iterdir()))
+        self.assertIn(f"[danaco-agent] #{child['nr']}", texts)
+        self.assertIn(f"AgentResult {child['nr']}", texts)
+
+    def test_default_limits(self) -> None:
+        config = {"limit_jednoczesnych": 1000}
+        self.assertEqual((A.running_limit(config, 0), A.running_limit(config, 1), A.max_depth(config)), (100, 10, 2))
+        self.assertEqual(A.running_limit({"limit_jednoczesnych": 5}, 0), 5)
 
 
 class PreviewTests(Base):

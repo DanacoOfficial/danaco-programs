@@ -89,6 +89,26 @@ danaco-vm linux shell 'sudo apt-get install -y -qq podman && podman run --rm doc
 danaco-vm linux stop
 ```
 
+### Przepis 4. Systemy plików do testów na urządzeniach pętlowych
+
+Wzorzec ma `mkfs.xfs` (xfsprogs), `mkfs.btrfs` (btrfs-progs), `setquota` (quota) i `setfacl` (acl), a jądro
+maszyny ładuje moduły `btrfs`, `xfs` i `overlay`. Woluminy testowe powstają w sesji na plikach obrazów,
+działają na prawdziwym jądrze maszyny i znikają razem z sesją. Maszyna nie dostaje przy `start` osobnych
+dysków wirtualnych; rozmiary obrazów liczy się do 40 GB dysku gniazda.
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga sesji maszyny Linux z rootem (mkfs i mount na urządzeniach pętlowych)
+danaco-vm --zadanie testfs-1 linux start
+danaco-vm --zadanie testfs-1 linux shell 'set -e; V=/home/danaco/vol
+sudo mkdir -p $V/img $V/mnt/{ext4,xfs,btrfs,tmpfs,overlay} $V/ov/{dolna,gorna,robocza}
+for fs in ext4 xfs btrfs; do sudo truncate -s 2G $V/img/$fs.img; sudo mkfs.$fs -q $V/img/$fs.img; sudo mount -o loop $V/img/$fs.img $V/mnt/$fs; done
+sudo mount -t tmpfs -o size=512m tmpfs $V/mnt/tmpfs
+sudo mount -t overlay overlay -o lowerdir=$V/ov/dolna,upperdir=$V/ov/gorna,workdir=$V/ov/robocza $V/mnt/overlay
+sudo chown danaco: $V/mnt/*
+df -hT $V/mnt/*'
+danaco-vm --zadanie testfs-1 linux stop
+```
+
 - Każde `shell` startuje w `/home/danaco/praca` jako konto `danaco`; stan powłoki (zmienne, `cd`)
   nie przechodzi między wywołaniami — łącz kroki `&&` albo zapisz skrypt w przesłanym katalogu.
 - Kod wyjścia `danaco-vm … shell` to kod polecenia w maszynie; 124 = przekroczony `--czas`
@@ -112,7 +132,8 @@ Półka programów **nie jest montowana**: `/home/danaco/programy` jest pusty na
 logowania, limit rozmiaru programu w wykazie maszyny) i tam go przerabiasz. Od 14.10.2026 wzorzec ma
 języki z pakietów Debiana: Node 20.19 + npm 9.2, Rust 1.85.1 + cargo, OpenJDK 21 + Maven 3.9.9, Go 1.24
 (obok gcc 14, clang 19, Python 3.13, podman); nowsze wersje wnosisz `przeslij-program kod/{go,rust,java}`
-albo instalujesz w sesji (rustup, nvm). Gradle bierzesz z `./gradlew` projektu.
+albo instalujesz w sesji (rustup, nvm). Gradle bierzesz z `./gradlew` projektu. Narzędzia systemów plików
+do testów (XFS, Btrfs, przydziały dyskowe, listy ACL) opisuje przepis 4.
 
 Sieć (sprawdzone 14.10.2026): NAT QEMU, DNS przez systemd-resolved, HTTPS do `too.danaco-group.pl`,
 npm, PyPI, crates.io i Maven Central — 200; adres IPv6 nazw jest pomijany (maszyna ma tylko IPv4).
@@ -128,6 +149,7 @@ npm, PyPI, crates.io i Maven Central — 200; adres IPv6 nazw jest pomijany (mas
 | aplikacja nie łączy się z usługą serwera na 127.0.0.1 | `10.0.2.2` w maszynie to pętla zwrotna kontenera, nie serwera | usługę uruchom w maszynie |
 | `brak dostępu do gniazda usługi` | proces sesji bez grupy `danaco-vm-users-access` i bez wpisu ACL konta | `getfacl /run/danaco-vm-broker/api.sock`; skill `maszyny-wirtualne`, sekcja dostępu |
 | przesłany katalog bez części plików | `przeslij` pomija dowiązania; limit przesłania w wykazie maszyny | skopiuj cel dowiązania, podziel przesyłkę |
+| maszyna przestaje odpowiadać: `shell` kończy się kodem 255, `pobierz` zgłasza „Connection timed out during banner exchange”, `przeslij` zgłasza „No space left on device” | zapełniony wolumen strefy: QEMU przy braku miejsca wstrzymuje maszyny strefy, więc procesor maszyny jest bezczynny, a jej pamięć zostaje zajęta | `danaco-vm linux stan` (pole `wolne_gb`); duże archiwa dziel na części i usuwaj po rozpakowaniu; wolumen strefy mieści wzorzec i dwa pełne dyski gniazd po 40 GB |
 
 ## 7. Checklista
 

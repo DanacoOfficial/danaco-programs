@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy pola `skill_required` rejestru programów (schemat, walidator, przenoszenie przy `zastap`, dane rzeczywiste).
 
 Uruchomienie: python3 -I -m pytest -p no:cacheprovider --basetemp="$TMPDIR/pytest-catalog" test_skill_required.py

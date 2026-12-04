@@ -283,7 +283,7 @@ START_TEXT = """Uruchamia agenta w tle jako osobny proces Danaco Code CLI na kon
 - Typy: ogolny (odczyt, zmiany, powłoka), rozpoznanie (odczyt bez zmian), wykonawca (wydzielona część zadania do końca), weryfikator (sprawdzenie wyniku bez zmian), orkiestrator (prowadzi we własnej sesji podagentów i przepływy pracy); pozostała wartość enum tworzy plan bez zmian plików.
 - `role` ustawia wartości domyślne roli; `write_scope` to jedyne katalogi zapisu agenta, rozłączne z zakresami pracujących agentów; `worktree` daje osobne drzewo git na osobnej gałęzi.
 
-NIE należy używać do krótkiego odczytu ani jednego polecenia; służą do tego `danaco_read` i `danaco_shell`. NIE należy używać do pracy wymagającej kontekstu rozmowy. Agent w tle nie uruchamia kolejnych agentów; na serwerze pracuje łącznie najwyżej 1000 agentów w tle.
+NIE należy używać do krótkiego odczytu ani jednego polecenia; służą do tego `danaco_read` i `danaco_shell`. NIE należy używać do pracy wymagającej kontekstu rozmowy. Agent główny prowadzi najwyżej 100 jednocześnie pracujących podagentów, podagent najwyżej 10 własnych, a podagent podagenta nie uruchamia kolejnych; na serwerze pracuje łącznie najwyżej 1000 agentów w tle.
 
 Przykład: task „Sprawdź testy w /ścieżka/projekt; nie zmieniaj plików; wynik zapisz w /ścieżka/raport.md”, type „rozpoznanie”."""
 
