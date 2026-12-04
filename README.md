@@ -34,7 +34,7 @@ Pierwszy poziom katalogu; wnętrza opisują własne `README.md` poszczególnych 
 |---|---|---|---|
 | `README.md` | ten opis (w repozytorium `danaco-programs` obok `.gitignore`, `catalog/` i `bin/`) | danaco-official | tak |
 | `INDEX.md` | dowiązanie do `catalog/INDEX.md` (wygenerowany indeks programów) | `catalog/build_index.py` | tak |
-| `.gitignore` | zakres repozytorium `DanacoGroup/danaco-programs`: `README.md`, `catalog/`, `bin/`, opis `agents/README.md` i kod serwerów MCP `agents/danaco-mcp/`; programy i modele zostają poza gitem | danaco-official | tak |
+| `.gitignore` | zakres repozytorium `DanacoOfficial/danaco-programs`: `README.md`, `catalog/`, `bin/`, opis `agents/README.md` i kod serwerów MCP `agents/danaco-mcp/`; programy i modele zostają poza gitem | danaco-official | tak |
 | `.gitleaksignore` | odciski (fingerprint) trafień gitleaks w atrapach: syntetyczne sekrety testów serwerów MCP (`agents/danaco-mcp/`) i przykłady z dokumentacji skilli katalogu; wartości żywych sekretów nie występują | danaco-official | tak |
 | `3d/` | Modelowanie, render, fotogrametria i konwersja 3D (Blender i pokrewne). | danaco-official | tak |
 | `agents/` | Własne narzędzia Danaco (`narzedzia-danaco`), `skill-creator` i kod serwerów MCP Danaco (`danaco-mcp/`). | danaco-official | tak |
@@ -86,7 +86,7 @@ Podobne katalogi rozróżnia kryterium:
 3. Wpis w rejestrze poleceniem `danaco-registry` (zapis pod blokadą, według `catalog/registry-schema.json`) — nie edytować `catalog/registry/*.json` ręcznie.
 4. Paczka skilla `catalog/skills/<polecenie>/` według `catalog/skill-standard.md` (metoda: `skill-creator`; kontrola: `danaco-skill-test`, `danaco-descriptions-test`).
 5. `python3 /danaco-nexus/danaco-programs/catalog/build_index.py` — walidacja rejestru i odtworzenie plików pochodnych (`INDEX.md`, `paths.sh`, `vms.json`).
-6. Zmianę `catalog/` i `bin/` zatwierdza się w repozytorium `DanacoGroup/danaco-programs`; push wyłącznie własnych commitów.
+6. Zmianę `catalog/` i `bin/` zatwierdza się w repozytorium `DanacoOfficial/danaco-programs`; push wyłącznie własnych commitów.
 
 ## Zasady
 - Przy pracy katalog jest tylko do odczytu, jak `/usr`: wyjątki to `catalog/` (rejestr), `bin/` (wrappery) i `agents/danaco-mcp/` (kod serwerów MCP, zmieniany wyłącznie przez git jako root). Dane robocze idą do pamięci konta, `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
