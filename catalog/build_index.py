@@ -384,7 +384,8 @@ def zbuduj_maszyny(wpisy):
             if fm.get("pool"):
                 # Wspolna nazwa (np. design-studio) obejmuje strefy o nazwie zaczynajacej sie od niej i myslnika;
                 # jeden skill obsluguje wtedy cala grupe.
-                cele = [s for s in nazwy_stref if s == fm["pool"] or s.startswith(fm["pool"] + "-")] or [fm["pool"]]
+                cele = ([fm["pool"]] if fm["pool"] in nazwy_stref else
+                        [s for s in nazwy_stref if s.startswith(fm["pool"] + "-")] or [fm["pool"]])
                 if fm["pool"] not in nazwy_stref and cele != [fm["pool"]]:
                     grupy[fm["pool"]] = cele
                 for cel in cele:
