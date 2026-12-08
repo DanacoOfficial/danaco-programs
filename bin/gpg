@@ -1,8 +1,14 @@
 #!/bin/sh
-. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# gpg (GnuPG z systemu): katalog kluczy GNUPGHOME w katalogu konta - dom zamkniety do zapisu (29.09.2026),
-# wiec domyslny ~/.gnupg nie powstanie. Ustawiona wczesniej GNUPGHOME ma pierwszenstwo. (2026-10-01)
+# gpg (GnuPG z systemu). Klucze leza wylacznie w katalogu sekretow /etc/danaco/secrets, nigdy w /danaco-nexus/danaco-cache.
+# GNUPGHOME = ~/.gnupg: dowiazanie do katalogu w /etc/danaco/secrets (danaco-official: servers/danaco-official-danaco-<serwer>-gnupg).
+# Konto bez ~/.gnupg dostaje katalog tymczasowy procesu, bez trwalych kluczy. Ustawiona wczesniej GNUPGHOME ma pierwszenstwo.
+# (2026-12-08; wczesniej katalog kluczy w danaco-cache/accounts/<konto>/gnupg)
 if [ -z "${GNUPGHOME:-}" ]; then
-  GNUPGHOME="$DANACO_KONTO/gnupg"; mkdir -p -m 700 "$GNUPGHOME" 2>/dev/null; export GNUPGHOME
+  if [ -n "${HOME:-}" ] && [ -d "$HOME/.gnupg" ]; then
+    GNUPGHOME="$HOME/.gnupg"
+  else
+    GNUPGHOME="${TMPDIR:-/tmp}/gnupg-$(id -un)"; mkdir -p -m 700 "$GNUPGHOME" 2>/dev/null
+  fi
+  export GNUPGHOME
 fi
 exec /usr/bin/gpg "$@"
