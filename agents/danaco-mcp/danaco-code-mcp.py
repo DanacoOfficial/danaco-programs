@@ -3,4 +3,4 @@
 """Serwer MCP Danaco (monorepo danaco-code-mcp) uruchamiany przez launcher z katalogu serwerów MCP."""
 import runpy
 
-runpy.run_path("/danaco-nexus/danaco-programs/agents/danaco-code-mcp/build/danaco_mcp.py", run_name="__main__")
+runpy.run_path("/danaco-nexus/danaco-programs/agents/danaco-code-mcp/services/server/src/mcp_server.py", run_name="__main__")

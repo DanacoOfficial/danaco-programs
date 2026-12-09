@@ -7909,6 +7909,12 @@
       "state": "active",
       "skill_source": "llama-tts"
     },
+    "danaco-id-1312": {
+      "type": "program",
+      "name": "danaco-project-create",
+      "category": "danaco",
+      "state": "retired"
+    },
     "danaco-id-1313": {
       "type": "program",
       "name": "danaco-git-test",
