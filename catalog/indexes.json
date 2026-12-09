@@ -1,6 +1,6 @@
 {
   "_description": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez catalog/indexes.py.",
-  "next": 1312,
+  "next": 1314,
   "indexes": {
     "danaco-id-0001": {
       "type": "program",
@@ -7908,6 +7908,12 @@
       "category": "audio",
       "state": "active",
       "skill_source": "llama-tts"
+    },
+    "danaco-id-1313": {
+      "type": "program",
+      "name": "danaco-git-test",
+      "category": "code",
+      "state": "active"
     }
   }
 }
