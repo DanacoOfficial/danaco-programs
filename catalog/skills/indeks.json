@@ -1681,6 +1681,14 @@
         "danaco-release-check"
       ]
     },
+    "danaco-git-test": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Testowanie i naprawa projektu Danaco: program danaco-git-test (biblioteka danaco_git_test narzędzia MCP GitTest) sprawdza repozytorium w obszarach kodu, testów, konfiguracji, nagłówków, dokumentacji i struktury, podaje każde ustalenie z plikiem, wierszem, poziomem ważności i oczekiwaną wartością, a ",
+      "polecenia": [
+        "danaco-git-test"
+      ]
+    },
     "danaco-diagnostic": {
       "dziedzina": "diagnostyka",
       "katalog": "",

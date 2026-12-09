@@ -361,49 +361,6 @@
       "standard": 2
     },
     {
-      "command": "danaco-quality-check",
-      "id": "danaco-id-0643",
-      "path": "/danaco-nexus/danaco-programs/bin/danaco-quality-check",
-      "category": "code",
-      "purpose": "Kontrola jakości kodu v2: wykrywa typ projektu i uruchamia lint, typy i testy dotknięte zmianą względem git (Python, JS/TS, Go, Rust) w sekundy; --quality mierzy pokrycie zmienionych linii i testy mutacyjne, --json dla agentów.",
-      "when_to_use": [
-        "po każdej zmianie kodu, przed ogłoszeniem gotowości: szybkie testy dotknięte zmianą",
-        "czy testy napisane przez agenta wykrywają błędy (mutacje, wydmuszki): danaco-quality-check --quality",
-        "naprawa błędu albo masowa zmiana narzędziem: test regresji czerwony przed poprawką, miejsca bez testu",
-        "przed commitem i scaleniem: danaco-quality-check --pre-merge, w hooku lefthook i w CI (--json)"
-      ],
-      "invocation": "danaco-quality-check . --quality --json",
-      "probe": "danaco-quality-check --help >/dev/null 2>&1 && danaco-quality-check --help | grep -q '^danaco-quality-check 2'",
-      "status": "working",
-      "verified": "2026-10-10",
-      "skill": "danaco-quality-check",
-      "when_not_to_use": "testy E2E przegladarki, testy wydajnosciowe, skany bezpieczenstwa - osobne polecenia; pelne testy mutacyjne calego repozytorium (danaco-quality-check mutuje tylko zmienione linie)",
-      "output": "zbiorcze podsumowanie (testy uruchomione/z cache/pominiete, pokrycie zmian, wynik mutacyjny, przezyle mutanty plik:linia+zmiana, wydmuszki); --json dla agentow; kod 0 ok / 1 blad testow lub jakosci / 2 blad uzycia",
-      "version": "2.0",
-      "dependencies": [
-        "python3.13 (code/quality-check/venv: pytest, pytest-xdist, hypothesis, coverage)",
-        "git",
-        "ruff",
-        "oxlint",
-        "tsc",
-        "vitest",
-        "@vitest/coverage-v8 (code/quality-check/node)",
-        "ast-grep",
-        "go",
-        "cargo-nextest",
-        "cargo-mutants",
-        "watchexec"
-      ],
-      "required_for": [
-        "code",
-        "new-project",
-        "large-project"
-      ],
-      "short_description": "Sprawdza zmianę kodu maszynowo przed ogłoszeniem gotowości: w sekundy uruchamia tylko testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a w trybie jakości mierzy pokrycie zmienionych linii, wprowadza do nich błędy i wypisuje te, których testy nie wykryły, oraz testy-wydmuszki. Uczy pętli z liczbami zamiast deklaracji i kontroli obejść. Pierwszy wybór po każdej zmianie kodu. E2E robi playwright, obciążenie k6, mutacje całego repozytorium mutmut lub stryker.",
-      "detailed_description": "Do czego: danaco-quality-check 2.0 (/danaco-nexus/danaco-programs/bin/danaco-quality-check, moduł code/quality-check z własnym środowiskiem pytest, xdist, hypothesis, coverage) wybiera testy dotknięte zmianą względem git (mapa importów Pythona, vitest related, go list, cargo metadata), uruchamia je z lintem (ruff, oxlint, tsc, go vet), a z --quality ocenia testy zmiany: pokrycie, mutacje zmienionych linii, wydmuszki; --json dla agentów. Paczka jest treningiem: pętla pracy z liczbami zamiast deklaracji, metoda pisania testów zabijających mutanty, naprawa błędu z testem czerwonym przed poprawką, kontrola obejść miernika, audyt starych testów, zazębienie z ast-grep i generatorami kodu.\nKiedy używać: po każdej zmianie kodu i przed słowem „gotowe”; po dopisaniu testów przez agenta; przy naprawie błędu; po masowej zmianie narzędziem; przed commitem i scaleniem (--pre-merge); w lefthook, watchexec (--watch) i CI (--full --json).\nKiedy nie używać: testy E2E przeglądarki — playwright; obciążenie — k6; bezpieczeństwo — semgrep, trivy; pełne testy mutacyjne całego repozytorium — mutmut, cargo-mutants, stryker, go-mutesting.\nWywołanie (przykład): danaco-quality-check --quality --json\nTest działania: `danaco-quality-check --help >/dev/null 2>&1 && danaco-quality-check --help | grep -q '^danaco-quality-check 2'` — wynik weryfikacji 2026-10-10: działa; 10 przepisów skilla przechodzi (słaby test: pokrycie 75%, mutacje 3/9, wydmuszka, kod 1; dobry test: 100% i 9/9; naprawa błędu w Go z testem czerwonym przed poprawką; codemod ast-grep z niepokrytym miejscem 66,7%; audyt modułu; hak lefthook zatrzymuje commit; Rust 4/17 i 17/17; TypeScript tryb szybki).\nPułapki:\n- Na czystym drzewie tryb szybki nic nie uruchamia (uruchomione 0) — --base z rewizją początku zadania.\n- Mapa importów nie widzi plików danych ani importów dynamicznych — --no-cache albo --full; w CI zawsze --full.\n- JS i TS: --quality wymaga @vitest/coverage-v8 w tej samej wersji obok globalnego vitest; bez niego pokrycie i mutacje pokazują fałszywe 0%.\n- Rust: brak pokrycia i wydmuszek; test bez asercji i #[ignore] przechodzą.\n- Znacznik quality-check: no-mutation wycisza całą linię; progów nie obniżaj, dopisz test zabijający mutanta.\nPowiązane programy: ast-grep, quicktype, ruff, oxlint, tsc, vitest, cargo-nextest, cargo-mutants, stryker, watchexec, lefthook, mutmut.\nPełna instrukcja: skill danaco-quality-check — /danaco-nexus/danaco-programs/catalog/skills/danaco-quality-check/SKILL.md",
-      "standard": 2
-    },
-    {
       "command": "briefcase",
       "id": "danaco-id-0644",
       "path": "/danaco-nexus/danaco-programs/bin/briefcase",
@@ -1518,26 +1475,26 @@
       "standard": 2
     },
     {
-      "command": "danaco-release-check",
-      "id": "danaco-id-0679",
-      "path": "/danaco-nexus/danaco-programs/bin/danaco-release-check",
+      "command": "danaco-git-test",
+      "id": "danaco-id-1313",
+      "path": "/danaco-nexus/danaco-programs/bin/danaco-git-test",
       "category": "code",
-      "purpose": "Sprawdza gotowość projektu do pełnej budowy oficjalnej i publikacji: czysty git, brak otwartych pozycji - [ ] w planie, zaliczony przebieg danaco-quality-check --pre-merge; kod 0 gotowy, 1 z powodami, --json. Hook hak-wydanie blokuje polecenia wydania bez zgody /wydanie i gotowości.",
+      "purpose": "Testuje i naprawia projekt Danaco: kod, testy, konfiguracja, nagłówki, dokumentacja i struktura; ustalenia z plikiem i wierszem, tryb fix z poprawkami weryfikowanymi i cofanymi przy regresji, dziennik przebiegu (runs, status, results); kod 0 zaliczona, 1 niezaliczona, --json.",
       "when_to_use": [
-        "czy można już wydać",
-        "kontrola przed pełną budową oficjalną i publikacją",
-        "hook odmówił polecenia wydania",
-        "własne polecenie wydania projektu w .danaco/wydanie.toml"
+        "przetestuj projekt albo sprawdź repozytorium",
+        "napraw projekt: poprawki bezpieczne z weryfikacją",
+        "hak pre-commit albo pre-push odrzucił zmianę",
+        "odczyt przebiegu w tle: runs, status, results"
       ],
-      "invocation": "danaco-release-check . --json",
-      "probe": "danaco-release-check --help >/dev/null",
+      "invocation": "danaco-git-test --scope full --json",
+      "probe": "danaco-git-test --list-areas >/dev/null",
       "status": "working",
-      "verified": "2026-10-10",
-      "skill": "danaco-release-check",
-      "short_description": "Sprawdza, czy projekt jest gotowy do pełnej budowy oficjalnej i publikacji: czyste drzewo git, brak otwartych pozycji w planie i zaliczona kontrola przed scaleniem; podaje powody i wynik w JSON. Razem z nim działa hook, który blokuje polecenia wydania, dopóki właściciel nie wpisze zgody /wydanie i projekt nie będzie gotowy. Wybierz go przed każdą publikacją albo gdy hook odmówił polecenia. Szybkie testy po edycji robi danaco-quality-check, a samą publikację gh, goreleaser lub fastlane.",
-      "detailed_description": "Do czego: danaco-release-check (/danaco-nexus/danaco-programs/bin/danaco-release-check, skrypt bash w code/release-check) sprawdza trzy warunki gotowości: git status bez zmian, zero pozycji - [ ] w pliku planu (.danaco/wydanie.toml albo domyślnie PLAN.md, PROGRESS.md, ZADANIA.md) i kod 0 z danaco-quality-check --pre-merge. Obok leży hook hak-wydanie.sh (tryby prompt i narzedzie), wpięty w settings konta `danaco-official`.\nKiedy używać: przed pełną budową oficjalną i publikacją; w CI jako kontrola; gdy hook odmówił polecenia wydania; przy dopisywaniu własnych poleceń wydania projektu (polecenia_wydania).\nKiedy nie używać: szybka pętla po każdej edycji — danaco-quality-check; sama ocena testów — danaco-quality-check --pre-merge; publikacja — gh, goreleaser, fastlane po zgodzie i gotowości.\nWywołanie (przykład): danaco-release-check . --json\nTest działania: `danaco-release-check --help >/dev/null` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (otwarty plan: kod 1, brudny git w powodach, gotowy: true po zamknięciu, hook: deny dla wzorca projektu bez zgody, inne polecenie bez decyzji, /wydanie-stan bez znacznika).\nPułapki:\n- Program niczego nie blokuje; blokadę zakłada hook, a zgodę /wydanie (12 h) daje wyłącznie właściciel na czacie — nie zapisuj znacznika sam.\n- Hook ze zgodą sprawdza gotowość z --bez-kontroli-jakosci; danaco-quality-check --pre-merge uruchom ręcznie przed publikacją.\n- Kontrola z kodem 2 (nierozpoznany projekt) liczy się jako zaliczona — projekt bez testów wyjdzie jako gotowy.\n- Hook dopasowuje tekst całego polecenia Bash, więc odmawia także poleceń, które tylko zawierają wzorzec wydania.\nPowiązane programy: danaco-quality-check, gh, goreleaser, fastlane, git.\nPełna instrukcja: skill danaco-release-check — /danaco-nexus/danaco-programs/catalog/skills/danaco-release-check/SKILL.md",
+      "verified": "2026-12-09",
+      "skill": "danaco-git-test",
+      "short_description": "Testuje i naprawia projekt Danaco: sprawdza kod, testy, konfigurację, nagłówki, dokumentację i strukturę repozytorium, a każde ustalenie podaje z plikiem, wierszem, poziomem ważności i oczekiwaną wartością. W trybie fix stosuje poprawki bezpieczne, każdą pokazuje z różnicą, weryfikuje ponowną kontrolą i testami, a poprawkę z regresją cofa. Wybierz go w hakach, CI i pracy poza sesją MCP; w sesji Danaco Code CLI ten sam test daje narzędzie GitTest, a gotowość do wydania danaco-release-check.",
+      "detailed_description": "Do czego: danaco-git-test (/danaco-nexus/danaco-programs/bin/danaco-git-test, wydanie produkcyjne danaco-code-mcp, pakiet danaco_git_test) wykonuje obszary kontroli projektu (konflikty, sekrety, standard, nagłówki, nazwy, reguły długości, komentarzy, wersji i dokumentacji, testy, mutacje, współbieżność, zależności, migracje, runtime i inne; wykaz --list-areas) w zakresach staged, changed, full i release. Tryb fix stosuje poprawki obszarów, a każdą zmianę weryfikuje: składnia, ponowna kontrola obszaru, testy; regresja daje cofnięcie i ustalenie fix.reverted.\nKiedy używać: haki .githooks/pre-commit (--level pre-commit) i pre-push (--level pre-push); pełna kontrola projektu przed scaleniem; naprawa ustaleń (--fix); CI; odczyt przebiegu w tle (runs, status, watch, results, stop, resume).\nKiedy nie używać: w sesji Danaco Code CLI — narzędzie MCP GitTest (podgląd poprawek, postęp, praca w tle); gotowość do wydania — danaco-release-check; testy jednego modułu w trakcie edycji — pytest, go test, cargo test.\nWejście i wyjście: katalog repozytorium (--path), konfiguracja .github/git-test.json i wyjątki .github/git-test-exceptions.tsv; wynik tekstowy albo JSON (--json: passed, findings_total, by_rule, fixes, results); dziennik przebiegu w $XDG_STATE_HOME/danaco-git-test/runs.\nWywołanie (przykład): danaco-git-test --scope full --json\nTest działania: `danaco-git-test --list-areas >/dev/null` — wynik weryfikacji 2026-12-09: działa; 4 przepisy skilla przechodzą (konflikt scalania z plikiem i wierszem, kod 1; poprawka wersji nagłówka zachowana po weryfikacji; raport JSON; status przebiegu z dziennika).\nPułapki:\n- Obszar bez programu (mutmut, cargo, playwright) ma stan missing i nie jest zaliczeniem.\n- --fix zmienia drzewo robocze; własne zmiany zatwierdź albo odłóż przed naprawą.\n- Zakres staged widzi tylko pliki w indeksie git.\n- Wyjątek reguły wymaga czterech pól: reguła, wzorzec ścieżki, wzorzec treści, uzasadnienie.\nPowiązane programy: danaco-release-check, danaco-quality-check, git, mutmut, pytest.\nPełna instrukcja: skill danaco-git-test — /danaco-nexus/danaco-programs/catalog/skills/danaco-git-test/SKILL.md",
       "standard": 2,
-      "when_not_to_use": "W szybkiej pętli po każdej edycji — danaco-quality-check; sama kontrola testów — danaco-quality-check --pre-merge."
+      "when_not_to_use": "W sesji Danaco Code CLI — narzędzie MCP GitTest; gotowość do wydania — danaco-release-check."
     },
     {
       "command": "danaco-platforms",
@@ -1563,6 +1520,71 @@
       "detailed_description": "Do czego: danaco-platforms (/danaco-nexus/danaco-programs/bin/danaco-platforms, skrypt bash w kod/platformy-budowy) drukuje 20 wierszy mapy platforma, technologia, polecenie; --sprawdz wykonuje próby w $TMPDIR i zapisuje /danaco-nexus/danaco-cache/build/platforms/stan-<konto>.json, --json zwraca ten zapis, --pelny dokłada publikację .NET win-x64.\nKiedy używać: przed budową na platformę inną niż Linux; gdy trzeba ustalić, co powstanie z Linuksa, a co przez strefę maszyna-windows albo zdalny macOS; zanim powiesz, że brak środowiska; w skrypcie decyzja na podstawie --json.\nKiedy nie używać: gdy platforma i narzędzie są ustalone — od razu go, dotnet, cargo-xwin, flutter, gradle, maszyna-windows; podpis i wysyłka iOS — rcodesign i App Store Connect.\nWywołanie (przykład): danaco-platforms --sprawdz && danaco-platforms --json\nTest działania: `danaco-platforms >/dev/null` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (--sprawdz w 27 s: Go windows/amd64 i darwin/arm64 OK, stan zapisany, dotnet windows: tak); poprawiony wiersz strefy maszyna-windows (wypisywał „{” z JSON).\nPułapki:\n- Bez --sprawdz kolumna STAN zawiera ? — to nie jest fakt z dnia; ostatni wynik daje --json z polem zweryfikowano.\n- --json bez wcześniejszego --sprawdz kończy się kodem 1.\n- Rust na Windows i Tauri lub React Native na Androida są warunkowe: sysroot xwin przy pierwszej budowie, brak celów Rust *-linux-android.\n- iOS z interfejsem wymaga macOS; z Linuksa tylko podpis, notaryzacja i wysyłka.\n- Program nie czyta .danaco/platformy.toml — to zapis decyzji projektu dla agenta.\nPowiązane programy: go, dotnet, cargo-xwin, flutter, maszyna-windows, wine, rcodesign, zig.\nPełna instrukcja: skill danaco-platforms — /danaco-nexus/danaco-programs/catalog/skills/danaco-platforms/SKILL.md",
       "standard": 2,
       "when_not_to_use": "Gdy platforma i narzędzie są ustalone — od razu go, dotnet, cargo-xwin, flutter albo maszyna-windows."
+    },
+    {
+      "command": "danaco-quality-check",
+      "id": "danaco-id-0643",
+      "path": "/danaco-nexus/danaco-programs/bin/danaco-quality-check",
+      "category": "code",
+      "purpose": "Kontrola jakości kodu v2: wykrywa typ projektu i uruchamia lint, typy i testy dotknięte zmianą względem git (Python, JS/TS, Go, Rust) w sekundy; --quality mierzy pokrycie zmienionych linii i testy mutacyjne, --json dla agentów.",
+      "when_to_use": [
+        "po każdej zmianie kodu, przed ogłoszeniem gotowości: szybkie testy dotknięte zmianą",
+        "czy testy napisane przez agenta wykrywają błędy (mutacje, wydmuszki): danaco-quality-check --quality",
+        "naprawa błędu albo masowa zmiana narzędziem: test regresji czerwony przed poprawką, miejsca bez testu",
+        "przed commitem i scaleniem: danaco-quality-check --pre-merge, w hooku lefthook i w CI (--json)"
+      ],
+      "invocation": "danaco-quality-check . --quality --json",
+      "probe": "danaco-quality-check --help >/dev/null 2>&1 && danaco-quality-check --help | grep -q '^danaco-quality-check 2'",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "danaco-quality-check",
+      "when_not_to_use": "testy E2E przegladarki, testy wydajnosciowe, skany bezpieczenstwa - osobne polecenia; pelne testy mutacyjne calego repozytorium (danaco-quality-check mutuje tylko zmienione linie)",
+      "output": "zbiorcze podsumowanie (testy uruchomione/z cache/pominiete, pokrycie zmian, wynik mutacyjny, przezyle mutanty plik:linia+zmiana, wydmuszki); --json dla agentow; kod 0 ok / 1 blad testow lub jakosci / 2 blad uzycia",
+      "version": "2.0",
+      "dependencies": [
+        "python3.13 (code/quality-check/venv: pytest, pytest-xdist, hypothesis, coverage)",
+        "git",
+        "ruff",
+        "oxlint",
+        "tsc",
+        "vitest",
+        "@vitest/coverage-v8 (code/quality-check/node)",
+        "ast-grep",
+        "go",
+        "cargo-nextest",
+        "cargo-mutants",
+        "watchexec"
+      ],
+      "required_for": [
+        "code",
+        "new-project",
+        "large-project"
+      ],
+      "short_description": "Sprawdza zmianę kodu maszynowo przed ogłoszeniem gotowości: w sekundy uruchamia tylko testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a w trybie jakości mierzy pokrycie zmienionych linii, wprowadza do nich błędy i wypisuje te, których testy nie wykryły, oraz testy-wydmuszki. Uczy pętli z liczbami zamiast deklaracji i kontroli obejść. Pierwszy wybór po każdej zmianie kodu. E2E robi playwright, obciążenie k6, mutacje całego repozytorium mutmut lub stryker.",
+      "detailed_description": "Do czego: danaco-quality-check 2.0 (/danaco-nexus/danaco-programs/bin/danaco-quality-check, moduł code/quality-check z własnym środowiskiem pytest, xdist, hypothesis, coverage) wybiera testy dotknięte zmianą względem git (mapa importów Pythona, vitest related, go list, cargo metadata), uruchamia je z lintem (ruff, oxlint, tsc, go vet), a z --quality ocenia testy zmiany: pokrycie, mutacje zmienionych linii, wydmuszki; --json dla agentów. Paczka jest treningiem: pętla pracy z liczbami zamiast deklaracji, metoda pisania testów zabijających mutanty, naprawa błędu z testem czerwonym przed poprawką, kontrola obejść miernika, audyt starych testów, zazębienie z ast-grep i generatorami kodu.\nKiedy używać: po każdej zmianie kodu i przed słowem „gotowe”; po dopisaniu testów przez agenta; przy naprawie błędu; po masowej zmianie narzędziem; przed commitem i scaleniem (--pre-merge); w lefthook, watchexec (--watch) i CI (--full --json).\nKiedy nie używać: testy E2E przeglądarki — playwright; obciążenie — k6; bezpieczeństwo — semgrep, trivy; pełne testy mutacyjne całego repozytorium — mutmut, cargo-mutants, stryker, go-mutesting.\nWywołanie (przykład): danaco-quality-check --quality --json\nTest działania: `danaco-quality-check --help >/dev/null 2>&1 && danaco-quality-check --help | grep -q '^danaco-quality-check 2'` — wynik weryfikacji 2026-10-10: działa; 10 przepisów skilla przechodzi (słaby test: pokrycie 75%, mutacje 3/9, wydmuszka, kod 1; dobry test: 100% i 9/9; naprawa błędu w Go z testem czerwonym przed poprawką; codemod ast-grep z niepokrytym miejscem 66,7%; audyt modułu; hak lefthook zatrzymuje commit; Rust 4/17 i 17/17; TypeScript tryb szybki).\nPułapki:\n- Na czystym drzewie tryb szybki nic nie uruchamia (uruchomione 0) — --base z rewizją początku zadania.\n- Mapa importów nie widzi plików danych ani importów dynamicznych — --no-cache albo --full; w CI zawsze --full.\n- JS i TS: --quality wymaga @vitest/coverage-v8 w tej samej wersji obok globalnego vitest; bez niego pokrycie i mutacje pokazują fałszywe 0%.\n- Rust: brak pokrycia i wydmuszek; test bez asercji i #[ignore] przechodzą.\n- Znacznik quality-check: no-mutation wycisza całą linię; progów nie obniżaj, dopisz test zabijający mutanta.\nPowiązane programy: ast-grep, quicktype, ruff, oxlint, tsc, vitest, cargo-nextest, cargo-mutants, stryker, watchexec, lefthook, mutmut.\nPełna instrukcja: skill danaco-quality-check — /danaco-nexus/danaco-programs/catalog/skills/danaco-quality-check/SKILL.md",
+      "standard": 2
+    },
+    {
+      "command": "danaco-release-check",
+      "id": "danaco-id-0679",
+      "path": "/danaco-nexus/danaco-programs/bin/danaco-release-check",
+      "category": "code",
+      "purpose": "Sprawdza gotowość projektu do pełnej budowy oficjalnej i publikacji: czysty git, brak otwartych pozycji - [ ] w planie, zaliczony przebieg danaco-quality-check --pre-merge; kod 0 gotowy, 1 z powodami, --json. Hook hak-wydanie blokuje polecenia wydania bez zgody /wydanie i gotowości.",
+      "when_to_use": [
+        "czy można już wydać",
+        "kontrola przed pełną budową oficjalną i publikacją",
+        "hook odmówił polecenia wydania",
+        "własne polecenie wydania projektu w .danaco/wydanie.toml"
+      ],
+      "invocation": "danaco-release-check . --json",
+      "probe": "danaco-release-check --help >/dev/null",
+      "status": "working",
+      "verified": "2026-10-10",
+      "skill": "danaco-release-check",
+      "short_description": "Sprawdza, czy projekt jest gotowy do pełnej budowy oficjalnej i publikacji: czyste drzewo git, brak otwartych pozycji w planie i zaliczona kontrola przed scaleniem; podaje powody i wynik w JSON. Razem z nim działa hook, który blokuje polecenia wydania, dopóki właściciel nie wpisze zgody /wydanie i projekt nie będzie gotowy. Wybierz go przed każdą publikacją albo gdy hook odmówił polecenia. Szybkie testy po edycji robi danaco-quality-check, a samą publikację gh, goreleaser lub fastlane.",
+      "detailed_description": "Do czego: danaco-release-check (/danaco-nexus/danaco-programs/bin/danaco-release-check, skrypt bash w code/release-check) sprawdza trzy warunki gotowości: git status bez zmian, zero pozycji - [ ] w pliku planu (.danaco/wydanie.toml albo domyślnie PLAN.md, PROGRESS.md, ZADANIA.md) i kod 0 z danaco-quality-check --pre-merge. Obok leży hook hak-wydanie.sh (tryby prompt i narzedzie), wpięty w settings konta `danaco-official`.\nKiedy używać: przed pełną budową oficjalną i publikacją; w CI jako kontrola; gdy hook odmówił polecenia wydania; przy dopisywaniu własnych poleceń wydania projektu (polecenia_wydania).\nKiedy nie używać: szybka pętla po każdej edycji — danaco-quality-check; sama ocena testów — danaco-quality-check --pre-merge; publikacja — gh, goreleaser, fastlane po zgodzie i gotowości.\nWywołanie (przykład): danaco-release-check . --json\nTest działania: `danaco-release-check --help >/dev/null` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (otwarty plan: kod 1, brudny git w powodach, gotowy: true po zamknięciu, hook: deny dla wzorca projektu bez zgody, inne polecenie bez decyzji, /wydanie-stan bez znacznika).\nPułapki:\n- Program niczego nie blokuje; blokadę zakłada hook, a zgodę /wydanie (12 h) daje wyłącznie właściciel na czacie — nie zapisuj znacznika sam.\n- Hook ze zgodą sprawdza gotowość z --bez-kontroli-jakosci; danaco-quality-check --pre-merge uruchom ręcznie przed publikacją.\n- Kontrola z kodem 2 (nierozpoznany projekt) liczy się jako zaliczona — projekt bez testów wyjdzie jako gotowy.\n- Hook dopasowuje tekst całego polecenia Bash, więc odmawia także poleceń, które tylko zawierają wzorzec wydania.\nPowiązane programy: danaco-quality-check, gh, goreleaser, fastlane, git.\nPełna instrukcja: skill danaco-release-check — /danaco-nexus/danaco-programs/catalog/skills/danaco-release-check/SKILL.md",
+      "standard": 2,
+      "when_not_to_use": "W szybkiej pętli po każdej edycji — danaco-quality-check; sama kontrola testów — danaco-quality-check --pre-merge."
     },
     {
       "command": "datamodel-codegen",
